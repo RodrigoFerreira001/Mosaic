@@ -13,8 +13,8 @@ import kotlinx.serialization.Serializable
  * - [Behavior.Horizontal.Fixed] — `width(value.dp)`.
  * - [Behavior.Horizontal.Weight] — `Modifier.weight(value)` inside a `Row` parent. **Requires a
  *   `LocalRowScope` or `LocalFlowRowScope` to be active; has no effect outside a Row/FlowRow.**
- * - [Behavior.Horizontal.Span] — `gridItem(rowSpan = value)` inside a `Grid` parent. **Requires
- *   `LocalGridScope`; no effect outside a Grid.**
+ * - [Behavior.Horizontal.Span] — `gridItem(columnSpan = value)` inside a `Grid` parent: the cell occupies
+ *   `value` column tracks. **Requires `LocalGridScope`; no effect outside a Grid.**
  * - [Behavior.Horizontal.Flex] — Flexbox-specific control (grow, shrink, basis, alignSelf, order).
  *   **Requires `LocalFlexBoxScope`; no effect outside a FlexBox.**
  *
@@ -23,7 +23,8 @@ import kotlinx.serialization.Serializable
  * - [Behavior.Vertical.Wrap] — `wrapContentHeight()`.
  * - [Behavior.Vertical.Fixed] — `height(value.dp)`.
  * - [Behavior.Vertical.Weight] — `Modifier.weight(value)` inside a `Column`. **Requires `LocalColumnScope`.**
- * - [Behavior.Vertical.Span] — `gridItem(rowSpan = value)` inside a `Grid`. **Requires `LocalGridScope`.**
+ * - [Behavior.Vertical.Span] — `gridItem(rowSpan = value)` inside a `Grid`: the cell occupies `value` row
+ *   tracks. **Requires `LocalGridScope`.**
  * - [Behavior.Vertical.FillRow] — `fillMaxRowHeight(fraction)` inside a `FlowRow`. **Requires
  *   `LocalFlowRowScope`; defaults to `fraction = 1f` (full row height).**
  *
@@ -34,7 +35,7 @@ import kotlinx.serialization.Serializable
  * size(width = wrapHorizontally())
  * size(width = fixedHorizontally(200))
  * size(width = weightHorizontally(1f))            // only effective inside Row
- * size(width = spanHorizontally(2))               // only effective inside Grid
+ * size(width = spanHorizontally(2))               // 2 columns, only effective inside Grid
  * size(width = flexHorizontally(...))             // only effective inside FlexBox
  * size(height = fillVertically())
  * size(height = fillVertically(max = 300))

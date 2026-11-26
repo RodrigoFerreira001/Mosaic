@@ -255,7 +255,7 @@ class StyleSchemaBuilderScope : GenericBuilderScope<StyleSchema, GenericBuilder<
     /** Shares the parent's remaining width proportionally to [value], inside a `Row`/`FlowRow`. */
     fun weightHorizontally(value: Float) = SizeSchema.Behavior.Horizontal.Weight(value)
 
-    /** Spans [value] tracks horizontally, inside a `Grid`. */
+    /** Makes the cell occupy [value] column tracks (`gridItem(columnSpan = value)`), inside a `Grid`. */
     fun spanHorizontally(value: Int) = SizeSchema.Behavior.Horizontal.Span(value)
 
     /** Fills the available height, optionally capped at [max] dp. */
@@ -270,7 +270,7 @@ class StyleSchemaBuilderScope : GenericBuilderScope<StyleSchema, GenericBuilder<
     /** Shares the parent's remaining height proportionally to [value], inside a `Column`. */
     fun weightVertically(value: Float) = SizeSchema.Behavior.Vertical.Weight(value)
 
-    /** Spans [value] tracks vertically, inside a `Grid`. */
+    /** Makes the cell occupy [value] row tracks (`gridItem(rowSpan = value)`), inside a `Grid`. */
     fun spanVertically(value: Int) = SizeSchema.Behavior.Vertical.Span(value)
 
     /** Fills [fraction] (0f–1f) of the tallest sibling's height, inside a `Row`/`FlowRow`. */

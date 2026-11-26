@@ -62,6 +62,8 @@ MosaicSerializer(
 
 `additionalSerializersModule` (a plain `kotlinx.serialization.modules.SerializersModule`) is a separate, optional knob — only needed if a field somewhere in your schema is itself a polymorphic type that needs its own serializer registration (independent of the Tile/Event schema classes, which are always handled automatically from `tileDefinitions`/`eventDefinitions`/`eventTriggerDefinition`). Most custom tiles/events never need it.
 
+The built-in vocabulary these are merged with is public: `MosaicSerializer.defaultTileSerializers`, `MosaicSerializer.defaultEventSerializers` and `MosaicSerializer.defaultEventTriggerSerializers` (companion object, no instance needed) list every shipped `KClass` → `KSerializer`. Read them if a tool of yours needs to enumerate the built-in catalog — never to register anything (registration is still only via `Definition`s).
+
 `TileRendererManager`, `TileHolderBuilderManager`, `EventRunnerManager`, and `EventHolderBuilderManager` are built the same way — each definition's `tileRenderer`/`tileHolderBuilder`/`eventRunner`/`eventHolderBuilder` gets wired to its schema's `KClass` automatically, merged with the framework's own built-in definitions. Nothing about the built-in vocabulary is privileged over what you register — you just don't have to assemble any of this machinery by hand.
 
 ---

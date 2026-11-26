@@ -267,7 +267,7 @@ private val styleTopics = listOf(
     ),
     StyleTopic(
         title = "Size — span (Grid) and flex (FlexBox)",
-        description = "spanHorizontally(n)/spanVertically(n) make an item occupy n cells of a Grid. " +
+        description = "spanHorizontally(n) makes an item occupy n columns of a Grid, spanVertically(n) n rows. " +
             "flexHorizontally(...) exposes the full Flexbox model inside a FlexBox: grow (how much " +
             "it grows into free space), shrink (how much it shrinks when space is tight), basis " +
             "(base size: flexBasisAuto(), flexBasisFixed(dp) or flexBasisFraction(0f..1f)), " +

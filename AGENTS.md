@@ -352,16 +352,18 @@ Arquivo: `mosaic-core/.../serialization/MosaicSerializer.kt`
 // 1. Adicionar import
 import dev.catbit.mosaic.core.data.schemas.event.events.[package].[Name]EventSchema
 
-// 2. Adicionar na propriedade defaultEventSerializers (manter agrupado por categoria)
-private val defaultEventSerializers
-    get() = mapOf(
-        // ...
-        [Name]EventSchema::class to [Name]EventSchema.serializer(),
-        // ...
-    )
+// 2. Adicionar na propriedade defaultEventSerializers do companion object (manter agrupado por categoria)
+companion object {
+    val defaultEventSerializers: Map<KClass<out EventSchema>, KSerializer<out EventSchema>>
+        get() = mapOf(
+            // ...
+            [Name]EventSchema::class to [Name]EventSchema.serializer(),
+            // ...
+        )
+}
 ```
 
-> **Trigger novo?** Registrar também em `defaultEventTriggerSerializers` (mesmo arquivo, ordem alfabética) **e** criar a factory function em `EventTriggers.kt` (`fun on[X]() = On[X]EventTrigger`).
+> **Trigger novo?** Registrar também em `defaultEventTriggerSerializers` (mesmo `companion object`, ordem alfabética) **e** criar a factory function em `EventTriggers.kt` (`fun on[X]() = On[X]EventTrigger`).
 
 #### Registro 2 — `MosaicModules.kt` (mosaic-client)
 
@@ -571,13 +573,15 @@ Arquivo: `mosaic-core/.../serialization/MosaicSerializer.kt`
 // 1. Adicionar import
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.[package].[Name]TileSchema
 
-// 2. Adicionar na propriedade defaultTileSerializers
-private val defaultTileSerializers
-    get() = mapOf(
-        // ...
-        [Name]TileSchema::class to [Name]TileSchema.serializer(),
-        // ...
-    )
+// 2. Adicionar na propriedade defaultTileSerializers do companion object
+companion object {
+    val defaultTileSerializers: Map<KClass<out TileSchema>, KSerializer<out TileSchema>>
+        get() = mapOf(
+            // ...
+            [Name]TileSchema::class to [Name]TileSchema.serializer(),
+            // ...
+        )
+}
 ```
 
 #### Registro 2 — `MosaicModules.kt` (mosaic-client)

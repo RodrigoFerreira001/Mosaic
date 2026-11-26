@@ -71,7 +71,7 @@ fun Modifier.size(size: SizeSchema): Modifier {
                     LocalGridScope.current?.let { gridScope ->
                         with(gridScope) {
                             gridItem(
-                                rowSpan = width.value
+                                columnSpan = width.value
                             )
                         }
                     } ?: Modifier

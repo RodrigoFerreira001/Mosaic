@@ -80,7 +80,8 @@ object GridTileDetailBuilder : TileDetailBuilder {
                 }
             }
             ShowroomNote(
-                text = "spanHorizontally(n)/spanVertically(n) are Style DSL size() behaviors — see the Style " +
+                text = "spanHorizontally(n) makes a cell occupy n column tracks and spanVertically(n) n row " +
+                    "tracks. Both are Style DSL size() behaviors — see the Style " +
                     "tile detail page for the full span vs. FlexBox's flexHorizontally comparison."
             )
 
