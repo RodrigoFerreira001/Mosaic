@@ -30,15 +30,12 @@ rules:
     - Every task touching a Tile or Event must include a final group that syncs the schema KDoc, the catalog
       (.claude/context/tiles-catalog.md or events-catalog.md), the relevant skill (skill/mosaic*) and the sample-server showroom detail page
     - New Schemas must include registration in MosaicSerializer; new Definitions must include registration in MosaicModules.kt
-    - New EventRunner/TileRenderer placeholders use TODO("[Name]... not yet implemented") and must be marked as pending in the catalog
     - Do not add code comments (//) unless explicitly requested
-    - Never include gradle/build/compile commands as tasks; the developer runs builds manually
 
 operations:
   apply:
     guidance:
       - Read AGENTS.md and the existing reference implementation before writing code
-      - Do not run gradlew, build or compile commands
   archive:
     guidance:
       - Confirm Rule 8 sync (KDoc, catalog, skill, showroom) is done before archiving
