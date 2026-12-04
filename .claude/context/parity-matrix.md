@@ -20,7 +20,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | Checkbox | inputs | 5 | 0 | 1 | parity-inputs |
 | Switch | inputs | 6 | 0 | 1 | parity-inputs |
 | RadioButton | inputs | 5 | 0 | 1 | parity-inputs |
-| TextField | inputs | 16 | 6 | 1 | parity-inputs |
+| TextField | inputs | 22 | 0 | 1 | parity-inputs |
 | DropdownList | inputs | 8 | 4 | 1 | parity-inputs |
 | DatePicker | inputs | 5 | 11 | 1 | parity-inputs |
 | TimePicker | inputs | 5 | 8 | 1 | parity-inputs |
@@ -59,7 +59,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (48 tiles)** | | 285 | 152 | 38 | |
+| **Total (48 tiles)** | | 291 | 146 | 38 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -264,7 +264,7 @@ Schema `RadioButtonTileSchema`, serial name `RadioButton`, package `inputs`. Fie
 
 ## TextField
 
-Schema `TextFieldTileSchema`, serial name `TextField`, package `inputs`. Fields: `value`, `enabled`, `leadingIcon`, `clickableLeadingIcon`, `trailingIcon`, `clickableTrailingIcon`, `prefixText`, `suffixText`, `placeholder`, `label`, `supportingText`, `minLines`, `maxLines`, `kind`, `state`, `keyboardOptions`, `visualTransformation`.
+Schema `TextFieldTileSchema`, serial name `TextField`, package `inputs`. Fields: `value`, `enabled`, `leadingIcon`, `clickableLeadingIcon`, `trailingIcon`, `clickableTrailingIcon`, `prefixText`, `suffixText`, `placeholder`, `label`, `supportingText`, `minLines`, `maxLines`, `kind`, `state`, `keyboardOptions`, `visualTransformation`, `shape`, `colors`, `readOnly`, `color`, `typography`, `fontSize`, `fontStyle`, `fontWeight`, `fontFamily`, `letterSpacing`, `textDecoration`, `textAlign`, `lineHeight`.
 
 ### `TextField`, `OutlinedTextField`  ·  source: TextField.kt:362 (and siblings)
 
@@ -274,8 +274,8 @@ Schema `TextFieldTileSchema`, serial name `TextField`, package `inputs`. Fields:
 | `onValueChange` | `(String) -> Unit` | mapped | events (OnValueChange) |
 | `modifier` | `Modifier` | mapped | style |
 | `enabled` | `Boolean` | mapped | enabled |
-| `readOnly` | `Boolean` | missing | parity-inputs |
-| `textStyle` | `TextStyle` | missing | parity-inputs |
+| `readOnly` | `Boolean` | mapped | readOnly |
+| `textStyle` | `TextStyle` | mapped | typography, color, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight |
 | `label` | `@Composable (() -> Unit)?` | mapped | label |
 | `placeholder` | `@Composable (() -> Unit)?` | mapped | placeholder |
 | `leadingIcon` | `@Composable (() -> Unit)?` | mapped | leadingIcon |
@@ -286,13 +286,13 @@ Schema `TextFieldTileSchema`, serial name `TextField`, package `inputs`. Fields:
 | `isError` | `Boolean` | mapped | state |
 | `visualTransformation` | `VisualTransformation` | mapped | visualTransformation |
 | `keyboardOptions` | `KeyboardOptions` | mapped | keyboardOptions |
-| `keyboardActions` | `KeyboardActions` | missing | parity-inputs |
-| `singleLine` | `Boolean` | missing | parity-inputs |
+| `keyboardActions` | `KeyboardActions` | mapped | events (OnKeyboardDone, OnKeyboardGo, OnKeyboardNext, OnKeyboardPrevious, OnKeyboardSearch, OnKeyboardSend) |
+| `singleLine` | `Boolean` | mapped | maxLines (`maxLines = 1`; the field limits the lines but does not scroll horizontally) |
 | `maxLines` | `Int` | mapped | maxLines |
 | `minLines` | `Int` | mapped | minLines |
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
-| `shape` | `Shape` | missing | parity-inputs |
-| `colors` | `TextFieldColors` | missing | parity-inputs |
+| `shape` | `Shape` | mapped | shape |
+| `colors` | `TextFieldColors` | mapped | colors |
 
 ## DropdownList
 

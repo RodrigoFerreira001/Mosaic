@@ -1,6 +1,13 @@
 package dev.catbit.mosaic.client.extensions
 
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -15,6 +22,26 @@ import dev.catbit.mosaic.core.extensions.withNotNull
 /** Whether this `TextField`'s `state` is `ERROR` — used by its renderer to switch the underlying
  * Material field into error styling. */
 fun TextFieldTileSchema.hasErrorState() = state == TextFieldTileSchema.State.ERROR
+
+/**
+ * Resolves the style of the text typed in this `TextField`: [TextFieldTileSchema.typography] is the base
+ * style (the ambient `LocalTextStyle` when `null`) and each of `color`, `fontSize`, `fontStyle`,
+ * `fontWeight`, `fontFamily`, `letterSpacing`, `textDecoration`, `textAlign` and `lineHeight` replaces
+ * one property of it, exactly as `SimpleText` does. With none of them set it is `LocalTextStyle.current`,
+ * the default of the Compose text field.
+ */
+@Composable
+fun TextFieldTileSchema.textStyle(): TextStyle = (typography?.toTextStyle() ?: LocalTextStyle.current).merge(
+    color = color?.toComposeColor() ?: Color.Unspecified,
+    fontSize = fontSize?.sp ?: TextUnit.Unspecified,
+    fontWeight = fontWeight?.toFontWeight(),
+    fontStyle = fontStyle?.toFontStyle(),
+    fontFamily = fontFamily?.toFontFamily(),
+    letterSpacing = letterSpacing?.sp ?: TextUnit.Unspecified,
+    textDecoration = textDecoration?.toTextDecoration(),
+    textAlign = textAlign?.toTextAlign() ?: TextAlign.Unspecified,
+    lineHeight = lineHeight?.sp ?: TextUnit.Unspecified
+)
 
 /**
  * Converts this `TextField`'s own nested `keyboardOptions` schema into a Compose [KeyboardOptions] —

@@ -12,9 +12,18 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnKeyboardSend
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnLeadingIconClickEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTextChangedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTrailingIconClickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
+import dev.catbit.mosaic.core.data.schemas.text.FontFamilySchema
+import dev.catbit.mosaic.core.data.schemas.text.FontStyleSchema
+import dev.catbit.mosaic.core.data.schemas.text.FontWeightSchema
+import dev.catbit.mosaic.core.data.schemas.text.TextAlignSchema
+import dev.catbit.mosaic.core.data.schemas.text.TextDecorationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.TextFieldColorsSchema
+import dev.catbit.mosaic.core.data.schemas.typography.TypographySchema
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableList
@@ -53,6 +62,25 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * **Value production:** the holder exposes the current [value] under a caller-chosen key so
  * `GetData` / `EvaluateData` events can read this field by its [id]. An empty value produces
  * no entry at all rather than an empty string.
+ *
+ * **Appearance:** [shape] replaces the container shape (`null` keeps the default shape of the [kind])
+ * and [colors] overrides the field colors — each color set replaces the matching color of the
+ * default colors (`TextFieldDefaults.colors()` / `OutlinedTextFieldDefaults.colors()`), every one left
+ * `null` keeps that default.
+ *
+ * **Read-only:** [readOnly] set to `true` stops the text from being edited while the field can still
+ * be focused and selected. `null` is `false`.
+ *
+ * **Text style:** the typed text is styled by [typography] as the base style (`null` keeps the ambient
+ * `LocalTextStyle`) with [color], [fontSize], [fontStyle], [fontWeight], [fontFamily], [letterSpacing],
+ * [textDecoration], [textAlign] and [lineHeight] each replacing one property of it — the same fields,
+ * types and meaning as `SimpleText`. [fontSize], [letterSpacing] and [lineHeight] are in sp.
+ *
+ * **Single line:** there is no single-line flag; `maxLines = 1` is the equivalent. It limits the field
+ * to one line but, unlike Compose's `singleLine`, the field is not a horizontally scrolling single-line
+ * field.
+ *
+ * **Keyboard actions:** the Compose `keyboardActions` are the `OnKeyboard*` triggers below.
  */
 @Immutable
 @Triggers(
@@ -92,7 +120,20 @@ data class TextFieldTileSchema(
     @SerialName("kind") val kind: Kind,
     @SerialName("state") val state: State,
     @SerialName("keyboardOptions") val keyboardOptions: KeyboardOptions?,
-    @SerialName("visualTransformation") val visualTransformation: VisualTransformation?
+    @SerialName("visualTransformation") val visualTransformation: VisualTransformation?,
+    @SerialName("shape") val shape: ShapeSchema? = null,
+    @SerialName("colors") val colors: TextFieldColorsSchema? = null,
+    @SerialName("readOnly") val readOnly: Boolean? = null,
+    @SerialName("color") val color: ColorSchema? = null,
+    @SerialName("typography") val typography: TypographySchema? = null,
+    @SerialName("fontSize") val fontSize: Float? = null,
+    @SerialName("fontStyle") val fontStyle: FontStyleSchema? = null,
+    @SerialName("fontWeight") val fontWeight: FontWeightSchema? = null,
+    @SerialName("fontFamily") val fontFamily: FontFamilySchema? = null,
+    @SerialName("letterSpacing") val letterSpacing: Float? = null,
+    @SerialName("textDecoration") val textDecoration: TextDecorationSchema? = null,
+    @SerialName("textAlign") val textAlign: TextAlignSchema? = null,
+    @SerialName("lineHeight") val lineHeight: Float? = null
 ) : TileSchema {
 
     enum class Kind {

@@ -1,8 +1,17 @@
 package dev.catbit.mosaic.server.builder.tile.builders.inputs
 
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
+import dev.catbit.mosaic.core.data.schemas.text.FontFamilySchema
+import dev.catbit.mosaic.core.data.schemas.text.FontStyleSchema
+import dev.catbit.mosaic.core.data.schemas.text.FontWeightSchema
+import dev.catbit.mosaic.core.data.schemas.text.TextAlignSchema
+import dev.catbit.mosaic.core.data.schemas.text.TextDecorationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.TextFieldColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.TextFieldTileSchema
+import dev.catbit.mosaic.core.data.schemas.typography.TypographySchema
 import dev.catbit.mosaic.core.extensions.randomId
 import kotlinx.collections.immutable.toImmutableList
 import dev.catbit.mosaic.server.builder.event.EventSchemaBuilderScope
@@ -33,7 +42,20 @@ internal class TextFieldTileSchemaBuilder(
     private val kind: TextFieldTileSchema.Kind,
     private val state: TextFieldTileSchema.State,
     private val keyboardOptions: TextFieldTileSchema.KeyboardOptions?,
-    private val visualTransformation: TextFieldTileSchema.VisualTransformation?
+    private val visualTransformation: TextFieldTileSchema.VisualTransformation?,
+    private val shape: ShapeSchema?,
+    private val colors: TextFieldColorsSchema?,
+    private val readOnly: Boolean?,
+    private val color: ColorSchema?,
+    private val typography: TypographySchema?,
+    private val fontSize: Float?,
+    private val fontStyle: FontStyleSchema?,
+    private val fontWeight: FontWeightSchema?,
+    private val fontFamily: FontFamilySchema?,
+    private val letterSpacing: Float?,
+    private val textDecoration: TextDecorationSchema?,
+    private val textAlign: TextAlignSchema?,
+    private val lineHeight: Float?
 ) : TileSchemaBuilder<TextFieldTileSchema>() {
 
     override fun build() = TextFieldTileSchema(
@@ -58,7 +80,20 @@ internal class TextFieldTileSchemaBuilder(
         kind = kind,
         state = state,
         keyboardOptions = keyboardOptions,
-        visualTransformation = visualTransformation
+        visualTransformation = visualTransformation,
+        shape = shape,
+        colors = colors,
+        readOnly = readOnly,
+        color = color,
+        typography = typography,
+        fontSize = fontSize,
+        fontStyle = fontStyle,
+        fontWeight = fontWeight,
+        fontFamily = fontFamily,
+        letterSpacing = letterSpacing,
+        textDecoration = textDecoration,
+        textAlign = textAlign,
+        lineHeight = lineHeight
     )
 }
 
@@ -103,6 +138,19 @@ internal class TextFieldTileSchemaBuilder(
  * @param state Visual state of the field — [normalTextField] or [errorTextField]. Defaults to normal.
  * @param keyboardOptions Keyboard configuration built with [keyboardOptions]. Defaults to none (platform defaults).
  * @param visualTransformation Text masking applied to the displayed value, built with [keyboardVisualTransformationNone], [keyboardVisualTransformationPassword] or [keyboardVisualTransformationCustom]. Defaults to none.
+ * @param shape Shape of the field container (and of the outline of an outlined field), built with the shape helpers. Defaults to none (keeps the default shape of the kind).
+ * @param colors Overrides of the field colors, built with [textFieldColors]. Every color left unset keeps the Compose default. Defaults to none.
+ * @param readOnly Whether the text cannot be edited while the field can still be focused and selected. Defaults to none (editable).
+ * @param color Color of the typed text. Defaults to none (uses the text color of the field colors).
+ * @param typography Base text style of the typed text. Defaults to none (uses the ambient default).
+ * @param fontSize Font size override of the typed text, in sp. Defaults to none (uses the base style's size).
+ * @param fontStyle Font style override of the typed text (e.g. italic). Defaults to none (uses the base style's).
+ * @param fontWeight Font weight override of the typed text. Defaults to none (uses the base style's).
+ * @param fontFamily Font family override of the typed text. Defaults to none (uses the base style's).
+ * @param letterSpacing Letter spacing override of the typed text, in sp. Defaults to none (uses the base style's).
+ * @param textDecoration Text decoration override of the typed text (e.g. underline). Defaults to none (uses the base style's).
+ * @param textAlign Text alignment override of the typed text. Defaults to none (uses the base style's).
+ * @param lineHeight Line height override of the typed text, in sp. Defaults to none (uses the base style's).
  */
 fun TileSchemaBuilderScope.TextField(
     id: String = randomId(),
@@ -126,7 +174,20 @@ fun TileSchemaBuilderScope.TextField(
     kind: TextFieldTileSchema.Kind = outlinedTextField(),
     state: TextFieldTileSchema.State = normalTextField(),
     keyboardOptions: TextFieldTileSchema.KeyboardOptions? = null,
-    visualTransformation: TextFieldTileSchema.VisualTransformation? = null
+    visualTransformation: TextFieldTileSchema.VisualTransformation? = null,
+    shape: ShapeSchema? = null,
+    colors: TextFieldColorsSchema? = null,
+    readOnly: Boolean? = null,
+    color: ColorSchema? = null,
+    typography: TypographySchema? = null,
+    fontSize: Float? = null,
+    fontStyle: FontStyleSchema? = null,
+    fontWeight: FontWeightSchema? = null,
+    fontFamily: FontFamilySchema? = null,
+    letterSpacing: Float? = null,
+    textDecoration: TextDecorationSchema? = null,
+    textAlign: TextAlignSchema? = null,
+    lineHeight: Float? = null
 ) {
     addBuilder(
         TextFieldTileSchemaBuilder(
@@ -151,7 +212,20 @@ fun TileSchemaBuilderScope.TextField(
             kind = kind,
             state = state,
             keyboardOptions = keyboardOptions,
-            visualTransformation = visualTransformation
+            visualTransformation = visualTransformation,
+            shape = shape,
+            colors = colors,
+            readOnly = readOnly,
+            color = color,
+            typography = typography,
+            fontSize = fontSize,
+            fontStyle = fontStyle,
+            fontWeight = fontWeight,
+            fontFamily = fontFamily,
+            letterSpacing = letterSpacing,
+            textDecoration = textDecoration,
+            textAlign = textAlign,
+            lineHeight = lineHeight
         )
     )
 }

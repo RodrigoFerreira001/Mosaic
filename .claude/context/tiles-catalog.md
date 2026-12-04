@@ -499,7 +499,7 @@ TimePicker(
 
 ### `TextField`
 
-Renders a Material 3 text input field. `kind` picks the composable: `FILLED` → `TextField`, `OUTLINED` → `OutlinedTextField`. `label`, `prefixText`, `suffixText`, `supportingText` and `placeholder` render only when non-null.
+Renders a Material 3 text input field. `kind` picks the composable: `FILLED` → `TextField`, `OUTLINED` → `OutlinedTextField`. `label`, `prefixText`, `suffixText`, `supportingText` and `placeholder` render only when non-null. `shape`, `colors`, `readOnly` and the text style fields override the matching Compose parameters; each one left out keeps the default of the selected `kind`.
 
 **Parameters:**
 
@@ -522,6 +522,19 @@ Renders a Material 3 text input field. `kind` picks the composable: `FILLED` →
 | `state` | `State` (`NORMAL`/`ERROR`) | `normalTextField()` | `ERROR` switches the field into Material's error styling. |
 | `keyboardOptions` | `KeyboardOptions?` | `null` | Capitalization, keyboard type, IME action, autocorrect, show-on-focus — see helpers below. |
 | `visualTransformation` | `VisualTransformation?` | `null` | `None`, `Password` (dots) via `keyboardVisualTransformationPassword()`, or `Custom(mask)` via `keyboardVisualTransformationCustom(mask)`. |
+| `shape` | `ShapeSchema?` | `null` | Shape of the field container (and of the outline of an outlined field) — `roundedCornerShape(...)`, `cutCornerShape(...)`, `themeShape(themeShapeMedium())`, .... `null` keeps the default shape of the `kind`. |
+| `colors` | `TextFieldColorsSchema?` | `null` | Text, container, cursor, indicator, icon, label, placeholder, prefix, suffix and supporting text colors per state — `textFieldColors(...)`. Each color set replaces the matching color of the default colors; the rest keep the default. |
+| `readOnly` | `Boolean?` | `null` | `true` stops the text from being edited while the field can still be focused and selected. `null` is `false`. |
+| `color` | `ColorSchema?` | `null` | Color of the typed text, over the text color of `colors`. |
+| `typography` | `TypographySchema?` | `null` | Base text style of the typed text. `null` keeps the ambient `LocalTextStyle`. |
+| `fontSize` | `Float?` | `null` | Font size of the typed text, in sp, over the base style. |
+| `fontStyle` | `FontStyleSchema?` | `null` | Font style (`NORMAL`/`ITALIC`) of the typed text, over the base style. |
+| `fontWeight` | `FontWeightSchema?` | `null` | Font weight of the typed text, over the base style. |
+| `fontFamily` | `FontFamilySchema?` | `null` | Font family of the typed text, over the base style. |
+| `letterSpacing` | `Float?` | `null` | Letter spacing of the typed text, in sp, over the base style. |
+| `textDecoration` | `TextDecorationSchema?` | `null` | Text decoration of the typed text, over the base style. |
+| `textAlign` | `TextAlignSchema?` | `null` | Text alignment of the typed text, over the base style. |
+| `lineHeight` | `Float?` | `null` | Line height of the typed text, in sp, over the base style. |
 
 **DSL example:**
 ```kotlin
@@ -535,7 +548,7 @@ TextField(
 
 **Triggers fired:** `OnTextChanged` (every keystroke where the text actually changes vs. `value`, new text as incoming data) — plus, depending on `keyboardOptions.imeAction`, exactly one of `OnKeyboardDone`/`OnKeyboardGo`/`OnKeyboardNext`/`OnKeyboardPrevious`/`OnKeyboardSearch`/`OnKeyboardSend` — plus `OnLeadingIconClick`/`OnTrailingIconClick`, only when the matching `clickable*Icon` flag is `true`.
 
-**Notes:** `clickableTrailingIcon` defaults to `true` while `clickableLeadingIcon` defaults to `false` — a real asymmetry, not an oversight (matches the common "clear button on the right" pattern). The renderer re-syncs its local cursor state whenever the server pushes a new `value` (e.g. via `UpdateTiles`), placing the caret at the end of the new text — editing a field the user is actively focused on can move their cursor. `GetData`/`EvaluateData` see no entry at all when `value` is empty, not an empty string.
+**Notes:** the ten text style fields are the same fields, types and meaning as on `SimpleText`: `typography` is the base style and each other field replaces one property of it. There is no `singleLine` field — `maxLines = 1` is the equivalent, and unlike Compose's `singleLine` the field limits the line count but does not scroll horizontally. The Compose `keyboardActions` are the `OnKeyboard*` triggers above. `clickableTrailingIcon` defaults to `true` while `clickableLeadingIcon` defaults to `false` — a real asymmetry, not an oversight (matches the common "clear button on the right" pattern). The renderer re-syncs its local cursor state whenever the server pushes a new `value` (e.g. via `UpdateTiles`), placing the caret at the end of the new text — editing a field the user is actively focused on can move their cursor. `GetData`/`EvaluateData` see no entry at all when `value` is empty, not an empty string.
 
 ## Images & icons
 
