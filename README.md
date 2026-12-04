@@ -48,7 +48,7 @@ All three modules (and the optional `mosaic-ksp` processor, see [Trigger registr
 **`gradle/libs.versions.toml`**
 ```toml
 [versions]
-mosaic = "1.8.0"
+mosaic = "2.2.0"
 
 [libraries]
 mosaic-core = { module = "dev.catbit:mosaic-core", version.ref = "mosaic" }
@@ -67,8 +67,8 @@ Or with direct coordinates:
 
 ```kotlin
 dependencies {
-    implementation("dev.catbit:mosaic-core:1.8.0")
-    implementation("dev.catbit:mosaic-server:1.8.0")
+    implementation("dev.catbit:mosaic-core:2.2.0")
+    implementation("dev.catbit:mosaic-server:2.2.0")
 }
 ```
 
@@ -79,7 +79,7 @@ That's the whole backend footprint — `mosaic-server` is a plain JVM library, n
 **`gradle/libs.versions.toml`**
 ```toml
 [versions]
-mosaic = "1.8.0"
+mosaic = "2.2.0"
 
 [libraries]
 mosaic-core = { module = "dev.catbit:mosaic-core", version.ref = "mosaic" }
@@ -102,8 +102,8 @@ Or with direct coordinates:
 
 ```kotlin
 commonMain.dependencies {
-    implementation("dev.catbit:mosaic-core:1.8.0")
-    implementation("dev.catbit:mosaic-client:1.8.0")
+    implementation("dev.catbit:mosaic-core:2.2.0")
+    implementation("dev.catbit:mosaic-client:2.2.0")
 }
 ```
 
@@ -132,7 +132,7 @@ ksp {
 }
 
 dependencies {
-    add("kspCommonMainMetadata", "dev.catbit:mosaic-ksp:1.8.0")
+    add("kspCommonMainMetadata", "dev.catbit:mosaic-ksp:2.2.0")
 }
 
 kotlin.sourceSets.commonMain {

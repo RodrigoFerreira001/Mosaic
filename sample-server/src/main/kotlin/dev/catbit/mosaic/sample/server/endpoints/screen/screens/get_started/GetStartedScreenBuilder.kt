@@ -216,7 +216,7 @@ object GetStartedScreenBuilder : ScreenBuilder {
                     code = """
                         // gradle/libs.versions.toml
                         [versions]
-                        mosaic = "1.8.0"
+                        mosaic = "2.2.0"
 
                         [libraries]
                         mosaic-core = { module = "dev.catbit:mosaic-core", version.ref = "mosaic" }
@@ -230,8 +230,8 @@ object GetStartedScreenBuilder : ScreenBuilder {
 
                         // Or with direct coordinates:
                         dependencies {
-                            implementation("dev.catbit:mosaic-core:1.8.0")
-                            implementation("dev.catbit:mosaic-server:1.8.0")
+                            implementation("dev.catbit:mosaic-core:2.2.0")
+                            implementation("dev.catbit:mosaic-server:2.2.0")
                         }
                     """.trimIndent(),
                     language = CodeViewerTileSchema.Language.KOTLIN,
@@ -257,7 +257,7 @@ object GetStartedScreenBuilder : ScreenBuilder {
                     code = """
                         // gradle/libs.versions.toml
                         [versions]
-                        mosaic = "1.8.0"
+                        mosaic = "2.2.0"
 
                         [libraries]
                         mosaic-core = { module = "dev.catbit:mosaic-core", version.ref = "mosaic" }
@@ -275,8 +275,8 @@ object GetStartedScreenBuilder : ScreenBuilder {
 
                         // Or with direct coordinates:
                         commonMain.dependencies {
-                            implementation("dev.catbit:mosaic-core:1.8.0")
-                            implementation("dev.catbit:mosaic-client:1.8.0")
+                            implementation("dev.catbit:mosaic-core:2.2.0")
+                            implementation("dev.catbit:mosaic-client:2.2.0")
                         }
                     """.trimIndent(),
                     language = CodeViewerTileSchema.Language.KOTLIN,
@@ -330,7 +330,7 @@ object GetStartedScreenBuilder : ScreenBuilder {
                         }
 
                         dependencies {
-                            add("kspCommonMainMetadata", "dev.catbit:mosaic-ksp:1.8.0")
+                            add("kspCommonMainMetadata", "dev.catbit:mosaic-ksp:2.2.0")
                         }
 
                         kotlin.sourceSets.commonMain {

@@ -21,9 +21,9 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | Switch | inputs | 6 | 0 | 1 | parity-inputs |
 | RadioButton | inputs | 5 | 0 | 1 | parity-inputs |
 | TextField | inputs | 22 | 0 | 1 | parity-inputs |
-| DropdownList | inputs | 21 | 0 | 2 | parity-inputs |
-| DatePicker | inputs | 18 | 1 | 3 | parity-inputs |
-| TimePicker | inputs | 15 | 1 | 1 | parity-inputs |
+| DropdownList | inputs | 25 | 0 | 2 | parity-inputs |
+| DatePicker | inputs | 22 | 1 | 3 | parity-inputs |
+| TimePicker | inputs | 19 | 1 | 1 | parity-inputs |
 | SimpleText | media-text | 17 | 0 | 1 | parity-media-text |
 | Icon | media-text | 3 | 1 | 0 | parity-media-text |
 | Image | media-text | 6 | 1 | 0 | parity-media-text |
@@ -59,7 +59,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (48 tiles)** | | 327 | 125 | 41 | |
+| **Total (48 tiles)** | | 339 | 125 | 41 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -300,6 +300,17 @@ Schema `DropdownListTileSchema`, serial name `DropdownList`, package `inputs`. F
 
 The anchor is a TextField or OutlinedTextField chosen by `kind`; it carries `label`, `placeholder`, `shape` and `colors` with the TextField names, and the rest of its parameters are tracked in the TextField entry. The menu is `ExposedDropdownMenu`; its fields take the `menu` prefix and the items' fields the `item` prefix.
 
+### Anchor field (`TextField` / `OutlinedTextField`)
+
+The four anchor parameters the tile exposes; the rest of the field is tracked in the TextField entry.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `label` | `@Composable (() -> Unit)?` | mapped | label |
+| `placeholder` | `@Composable (() -> Unit)?` | mapped | placeholder |
+| `shape` | `Shape` | mapped | shape |
+| `colors` | `TextFieldColors` | mapped | colors |
+
 ### `ExposedDropdownMenuBox`  ·  source: ExposedDropdownMenu.kt:135
 
 | Parameter | Type | Status | Carried by / planned change |
@@ -348,6 +359,17 @@ Schema `DatePickerTileSchema`, serial name `DatePicker`, package `inputs`. Field
 
 The trigger field is a TextField or OutlinedTextField chosen by `kind`; it carries `label`, `placeholder`, `shape` and `colors` with the TextField names, and the rest of its parameters are tracked in the TextField entry. The dialog fields take the `dialog` prefix and the picker fields the `picker` prefix.
 
+### Anchor field (`TextField` / `OutlinedTextField`)
+
+The four anchor parameters the tile exposes; the rest of the field is tracked in the TextField entry.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `label` | `@Composable (() -> Unit)?` | mapped | label |
+| `placeholder` | `@Composable (() -> Unit)?` | mapped | placeholder |
+| `shape` | `Shape` | mapped | shape |
+| `colors` | `TextFieldColors` | mapped | colors |
+
 ### `DatePickerDialog`  ·  source: DatePickerDialog.kt:51
 
 | Parameter | Type | Status | Carried by / planned change |
@@ -393,6 +415,17 @@ Creation parameters of the hoisted `DatePickerState` the tile remembers.
 Schema `TimePickerTileSchema`, serial name `TimePicker`, package `inputs`. Fields: `expanded`, `selectedTime`, `enabled`, `kind`, `confirmLabel`, `cancelLabel`, `supportingText`, `state`, `iconStyle`, `label`, `placeholder`, `shape`, `colors`, `dialogShape`, `dialogContainerColor`, `dialogTitle`, `dialogDismissOnBackPress`, `dialogDismissOnClickOutside`, `pickerColors`, `pickerLayoutType`, `is24Hour`.
 
 The trigger field is a TextField or OutlinedTextField chosen by `kind`; it carries `label`, `placeholder`, `shape` and `colors` with the TextField names, and the rest of its parameters are tracked in the TextField entry. The dialog fields take the `dialog` prefix and the picker fields the `picker` prefix.
+
+### Anchor field (`TextField` / `OutlinedTextField`)
+
+The four anchor parameters the tile exposes; the rest of the field is tracked in the TextField entry.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `label` | `@Composable (() -> Unit)?` | mapped | label |
+| `placeholder` | `@Composable (() -> Unit)?` | mapped | placeholder |
+| `shape` | `Shape` | mapped | shape |
+| `colors` | `TextFieldColors` | mapped | colors |
 
 ### `TimePickerDialog`  ·  source: TimePickerDialog.kt:67
 

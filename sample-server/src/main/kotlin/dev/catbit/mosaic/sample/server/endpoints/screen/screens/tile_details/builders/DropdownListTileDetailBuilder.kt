@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
 import dev.catbit.mosaic.server.builder.color.color
@@ -156,6 +157,13 @@ object DropdownListTileDetailBuilder : TileDetailBuilder {
                         selectedOptionId = "a",
                         label = "Content width",
                         menuMatchAnchorWidth = false
+                    )
+                    DropdownList(
+                        options = listOf(selectOption("a", "Option A"), selectOption("b", "Option B")),
+                        selectedOptionId = "a",
+                        label = "Tonal elevation",
+                        menuContainerColor = color(ColorSchema.Theme.Color.SURFACE),
+                        menuTonalElevation = elevation(12)
                     )
                 }
             }

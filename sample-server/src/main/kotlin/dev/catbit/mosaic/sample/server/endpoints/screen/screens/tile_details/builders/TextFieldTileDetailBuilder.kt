@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.core.data.schemas.text.FontFamilySchema
 import dev.catbit.mosaic.core.data.schemas.text.FontStyleSchema
 import dev.catbit.mosaic.core.data.schemas.text.FontWeightSchema
 import dev.catbit.mosaic.core.data.schemas.text.TextAlignSchema
@@ -363,6 +364,13 @@ object TextFieldTileDetailBuilder : TileDetailBuilder {
                             textDecoration = TextDecorationSchema.UNDERLINE,
                             textAlign = TextAlignSchema.CENTER,
                             letterSpacing = 2f
+                        )
+                    }
+                    LabeledField("fontFamily = MONOSPACE") {
+                        TextField(
+                            label = "Code",
+                            value = "val answer = 42",
+                            fontFamily = FontFamilySchema.MONOSPACE
                         )
                     }
                     LabeledField("fontSize = 22 and lineHeight = 32") {

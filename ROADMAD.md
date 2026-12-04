@@ -21,9 +21,12 @@ Run through OpenSpec, one change per line, in this order. The Compose/Material 3
   `horizontalArrangement` and `contentPadding` on all four, and `avatar` on the input chip (a child tile in the slot
   Compose gives it, with the holder, builder and renderer handling for a child that `NavigationRail.header` already
   has). Additive: the framework is 2.1.0.
-- [ ] **`parity-inputs`** — Checkbox, Switch, RadioButton, TextField, DropdownList, DatePicker, TimePicker: colors,
-  `thumbContent`, text field text style, keyboard actions and single line, date and time picker options. Flips
-  the inputs rows.
+- [x] **`parity-inputs`** — Checkbox, Switch, RadioButton, TextField, DropdownList, DatePicker, TimePicker: `colors` on
+  the three controls and `thumbIcon` on the switch; `shape`, `colors`, `readOnly` and the text style on the text
+  field (`maxLines = 1` is the single-line equivalent, the keyboard actions are the `OnKeyboard*` triggers); the
+  anchor, menu and item fields of the dropdown with option icons; the anchor, dialog, picker and state fields of the
+  date and time pickers (`yearRange`, `displayMode`, `is24Hour`, `pickerLayoutType`). `selectableDates`,
+  `dateFormatter` and the dialog mode toggle button are not carried. Additive: the framework is 2.2.0.
 - [ ] **`parity-media-text`** — SimpleText, Icon, Image, AsyncImage, Badge: **make leaf tiles clickable** (`SimpleText`,
   `Image`, `AsyncImage`, `Icon` and `Badge` render no interaction today; pass `onClick(events)` /
   `onLongPress(events)` from `TileRenderingScopeExtensions.kt` into `styledWith` and add `OnClick` / `OnLongPress`
