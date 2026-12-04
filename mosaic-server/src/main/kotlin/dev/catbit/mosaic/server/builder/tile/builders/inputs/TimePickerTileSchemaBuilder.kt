@@ -1,6 +1,10 @@
 package dev.catbit.mosaic.server.builder.tile.builders.inputs
 
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.TextFieldColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.TimePickerColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.TimePickerTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
 import dev.catbit.mosaic.server.builder.event.EventSchemaBuilderScope
@@ -23,7 +27,19 @@ internal class TimePickerTileSchemaBuilder(
     private val cancelLabel: String,
     private val supportingText: String?,
     private val state: TimePickerTileSchema.State,
-    private val iconStyle: TimePickerTileSchema.Style
+    private val iconStyle: TimePickerTileSchema.Style,
+    private val label: String?,
+    private val placeholder: String?,
+    private val shape: ShapeSchema?,
+    private val colors: TextFieldColorsSchema?,
+    private val dialogShape: ShapeSchema?,
+    private val dialogContainerColor: ColorSchema?,
+    private val dialogTitle: String?,
+    private val dialogDismissOnBackPress: Boolean?,
+    private val dialogDismissOnClickOutside: Boolean?,
+    private val pickerColors: TimePickerColorsSchema?,
+    private val pickerLayoutType: TimePickerTileSchema.LayoutType?,
+    private val is24Hour: Boolean?
 ) : TileSchemaBuilder<TimePickerTileSchema>() {
 
     override fun build() = TimePickerTileSchema(
@@ -40,7 +56,19 @@ internal class TimePickerTileSchemaBuilder(
         cancelLabel = cancelLabel,
         supportingText = supportingText,
         state = state,
-        iconStyle = iconStyle
+        iconStyle = iconStyle,
+        label = label,
+        placeholder = placeholder,
+        shape = shape,
+        colors = colors,
+        dialogShape = dialogShape,
+        dialogContainerColor = dialogContainerColor,
+        dialogTitle = dialogTitle,
+        dialogDismissOnBackPress = dialogDismissOnBackPress,
+        dialogDismissOnClickOutside = dialogDismissOnClickOutside,
+        pickerColors = pickerColors,
+        pickerLayoutType = pickerLayoutType,
+        is24Hour = is24Hour
     )
 }
 
@@ -72,6 +100,18 @@ internal class TimePickerTileSchemaBuilder(
  * @param supportingText Helper text shown below the field. Defaults to none.
  * @param state Visual state of the field — normal or error. Defaults to normal.
  * @param iconStyle Glyph style variant of the leading `alarm` icon — outlined, rounded, or sharp. Defaults to outlined.
+ * @param label Floating label of the anchor field. Defaults to none.
+ * @param placeholder Placeholder of the anchor field. Defaults to none.
+ * @param shape Shape of the anchor field, built with the shape helpers. Defaults to none (keeps the default shape of the kind).
+ * @param colors Overrides of the anchor field colors, built with [textFieldColors]. Every color left unset keeps the Compose default. Defaults to none.
+ * @param dialogShape Shape of the time picker dialog. Defaults to none (keeps `TimePickerDialogDefaults.shape`).
+ * @param dialogContainerColor Container color of the dialog. Defaults to none (keeps `TimePickerDialogDefaults.containerColor`).
+ * @param dialogTitle Title shown in the dialog. Defaults to none (an empty title).
+ * @param dialogDismissOnBackPress Whether the back press closes the dialog. Defaults to none (`true`).
+ * @param dialogDismissOnClickOutside Whether a click outside closes the dialog. Defaults to none (`true`).
+ * @param pickerColors Overrides of the picker colors, built with [timePickerColors]. Every color left unset keeps `TimePickerDefaults.colors()`. Defaults to none.
+ * @param pickerLayoutType Layout of the picker — [verticalTimePickerLayout] or [horizontalTimePickerLayout]. Defaults to none (vertical).
+ * @param is24Hour Whether the picker is a 24-hour clock; `false` shows a 12-hour clock with an AM and PM choice. Defaults to none (24-hour).
  */
 fun TileSchemaBuilderScope.TimePicker(
     id: String = randomId(),
@@ -86,7 +126,19 @@ fun TileSchemaBuilderScope.TimePicker(
     cancelLabel: String,
     supportingText: String? = null,
     state: TimePickerTileSchema.State = normalTimePicker(),
-    iconStyle: TimePickerTileSchema.Style = outlinedTimePickerIcon()
+    iconStyle: TimePickerTileSchema.Style = outlinedTimePickerIcon(),
+    label: String? = null,
+    placeholder: String? = null,
+    shape: ShapeSchema? = null,
+    colors: TextFieldColorsSchema? = null,
+    dialogShape: ShapeSchema? = null,
+    dialogContainerColor: ColorSchema? = null,
+    dialogTitle: String? = null,
+    dialogDismissOnBackPress: Boolean? = null,
+    dialogDismissOnClickOutside: Boolean? = null,
+    pickerColors: TimePickerColorsSchema? = null,
+    pickerLayoutType: TimePickerTileSchema.LayoutType? = null,
+    is24Hour: Boolean? = null
 ) {
     addBuilder(
         TimePickerTileSchemaBuilder(
@@ -102,7 +154,19 @@ fun TileSchemaBuilderScope.TimePicker(
             cancelLabel = cancelLabel,
             supportingText = supportingText,
             state = state,
-            iconStyle = iconStyle
+            iconStyle = iconStyle,
+            label = label,
+            placeholder = placeholder,
+            shape = shape,
+            colors = colors,
+            dialogShape = dialogShape,
+            dialogContainerColor = dialogContainerColor,
+            dialogTitle = dialogTitle,
+            dialogDismissOnBackPress = dialogDismissOnBackPress,
+            dialogDismissOnClickOutside = dialogDismissOnClickOutside,
+            pickerColors = pickerColors,
+            pickerLayoutType = pickerLayoutType,
+            is24Hour = is24Hour
         )
     )
 }
@@ -128,3 +192,9 @@ fun roundedTimePickerIcon() = TimePickerTileSchema.Style.ROUNDED
 
 /** Sharp glyph style for the field's leading icon. */
 fun sharpTimePickerIcon() = TimePickerTileSchema.Style.SHARP
+
+/** The picker lays out its clock above its selectors. */
+fun verticalTimePickerLayout() = TimePickerTileSchema.LayoutType.VERTICAL
+
+/** The picker lays out its clock and its selectors side by side. */
+fun horizontalTimePickerLayout() = TimePickerTileSchema.LayoutType.HORIZONTAL

@@ -505,7 +505,7 @@ DatePicker(
 
 ### `TimePicker`
 
-Renders a read-only text field that opens a Material 3 `TimePickerDialog` when tapped. `kind` picks the field composable the same way as `DatePicker`. Always shows an `alarm` leading icon. The dialog is always 24-hour, vertical layout; typing is impossible.
+Renders a read-only text field that opens a Material 3 `TimePickerDialog` when tapped. `kind` picks the field composable the same way as `DatePicker`. Always shows an `alarm` leading icon; typing is impossible. The dialog is 24-hour and vertical unless `is24Hour` and `pickerLayoutType` say otherwise. The fields group by the part of the component they feed: the anchor field keeps the `TextField` names (`label`, `placeholder`, `shape`, `colors`), the dialog takes the `dialog…` fields, the picker the `picker…` fields and the state `is24Hour`. Each one left out keeps its default; `is24Hour` and `pickerLayoutType` keep what the tile always did (24-hour, vertical), not Compose's locale-based and adaptive defaults.
 
 **Parameters:**
 
@@ -519,6 +519,18 @@ Renders a read-only text field that opens a Material 3 `TimePickerDialog` when t
 | `supportingText` | `String?` | `null` | Helper text shown below the field. |
 | `state` | `State` (`NORMAL`/`ERROR`) | `normalTimePicker()` | `ERROR` switches the field into Material's error styling. |
 | `iconStyle` | `Style` (`OUTLINED`/`ROUNDED`/`SHARP`) | `outlinedTimePickerIcon()` | Glyph style variant of the leading `alarm` icon. |
+| `label` | `String?` | `null` | Floating label of the anchor field. |
+| `placeholder` | `String?` | `null` | Placeholder of the anchor field. |
+| `shape` | `ShapeSchema?` | `null` | Shape of the anchor field. `null` keeps the default shape of the `kind`. |
+| `colors` | `TextFieldColorsSchema?` | `null` | Colors of the anchor field — `textFieldColors(...)`. Each color set replaces the matching color of the default colors; the rest keep the default. |
+| `dialogShape` | `ShapeSchema?` | `null` | Shape of the dialog. `null` keeps `TimePickerDialogDefaults.shape`. |
+| `dialogContainerColor` | `ColorSchema?` | `null` | Container color of the dialog. `null` keeps `TimePickerDialogDefaults.containerColor`. |
+| `dialogTitle` | `String?` | `null` | Title of the dialog. `null` keeps the empty title the tile always had. |
+| `dialogDismissOnBackPress` | `Boolean?` | `null` | Whether the back press closes the dialog. `null` is `true`. |
+| `dialogDismissOnClickOutside` | `Boolean?` | `null` | Whether a click outside closes the dialog. `null` is `true`. |
+| `pickerColors` | `TimePickerColorsSchema?` | `null` | Colors of the picker — `timePickerColors(...)`. Each color set replaces the matching color of `TimePickerDefaults.colors()`; the rest keep the default. |
+| `pickerLayoutType` | `LayoutType?` (`VERTICAL`/`HORIZONTAL`) | `null` | Layout of the picker — `verticalTimePickerLayout()`/`horizontalTimePickerLayout()`. `null` keeps vertical. |
+| `is24Hour` | `Boolean?` | `null` | `false` shows a 12-hour clock with an AM and PM choice. `null` keeps 24-hour. |
 
 **DSL example:**
 ```kotlin
@@ -526,13 +538,17 @@ TimePicker(
     id = "reminder_time",
     confirmLabel = "OK",
     cancelLabel = "Cancel",
-    iconStyle = roundedTimePickerIcon()
+    iconStyle = roundedTimePickerIcon(),
+    label = "Reminder",
+    is24Hour = false,
+    pickerLayoutType = horizontalTimePickerLayout(),
+    dialogContainerColor = color(themeColorSurfaceVariant())
 )
 ```
 
 **Triggers fired:** `OnTimePickerOpen` → `OnTimeSelected` (confirm pressed, ISO time string as incoming data) → `OnTimePickerClose` (always fires on any close path).
 
-**Notes:** same client-side open/confirm/cancel handling as `DatePicker`; `selectedTime` produces no `GetData`/`EvaluateData` entry when `null`.
+**Notes:** the confirmed time is always the ISO `HH:mm` string, whatever the format shown. The dialog's mode toggle button (clock to text input) is not carried. Only the two dismiss flags of `DialogProperties` are exposed, and the dialog keeps its platform-independent default width. Same client-side open/confirm/cancel handling as `DatePicker`; `selectedTime` produces no `GetData`/`EvaluateData` entry when `null`.
 
 ### `TextField`
 

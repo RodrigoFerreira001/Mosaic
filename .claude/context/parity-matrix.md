@@ -23,7 +23,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | TextField | inputs | 22 | 0 | 1 | parity-inputs |
 | DropdownList | inputs | 21 | 0 | 2 | parity-inputs |
 | DatePicker | inputs | 18 | 1 | 3 | parity-inputs |
-| TimePicker | inputs | 5 | 8 | 1 | parity-inputs |
+| TimePicker | inputs | 15 | 1 | 1 | parity-inputs |
 | SimpleText | media-text | 17 | 0 | 1 | parity-media-text |
 | Icon | media-text | 3 | 1 | 0 | parity-media-text |
 | Image | media-text | 6 | 1 | 0 | parity-media-text |
@@ -59,7 +59,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (48 tiles)** | | 317 | 132 | 41 | |
+| **Total (48 tiles)** | | 327 | 125 | 41 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -390,9 +390,9 @@ Creation parameters of the hoisted `DatePickerState` the tile remembers.
 
 ## TimePicker
 
-Schema `TimePickerTileSchema`, serial name `TimePicker`, package `inputs`. Fields: `expanded`, `selectedTime`, `enabled`, `kind`, `confirmLabel`, `cancelLabel`, `supportingText`, `state`, `iconStyle`.
+Schema `TimePickerTileSchema`, serial name `TimePicker`, package `inputs`. Fields: `expanded`, `selectedTime`, `enabled`, `kind`, `confirmLabel`, `cancelLabel`, `supportingText`, `state`, `iconStyle`, `label`, `placeholder`, `shape`, `colors`, `dialogShape`, `dialogContainerColor`, `dialogTitle`, `dialogDismissOnBackPress`, `dialogDismissOnClickOutside`, `pickerColors`, `pickerLayoutType`, `is24Hour`.
 
-The trigger field is a TextField or OutlinedTextField chosen by `kind`; its parameters are tracked in the TextField entry.
+The trigger field is a TextField or OutlinedTextField chosen by `kind`; it carries `label`, `placeholder`, `shape` and `colors` with the TextField names, and the rest of its parameters are tracked in the TextField entry. The dialog fields take the `dialog` prefix and the picker fields the `picker` prefix.
 
 ### `TimePickerDialog`  ·  source: TimePickerDialog.kt:67
 
@@ -400,14 +400,14 @@ The trigger field is a TextField or OutlinedTextField chosen by `kind`; its para
 |---|---|---|---|
 | `onDismissRequest` | `() -> Unit` | mapped | events |
 | `confirmButton` | `@Composable () -> Unit` | mapped | confirmLabel |
-| `title` | `@Composable () -> Unit` | missing | parity-inputs |
+| `title` | `@Composable () -> Unit` | mapped | dialogTitle |
 | `modifier` | `Modifier` | mapped | style |
-| `properties` | `DialogProperties` | missing | parity-inputs |
-| `modeToggleButton` | `@Composable (() -> Unit)?` | missing | parity-inputs |
+| `properties` | `DialogProperties` | mapped | dialogDismissOnBackPress, dialogDismissOnClickOutside (the other fields are not carried; `usePlatformDefaultWidth` is fixed to `false`) |
+| `modeToggleButton` | `@Composable (() -> Unit)?` | missing | front B (with `TimeInput`) |
 | `dismissButton` | `@Composable (() -> Unit)?` | mapped | cancelLabel |
-| `shape` | `Shape` | missing | parity-inputs |
-| `containerColor` | `Color` | missing | parity-inputs |
-| `content` | `@Composable ColumnScope.() -> Unit` | missing | parity-inputs |
+| `shape` | `Shape` | mapped | dialogShape |
+| `containerColor` | `Color` | mapped | dialogContainerColor |
+| `content` | `@Composable ColumnScope.() -> Unit` | mapped | the time picker |
 
 ### `TimePicker`  ·  source: TimePicker.kt:245
 
@@ -417,8 +417,18 @@ Expressive overload (experimental): `TimePicker` also exists with `shapes`; trac
 |---|---|---|---|
 | `state` | `TimePickerState` | not-serializable | hoisted state |
 | `modifier` | `Modifier` | mapped | style |
-| `colors` | `TimePickerColors` | missing | parity-inputs |
-| `layoutType` | `TimePickerLayoutType` | missing | parity-inputs |
+| `colors` | `TimePickerColors` | mapped | pickerColors |
+| `layoutType` | `TimePickerLayoutType` | mapped | pickerLayoutType (absent keeps vertical, not the adaptive Compose default) |
+
+### `rememberTimePickerState`  ·  source: TimePicker.kt:846
+
+Creation parameters of the hoisted `TimePickerState` the tile remembers.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `initialHour` | `Int` | mapped | selectedTime (ISO time) |
+| `initialMinute` | `Int` | mapped | selectedTime (ISO time) |
+| `is24Hour` | `Boolean` | mapped | is24Hour (absent keeps 24-hour, not the locale default) |
 
 ## SimpleText
 

@@ -5,11 +5,15 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.TimePickerDialogDefaults
 import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -17,10 +21,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import dev.catbit.material_symbols.MaterialSymbolStyle
+import dev.catbit.mosaic.client.extensions.dialogProperties
 import dev.catbit.mosaic.client.extensions.hasErrorState
 import dev.catbit.mosaic.client.extensions.hourMinuteToIsoTime
 import dev.catbit.mosaic.client.extensions.isoTimeToHourMinute
+import dev.catbit.mosaic.client.extensions.resolve
 import dev.catbit.mosaic.client.extensions.textOrNull
+import dev.catbit.mosaic.client.extensions.toComposeColor
+import dev.catbit.mosaic.client.extensions.toComposeShape
 import dev.catbit.mosaic.client.generated.resources.Res
 import dev.catbit.mosaic.client.generated.resources.mosaic_time_picker_alarm_icon_description
 import dev.catbit.mosaic.client.ui.composables.icon.Icon
@@ -59,6 +67,10 @@ object TimePickerTileRenderer : TileRenderer<TimePickerTileSchema> {
                 TimePickerTileSchema.Kind.FILLED -> {
                     TextField(
                         modifier = modifier,
+                        shape = shape?.toComposeShape() ?: TextFieldDefaults.shape,
+                        colors = colors.resolve(TextFieldDefaults.colors()),
+                        label = label.textOrNull(),
+                        placeholder = placeholder.textOrNull(),
                         value = selectedTime.orEmpty(),
                         onValueChange = {},
                         readOnly = true,
@@ -83,6 +95,10 @@ object TimePickerTileRenderer : TileRenderer<TimePickerTileSchema> {
                 TimePickerTileSchema.Kind.OUTLINED -> {
                     OutlinedTextField(
                         modifier = modifier,
+                        shape = shape?.toComposeShape() ?: OutlinedTextFieldDefaults.shape,
+                        colors = colors.resolve(OutlinedTextFieldDefaults.colors()),
+                        label = label.textOrNull(),
+                        placeholder = placeholder.textOrNull(),
                         value = selectedTime.orEmpty(),
                         onValueChange = {},
                         readOnly = true,
@@ -110,11 +126,11 @@ object TimePickerTileRenderer : TileRenderer<TimePickerTileSchema> {
                 val timePickerState = rememberTimePickerState(
                     initialHour = initialHourMinute?.first ?: 0,
                     initialMinute = initialHourMinute?.second ?: 0,
-                    is24Hour = true
+                    is24Hour = is24Hour ?: true
                 )
 
                 TimePickerDialog(
-                    title = {},
+                    title = { dialogTitle?.let { Text(it) } },
                     onDismissRequest = {
                         dispatchEvent(TimePickerTileEvents.OnTimePickerDismissRequest)
                         triggerEvent(EventTriggers.onTimePickerClose())
@@ -143,11 +159,18 @@ object TimePickerTileRenderer : TileRenderer<TimePickerTileSchema> {
                         ) {
                             Text(cancelLabel)
                         }
-                    }
+                    },
+                    shape = dialogShape?.toComposeShape() ?: TimePickerDialogDefaults.shape,
+                    containerColor = dialogContainerColor?.toComposeColor() ?: TimePickerDialogDefaults.containerColor,
+                    properties = dialogProperties(dialogDismissOnBackPress, dialogDismissOnClickOutside)
                 ) {
                     TimePicker(
                         state = timePickerState,
-                        layoutType = TimePickerLayoutType.Vertical
+                        colors = pickerColors.resolve(TimePickerDefaults.colors()),
+                        layoutType = when (pickerLayoutType) {
+                            TimePickerTileSchema.LayoutType.HORIZONTAL -> TimePickerLayoutType.Horizontal
+                            TimePickerTileSchema.LayoutType.VERTICAL, null -> TimePickerLayoutType.Vertical
+                        }
                     )
                 }
             }
