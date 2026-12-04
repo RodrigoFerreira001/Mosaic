@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.client.extensions.toComposeColor
-import dev.catbit.mosaic.client.extensions.toShape
+import dev.catbit.mosaic.client.extensions.toComposeShape
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
@@ -45,7 +45,7 @@ object TooltipTileRenderer : TileRenderer<TooltipTileSchema> {
                     PlainTooltip(
                         caretShape = if (showCaret) TooltipDefaults.caretShape() else null,
                         maxWidth = maxWidth?.dp ?: TooltipDefaults.plainTooltipMaxWidth,
-                        shape = shape?.toShape() ?: TooltipDefaults.plainTooltipContainerShape,
+                        shape = shape?.toComposeShape() ?: TooltipDefaults.plainTooltipContainerShape,
                         contentColor = contentColor?.toComposeColor() ?: TooltipDefaults.plainTooltipContentColor,
                         containerColor = containerColor?.toComposeColor() ?: TooltipDefaults.plainTooltipContainerColor
                     ) {

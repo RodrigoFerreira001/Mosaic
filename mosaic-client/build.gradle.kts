@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalWasmDsl::class)
 @file:Suppress("UnstableApiUsage")
 
+import org.jetbrains.compose.ExperimentalComposeLibrary
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -177,6 +178,12 @@ kotlin {
             implementation(libs.kotlin.test)
         }
 
+        jvmTest.dependencies {
+            implementation(compose.desktop.currentOs)
+            @OptIn(ExperimentalComposeLibrary::class)
+            implementation(compose.uiTest)
+        }
+
         wasmJsMain.dependencies {
             // Ktor
             implementation(libs.ktor.client.js)
@@ -220,4 +227,9 @@ compose {
         publicResClass = true
         packageOfResClass = "dev.catbit.mosaic.client.generated.resources"
     }
+}
+
+tasks.matching { it.name == "checkComposeUiTestConfigurationForWasmJs" }.configureEach {
+    // Compose UI tests exist only on the JVM target (jvmTest); this guard targets wasmJs UI tests this module does not have
+    enabled = false
 }

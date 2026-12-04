@@ -41,6 +41,20 @@ fun color(
     value = value
 )
 
+/**
+ * A theme-driven color like [color] with a single role, with [alpha] applied to the resolved role.
+ *
+ * @param value The Material 3 role, from one of the `themeColor*` tokens.
+ * @param alpha Opacity applied to the resolved role, from 0f to 1f; values outside the range are clamped.
+ */
+fun color(
+    value: ColorSchema.Theme.Color,
+    alpha: Float
+) = ColorSchema.Theme(
+    value = value,
+    alpha = alpha
+)
+
 /** Theme's primary color — the highest-emphasis accent, used on prominent components like filled buttons. */
 fun themeColorPrimary() = ColorSchema.Theme.Color.PRIMARY
 
@@ -145,3 +159,42 @@ fun themeColorSurfaceContainerHigh() = ColorSchema.Theme.Color.SURFACE_CONTAINER
 
 /** Theme's highest-emphasis surface container tone. */
 fun themeColorSurfaceContainerHighest() = ColorSchema.Theme.Color.SURFACE_CONTAINER_HIGHEST
+
+/** Theme's surface tint color, the tint Material uses to express tonal elevation on surfaces. */
+fun themeColorSurfaceTint() = ColorSchema.Theme.Color.SURFACE_TINT
+
+/** Theme's fixed primary color — keeps the same value in light and dark theme, for key components that must not shift with the color mode. */
+fun themeColorPrimaryFixed() = ColorSchema.Theme.Color.PRIMARY_FIXED
+
+/** Theme's dimmer fixed primary color — a lower-brightness companion of [themeColorPrimaryFixed] that is also the same in light and dark theme. */
+fun themeColorPrimaryFixedDim() = ColorSchema.Theme.Color.PRIMARY_FIXED_DIM
+
+/** Theme's color for content drawn on top of [themeColorPrimaryFixed] and [themeColorPrimaryFixedDim]. */
+fun themeColorOnPrimaryFixed() = ColorSchema.Theme.Color.ON_PRIMARY_FIXED
+
+/** Theme's lower-emphasis color for content drawn on top of [themeColorPrimaryFixed] and [themeColorPrimaryFixedDim]. */
+fun themeColorOnPrimaryFixedVariant() = ColorSchema.Theme.Color.ON_PRIMARY_FIXED_VARIANT
+
+/** Theme's fixed secondary color — keeps the same value in light and dark theme, for key components that must not shift with the color mode. */
+fun themeColorSecondaryFixed() = ColorSchema.Theme.Color.SECONDARY_FIXED
+
+/** Theme's dimmer fixed secondary color — a lower-brightness companion of [themeColorSecondaryFixed] that is also the same in light and dark theme. */
+fun themeColorSecondaryFixedDim() = ColorSchema.Theme.Color.SECONDARY_FIXED_DIM
+
+/** Theme's color for content drawn on top of [themeColorSecondaryFixed] and [themeColorSecondaryFixedDim]. */
+fun themeColorOnSecondaryFixed() = ColorSchema.Theme.Color.ON_SECONDARY_FIXED
+
+/** Theme's lower-emphasis color for content drawn on top of [themeColorSecondaryFixed] and [themeColorSecondaryFixedDim]. */
+fun themeColorOnSecondaryFixedVariant() = ColorSchema.Theme.Color.ON_SECONDARY_FIXED_VARIANT
+
+/** Theme's fixed tertiary color — keeps the same value in light and dark theme, for key components that must not shift with the color mode. */
+fun themeColorTertiaryFixed() = ColorSchema.Theme.Color.TERTIARY_FIXED
+
+/** Theme's dimmer fixed tertiary color — a lower-brightness companion of [themeColorTertiaryFixed] that is also the same in light and dark theme. */
+fun themeColorTertiaryFixedDim() = ColorSchema.Theme.Color.TERTIARY_FIXED_DIM
+
+/** Theme's color for content drawn on top of [themeColorTertiaryFixed] and [themeColorTertiaryFixedDim]. */
+fun themeColorOnTertiaryFixed() = ColorSchema.Theme.Color.ON_TERTIARY_FIXED
+
+/** Theme's lower-emphasis color for content drawn on top of [themeColorTertiaryFixed] and [themeColorTertiaryFixedDim]. */
+fun themeColorOnTertiaryFixedVariant() = ColorSchema.Theme.Color.ON_TERTIARY_FIXED_VARIANT

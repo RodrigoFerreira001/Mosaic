@@ -2,77 +2,78 @@
 
 Open work only. Completed items are tracked in the git history, not here.
 
-## Compose parity
+## Parity, observability and tests
 
-> Umbrella for the long-standing goal: *bring every Compose property to the tile*, so a
-> screen author on the server can reach what a Compose developer would reach on the client.
-> The entries below are what a tile-by-tile audit of the renderers turned up.
+Run through OpenSpec, one change per line, in this order. The Compose/Material 3 mapping of every tile lives in
+`.claude/context/parity-matrix.md`; each `parity-*` change flips its `missing` rows to `mapped`.
 
-### Interaction
+### A. Compose parity of the existing tiles
 
-- [ ] **Make leaf tiles clickable** — `SimpleText`, `Image`, `AsyncImage`, `Icon` and `Badge`
-  render no interaction at all, so any tap handling today means wrapping them in a `Box` or
-  `Card`. All the plumbing already exists: pass `onClick(events)` / `onLongPress(events)`
-  (`mosaic-client/.../extensions/TileRenderingScopeExtensions.kt`) into `styledWith`, the same
-  way the container tiles do, and add `OnClick` / `OnLongPress` to each schema's `@Triggers`.
-  Size: S.
+- [x] **`parity-foundations`** — the parity matrix, the non-serializable parameter catalog, `ElevationSchema`, the
+  per-Compose-type `*ColorsSchema` and `*ElevationSchema` types with their resolvers and DSL helpers, the
+  `ShapeSchema` cut-corner, percent and theme variants, and the missing `ColorSchema.Theme` roles plus alpha. Size: L.
+- [ ] **`parity-buttons`** — Button, IconButton, FloatingActionButton: colors, elevation, border, content padding,
+  shape (the `Button.shape` enum collides with Compose's `shape`: needs a decision), toggle variants of the icon
+  button, extended FAB. Flips the Button, IconButton and FloatingActionButton rows.
+- [ ] **`parity-chips`** — AssistChip, FilterChip, InputChip, SuggestionChip: colors, elevation, border, shape,
+  `avatar` on the input chip. Flips the four chip rows.
+- [ ] **`parity-inputs`** — Checkbox, Switch, RadioButton, TextField, DropdownList, DatePicker, TimePicker: colors,
+  `thumbContent`, text field text style, keyboard actions and single line, date and time picker options. Flips
+  the inputs rows.
+- [ ] **`parity-media-text`** — SimpleText, Icon, Image, AsyncImage, Badge: **make leaf tiles clickable** (`SimpleText`,
+  `Image`, `AsyncImage`, `Icon` and `Badge` render no interaction today; pass `onClick(events)` /
+  `onLongPress(events)` from `TileRenderingScopeExtensions.kt` into `styledWith` and add `OnClick` / `OnLongPress`
+  to each `@Triggers`), **rich text in `SimpleText`** (a serializable span model folded into an `AnnotatedString`,
+  with links and per-span styling; the largest schema surface of the group), color filter, filter quality and the
+  Coil placeholder, error and fallback. Size: L.
+- [ ] **`parity-containers`** — Box, Column, Row, FlowRow, LazyColumn, LazyRow, Grid, FlexBox, Card, Carousel, Pager,
+  PullToRefresh, SelectionContainer: content padding, reverse layout, scroll options, Card colors, elevation, border
+  and enabled; **long press on the remaining containers** (`FlowRow`, `FlexBox`, `LazyColumn`, `LazyRow`, `Card`,
+  `Carousel`, `Pager`; `Modifier.styledWith` already takes `onLongClick`); **`LocalBoxScope`** (eight tiles are a
+  `Box` under the hood and none publishes a scope, so children cannot reach `BoxScope.align` or `matchParentSize`;
+  likely needs a new `SizeSchema.Behavior.MatchParent`) and **per-child alignment inside `Box`**, which depends on it.
+- [ ] **`parity-navigation-bars`** — TopAppBar, BottomAppBar, NavigationBar, NavigationRail, Tabs: colors, window
+  insets, `alwaysShowLabel`, badges and indicators; **`TopAppBar` scroll behavior** (the `MEDIUM` and `LARGE`
+  variants never collapse because no `scrollBehavior` is passed; the bar and the scrollable content are sibling
+  tiles, so the behavior has to reach the scrollable tile's `nestedScroll`, probably through a CompositionLocal owned
+  by the Screen). Size: L.
+- [ ] **`parity-feedback`** — Menu, Popup, Tooltip, SearchBar, Circular and Linear progress indicators, and the screen
+  overlays: colors and shape of the overlays; **progress indicator colors** (`color` and `trackColor`, mirroring
+  `TooltipTileSchema`); **`SearchBar` expanded state and suggestions** (today only the input field; the workaround
+  is a `LazyColumn` driven by `filterChildrenByTerm`); **`Badge` as a slot** (not a `BadgedBox`; generalise
+  `TabsTileRenderer.badgedWith` so any host tile can carry a badge). Size: L.
+- [ ] **`parity-style`** — `StyleSchema`: `alpha`, `rotate`, `scale`, `offset`, `shadow`, `aspectRatio`, `zIndex`, all
+  optional; and the **hand pointer** on clickable tiles (`Modifier.handPointer()` exists in `HandPointer.kt` but
+  only the SearchBar uses it; `styledWith` owns the single `combinedClickable`, so applying it there covers every
+  tile). Size: S.
 
-- [ ] **Long press on the remaining containers** — long press is currently wired only on `Box`,
-  `Column`, `Row` and `Grid`. Still missing: `FlowRow`, `FlexBox`, `LazyColumn`, `LazyRow`,
-  `Card`, `Carousel`, `Pager`. `Modifier.styledWith` already takes an `onLongClick`, so this is
-  wiring plus documentation. Size: S.
+### B. Material 3 components without a tile
 
-- [ ] **Hand pointer on clickable tiles** — `Modifier.handPointer()` exists in
-  `mosaic-client/.../ui/modifiers/HandPointer.kt` but only the SearchBar uses it, so on desktop
-  and web a clickable tile shows the default cursor. Now that `styledWith` owns the single
-  `combinedClickable`, applying the pointer next to it covers every tile at once. Size: XS.
+Each change starts by listing the candidates from the matrix and asking which ones to build. Every new tile ships
+with the full Compose API from the first day.
 
-### Layout and scope
+- [ ] Slider and RangeSlider, SegmentedButton, ListItem, dividers, ExtendedFloatingActionButton, toggle buttons and
+  ButtonGroup, DateRangePicker, SecureTextField, LoadingIndicator.
+- [ ] Dialogs, sheets and drawers as tiles, Surface, Scaffold, SplitButton, TriStateCheckbox, vertical pagers and
+  lazy grids, extra carousels, TimeInput, native SearchBar.
+- [ ] Expressive: ShortNavigationBar, WideNavigationRail, FlexibleBottomAppBar, wavy progress, FloatingActionButtonMenu.
 
-- [ ] **`LocalBoxScope`** — eight tiles are a `Box` under the hood (`Box`, `Shimmer`,
-  `SelectionContainer`, `PullToRefresh`, `Menu`, `Popup`, `AdaptiveVisibility`,
-  `SystemBroadcastListener`) and none of them publishes a scope, so children can never reach
-  `BoxScope.align` or `matchParentSize` — while `Column`, `Row`, `FlowRow`, `Grid` and `FlexBox`
-  all expose theirs. The mechanism is uniform and already in place: add `LocalBoxScope` next to
-  the others in `mosaic-client/.../foundation/local_providers/`, provide it from the eight
-  renderers, and resolve it in `mosaic-client/.../ui/modifiers/Size.kt`, which is where
-  `SizeSchema.Behavior` turns into a scoped modifier (`Weight` → `RowScope.weight`, `Span` →
-  `GridScope.gridItem`, `Flex` → `FlexBoxScope.flex`). Likely needs a new
-  `SizeSchema.Behavior.MatchParent`. Size: M.
+### C. Observability of the logger
 
-- [ ] **Per-child alignment inside `Box`** — `BoxTileSchema.alignment` is a single
-  `contentAlignment` applied to every child; Compose allows each child its own `align`. Depends
-  on `LocalBoxScope` above. Size: S.
+- [ ] **`observability-logger`** — `MosaicLogger` accepts a `Throwable` (non-fatal reporting) next to `display`, the 20
+  event runners that fire an error trigger without logging, the swallowed errors in Room, the repository, payload
+  decoding and HTTP non-2xx, the platform actuals, `runSafely`'s silent default, and a severity policy.
 
-### Appearance
+### D. Unit tests with full coverage
 
-- [ ] **Progress indicator colors** — `CircularProgressIndicator` and `LinearProgressIndicator`
-  are stuck with the Material defaults. `StyleSchema` covers size, background and border but has
-  no notion of content color, so this needs per-tile fields: add `color` and `trackColor`
-  (`ColorSchema?`) to both schemas, mirroring how `TooltipTileSchema` already exposes
-  `contentColor` / `containerColor`. Size: S.
+- [ ] **`test-foundation`**, **`test-core`**, **`test-server`**, **`test-client-engine`**, **`test-client-runners`**,
+  **`test-client-data-network`**, **`test-client-renderers`**, **`test-sample`** — Kover with 100% on common logic and
+  compose ui-test on Desktop for the renderers; a PR workflow that runs `allTests` and `koverVerify`.
 
-- [ ] **Rich text in `SimpleText`** — the tile renders plain text only: no `AnnotatedString`,
-  no inline links, no per-span styling, no markdown. This is the largest schema surface in the
-  group, since it needs a serializable span model (ranges + style + optional link annotation)
-  and a renderer that folds it into an `AnnotatedString`. Size: L.
+### E. Test framework for server developers
 
-### Components
-
-- [ ] **`TopAppBar` scroll behavior** — the `MEDIUM` and `LARGE` variants never collapse because
-  no `scrollBehavior` is passed. The hard part is architectural rather than local: the app bar
-  and the scrollable content are sibling tiles, so a `TopAppBarScrollBehavior` created by the bar
-  has to reach the scrollable tile's `nestedScroll` — probably through a CompositionLocal owned
-  by the Screen. Size: L.
-
-- [ ] **`SearchBar` expanded state and suggestions** — the tile is only the input field: no
-  expanded state, no suggestion list. The current workaround is pairing it with a `LazyColumn`
-  driven by `filterChildrenByTerm`. Size: L.
-
-- [ ] **`Badge` as a slot** — `BadgeTileSchema` is a standalone badge, not a `BadgedBox`: it does
-  not attach to a sibling and has to be positioned by hand inside a `Box`. The slot pattern is
-  already proven by `TabsTileRenderer.badgedWith`, which attaches a badge to a tab's icon or
-  label; generalising it would let any host tile carry a badge. Size: M.
+- [ ] **`mosaic-server-test`** — a published module with assertions over the built tile and event tree, a trigger-chain
+  simulator that needs no UI, and contract checks.
 
 ## Platform
 

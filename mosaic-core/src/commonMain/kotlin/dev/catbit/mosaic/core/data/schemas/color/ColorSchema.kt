@@ -13,12 +13,15 @@ import kotlinx.serialization.Serializable
  *   `Color.Unspecified` without throwing.
  * - [Rgba] — Float components each in the `0f..1f` range. Maps directly to `Color(r, g, b, alpha)`.
  * - [Theme] — References a Material 3 color role from `MaterialTheme.colorScheme`. Adapts
- *   automatically to light/dark theme. Prefer this variant for all non-brand-specific UI.
+ *   automatically to light/dark theme. Prefer this variant for all non-brand-specific UI. An optional
+ *   [Theme.alpha] in `0f..1f` is applied to the resolved role (values outside the range are clamped);
+ *   when `null` the role is used unchanged and the field is absent from the JSON.
  *
  * **DSL helpers (mosaic-server):**
  * ```kotlin
  * color(themeColorPrimary())                  // Theme variant — preferred
  * color(hex = "#FF5722")                      // Hex variant (6-char)
+ * color(themeColorOnSurface(), alpha = 0.38f) // Theme variant with alpha
  * color(r = 1f, g = 0f, b = 0f, alpha = 1f)  // Rgba variant
  * ColorSchema.Hex("#FFAABBCC")                // Direct construction also valid
  * ```
@@ -33,13 +36,16 @@ import kotlinx.serialization.Serializable
  * `themeColorOutlineVariant()`, `themeColorScrim()`, `themeColorInverseSurface()`,
  * `themeColorInverseOnSurface()`, `themeColorInversePrimary()`, `themeColorSurfaceDim()`,
  * `themeColorSurfaceBright()`, `themeColorSurfaceContainerLowest()`, `themeColorSurfaceContainerLow()`,
- * `themeColorSurfaceContainer()`, `themeColorSurfaceContainerHigh()`, `themeColorSurfaceContainerHighest()`.
+ * `themeColorSurfaceContainer()`, `themeColorSurfaceContainerHigh()`, `themeColorSurfaceContainerHighest()`,
+ * `themeColorSurfaceTint()`, `themeColorPrimaryFixed()`, `themeColorPrimaryFixedDim()`,
+ * `themeColorOnPrimaryFixed()`, `themeColorOnPrimaryFixedVariant()`, `themeColorSecondaryFixed()`,
+ * `themeColorSecondaryFixedDim()`, `themeColorOnSecondaryFixed()`, `themeColorOnSecondaryFixedVariant()`,
+ * `themeColorTertiaryFixed()`, `themeColorTertiaryFixedDim()`, `themeColorOnTertiaryFixed()`,
+ * `themeColorOnTertiaryFixedVariant()`.
  */
 @Immutable
 @Serializable
 sealed interface ColorSchema {
-
-    // TODO BLUR?
 
     @Serializable
     @SerialName("hex")
@@ -59,7 +65,8 @@ sealed interface ColorSchema {
     @Serializable
     @SerialName("theme")
     data class Theme(
-        @SerialName("value") val value: Color
+        @SerialName("value") val value: Color,
+        @SerialName("alpha") val alpha: Float? = null
     ) : ColorSchema {
 
         enum class Color {
@@ -97,7 +104,20 @@ sealed interface ColorSchema {
             SURFACE_CONTAINER_LOW,
             SURFACE_CONTAINER,
             SURFACE_CONTAINER_HIGH,
-            SURFACE_CONTAINER_HIGHEST
+            SURFACE_CONTAINER_HIGHEST,
+            SURFACE_TINT,
+            PRIMARY_FIXED,
+            PRIMARY_FIXED_DIM,
+            ON_PRIMARY_FIXED,
+            ON_PRIMARY_FIXED_VARIANT,
+            SECONDARY_FIXED,
+            SECONDARY_FIXED_DIM,
+            ON_SECONDARY_FIXED,
+            ON_SECONDARY_FIXED_VARIANT,
+            TERTIARY_FIXED,
+            TERTIARY_FIXED_DIM,
+            ON_TERTIARY_FIXED,
+            ON_TERTIARY_FIXED_VARIANT
         }
     }
 }

@@ -1,0 +1,1275 @@
+# Parity matrix
+
+Material 3 version: `material3-1.12.0-alpha03` (`org.jetbrains.compose.material3:material3`), Compose Multiplatform `1.12.2`. Signatures for the Material 3 composables were read from the `material3-1.12.0-alpha03` sources jar. Composables marked **unverified** belong to foundation, foundation-layout, ui or Coil, whose sources were not read; their parameter lists come from the public API as known and must be re-checked before the owning `parity-*` change.
+
+Status per parameter: `mapped` (reachable from the schema, field named), `missing` (serializable, not carried yet, planned change named), `not-serializable` (category from the catalog below).
+
+Parameters shared by every composable are listed once here and not repeated: `modifier` is `mapped` through `style` for every tile; lambdas that report an interaction (`onClick`, `onValueChange`, ...) are `mapped` through `events` and the tile's triggers when the tile fires a trigger for them, otherwise `missing`.
+
+## Summary
+
+| Tile | Group | Mapped | Missing | Not serializable | Change |
+|---|---|---|---|---|---|
+| Button | buttons | 4 | 5 | 1 | parity-buttons |
+| IconButton | buttons | 4 | 3 | 1 | parity-buttons |
+| FloatingActionButton | buttons | 3 | 4 | 1 | parity-buttons |
+| AssistChip | chips | 6 | 6 | 1 | parity-chips |
+| FilterChip | chips | 7 | 6 | 1 | parity-chips |
+| InputChip | chips | 7 | 7 | 1 | parity-chips |
+| SuggestionChip | chips | 5 | 6 | 1 | parity-chips |
+| Checkbox | inputs | 4 | 1 | 1 | parity-inputs |
+| Switch | inputs | 4 | 2 | 1 | parity-inputs |
+| RadioButton | inputs | 4 | 1 | 1 | parity-inputs |
+| TextField | inputs | 16 | 6 | 1 | parity-inputs |
+| DropdownList | inputs | 8 | 4 | 1 | parity-inputs |
+| DatePicker | inputs | 5 | 11 | 1 | parity-inputs |
+| TimePicker | inputs | 5 | 8 | 1 | parity-inputs |
+| SimpleText | media-text | 17 | 0 | 1 | parity-media-text |
+| Icon | media-text | 3 | 1 | 0 | parity-media-text |
+| Image | media-text | 6 | 1 | 0 | parity-media-text |
+| AsyncImage | media-text | 8 | 4 | 0 | parity-media-text |
+| Box | containers | 3 | 1 | 0 | parity-containers |
+| Column | containers | 4 | 0 | 0 | parity-containers |
+| Row | containers | 4 | 0 | 0 | parity-containers |
+| FlowRow | containers | 5 | 3 | 0 | parity-containers |
+| Grid | containers | 3 | 0 | 0 | parity-containers |
+| FlexBox | containers | 3 | 0 | 0 | parity-containers |
+| LazyColumn | containers | 4 | 3 | 3 | parity-containers |
+| LazyRow | containers | 4 | 3 | 3 | parity-containers |
+| LazyTiles | containers | 2 | 2 | 0 | parity-containers |
+| Card | containers | 3 | 5 | 1 | parity-containers |
+| Carousel | containers | 5 | 4 | 2 | parity-containers |
+| Pager | containers | 6 | 3 | 6 | parity-containers |
+| PullToRefresh | containers | 4 | 4 | 1 | parity-containers |
+| SelectionContainer | containers | 2 | 0 | 0 | parity-containers |
+| Shimmer | containers | 2 | 2 | 0 | parity-containers |
+| AdaptiveVisibility | containers | 2 | 2 | 0 | parity-containers |
+| TopAppBar | navigation-bars | 8 | 12 | 0 | parity-navigation-bars |
+| BottomAppBar | navigation-bars | 3 | 5 | 0 | parity-navigation-bars |
+| NavigationBar | navigation-bars | 7 | 7 | 1 | parity-navigation-bars |
+| NavigationRail | navigation-bars | 11 | 16 | 1 | parity-navigation-bars |
+| Tabs | navigation-bars | 11 | 13 | 2 | parity-navigation-bars |
+| Badge | feedback | 2 | 2 | 0 | parity-feedback |
+| Menu | feedback | 9 | 10 | 2 | parity-feedback |
+| Popup | feedback | 5 | 0 | 0 | parity-feedback |
+| Tooltip | feedback | 10 | 7 | 1 | parity-feedback |
+| SearchBar | feedback | 2 | 6 | 0 | parity-feedback |
+| CircularProgressIndicator | feedback | 2 | 4 | 0 | parity-feedback |
+| LinearProgressIndicator | feedback | 2 | 3 | 0 | parity-feedback |
+| NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
+| SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
+| Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
+| **Total (48 tiles)** | | 244 | 193 | 38 | |
+
+Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
+
+## Button
+
+Schema `ButtonTileSchema`, serial name `Button`, package `buttons`. Fields: `text`, `icon`, `buttonType`, `shape`, `loading`, `enabled`, `iconPosition`.
+
+Content composables used: Text (see SimpleText), CircularProgressIndicator (loading).
+
+### `Button`, `ElevatedButton`, `FilledTonalButton`, `OutlinedButton`, `TextButton`  ·  source: Button.kt:138 (and siblings)
+
+Expressive overload (experimental): `Button` also exists with `shapes`; tracked in the Expressive section.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled, loading |
+| `shape` | `Shape` | missing | name collision: schema `shape` is an enum SQUARE/ROUNDED; needs developer decision |
+| `colors` | `ButtonColors` | missing | parity-buttons |
+| `elevation` | `ButtonElevation?` | missing | parity-buttons |
+| `border` | `BorderStroke?` | missing | parity-buttons |
+| `contentPadding` | `PaddingValues` | missing | parity-buttons |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable RowScope.() -> Unit` | mapped | text, icon, iconPosition, loading |
+
+## IconButton
+
+Schema `IconButtonTileSchema`, serial name `IconButton`, package `buttons`. Fields: `icon`, `buttonType`, `loading`, `enabled`.
+
+### `IconButton`, `FilledIconButton`, `FilledTonalIconButton`, `OutlinedIconButton`  ·  source: IconButton.kt:92 (and siblings)
+
+Expressive overload (experimental): `IconButton` also exists with `shapes`; tracked in the Expressive section.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled, loading |
+| `colors` | `IconButtonColors` | missing | parity-buttons |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable () -> Unit` | mapped | icon, loading |
+| `shape` | `Shape` | missing | parity-buttons (not on IconButton) |
+| `border` | `BorderStroke?` | missing | parity-buttons (not on IconButton, FilledIconButton, FilledTonalIconButton) |
+
+## FloatingActionButton
+
+Schema `FloatingActionButtonTileSchema`, serial name `FloatingActionButton`, package `buttons`. Fields: `icon`, `size`.
+
+### `FloatingActionButton`, `SmallFloatingActionButton`, `LargeFloatingActionButton`  ·  source: FloatingActionButton.kt:130 (and siblings)
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `modifier` | `Modifier` | mapped | style |
+| `shape` | `Shape` | missing | parity-buttons |
+| `containerColor` | `Color` | missing | parity-buttons |
+| `contentColor` | `Color` | missing | parity-buttons |
+| `elevation` | `FloatingActionButtonElevation` | missing | parity-buttons |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable () -> Unit` | mapped | icon |
+
+## AssistChip
+
+Schema `AssistChipTileSchema`, serial name `AssistChip`, package `chips`. Fields: `text`, `leadingIcon`, `trailingIcon`, `enabled`, `variant`.
+
+### `AssistChip`, `ElevatedAssistChip`  ·  source: Chip.kt:134 (and siblings)
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `label` | `@Composable () -> Unit` | mapped | text |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `leadingIcon` | `@Composable (() -> Unit)?` | mapped | leadingIcon |
+| `trailingIcon` | `@Composable (() -> Unit)?` | mapped | trailingIcon |
+| `shape` | `Shape` | missing | parity-chips |
+| `colors` | `ChipColors` | missing | parity-chips |
+| `elevation` | `ChipElevation?` | missing | parity-chips |
+| `border` | `BorderStroke?` | missing | parity-chips |
+| `horizontalArrangement` | `Arrangement.Horizontal` | missing | parity-chips |
+| `contentPadding` | `PaddingValues` | missing | parity-chips |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+## FilterChip
+
+Schema `FilterChipTileSchema`, serial name `FilterChip`, package `chips`. Fields: `text`, `selected`, `leadingIcon`, `trailingIcon`, `enabled`, `variant`.
+
+### `FilterChip`, `ElevatedFilterChip`  ·  source: Chip.kt:634 (and siblings)
+
+Expressive overload (experimental): `FilterChip` also exists with `shapes`; tracked in the Expressive section.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `selected` | `Boolean` | mapped | selected |
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `label` | `@Composable () -> Unit` | mapped | text |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `leadingIcon` | `@Composable (() -> Unit)?` | mapped | leadingIcon |
+| `trailingIcon` | `@Composable (() -> Unit)?` | mapped | trailingIcon |
+| `shape` | `Shape` | missing | parity-chips |
+| `colors` | `SelectableChipColors` | missing | parity-chips |
+| `elevation` | `SelectableChipElevation?` | missing | parity-chips |
+| `border` | `BorderStroke?` | missing | parity-chips |
+| `horizontalArrangement` | `Arrangement.Horizontal` | missing | parity-chips |
+| `contentPadding` | `PaddingValues` | missing | parity-chips |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+## InputChip
+
+Schema `InputChipTileSchema`, serial name `InputChip`, package `chips`. Fields: `text`, `selected`, `leadingIcon`, `trailingIcon`, `enabled`.
+
+### `InputChip`  ·  source: Chip.kt:1181
+
+Expressive overload (experimental): `InputChip` also exists with `shapes`; tracked in the Expressive section.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `selected` | `Boolean` | mapped | selected |
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `label` | `@Composable () -> Unit` | mapped | text |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `leadingIcon` | `@Composable (() -> Unit)?` | mapped | leadingIcon |
+| `avatar` | `@Composable (() -> Unit)?` | missing | parity-chips |
+| `trailingIcon` | `@Composable (() -> Unit)?` | mapped | trailingIcon |
+| `shape` | `Shape` | missing | parity-chips |
+| `colors` | `SelectableChipColors` | missing | parity-chips |
+| `elevation` | `SelectableChipElevation?` | missing | parity-chips |
+| `border` | `BorderStroke?` | missing | parity-chips |
+| `horizontalArrangement` | `Arrangement.Horizontal` | missing | parity-chips |
+| `contentPadding` | `PaddingValues` | missing | parity-chips |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+## SuggestionChip
+
+Schema `SuggestionChipTileSchema`, serial name `SuggestionChip`, package `chips`. Fields: `text`, `icon`, `enabled`, `variant`.
+
+### `SuggestionChip`, `ElevatedSuggestionChip`  ·  source: Chip.kt:1524 (and siblings)
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `label` | `@Composable () -> Unit` | mapped | text |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `icon` | `@Composable (() -> Unit)?` | mapped | icon |
+| `shape` | `Shape` | missing | parity-chips |
+| `colors` | `ChipColors` | missing | parity-chips |
+| `elevation` | `ChipElevation?` | missing | parity-chips |
+| `border` | `BorderStroke?` | missing | parity-chips |
+| `horizontalArrangement` | `Arrangement.Horizontal` | missing | parity-chips |
+| `contentPadding` | `PaddingValues` | missing | parity-chips |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+## Checkbox
+
+Schema `CheckboxTileSchema`, serial name `Checkbox`, package `inputs`. Fields: `checked`, `enabled`.
+
+### `Checkbox`  ·  source: Checkbox.kt:91
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `checked` | `Boolean` | mapped | checked |
+| `onCheckedChange` | `((Boolean) -> Unit)?` | mapped | events (OnCheckedChange) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `colors` | `CheckboxColors` | missing | parity-inputs |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+## Switch
+
+Schema `SwitchTileSchema`, serial name `Switch`, package `inputs`. Fields: `checked`, `enabled`.
+
+### `Switch`  ·  source: Switch.kt:89
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `checked` | `Boolean` | mapped | checked |
+| `onCheckedChange` | `((Boolean) -> Unit)?` | mapped | events (OnCheckedChange) |
+| `modifier` | `Modifier` | mapped | style |
+| `thumbContent` | `(@Composable () -> Unit)?` | missing | parity-inputs |
+| `enabled` | `Boolean` | mapped | enabled |
+| `colors` | `SwitchColors` | missing | parity-inputs |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+## RadioButton
+
+Schema `RadioButtonTileSchema`, serial name `RadioButton`, package `inputs`. Fields: `selected`, `enabled`, `groupId`.
+
+### `RadioButton`  ·  source: RadioButton.kt:74
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `selected` | `Boolean` | mapped | selected |
+| `onClick` | `(() -> Unit)?` | mapped | events (OnClick) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `colors` | `RadioButtonColors` | missing | parity-inputs |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+## TextField
+
+Schema `TextFieldTileSchema`, serial name `TextField`, package `inputs`. Fields: `value`, `enabled`, `leadingIcon`, `clickableLeadingIcon`, `trailingIcon`, `clickableTrailingIcon`, `prefixText`, `suffixText`, `placeholder`, `label`, `supportingText`, `minLines`, `maxLines`, `kind`, `state`, `keyboardOptions`, `visualTransformation`.
+
+### `TextField`, `OutlinedTextField`  ·  source: TextField.kt:362 (and siblings)
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `value` | `String` | mapped | value |
+| `onValueChange` | `(String) -> Unit` | mapped | events (OnValueChange) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `readOnly` | `Boolean` | missing | parity-inputs |
+| `textStyle` | `TextStyle` | missing | parity-inputs |
+| `label` | `@Composable (() -> Unit)?` | mapped | label |
+| `placeholder` | `@Composable (() -> Unit)?` | mapped | placeholder |
+| `leadingIcon` | `@Composable (() -> Unit)?` | mapped | leadingIcon |
+| `trailingIcon` | `@Composable (() -> Unit)?` | mapped | trailingIcon |
+| `prefix` | `@Composable (() -> Unit)?` | mapped | prefixText |
+| `suffix` | `@Composable (() -> Unit)?` | mapped | suffixText |
+| `supportingText` | `@Composable (() -> Unit)?` | mapped | supportingText |
+| `isError` | `Boolean` | mapped | state |
+| `visualTransformation` | `VisualTransformation` | mapped | visualTransformation |
+| `keyboardOptions` | `KeyboardOptions` | mapped | keyboardOptions |
+| `keyboardActions` | `KeyboardActions` | missing | parity-inputs |
+| `singleLine` | `Boolean` | missing | parity-inputs |
+| `maxLines` | `Int` | mapped | maxLines |
+| `minLines` | `Int` | mapped | minLines |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `shape` | `Shape` | missing | parity-inputs |
+| `colors` | `TextFieldColors` | missing | parity-inputs |
+
+## DropdownList
+
+Schema `DropdownListTileSchema`, serial name `DropdownList`, package `inputs`. Fields: `expanded`, `options`, `selectedOptionId`, `enabled`, `kind`, `supportingText`, `state`.
+
+The anchor is a TextField or OutlinedTextField chosen by `kind`; its parameters are tracked in the TextField entry.
+
+### `ExposedDropdownMenuBox`  ·  source: ExposedDropdownMenu.kt:135
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `expanded` | `Boolean` | mapped | expanded |
+| `onExpandedChange` | `(Boolean) -> Unit` | mapped | events |
+| `modifier` | `Modifier` | mapped | style |
+| `content` | `@Composable ExposedDropdownMenuBoxScope.() -> Unit` | mapped | options |
+
+### `DropdownMenuItem`  ·  source: Menu.kt:370
+
+Expressive overload (experimental): `DropdownMenuItem` also exists with `checked`, `checkedLeadingIcon`, `horizontalArrangement`, `onCheckedChange`, `selected`, `selectedLeadingIcon`, `shapes`, `supportingText`; tracked in the Expressive section.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `text` | `@Composable () -> Unit` | mapped | options[].label |
+| `onClick` | `() -> Unit` | mapped | events |
+| `modifier` | `Modifier` | mapped | style |
+| `leadingIcon` | `@Composable (() -> Unit)?` | missing | parity-inputs |
+| `trailingIcon` | `@Composable (() -> Unit)?` | missing | parity-inputs |
+| `enabled` | `Boolean` | mapped | enabled |
+| `colors` | `MenuItemColors` | missing | parity-inputs |
+| `contentPadding` | `PaddingValues` | missing | parity-inputs |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+## DatePicker
+
+Schema `DatePickerTileSchema`, serial name `DatePicker`, package `inputs`. Fields: `expanded`, `selectedDate`, `enabled`, `kind`, `confirmLabel`, `cancelLabel`, `supportingText`, `state`, `iconStyle`.
+
+The trigger field is a TextField or OutlinedTextField chosen by `kind`; its parameters are tracked in the TextField entry.
+
+### `DatePickerDialog`  ·  source: DatePickerDialog.kt:51
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onDismissRequest` | `() -> Unit` | mapped | events |
+| `confirmButton` | `@Composable () -> Unit` | mapped | confirmLabel |
+| `modifier` | `Modifier` | mapped | style |
+| `dismissButton` | `@Composable (() -> Unit)?` | mapped | cancelLabel |
+| `shape` | `Shape` | missing | parity-inputs |
+| `tonalElevation` | `Dp` | missing | parity-inputs |
+| `colors` | `DatePickerColors` | missing | parity-inputs |
+| `properties` | `DialogProperties` | missing | parity-inputs |
+| `content` | `@Composable ColumnScope.() -> Unit` | missing | parity-inputs |
+
+### `DatePicker`  ·  source: DatePicker.kt:184
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `state` | `DatePickerState` | not-serializable | hoisted state |
+| `modifier` | `Modifier` | mapped | style |
+| `dateFormatter` | `DatePickerFormatter` | missing | parity-inputs |
+| `colors` | `DatePickerColors` | missing | parity-inputs |
+| `title` | `(@Composable () -> Unit)?` | missing | parity-inputs |
+| `headline` | `(@Composable () -> Unit)?` | missing | parity-inputs |
+| `showModeToggle` | `Boolean` | missing | parity-inputs |
+| `focusRequester` | `FocusRequester?` | missing | parity-inputs |
+
+## TimePicker
+
+Schema `TimePickerTileSchema`, serial name `TimePicker`, package `inputs`. Fields: `expanded`, `selectedTime`, `enabled`, `kind`, `confirmLabel`, `cancelLabel`, `supportingText`, `state`, `iconStyle`.
+
+The trigger field is a TextField or OutlinedTextField chosen by `kind`; its parameters are tracked in the TextField entry.
+
+### `TimePickerDialog`  ·  source: TimePickerDialog.kt:67
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onDismissRequest` | `() -> Unit` | mapped | events |
+| `confirmButton` | `@Composable () -> Unit` | mapped | confirmLabel |
+| `title` | `@Composable () -> Unit` | missing | parity-inputs |
+| `modifier` | `Modifier` | mapped | style |
+| `properties` | `DialogProperties` | missing | parity-inputs |
+| `modeToggleButton` | `@Composable (() -> Unit)?` | missing | parity-inputs |
+| `dismissButton` | `@Composable (() -> Unit)?` | mapped | cancelLabel |
+| `shape` | `Shape` | missing | parity-inputs |
+| `containerColor` | `Color` | missing | parity-inputs |
+| `content` | `@Composable ColumnScope.() -> Unit` | missing | parity-inputs |
+
+### `TimePicker`  ·  source: TimePicker.kt:245
+
+Expressive overload (experimental): `TimePicker` also exists with `shapes`; tracked in the Expressive section.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `state` | `TimePickerState` | not-serializable | hoisted state |
+| `modifier` | `Modifier` | mapped | style |
+| `colors` | `TimePickerColors` | missing | parity-inputs |
+| `layoutType` | `TimePickerLayoutType` | missing | parity-inputs |
+
+## SimpleText
+
+Schema `SimpleTextTileSchema`, serial name `Text`, package `text`. Fields: `text`, `color`, `typography`, `autoSize`, `fontSize`, `fontStyle`, `fontWeight`, `fontFamily`, `letterSpacing`, `textDecoration`, `textAlign`, `lineHeight`, `overflow`, `softWrap`, `maxLines`, `minLines`.
+
+SimpleText is the single tile behind every `Text` the renderers use for labels.
+
+### `Text`  ·  source: Text.kt:102
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `text` | `String` | mapped | text |
+| `modifier` | `Modifier` | mapped | style |
+| `color` | `Color` | mapped | color |
+| `autoSize` | `TextAutoSize?` | mapped | autoSize |
+| `fontSize` | `TextUnit` | mapped | fontSize |
+| `fontStyle` | `FontStyle?` | mapped | fontStyle |
+| `fontWeight` | `FontWeight?` | mapped | fontWeight |
+| `fontFamily` | `FontFamily?` | mapped | fontFamily |
+| `letterSpacing` | `TextUnit` | mapped | letterSpacing |
+| `textDecoration` | `TextDecoration?` | mapped | textDecoration |
+| `textAlign` | `TextAlign?` | mapped | textAlign |
+| `lineHeight` | `TextUnit` | mapped | lineHeight |
+| `overflow` | `TextOverflow` | mapped | overflow |
+| `softWrap` | `Boolean` | mapped | softWrap |
+| `maxLines` | `Int` | mapped | maxLines |
+| `minLines` | `Int` | mapped | minLines |
+| `onTextLayout` | `((TextLayoutResult) -> Unit)?` | not-serializable | lambda with non-serializable argument |
+| `style` | `TextStyle` | mapped | typography (base text style; the per-property fields override it) |
+
+## Icon
+
+Schema `IconTileSchema`, serial name `Icon`, package `image`. Fields: `icon`.
+
+The renderer calls Mosaic's own icon composable (`ui/composables/icon`, material-symbols), not the M3 `Icon`; the M3 overloads are listed as the reference for parity.
+
+### `Icon`  ·  source: Icon.kt:64
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `imageVector` | `ImageVector` | mapped | icon (name, style) |
+| `contentDescription` | `String?` | missing | parity-media-text |
+| `modifier` | `Modifier` | mapped | style |
+| `tint` | `Color` | mapped | icon.color |
+
+## Image
+
+Schema `ImageTileSchema`, serial name `Image`, package `image`. Fields: `resourceName`, `contentDescription`, `contentScale`, `alpha`, `alignment`.
+
+### `Image`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `painter` | `Painter` | mapped | resourceName |
+| `contentDescription` | `String?` | mapped | contentDescription |
+| `modifier` | `Modifier` | mapped | style |
+| `alignment` | `Alignment` | mapped | alignment |
+| `contentScale` | `ContentScale` | mapped | contentScale |
+| `alpha` | `Float` | mapped | alpha |
+| `colorFilter` | `ColorFilter?` | missing | parity-media-text |
+
+## AsyncImage
+
+Schema `AsyncImageTileSchema`, serial name `AsyncImage`, package `image`. Fields: `model`, `contentDescription`, `contentScale`, `alpha`, `clipToBounds`, `alignment`.
+
+### `AsyncImage`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `model` | `Any?` | mapped | model |
+| `contentDescription` | `String?` | mapped | contentDescription |
+| `imageLoader` | `ImageLoader` | missing | parity-media-text |
+| `modifier` | `Modifier` | mapped | style |
+| `transform` | `(State) -> State` | missing | parity-media-text |
+| `onState` | `((State) -> Unit)?` | mapped | events (OnAsyncImageLoadFailure only) |
+| `alignment` | `Alignment` | mapped | alignment |
+| `contentScale` | `ContentScale` | mapped | contentScale |
+| `alpha` | `Float` | mapped | alpha |
+| `colorFilter` | `ColorFilter?` | missing | parity-media-text |
+| `filterQuality` | `FilterQuality` | missing | parity-media-text |
+| `clipToBounds` | `Boolean` | mapped | clipToBounds |
+
+## Box
+
+Schema `BoxTileSchema`, serial name `Box`, package `grouping`. Fields: `tiles`, `alignment`.
+
+### `Box`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `contentAlignment` | `Alignment` | mapped | alignment |
+| `propagateMinConstraints` | `Boolean` | missing | parity-containers |
+| `content` | `@Composable BoxScope.() -> Unit` | mapped | tiles |
+
+## Column
+
+Schema `ColumnTileSchema`, serial name `Column`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `arrangement`, `alignment`, `scrollable`.
+
+Scrolling is `verticalScroll(rememberScrollState())` applied when `scrollable`.
+
+### `Column`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `verticalArrangement` | `Arrangement.Vertical` | mapped | arrangement |
+| `horizontalAlignment` | `Alignment.Horizontal` | mapped | alignment |
+| `content` | `@Composable ColumnScope.() -> Unit` | mapped | tiles |
+
+## Row
+
+Schema `RowTileSchema`, serial name `Row`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `arrangement`, `alignment`, `scrollable`.
+
+Scrolling is `horizontalScroll(rememberScrollState())` applied when `scrollable`.
+
+### `Row`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `horizontalArrangement` | `Arrangement.Horizontal` | mapped | arrangement |
+| `verticalAlignment` | `Alignment.Vertical` | mapped | alignment |
+| `content` | `@Composable RowScope.() -> Unit` | mapped | tiles |
+
+## FlowRow
+
+Schema `FlowRowTileSchema`, serial name `FlowRow`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `horizontalArrangement`, `verticalArrangement`, `maxItemsInEachRow`.
+
+### `FlowRow`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `horizontalArrangement` | `Arrangement.Horizontal` | mapped | horizontalArrangement |
+| `verticalArrangement` | `Arrangement.Vertical` | mapped | verticalArrangement |
+| `itemVerticalAlignment` | `Alignment.Vertical` | missing | parity-containers |
+| `maxItemsInEachRow` | `Int` | mapped | maxItemsInEachRow |
+| `maxLines` | `Int` | missing | parity-containers |
+| `overflow` | `FlowRowOverflow` | missing | parity-containers |
+| `content` | `@Composable FlowRowScope.() -> Unit` | mapped | tiles |
+
+## Grid
+
+Schema `GridTileSchema`, serial name `Grid`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `columns`, `rows`, `columnGap`, `rowGap`, `flow`.
+
+### `Grid`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `config` | `GridConfigurationScope.() -> Unit` | mapped | columns, rows, columnGap, rowGap, flow |
+| `content` | `@Composable GridScope.() -> Unit` | mapped | tiles |
+
+## FlexBox
+
+Schema `FlexBoxTileSchema`, serial name `FlexBox`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `direction`, `justifyContent`, `alignItems`, `alignContent`, `wrap`, `columnGap`, `rowGap`.
+
+### `FlexBox`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `config` | `FlexBoxConfigurationScope.() -> Unit` | mapped | direction, justifyContent, alignItems, alignContent, wrap, columnGap, rowGap |
+| `content` | `@Composable FlexBoxScope.() -> Unit` | mapped | tiles |
+
+## LazyColumn
+
+Schema `LazyColumnTileSchema`, serial name `LazyColumn`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `arrangement`, `alignment`, `scrollThreshold`, `considerLoadingItemAtEndOnThresholdReached`, `displayScrollbar`.
+
+### `LazyColumn`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `state` | `LazyListState` | not-serializable | hoisted state |
+| `contentPadding` | `PaddingValues` | missing | parity-containers |
+| `reverseLayout` | `Boolean` | missing | parity-containers |
+| `verticalArrangement` | `Arrangement.Vertical` | mapped | arrangement |
+| `horizontalAlignment` | `Alignment.Horizontal` | mapped | alignment |
+| `flingBehavior` | `FlingBehavior` | not-serializable | custom behavior object |
+| `userScrollEnabled` | `Boolean` | missing | parity-containers |
+| `overscrollEffect` | `OverscrollEffect?` | not-serializable | custom behavior object |
+| `content` | `LazyListScope.() -> Unit` | mapped | tiles |
+
+## LazyRow
+
+Schema `LazyRowTileSchema`, serial name `LazyRow`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `arrangement`, `alignment`, `scrollThreshold`, `considerLoadingItemAtEndOnThresholdReached`, `displayScrollbar`.
+
+### `LazyRow`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `state` | `LazyListState` | not-serializable | hoisted state |
+| `contentPadding` | `PaddingValues` | missing | parity-containers |
+| `reverseLayout` | `Boolean` | missing | parity-containers |
+| `horizontalArrangement` | `Arrangement.Horizontal` | mapped | arrangement |
+| `verticalAlignment` | `Alignment.Vertical` | mapped | alignment |
+| `flingBehavior` | `FlingBehavior` | not-serializable | custom behavior object |
+| `userScrollEnabled` | `Boolean` | missing | parity-containers |
+| `overscrollEffect` | `OverscrollEffect?` | not-serializable | custom behavior object |
+| `content` | `LazyListScope.() -> Unit` | mapped | tiles |
+
+## LazyTiles
+
+Schema `LazyTilesTileSchema`, serial name `LazyTiles`, package `grouping`. Fields: `tiles`, `placeholderTiles`, `failureTiles`, `isFailureState`, `url`, `method`, `body`, `headers`.
+
+Mosaic tile: fetches its children from `url`; `Column` is only the layout.
+
+### `Column`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `verticalArrangement` | `Arrangement.Vertical` | missing | parity-containers |
+| `horizontalAlignment` | `Alignment.Horizontal` | missing | parity-containers |
+| `content` | `@Composable ColumnScope.() -> Unit` | mapped | tiles, placeholderTiles, failureTiles |
+
+## Card
+
+Schema `CardTileSchema`, serial name `Card`, package `grouping`. Fields: `tiles`, `kind`.
+
+The renderer always uses the overload with `onClick`.
+
+### `Card`, `ElevatedCard`, `OutlinedCard`  ·  source: Card.kt:135 (and siblings)
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | missing | parity-containers |
+| `shape` | `Shape` | missing | parity-containers |
+| `colors` | `CardColors` | missing | parity-containers |
+| `elevation` | `CardElevation` | missing | parity-containers |
+| `border` | `BorderStroke?` | missing | parity-containers (not on ElevatedCard) |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable ColumnScope.() -> Unit` | mapped | tiles |
+
+## Carousel
+
+Schema `CarouselTileSchema`, serial name `Carousel`, package `grouping`. Fields: `tiles`, `type`, `itemSpacing`, `contentPadding`, `userScrollEnabled`.
+
+### `HorizontalMultiBrowseCarousel`, `HorizontalUncontainedCarousel`  ·  source: Carousel.kt:108 (and siblings)
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `state` | `CarouselState` | not-serializable | hoisted state |
+| `preferredItemWidth` | `Dp` | missing | parity-containers (not on HorizontalUncontainedCarousel) |
+| `modifier` | `Modifier` | mapped | style |
+| `itemSpacing` | `Dp` | mapped | itemSpacing |
+| `flingBehavior` | `TargetedFlingBehavior` | not-serializable | custom behavior object |
+| `userScrollEnabled` | `Boolean` | mapped | userScrollEnabled |
+| `minSmallItemWidth` | `Dp` | missing | parity-containers (not on HorizontalUncontainedCarousel) |
+| `maxSmallItemWidth` | `Dp` | missing | parity-containers (not on HorizontalUncontainedCarousel) |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `content` | `@Composable CarouselItemScope.(itemIndex: Int) -> Unit` | mapped | tiles |
+| `itemWidth` | `Dp` | missing | parity-containers (not on HorizontalMultiBrowseCarousel) |
+
+## Pager
+
+Schema `PagerTileSchema`, serial name `Pager`, package `grouping`. Fields: `tiles`, `pageSize`, `pageSpacing`, `contentPadding`, `beyondViewportPageCount`.
+
+### `HorizontalPager`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `state` | `PagerState` | not-serializable | hoisted state |
+| `modifier` | `Modifier` | mapped | style |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `pageSize` | `PageSize` | mapped | pageSize |
+| `beyondViewportPageCount` | `Int` | mapped | beyondViewportPageCount |
+| `pageSpacing` | `Dp` | mapped | pageSpacing |
+| `verticalAlignment` | `Alignment.Vertical` | missing | parity-containers |
+| `flingBehavior` | `TargetedFlingBehavior` | not-serializable | custom behavior object |
+| `userScrollEnabled` | `Boolean` | missing | parity-containers |
+| `reverseLayout` | `Boolean` | missing | parity-containers |
+| `key` | `((Int) -> Any)?` | not-serializable | key lambda |
+| `pageNestedScrollConnection` | `NestedScrollConnection` | not-serializable | custom behavior object |
+| `snapPosition` | `SnapPosition` | not-serializable | custom behavior object |
+| `overscrollEffect` | `OverscrollEffect?` | not-serializable | custom behavior object |
+| `pageContent` | `@Composable PagerScope.(Int) -> Unit` | mapped | tiles |
+
+## PullToRefresh
+
+Schema `PullToRefreshTileSchema`, serial name `PullToRefresh`, package `grouping`. Fields: `tiles`, `isRefreshing`.
+
+### `PullToRefreshBox`  ·  source: PullToRefresh.kt:134
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `isRefreshing` | `Boolean` | mapped | isRefreshing |
+| `onRefresh` | `() -> Unit` | mapped | events |
+| `modifier` | `Modifier` | mapped | style |
+| `state` | `PullToRefreshState` | not-serializable | hoisted state |
+| `contentAlignment` | `Alignment` | missing | parity-containers |
+| `indicator` | `@Composable BoxScope.() -> Unit` | missing | parity-containers |
+| `enabled` | `Boolean` | missing | parity-containers |
+| `threshold` | `Dp` | missing | parity-containers |
+| `content` | `@Composable BoxScope.() -> Unit` | mapped | tiles |
+
+## SelectionContainer
+
+Schema `SelectionContainerTileSchema`, serial name `SelectionContainer`, package `grouping`. Fields: `tiles`.
+
+### `SelectionContainer`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `content` | `@Composable () -> Unit` | mapped | tiles |
+
+## Shimmer
+
+Schema `ShimmerTileSchema`, serial name `Shimmer`, package `grouping`. Fields: `tiles`.
+
+Uses `Box` plus the third-party `shimmer` modifier; the shimmer parameters are not part of M3.
+
+### `Box`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `contentAlignment` | `Alignment` | missing | parity-containers |
+| `propagateMinConstraints` | `Boolean` | missing | parity-containers |
+| `content` | `@Composable BoxScope.() -> Unit` | mapped | tiles |
+
+## AdaptiveVisibility
+
+Schema `AdaptiveVisibilityTileSchema`, serial name `AdaptiveVisibility`, package `grouping`. Fields: `tiles`, `widthVisibility`, `heightVisibility`.
+
+Uses `Box`, plus `currentWindowAdaptiveInfo` from material3-adaptive to read the window size.
+
+### `Box`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `contentAlignment` | `Alignment` | missing | parity-containers |
+| `propagateMinConstraints` | `Boolean` | missing | parity-containers |
+| `content` | `@Composable BoxScope.() -> Unit` | mapped | tiles |
+
+## TopAppBar
+
+Schema `TopAppBarTileSchema`, serial name `TopAppBar`, package `app_bars`. Fields: `title`, `navigationIcon`, `actions`, `barStyle`.
+
+### `TopAppBar`, `CenterAlignedTopAppBar`  ·  source: AppBar.kt:431 (and siblings)
+
+Expressive overload (experimental): `TopAppBar` also exists with other parameters; tracked in the Expressive section.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `title` | `@Composable () -> Unit` | mapped | title |
+| `subtitle` | `@Composable () -> Unit` | missing | parity-navigation-bars (not on CenterAlignedTopAppBar) |
+| `modifier` | `Modifier` | mapped | style |
+| `navigationIcon` | `@Composable () -> Unit` | mapped | navigationIcon |
+| `actions` | `@Composable RowScope.() -> Unit` | mapped | actions |
+| `titleHorizontalAlignment` | `Alignment.Horizontal` | missing | parity-navigation-bars (not on CenterAlignedTopAppBar) |
+| `expandedHeight` | `Dp` | missing | parity-navigation-bars |
+| `windowInsets` | `WindowInsets` | missing | parity-navigation-bars |
+| `colors` | `TopAppBarColors` | missing | parity-navigation-bars |
+| `scrollBehavior` | `TopAppBarScrollBehavior?` | missing | parity-navigation-bars |
+| `contentPadding` | `PaddingValues` | missing | parity-navigation-bars |
+
+### `MediumTopAppBar`, `LargeTopAppBar`  ·  source: AppBar.kt:508 (and siblings)
+
+Expressive overload (experimental): `MediumTopAppBar` also exists with other parameters; tracked in the Expressive section.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `title` | `@Composable () -> Unit` | mapped | title |
+| `modifier` | `Modifier` | mapped | style |
+| `navigationIcon` | `@Composable () -> Unit` | mapped | navigationIcon |
+| `actions` | `@Composable RowScope.() -> Unit` | mapped | actions |
+| `collapsedHeight` | `Dp` | missing | parity-navigation-bars |
+| `expandedHeight` | `Dp` | missing | parity-navigation-bars |
+| `windowInsets` | `WindowInsets` | missing | parity-navigation-bars |
+| `colors` | `TopAppBarColors` | missing | parity-navigation-bars |
+| `scrollBehavior` | `TopAppBarScrollBehavior?` | missing | parity-navigation-bars |
+
+## BottomAppBar
+
+Schema `BottomAppBarTileSchema`, serial name `BottomAppBar`, package `app_bars`. Fields: `actions`, `floatingActionButton`.
+
+### `BottomAppBar`  ·  source: AppBar.kt:987
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `actions` | `@Composable RowScope.() -> Unit` | mapped | actions |
+| `modifier` | `Modifier` | mapped | style |
+| `floatingActionButton` | `@Composable (() -> Unit)?` | mapped | floatingActionButton |
+| `containerColor` | `Color` | missing | parity-navigation-bars |
+| `contentColor` | `Color` | missing | parity-navigation-bars |
+| `tonalElevation` | `Dp` | missing | parity-navigation-bars |
+| `contentPadding` | `PaddingValues` | missing | parity-navigation-bars |
+| `windowInsets` | `WindowInsets` | missing | parity-navigation-bars |
+
+## NavigationBar
+
+Schema `NavigationBarTileSchema`, serial name `NavigationBar`, package `navigation`. Fields: `items`, `selectedItemId`.
+
+### `NavigationBar`  ·  source: NavigationBar.kt:112
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `containerColor` | `Color` | missing | parity-navigation-bars |
+| `contentColor` | `Color` | missing | parity-navigation-bars |
+| `tonalElevation` | `Dp` | missing | parity-navigation-bars |
+| `windowInsets` | `WindowInsets` | missing | parity-navigation-bars |
+| `content` | `@Composable RowScope.() -> Unit` | mapped | items |
+
+### `NavigationBarItem`  ·  source: NavigationBar.kt:198
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `selected` | `Boolean` | mapped | selectedItemId |
+| `onClick` | `() -> Unit` | mapped | events (OnNavigationItemClick) |
+| `icon` | `@Composable () -> Unit` | mapped | items[].icon |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | missing | parity-navigation-bars |
+| `label` | `@Composable (() -> Unit)?` | mapped | items[].label |
+| `alwaysShowLabel` | `Boolean` | missing | parity-navigation-bars |
+| `colors` | `NavigationBarItemColors` | missing | parity-navigation-bars |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+## NavigationRail
+
+Schema `NavigationRailTileSchema`, serial name `NavigationRail`, package `navigation`. Fields: `items`, `selectedItemId`, `header`, `footer`.
+
+### `NavigationRail`  ·  source: NavigationRail.kt:120
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `containerColor` | `Color` | missing | parity-navigation-bars |
+| `contentColor` | `Color` | missing | parity-navigation-bars |
+| `header` | `@Composable (ColumnScope.() -> Unit)?` | mapped | header |
+| `windowInsets` | `WindowInsets` | missing | parity-navigation-bars |
+| `content` | `@Composable ColumnScope.() -> Unit` | mapped | items |
+
+### `NavigationRailItem`  ·  source: NavigationRail.kt:202
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `selected` | `Boolean` | mapped | selectedItemId |
+| `onClick` | `() -> Unit` | mapped | events (OnNavigationItemClick) |
+| `icon` | `@Composable () -> Unit` | mapped | items[].icon |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | missing | parity-navigation-bars |
+| `label` | `@Composable (() -> Unit)?` | mapped | items[].label |
+| `alwaysShowLabel` | `Boolean` | missing | parity-navigation-bars |
+| `colors` | `NavigationRailItemColors` | missing | parity-navigation-bars |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+### `ModalWideNavigationRail`  ·  source: WideNavigationRail.kt:537
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `state` | `WideNavigationRailState` | missing | parity-navigation-bars |
+| `hideOnCollapse` | `Boolean` | missing | parity-navigation-bars |
+| `collapsedShape` | `Shape` | missing | parity-navigation-bars |
+| `expandedShape` | `Shape` | missing | parity-navigation-bars |
+| `colors` | `WideNavigationRailColors` | missing | parity-navigation-bars |
+| `header` | `@Composable (() -> Unit)?` | mapped | header |
+| `expandedHeaderTopPadding` | `Dp` | missing | parity-navigation-bars |
+| `windowInsets` | `WindowInsets` | missing | parity-navigation-bars |
+| `arrangement` | `Arrangement.Vertical` | missing | parity-navigation-bars |
+| `expandedProperties` | `ModalWideNavigationRailProperties` | missing | parity-navigation-bars |
+| `contentPadding` | `PaddingValues` | missing | parity-navigation-bars |
+| `content` | `@Composable () -> Unit` | mapped | items |
+
+## Tabs
+
+Schema `TabsTileSchema`, serial name `Tabs`, package `navigation`. Fields: `selectedTabId`, `tabItems`, `tabType`, `scrollable`.
+
+Tab badges use `BadgedBox`; see the Badge entry.
+
+### `PrimaryTabRow`, `SecondaryTabRow`  ·  source: TabRow.kt:149 (and siblings)
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `selectedTabIndex` | `Int` | mapped | selectedTabId |
+| `modifier` | `Modifier` | mapped | style |
+| `containerColor` | `Color` | missing | parity-navigation-bars |
+| `contentColor` | `Color` | missing | parity-navigation-bars |
+| `indicator` | `@Composable TabIndicatorScope.() -> Unit` | missing | parity-navigation-bars |
+| `divider` | `@Composable () -> Unit` | missing | parity-navigation-bars |
+| `tabs` | `@Composable () -> Unit` | mapped | tabItems |
+
+### `PrimaryScrollableTabRow`, `SecondaryScrollableTabRow`  ·  source: TabRow.kt:252 (and siblings)
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `selectedTabIndex` | `Int` | mapped | selectedTabId |
+| `modifier` | `Modifier` | mapped | style |
+| `scrollState` | `ScrollState` | not-serializable | hoisted state |
+| `containerColor` | `Color` | missing | parity-navigation-bars |
+| `contentColor` | `Color` | missing | parity-navigation-bars |
+| `edgePadding` | `Dp` | missing | parity-navigation-bars |
+| `indicator` | `@Composable TabIndicatorScope.() -> Unit` | missing | parity-navigation-bars |
+| `divider` | `@Composable () -> Unit` | missing | parity-navigation-bars |
+| `minTabWidth` | `Dp` | missing | parity-navigation-bars |
+| `tabs` | `@Composable () -> Unit` | mapped | tabItems |
+
+### `Tab`  ·  source: Tab.kt:90
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `selected` | `Boolean` | mapped | selectedTabId |
+| `onClick` | `() -> Unit` | mapped | events |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | missing | parity-navigation-bars |
+| `text` | `@Composable (() -> Unit)?` | mapped | tabItems[].label |
+| `icon` | `@Composable (() -> Unit)?` | mapped | tabItems[].icon |
+| `selectedContentColor` | `Color` | missing | parity-navigation-bars |
+| `unselectedContentColor` | `Color` | missing | parity-navigation-bars |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+## Badge
+
+Schema `BadgeTileSchema`, serial name `Badge`, package `badges`. Fields: `content`.
+
+Tabs wraps a tab icon or label in `BadgedBox`, whose parameters are `badge`, `modifier`, `content`.
+
+### `Badge`  ·  source: Badge.kt:150
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `containerColor` | `Color` | missing | parity-feedback |
+| `contentColor` | `Color` | missing | parity-feedback |
+| `content` | `@Composable (RowScope.() -> Unit)?` | mapped | content |
+
+## Menu
+
+Schema `MenuTileSchema`, serial name `Menu`, package `menu`. Fields: `tiles`, `items`, `expanded`.
+
+### `DropdownMenu`  ·  source: Menu.kt:162
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `expanded` | `Boolean` | mapped | expanded |
+| `onDismissRequest` | `() -> Unit` | mapped | events |
+| `modifier` | `Modifier` | mapped | style |
+| `offset` | `DpOffset` | missing | parity-feedback |
+| `scrollState` | `ScrollState` | not-serializable | hoisted state |
+| `properties` | `PopupProperties` | missing | parity-feedback |
+| `shape` | `Shape` | missing | parity-feedback |
+| `containerColor` | `Color` | missing | parity-feedback |
+| `tonalElevation` | `Dp` | missing | parity-feedback |
+| `shadowElevation` | `Dp` | missing | parity-feedback |
+| `border` | `BorderStroke?` | missing | parity-feedback |
+| `content` | `@Composable ColumnScope.() -> Unit` | mapped | items, tiles |
+
+### `DropdownMenuItem`  ·  source: Menu.kt:370
+
+Expressive overload (experimental): `DropdownMenuItem` also exists with `checked`, `checkedLeadingIcon`, `horizontalArrangement`, `onCheckedChange`, `selected`, `selectedLeadingIcon`, `shapes`, `supportingText`; tracked in the Expressive section.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `text` | `@Composable () -> Unit` | mapped | items[].label |
+| `onClick` | `() -> Unit` | mapped | events (OnMenuItemClick) |
+| `modifier` | `Modifier` | mapped | style |
+| `leadingIcon` | `@Composable (() -> Unit)?` | mapped | items[].leadingIcon |
+| `trailingIcon` | `@Composable (() -> Unit)?` | mapped | items[].trailingIcon |
+| `enabled` | `Boolean` | missing | parity-feedback |
+| `colors` | `MenuItemColors` | missing | parity-feedback |
+| `contentPadding` | `PaddingValues` | missing | parity-feedback |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+## Popup
+
+Schema `PopupTileSchema`, serial name `Popup`, package `popup`. Fields: `tiles`, `popupTiles`, `expanded`, `alignment`, `offsetX`, `offsetY`, `focusable`, `dismissOnBackPress`, `dismissOnClickOutside`.
+
+Renders a `Box` for the anchor `tiles`; `Popup` positions the `popupTiles`.
+
+### `Popup`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `alignment` | `Alignment` | mapped | alignment |
+| `offset` | `IntOffset` | mapped | offsetX, offsetY |
+| `onDismissRequest` | `(() -> Unit)?` | mapped | events |
+| `properties` | `PopupProperties` | mapped | focusable, dismissOnBackPress, dismissOnClickOutside |
+| `content` | `@Composable () -> Unit` | mapped | popupTiles |
+
+## Tooltip
+
+Schema `TooltipTileSchema`, serial name `Tooltip`, package `tooltip`. Fields: `tiles`, `text`, `position`, `spacing`, `showCaret`, `maxWidth`, `shape`, `contentColor`, `containerColor`.
+
+### `TooltipBox`  ·  source: Tooltip.kt:165
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `positionProvider` | `PopupPositionProvider` | mapped | position, spacing |
+| `tooltip` | `@Composable TooltipScope.() -> Unit` | mapped | text |
+| `state` | `TooltipState` | not-serializable | hoisted state |
+| `modifier` | `Modifier` | mapped | style |
+| `onDismissRequest` | `(() -> Unit)?` | missing | parity-feedback |
+| `focusable` | `Boolean` | missing | parity-feedback |
+| `enableUserInput` | `Boolean` | missing | parity-feedback |
+| `hasAction` | `Boolean` | missing | parity-feedback |
+| `content` | `@Composable () -> Unit` | mapped | tiles |
+
+### `PlainTooltip`  ·  source: Tooltip.kt:340
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `caretShape` | `(Shape)?` | missing | parity-feedback |
+| `maxWidth` | `Dp` | mapped | maxWidth |
+| `shape` | `Shape` | mapped | shape |
+| `contentColor` | `Color` | mapped | contentColor |
+| `containerColor` | `Color` | mapped | containerColor |
+| `tonalElevation` | `Dp` | missing | parity-feedback |
+| `shadowElevation` | `Dp` | missing | parity-feedback |
+| `content` | `@Composable () -> Unit` | mapped | tiles |
+
+## SearchBar
+
+Schema `SearchBarTileSchema`, serial name `SearchBar`, package `search`. Fields: `query`, `placeholder`, `leadingIcon`, `trailingIcon`, `clearIconStyle`.
+
+Custom composition: `Surface` + `BasicTextField` + `IconButton` + `SearchBarDefaults`/`TextFieldDefaults`; it does not call M3 `SearchBar`. Parity is measured against `SearchBar`/`DockedSearchBar`, listed separately.
+
+### `Surface`  ·  source: Surface.kt:97
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `shape` | `Shape` | missing | parity-feedback |
+| `color` | `Color` | missing | parity-feedback |
+| `contentColor` | `Color` | missing | parity-feedback |
+| `tonalElevation` | `Dp` | missing | parity-feedback |
+| `shadowElevation` | `Dp` | missing | parity-feedback |
+| `border` | `BorderStroke?` | missing | parity-feedback |
+| `content` | `@Composable () -> Unit` | mapped | query, placeholder, leadingIcon, trailingIcon, clearIconStyle |
+
+## CircularProgressIndicator
+
+Schema `CircularProgressIndicatorTileSchema`, serial name `CircularProgressIndicator`, package `progress`. Fields: `progress`.
+
+### `CircularProgressIndicator`  ·  source: ProgressIndicator.kt:475
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `progress` | `() -> Float` | mapped | progress |
+| `modifier` | `Modifier` | mapped | style |
+| `color` | `Color` | missing | parity-feedback |
+| `strokeWidth` | `Dp` | missing | parity-feedback |
+| `trackColor` | `Color` | missing | parity-feedback |
+| `strokeCap` | `StrokeCap` | missing | parity-feedback |
+
+## LinearProgressIndicator
+
+Schema `LinearProgressIndicatorTileSchema`, serial name `LinearProgressIndicator`, package `progress`. Fields: `progress`.
+
+### `LinearProgressIndicator`  ·  source: ProgressIndicator.kt:94
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `progress` | `() -> Float` | mapped | progress |
+| `modifier` | `Modifier` | mapped | style |
+| `color` | `Color` | missing | parity-feedback |
+| `trackColor` | `Color` | missing | parity-feedback |
+| `strokeCap` | `StrokeCap` | missing | parity-feedback |
+
+## NestedNavigationGraph
+
+Schema `NestedNavigationGraphTileSchema`, serial name `NestedNavigationGraph`, package `navigation`. Fields: `navigatorId`, `entries`, `startEntryId`, `defaultTransition`, `defaultPopTransition`, `defaultPredictivePopTransition`.
+
+Mosaic-only: nested Navigation 3 graph.
+
+## SystemBroadcastListener
+
+Schema `SystemBroadcastListenerTileSchema`, serial name `SystemBroadcastListener`, package `system`. Fields: `tiles`.
+
+Mosaic-only: listens to system broadcasts; renders a `Box` for its `tiles`.
+
+## Screen overlays
+
+Renderer `ScreenTileRenderer` (internal).
+
+Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss* events drive them. Counts below are not part of the 48 tiles.
+
+### `BasicAlertDialog`  ·  source: AlertDialog.kt:139
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onDismissRequest` | `() -> Unit` | mapped | events (Dismiss* events) |
+| `modifier` | `Modifier` | mapped | style |
+| `properties` | `DialogProperties` | missing | parity-feedback |
+| `content` | `@Composable () -> Unit` | mapped | tiles carried by the Display* event |
+
+### `ModalBottomSheet`  ·  source: ModalBottomSheet.kt:96
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onDismissRequest` | `() -> Unit` | mapped | events (Dismiss* events) |
+| `modifier` | `Modifier` | mapped | style |
+| `sheetState` | `SheetState` | not-serializable | hoisted state |
+| `sheetMaxWidth` | `Dp` | missing | parity-feedback |
+| `sheetGesturesEnabled` | `Boolean` | missing | parity-feedback |
+| `shape` | `Shape` | missing | parity-feedback |
+| `containerColor` | `Color` | missing | parity-feedback |
+| `contentColor` | `Color` | missing | parity-feedback |
+| `tonalElevation` | `Dp` | missing | parity-feedback |
+| `scrimColor` | `Color` | missing | parity-feedback |
+| `dragHandle` | `@Composable (() -> Unit)?` | missing | parity-feedback |
+| `contentWindowInsets` | `@Composable () -> WindowInsets` | missing | parity-feedback |
+| `properties` | `ModalBottomSheetProperties` | missing | parity-feedback |
+| `content` | `@Composable ColumnScope.() -> Unit` | mapped | tiles carried by the Display* event |
+
+### `ModalNavigationDrawer`  ·  source: NavigationDrawer.kt:333
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `drawerContent` | `@Composable () -> Unit` | mapped | tiles carried by the DisplayNavigationDrawer event |
+| `modifier` | `Modifier` | mapped | style |
+| `drawerState` | `DrawerState` | not-serializable | hoisted state |
+| `gesturesEnabled` | `Boolean` | missing | parity-feedback |
+| `scrimColor` | `Color` | missing | parity-feedback |
+| `content` | `@Composable () -> Unit` | mapped | tiles carried by the Display* event |
+
+### `SnackbarHost`  ·  source: SnackbarHost.kt:216
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `hostState` | `SnackbarHostState` | not-serializable | hoisted state |
+| `modifier` | `Modifier` | mapped | style |
+| `snackbar` | `@Composable (SnackbarData) -> Unit` | missing | parity-feedback |
+
+## Non-serializable parameter catalog
+
+| Category | Decision |
+|---|---|
+| interaction source | Not mapped. `interactionSource` is a runtime stream of press, hover and focus interactions owned by the renderer; Material derives the visual states from it. A server cannot own it. |
+| hoisted state | Not mapped. `*State` objects (`LazyListState`, `PagerState`, `CarouselState`, `DatePickerState`, `TimePickerState`, `DrawerState`, `SheetState`, `TooltipState`, `ScrollState`) are created and remembered by the renderer or holder. Where a screen needs a value from one (a selected date, a refreshing flag), the tile exposes it through a schema field, a trigger or a data event. |
+| custom behavior object | Not mapped. `FlingBehavior`, `OverscrollEffect`, `NestedScrollConnection` and `SnapPosition` are behavior objects, not data. Where Compose offers a finite set (for example snap positions), the owning `parity-*` change may add an enum, decided per tile. |
+| lambda with non-serializable argument | Not mapped. Callbacks such as `onTextLayout` receive objects that cannot be encoded (`TextLayoutResult`). |
+| key lambda | Not mapped. `key` and `contentType` lambdas are replaced by the tile `id` Mosaic already requires on every child. |
+
+Parameters that are not in this catalog and not `mapped` are `missing`. Their treatment follows these standing rules:
+
+- `modifier` maps to `style` (`StyleSchema`) on every tile.
+- Interaction callbacks (`onClick`, `onValueChange`, `onDismissRequest`, ...) map to Mosaic triggers fired through `events`. A callback is `mapped` when the tile fires a trigger for it and `missing` when that trigger does not exist yet.
+- Composable slots (`content`, `label`, `icon`, `actions`, ...) map to child tiles (`tiles`), text and icon schemas, or named tile fields.
+- `Painter`, `ImageVector` and `ImageBitmap` map to `IconSchema`, `resourceName` or `model`.
+- `Color`, `Shape`, `Dp`, `PaddingValues`, `BorderStroke`, `WindowInsets` and the `*Colors`/`*Elevation` types are serializable and are `missing` until the owning change adds them with `ColorSchema`, `ShapeSchema`, `ElevationSchema`, `PaddingSchema`, `BorderSchema` and `WindowInsetsSchema`.
+
+## Expressive and experimental surface
+
+Overloads of composables the tiles already use that take Expressive types (marked `ExperimentalMaterial3ExpressiveApi`). All of them are `missing` and are scheduled with their tile; none is built in this change.
+
+| Composable | Extra parameters on the Expressive overload |
+|---|---|
+| `Button` | `shapes` |
+| `ElevatedButton` | `shapes` |
+| `FilledTonalButton` | `shapes` |
+| `OutlinedButton` | `shapes` |
+| `TextButton` | `shapes` |
+| `IconButton` | `shapes` |
+| `FilledIconButton` | `shapes` |
+| `FilledTonalIconButton` | `shapes` |
+| `OutlinedIconButton` | `shapes` |
+| `FilterChip` | `shapes` |
+| `ElevatedFilterChip` | `shapes` |
+| `InputChip` | `shapes` |
+| `TimePicker` | `shapes` |
+| `DropdownMenuItem` | `checked`, `checkedLeadingIcon`, `horizontalArrangement`, `onCheckedChange`, `selected`, `selectedLeadingIcon`, `shapes`, `supportingText` |
+
+Expressive components with no tile (see the next section): `ButtonGroup`, `ToggleButton` family, `SplitButtonLayout`, `ShortNavigationBar`, `WideNavigationRail`, `FlexibleBottomAppBar`, `HorizontalFloatingToolbar`, `VerticalFloatingToolbar`, `FloatingActionButtonMenu`, `LoadingIndicator`, `ContainedLoadingIndicator`, `CircularWavyProgressIndicator`, `LinearWavyProgressIndicator`, `HorizontalCenteredHeroCarousel`.
+
+## Material 3 components without a tile
+
+Candidates for front B of the roadmap. The list is a fact sheet, not a decision: which ones to build is asked before each front-B change. `Params` is the parameter count of the first non-deprecated overload.
+
+| Composable | Source | Params | Experimental |
+|---|---|---|---|
+| `Slider` | Slider.kt:187 | 8 | no |
+| `RangeSlider` | Slider.kt:515 | 7 | no |
+| `SingleChoiceSegmentedButtonRow` | SegmentedButton.kt:327 | 3 | no |
+| `MultiChoiceSegmentedButtonRow` | SegmentedButton.kt:363 | 3 | no |
+| `SegmentedButton` | SegmentedButton.kt:129 | 11 | no |
+| `ListItem` | ListItem.kt:130 | 9 | no |
+| `HorizontalDivider` | Divider.kt:48 | 3 | no |
+| `VerticalDivider` | Divider.kt:76 | 3 | no |
+| `ExtendedFloatingActionButton` | FloatingActionButton.kt:592 | 8 | no |
+| `SmallExtendedFloatingActionButton` | FloatingActionButton.kt:395 | 8 | no |
+| `MediumExtendedFloatingActionButton` | FloatingActionButton.kt:460 | 8 | no |
+| `LargeExtendedFloatingActionButton` | FloatingActionButton.kt:525 | 8 | no |
+| `ToggleButton` | ToggleButton.kt:111 | 11 | yes |
+| `TonalToggleButton` | ToggleButton.kt:277 | 11 | yes |
+| `OutlinedToggleButton` | ToggleButton.kt:348 | 11 | yes |
+| `ElevatedToggleButton` | ToggleButton.kt:204 | 11 | yes |
+| `ButtonGroup` | ButtonGroup.kt:125 | 5 | no |
+| `SplitButtonLayout` | SplitButton.kt:118 | 4 | no |
+| `DateRangePicker` | DateRangePicker.kt:104 | 8 | no |
+| `SecureTextField` | SecureTextField.kt:126 | 23 | yes |
+| `LoadingIndicator` | LoadingIndicator.kt:95 | 4 | no |
+| `ContainedLoadingIndicator` | LoadingIndicator.kt:177 | 6 | no |
+| `CircularWavyProgressIndicator` | WavyProgressIndicator.kt:277 | 10 | no |
+| `LinearWavyProgressIndicator` | WavyProgressIndicator.kt:96 | 11 | no |
+| `AlertDialog` | AlertDialog.kt:95 | 14 | no |
+| `ModalBottomSheet` | ModalBottomSheet.kt:96 | 14 | no |
+| `BottomSheetScaffold` | BottomSheetScaffold.kt:116 | 17 | no |
+| `NavigationDrawerItem` | NavigationDrawer.kt:1121 | 9 | no |
+| `PermanentNavigationDrawer` | NavigationDrawer.kt:611 | 3 | no |
+| `DismissibleNavigationDrawer` | NavigationDrawer.kt:487 | 5 | no |
+| `ModalNavigationDrawer` | NavigationDrawer.kt:333 | 6 | no |
+| `Scaffold` | Scaffold.kt:86 | 10 | no |
+| `Surface` | Surface.kt:97 | 8 | no |
+| `TriStateCheckbox` | Checkbox.kt:208 | 6 | no |
+| `TimeInput` | TimePicker.kt:297 | 3 | no |
+| `SearchBar` | SearchBar.kt:258 | 7 | no |
+| `DockedSearchBar` | SearchBar.kt:1042 | 9 | no |
+| `ExpandedFullScreenSearchBar` | SearchBar.kt:612 | 10 | no |
+| `ShortNavigationBar` | ShortNavigationBar.kt:94 | 6 | no |
+| `ShortNavigationBarItem` | ShortNavigationBar.kt:211 | 9 | no |
+| `WideNavigationRail` | WideNavigationRail.kt:161 | 9 | no |
+| `WideNavigationRailItem` | WideNavigationRail.kt:841 | 11 | no |
+| `FlexibleBottomAppBar` | AppBar.kt:1247 | 9 | no |
+| `HorizontalFloatingToolbar` | FloatingToolbar.kt:172 | 11 | no |
+| `VerticalFloatingToolbar` | FloatingToolbar.kt:403 | 11 | no |
+| `FloatingActionButtonMenu` | FloatingActionButtonMenu.kt:113 | 5 | no |
+| `ToggleFloatingActionButton` | FloatingActionButtonMenu.kt:440 | 8 | no |
+| `RichTooltip` | Tooltip.kt:423 | 10 | no |
+| `SwipeToDismissBox` | SwipeToDismissBox.kt:304 | 8 | no |
+| `LeadingIconTab` | Tab.kt:154 | 9 | no |
+| `HorizontalCenteredHeroCarousel` | Carousel.kt:241 | 10 | no |
+| `DropdownMenuGroup` | Menu.kt:305 | 9 | no |
+| `Snackbar` | Snackbar.kt:99 | 10 | yes |
+| `AppBarRow` | AppBarRow.kt:50 | 4 | no |
+| `AppBarColumn` | AppBarColumn.kt:48 | 4 | no |
+
+Not in this Material 3 version: `ConnectedButtonGroup`, `NavigationSuiteScaffold`, and the vertical carousels (`VerticalMultiBrowseCarousel`, `VerticalUncontainedCarousel`, `VerticalCenteredHeroCarousel`).
+
+Foundation composables with no tile (sources not read): `Spacer`, `Canvas`, `BoxWithConstraints`, `ConstraintLayout`, `AnimatedVisibility`, `Crossfade`, `AnimatedContent`, `VerticalPager`, `LazyVerticalGrid`, `LazyHorizontalGrid`, `LazyVerticalStaggeredGrid`, `ContextualFlowRow`, `BasicTextField`.
+
+## `MaterialTheme` concepts Mosaic does not have yet
+
+`MaterialTheme(colorScheme, shapes, typography, motionScheme)` in this version. What the schemas can express today against it:
+
+| Theme part | Mosaic today | Gap | Planned |
+|---|---|---|---|
+| `colorScheme` | `ColorSchema.Theme` with 35 roles | the 12 fixed roles and `surfaceTint` | this change (`color-schema`) |
+| `shapes` | `ShapeSchema` circle, rectangle, rounded corners in dp | cut corners, percent corners, theme tokens (`extraSmall` to `extraExtraLarge`) | this change (`shape-schema`) |
+| elevation levels | none; tonal and shadow elevation are loose dp or absent | Material levels 0 to 5 (0, 1, 3, 6, 8, 12 dp, from `ElevationTokens`) | this change (`ElevationSchema`) |
+| `typography` | `TypographySchema` with the 15 standard styles | the 15 Expressive `*Emphasized` styles | candidate, not scheduled |
+| `motionScheme` | none | spatial and effects specs (default, fast, slow) used by Expressive components | candidate, not scheduled; relates to the `AnimatedTile` roadmap item |
+| `MaterialExpressiveTheme` | none | the Expressive theme entry point | candidate, not scheduled |
+
+## Schemas ready to be wired into tiles
+
+Created by `parity-foundations`; a `parity-*` change adds the field to the tile and flips its matrix rows to `mapped`. Colors resolve with `schema.resolve(base)` over the variant's default; elevations with the per-variant `resolve*()` functions (client, `extensions`). Plain `Color`, `Dp` and `Shape` parameters use `ColorSchema`, `ElevationSchema` and `ShapeSchema` directly.
+
+| Compose type | Schema | Used by (planned) | Notes |
+|---|---|---|---|
+| `ButtonColors` | `ButtonColorsSchema` | Button | one schema for the five variants |
+| `IconButtonColors` | `IconButtonColorsSchema` | IconButton | toggle colors are a separate Compose type, not created |
+| `ChipColors` | `ChipColorsSchema` | AssistChip, SuggestionChip | |
+| `SelectableChipColors` | `FilterChipColorsSchema` | FilterChip | `iconColor` paints both icons, as `filterChipColors` does |
+| `SelectableChipColors` | `InputChipColorsSchema` | InputChip | leading and trailing icon colors separate |
+| `CardColors` | `CardColorsSchema` | Card | |
+| `CheckboxColors` | `CheckboxColorsSchema` | Checkbox | |
+| `SwitchColors` | `SwitchColorsSchema` | Switch | |
+| `RadioButtonColors` | `RadioButtonColorsSchema` | RadioButton | |
+| `TextFieldColors` | `TextFieldColorsSchema` | TextField, anchor of DropdownList, DatePicker, TimePicker | `*IndicatorColor` paint the border on the outlined kind; nested `TextSelectionColorsSchema` |
+| `DatePickerColors` | `DatePickerColorsSchema` | DatePicker | nested `TextFieldColorsSchema` for the date field |
+| `TimePickerColors` | `TimePickerColorsSchema` | TimePicker | |
+| `MenuItemColors` | `MenuItemColorsSchema` | Menu, DropdownList | public factory takes six colors; the selected-state colors are not parameters of `itemColors` |
+| `NavigationBarItemColors` | `NavigationBarItemColorsSchema` | NavigationBar | `indicatorColor` is the type's `selectedIndicatorColor` |
+| `NavigationRailItemColors` | `NavigationRailItemColorsSchema` | NavigationRail | same |
+| `WideNavigationRailColors` | `WideNavigationRailColorsSchema` | NavigationRail (modal wide rail) | experimental |
+| `TopAppBarColors` | `TopAppBarColorsSchema` | TopAppBar | |
+| `ButtonElevation` | `ButtonElevationSchema` | Button | `resolveFilled`, `resolveElevated`, `resolveFilledTonal`, `resolveFlat` |
+| `ChipElevation` | `ChipElevationSchema` | AssistChip, SuggestionChip | four recipes |
+| `SelectableChipElevation` | `SelectableChipElevationSchema` | FilterChip, InputChip | `resolveFilter`, `resolveElevatedFilter`, `resolveInput` |
+| `CardElevation` | `CardElevationSchema` | Card | `resolveFilled`, `resolveElevated`, `resolveOutlined` |
+| `FloatingActionButtonElevation` | `FloatingActionButtonElevationSchema` | FloatingActionButton | |
+
+Also available: `ShapeSchema` cut-corner, percent and theme variants, and `ColorSchema.Theme` with the fixed roles, `surfaceTint` and `alpha`.
+

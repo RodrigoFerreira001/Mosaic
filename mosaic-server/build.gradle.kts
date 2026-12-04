@@ -47,6 +47,15 @@ kotlin {
     jvmToolchain(11)
 }
 
+tasks.test {
+    // mosaic-core publishes its JVM target as Java 21, so the test JVM cannot be the Java 11 used to compile this module
+    javaLauncher.set(
+        javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(21))
+        }
+    )
+}
+
 dependencies {
     // Test
     testImplementation(libs.kotlin.test)

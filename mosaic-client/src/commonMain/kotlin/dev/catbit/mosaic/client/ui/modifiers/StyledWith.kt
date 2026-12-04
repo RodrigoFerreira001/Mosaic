@@ -14,6 +14,7 @@ import dev.catbit.mosaic.client.extensions.toBrush
 import dev.catbit.mosaic.client.extensions.toComposeColor
 import dev.catbit.mosaic.client.extensions.toComposeWindowInsets
 import dev.catbit.mosaic.client.extensions.toPaddingValues
+import dev.catbit.mosaic.client.extensions.toComposeShape
 import dev.catbit.mosaic.client.extensions.toShape
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 
@@ -33,7 +34,7 @@ fun Modifier.styledWith(
     .thenIfNotNull(style.windowInsets) { Modifier.windowInsetsPadding(it.toComposeWindowInsets()) }
     .thenIfNotNull(style.margin) { Modifier.padding(it.toPaddingValues()) }
     .then(Modifier.size(style.size))
-    .thenIfNotNull(style.clip) { Modifier.clip(it.shape.toShape()) }
+    .thenIfNotNull(style.clip) { Modifier.clip(it.shape.toComposeShape()) }
     .thenIfNotNull(style.background) { Modifier.background(brush = it.toBrush(), alpha = it.alpha) }
     .thenIf(onClick != null || onLongClick != null) {
         Modifier.combinedClickable(

@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.style
 
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TileModeSchema
 import dev.catbit.mosaic.sample.core.schemas.tiles.code.CodeViewerTileSchema
 import dev.catbit.mosaic.sample.server.dsl.tiles.code.CodeViewer
@@ -10,18 +11,26 @@ import dev.catbit.mosaic.server.builder.color.themeColorErrorContainer
 import dev.catbit.mosaic.server.builder.color.themeColorInverseOnSurface
 import dev.catbit.mosaic.server.builder.color.themeColorInverseSurface
 import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorOnSurface
 import dev.catbit.mosaic.server.builder.color.themeColorOnSurfaceVariant
 import dev.catbit.mosaic.server.builder.color.themeColorOnTertiaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorOutline
 import dev.catbit.mosaic.server.builder.color.themeColorOutlineVariant
 import dev.catbit.mosaic.server.builder.color.themeColorPrimary
 import dev.catbit.mosaic.server.builder.color.themeColorPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorPrimaryFixed
+import dev.catbit.mosaic.server.builder.color.themeColorPrimaryFixedDim
 import dev.catbit.mosaic.server.builder.color.themeColorSecondaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorSecondaryFixed
+import dev.catbit.mosaic.server.builder.color.themeColorSecondaryFixedDim
 import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainer
 import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainerHigh
 import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainerLowest
+import dev.catbit.mosaic.server.builder.color.themeColorSurfaceTint
 import dev.catbit.mosaic.server.builder.color.themeColorTertiary
 import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorTertiaryFixed
+import dev.catbit.mosaic.server.builder.color.themeColorTertiaryFixedDim
 import dev.catbit.mosaic.server.builder.placement.alignToCenter
 import dev.catbit.mosaic.server.builder.placement.alignToTopEnd
 import dev.catbit.mosaic.server.builder.placement.alignVerticallyToCenter
@@ -71,6 +80,23 @@ private fun TileSchemaBuilderScope.DemoLabel(text: String) {
         typography = typographyLabelSmall(),
         color = color(themeColorOnSurfaceVariant())
     )
+}
+
+private fun TileSchemaBuilderScope.SwatchRow(vararg swatches: ColorSchema) {
+    Row(
+        style = { size(width = fillHorizontally(), height = fixedVertically(40)) },
+        arrangement = arrangeHorizontallySpacedBy(8)
+    ) {
+        swatches.forEach { swatch ->
+            Box(
+                style = {
+                    size(width = weightHorizontally(1f), height = fillVertically())
+                    clip(roundedCornerShape(all = 8))
+                    background(swatch)
+                }
+            ) {}
+        }
+    }
 }
 
 private val styleTopics = listOf(
@@ -708,16 +734,23 @@ private val styleTopics = listOf(
     StyleTopic(
         title = "Clip and Shape",
         description = "clip() clips the tile — and, since it comes before background in the " +
-            "application order, it also clips the fill. There are three shapes: circleShape(), " +
-            "rectangleShape() and roundedCornerShape(), the latter with a uniform overload (all), " +
-            "per-corner, or taking a ready-made RadiusSchema. Corners are direction-aware: " +
-            "topStart/topEnd flip in RTL.",
+            "application order, it also clips the fill. circleShape() and rectangleShape() have no " +
+            "parameters; roundedCornerShape() and cutCornerShape() take a uniform overload (all), " +
+            "per-corner sizes, or a ready-made RadiusSchema. The percent variants size each corner as " +
+            "a percentage of the shorter side (50 gives a pill at any size), and themeShape() reads a " +
+            "token from MaterialTheme.shapes, so it follows the host's theme. Corners are " +
+            "direction-aware: topStart/topEnd flip in RTL. Negative sizes resolve as 0 and percents " +
+            "are clamped to 0..100.",
         code = """
             clip(circleShape())
             clip(rectangleShape())
             clip(roundedCornerShape(all = 16))
             clip(roundedCornerShape(topStart = 16, topEnd = 16, bottomStart = 0, bottomEnd = 0))
             clip(roundedCornerShape(radius = radius(topStart = 8, topEnd = 8, bottomStart = 8, bottomEnd = 8)))
+            clip(cutCornerShape(all = 12))
+            clip(roundedCornerPercentShape(all = 50))
+            clip(cutCornerPercentShape(topStart = 25, topEnd = 25, bottomStart = 0, bottomEnd = 0))
+            clip(themeShape(themeShapeMedium()))
         """.trimIndent(),
         demo = {
             Row(
@@ -752,6 +785,53 @@ private val styleTopics = listOf(
                         background(color(themeColorErrorContainer()))
                     }
                 ) {}
+            }
+
+            DemoLabel("Cut, percent and theme shapes")
+            Row(
+                style = { size(width = fillHorizontally(), height = fixedVertically(64)) },
+                arrangement = arrangeHorizontallySpacedBy(8)
+            ) {
+                Box(
+                    style = {
+                        size(width = weightHorizontally(1f), height = fillVertically())
+                        clip(cutCornerShape(all = 12))
+                        background(color(themeColorPrimaryContainer()))
+                    },
+                    alignment = alignToCenter()
+                ) {
+                    SimpleText(text = "cut 12", typography = typographyLabelSmall())
+                }
+                Box(
+                    style = {
+                        size(width = weightHorizontally(1f), height = fillVertically())
+                        clip(roundedCornerPercentShape(all = 50))
+                        background(color(themeColorSecondaryContainer()))
+                    },
+                    alignment = alignToCenter()
+                ) {
+                    SimpleText(text = "pill 50%", typography = typographyLabelSmall())
+                }
+                Box(
+                    style = {
+                        size(width = weightHorizontally(1f), height = fillVertically())
+                        clip(cutCornerPercentShape(topStart = 25, topEnd = 25, bottomStart = 0, bottomEnd = 0))
+                        background(color(themeColorTertiaryContainer()))
+                    },
+                    alignment = alignToCenter()
+                ) {
+                    SimpleText(text = "cut 25%", typography = typographyLabelSmall())
+                }
+                Box(
+                    style = {
+                        size(width = weightHorizontally(1f), height = fillVertically())
+                        clip(themeShape(themeShapeLarge()))
+                        background(color(themeColorErrorContainer()))
+                    },
+                    alignment = alignToCenter()
+                ) {
+                    SimpleText(text = "theme large", typography = typographyLabelSmall())
+                }
             }
         }
     ),
@@ -938,7 +1018,9 @@ private val styleTopics = listOf(
         description = "themeColorX() and typographyX() follow the app's Material 3 design tokens " +
             "— they switch automatically between light/dark and react to SetTheme at runtime. " +
             "Always prefer these tokens over a fixed color(\"#hex\"), except when the color really " +
-            "needs to stay the same in both modes.",
+            "needs to stay the same in both modes. A theme color can also carry its own alpha: " +
+            "color(themeColorX(), alpha = 0.38f) applies it to the resolved role, while " +
+            "background(color, alpha = ...) multiplies the opacity of the whole fill.",
         code = """
             // Colors — all available M3 roles:
             themeColorPrimary()            themeColorOnPrimary()
@@ -959,8 +1041,18 @@ private val styleTopics = listOf(
             themeColorSurfaceContainerLowest()   themeColorSurfaceContainerLow()
             themeColorSurfaceContainer()         themeColorSurfaceContainerHigh()
             themeColorSurfaceContainerHighest()
+            themeColorSurfaceTint()
+
+            // Fixed roles — the same value in light and dark theme:
+            themeColorPrimaryFixed()       themeColorPrimaryFixedDim()
+            themeColorOnPrimaryFixed()     themeColorOnPrimaryFixedVariant()
+            themeColorSecondaryFixed()     themeColorSecondaryFixedDim()
+            themeColorOnSecondaryFixed()   themeColorOnSecondaryFixedVariant()
+            themeColorTertiaryFixed()      themeColorTertiaryFixedDim()
+            themeColorOnTertiaryFixed()    themeColorOnTertiaryFixedVariant()
 
             // Other ways to specify color:
+            color(themeColorOnSurface(), alpha = 0.38f)  // theme role with alpha
             color(hex = "#FF5722")            // 6 or 8 chars (#AARRGGBB)
             color(r = 1f, g = 0f, b = 0f, alpha = 1f)
 
@@ -970,6 +1062,52 @@ private val styleTopics = listOf(
             typographyTitleLarge()     typographyTitleMedium()     typographyTitleSmall()
             typographyBodyLarge()      typographyBodyMedium()      typographyBodySmall()
             typographyLabelLarge()     typographyLabelMedium()     typographyLabelSmall()
+        """.trimIndent(),
+        demo = {
+            DemoLabel("Fixed roles: primary, primaryDim, secondary, secondaryDim, tertiary, tertiaryDim")
+            SwatchRow(
+                color(themeColorPrimaryFixed()),
+                color(themeColorPrimaryFixedDim()),
+                color(themeColorSecondaryFixed()),
+                color(themeColorSecondaryFixedDim()),
+                color(themeColorTertiaryFixed()),
+                color(themeColorTertiaryFixedDim())
+            )
+            DemoLabel("surfaceTint, then onSurface with alpha 1f, 0.6f, 0.38f and 0.12f")
+            SwatchRow(
+                color(themeColorSurfaceTint()),
+                color(themeColorOnSurface()),
+                color(themeColorOnSurface(), alpha = 0.6f),
+                color(themeColorOnSurface(), alpha = 0.38f),
+                color(themeColorOnSurface(), alpha = 0.12f)
+            )
+        }
+    ),
+    StyleTopic(
+        title = "Component appearance — colors and elevation",
+        description = "The Material 3 components take a colors and an elevation parameter that no tile " +
+            "exposes yet. The schemas that will carry them already exist and mirror Compose: one per " +
+            "Compose type (ButtonColors serves all five buttons, FilterChip and InputChip have their own " +
+            "because their factories differ), every color a color(...) so hex, RGBA, theme roles and " +
+            "theme roles with alpha all work, and every elevation an elevation(...) in dp or in a Material " +
+            "3 level. Anything left out keeps the Compose default of that component and variant. These " +
+            "are building blocks: a tile accepts them once its parity change wires them in, and its " +
+            "detail page on the Tiles screen shows them working.",
+        code = """
+            elevation(2)                     // dp
+            elevation(elevationLevel1())     // Material 3 level 1 = 1dp (levels 0..5 = 0, 1, 3, 6, 8, 12 dp)
+
+            buttonColors(
+                containerColor = color(themeColorPrimaryContainer()),
+                disabledContentColor = color(themeColorOnSurface(), alpha = 0.38f)
+            )
+            filterChipColors(iconColor = color(themeColorTertiary()))
+            inputChipColors(leadingIconColor = color(themeColorTertiary()), trailingIconColor = color(themeColorError()))
+            textFieldColors(selectionColors = textSelectionColors(handleColor = color(themeColorPrimary())))
+
+            buttonElevation(pressedElevation = elevation(4))
+            cardElevation(defaultElevation = elevation(elevationLevel2()))
+            floatingActionButtonElevation(hoveredElevation = elevation(10))
         """.trimIndent()
     ),
     StyleTopic(

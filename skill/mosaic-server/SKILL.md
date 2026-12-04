@@ -105,6 +105,7 @@ import dev.catbit.mosaic.server.builder.event.builders.networking.*
 color("#FF5722")                         // hex (AARRGGBB or RRGGBB)
 color(r = 1f, g = 0.3f, b = 0f)        // RGBA floats (0.0–1.0), alpha defaults to 1f
 color(themeColorPrimary())              // Material3 theme token
+color(themeColorOnSurface(), alpha = 0.38f)  // theme token with alpha (0.0–1.0, clamped); omitted alpha = role unchanged
 
 // All theme color helpers:
 themeColorPrimary()           themeColorOnPrimary()
@@ -125,7 +126,48 @@ themeColorSurfaceDim()        themeColorSurfaceBright()
 themeColorSurfaceContainerLowest()  themeColorSurfaceContainerLow()
 themeColorSurfaceContainer()        themeColorSurfaceContainerHigh()
 themeColorSurfaceContainerHighest()
+themeColorSurfaceTint()
+themeColorPrimaryFixed()      themeColorPrimaryFixedDim()
+themeColorOnPrimaryFixed()    themeColorOnPrimaryFixedVariant()
+themeColorSecondaryFixed()    themeColorSecondaryFixedDim()
+themeColorOnSecondaryFixed()  themeColorOnSecondaryFixedVariant()
+themeColorTertiaryFixed()     themeColorTertiaryFixedDim()
+themeColorOnTertiaryFixed()   themeColorOnTertiaryFixedVariant()
 ```
+
+The fixed roles keep the same value in light and dark theme. `SetTheme` can override them like any other role.
+
+> Theme roles `surfaceTint` and the twelve fixed roles, and the `alpha` on a theme color, arrived in 1.9.0. A client older than 1.9.0 fails to decode a screen that uses one of the new roles, and silently ignores `alpha`. Gate their use on the client version (the version endpoint) while older clients are still in the field.
+
+### Component appearance (`dev.catbit.mosaic.server.builder.style`)
+
+Building blocks for the `colors` and `elevation` parameters of Material 3 components. Every parameter is optional: one left out keeps the Compose default of that component and variant, so only what you set changes. Colors take any `ColorSchema` (`color(...)`); elevations take an `ElevationSchema`.
+
+```kotlin
+// Elevation values
+elevation(2)                          // dp (negative resolves as 0)
+elevation(elevationLevel1())          // Material 3 level: 0, 1, 3, 6, 8, 12 dp for levels 0..5
+
+// One helper per Compose type (shared where Compose shares the type)
+buttonColors(containerColor = color(themeColorPrimary()), disabledContentColor = color(themeColorOnSurface(), alpha = 0.38f))
+iconButtonColors()    chipColors()        filterChipColors(iconColor = ...)     inputChipColors(leadingIconColor = ..., trailingIconColor = ...)
+cardColors()          checkboxColors()    switchColors()                        radioButtonColors()
+textFieldColors(selectionColors = textSelectionColors(handleColor = ...))      // `*IndicatorColor` paint the border of the outlined kind
+datePickerColors(dateTextFieldColors = textFieldColors(...))                   timePickerColors()
+menuItemColors()      navigationBarItemColors(indicatorColor = ...)             navigationRailItemColors(indicatorColor = ...)
+wideNavigationRailColors()   topAppBarColors()
+
+buttonElevation(pressedElevation = elevation(4))       // Filled, Elevated, FilledTonal; outlined and text have none by default
+chipElevation(elevation = elevation(elevationLevel1()))        // assist and suggestion chips
+selectableChipElevation(disabledElevation = elevation(0))      // filter and input chips
+cardElevation(defaultElevation = elevation(elevationLevel2()))
+floatingActionButtonElevation(hoveredElevation = elevation(10))
+```
+
+Notes:
+- `FilterChip` and `InputChip` share the Compose type `SelectableChipColors` but their factories differ, so they have separate helpers: `filterChipColors` takes a single `iconColor` (both icons), `inputChipColors` takes `leadingIconColor` and `trailingIconColor`.
+- On flat chips and the outlined card, the pressed, focused, hovered and disabled elevations default to the resting `elevation`/`defaultElevation`, so setting only that moves all of them.
+- These schemas are building blocks: no tile accepts them until its parity change wires them in. Check the tile's catalog entry for a `colors` or `elevation` parameter before using one.
 
 ### Icon (`dev.catbit.mosaic.server.builder.icon`)
 
@@ -197,6 +239,10 @@ style = {
     clip(roundedCornerShape(all = 16))
     clip(roundedCornerShape(topStart = 16, topEnd = 16, bottomStart = 0, bottomEnd = 0))
     clip(rectangleShape())
+    clip(cutCornerShape(all = 8))                    // cut corners, sizes in dp
+    clip(roundedCornerPercentShape(all = 50))        // pill: percent of the shorter side
+    clip(cutCornerPercentShape(topStart = 25, topEnd = 25, bottomStart = 0, bottomEnd = 0))
+    clip(themeShape(themeShapeMedium()))             // MaterialTheme.shapes token
 
     // Window insets — only one kind per style block
     windowInsets(windowInsetsSystemBars())  // or: windowInsetsStatusBar(), windowInsetsNavigationBar(), windowInsetsIme()
@@ -1032,12 +1078,24 @@ circleShape()
 rectangleShape()
 roundedCornerShape(all = 8)
 roundedCornerShape(topStart = 12, topEnd = 12, bottomStart = 0, bottomEnd = 0)
+cutCornerShape(all = 8)
+cutCornerShape(topStart = 12, topEnd = 12, bottomStart = 0, bottomEnd = 0)
+roundedCornerPercentShape(all = 50)                  // percent 0..100 of the shorter side, clamped
+roundedCornerPercentShape(cornerPercent(topStart = 25, topEnd = 25))
+cutCornerPercentShape(all = 25)
+themeShape(themeShapeMedium())                       // follows MaterialTheme.shapes
+
+// Theme shape tokens
+themeShapeExtraSmall()   themeShapeSmall()   themeShapeMedium()   themeShapeLarge()   themeShapeExtraLarge()
+themeShapeLargeIncreased()  themeShapeExtraLargeIncreased()  themeShapeExtraExtraLarge()   // Material 3 Expressive, experimental
 
 // Window insets
 windowInsets(windowInsetsSystemBars())
 windowInsets(windowInsetsIme())
 windowInsets(windowInsetsNavigationBar())
 ```
+
+> The cut-corner, percent and theme shape variants arrived in 1.9.0. A client older than 1.9.0 fails to decode a screen that uses one. Negative dp sizes resolve as `0` and percents are clamped to `0..100` on the client, so a wrong value never crashes rendering.
 
 ---
 
