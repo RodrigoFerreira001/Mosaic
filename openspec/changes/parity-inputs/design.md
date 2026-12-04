@@ -67,7 +67,7 @@ Two absent values keep what the tile already did and not the Compose default: `i
 Resolver behavior is already covered. The renderer tests in `mosaic-client/src/jvmTest` use the existing harness: container, indicator and thumb colors by pixel sampling for the selection controls and the text field (the colors of the field are checked on a focused and an unfocused field), the shape at the corner pixel, the read-only field refusing input, the text style through the semantics text layout where it can be read, the switch thumb icon being drawn, the menu opened with a custom shape and container color, an option icon being drawn, the dialogs opened (`expanded = true`) with custom colors and a custom title, the dismiss flags with a click outside, the year range limiting the selectable years, and the time picker switching to 12-hour and to the horizontal layout. Dialog content is found through the semantics tree of the dialog window; where a part cannot be sampled reliably the test asserts the resolved Compose values through the resolver instead and says so.
 
 ### D5. Additive release
-No field changes meaning and no type changes, so the version goes to `2.2.0` (`gradle/libs.versions.toml`).
+No field changes meaning and no type changes. The version stays at `2.0.0`: every change of the parity roadmap ships as part of 2.0.0.
 
 ## Risks / Trade-offs
 
@@ -78,4 +78,4 @@ No field changes meaning and no type changes, so the version goes to `2.2.0` (`g
 
 ## Migration Plan
 
-Additive, ships as `2.2.0`. No migration. Rollback is reverting the release; servers that do not use the new fields are unaffected either way.
+Additive, ships as part of `2.0.0`. No migration. Rollback is reverting the release; servers that do not use the new fields are unaffected either way.

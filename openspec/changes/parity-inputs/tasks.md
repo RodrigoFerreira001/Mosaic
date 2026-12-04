@@ -42,7 +42,7 @@
 
 ## 6. Release and integration
 
-- [x] 6.1 Bump `mosaic` in `gradle/libs.versions.toml` to `2.2.0` and update `ROADMAD.md` (mark `parity-inputs` done); verify the version appears once and the roadmap item is checked.
+- [x] 6.1 Keep `mosaic` in `gradle/libs.versions.toml` at `2.0.0` (the whole roadmap ships as 2.0.0) and update `ROADMAD.md` (mark `parity-inputs` done); verify the version appears once and the roadmap item is checked.
 - [x] 6.2 Build and test: run the `mosaic-core`, `mosaic-server`, `mosaic-client` and `sample-server` builds and tests on every target; verify all pass and report any failure with its output (iOS simulator test tasks cannot run without a simulator SDK and are reported as such).
 - [x] 6.3 Compare the screens of the sample server before and after this change with random ids normalized; verify the only differences are the new fields and demo sections on the seven input detail pages and none on any other screen.
 - [x] 6.4 Confirm the Rule 8 sync for the seven tiles (KDoc, tile catalog, skill, showroom, parity matrix) before archiving; verify with a script that every new field name appears in the catalog, the skill reference, the matching showroom page and as `mapped` in the matrix.

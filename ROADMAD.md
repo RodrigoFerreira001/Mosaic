@@ -14,19 +14,19 @@ Run through OpenSpec, one change per line, in this order. The Compose/Material 3
   `ShapeSchema` cut-corner, percent and theme variants, and the missing `ColorSchema.Theme` roles plus alpha. Size: L.
 - [x] **`parity-buttons`** — Button, IconButton, FloatingActionButton: `colors`, `elevation`, `border`
   (`BorderStrokeSchema`, a new schema for every Compose `BorderStroke`), content padding, shape (`ShapeSchema`
-  replaces the `Button.shape` enum: **breaking, the framework is 2.0.0** and a 2.0.0 client reads only what a 2.0.0
+  replaces the `Button.shape` enum: **breaking** (part of 2.0.0) and a 2.0.0 client reads only what a 2.0.0
   server writes), and the FAB's `containerColor`, `contentColor` and `elevation`. The toggle icon buttons and the
   Extended FAB are not here: they are components without a tile and moved to front B.
 - [x] **`parity-chips`** — AssistChip, FilterChip, InputChip, SuggestionChip: `shape`, `colors`, `elevation`, `border`,
   `horizontalArrangement` and `contentPadding` on all four, and `avatar` on the input chip (a child tile in the slot
   Compose gives it, with the holder, builder and renderer handling for a child that `NavigationRail.header` already
-  has). Additive: the framework is 2.1.0.
+  has). Part of 2.0.0.
 - [x] **`parity-inputs`** — Checkbox, Switch, RadioButton, TextField, DropdownList, DatePicker, TimePicker: `colors` on
   the three controls and `thumbIcon` on the switch; `shape`, `colors`, `readOnly` and the text style on the text
   field (`maxLines = 1` is the single-line equivalent, the keyboard actions are the `OnKeyboard*` triggers); the
   anchor, menu and item fields of the dropdown with option icons; the anchor, dialog, picker and state fields of the
   date and time pickers (`yearRange`, `displayMode`, `is24Hour`, `pickerLayoutType`). `selectableDates`,
-  `dateFormatter` and the dialog mode toggle button are not carried. Additive: the framework is 2.2.0.
+  `dateFormatter` and the dialog mode toggle button are not carried. Part of 2.0.0.
 - [ ] **`parity-media-text`** — SimpleText, Icon, Image, AsyncImage, Badge: **make leaf tiles clickable** (`SimpleText`,
   `Image`, `AsyncImage`, `Icon` and `Badge` render no interaction today; pass `onClick(events)` /
   `onLongPress(events)` from `TileRenderingScopeExtensions.kt` into `styledWith` and add `OnClick` / `OnLongPress`
@@ -104,6 +104,9 @@ with the full Compose API from the first day.
 ## Recorded decisions (won't do)
 
 Kept here so the analysis is not repeated and these do not come back as bug reports.
+
+- **One version for the whole roadmap** — every change in it ships as `2.0.0`. No change bumps `mosaic` in
+  `gradle/libs.versions.toml`, the README or the Get Started snippets; the version stays at `2.0.0`.
 
 - **Non-lazy containers compose every child eagerly** — `Column`, `Row`, `FlowRow`, `Grid`,
   `FlexBox`, `Card`, `Shimmer`. This is inherent to Compose, not a defect; anything needing

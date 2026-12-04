@@ -14,7 +14,7 @@
 - **`TimePicker`**: the anchor gets `label`, `placeholder`, `shape` and `colors`; the dialog gets `dialogShape`, `dialogContainerColor`, `dialogTitle`, `dialogDismissOnBackPress` and `dialogDismissOnClickOutside`; the picker gets `pickerColors` (`TimePickerColorsSchema`) and `pickerLayoutType`; the state gets `is24Hour`.
 - **The parity matrix is corrected**: it gains the `ExposedDropdownMenu` composable the dropdown calls and the state creation parameters of the two pickers, which it omitted, and marks `keyboardActions` and `singleLine` as mapped with a note.
 - Every new field is optional. An absent value keeps the Compose default, with two exceptions that keep what the tile already does: the time picker stays 24-hour and vertical when `is24Hour` and `pickerLayoutType` are absent.
-- The tile catalog, skills, showroom pages and parity matrix rows are updated for the seven tiles, with a demo variation per new parameter. Additive only: the framework version goes to `2.2.0`.
+- The tile catalog, skills, showroom pages and parity matrix rows are updated for the seven tiles, with a demo variation per new parameter. Additive only; the framework version stays at `2.0.0`, which the whole parity roadmap ships as.
 
 ## Capabilities
 

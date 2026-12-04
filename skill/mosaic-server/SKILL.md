@@ -137,7 +137,7 @@ themeColorOnTertiaryFixed()   themeColorOnTertiaryFixedVariant()
 
 The fixed roles keep the same value in light and dark theme. `SetTheme` can override them like any other role.
 
-> Theme roles `surfaceTint` and the twelve fixed roles, and the `alpha` on a theme color, arrived in 1.9.0. A client older than 1.9.0 fails to decode a screen that uses one of the new roles, and silently ignores `alpha`. Gate their use on the client version (the version endpoint) while older clients are still in the field.
+> Theme roles `surfaceTint` and the twelve fixed roles, and the `alpha` on a theme color, arrived in 2.0.0. A client older than 2.0.0 fails to decode a screen that uses one of the new roles, and silently ignores `alpha`. Gate their use on the client version (the version endpoint) while older clients are still in the field.
 
 ### Component appearance (`dev.catbit.mosaic.server.builder.style`)
 
@@ -1102,7 +1102,7 @@ windowInsets(windowInsetsIme())
 windowInsets(windowInsetsNavigationBar())
 ```
 
-> The cut-corner, percent and theme shape variants arrived in 1.9.0. A client older than 1.9.0 fails to decode a screen that uses one. Negative dp sizes resolve as `0` and percents are clamped to `0..100` on the client, so a wrong value never crashes rendering.
+> The cut-corner, percent and theme shape variants arrived in 2.0.0. A client older than 2.0.0 fails to decode a screen that uses one. Negative dp sizes resolve as `0` and percents are clamped to `0..100` on the client, so a wrong value never crashes rendering.
 
 ---
 
