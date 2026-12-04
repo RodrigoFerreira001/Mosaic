@@ -60,7 +60,7 @@ SimpleText(
 
 ### `Button`
 
-Renders a Material 3 button. The concrete composable is picked by `buttonType`: `FILLED` → `Button`, `ELEVATED` → `ElevatedButton`, `FILLED_TONAL` → `FilledTonalButton`, `OUTLINED` → `OutlinedButton`, `TEXT` → `TextButton`. `shape` picks the corner style: `SQUARE` → theme's medium corner radius, `ROUNDED` → fully rounded (pill/circle).
+Renders a Material 3 button. The concrete composable is picked by `buttonType`: `FILLED` → `Button`, `ELEVATED` → `ElevatedButton`, `FILLED_TONAL` → `FilledTonalButton`, `OUTLINED` → `OutlinedButton`, `TEXT` → `TextButton`. `shape` is any `ShapeSchema` for the container; when `null` the variant keeps its default shape (fully rounded). `colors`, `elevation`, `border` and `contentPadding` override the matching Compose parameters; each one left out keeps the default of the selected variant.
 
 **Parameters:**
 
@@ -69,10 +69,14 @@ Renders a Material 3 button. The concrete composable is picked by `buttonType`: 
 | `text` | `String` | required | Label displayed on the button. |
 | `icon` | `IconSchema?` | `null` | Optional icon rendered alongside the text. |
 | `buttonType` | `Type` (`FILLED`/`ELEVATED`/`FILLED_TONAL`/`OUTLINED`/`TEXT`) | `FILLED` | Visual variant — DSL helpers `filledButton()`, `elevatedButton()`, `filledTonalButton()`, `outlinedButton()`, `textButton()`. |
-| `shape` | `Shape` (`SQUARE`/`ROUNDED`) | `ROUNDED` | Corner style — `squareButton()`/`roundedButton()`. |
+| `shape` | `ShapeSchema?` | `null` | Shape of the container — `circleShape()`, `roundedCornerShape(...)`, `cutCornerShape(...)`, `roundedCornerPercentShape(...)`, `themeShape(themeShapeMedium())`, .... `null` keeps the variant default (fully rounded). **Breaking in 2.0.0:** replaces the `SQUARE`/`ROUNDED` enum; `squareButton()` became `themeShape(themeShapeMedium())` and `roundedButton()` is omitting `shape`. |
 | `loading` | `Boolean` | `false` | Shows a 24dp spinner instead of the content, and forces the button disabled for real (see Notes). |
 | `enabled` | `Boolean` | `true` | Whether the button is interactive. Ignored (treated as disabled) while `loading` is `true`. |
 | `iconPosition` | `IconPosition` (`START`/`END`) | `START` | Where the icon sits relative to the text — `iconAtStart()`/`iconAtEnd()`, separated by an 8dp spacer. |
+| `colors` | `ButtonColorsSchema?` | `null` | Container, content, disabled container and disabled content colors — `buttonColors(...)`. Each color set replaces the matching color of the variant's own default colors; the rest keep it. |
+| `elevation` | `ButtonElevationSchema?` | `null` | Default, pressed, focused, hovered and disabled elevations — `buttonElevation(...)`. A state left out keeps the variant default; outlined and text buttons have no elevation by default, so unset states are `0`. |
+| `border` | `BorderStrokeSchema?` | `null` | The button's own border — `borderStroke(color, thickness)`, drawn along `shape`. Replaces the outlined variant's default outline. It is not `style { border(...) }`, which wraps the whole tile box and has its own radius. |
+| `contentPadding` | `PaddingSchema?` | `null` | Space between the container edge and the content, replacing the variant's default (`paddingValues(...)` helper). It is not `style { padding(...) }`, which sits outside the container. |
 
 **DSL example:**
 ```kotlin
@@ -80,6 +84,9 @@ Button(
     id = "submit",
     text = "Sign in",
     buttonType = filledButton(),
+    shape = themeShape(themeShapeMedium()),
+    colors = buttonColors(containerColor = color(themeColorTertiary())),
+    border = borderStroke(color(themeColorOutline()), 2),
     events = {
         SendNetworkRequest(
             trigger = EventTriggers.onClick(),
@@ -96,7 +103,7 @@ Button(
 
 ### `FloatingActionButton`
 
-Renders a Material 3 floating action button. `size` picks both the composable and the icon's rendered size: `DEFAULT` (small) → `SmallFloatingActionButton`, icon scaled to 24dp; `MEDIUM` → `FloatingActionButton`, 28dp; `LARGE` → `LargeFloatingActionButton`, 36dp.
+Renders a Material 3 floating action button. `size` picks both the composable and the icon's rendered size: `DEFAULT` (small) → `SmallFloatingActionButton`, icon scaled to 24dp; `MEDIUM` → `FloatingActionButton`, 28dp; `LARGE` → `LargeFloatingActionButton`, 36dp. `shape`, `containerColor`, `contentColor` and `elevation` override the matching Compose parameters; each left out keeps the default of the selected size.
 
 **Parameters:**
 
@@ -104,6 +111,10 @@ Renders a Material 3 floating action button. `size` picks both the composable an
 |---|---|---|---|
 | `icon` | `IconSchema` | required | Icon rendered inside the FAB; its `size` field is overridden based on `size` (24/28/36dp) regardless of what's passed in. |
 | `size` | `Size` (`DEFAULT`/`MEDIUM`/`LARGE`) | `defaultFloatingActionButon()` | FAB size — DSL helpers `defaultFloatingActionButon()`, `mediumFloatingActionButon()`, `largeFloatingActionButon()`. |
+| `shape` | `ShapeSchema?` | `null` | Shape of the container, any shape schema. `null` keeps the default of the size (`smallShape`, `shape`, `largeShape`). |
+| `containerColor` | `ColorSchema?` | `null` | Container color, any `color(...)`, passed straight to the composable (Compose has no colors type for the FAB). `null` keeps the FAB default. |
+| `contentColor` | `ColorSchema?` | `null` | Content color. `null` is the color Compose picks to contrast with the container color in use, so setting only `containerColor` also changes the content color to stay readable. |
+| `elevation` | `FloatingActionButtonElevationSchema?` | `null` | Default, pressed, focused and hovered elevations — `floatingActionButtonElevation(...)`. A state left out keeps the default (6dp, 8dp when hovered). |
 
 **DSL example:**
 ```kotlin
@@ -111,6 +122,9 @@ FloatingActionButton(
     id = "add",
     icon = icon("add"),
     size = mediumFloatingActionButon(),
+    shape = cutCornerShape(all = 16),
+    containerColor = color(themeColorTertiaryContainer()),
+    elevation = floatingActionButtonElevation(hoveredElevation = elevation(10)),
     events = { AddTiles(trigger = EventTriggers.onClick(), groupingTileId = "list", tiles = { /* ... */ }) }
 )
 ```
@@ -121,7 +135,7 @@ FloatingActionButton(
 
 ### `IconButton`
 
-Renders a Material 3 icon-only button. The concrete composable is picked by `buttonType`: `DEFAULT` → `IconButton`, `FILLED` → `FilledIconButton`, `FILLED_TONAL` → `FilledTonalIconButton`, `OUTLINED` → `OutlinedIconButton`.
+Renders a Material 3 icon-only button. The concrete composable is picked by `buttonType`: `DEFAULT` → `IconButton`, `FILLED` → `FilledIconButton`, `FILLED_TONAL` → `FilledTonalIconButton`, `OUTLINED` → `OutlinedIconButton`. `colors` and `shape` apply to all four variants and `border` to the outlined one; each left out keeps the default of the selected variant.
 
 **Parameters:**
 
@@ -131,6 +145,9 @@ Renders a Material 3 icon-only button. The concrete composable is picked by `but
 | `buttonType` | `Type` (`DEFAULT`/`FILLED`/`FILLED_TONAL`/`OUTLINED`) | `defaultIconButton()` | Visual variant — DSL helpers `defaultIconButton()`, `filledIconButton()`, `filledTonalIconButton()`, `outlinedIconButton()`. |
 | `loading` | `Boolean` | `false` | Shows a 24dp spinner instead of the icon, and forces the button disabled for real. |
 | `enabled` | `Boolean` | required (no default) | Whether the button is interactive. Ignored (treated as disabled) while `loading` is `true`. |
+| `colors` | `IconButtonColorsSchema?` | `null` | Container, content, disabled container and disabled content colors — `iconButtonColors(...)`. Each color set replaces the matching color of the variant's own default colors; the rest keep it. |
+| `shape` | `ShapeSchema?` | `null` | Shape of the container, any shape schema, for all four variants. `null` keeps the variant default (`standardShape`, `filledShape` or `outlinedShape`). |
+| `border` | `BorderStrokeSchema?` | `null` | The button's own border — `borderStroke(color, thickness)`, drawn along `shape`. Only the outlined variant takes one in Compose: it replaces that variant's default outline and has no effect on the other three. Not `style { border(...) }`, which wraps the whole tile box. |
 
 **DSL example:**
 ```kotlin
@@ -139,6 +156,8 @@ IconButton(
     icon = icon("favorite"),
     buttonType = filledTonalIconButton(),
     enabled = true,
+    colors = iconButtonColors(contentColor = color(themeColorError())),
+    shape = cutCornerShape(all = 8),
     events = { ToggleMenu(trigger = EventTriggers.onClick(), menuId = "options") }
 )
 ```

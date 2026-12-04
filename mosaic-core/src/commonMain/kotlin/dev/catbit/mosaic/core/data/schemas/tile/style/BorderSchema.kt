@@ -7,6 +7,8 @@ import kotlinx.serialization.Serializable
 
 /**
  * Draws a border around the tile, applied over the background in `styledWith()`.
+ * It is the border of the tile box (`style.border`). A Material 3 component's own border, drawn along the
+ * component's shape, is a [BorderStrokeSchema].
  *
  * - [color] — border color (any [ColorSchema] variant).
  * - [thickness] — border width in dp.

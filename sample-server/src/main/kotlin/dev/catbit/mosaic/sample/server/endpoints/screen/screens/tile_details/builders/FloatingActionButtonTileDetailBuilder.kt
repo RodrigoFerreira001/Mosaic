@@ -12,7 +12,17 @@ import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.Til
 import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
 import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
+import dev.catbit.mosaic.server.builder.color.color
+import dev.catbit.mosaic.server.builder.color.themeColorError
+import dev.catbit.mosaic.server.builder.color.themeColorOnTertiary
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
 import dev.catbit.mosaic.server.builder.icon.icon
+import dev.catbit.mosaic.server.builder.style.circleShape
+import dev.catbit.mosaic.server.builder.style.cutCornerShape
+import dev.catbit.mosaic.server.builder.style.elevation
+import dev.catbit.mosaic.server.builder.style.elevationLevel4
+import dev.catbit.mosaic.server.builder.style.floatingActionButtonElevation
+import dev.catbit.mosaic.server.builder.style.rectangleShape
 import dev.catbit.mosaic.server.builder.placement.alignVerticallyToCenter
 import dev.catbit.mosaic.server.builder.placement.arrangeHorizontallySpacedBy
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
@@ -62,6 +72,59 @@ object FloatingActionButtonTileDetailBuilder : TileDetailBuilder {
                         events = {
                             DisplaySnackbar(trigger = EventTriggers.onClick(), message = "largeFloatingActionButon()")
                         }
+                    )
+                }
+            }
+
+            ShowroomSectionTitle("shape — any ShapeSchema")
+            ShowroomDemoCard(title = "null keeps the size's default; each size shown with a custom shape") {
+                Row(arrangement = arrangeHorizontallySpacedBy(16), alignment = alignVerticallyToCenter()) {
+                    FloatingActionButton(icon = icon("add"), size = defaultFloatingActionButon(), shape = circleShape())
+                    FloatingActionButton(icon = icon("edit"), size = mediumFloatingActionButon(), shape = cutCornerShape(all = 16))
+                    FloatingActionButton(icon = icon("create"), size = largeFloatingActionButon(), shape = rectangleShape())
+                }
+            }
+
+            ShowroomSectionTitle("containerColor and contentColor")
+            ShowroomDemoCard(title = "A container color alone also changes the content color, so the icon stays readable") {
+                Row(arrangement = arrangeHorizontallySpacedBy(16), alignment = alignVerticallyToCenter()) {
+                    FloatingActionButton(
+                        icon = icon("favorite"),
+                        size = mediumFloatingActionButon(),
+                        containerColor = color(themeColorTertiary())
+                    )
+                    FloatingActionButton(
+                        icon = icon("favorite"),
+                        size = mediumFloatingActionButon(),
+                        containerColor = color(themeColorTertiary()),
+                        contentColor = color(themeColorError())
+                    )
+                    FloatingActionButton(
+                        icon = icon("favorite"),
+                        size = mediumFloatingActionButon(),
+                        containerColor = color(themeColorError()),
+                        contentColor = color(themeColorOnTertiary())
+                    )
+                }
+            }
+
+            ShowroomSectionTitle("elevation — floatingActionButtonElevation(...)")
+            ShowroomDemoCard(title = "Press and hover to see the states; a state left out keeps its default") {
+                Row(arrangement = arrangeHorizontallySpacedBy(16), alignment = alignVerticallyToCenter()) {
+                    FloatingActionButton(
+                        icon = icon("add"),
+                        size = mediumFloatingActionButon(),
+                        elevation = floatingActionButtonElevation(hoveredElevation = elevation(elevationLevel4()))
+                    )
+                    FloatingActionButton(
+                        icon = icon("add"),
+                        size = mediumFloatingActionButon(),
+                        elevation = floatingActionButtonElevation(
+                            defaultElevation = elevation(0),
+                            pressedElevation = elevation(0),
+                            focusedElevation = elevation(0),
+                            hoveredElevation = elevation(0)
+                        )
                     )
                 }
             }
@@ -116,6 +179,8 @@ object FloatingActionButtonTileDetailBuilder : TileDetailBuilder {
                     id = "addFab",
                     icon = icon("add"),
                     size = mediumFloatingActionButon(),
+                    shape = cutCornerShape(all = 16),
+                    containerColor = color(themeColorTertiary()),
                     events = {
                         Navigate(trigger = EventTriggers.onClick(), navigatorId = "root", destination = "create_item")
                     }

@@ -2,6 +2,9 @@ package dev.catbit.mosaic.server.builder.tile.builders.buttons
 
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.IconButtonColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.IconButtonTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
 import kotlinx.collections.immutable.toImmutableList
@@ -20,7 +23,10 @@ internal class IconButtonTileSchemaBuilder(
     private val icon: IconSchema,
     private val buttonType: IconButtonTileSchema.Type,
     private val loading: Boolean,
-    private val enabled: Boolean
+    private val enabled: Boolean,
+    private val colors: IconButtonColorsSchema?,
+    private val shape: ShapeSchema?,
+    private val border: BorderStrokeSchema?
 ) : TileSchemaBuilder<IconButtonTileSchema>() {
 
     override fun build() = IconButtonTileSchema(
@@ -32,7 +38,10 @@ internal class IconButtonTileSchemaBuilder(
         icon = icon,
         buttonType = buttonType,
         loading = loading,
-        enabled = enabled
+        enabled = enabled,
+        colors = colors,
+        shape = shape,
+        border = border
     )
 }
 
@@ -52,6 +61,9 @@ internal class IconButtonTileSchemaBuilder(
  * @param buttonType Visual variant of the button — [defaultIconButton], [filledIconButton], [filledTonalIconButton] or [outlinedIconButton]. Defaults to default.
  * @param loading Whether to show a loading spinner instead of the icon and force the button disabled. Defaults to false.
  * @param enabled Whether the button is interactive. Ignored (treated as disabled) while [loading] is true. Defaults to true.
+ * @param colors Color overrides built with `iconButtonColors(...)`; each color left out keeps the default of the selected variant. Defaults to none.
+ * @param shape Shape of the button's container, any shape schema (`circleShape()`, `cutCornerShape(...)`, `themeShape(...)`, ...), for all four variants. Defaults to `null`, which keeps the variant's default shape.
+ * @param border The button's own border built with `borderStroke(...)`, drawn along its shape. Only the outlined variant takes a border, so it has no effect on the other three. Not `style { border(...) }`, which wraps the whole tile box. Defaults to none.
  */
 fun TileSchemaBuilderScope.IconButton(
     id: String = randomId(),
@@ -67,7 +79,10 @@ fun TileSchemaBuilderScope.IconButton(
     icon: IconSchema,
     buttonType: IconButtonTileSchema.Type = defaultIconButton(),
     loading: Boolean = false,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    colors: IconButtonColorsSchema? = null,
+    shape: ShapeSchema? = null,
+    border: BorderStrokeSchema? = null
 ) {
     addBuilder(
         IconButtonTileSchemaBuilder(
@@ -79,7 +94,10 @@ fun TileSchemaBuilderScope.IconButton(
             icon = icon,
             buttonType = buttonType,
             loading = loading,
-            enabled = enabled
+            enabled = enabled,
+            colors = colors,
+            shape = shape,
+            border = border
         )
     )
 }

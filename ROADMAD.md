@@ -12,9 +12,11 @@ Run through OpenSpec, one change per line, in this order. The Compose/Material 3
 - [x] **`parity-foundations`** — the parity matrix, the non-serializable parameter catalog, `ElevationSchema`, the
   per-Compose-type `*ColorsSchema` and `*ElevationSchema` types with their resolvers and DSL helpers, the
   `ShapeSchema` cut-corner, percent and theme variants, and the missing `ColorSchema.Theme` roles plus alpha. Size: L.
-- [ ] **`parity-buttons`** — Button, IconButton, FloatingActionButton: colors, elevation, border, content padding,
-  shape (the `Button.shape` enum collides with Compose's `shape`: needs a decision), toggle variants of the icon
-  button, extended FAB. Flips the Button, IconButton and FloatingActionButton rows.
+- [x] **`parity-buttons`** — Button, IconButton, FloatingActionButton: `colors`, `elevation`, `border`
+  (`BorderStrokeSchema`, a new schema for every Compose `BorderStroke`), content padding, shape (`ShapeSchema`
+  replaces the `Button.shape` enum: **breaking, the framework is 2.0.0** and a 2.0.0 client reads only what a 2.0.0
+  server writes), and the FAB's `containerColor`, `contentColor` and `elevation`. The toggle icon buttons and the
+  Extended FAB are not here: they are components without a tile and moved to front B.
 - [ ] **`parity-chips`** — AssistChip, FilterChip, InputChip, SuggestionChip: colors, elevation, border, shape,
   `avatar` on the input chip. Flips the four chip rows.
 - [ ] **`parity-inputs`** — Checkbox, Switch, RadioButton, TextField, DropdownList, DatePicker, TimePicker: colors,
@@ -52,8 +54,8 @@ Run through OpenSpec, one change per line, in this order. The Compose/Material 3
 Each change starts by listing the candidates from the matrix and asking which ones to build. Every new tile ships
 with the full Compose API from the first day.
 
-- [ ] Slider and RangeSlider, SegmentedButton, ListItem, dividers, ExtendedFloatingActionButton, toggle buttons and
-  ButtonGroup, DateRangePicker, SecureTextField, LoadingIndicator.
+- [ ] Slider and RangeSlider, SegmentedButton, ListItem, dividers, ExtendedFloatingActionButton, toggle icon buttons
+  (`IconToggleButton` and its filled, tonal and outlined variants), toggle buttons and ButtonGroup, DateRangePicker, SecureTextField, LoadingIndicator.
 - [ ] Dialogs, sheets and drawers as tiles, Surface, Scaffold, SplitButton, TriStateCheckbox, vertical pagers and
   lazy grids, extra carousels, TimeInput, native SearchBar.
 - [ ] Expressive: ShortNavigationBar, WideNavigationRail, FlexibleBottomAppBar, wavy progress, FloatingActionButtonMenu.

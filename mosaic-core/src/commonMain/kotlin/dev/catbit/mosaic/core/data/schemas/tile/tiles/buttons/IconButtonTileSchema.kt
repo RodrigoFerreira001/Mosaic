@@ -6,6 +6,9 @@ import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnClickEventTrigger
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.IconButtonColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -19,6 +22,18 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * **Content:** when [loading] is `true` the button shows a 24dp `CircularProgressIndicator`
  * (2dp stroke, round cap, tinted with `LocalContentColor`); otherwise it renders [icon] with
  * its color, size and style applied.
+ *
+ * **Colors:** [colors] overrides the container, content, disabled container and disabled content colors. Each one
+ * that is set replaces the matching color of the selected variant's own default colors (`iconButtonColors()`,
+ * `filledIconButtonColors()`, `filledTonalIconButtonColors()` or `outlinedIconButtonColors()`); every one left
+ * `null` keeps that default.
+ *
+ * **Shape:** [shape] is any [ShapeSchema] and applies to all four variants. When `null` the variant keeps its
+ * default shape (`IconButtonDefaults.standardShape`, `filledShape` or `outlinedShape`).
+ *
+ * **Border:** [border] is the button's own border, drawn along its [shape]. Only the outlined variant takes a
+ * border in Compose, so it replaces that variant's default outline and has no effect on the other three. It is
+ * not `style.border`, which wraps the whole tile box and takes its corners from its own radius.
  *
  * **Enabled state:** the button is interactive only when [enabled] is `true` **and** [loading]
  * is `false` — the two are combined into the single `enabled` the Material composable receives,
@@ -42,6 +57,9 @@ data class IconButtonTileSchema(
     @SerialName("buttonType") val buttonType: Type = Type.DEFAULT,
     @SerialName("loading") val loading: Boolean = false,
     @SerialName("enabled") val enabled: Boolean,
+    @SerialName("colors") val colors: IconButtonColorsSchema? = null,
+    @SerialName("shape") val shape: ShapeSchema? = null,
+    @SerialName("border") val border: BorderStrokeSchema? = null,
 ) : TileSchema {
 
     enum class Type {

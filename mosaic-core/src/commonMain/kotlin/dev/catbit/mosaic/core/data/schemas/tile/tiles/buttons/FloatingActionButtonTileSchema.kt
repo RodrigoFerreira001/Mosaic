@@ -6,6 +6,9 @@ import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnClickEventTrigger
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.FloatingActionButtonElevationSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -16,6 +19,17 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * [Size.DEFAULT] → `SmallFloatingActionButton`, [Size.MEDIUM] → `FloatingActionButton`,
  * [Size.LARGE] → `LargeFloatingActionButton`. Renders [icon] with its color, size and style
  * applied.
+ *
+ * **Shape:** [shape] is any [ShapeSchema] for the container. When `null` each size keeps its own default shape
+ * (`FloatingActionButtonDefaults.smallShape`, `shape` for the medium one, or `largeShape`).
+ *
+ * **Colors:** [containerColor] and [contentColor] are passed straight to the composable, because Compose has no
+ * colors type for the FAB. When [containerColor] is `null` the FAB keeps its default container color. When
+ * [contentColor] is `null` it is the color Compose picks to contrast with the container color in use, so setting
+ * only [containerColor] also changes the content color to stay readable.
+ *
+ * **Elevation:** [elevation] overrides the default, pressed, focused and hovered elevations; a state left `null`
+ * keeps the default of the floating action button.
  *
  * **No `enabled`/`loading`:** the Material 3 FAB composables intentionally have no `enabled`
  * parameter — per Material Design guidance, a FAB represents a screen's primary action, and a
@@ -37,6 +51,10 @@ data class FloatingActionButtonTileSchema(
     @SerialName("visibility") override val visibility: TileSchema.Visibility,
     @SerialName("icon") val icon: IconSchema,
     @SerialName("size") val size: Size,
+    @SerialName("shape") val shape: ShapeSchema? = null,
+    @SerialName("containerColor") val containerColor: ColorSchema? = null,
+    @SerialName("contentColor") val contentColor: ColorSchema? = null,
+    @SerialName("elevation") val elevation: FloatingActionButtonElevationSchema? = null,
 ) : TileSchema {
 
     enum class Size {

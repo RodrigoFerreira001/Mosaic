@@ -144,6 +144,12 @@ The fixed roles keep the same value in light and dark theme. `SetTheme` can over
 Building blocks for the `colors` and `elevation` parameters of Material 3 components. Every parameter is optional: one left out keeps the Compose default of that component and variant, so only what you set changes. Colors take any `ColorSchema` (`color(...)`); elevations take an `ElevationSchema`.
 
 ```kotlin
+// Border of a component (the BorderStroke parameter): color + thickness, drawn along the component's own shape
+borderStroke(color = color(themeColorOutline()), thickness = 2)
+
+// Component content padding (PaddingValues): not the padding(...) of style { }
+paddingValues(horizontal = 16, vertical = 4)   paddingValues(all = 8)   paddingValues(top = 4, end = 16, bottom = 4, start = 16)
+
 // Elevation values
 elevation(2)                          // dp (negative resolves as 0)
 elevation(elevationLevel1())          // Material 3 level: 0, 1, 3, 6, 8, 12 dp for levels 0..5
@@ -166,6 +172,7 @@ floatingActionButtonElevation(hoveredElevation = elevation(10))
 
 Notes:
 - `FilterChip` and `InputChip` share the Compose type `SelectableChipColors` but their factories differ, so they have separate helpers: `filterChipColors` takes a single `iconColor` (both icons), `inputChipColors` takes `leadingIconColor` and `trailingIconColor`.
+- `borderStroke(...)` is not `border(...)` of `style { }`. `style.border` is a modifier around the whole tile box and takes its corners from its own `radius`; `borderStroke` is the component's own border, follows the component's shape and has no radius. Each component says which one it accepts.
 - On flat chips and the outlined card, the pressed, focused, hovered and disabled elevations default to the resting `elevation`/`defaultElevation`, so setting only that moves all of them.
 - These schemas are building blocks: no tile accepts them until its parity change wires them in. Check the tile's catalog entry for a `colors` or `elevation` parameter before using one.
 
@@ -298,8 +305,8 @@ gone()        // TileSchema.Visibility.GONE      — removed from layout entirel
 filledButton()       elevatedButton()       filledTonalButton()
 outlinedButton()     textButton()
 
-// Button shape
-roundedButton()      squareButton()
+// Button shape: any ShapeSchema (roundedButton()/squareButton() were removed in 2.0.0)
+//   old SQUARE -> shape = themeShape(themeShapeMedium());  old ROUNDED -> omit shape (or circleShape())
 
 // Icon position
 iconAtStart()        iconAtEnd()

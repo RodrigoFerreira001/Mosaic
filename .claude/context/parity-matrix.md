@@ -10,9 +10,9 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 
 | Tile | Group | Mapped | Missing | Not serializable | Change |
 |---|---|---|---|---|---|
-| Button | buttons | 4 | 5 | 1 | parity-buttons |
-| IconButton | buttons | 4 | 3 | 1 | parity-buttons |
-| FloatingActionButton | buttons | 3 | 4 | 1 | parity-buttons |
+| Button | buttons | 9 | 0 | 1 | parity-buttons |
+| IconButton | buttons | 7 | 0 | 1 | parity-buttons |
+| FloatingActionButton | buttons | 7 | 0 | 1 | parity-buttons |
 | AssistChip | chips | 6 | 6 | 1 | parity-chips |
 | FilterChip | chips | 7 | 6 | 1 | parity-chips |
 | InputChip | chips | 7 | 7 | 1 | parity-chips |
@@ -59,13 +59,13 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (48 tiles)** | | 244 | 193 | 38 | |
+| **Total (48 tiles)** | | 256 | 181 | 38 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
 ## Button
 
-Schema `ButtonTileSchema`, serial name `Button`, package `buttons`. Fields: `text`, `icon`, `buttonType`, `shape`, `loading`, `enabled`, `iconPosition`.
+Schema `ButtonTileSchema`, serial name `Button`, package `buttons`. Fields: `text`, `icon`, `buttonType`, `shape`, `loading`, `enabled`, `iconPosition`, `colors`, `elevation`, `border`, `contentPadding`.
 
 Content composables used: Text (see SimpleText), CircularProgressIndicator (loading).
 
@@ -78,17 +78,17 @@ Expressive overload (experimental): `Button` also exists with `shapes`; tracked 
 | `onClick` | `() -> Unit` | mapped | events (OnClick) |
 | `modifier` | `Modifier` | mapped | style |
 | `enabled` | `Boolean` | mapped | enabled, loading |
-| `shape` | `Shape` | missing | name collision: schema `shape` is an enum SQUARE/ROUNDED; needs developer decision |
-| `colors` | `ButtonColors` | missing | parity-buttons |
-| `elevation` | `ButtonElevation?` | missing | parity-buttons |
-| `border` | `BorderStroke?` | missing | parity-buttons |
-| `contentPadding` | `PaddingValues` | missing | parity-buttons |
+| `shape` | `Shape` | mapped | shape (`ShapeSchema`; replaces the former enum)
+| `colors` | `ButtonColors` | mapped | colors
+| `elevation` | `ButtonElevation?` | mapped | elevation
+| `border` | `BorderStroke?` | mapped | border (`BorderStrokeSchema`)
+| `contentPadding` | `PaddingValues` | mapped | contentPadding
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 | `content` | `@Composable RowScope.() -> Unit` | mapped | text, icon, iconPosition, loading |
 
 ## IconButton
 
-Schema `IconButtonTileSchema`, serial name `IconButton`, package `buttons`. Fields: `icon`, `buttonType`, `loading`, `enabled`.
+Schema `IconButtonTileSchema`, serial name `IconButton`, package `buttons`. Fields: `icon`, `buttonType`, `loading`, `enabled`, `colors`, `shape`, `border`.
 
 ### `IconButton`, `FilledIconButton`, `FilledTonalIconButton`, `OutlinedIconButton`  ·  source: IconButton.kt:92 (and siblings)
 
@@ -99,15 +99,15 @@ Expressive overload (experimental): `IconButton` also exists with `shapes`; trac
 | `onClick` | `() -> Unit` | mapped | events (OnClick) |
 | `modifier` | `Modifier` | mapped | style |
 | `enabled` | `Boolean` | mapped | enabled, loading |
-| `colors` | `IconButtonColors` | missing | parity-buttons |
+| `colors` | `IconButtonColors` | mapped | colors
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 | `content` | `@Composable () -> Unit` | mapped | icon, loading |
-| `shape` | `Shape` | missing | parity-buttons (not on IconButton) |
-| `border` | `BorderStroke?` | missing | parity-buttons (not on IconButton, FilledIconButton, FilledTonalIconButton) |
+| `shape` | `Shape` | mapped | shape
+| `border` | `BorderStroke?` | mapped | border (`BorderStrokeSchema`; outlined variant only)
 
 ## FloatingActionButton
 
-Schema `FloatingActionButtonTileSchema`, serial name `FloatingActionButton`, package `buttons`. Fields: `icon`, `size`.
+Schema `FloatingActionButtonTileSchema`, serial name `FloatingActionButton`, package `buttons`. Fields: `icon`, `size`, `shape`, `containerColor`, `contentColor`, `elevation`.
 
 ### `FloatingActionButton`, `SmallFloatingActionButton`, `LargeFloatingActionButton`  ·  source: FloatingActionButton.kt:130 (and siblings)
 
@@ -115,10 +115,10 @@ Schema `FloatingActionButtonTileSchema`, serial name `FloatingActionButton`, pac
 |---|---|---|---|
 | `onClick` | `() -> Unit` | mapped | events (OnClick) |
 | `modifier` | `Modifier` | mapped | style |
-| `shape` | `Shape` | missing | parity-buttons |
-| `containerColor` | `Color` | missing | parity-buttons |
-| `contentColor` | `Color` | missing | parity-buttons |
-| `elevation` | `FloatingActionButtonElevation` | missing | parity-buttons |
+| `shape` | `Shape` | mapped | shape
+| `containerColor` | `Color` | mapped | containerColor
+| `contentColor` | `Color` | mapped | contentColor
+| `elevation` | `FloatingActionButtonElevation` | mapped | elevation
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 | `content` | `@Composable () -> Unit` | mapped | icon |
 
@@ -1265,6 +1265,7 @@ Created by `parity-foundations`; a `parity-*` change adds the field to the tile 
 | `NavigationRailItemColors` | `NavigationRailItemColorsSchema` | NavigationRail | same |
 | `WideNavigationRailColors` | `WideNavigationRailColorsSchema` | NavigationRail (modal wide rail) | experimental |
 | `TopAppBarColors` | `TopAppBarColorsSchema` | TopAppBar | |
+| `BorderStroke` | `BorderStrokeSchema` | every component `border` parameter (Button, OutlinedIconButton, chips, cards, menus, ...) | color and thickness only; the shape is the component's; not `BorderSchema` (`style.border`) |
 | `ButtonElevation` | `ButtonElevationSchema` | Button | `resolveFilled`, `resolveElevated`, `resolveFilledTonal`, `resolveFlat` |
 | `ChipElevation` | `ChipElevationSchema` | AssistChip, SuggestionChip | four recipes |
 | `SelectableChipElevation` | `SelectableChipElevationSchema` | FilterChip, InputChip | `resolveFilter`, `resolveElevatedFilter`, `resolveInput` |

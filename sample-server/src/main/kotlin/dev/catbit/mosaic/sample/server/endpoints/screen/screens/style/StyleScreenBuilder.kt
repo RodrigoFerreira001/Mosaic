@@ -1090,10 +1090,11 @@ private val styleTopics = listOf(
             "Compose type (ButtonColors serves all five buttons, FilterChip and InputChip have their own " +
             "because their factories differ), every color a color(...) so hex, RGBA, theme roles and " +
             "theme roles with alpha all work, and every elevation an elevation(...) in dp or in a Material " +
-            "3 level. Anything left out keeps the Compose default of that component and variant. These " +
+            "3 level. A component's own border is a borderStroke(color, thickness), drawn along the component's shape; it is not the border() of style { }, which wraps the whole tile box and has its own radius. Anything left out keeps the Compose default of that component and variant. These " +
             "are building blocks: a tile accepts them once its parity change wires them in, and its " +
             "detail page on the Tiles screen shows them working.",
         code = """
+            borderStroke(color = color(themeColorOutline()), thickness = 2)  // a component's own border, along its shape
             elevation(2)                     // dp
             elevation(elevationLevel1())     // Material 3 level 1 = 1dp (levels 0..5 = 0, 1, 3, 6, 8, 12 dp)
 

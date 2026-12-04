@@ -2,6 +2,11 @@ package dev.catbit.mosaic.server.builder.tile.builders.buttons
 
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ButtonColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ButtonElevationSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.PaddingSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ButtonTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
 import kotlinx.collections.immutable.toImmutableList
@@ -20,10 +25,14 @@ internal class ButtonTileSchemaBuilder(
     private val text: String,
     private val icon: IconSchema?,
     private val buttonType: ButtonTileSchema.Type,
-    private val shape: ButtonTileSchema.Shape,
+    private val shape: ShapeSchema?,
     private val loading: Boolean,
     private val enabled: Boolean,
-    private val iconPosition: ButtonTileSchema.IconPosition
+    private val iconPosition: ButtonTileSchema.IconPosition,
+    private val colors: ButtonColorsSchema?,
+    private val elevation: ButtonElevationSchema?,
+    private val border: BorderStrokeSchema?,
+    private val contentPadding: PaddingSchema?
 ) : TileSchemaBuilder<ButtonTileSchema>() {
 
     override fun build() = ButtonTileSchema(
@@ -38,13 +47,17 @@ internal class ButtonTileSchemaBuilder(
         shape = shape,
         loading = loading,
         enabled = enabled,
-        iconPosition = iconPosition
+        iconPosition = iconPosition,
+        colors = colors,
+        elevation = elevation,
+        border = border,
+        contentPadding = contentPadding
     )
 }
 
 /**
  * Renders a Material 3 button. The visual variant is picked by [buttonType] (filled, elevated,
- * filled tonal, outlined or text) and its corner style by [shape] (square or rounded). Shows
+ * filled tonal, outlined or text) and the shape of its container by [shape]. Shows
  * [text] together with an optional [icon] positioned by [iconPosition]. When [loading] is `true`
  * the button shows a spinner instead of its content, and is disabled for real regardless of
  * [enabled] so a slow action cannot be submitted twice. Dispatches `onClick` when tapped while
@@ -58,10 +71,14 @@ internal class ButtonTileSchemaBuilder(
  * @param text Label displayed on the button.
  * @param icon Optional icon rendered alongside the text. Defaults to none.
  * @param buttonType Visual variant of the button — [filledButton], [elevatedButton], [filledTonalButton], [outlinedButton] or [textButton]. Defaults to filled.
- * @param shape Corner style of the button — [squareButton] or [roundedButton]. Defaults to rounded.
+ * @param shape Shape of the button's container, any shape schema (`circleShape()`, `roundedCornerShape(...)`, `cutCornerShape(...)`, `themeShape(...)`, ...). Defaults to `null`, which keeps the variant's default shape (fully rounded). For the former square corners use `themeShape(themeShapeMedium())`.
  * @param loading Whether to show a loading spinner instead of the content and force the button disabled. Defaults to false.
  * @param enabled Whether the button is interactive. Ignored (treated as disabled) while [loading] is true. Defaults to true.
  * @param iconPosition Where the icon is placed relative to the text — [iconAtStart] or [iconAtEnd]. Defaults to start.
+ * @param colors Color overrides built with `buttonColors(...)`; each color left out keeps the default of the selected variant. Defaults to none.
+ * @param elevation Elevation overrides built with `buttonElevation(...)`; each state left out keeps the default of the selected variant (none for outlined and text). Defaults to none.
+ * @param border The button's own border built with `borderStroke(...)`, drawn along its shape; it replaces the outlined variant's default outline. Not `style { border(...) }`, which wraps the whole tile box. Defaults to none.
+ * @param contentPadding Padding between the button's container edge and its content, replacing the variant's default; not `style { padding(...) }`, which sits outside the container. Defaults to the variant's own.
  */
 fun TileSchemaBuilderScope.Button(
     id: String = randomId(),
@@ -72,10 +89,14 @@ fun TileSchemaBuilderScope.Button(
     text: String,
     icon: IconSchema? = null,
     buttonType: ButtonTileSchema.Type = filledButton(),
-    shape: ButtonTileSchema.Shape = roundedButton(),
+    shape: ShapeSchema? = null,
     loading: Boolean = false,
     enabled: Boolean = true,
-    iconPosition: ButtonTileSchema.IconPosition = iconAtStart()
+    iconPosition: ButtonTileSchema.IconPosition = iconAtStart(),
+    colors: ButtonColorsSchema? = null,
+    elevation: ButtonElevationSchema? = null,
+    border: BorderStrokeSchema? = null,
+    contentPadding: PaddingSchema? = null
 ) {
     addBuilder(
         ButtonTileSchemaBuilder(
@@ -90,7 +111,11 @@ fun TileSchemaBuilderScope.Button(
             shape = shape,
             loading = loading,
             enabled = enabled,
-            iconPosition = iconPosition
+            iconPosition = iconPosition,
+            colors = colors,
+            elevation = elevation,
+            border = border,
+            contentPadding = contentPadding
         )
     )
 }
@@ -109,13 +134,6 @@ fun outlinedButton() = ButtonTileSchema.Type.OUTLINED
 
 /** Text button variant — no background or border, lowest emphasis. */
 fun textButton() = ButtonTileSchema.Type.TEXT
-
-
-/** Square button shape — mapped to the theme's medium corner radius. */
-fun squareButton() = ButtonTileSchema.Shape.SQUARE
-
-/** Rounded button shape — fully rounded (pill/circle) corners. */
-fun roundedButton() = ButtonTileSchema.Shape.ROUNDED
 
 
 /** Places the icon before the text. */

@@ -1,7 +1,10 @@
 package dev.catbit.mosaic.server.builder.tile.builders.buttons
 
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.FloatingActionButtonElevationSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.FloatingActionButtonTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
 import kotlinx.collections.immutable.toImmutableList
@@ -18,7 +21,11 @@ internal class FloatingActionButtonTileSchemaBuilder(
     private val searchableTerms: List<String>?,
     private val visibility: TileSchema.Visibility,
     private val icon: IconSchema,
-    private val size: FloatingActionButtonTileSchema.Size
+    private val size: FloatingActionButtonTileSchema.Size,
+    private val shape: ShapeSchema?,
+    private val containerColor: ColorSchema?,
+    private val contentColor: ColorSchema?,
+    private val elevation: FloatingActionButtonElevationSchema?
 ) : TileSchemaBuilder<FloatingActionButtonTileSchema>() {
 
     override fun build() = FloatingActionButtonTileSchema(
@@ -32,7 +39,11 @@ internal class FloatingActionButtonTileSchemaBuilder(
             FloatingActionButtonTileSchema.Size.MEDIUM -> icon.copy(size = 28)
             FloatingActionButtonTileSchema.Size.LARGE -> icon.copy(size = 36)
         },
-        size = size
+        size = size,
+        shape = shape,
+        containerColor = containerColor,
+        contentColor = contentColor,
+        elevation = elevation
     )
 }
 
@@ -52,6 +63,10 @@ internal class FloatingActionButtonTileSchemaBuilder(
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.
  * @param icon Icon rendered inside the FAB; its size is overridden based on [size].
  * @param size Size of the FAB — [defaultFloatingActionButon] (small), [mediumFloatingActionButon] or [largeFloatingActionButon]. Defaults to default.
+ * @param shape Shape of the FAB's container, any shape schema (`circleShape()`, `cutCornerShape(...)`, `themeShape(...)`, ...). Defaults to `null`, which keeps the default shape of the selected size.
+ * @param containerColor Container color, any `color(...)`. Defaults to `null`, which keeps the FAB's default container color.
+ * @param contentColor Content color, any `color(...)`. Defaults to `null`, which is the color Compose picks to contrast with the container color in use.
+ * @param elevation Elevation overrides built with `floatingActionButtonElevation(...)`; each state left out keeps the default. Defaults to none.
  */
 fun TileSchemaBuilderScope.FloatingActionButton(
     id: String = randomId(),
@@ -65,7 +80,11 @@ fun TileSchemaBuilderScope.FloatingActionButton(
     visibility: TileSchema.Visibility = visible(),
     searchableTerms: List<String>? = null,
     icon: IconSchema,
-    size: FloatingActionButtonTileSchema.Size = defaultFloatingActionButon()
+    size: FloatingActionButtonTileSchema.Size = defaultFloatingActionButon(),
+    shape: ShapeSchema? = null,
+    containerColor: ColorSchema? = null,
+    contentColor: ColorSchema? = null,
+    elevation: FloatingActionButtonElevationSchema? = null
 ) {
     addBuilder(
         FloatingActionButtonTileSchemaBuilder(
@@ -75,7 +94,11 @@ fun TileSchemaBuilderScope.FloatingActionButton(
             searchableTerms = searchableTerms,
             visibility = visibility,
             icon = icon,
-            size = size
+            size = size,
+            shape = shape,
+            containerColor = containerColor,
+            contentColor = contentColor,
+            elevation = elevation
         )
     )
 }

@@ -2,10 +2,15 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.fab
 
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.LargeFloatingActionButton
 import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import dev.catbit.mosaic.client.extensions.resolve
+import dev.catbit.mosaic.client.extensions.toComposeColor
+import dev.catbit.mosaic.client.extensions.toComposeShape
 import dev.catbit.mosaic.client.ui.composables.icon.Icon
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
@@ -20,7 +25,6 @@ object FloatingActionButtonTileRenderer : TileRenderer<FloatingActionButtonTileS
         tileSchema: FloatingActionButtonTileSchema,
     ) {
         with(tileSchema) {
-
             val modifier = Modifier
                 .visible(isVisible())
                 .styledWith(tileSchema.style)
@@ -31,11 +35,20 @@ object FloatingActionButtonTileRenderer : TileRenderer<FloatingActionButtonTileS
                 Icon(schema = icon)
             }
 
+            val customShape = shape?.toComposeShape()
+            val resolvedContainerColor = containerColor?.toComposeColor() ?: FloatingActionButtonDefaults.containerColor
+            val resolvedContentColor = contentColor?.toComposeColor() ?: contentColorFor(resolvedContainerColor)
+            val resolvedElevation = elevation?.resolve() ?: FloatingActionButtonDefaults.elevation()
+
             when (size) {
                 FloatingActionButtonTileSchema.Size.DEFAULT ->
                     SmallFloatingActionButton(
                         modifier = modifier,
                         onClick = onClick,
+                        shape = customShape ?: FloatingActionButtonDefaults.smallShape,
+                        containerColor = resolvedContainerColor,
+                        contentColor = resolvedContentColor,
+                        elevation = resolvedElevation,
                         content = content
                     )
 
@@ -43,6 +56,10 @@ object FloatingActionButtonTileRenderer : TileRenderer<FloatingActionButtonTileS
                     FloatingActionButton(
                         modifier = modifier,
                         onClick = onClick,
+                        shape = customShape ?: FloatingActionButtonDefaults.shape,
+                        containerColor = resolvedContainerColor,
+                        contentColor = resolvedContentColor,
+                        elevation = resolvedElevation,
                         content = content
                     )
 
@@ -50,6 +67,10 @@ object FloatingActionButtonTileRenderer : TileRenderer<FloatingActionButtonTileS
                     LargeFloatingActionButton(
                         modifier = modifier,
                         onClick = onClick,
+                        shape = customShape ?: FloatingActionButtonDefaults.largeShape,
+                        containerColor = resolvedContainerColor,
+                        contentColor = resolvedContentColor,
+                        elevation = resolvedElevation,
                         content = content
                     )
             }

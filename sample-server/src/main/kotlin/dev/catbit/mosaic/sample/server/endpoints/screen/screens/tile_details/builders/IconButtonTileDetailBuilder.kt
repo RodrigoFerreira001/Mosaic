@@ -10,7 +10,18 @@ import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
 import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
+import dev.catbit.mosaic.server.builder.color.color
+import dev.catbit.mosaic.server.builder.color.themeColorError
+import dev.catbit.mosaic.server.builder.color.themeColorOnTertiary
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
 import dev.catbit.mosaic.server.builder.icon.icon
+import dev.catbit.mosaic.server.builder.style.borderStroke
+import dev.catbit.mosaic.server.builder.style.circleShape
+import dev.catbit.mosaic.server.builder.style.cutCornerShape
+import dev.catbit.mosaic.server.builder.style.iconButtonColors
+import dev.catbit.mosaic.server.builder.style.rectangleShape
+import dev.catbit.mosaic.server.builder.style.themeShape
+import dev.catbit.mosaic.server.builder.style.themeShapeLarge
 import dev.catbit.mosaic.server.builder.placement.alignVerticallyToCenter
 import dev.catbit.mosaic.server.builder.placement.arrangeHorizontallySpacedBy
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
@@ -71,6 +82,61 @@ object IconButtonTileDetailBuilder : TileDetailBuilder {
                 }
             }
 
+            ShowroomSectionTitle("colors — iconButtonColors(...)")
+            ShowroomDemoCard(title = "Each color set replaces that one color of the variant's defaults") {
+                Row(arrangement = arrangeHorizontallySpacedBy(16), alignment = alignVerticallyToCenter()) {
+                    IconButton(
+                        icon = icon("favorite"),
+                        buttonType = filledIconButton(),
+                        enabled = true,
+                        colors = iconButtonColors(
+                            containerColor = color(themeColorTertiary()),
+                            contentColor = color(themeColorOnTertiary())
+                        )
+                    )
+                    IconButton(
+                        icon = icon("favorite"),
+                        buttonType = filledTonalIconButton(),
+                        enabled = true,
+                        colors = iconButtonColors(contentColor = color(themeColorError()))
+                    )
+                    IconButton(
+                        icon = icon("favorite"),
+                        buttonType = outlinedIconButton(),
+                        enabled = true,
+                        colors = iconButtonColors(contentColor = color(themeColorTertiary()))
+                    )
+                }
+            }
+
+            ShowroomSectionTitle("shape — any ShapeSchema, on all four variants")
+            ShowroomDemoCard(title = "null keeps the variant default; here a rectangle, a cut corner, a theme token and a circle") {
+                Row(arrangement = arrangeHorizontallySpacedBy(16), alignment = alignVerticallyToCenter()) {
+                    IconButton(icon = icon("star"), buttonType = filledIconButton(), enabled = true, shape = rectangleShape())
+                    IconButton(icon = icon("star"), buttonType = filledTonalIconButton(), enabled = true, shape = cutCornerShape(all = 10))
+                    IconButton(icon = icon("star"), buttonType = outlinedIconButton(), enabled = true, shape = themeShape(themeShapeLarge()))
+                    IconButton(icon = icon("star"), buttonType = defaultIconButton(), enabled = true, shape = circleShape())
+                }
+            }
+
+            ShowroomSectionTitle("border — borderStroke(color, thickness), outlined only")
+            ShowroomDemoCard(title = "Replaces the outlined default; on the other variants it has no effect, as in Compose") {
+                Row(arrangement = arrangeHorizontallySpacedBy(16), alignment = alignVerticallyToCenter()) {
+                    IconButton(
+                        icon = icon("share"),
+                        buttonType = outlinedIconButton(),
+                        enabled = true,
+                        border = borderStroke(color(themeColorTertiary()), 3)
+                    )
+                    IconButton(
+                        icon = icon("share"),
+                        buttonType = filledIconButton(),
+                        enabled = true,
+                        border = borderStroke(color(themeColorTertiary()), 3)
+                    )
+                }
+            }
+
             ShowroomSectionTitle("Code sample")
             ShowroomCode(
                 """
@@ -78,6 +144,8 @@ object IconButtonTileDetailBuilder : TileDetailBuilder {
                     id = "backButton",
                     icon = icon("arrow_back"),
                     buttonType = defaultIconButton(),
+                    shape = circleShape(),
+                    colors = iconButtonColors(contentColor = color(themeColorTertiary())),
                     events = {
                         NavigateUp(trigger = EventTriggers.onClick(), navigatorId = "root")
                     }

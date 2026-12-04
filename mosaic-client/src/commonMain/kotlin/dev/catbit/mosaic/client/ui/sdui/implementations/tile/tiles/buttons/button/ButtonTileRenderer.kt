@@ -5,13 +5,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,6 +18,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
+import dev.catbit.mosaic.client.extensions.resolve
+import dev.catbit.mosaic.client.extensions.resolveElevated
+import dev.catbit.mosaic.client.extensions.resolveFilled
+import dev.catbit.mosaic.client.extensions.resolveFilledTonal
+import dev.catbit.mosaic.client.extensions.resolveFlat
+import dev.catbit.mosaic.client.extensions.toBorderStroke
+import dev.catbit.mosaic.client.extensions.toComposeShape
+import dev.catbit.mosaic.client.extensions.toPaddingValues
 import dev.catbit.mosaic.client.ui.composables.icon.Icon
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
@@ -33,7 +40,6 @@ object ButtonTileRenderer : TileRenderer<ButtonTileSchema> {
         tileSchema: ButtonTileSchema,
     ) {
         with(tileSchema) {
-
             val modifier = Modifier
                 .visible(isVisible())
                 .styledWith(tileSchema.style)
@@ -55,6 +61,7 @@ object ButtonTileRenderer : TileRenderer<ButtonTileSchema> {
                             }
                             Text(text)
                         }
+
                         ButtonTileSchema.IconPosition.END -> {
                             Text(text)
                             icon?.let {
@@ -67,13 +74,10 @@ object ButtonTileRenderer : TileRenderer<ButtonTileSchema> {
             }
 
             val onClick = { triggerEvent(EventTriggers.onClick()) }
-
             val isEnabled = enabled && !loading
-
-            val shape = when (shape) {
-                ButtonTileSchema.Shape.SQUARE -> MaterialTheme.shapes.medium
-                ButtonTileSchema.Shape.ROUNDED -> CircleShape
-            }
+            val customShape = shape?.toComposeShape()
+            val customBorder = border?.toBorderStroke()
+            val customPadding = contentPadding?.toPaddingValues()
 
             when (buttonType) {
                 ButtonTileSchema.Type.FILLED ->
@@ -81,7 +85,11 @@ object ButtonTileRenderer : TileRenderer<ButtonTileSchema> {
                         modifier = modifier,
                         onClick = onClick,
                         enabled = isEnabled,
-                        shape = shape,
+                        shape = customShape ?: ButtonDefaults.shape,
+                        colors = colors.resolve(ButtonDefaults.buttonColors()),
+                        elevation = elevation?.resolveFilled() ?: ButtonDefaults.buttonElevation(),
+                        border = customBorder,
+                        contentPadding = customPadding ?: ButtonDefaults.ContentPadding,
                         content = content
                     )
 
@@ -90,7 +98,11 @@ object ButtonTileRenderer : TileRenderer<ButtonTileSchema> {
                         modifier = modifier,
                         onClick = onClick,
                         enabled = isEnabled,
-                        shape = shape,
+                        shape = customShape ?: ButtonDefaults.elevatedShape,
+                        colors = colors.resolve(ButtonDefaults.elevatedButtonColors()),
+                        elevation = elevation?.resolveElevated() ?: ButtonDefaults.elevatedButtonElevation(),
+                        border = customBorder,
+                        contentPadding = customPadding ?: ButtonDefaults.ContentPadding,
                         content = content
                     )
 
@@ -99,7 +111,11 @@ object ButtonTileRenderer : TileRenderer<ButtonTileSchema> {
                         modifier = modifier,
                         onClick = onClick,
                         enabled = isEnabled,
-                        shape = shape,
+                        shape = customShape ?: ButtonDefaults.filledTonalShape,
+                        colors = colors.resolve(ButtonDefaults.filledTonalButtonColors()),
+                        elevation = elevation?.resolveFilledTonal() ?: ButtonDefaults.filledTonalButtonElevation(),
+                        border = customBorder,
+                        contentPadding = customPadding ?: ButtonDefaults.ContentPadding,
                         content = content
                     )
 
@@ -108,7 +124,11 @@ object ButtonTileRenderer : TileRenderer<ButtonTileSchema> {
                         modifier = modifier,
                         onClick = onClick,
                         enabled = isEnabled,
-                        shape = shape,
+                        shape = customShape ?: ButtonDefaults.outlinedShape,
+                        colors = colors.resolve(ButtonDefaults.outlinedButtonColors()),
+                        elevation = elevation?.resolveFlat(),
+                        border = customBorder ?: ButtonDefaults.outlinedButtonBorder(isEnabled),
+                        contentPadding = customPadding ?: ButtonDefaults.ContentPadding,
                         content = content
                     )
 
@@ -117,11 +137,14 @@ object ButtonTileRenderer : TileRenderer<ButtonTileSchema> {
                         modifier = modifier,
                         onClick = onClick,
                         enabled = isEnabled,
-                        shape = shape,
+                        shape = customShape ?: ButtonDefaults.textShape,
+                        colors = colors.resolve(ButtonDefaults.textButtonColors()),
+                        elevation = elevation?.resolveFlat(),
+                        border = customBorder,
+                        contentPadding = customPadding ?: ButtonDefaults.TextButtonContentPadding,
                         content = content
                     )
             }
         }
     }
 }
-

@@ -1,0 +1,65 @@
+package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.graphics.PixelMap
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import dev.catbit.material_symbols.MaterialSymbolFontsConfig
+import dev.catbit.material_symbols.MaterialSymbolsRenderingScope
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
+import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
+import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
+import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
+
+internal val wrapStyle = StyleSchema(
+    size = SizeSchema(
+        width = SizeSchema.Behavior.Horizontal.Wrap,
+        height = SizeSchema.Behavior.Vertical.Wrap
+    )
+)
+
+internal val redColor = Color(0xFFFF0000)
+internal val blueColor = Color(0xFF0000FF)
+
+@OptIn(ExperimentalTestApi::class)
+internal fun <T : TileSchema> ComposeUiTest.renderTile(
+    renderer: TileRenderer<T>,
+    tile: T,
+    onEvent: (UIEvent) -> Unit = {}
+) {
+    setContent {
+        MaterialTheme {
+            MaterialSymbolsRenderingScope(MaterialSymbolFontsConfig()) {
+                Box(Modifier.background(Color.White).padding(8.dp)) {
+                    val scope = TileRenderingScope(tile.id, tile.events, onEvent)
+                    with(renderer) { scope.Render(tile) }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.clickablePixels(): PixelMap = onNode(hasClickAction()).captureToImage().toPixelMap()
+
+internal fun PixelMap.at(x: Int, y: Int): Color = this[x, y].convert(ColorSpaces.Srgb)
+
+@OptIn(ExperimentalTestApi::class)
+internal fun themeColor(select: androidx.compose.material3.ColorScheme.() -> Color): Color {
+    var color = Color.Unspecified
+    runComposeUiTest { setContent { MaterialTheme { color = MaterialTheme.colorScheme.select() } } }
+    return color
+}

@@ -1,6 +1,8 @@
 package dev.catbit.mosaic.server.builder.style
 
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.PaddingSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ButtonElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.CardColorsSchema
@@ -33,6 +35,64 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.WideNavigationRailColorsSc
  * what is set changes. Colors take any [ColorSchema] (`color(...)`), elevations take an [ElevationSchema]
  * (`elevation(...)`).
  */
+
+/**
+ * Builds a [PaddingSchema] for a component's own content padding (for example `Button.contentPadding`),
+ * mirroring Compose's `PaddingValues`. Not the `padding(...)` of `style { }`, which sets the tile's outer padding.
+ *
+ * @param top Top padding in dp. Defaults to 0.
+ * @param end End padding in dp. Defaults to 0.
+ * @param bottom Bottom padding in dp. Defaults to 0.
+ * @param start Start padding in dp. Defaults to 0.
+ */
+fun paddingValues(
+    top: Int = 0,
+    end: Int = 0,
+    bottom: Int = 0,
+    start: Int = 0
+) = PaddingSchema(
+    top = top,
+    end = end,
+    bottom = bottom,
+    start = start
+)
+
+/** A [PaddingSchema] with [horizontal] dp on the start and end sides and [vertical] dp on the top and bottom. */
+fun paddingValues(
+    horizontal: Int,
+    vertical: Int
+) = PaddingSchema(
+    top = vertical,
+    end = horizontal,
+    bottom = vertical,
+    start = horizontal
+)
+
+/** A [PaddingSchema] with the same [all] dp on every side. */
+fun paddingValues(
+    all: Int
+) = PaddingSchema(
+    top = all,
+    end = all,
+    bottom = all,
+    start = all
+)
+
+/**
+ * Builds a [BorderStrokeSchema]: the border a component draws along its own shape, for the component
+ * parameters that Compose types as `BorderStroke` (for example `Button.border`). Unlike `border(...)` inside
+ * `style { }`, it has no radius, because its corners are the component's shape.
+ *
+ * @param color Border color, any [ColorSchema] (`color(...)`).
+ * @param thickness Border width in dp; a negative value resolves as `0`.
+ */
+fun borderStroke(
+    color: ColorSchema,
+    thickness: Int
+) = BorderStrokeSchema(
+    color = color,
+    thickness = thickness
+)
 
 /** An elevation of [value] dp; a negative value resolves as `0`. */
 fun elevation(

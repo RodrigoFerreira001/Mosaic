@@ -14,6 +14,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.CornerPercentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.FilterChipColorsSchema
@@ -161,5 +162,25 @@ class SchemaResolversTest {
         assertEquals(ShapeDefaults.Medium, ShapeSchema.Theme(ShapeSchema.Theme.Shape.MEDIUM).toShape())
         assertEquals(ShapeDefaults.ExtraExtraLarge, ShapeSchema.Theme(ShapeSchema.Theme.Shape.EXTRA_EXTRA_LARGE).toShape())
         assertEquals(RoundedCornerShape(percent = 50), ShapeSchema.RoundedCornerPercentRectangle(CornerPercentSchema(50, 50, 50, 50)).toShape())
+    }
+
+    @Test
+    fun borderStrokeResolvesWidthAndColor() = inComposition {
+        val stroke = BorderStrokeSchema(red, 3).toBorderStroke()
+
+        assertEquals(3.dp, stroke.width)
+        assertEquals(redColor, (stroke.brush as androidx.compose.ui.graphics.SolidColor).value)
+    }
+
+    @Test
+    fun borderStrokeThemeColorFollowsTheTheme() = inComposition {
+        val stroke = BorderStrokeSchema(ColorSchema.Theme(ColorSchema.Theme.Color.OUTLINE), 1).toBorderStroke()
+
+        assertEquals(MaterialTheme.colorScheme.outline, (stroke.brush as androidx.compose.ui.graphics.SolidColor).value)
+    }
+
+    @Test
+    fun negativeBorderStrokeThicknessResolvesAsZero() = inComposition {
+        assertEquals(0.dp, BorderStrokeSchema(red, -5).toBorderStroke().width)
     }
 }

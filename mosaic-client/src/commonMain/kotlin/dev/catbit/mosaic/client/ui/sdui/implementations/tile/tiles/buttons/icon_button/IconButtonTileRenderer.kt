@@ -6,12 +6,16 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
+import dev.catbit.mosaic.client.extensions.resolve
+import dev.catbit.mosaic.client.extensions.toBorderStroke
+import dev.catbit.mosaic.client.extensions.toComposeShape
 import dev.catbit.mosaic.client.ui.composables.icon.Icon
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
@@ -26,14 +30,13 @@ object IconButtonTileRenderer : TileRenderer<IconButtonTileSchema> {
         tileSchema: IconButtonTileSchema,
     ) {
         with(tileSchema) {
-
             val modifier = Modifier
                 .visible(isVisible())
                 .styledWith(tileSchema.style)
 
             val onClick = { triggerEvent(EventTriggers.onClick()) }
-
             val isEnabled = enabled && !loading
+            val customShape = shape?.toComposeShape()
 
             val content: @Composable () -> Unit = {
                 if (loading) {
@@ -54,6 +57,8 @@ object IconButtonTileRenderer : TileRenderer<IconButtonTileSchema> {
                         modifier = modifier,
                         enabled = isEnabled,
                         onClick = onClick,
+                        colors = colors.resolve(IconButtonDefaults.iconButtonColors()),
+                        shape = customShape ?: IconButtonDefaults.standardShape,
                         content = content
                     )
 
@@ -62,6 +67,8 @@ object IconButtonTileRenderer : TileRenderer<IconButtonTileSchema> {
                         modifier = modifier,
                         enabled = isEnabled,
                         onClick = onClick,
+                        shape = customShape ?: IconButtonDefaults.filledShape,
+                        colors = colors.resolve(IconButtonDefaults.filledIconButtonColors()),
                         content = content
                     )
 
@@ -70,6 +77,8 @@ object IconButtonTileRenderer : TileRenderer<IconButtonTileSchema> {
                         modifier = modifier,
                         enabled = isEnabled,
                         onClick = onClick,
+                        shape = customShape ?: IconButtonDefaults.filledShape,
+                        colors = colors.resolve(IconButtonDefaults.filledTonalIconButtonColors()),
                         content = content
                     )
 
@@ -78,6 +87,9 @@ object IconButtonTileRenderer : TileRenderer<IconButtonTileSchema> {
                         modifier = modifier,
                         enabled = isEnabled,
                         onClick = onClick,
+                        shape = customShape ?: IconButtonDefaults.outlinedShape,
+                        colors = colors.resolve(IconButtonDefaults.outlinedIconButtonColors()),
+                        border = border?.toBorderStroke() ?: IconButtonDefaults.outlinedIconButtonBorder(isEnabled),
                         content = content
                     )
             }

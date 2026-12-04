@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.server.builder.style
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ButtonElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.CardColorsSchema
@@ -12,6 +13,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.FilterChipColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.FloatingActionButtonElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.InputChipColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.NavigationBarItemColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.PaddingSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SelectableChipElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TextFieldColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TextSelectionColorsSchema
@@ -102,6 +104,23 @@ class AppearanceHelperTest {
         assertEquals(
             FloatingActionButtonElevationSchema(hoveredElevation = two),
             floatingActionButtonElevation(hoveredElevation = two)
+        )
+    }
+
+    @Test
+    fun paddingValuesOverloadsBuildThePaddingSchema() {
+        assertEquals(PaddingSchema(top = 4, end = 16, bottom = 8, start = 2), paddingValues(top = 4, end = 16, bottom = 8, start = 2))
+        assertEquals(PaddingSchema(top = 4, end = 0, bottom = 0, start = 0), paddingValues(top = 4))
+        assertEquals(PaddingSchema(top = 4, end = 16, bottom = 4, start = 16), paddingValues(horizontal = 16, vertical = 4))
+        assertEquals(PaddingSchema(top = 6, end = 6, bottom = 6, start = 6), paddingValues(all = 6))
+    }
+
+    @Test
+    fun borderStrokeBuildsColorAndThicknessOnly() {
+        assertEquals(BorderStrokeSchema(color = primary, thickness = 2), borderStroke(color = primary, thickness = 2))
+        assertEquals(
+            """{"color":{"type":"theme","value":"PRIMARY"},"thickness":2}""",
+            json.encodeToString(BorderStrokeSchema.serializer(), borderStroke(primary, 2))
         )
     }
 }
