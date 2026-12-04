@@ -2,6 +2,8 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.radio
 
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import dev.catbit.mosaic.client.extensions.resolve
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
@@ -23,6 +25,7 @@ object RadioButtonTileRenderer : TileRenderer<RadioButtonTileSchema> {
                     .styledWith(style),
                 selected = selected,
                 enabled = enabled,
+                colors = colors.resolve(RadioButtonDefaults.colors()),
                 onClick = {
                     if (!selected) triggerEvent(EventTriggers.onSelect())
                     dispatchGroupEvent(

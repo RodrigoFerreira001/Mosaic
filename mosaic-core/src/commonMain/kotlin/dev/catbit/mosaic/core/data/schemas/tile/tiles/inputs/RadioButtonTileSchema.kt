@@ -5,6 +5,7 @@ import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSelectEventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.RadioButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -28,6 +29,10 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  *
  * **Value production:** the holder exposes the current [selected] boolean under a caller-chosen
  * key, so `GetData` / `EvaluateData` events can read this radio button by its [id].
+ *
+ * **Colors:** [colors] overrides the colors of the component. Each color that is set replaces the matching color
+ * of the default colors (`RadioButtonDefaults.colors()`); every one left `null` keeps that default, so setting one color changes
+ * only that color.
  */
 @Immutable
 @Triggers([OnSelectEventTrigger::class])
@@ -41,5 +46,6 @@ data class RadioButtonTileSchema(
     @SerialName("visibility") override val visibility: TileSchema.Visibility,
     @SerialName("selected") val selected: Boolean,
     @SerialName("enabled") val enabled: Boolean,
-    @SerialName("groupId") val groupId: String
+    @SerialName("groupId") val groupId: String,
+    @SerialName("colors") val colors: RadioButtonColorsSchema? = null
 ) : TileSchema

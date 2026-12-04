@@ -2,6 +2,9 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.switc
 
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import dev.catbit.mosaic.client.extensions.resolve
+import dev.catbit.mosaic.client.extensions.iconOrNull
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
@@ -23,6 +26,8 @@ object SwitchTileRenderer : TileRenderer<SwitchTileSchema> {
                     .styledWith(style),
                 enabled = enabled,
                 checked = checked,
+                colors = colors.resolve(SwitchDefaults.colors()),
+                thumbContent = thumbIcon.iconOrNull(),
                 onCheckedChange = { checked ->
                     triggerEvent(if (checked) EventTriggers.onCheck() else EventTriggers.onUncheck())
                     triggerEvent(EventTriggers.onCheckChanged())

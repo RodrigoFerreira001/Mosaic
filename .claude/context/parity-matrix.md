@@ -17,9 +17,9 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | FilterChip | chips | 13 | 0 | 1 | parity-chips |
 | InputChip | chips | 14 | 0 | 1 | parity-chips |
 | SuggestionChip | chips | 11 | 0 | 1 | parity-chips |
-| Checkbox | inputs | 4 | 1 | 1 | parity-inputs |
-| Switch | inputs | 4 | 2 | 1 | parity-inputs |
-| RadioButton | inputs | 4 | 1 | 1 | parity-inputs |
+| Checkbox | inputs | 5 | 0 | 1 | parity-inputs |
+| Switch | inputs | 6 | 0 | 1 | parity-inputs |
+| RadioButton | inputs | 5 | 0 | 1 | parity-inputs |
 | TextField | inputs | 16 | 6 | 1 | parity-inputs |
 | DropdownList | inputs | 8 | 4 | 1 | parity-inputs |
 | DatePicker | inputs | 5 | 11 | 1 | parity-inputs |
@@ -59,7 +59,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (48 tiles)** | | 281 | 156 | 38 | |
+| **Total (48 tiles)** | | 285 | 152 | 38 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -218,7 +218,7 @@ Schema `SuggestionChipTileSchema`, serial name `SuggestionChip`, package `chips`
 
 ## Checkbox
 
-Schema `CheckboxTileSchema`, serial name `Checkbox`, package `inputs`. Fields: `checked`, `enabled`.
+Schema `CheckboxTileSchema`, serial name `Checkbox`, package `inputs`. Fields: `checked`, `enabled`, `colors`.
 
 ### `Checkbox`  ·  source: Checkbox.kt:91
 
@@ -228,12 +228,12 @@ Schema `CheckboxTileSchema`, serial name `Checkbox`, package `inputs`. Fields: `
 | `onCheckedChange` | `((Boolean) -> Unit)?` | mapped | events (OnCheckedChange) |
 | `modifier` | `Modifier` | mapped | style |
 | `enabled` | `Boolean` | mapped | enabled |
-| `colors` | `CheckboxColors` | missing | parity-inputs |
+| `colors` | `CheckboxColors` | mapped | colors |
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 
 ## Switch
 
-Schema `SwitchTileSchema`, serial name `Switch`, package `inputs`. Fields: `checked`, `enabled`.
+Schema `SwitchTileSchema`, serial name `Switch`, package `inputs`. Fields: `checked`, `enabled`, `colors`, `thumbIcon`.
 
 ### `Switch`  ·  source: Switch.kt:89
 
@@ -242,14 +242,14 @@ Schema `SwitchTileSchema`, serial name `Switch`, package `inputs`. Fields: `chec
 | `checked` | `Boolean` | mapped | checked |
 | `onCheckedChange` | `((Boolean) -> Unit)?` | mapped | events (OnCheckedChange) |
 | `modifier` | `Modifier` | mapped | style |
-| `thumbContent` | `(@Composable () -> Unit)?` | missing | parity-inputs |
+| `thumbContent` | `(@Composable () -> Unit)?` | mapped | thumbIcon (`IconSchema`) |
 | `enabled` | `Boolean` | mapped | enabled |
-| `colors` | `SwitchColors` | missing | parity-inputs |
+| `colors` | `SwitchColors` | mapped | colors |
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 
 ## RadioButton
 
-Schema `RadioButtonTileSchema`, serial name `RadioButton`, package `inputs`. Fields: `selected`, `enabled`, `groupId`.
+Schema `RadioButtonTileSchema`, serial name `RadioButton`, package `inputs`. Fields: `selected`, `enabled`, `groupId`, `colors`.
 
 ### `RadioButton`  ·  source: RadioButton.kt:74
 
@@ -259,7 +259,7 @@ Schema `RadioButtonTileSchema`, serial name `RadioButton`, package `inputs`. Fie
 | `onClick` | `(() -> Unit)?` | mapped | events (OnClick) |
 | `modifier` | `Modifier` | mapped | style |
 | `enabled` | `Boolean` | mapped | enabled |
-| `colors` | `RadioButtonColors` | missing | parity-inputs |
+| `colors` | `RadioButtonColors` | mapped | colors |
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 
 ## TextField

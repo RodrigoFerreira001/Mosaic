@@ -7,6 +7,7 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnCheckChanged
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnCheckEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnUncheckEventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.CheckboxColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -28,6 +29,10 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  *
  * **Value production:** the holder exposes the current [checked] boolean under a caller-chosen
  * key, so `GetData` / `EvaluateData` events can read this checkbox by its [id].
+ *
+ * **Colors:** [colors] overrides the colors of the component. Each color that is set replaces the matching color
+ * of the default colors (`CheckboxDefaults.colors()`); every one left `null` keeps that default, so setting one color changes
+ * only that color.
  */
 @Immutable
 @Triggers(
@@ -47,4 +52,5 @@ data class CheckboxTileSchema(
     @SerialName("visibility") override val visibility: TileSchema.Visibility,
     @SerialName("checked") val checked: Boolean,
     @SerialName("enabled") val enabled: Boolean,
+    @SerialName("colors") val colors: CheckboxColorsSchema? = null
 ) : TileSchema

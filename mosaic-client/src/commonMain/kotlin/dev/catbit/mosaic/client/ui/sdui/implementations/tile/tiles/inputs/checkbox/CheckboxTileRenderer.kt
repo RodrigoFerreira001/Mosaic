@@ -2,6 +2,8 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.check
 
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import dev.catbit.mosaic.client.extensions.resolve
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
@@ -23,6 +25,7 @@ object CheckboxTileRenderer : TileRenderer<CheckboxTileSchema> {
                     .styledWith(style),
                 enabled = enabled,
                 checked = checked,
+                colors = colors.resolve(CheckboxDefaults.colors()),
                 onCheckedChange = { checked ->
                     triggerEvent(if (checked) EventTriggers.onCheck() else EventTriggers.onUncheck())
                     triggerEvent(EventTriggers.onCheckChanged())

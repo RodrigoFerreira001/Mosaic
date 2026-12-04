@@ -1,6 +1,13 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
+import dev.catbit.mosaic.server.builder.color.color
+import dev.catbit.mosaic.server.builder.color.themeColorError
+import dev.catbit.mosaic.server.builder.color.themeColorOnTertiary
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
+import dev.catbit.mosaic.server.builder.style.switchColors
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
@@ -67,6 +74,53 @@ object SwitchTileDetailBuilder : TileDetailBuilder {
                     Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
                         Switch(checked = false, enabled = false)
                         SimpleText(text = "Off, disabled")
+                    }
+                }
+            }
+
+            ShowroomSectionTitle("colors")
+            ShowroomNote("Each color set replaces the matching color of the default colors; every color left out keeps the Material 3 default.")
+            ShowroomDemoCard(title = "checkedTrackColor, checkedThumbColor and uncheckedTrackColor") {
+                Row(arrangement = arrangeHorizontallySpacedBy(24), alignment = alignVerticallyToCenter()) {
+                    Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
+                        Switch(
+                            checked = true,
+                            colors = switchColors(
+                                checkedTrackColor = color(themeColorTertiary()),
+                                checkedThumbColor = color(themeColorOnTertiary())
+                            )
+                        )
+                        SimpleText(text = "Tertiary track")
+                    }
+                    Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
+                        Switch(
+                            checked = false,
+                            colors = switchColors(uncheckedTrackColor = color(themeColorError()))
+                        )
+                        SimpleText(text = "Error track when off")
+                    }
+                }
+            }
+
+            ShowroomSectionTitle("thumbIcon")
+            ShowroomNote("An icon drawn inside the thumb in both states. Its color comes from colors (checkedIconColor, uncheckedIconColor).")
+            ShowroomDemoCard(title = "A check icon in the thumb, with and without icon colors") {
+                Row(arrangement = arrangeHorizontallySpacedBy(24), alignment = alignVerticallyToCenter()) {
+                    Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
+                        Switch(checked = true, thumbIcon = IconSchema(name = "check"))
+                        SimpleText(text = "Default icon color")
+                    }
+                    Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
+                        Switch(
+                            checked = true,
+                            thumbIcon = IconSchema(name = "check"),
+                            colors = switchColors(checkedIconColor = color(themeColorError()))
+                        )
+                        SimpleText(text = "checkedIconColor")
+                    }
+                    Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
+                        Switch(checked = false, thumbIcon = IconSchema(name = "close"))
+                        SimpleText(text = "Unchecked")
                     }
                 }
             }

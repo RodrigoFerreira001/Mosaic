@@ -1,6 +1,11 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.server.builder.color.color
+import dev.catbit.mosaic.server.builder.color.themeColorError
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
+import dev.catbit.mosaic.server.builder.style.radioButtonColors
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
@@ -73,6 +78,35 @@ object RadioButtonTileDetailBuilder : TileDetailBuilder {
                     SimpleText(text = "Option B")
                     RadioButton(id = "radio_group_b_disabled", groupId = "radio_demo_group_b", selected = false, enabled = false)
                     SimpleText(text = "Disabled")
+                }
+            }
+
+            ShowroomSectionTitle("colors")
+            ShowroomNote("Each color set replaces the matching color of the default colors; every color left out keeps the Material 3 default.")
+            ShowroomDemoCard(title = "selectedColor, unselectedColor and disabledSelectedColor") {
+                Row(arrangement = arrangeHorizontallySpacedBy(12), alignment = alignVerticallyToCenter()) {
+                    RadioButton(
+                        id = "radio_colors_selected",
+                        groupId = "radio_demo_group_colors",
+                        selected = true,
+                        colors = radioButtonColors(selectedColor = color(themeColorTertiary()))
+                    )
+                    SimpleText(text = "Tertiary selected")
+                    RadioButton(
+                        id = "radio_colors_unselected",
+                        groupId = "radio_demo_group_colors",
+                        selected = false,
+                        colors = radioButtonColors(unselectedColor = color(themeColorError()))
+                    )
+                    SimpleText(text = "Error unselected")
+                    RadioButton(
+                        id = "radio_colors_disabled",
+                        groupId = "radio_demo_group_colors_disabled",
+                        selected = true,
+                        enabled = false,
+                        colors = radioButtonColors(disabledSelectedColor = color(themeColorError()))
+                    )
+                    SimpleText(text = "Disabled colors")
                 }
             }
 

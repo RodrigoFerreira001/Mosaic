@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.server.builder.tile.builders.inputs
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.CheckboxColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.CheckboxTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
@@ -17,7 +18,8 @@ internal class CheckboxTileSchemaBuilder(
     private val searchableTerms: List<String>?,
     private val visibility: TileSchema.Visibility,
     private val checked: Boolean,
-    private val enabled: Boolean
+    private val enabled: Boolean,
+    private val colors: CheckboxColorsSchema?
 ) : TileSchemaBuilder<CheckboxTileSchema>() {
 
     override fun build() = CheckboxTileSchema(
@@ -27,7 +29,8 @@ internal class CheckboxTileSchemaBuilder(
         searchableTerms = searchableTerms?.toImmutableList(),
         visibility = visibility,
         checked = checked,
-        enabled = enabled
+        enabled = enabled,
+        colors = colors
     )
 }
 
@@ -46,6 +49,7 @@ internal class CheckboxTileSchemaBuilder(
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.
  * @param checked Whether the checkbox starts checked. Defaults to false.
  * @param enabled Whether the checkbox is interactive. Defaults to true.
+ * @param colors Overrides of the checkbox colors. Every color left unset keeps the Compose default. Build with [checkboxColors]. Defaults to none.
  */
 fun TileSchemaBuilderScope.Checkbox(
     id: String = randomId(),
@@ -59,7 +63,8 @@ fun TileSchemaBuilderScope.Checkbox(
     visibility: TileSchema.Visibility = visible(),
     searchableTerms: List<String>? = null,
     checked: Boolean = false,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    colors: CheckboxColorsSchema? = null
 ) {
     addBuilder(
         CheckboxTileSchemaBuilder(
@@ -69,7 +74,8 @@ fun TileSchemaBuilderScope.Checkbox(
             searchableTerms = searchableTerms,
             visibility = visibility,
             checked = checked,
-            enabled = enabled
+            enabled = enabled,
+            colors = colors
         )
     )
 }

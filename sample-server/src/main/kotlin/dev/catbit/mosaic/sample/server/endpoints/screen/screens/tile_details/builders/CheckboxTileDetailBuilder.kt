@@ -1,6 +1,12 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.server.builder.color.color
+import dev.catbit.mosaic.server.builder.color.themeColorError
+import dev.catbit.mosaic.server.builder.color.themeColorOnTertiary
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
+import dev.catbit.mosaic.server.builder.style.checkboxColors
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
@@ -73,6 +79,38 @@ object CheckboxTileDetailBuilder : TileDetailBuilder {
                     Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
                         Checkbox(checked = false, enabled = false)
                         SimpleText(text = "Unchecked, disabled")
+                    }
+                }
+            }
+
+            ShowroomSectionTitle("colors")
+            ShowroomNote("Each color set replaces the matching color of the default colors; every color left out keeps the Material 3 default.")
+            ShowroomDemoCard(title = "checkedBoxColor and checkedCheckmarkColor, a custom border, and disabled colors") {
+                Row(arrangement = arrangeHorizontallySpacedBy(24), alignment = alignVerticallyToCenter()) {
+                    Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
+                        Checkbox(
+                            checked = true,
+                            colors = checkboxColors(
+                                checkedBoxColor = color(themeColorTertiary()),
+                                checkedCheckmarkColor = color(themeColorOnTertiary())
+                            )
+                        )
+                        SimpleText(text = "Tertiary")
+                    }
+                    Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
+                        Checkbox(
+                            checked = false,
+                            colors = checkboxColors(uncheckedBorderColor = color(themeColorError()))
+                        )
+                        SimpleText(text = "Error border when unchecked")
+                    }
+                    Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
+                        Checkbox(
+                            checked = true,
+                            enabled = false,
+                            colors = checkboxColors(disabledCheckedBoxColor = color(themeColorError()))
+                        )
+                        SimpleText(text = "Disabled colors")
                     }
                 }
             }

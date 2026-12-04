@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.server.builder.tile.builders.inputs
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.RadioButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.RadioButtonTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
@@ -18,7 +19,8 @@ internal class RadioButtonTileSchemaBuilder(
     private val visibility: TileSchema.Visibility,
     private val selected: Boolean,
     private val enabled: Boolean,
-    private val groupId: String
+    private val groupId: String,
+    private val colors: RadioButtonColorsSchema?
 ) : TileSchemaBuilder<RadioButtonTileSchema>() {
 
     override fun build() = RadioButtonTileSchema(
@@ -29,7 +31,8 @@ internal class RadioButtonTileSchemaBuilder(
         visibility = visibility,
         selected = selected,
         enabled = enabled,
-        groupId = groupId
+        groupId = groupId,
+        colors = colors
     )
 }
 
@@ -52,6 +55,7 @@ internal class RadioButtonTileSchemaBuilder(
  * @param selected Whether the radio button starts selected. Defaults to false.
  * @param enabled Whether the radio button is interactive. Defaults to true.
  * @param groupId Identifier shared by every radio button that mutually excludes each other.
+ * @param colors Overrides of the radio button colors. Every color left unset keeps the Compose default. Build with [radioButtonColors]. Defaults to none.
  */
 fun TileSchemaBuilderScope.RadioButton(
     id: String = randomId(),
@@ -66,7 +70,8 @@ fun TileSchemaBuilderScope.RadioButton(
     searchableTerms: List<String>? = null,
     selected: Boolean = false,
     enabled: Boolean = true,
-    groupId: String
+    groupId: String,
+    colors: RadioButtonColorsSchema? = null
 ) {
     addBuilder(
         RadioButtonTileSchemaBuilder(
@@ -77,7 +82,8 @@ fun TileSchemaBuilderScope.RadioButton(
             visibility = visibility,
             selected = selected,
             enabled = enabled,
-            groupId = groupId
+            groupId = groupId,
+            colors = colors
         )
     )
 }

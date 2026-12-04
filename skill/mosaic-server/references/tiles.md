@@ -315,7 +315,7 @@ SuggestionChip(
 
 ### `Checkbox`
 
-Renders a bare Material 3 `Checkbox` reflecting `checked` — no label is drawn, pair with a `SimpleText` inside a `Row` for a caption.
+Renders a bare Material 3 `Checkbox` reflecting `checked` — no label is drawn, pair with a `SimpleText` inside a `Row` for a caption. `colors` overrides the component colors; each color left out keeps the default of `CheckboxDefaults.colors()`.
 
 **Parameters:**
 
@@ -323,11 +323,16 @@ Renders a bare Material 3 `Checkbox` reflecting `checked` — no label is drawn,
 |---|---|---|---|
 | `checked` | `Boolean` | `false` | Current checked state. |
 | `enabled` | `Boolean` | `true` | Forwarded directly to the underlying composable. |
+| `colors` | `CheckboxColorsSchema?` | `null` | Checkmark, box, border and disabled colors per state — `checkboxColors(...)`. Each color set replaces the matching color of the default colors; the rest keep the default. |
 
 **DSL example:**
 ```kotlin
 Row {
-    Checkbox(id = "accept_terms", checked = false)
+    Checkbox(
+        id = "accept_terms",
+        checked = false,
+        colors = checkboxColors(checkedBoxColor = color(themeColorTertiary()))
+    )
     SimpleText(text = "I agree to the terms")
 }
 ```
@@ -338,7 +343,7 @@ Row {
 
 ### `Switch`
 
-Renders a bare Material 3 `Switch` reflecting `checked` — no label or thumb icon is drawn, pair with a `SimpleText` inside a `Row` for a caption.
+Renders a bare Material 3 `Switch` reflecting `checked` — no label is drawn, pair with a `SimpleText` inside a `Row` for a caption. `colors` overrides the component colors and `thumbIcon` draws an icon inside the thumb.
 
 **Parameters:**
 
@@ -346,12 +351,16 @@ Renders a bare Material 3 `Switch` reflecting `checked` — no label or thumb ic
 |---|---|---|---|
 | `checked` | `Boolean` | `false` | Current on/off state. |
 | `enabled` | `Boolean` | `true` | Forwarded directly to the underlying composable. |
+| `colors` | `SwitchColorsSchema?` | `null` | Thumb, track, border and icon colors per state — `switchColors(...)`. Each color set replaces the matching color of `SwitchDefaults.colors()`; the rest keep the default. |
+| `thumbIcon` | `IconSchema?` | `null` | Icon drawn inside the thumb in both the checked and the unchecked state (Compose's `thumbContent`). `null` keeps a plain thumb. Its color comes from `colors` (`checkedIconColor`, `uncheckedIconColor`). |
 
 **DSL example:**
 ```kotlin
 Switch(
     id = "notifications",
     checked = true,
+    colors = switchColors(checkedTrackColor = color(themeColorTertiary())),
+    thumbIcon = IconSchema(name = "check"),
     events = {
         UpdateData(trigger = EventTriggers.onCheckChanged(), updates = { /* ... */ })
     }
@@ -364,7 +373,7 @@ Switch(
 
 ### `RadioButton`
 
-Renders a bare Material 3 `RadioButton` reflecting `selected` — no label is drawn, pair with a `SimpleText` inside a `Row` for a caption.
+Renders a bare Material 3 `RadioButton` reflecting `selected` — no label is drawn, pair with a `SimpleText` inside a `Row` for a caption. `colors` overrides the component colors; each color left out keeps the default of `RadioButtonDefaults.colors()`.
 
 **Parameters:**
 
@@ -373,6 +382,7 @@ Renders a bare Material 3 `RadioButton` reflecting `selected` — no label is dr
 | `selected` | `Boolean` | `false` | Current selection state. |
 | `enabled` | `Boolean` | `true` | Forwarded directly to the underlying composable. |
 | `groupId` | `String` | required | Groups radio buttons together for mutual exclusion — see Notes. |
+| `colors` | `RadioButtonColorsSchema?` | `null` | Selected, unselected and disabled colors — `radioButtonColors(...)`. Each color set replaces the matching color of the default colors; the rest keep the default. |
 
 **DSL example:**
 ```kotlin
@@ -380,7 +390,8 @@ Column {
     RadioButton(
         id = "plan_free",
         selected = true,
-        groupId = "plan"
+        groupId = "plan",
+        colors = radioButtonColors(selectedColor = color(themeColorTertiary()))
     )
     RadioButton(
         id = "plan_pro",
