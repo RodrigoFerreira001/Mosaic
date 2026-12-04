@@ -455,7 +455,7 @@ DropdownList(
 
 ### `DatePicker`
 
-Renders a read-only text field that opens a Material 3 `DatePickerDialog` when tapped. `kind` picks the field composable: `FILLED` → `TextField`, `OUTLINED` → `OutlinedTextField`. Always shows a `calendar_month` leading icon. Typing is impossible — the field is `readOnly`.
+Renders a read-only text field that opens a Material 3 `DatePickerDialog` when tapped. `kind` picks the field composable: `FILLED` → `TextField`, `OUTLINED` → `OutlinedTextField`. Always shows a `calendar_month` leading icon. Typing is impossible — the field is `readOnly`. The fields group by the part of the component they feed: the anchor field keeps the `TextField` names (`label`, `placeholder`, `shape`, `colors`), the dialog takes the `dialog…` fields, the picker the `picker…` fields and the picker's state `yearRange` and `displayMode`. Each one left out keeps the Compose default of its part.
 
 **Parameters:**
 
@@ -469,6 +469,20 @@ Renders a read-only text field that opens a Material 3 `DatePickerDialog` when t
 | `supportingText` | `String?` | `null` | Helper text shown below the field. |
 | `state` | `State` (`NORMAL`/`ERROR`) | `normalDatePicker()` | `ERROR` switches the field into Material's error styling. |
 | `iconStyle` | `Style` (`OUTLINED`/`ROUNDED`/`SHARP`) | `outlinedDatePickerIcon()` | Glyph style variant of the leading `calendar_month` icon. |
+| `label` | `String?` | `null` | Floating label of the anchor field. |
+| `placeholder` | `String?` | `null` | Placeholder of the anchor field. |
+| `shape` | `ShapeSchema?` | `null` | Shape of the anchor field. `null` keeps the default shape of the `kind`. |
+| `colors` | `TextFieldColorsSchema?` | `null` | Colors of the anchor field — `textFieldColors(...)`. Each color set replaces the matching color of the default colors; the rest keep the default. |
+| `dialogShape` | `ShapeSchema?` | `null` | Shape of the dialog. `null` keeps `DatePickerDefaults.shape`. |
+| `dialogTonalElevation` | `ElevationSchema?` | `null` | Tonal elevation of the dialog — `elevation(...)`. `null` keeps `DatePickerDefaults.TonalElevation`. |
+| `dialogDismissOnBackPress` | `Boolean?` | `null` | Whether the back press closes the dialog. `null` is `true`. |
+| `dialogDismissOnClickOutside` | `Boolean?` | `null` | Whether a click outside closes the dialog. `null` is `true`. |
+| `pickerColors` | `DatePickerColorsSchema?` | `null` | Colors of the picker and of its dialog (both take the same Compose type) — `datePickerColors(...)`. Each color set replaces the matching color of `DatePickerDefaults.colors()`; the rest keep the default. |
+| `pickerTitle` | `String?` | `null` | Replaces the default title of the picker. `null` keeps the default of the current display mode. |
+| `pickerHeadline` | `String?` | `null` | Replaces the default headline (the selected date). `null` keeps the default. |
+| `pickerShowModeToggle` | `Boolean?` | `null` | `false` hides the button that switches between the calendar and the text input. `null` is `true`. |
+| `yearRange` | `YearRange?` (`start`, `end`) | `null` | Years that can be chosen — `datePickerYearRange(start, end)`. `null` keeps `DatePickerDefaults.YearRange` (1900 to 2100). |
+| `displayMode` | `DisplayMode?` (`PICKER`/`INPUT`) | `null` | Mode the opened picker starts in — `pickerDatePickerMode()`/`inputDatePickerMode()`. `null` is the calendar. |
 
 **DSL example:**
 ```kotlin
@@ -477,13 +491,17 @@ DatePicker(
     confirmLabel = "OK",
     cancelLabel = "Cancel",
     kind = outlinedDatePicker(),
-    iconStyle = roundedDatePickerIcon()
+    iconStyle = roundedDatePickerIcon(),
+    label = "Birthday",
+    yearRange = datePickerYearRange(1950, 2010),
+    pickerColors = datePickerColors(selectedDayContainerColor = color(themeColorTertiary())),
+    dialogShape = themeShape(themeShapeLarge())
 )
 ```
 
 **Triggers fired:** `OnDatePickerOpen` (field pressed while closed) → `OnDateSelected` (confirm pressed, the ISO date string is the event's incoming data) → `OnDatePickerClose` (always fires whenever the dialog closes: after confirming, on cancel, or on dismiss).
 
-**Notes:** the confirm button stays disabled until a date is picked, so a confirm always yields a date. The renderer converts the ISO string to/from epoch millis only to drive Compose's `DatePickerState` — the schema always stores/produces the ISO string. All of open/confirm/cancel is handled client-side, no round trip needed. `selectedDate` produces no entry at all for `GetData`/`EvaluateData` when `null`, rather than an empty string.
+**Notes:** the Compose `selectableDates` predicate is not carried: it is a function and cannot be serialized, so every date in `yearRange` can be picked. The dialog keeps its platform-independent default width; only the two dismiss flags of `DialogProperties` are exposed. The confirm button stays disabled until a date is picked, so a confirm always yields a date. The renderer converts the ISO string to/from epoch millis only to drive Compose's `DatePickerState` — the schema always stores/produces the ISO string. All of open/confirm/cancel is handled client-side, no round trip needed. `selectedDate` produces no entry at all for `GetData`/`EvaluateData` when `null`, rather than an empty string.
 
 ### `TimePicker`
 

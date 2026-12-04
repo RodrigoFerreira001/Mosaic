@@ -22,7 +22,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | RadioButton | inputs | 5 | 0 | 1 | parity-inputs |
 | TextField | inputs | 22 | 0 | 1 | parity-inputs |
 | DropdownList | inputs | 21 | 0 | 2 | parity-inputs |
-| DatePicker | inputs | 5 | 11 | 1 | parity-inputs |
+| DatePicker | inputs | 18 | 1 | 3 | parity-inputs |
 | TimePicker | inputs | 5 | 8 | 1 | parity-inputs |
 | SimpleText | media-text | 17 | 0 | 1 | parity-media-text |
 | Icon | media-text | 3 | 1 | 0 | parity-media-text |
@@ -59,7 +59,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (48 tiles)** | | 304 | 142 | 39 | |
+| **Total (48 tiles)** | | 317 | 132 | 41 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -344,9 +344,9 @@ Member of `ExposedDropdownMenuBoxScope`; the overload with `matchAnchorWidth`. T
 
 ## DatePicker
 
-Schema `DatePickerTileSchema`, serial name `DatePicker`, package `inputs`. Fields: `expanded`, `selectedDate`, `enabled`, `kind`, `confirmLabel`, `cancelLabel`, `supportingText`, `state`, `iconStyle`.
+Schema `DatePickerTileSchema`, serial name `DatePicker`, package `inputs`. Fields: `expanded`, `selectedDate`, `enabled`, `kind`, `confirmLabel`, `cancelLabel`, `supportingText`, `state`, `iconStyle`, `label`, `placeholder`, `shape`, `colors`, `dialogShape`, `dialogTonalElevation`, `dialogDismissOnBackPress`, `dialogDismissOnClickOutside`, `pickerColors`, `pickerTitle`, `pickerHeadline`, `pickerShowModeToggle`, `yearRange`, `displayMode`.
 
-The trigger field is a TextField or OutlinedTextField chosen by `kind`; its parameters are tracked in the TextField entry.
+The trigger field is a TextField or OutlinedTextField chosen by `kind`; it carries `label`, `placeholder`, `shape` and `colors` with the TextField names, and the rest of its parameters are tracked in the TextField entry. The dialog fields take the `dialog` prefix and the picker fields the `picker` prefix.
 
 ### `DatePickerDialog`  ·  source: DatePickerDialog.kt:51
 
@@ -356,11 +356,11 @@ The trigger field is a TextField or OutlinedTextField chosen by `kind`; its para
 | `confirmButton` | `@Composable () -> Unit` | mapped | confirmLabel |
 | `modifier` | `Modifier` | mapped | style |
 | `dismissButton` | `@Composable (() -> Unit)?` | mapped | cancelLabel |
-| `shape` | `Shape` | missing | parity-inputs |
-| `tonalElevation` | `Dp` | missing | parity-inputs |
-| `colors` | `DatePickerColors` | missing | parity-inputs |
-| `properties` | `DialogProperties` | missing | parity-inputs |
-| `content` | `@Composable ColumnScope.() -> Unit` | missing | parity-inputs |
+| `shape` | `Shape` | mapped | dialogShape |
+| `tonalElevation` | `Dp` | mapped | dialogTonalElevation |
+| `colors` | `DatePickerColors` | mapped | pickerColors |
+| `properties` | `DialogProperties` | mapped | dialogDismissOnBackPress, dialogDismissOnClickOutside (the other fields are not carried; `usePlatformDefaultWidth` is fixed to `false`) |
+| `content` | `@Composable ColumnScope.() -> Unit` | mapped | the date picker |
 
 ### `DatePicker`  ·  source: DatePicker.kt:184
 
@@ -368,12 +368,25 @@ The trigger field is a TextField or OutlinedTextField chosen by `kind`; its para
 |---|---|---|---|
 | `state` | `DatePickerState` | not-serializable | hoisted state |
 | `modifier` | `Modifier` | mapped | style |
-| `dateFormatter` | `DatePickerFormatter` | missing | parity-inputs |
-| `colors` | `DatePickerColors` | missing | parity-inputs |
-| `title` | `(@Composable () -> Unit)?` | missing | parity-inputs |
-| `headline` | `(@Composable () -> Unit)?` | missing | parity-inputs |
-| `showModeToggle` | `Boolean` | missing | parity-inputs |
-| `focusRequester` | `FocusRequester?` | missing | parity-inputs |
+| `dateFormatter` | `DatePickerFormatter` | missing | front B (locale date formatting) |
+| `colors` | `DatePickerColors` | mapped | pickerColors |
+| `title` | `(@Composable () -> Unit)?` | mapped | pickerTitle |
+| `headline` | `(@Composable () -> Unit)?` | mapped | pickerHeadline |
+| `showModeToggle` | `Boolean` | mapped | pickerShowModeToggle |
+| `focusRequester` | `FocusRequester?` | not-serializable | runtime object |
+
+### `rememberDatePickerState`  ·  source: DatePicker.kt:385
+
+Creation parameters of the hoisted `DatePickerState` the tile remembers.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `initialSelectedDateMillis` | `Long?` | mapped | selectedDate (ISO date) |
+| `initialDisplayedMonthMillis` | `Long?` | mapped | selectedDate (the month shown defaults to the selected date's) |
+| `yearRange` | `IntRange` | mapped | yearRange |
+| `initialDisplayMode` | `DisplayMode` | mapped | displayMode |
+| `selectableDates` | `SelectableDates` | not-serializable | predicate object |
+
 
 ## TimePicker
 
@@ -1147,6 +1160,8 @@ Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss
 | hoisted state | Not mapped. `*State` objects (`LazyListState`, `PagerState`, `CarouselState`, `DatePickerState`, `TimePickerState`, `DrawerState`, `SheetState`, `TooltipState`, `ScrollState`) are created and remembered by the renderer or holder. Where a screen needs a value from one (a selected date, a refreshing flag), the tile exposes it through a schema field, a trigger or a data event. |
 | custom behavior object | Not mapped. `FlingBehavior`, `OverscrollEffect`, `NestedScrollConnection` and `SnapPosition` are behavior objects, not data. Where Compose offers a finite set (for example snap positions), the owning `parity-*` change may add an enum, decided per tile. |
 | lambda with non-serializable argument | Not mapped. Callbacks such as `onTextLayout` receive objects that cannot be encoded (`TextLayoutResult`). |
+| runtime object | Not mapped. `FocusRequester` is a handle to a focus target created and owned by the renderer; a server cannot hold it. |
+| predicate object | Not mapped. `SelectableDates` (`isSelectableDate`, `isSelectableYear`) is a pair of functions, not data. A serializable restriction such as `yearRange` is carried instead; a minimum and maximum date is not. |
 | key lambda | Not mapped. `key` and `contentType` lambdas are replaced by the tile `id` Mosaic already requires on every child. |
 
 Parameters that are not in this catalog and not `mapped` are `missing`. Their treatment follows these standing rules:

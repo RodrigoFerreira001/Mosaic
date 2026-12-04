@@ -1,6 +1,10 @@
 package dev.catbit.mosaic.server.builder.tile.builders.inputs
 
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.DatePickerColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.TextFieldColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.DatePickerTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
 import dev.catbit.mosaic.server.builder.event.EventSchemaBuilderScope
@@ -23,7 +27,21 @@ internal class DatePickerTileSchemaBuilder(
     private val cancelLabel: String,
     private val supportingText: String?,
     private val state: DatePickerTileSchema.State,
-    private val iconStyle: DatePickerTileSchema.Style
+    private val iconStyle: DatePickerTileSchema.Style,
+    private val label: String?,
+    private val placeholder: String?,
+    private val shape: ShapeSchema?,
+    private val colors: TextFieldColorsSchema?,
+    private val dialogShape: ShapeSchema?,
+    private val dialogTonalElevation: ElevationSchema?,
+    private val dialogDismissOnBackPress: Boolean?,
+    private val dialogDismissOnClickOutside: Boolean?,
+    private val pickerColors: DatePickerColorsSchema?,
+    private val pickerTitle: String?,
+    private val pickerHeadline: String?,
+    private val pickerShowModeToggle: Boolean?,
+    private val yearRange: DatePickerTileSchema.YearRange?,
+    private val displayMode: DatePickerTileSchema.DisplayMode?
 ) : TileSchemaBuilder<DatePickerTileSchema>() {
 
     override fun build() = DatePickerTileSchema(
@@ -40,7 +58,21 @@ internal class DatePickerTileSchemaBuilder(
         cancelLabel = cancelLabel,
         supportingText = supportingText,
         state = state,
-        iconStyle = iconStyle
+        iconStyle = iconStyle,
+        label = label,
+        placeholder = placeholder,
+        shape = shape,
+        colors = colors,
+        dialogShape = dialogShape,
+        dialogTonalElevation = dialogTonalElevation,
+        dialogDismissOnBackPress = dialogDismissOnBackPress,
+        dialogDismissOnClickOutside = dialogDismissOnClickOutside,
+        pickerColors = pickerColors,
+        pickerTitle = pickerTitle,
+        pickerHeadline = pickerHeadline,
+        pickerShowModeToggle = pickerShowModeToggle,
+        yearRange = yearRange,
+        displayMode = displayMode
     )
 }
 
@@ -72,6 +104,20 @@ internal class DatePickerTileSchemaBuilder(
  * @param supportingText Helper text shown below the field. Defaults to none.
  * @param state Visual state of the field — normal or error. Defaults to normal.
  * @param iconStyle Glyph style variant of the leading `calendar_month` icon — outlined, rounded, or sharp. Defaults to outlined.
+ * @param label Floating label of the anchor field. Defaults to none.
+ * @param placeholder Placeholder of the anchor field. Defaults to none.
+ * @param shape Shape of the anchor field, built with the shape helpers. Defaults to none (keeps the default shape of the kind).
+ * @param colors Overrides of the anchor field colors, built with [textFieldColors]. Every color left unset keeps the Compose default. Defaults to none.
+ * @param dialogShape Shape of the date picker dialog. Defaults to none (keeps `DatePickerDefaults.shape`).
+ * @param dialogTonalElevation Tonal elevation of the dialog. Defaults to none (keeps `DatePickerDefaults.TonalElevation`).
+ * @param dialogDismissOnBackPress Whether the back press closes the dialog. Defaults to none (`true`).
+ * @param dialogDismissOnClickOutside Whether a click outside closes the dialog. Defaults to none (`true`).
+ * @param pickerColors Overrides of the colors of the picker and its dialog, built with [datePickerColors]. Every color left unset keeps `DatePickerDefaults.colors()`. Defaults to none.
+ * @param pickerTitle Title shown in the picker. Defaults to none (keeps the default title of the display mode).
+ * @param pickerHeadline Headline shown in the picker. Defaults to none (keeps the default headline, the selected date).
+ * @param pickerShowModeToggle Whether the picker shows the button that switches between the calendar and the text input. Defaults to none (`true`).
+ * @param yearRange Years that can be chosen, built with [datePickerYearRange]. Defaults to none (keeps `DatePickerDefaults.YearRange`, 1900 to 2100).
+ * @param displayMode Mode the opened picker starts in — [pickerDatePickerMode] or [inputDatePickerMode]. Defaults to none (the calendar).
  */
 fun TileSchemaBuilderScope.DatePicker(
     id: String = randomId(),
@@ -86,7 +132,21 @@ fun TileSchemaBuilderScope.DatePicker(
     cancelLabel: String,
     supportingText: String? = null,
     state: DatePickerTileSchema.State = normalDatePicker(),
-    iconStyle: DatePickerTileSchema.Style = outlinedDatePickerIcon()
+    iconStyle: DatePickerTileSchema.Style = outlinedDatePickerIcon(),
+    label: String? = null,
+    placeholder: String? = null,
+    shape: ShapeSchema? = null,
+    colors: TextFieldColorsSchema? = null,
+    dialogShape: ShapeSchema? = null,
+    dialogTonalElevation: ElevationSchema? = null,
+    dialogDismissOnBackPress: Boolean? = null,
+    dialogDismissOnClickOutside: Boolean? = null,
+    pickerColors: DatePickerColorsSchema? = null,
+    pickerTitle: String? = null,
+    pickerHeadline: String? = null,
+    pickerShowModeToggle: Boolean? = null,
+    yearRange: DatePickerTileSchema.YearRange? = null,
+    displayMode: DatePickerTileSchema.DisplayMode? = null
 ) {
     addBuilder(
         DatePickerTileSchemaBuilder(
@@ -102,7 +162,21 @@ fun TileSchemaBuilderScope.DatePicker(
             cancelLabel = cancelLabel,
             supportingText = supportingText,
             state = state,
-            iconStyle = iconStyle
+            iconStyle = iconStyle,
+            label = label,
+            placeholder = placeholder,
+            shape = shape,
+            colors = colors,
+            dialogShape = dialogShape,
+            dialogTonalElevation = dialogTonalElevation,
+            dialogDismissOnBackPress = dialogDismissOnBackPress,
+            dialogDismissOnClickOutside = dialogDismissOnClickOutside,
+            pickerColors = pickerColors,
+            pickerTitle = pickerTitle,
+            pickerHeadline = pickerHeadline,
+            pickerShowModeToggle = pickerShowModeToggle,
+            yearRange = yearRange,
+            displayMode = displayMode
         )
     )
 }
@@ -128,3 +202,12 @@ fun roundedDatePickerIcon() = DatePickerTileSchema.Style.ROUNDED
 
 /** Sharp glyph style for the field's leading icon. */
 fun sharpDatePickerIcon() = DatePickerTileSchema.Style.SHARP
+
+/** Years that can be chosen in the opened picker, both ends included. */
+fun datePickerYearRange(start: Int, end: Int) = DatePickerTileSchema.YearRange(start = start, end = end)
+
+/** The opened picker starts as a calendar. */
+fun pickerDatePickerMode() = DatePickerTileSchema.DisplayMode.PICKER
+
+/** The opened picker starts as a text input. */
+fun inputDatePickerMode() = DatePickerTileSchema.DisplayMode.INPUT
