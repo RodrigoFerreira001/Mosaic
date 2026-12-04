@@ -2,6 +2,12 @@ package dev.catbit.mosaic.server.builder.tile.builders.chips
 
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.placement.ArrangementSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.InputChipColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.SelectableChipElevationSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.PaddingSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.chips.InputChipTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
 import kotlinx.collections.immutable.toImmutableList
@@ -22,6 +28,13 @@ internal class InputChipTileSchemaBuilder(
     private val leadingIcon: IconSchema?,
     private val trailingIcon: IconSchema?,
     private val enabled: Boolean,
+    private val shape: ShapeSchema?,
+    private val colors: InputChipColorsSchema?,
+    private val elevation: SelectableChipElevationSchema?,
+    private val border: BorderStrokeSchema?,
+    private val horizontalArrangement: ArrangementSchema.Horizontal?,
+    private val contentPadding: PaddingSchema?,
+    private val avatar: (TileSchemaBuilderScope.() -> Unit)?
 ) : TileSchemaBuilder<InputChipTileSchema>() {
 
     override fun build() = InputChipTileSchema(
@@ -35,6 +48,13 @@ internal class InputChipTileSchemaBuilder(
         leadingIcon = leadingIcon,
         trailingIcon = trailingIcon,
         enabled = enabled,
+        shape = shape,
+        colors = colors,
+        elevation = elevation,
+        border = border,
+        horizontalArrangement = horizontalArrangement,
+        contentPadding = contentPadding,
+        avatar = avatar?.let { TileSchemaBuilderScope().apply(it).build().firstOrNull() }
     )
 }
 
@@ -56,6 +76,13 @@ internal class InputChipTileSchemaBuilder(
  * @param leadingIcon Optional icon rendered before the text. Defaults to none.
  * @param trailingIcon Optional decorative icon rendered after the text. Defaults to none.
  * @param enabled Whether the chip is interactive. Defaults to true.
+ * @param shape Shape of the chip's container, any shape schema (`cutCornerShape(...)`, `themeShape(...)`, ...). Defaults to `null`, which keeps the default shape of the chip.
+ * @param colors Color overrides built with `inputChipColors(...)`; each color left out keeps the default of the selected variant. Defaults to none.
+ * @param elevation Elevation overrides built with `selectableChipElevation(...)`; each state left out keeps the default of the selected variant. Defaults to none.
+ * @param border The chip's own border built with `borderStroke(...)`, drawn along its shape. Defaults to the chip's own default border (an outline on the default variant, none on the elevated one). Not `style { border(...) }`, which wraps the whole tile box.
+ * @param horizontalArrangement How the icons and the label are laid out, built with the `arrangeHorizontally...` helpers. Defaults to the chip's own arrangement.
+ * @param contentPadding Padding between the chip's container edge and its content, built with `paddingValues(...)`; not `style { padding(...) }`, which sits outside the container. Defaults to the chip's own.
+ * @param avatar Tile rendered at the start of the chip in place of the leading icon, typically a round `AsyncImage`; it is a full tile with its own events and style. Defaults to none.
  */
 fun TileSchemaBuilderScope.InputChip(
     id: String = randomId(),
@@ -73,6 +100,13 @@ fun TileSchemaBuilderScope.InputChip(
     leadingIcon: IconSchema? = null,
     trailingIcon: IconSchema? = null,
     enabled: Boolean = true,
+    shape: ShapeSchema? = null,
+    colors: InputChipColorsSchema? = null,
+    elevation: SelectableChipElevationSchema? = null,
+    border: BorderStrokeSchema? = null,
+    horizontalArrangement: ArrangementSchema.Horizontal? = null,
+    contentPadding: PaddingSchema? = null,
+    avatar: (TileSchemaBuilderScope.() -> Unit)? = null
 ) {
     addBuilder(
         InputChipTileSchemaBuilder(
@@ -86,6 +120,13 @@ fun TileSchemaBuilderScope.InputChip(
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             enabled = enabled,
+            shape = shape,
+            colors = colors,
+            elevation = elevation,
+            border = border,
+            horizontalArrangement = horizontalArrangement,
+            contentPadding = contentPadding,
+            avatar = avatar
         )
     )
 }

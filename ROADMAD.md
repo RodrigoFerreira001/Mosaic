@@ -17,8 +17,10 @@ Run through OpenSpec, one change per line, in this order. The Compose/Material 3
   replaces the `Button.shape` enum: **breaking, the framework is 2.0.0** and a 2.0.0 client reads only what a 2.0.0
   server writes), and the FAB's `containerColor`, `contentColor` and `elevation`. The toggle icon buttons and the
   Extended FAB are not here: they are components without a tile and moved to front B.
-- [ ] **`parity-chips`** — AssistChip, FilterChip, InputChip, SuggestionChip: colors, elevation, border, shape,
-  `avatar` on the input chip. Flips the four chip rows.
+- [x] **`parity-chips`** — AssistChip, FilterChip, InputChip, SuggestionChip: `shape`, `colors`, `elevation`, `border`,
+  `horizontalArrangement` and `contentPadding` on all four, and `avatar` on the input chip (a child tile in the slot
+  Compose gives it, with the holder, builder and renderer handling for a child that `NavigationRail.header` already
+  has). Additive: the framework is 2.1.0.
 - [ ] **`parity-inputs`** — Checkbox, Switch, RadioButton, TextField, DropdownList, DatePicker, TimePicker: colors,
   `thumbContent`, text field text style, keyboard actions and single line, date and time picker options. Flips
   the inputs rows.

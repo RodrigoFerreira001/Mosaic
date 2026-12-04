@@ -11,11 +11,14 @@ class InputChipTileHolder(
     override val id: String,
     override var tile: InputChipTileSchema,
     override val events: MutableList<EventHolder<*>>,
-    override val tiles: MutableList<TileHolder<*>>? = null
+    private val avatar: TileHolder<*>? = null
 ) : TileHolder<InputChipTileSchema>() {
 
+    override val tiles: MutableList<TileHolder<*>>? = avatar?.let { mutableListOf(it) }
+
     override fun getTileSchema() = tile.copy(
-        events = events.immutableMapTo { it.get() }
+        events = events.immutableMapTo { it.get() },
+        avatar = avatar?.get()
     )
 
     override fun TileEventScope.onTileEvent(event: TileEvent) {

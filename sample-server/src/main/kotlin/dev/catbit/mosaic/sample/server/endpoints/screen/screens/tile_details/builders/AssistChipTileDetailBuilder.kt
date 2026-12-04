@@ -1,5 +1,17 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.color.color
+import dev.catbit.mosaic.server.builder.color.themeColorError
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
+import dev.catbit.mosaic.server.builder.style.borderStroke
+import dev.catbit.mosaic.server.builder.style.chipColors
+import dev.catbit.mosaic.server.builder.style.chipElevation
+import dev.catbit.mosaic.server.builder.style.cutCornerShape
+import dev.catbit.mosaic.server.builder.style.elevation
+import dev.catbit.mosaic.server.builder.style.paddingValues
+import dev.catbit.mosaic.server.builder.style.rectangleShape
+import dev.catbit.mosaic.server.builder.style.themeShape
+import dev.catbit.mosaic.server.builder.style.themeShapeLarge
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
@@ -53,6 +65,50 @@ object AssistChipTileDetailBuilder : TileDetailBuilder {
                     AssistChip(text = "Elevated", leadingIcon = icon("calendar_today"), variant = elevatedAssistChip())
                     AssistChip(text = "Trailing icon", trailingIcon = icon("open_in_new"))
                     AssistChip(text = "Disabled", leadingIcon = icon("calendar_today"), enabled = false)
+                }
+            }
+
+            ShowroomSectionTitle("shape — any ShapeSchema")
+            ShowroomDemoCard(title = "null keeps the chip's default; here a theme token, a cut corner and a rectangle") {
+                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
+                    AssistChip(text = "default")
+                    AssistChip(text = "theme large", shape = themeShape(themeShapeLarge()))
+                    AssistChip(text = "cut 10", shape = cutCornerShape(all = 10))
+                    AssistChip(text = "rectangle", shape = rectangleShape())
+                }
+            }
+
+            ShowroomSectionTitle("colors — chipColors(...)")
+            ShowroomDemoCard(title = "Each color set replaces that one color of the variant's defaults") {
+                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
+                    AssistChip(text = "container", colors = chipColors(containerColor = color(themeColorTertiary())))
+                    AssistChip(text = "label", colors = chipColors(labelColor = color(themeColorError())))
+                }
+            }
+
+            ShowroomSectionTitle("elevation — chipElevation(...)")
+            ShowroomDemoCard(title = "Press and hold to see the states; a state left out keeps its default") {
+                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
+                    AssistChip(text = "resting 6", elevation = chipElevation(elevation = elevation(6)), variant = elevatedAssistChip())
+                    AssistChip(text = "pressed 12", elevation = chipElevation(pressedElevation = elevation(12)), variant = elevatedAssistChip())
+                }
+            }
+
+            ShowroomSectionTitle("border — borderStroke(color, thickness)")
+            ShowroomDemoCard(title = "The chip's own border, drawn along its shape; on the elevated variant there is none by default") {
+                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
+                    AssistChip(text = "replaces the outline", border = borderStroke(color(themeColorTertiary()), 3))
+                    AssistChip(text = "elevated + border", border = borderStroke(color(themeColorTertiary()), 2), variant = elevatedAssistChip())
+                }
+            }
+
+            ShowroomSectionTitle("horizontalArrangement and contentPadding")
+            ShowroomDemoCard(title = "The layout of icon and label, and the space inside the container (not style { padding })") {
+                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
+                    AssistChip(text = "default")
+                    AssistChip(text = "tight", contentPadding = paddingValues(horizontal = 4, vertical = 0))
+                    AssistChip(text = "wide", contentPadding = paddingValues(horizontal = 32, vertical = 4))
+                    AssistChip(text = "spaced", leadingIcon = icon("star"), horizontalArrangement = arrangeHorizontallySpacedBy(24))
                 }
             }
 

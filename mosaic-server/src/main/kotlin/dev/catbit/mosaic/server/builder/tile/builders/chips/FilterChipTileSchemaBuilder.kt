@@ -2,6 +2,12 @@ package dev.catbit.mosaic.server.builder.tile.builders.chips
 
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.placement.ArrangementSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.FilterChipColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.SelectableChipElevationSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.PaddingSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.chips.FilterChipTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
 import kotlinx.collections.immutable.toImmutableList
@@ -23,6 +29,12 @@ internal class FilterChipTileSchemaBuilder(
     private val trailingIcon: IconSchema?,
     private val enabled: Boolean,
     private val variant: FilterChipTileSchema.Variant,
+    private val shape: ShapeSchema?,
+    private val colors: FilterChipColorsSchema?,
+    private val elevation: SelectableChipElevationSchema?,
+    private val border: BorderStrokeSchema?,
+    private val horizontalArrangement: ArrangementSchema.Horizontal?,
+    private val contentPadding: PaddingSchema?
 ) : TileSchemaBuilder<FilterChipTileSchema>() {
 
     override fun build() = FilterChipTileSchema(
@@ -37,6 +49,12 @@ internal class FilterChipTileSchemaBuilder(
         trailingIcon = trailingIcon,
         enabled = enabled,
         variant = variant,
+        shape = shape,
+        colors = colors,
+        elevation = elevation,
+        border = border,
+        horizontalArrangement = horizontalArrangement,
+        contentPadding = contentPadding
     )
 }
 
@@ -59,6 +77,12 @@ internal class FilterChipTileSchemaBuilder(
  * @param trailingIcon Optional icon rendered after the text. Defaults to none.
  * @param enabled Whether the chip is interactive. Defaults to true.
  * @param variant Visual style of the chip — [defaultFilterChip] (outlined) or [elevatedFilterChip]. Defaults to default.
+ * @param shape Shape of the chip's container, any shape schema (`cutCornerShape(...)`, `themeShape(...)`, ...). Defaults to `null`, which keeps the default shape of the chip.
+ * @param colors Color overrides built with `filterChipColors(...)`; each color left out keeps the default of the selected variant. Defaults to none.
+ * @param elevation Elevation overrides built with `selectableChipElevation(...)`; each state left out keeps the default of the selected variant. Defaults to none.
+ * @param border The chip's own border built with `borderStroke(...)`, drawn along its shape. Defaults to the chip's own default border (an outline on the default variant, none on the elevated one). Not `style { border(...) }`, which wraps the whole tile box.
+ * @param horizontalArrangement How the icons and the label are laid out, built with the `arrangeHorizontally...` helpers. Defaults to the chip's own arrangement.
+ * @param contentPadding Padding between the chip's container edge and its content, built with `paddingValues(...)`; not `style { padding(...) }`, which sits outside the container. Defaults to the chip's own.
  */
 fun TileSchemaBuilderScope.FilterChip(
     id: String = randomId(),
@@ -77,6 +101,12 @@ fun TileSchemaBuilderScope.FilterChip(
     trailingIcon: IconSchema? = null,
     enabled: Boolean = true,
     variant: FilterChipTileSchema.Variant = defaultFilterChip(),
+    shape: ShapeSchema? = null,
+    colors: FilterChipColorsSchema? = null,
+    elevation: SelectableChipElevationSchema? = null,
+    border: BorderStrokeSchema? = null,
+    horizontalArrangement: ArrangementSchema.Horizontal? = null,
+    contentPadding: PaddingSchema? = null
 ) {
     addBuilder(
         FilterChipTileSchemaBuilder(
@@ -91,6 +121,12 @@ fun TileSchemaBuilderScope.FilterChip(
             trailingIcon = trailingIcon,
             enabled = enabled,
             variant = variant,
+            shape = shape,
+            colors = colors,
+            elevation = elevation,
+            border = border,
+            horizontalArrangement = horizontalArrangement,
+            contentPadding = contentPadding
         )
     )
 }

@@ -12,7 +12,8 @@ object InputChipTileHolderBuilder : TileHolderBuilder<InputChipTileSchema, Input
         InputChipTileHolder(
             id = id,
             tile = this,
-            events = events.buildEventHolders()
+            events = events.buildEventHolders(),
+            avatar = avatar?.let { buildTileHolder(it) }
         )
     }
 }

@@ -1,5 +1,17 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.color.color
+import dev.catbit.mosaic.server.builder.color.themeColorError
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
+import dev.catbit.mosaic.server.builder.style.borderStroke
+import dev.catbit.mosaic.server.builder.style.chipColors
+import dev.catbit.mosaic.server.builder.style.chipElevation
+import dev.catbit.mosaic.server.builder.style.cutCornerShape
+import dev.catbit.mosaic.server.builder.style.elevation
+import dev.catbit.mosaic.server.builder.style.paddingValues
+import dev.catbit.mosaic.server.builder.style.rectangleShape
+import dev.catbit.mosaic.server.builder.style.themeShape
+import dev.catbit.mosaic.server.builder.style.themeShapeLarge
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
@@ -60,6 +72,50 @@ object SuggestionChipTileDetailBuilder : TileDetailBuilder {
                 Row(arrangement = arrangeHorizontallySpacedBy(8)) {
                     SuggestionChip(text = "Elevated", icon = icon("lightbulb"), variant = elevatedSuggestionChip())
                     SuggestionChip(text = "Disabled", icon = icon("lightbulb"), enabled = false)
+                }
+            }
+
+            ShowroomSectionTitle("shape — any ShapeSchema")
+            ShowroomDemoCard(title = "null keeps the chip's default; here a theme token, a cut corner and a rectangle") {
+                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
+                    SuggestionChip(text = "default")
+                    SuggestionChip(text = "theme large", shape = themeShape(themeShapeLarge()))
+                    SuggestionChip(text = "cut 10", shape = cutCornerShape(all = 10))
+                    SuggestionChip(text = "rectangle", shape = rectangleShape())
+                }
+            }
+
+            ShowroomSectionTitle("colors — chipColors(...)")
+            ShowroomDemoCard(title = "Each color set replaces that one color of the variant's defaults") {
+                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
+                    SuggestionChip(text = "container", colors = chipColors(containerColor = color(themeColorTertiary())))
+                    SuggestionChip(text = "label", colors = chipColors(labelColor = color(themeColorError())))
+                }
+            }
+
+            ShowroomSectionTitle("elevation — chipElevation(...)")
+            ShowroomDemoCard(title = "Press and hold to see the states; a state left out keeps its default") {
+                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
+                    SuggestionChip(text = "resting 6", elevation = chipElevation(elevation = elevation(6)), variant = elevatedSuggestionChip())
+                    SuggestionChip(text = "pressed 12", elevation = chipElevation(pressedElevation = elevation(12)), variant = elevatedSuggestionChip())
+                }
+            }
+
+            ShowroomSectionTitle("border — borderStroke(color, thickness)")
+            ShowroomDemoCard(title = "The chip's own border, drawn along its shape; on the elevated variant there is none by default") {
+                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
+                    SuggestionChip(text = "replaces the outline", border = borderStroke(color(themeColorTertiary()), 3))
+                    SuggestionChip(text = "elevated + border", border = borderStroke(color(themeColorTertiary()), 2), variant = elevatedSuggestionChip())
+                }
+            }
+
+            ShowroomSectionTitle("horizontalArrangement and contentPadding")
+            ShowroomDemoCard(title = "The layout of icon and label, and the space inside the container (not style { padding })") {
+                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
+                    SuggestionChip(text = "default")
+                    SuggestionChip(text = "tight", contentPadding = paddingValues(horizontal = 4, vertical = 0))
+                    SuggestionChip(text = "wide", contentPadding = paddingValues(horizontal = 32, vertical = 4))
+                    SuggestionChip(text = "spaced", icon = icon("star"), horizontalArrangement = arrangeHorizontallySpacedBy(24))
                 }
             }
 

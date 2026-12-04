@@ -3,10 +3,18 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.chips.filter
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.ElevatedFilterChip
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.iconOrNull
+import dev.catbit.mosaic.client.extensions.resolve
+import dev.catbit.mosaic.client.extensions.resolveElevatedFilter
+import dev.catbit.mosaic.client.extensions.resolveFilter
+import dev.catbit.mosaic.client.extensions.toArrangement
+import dev.catbit.mosaic.client.extensions.toBorderStroke
+import dev.catbit.mosaic.client.extensions.toComposeShape
+import dev.catbit.mosaic.client.extensions.toPaddingValues
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
@@ -33,6 +41,10 @@ object FilterChipTileRenderer : TileRenderer<FilterChipTileSchema> {
                 triggerEvent(EventTriggers.onCheckChanged())
                 dispatchEvent(FilterChipTileEvents.OnCheckChanged(newSelected))
             }
+            val customShape = shape?.toComposeShape()
+            val customBorder = border?.toBorderStroke()
+            val customArrangement = horizontalArrangement?.toArrangement()
+            val customPadding = contentPadding?.toPaddingValues()
 
             when (variant) {
                 FilterChipTileSchema.Variant.DEFAULT ->
@@ -44,6 +56,12 @@ object FilterChipTileRenderer : TileRenderer<FilterChipTileSchema> {
                         enabled = enabled,
                         leadingIcon = leading,
                         trailingIcon = trailing,
+                        shape = customShape ?: FilterChipDefaults.shape,
+                        colors = colors.resolve(FilterChipDefaults.filterChipColors()),
+                        elevation = elevation?.resolveFilter() ?: FilterChipDefaults.filterChipElevation(),
+                        border = customBorder ?: FilterChipDefaults.filterChipBorder(enabled, selected),
+                        horizontalArrangement = customArrangement ?: FilterChipDefaults.horizontalArrangement(),
+                        contentPadding = customPadding ?: FilterChipDefaults.ContentPadding,
                     )
 
                 FilterChipTileSchema.Variant.ELEVATED ->
@@ -55,6 +73,12 @@ object FilterChipTileRenderer : TileRenderer<FilterChipTileSchema> {
                         enabled = enabled,
                         leadingIcon = leading,
                         trailingIcon = trailing,
+                        shape = customShape ?: FilterChipDefaults.shape,
+                        colors = colors.resolve(FilterChipDefaults.elevatedFilterChipColors()),
+                        elevation = elevation?.resolveElevatedFilter() ?: FilterChipDefaults.elevatedFilterChipElevation(),
+                        border = customBorder,
+                        horizontalArrangement = customArrangement ?: FilterChipDefaults.horizontalArrangement(),
+                        contentPadding = customPadding ?: FilterChipDefaults.ContentPadding,
                     )
             }
         }

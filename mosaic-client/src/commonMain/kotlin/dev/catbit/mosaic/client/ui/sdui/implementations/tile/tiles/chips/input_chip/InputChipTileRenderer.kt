@@ -2,10 +2,17 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.chips.input_
 
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.InputChip
+import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.iconOrNull
+import dev.catbit.mosaic.client.extensions.resolve
+import dev.catbit.mosaic.client.extensions.resolveInput
+import dev.catbit.mosaic.client.extensions.toArrangement
+import dev.catbit.mosaic.client.extensions.toBorderStroke
+import dev.catbit.mosaic.client.extensions.toComposeShape
+import dev.catbit.mosaic.client.extensions.toPaddingValues
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
@@ -19,6 +26,10 @@ object InputChipTileRenderer : TileRenderer<InputChipTileSchema> {
         tileSchema: InputChipTileSchema,
     ) {
         with(tileSchema) {
+            val avatarSlot: @Composable (() -> Unit)? = avatar?.let { avatarTile -> { RenderChild(avatarTile) } }
+            val leading: @Composable (() -> Unit)? = leadingIcon?.iconOrNull()
+            val trailing: @Composable (() -> Unit)? = trailingIcon?.iconOrNull()
+
             InputChip(
                 modifier = Modifier
                     .visible(isVisible())
@@ -32,8 +43,20 @@ object InputChipTileRenderer : TileRenderer<InputChipTileSchema> {
                 },
                 label = { Text(text) },
                 enabled = enabled,
-                leadingIcon = leadingIcon?.iconOrNull(),
-                trailingIcon = trailingIcon?.iconOrNull(),
+                leadingIcon = leading,
+                avatar = avatarSlot,
+                trailingIcon = trailing,
+                shape = shape?.toComposeShape() ?: InputChipDefaults.shape,
+                colors = colors.resolve(InputChipDefaults.inputChipColors()),
+                elevation = elevation?.resolveInput() ?: InputChipDefaults.inputChipElevation(),
+                border = border?.toBorderStroke() ?: InputChipDefaults.inputChipBorder(enabled, selected),
+                horizontalArrangement = horizontalArrangement?.toArrangement() ?: InputChipDefaults.horizontalArrangement(),
+                contentPadding = contentPadding?.toPaddingValues()
+                    ?: InputChipDefaults.contentPadding(
+                        hasAvatar = avatar != null,
+                        hasLeadingIcon = leadingIcon != null,
+                        hasTrailingIcon = trailingIcon != null
+                    ),
             )
         }
     }

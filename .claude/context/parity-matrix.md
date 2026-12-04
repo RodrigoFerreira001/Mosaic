@@ -13,10 +13,10 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | Button | buttons | 9 | 0 | 1 | parity-buttons |
 | IconButton | buttons | 7 | 0 | 1 | parity-buttons |
 | FloatingActionButton | buttons | 7 | 0 | 1 | parity-buttons |
-| AssistChip | chips | 6 | 6 | 1 | parity-chips |
-| FilterChip | chips | 7 | 6 | 1 | parity-chips |
-| InputChip | chips | 7 | 7 | 1 | parity-chips |
-| SuggestionChip | chips | 5 | 6 | 1 | parity-chips |
+| AssistChip | chips | 12 | 0 | 1 | parity-chips |
+| FilterChip | chips | 13 | 0 | 1 | parity-chips |
+| InputChip | chips | 14 | 0 | 1 | parity-chips |
+| SuggestionChip | chips | 11 | 0 | 1 | parity-chips |
 | Checkbox | inputs | 4 | 1 | 1 | parity-inputs |
 | Switch | inputs | 4 | 2 | 1 | parity-inputs |
 | RadioButton | inputs | 4 | 1 | 1 | parity-inputs |
@@ -59,7 +59,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (48 tiles)** | | 256 | 181 | 38 | |
+| **Total (48 tiles)** | | 281 | 156 | 38 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -124,7 +124,7 @@ Schema `FloatingActionButtonTileSchema`, serial name `FloatingActionButton`, pac
 
 ## AssistChip
 
-Schema `AssistChipTileSchema`, serial name `AssistChip`, package `chips`. Fields: `text`, `leadingIcon`, `trailingIcon`, `enabled`, `variant`.
+Schema `AssistChipTileSchema`, serial name `AssistChip`, package `chips`. Fields: `text`, `leadingIcon`, `trailingIcon`, `enabled`, `variant`, `shape`, `colors`, `elevation`, `border`, `horizontalArrangement`, `contentPadding`.
 
 ### `AssistChip`, `ElevatedAssistChip`  ·  source: Chip.kt:134 (and siblings)
 
@@ -136,17 +136,17 @@ Schema `AssistChipTileSchema`, serial name `AssistChip`, package `chips`. Fields
 | `enabled` | `Boolean` | mapped | enabled |
 | `leadingIcon` | `@Composable (() -> Unit)?` | mapped | leadingIcon |
 | `trailingIcon` | `@Composable (() -> Unit)?` | mapped | trailingIcon |
-| `shape` | `Shape` | missing | parity-chips |
-| `colors` | `ChipColors` | missing | parity-chips |
-| `elevation` | `ChipElevation?` | missing | parity-chips |
-| `border` | `BorderStroke?` | missing | parity-chips |
-| `horizontalArrangement` | `Arrangement.Horizontal` | missing | parity-chips |
-| `contentPadding` | `PaddingValues` | missing | parity-chips |
+| `shape` | `Shape` | mapped | shape
+| `colors` | `ChipColors` | mapped | colors
+| `elevation` | `ChipElevation?` | mapped | elevation
+| `border` | `BorderStroke?` | mapped | border (`BorderStrokeSchema`)
+| `horizontalArrangement` | `Arrangement.Horizontal` | mapped | horizontalArrangement (`ArrangementSchema.Horizontal`)
+| `contentPadding` | `PaddingValues` | mapped | contentPadding
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 
 ## FilterChip
 
-Schema `FilterChipTileSchema`, serial name `FilterChip`, package `chips`. Fields: `text`, `selected`, `leadingIcon`, `trailingIcon`, `enabled`, `variant`.
+Schema `FilterChipTileSchema`, serial name `FilterChip`, package `chips`. Fields: `text`, `selected`, `leadingIcon`, `trailingIcon`, `enabled`, `variant`, `shape`, `colors`, `elevation`, `border`, `horizontalArrangement`, `contentPadding`.
 
 ### `FilterChip`, `ElevatedFilterChip`  ·  source: Chip.kt:634 (and siblings)
 
@@ -161,17 +161,17 @@ Expressive overload (experimental): `FilterChip` also exists with `shapes`; trac
 | `enabled` | `Boolean` | mapped | enabled |
 | `leadingIcon` | `@Composable (() -> Unit)?` | mapped | leadingIcon |
 | `trailingIcon` | `@Composable (() -> Unit)?` | mapped | trailingIcon |
-| `shape` | `Shape` | missing | parity-chips |
-| `colors` | `SelectableChipColors` | missing | parity-chips |
-| `elevation` | `SelectableChipElevation?` | missing | parity-chips |
-| `border` | `BorderStroke?` | missing | parity-chips |
-| `horizontalArrangement` | `Arrangement.Horizontal` | missing | parity-chips |
-| `contentPadding` | `PaddingValues` | missing | parity-chips |
+| `shape` | `Shape` | mapped | shape
+| `colors` | `SelectableChipColors` | mapped | colors
+| `elevation` | `SelectableChipElevation?` | mapped | elevation
+| `border` | `BorderStroke?` | mapped | border (`BorderStrokeSchema`)
+| `horizontalArrangement` | `Arrangement.Horizontal` | mapped | horizontalArrangement (`ArrangementSchema.Horizontal`)
+| `contentPadding` | `PaddingValues` | mapped | contentPadding
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 
 ## InputChip
 
-Schema `InputChipTileSchema`, serial name `InputChip`, package `chips`. Fields: `text`, `selected`, `leadingIcon`, `trailingIcon`, `enabled`.
+Schema `InputChipTileSchema`, serial name `InputChip`, package `chips`. Fields: `text`, `selected`, `leadingIcon`, `trailingIcon`, `enabled`, `shape`, `colors`, `elevation`, `border`, `horizontalArrangement`, `contentPadding`, `avatar`.
 
 ### `InputChip`  ·  source: Chip.kt:1181
 
@@ -185,19 +185,19 @@ Expressive overload (experimental): `InputChip` also exists with `shapes`; track
 | `modifier` | `Modifier` | mapped | style |
 | `enabled` | `Boolean` | mapped | enabled |
 | `leadingIcon` | `@Composable (() -> Unit)?` | mapped | leadingIcon |
-| `avatar` | `@Composable (() -> Unit)?` | missing | parity-chips |
+| `avatar` | `@Composable (() -> Unit)?` | mapped | avatar (a child tile)
 | `trailingIcon` | `@Composable (() -> Unit)?` | mapped | trailingIcon |
-| `shape` | `Shape` | missing | parity-chips |
-| `colors` | `SelectableChipColors` | missing | parity-chips |
-| `elevation` | `SelectableChipElevation?` | missing | parity-chips |
-| `border` | `BorderStroke?` | missing | parity-chips |
-| `horizontalArrangement` | `Arrangement.Horizontal` | missing | parity-chips |
-| `contentPadding` | `PaddingValues` | missing | parity-chips |
+| `shape` | `Shape` | mapped | shape
+| `colors` | `SelectableChipColors` | mapped | colors
+| `elevation` | `SelectableChipElevation?` | mapped | elevation
+| `border` | `BorderStroke?` | mapped | border (`BorderStrokeSchema`)
+| `horizontalArrangement` | `Arrangement.Horizontal` | mapped | horizontalArrangement (`ArrangementSchema.Horizontal`)
+| `contentPadding` | `PaddingValues` | mapped | contentPadding
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 
 ## SuggestionChip
 
-Schema `SuggestionChipTileSchema`, serial name `SuggestionChip`, package `chips`. Fields: `text`, `icon`, `enabled`, `variant`.
+Schema `SuggestionChipTileSchema`, serial name `SuggestionChip`, package `chips`. Fields: `text`, `icon`, `enabled`, `variant`, `shape`, `colors`, `elevation`, `border`, `horizontalArrangement`, `contentPadding`.
 
 ### `SuggestionChip`, `ElevatedSuggestionChip`  ·  source: Chip.kt:1524 (and siblings)
 
@@ -208,12 +208,12 @@ Schema `SuggestionChipTileSchema`, serial name `SuggestionChip`, package `chips`
 | `modifier` | `Modifier` | mapped | style |
 | `enabled` | `Boolean` | mapped | enabled |
 | `icon` | `@Composable (() -> Unit)?` | mapped | icon |
-| `shape` | `Shape` | missing | parity-chips |
-| `colors` | `ChipColors` | missing | parity-chips |
-| `elevation` | `ChipElevation?` | missing | parity-chips |
-| `border` | `BorderStroke?` | missing | parity-chips |
-| `horizontalArrangement` | `Arrangement.Horizontal` | missing | parity-chips |
-| `contentPadding` | `PaddingValues` | missing | parity-chips |
+| `shape` | `Shape` | mapped | shape
+| `colors` | `ChipColors` | mapped | colors
+| `elevation` | `ChipElevation?` | mapped | elevation
+| `border` | `BorderStroke?` | mapped | border (`BorderStrokeSchema`)
+| `horizontalArrangement` | `Arrangement.Horizontal` | mapped | horizontalArrangement (`ArrangementSchema.Horizontal`)
+| `contentPadding` | `PaddingValues` | mapped | contentPadding
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 
 ## Checkbox
