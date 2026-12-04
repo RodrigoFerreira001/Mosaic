@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.image
 
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
@@ -23,6 +24,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * this tile can only show assets that ship with the client.
  */
 @Immutable
+@Triggers([])
 @Serializable
 @SerialName("Image")
 data class ImageTileSchema(

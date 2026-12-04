@@ -56,6 +56,8 @@ mosaic-core:    JSON over HTTP — TileSchema/EventSchema tree, polymorphic by @
 mosaic-client:  TileHolderBuilderManager/EventHolderBuilderManager build a live TileHolder/EventHolder
                 tree → TileRendererManager renders it via Compose → user taps something →
                 EventManager runs the matching EventRunner → mutates the tree → recomposes
+
+mosaic-ksp:     (build time) reads @Triggers/@ItemTrigger on the schemas and generates a TriggerRegistry — node wire name → kind + fired triggers; mosaic-core ships BuiltInTriggerRegistry
 ```
 
 `TilesManager`, `EventManager` and `TileRendererManager` are created once per screen (`MosaicScreenStateHolder`), and every screen's tile tree is secretly rooted in a synthetic `ScreenTileSchema` (`id = "mosaic::root"`) that the DSL author never sees directly.
@@ -107,7 +109,7 @@ No dedicated class enforces these — a typo or a missed step fails silently (it
 - **Infinite-scroll pagination** — no dedicated event; four pieces wired by convention. `SendNetworkRequest` nested in a `LazyColumn`/`LazyRow`'s own `events`, `trigger = onScrollThresholdReached()`, fetches the next page; its response (an `EventList`, decoded via `ProcessData(processWith = "EVENT_RUNNER")`) swaps a loading placeholder for real content (`RemoveTiles`+`AddTiles`) *and* rewrites that same `SendNetworkRequest`'s own `url` for the next page (`UpdateEvents`) — skip the rewrite and every scroll re-fetches the same page forever. See `mosaic-server` skill for the full worked recipe. Layout gotcha: put `weightVertically(1f)` on a wrapping container, not on the lazy tile itself, or it never actually scrolls internally and `scrollThreshold` never re-fires.
 - **`StyleSchema` application order** — a fixed sequence (`windowInsets → margin → size → clip → background → onClick → border → padding`) that determines how margin/padding/background/border interact visually.
 - **`Modifier.size()` + `LocalXScope` availability** — `weight`/`span` sizing only works inside the matching container type; otherwise it's silently ignored.
-- **`@Triggers` annotation** — source-only documentation (`AnnotationRetention.SOURCE`), visible to humans and tooling, never read at runtime.
+- **`@Triggers` annotation** — declares the triggers a schema fires (`AnnotationRetention.BINARY`), visible to humans and read by the `mosaic-ksp` processor, which generates `BuiltInTriggerRegistry` (node wire name to its fired triggers, plus the item list of an item trigger via `@ItemTrigger`) for backends and tools; nothing reads it at runtime inside `mosaic-client`.
 
 ---
 

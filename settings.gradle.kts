@@ -40,6 +40,7 @@ plugins {
 include(":mosaic-client")
 include(":mosaic-server")
 include(":mosaic-core")
+include(":mosaic-ksp")
 
 // Sample
 include(":sample-client:shared")

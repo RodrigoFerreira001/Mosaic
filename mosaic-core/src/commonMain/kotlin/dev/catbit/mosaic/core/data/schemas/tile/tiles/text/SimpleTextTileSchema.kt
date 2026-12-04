@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.text
 
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.text.AutoSizeSchema
@@ -37,6 +38,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
 @Serializable
 @SerialName("Text")
 @Immutable
+@Triggers([])
 data class SimpleTextTileSchema(
     @SerialName("id") override val id: String,
     @SerialName("events") override val events: SerializableImmutableList<EventSchema>?,

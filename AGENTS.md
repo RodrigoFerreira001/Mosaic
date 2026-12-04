@@ -18,6 +18,7 @@ Para o mapa completo de arquitetura (mecanismos explícitos e implícitos, pipel
 |---|---|
 | `mosaic-core` | Foundation compartilhada. Define todos os Schemas (contratos), modelos base, respostas e o serializer polimórfico (`MosaicSerializer`). Usado por server e client. |
 | `mosaic-server` | DSL Kotlin type-safe para construir árvores de UI no backend. Contém Builders para Tiles, Events, Screens e Graphs. |
+| `mosaic-ksp` | Processador KSP (JVM) que lê `@Triggers`/`@ItemTrigger` nos schemas de um módulo e gera um `TriggerRegistry` (nome de wire do nó → tipo e triggers que dispara). `mosaic-core` o aplica a si mesmo e publica `BuiltInTriggerRegistry`; um host pode aplicá-lo ao módulo dos seus schemas. |
 | `mosaic-client` | Engine de renderização de UI para apps cliente. Deserializa JSON em árvores `TileSchema` e renderiza como Composables. Executa lógica `EventSchema` via `EventRunner`s. |
 | `sample-server` | Implementação Ktor de referência. Mostra como servir telas SDUI usando `mosaic-server` — também é o showroom interativo do framework. |
 | `sample-client` | App cliente de referência (Android + Desktop). Bootstrap via `MosaicApplication(applicationId, baseUrl, ...)`. |
@@ -89,7 +90,7 @@ Subclasses de `TileSchema` e `EventSchema` devem ser adicionadas ao bloco polim�
 
 Isso vale para **qualquer** mudança relacionada a um Tile ou Event — schema, builder, holder, holderBuilder, definition, renderer, runner — seja criação, modificação de campo, mudança de comportamento/trigger disparado, renomeação, ou remoção. Nenhuma alteração, inserção ou deleção pode ficar sem reflexo em **todos** os quatro lugares abaixo, na mesma tarefa:
 
-1. **O KDoc do schema** em `mosaic-core` — é a fonte primária, atualizado primeiro e com precisão (parâmetros, triggers disparados, comportamento). Os catálogos são escritos a partir dele, nunca o contrário — se o KDoc estiver desatualizado, tudo que vem depois também estará.
+1. **O KDoc do schema** em `mosaic-core` — é a fonte primária, atualizado primeiro e com precisão (parâmetros, triggers disparados, comportamento). Os triggers disparados também vão em `@Triggers` (e `@ItemTrigger`), que o `mosaic-ksp` transforma no `BuiltInTriggerRegistry`: KDoc e anotação precisam concordar. Os catálogos são escritos a partir dele, nunca o contrário — se o KDoc estiver desatualizado, tudo que vem depois também estará.
 2. **A entrada correspondente no catálogo** — `.claude/context/tiles-catalog.md` (Tiles) ou `.claude/context/events-catalog.md` (Events). Formato de cada entrada: descrição, tabela de parâmetros (nome, tipo, default, para que serve), snippet de DSL real, triggers disparados, observações de comportamento não-óbvio. **Nunca inventar campos ou comportamento** — reler o schema e o builder reais para extrair as informações.
 3. **A skill relevante** — `skill/mosaic-server/` (catálogo usado para autoria de telas via DSL), `skill/mosaic-client/` (se a mudança afeta o que um `TileRenderer`/`EventRunner` customizado pode fazer), `skill/mosaic/` (se a mudança afeta arquitetura ou um mecanismo explícito/implícito descrito em `architecture.md`).
 4. **O exemplo correspondente no showroom** (`sample-server`/`sample-client`) — a página de detalhe do tile/event em `sample-server/.../screens/tile_details/builders/*.kt` ou `.../event_details/builders/*.kt` precisa demonstrar o comportamento real, atualizado: parâmetro novo ganha uma variação na demo, comportamento alterado corrige o texto/`ShowroomNote` que o descreve, campo removido é removido de qualquer exemplo que ainda o use. Um tile/event novo **precisa** de uma página de detalhe nova, registrada no manager correspondente e com um card no catálogo (`TilesScreenBuilder.kt`/`EventsScreenBuilder.kt`) — sem isso ele fica inacessível na UI mesmo já fazendo parte do framework.
@@ -102,11 +103,17 @@ Nomes de variável/função/classe bons e uma estrutura clara substituem o comen
 
 Isso **não** se aplica ao KDoc de `Schema`/`Builder`/mecanismos públicos exigido pelas Regras 7 e 8 — esse é contrato/documentação estrutural do framework, não um comentário explicativo opcional, e continua obrigatório como já descrito acima.
 
+**Regra 10. Toda alteração no Mosaic — de código, de build, de versão ou de publicação — atualiza, na mesma tarefa, documentação, sample, README e skills em todos os lugares que a referenciam.**
+
+Isso não se limita a Tile ou Event (Regra 8): cobre qualquer mudança no repositório. Antes de dar a tarefa por concluída, procure no repositório **todos** os lugares que mencionam o que mudou e corrija cada um — documentação em `.claude/context/`, skills em `skill/`, `README.md`, `AGENTS.md`, KDoc, o showroom do `sample-server` e os samples (`sample-core`, `sample-client`), scripts de build e publicação (`Makefile`, `.github/workflows/`). Um `grep` do valor antigo, sem resultado restante, é parte da verificação.
+
+Exemplo — **bump de versão**: `mosaic` em `gradle/libs.versions.toml`; os seis exemplos de dependência do `README.md`; os snippets de "Adding Mosaic to your project" em `sample-server/.../get_started/GetStartedScreenBuilder.kt`; a lista de módulos publicados em `.github/workflows/publish.yml` e no alvo `publish-local` do `Makefile` (um módulo novo entra nos dois); as skills e catálogos que citem a versão. Exemplo — **módulo ou artefato novo**: a tabela "Module Structure" deste arquivo, o README, as skills, `architecture.md`, o `settings.gradle.kts`, a publicação e um uso no sample.
+
 ---
 
 ## Workflow: Adding a New Event
 
-1. **`mosaic-core`** — Criar o `EventSchema` implementando a interface base. Adicionar `@Serializable`, `@SerialName` e um KDoc completo (descrição, campos, triggers disparados — ver padrão em qualquer `EventSchema` existente). Registrar em `MosaicSerializer`.
+1. **`mosaic-core`** — Criar o `EventSchema` implementando a interface base. Adicionar `@Serializable`, `@SerialName`, `@Triggers([...])` (`@Triggers([])` se não dispara nada; `itemTriggers = [ItemTrigger(...)]` para um trigger que carrega o id de um item da lista do próprio schema) e um KDoc completo (descrição, campos, triggers disparados — ver padrão em qualquer `EventSchema` existente). Registrar em `MosaicSerializer`. Se o schema faltar em `@Triggers`, ou o trigger não estiver registrado, o `TriggerRegistryTest` de `mosaic-core` falha.
 2. **`mosaic-server`** — Criar o `EventSchemaBuilder` e a função DSL de extensão correspondente (ver template abaixo).
 3. **`mosaic-client`** — Em `ui/sdui/implementations/event/events/`, criar:
    - `[Name]EventDefinition` (object)
@@ -120,7 +127,7 @@ Isso **não** se aplica ao KDoc de `Schema`/`Builder`/mecanismos públicos exigi
 
 ## Workflow: Adding a New Tile
 
-1. **`mosaic-core`** — Criar o `TileSchema` implementando a interface base. Adicionar `@Serializable`, `@SerialName` e um KDoc completo. Registrar em `MosaicSerializer`.
+1. **`mosaic-core`** — Criar o `TileSchema` implementando a interface base. Adicionar `@Serializable`, `@SerialName`, `@Triggers([...])` (`@Triggers([])` se não dispara nada; `itemTriggers = [ItemTrigger(...)]` para um trigger que carrega o id de um item da lista do próprio schema) e um KDoc completo. Registrar em `MosaicSerializer`. Se o schema faltar em `@Triggers`, o `TriggerRegistryTest` de `mosaic-core` falha.
 2. **`mosaic-server`** — Criar o `TileSchemaBuilder` e a função DSL de extensão correspondente (ver template abaixo).
 3. **`mosaic-client`** — Em `ui/sdui/implementations/tile/tiles/`, criar:
    - `[Name]TileDefinition` (object)
@@ -651,6 +658,9 @@ RenderChildren(tileSchemas)                     // renderiza lista de filhos
 # Rodar o sample server (Ktor, porta 9090)
 ./gradlew sample-server:run
 
+# Publicar mosaic-core, mosaic-ksp, mosaic-server e mosaic-client no Maven local (para consumir antes do release)
+make publish-local
+
 # Rodar o sample client (JVM Desktop)
 ./gradlew sample-client:run
 
@@ -661,6 +671,7 @@ RenderChildren(tileSchemas)                     // renderiza lista de filhos
 ./gradlew mosaic-core:build
 ./gradlew mosaic-client:build
 ./gradlew mosaic-server:build
+./gradlew mosaic-ksp:build
 ```
 
 ---

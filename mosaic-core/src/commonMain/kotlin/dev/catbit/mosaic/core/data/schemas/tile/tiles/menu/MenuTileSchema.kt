@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.menu
 
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.annotations.ItemTrigger
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnMenuItemClickEventTrigger
@@ -33,7 +34,10 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * positioned by Material and is not affected by them.
  */
 @Immutable
-@Triggers([OnMenuItemClickEventTrigger::class])
+@Triggers(
+    [OnMenuItemClickEventTrigger::class],
+    itemTriggers = [ItemTrigger(OnMenuItemClickEventTrigger::class, "items")],
+)
 @Serializable
 @SerialName("Menu")
 data class MenuTileSchema(

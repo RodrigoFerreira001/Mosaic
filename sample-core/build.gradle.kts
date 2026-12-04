@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.multiplatform.library)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
 }
 
 kotlin {
@@ -70,5 +71,25 @@ kotlin {
             // Coroutines
             implementation(libs.kotlinx.coroutines.swing)
         }
+    }
+}
+
+ksp {
+    arg("mosaic.triggers.package", "dev.catbit.mosaic.sample.core.triggers")
+    arg("mosaic.triggers.name", "SampleTriggerRegistry")
+}
+
+dependencies {
+    add("kspCommonMainMetadata", projects.mosaicKsp)
+}
+
+kotlin.sourceSets.commonMain {
+    kotlin.srcDir(layout.buildDirectory.dir("generated/ksp/metadata/commonMain/kotlin"))
+}
+
+tasks.configureEach {
+    val readsGeneratedSources = name.startsWith("ksp") || name.startsWith("compile") && name.contains("Kotlin") || name.endsWith("ourcesJar")
+    if (name != "kspCommonMainKotlinMetadata" && readsGeneratedSources) {
+        dependsOn("kspCommonMainKotlinMetadata")
     }
 }

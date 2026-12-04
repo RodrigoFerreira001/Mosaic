@@ -1,5 +1,5 @@
 [versions]
-mosaic = "1.7.0"
+mosaic = "1.8.0"
 material-symbols = "1.0.1"
 agp = "9.3.2"
 androidx-lifecycle = "2.11.0"
@@ -26,12 +26,16 @@ webcamCapture = "0.3.12"
 cmpImgcompress = "0.0.3"
 room3 = "3.0.3"
 ksp = "2.3.12"
+kotlinpoet = "2.4.0"
 androidx-sqlite = "2.7.1"
 androidx-exifinterface = "1.4.2"
 markdown-renderer = "0.46.0"
 dokka = "2.2.0"
 
 [libraries]
+ksp-api = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
+kotlinpoet = { module = "com.squareup:kotlinpoet", version.ref = "kotlinpoet" }
+kotlinpoet-ksp = { module = "com.squareup:kotlinpoet-ksp", version.ref = "kotlinpoet" }
 
 # Kotlin
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }

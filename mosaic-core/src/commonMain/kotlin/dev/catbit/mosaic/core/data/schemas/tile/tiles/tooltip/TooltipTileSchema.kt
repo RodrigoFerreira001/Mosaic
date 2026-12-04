@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.tooltip
 
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
@@ -29,6 +30,7 @@ import kotlinx.serialization.Serializable
  * tooltips are supported; there is no rich tooltip variant with a title and actions.
  */
 @Immutable
+@Triggers([])
 @Serializable
 @SerialName("Tooltip")
 data class TooltipTileSchema(

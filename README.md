@@ -41,14 +41,14 @@ Mosaic is a full implementation of that idea: a shared type-safe contract (`mosa
 
 ## Setup
 
-All three modules are published to Maven Central under `dev.catbit`. `mosaic-core` holds the shared Schemas that both the server DSL and the client renderer are built on, and it's declared as an `implementation` (not `api`) dependency on both sides — add it explicitly alongside whichever module you're pulling in.
+All three modules (and the optional `mosaic-ksp` processor, see [Trigger registry](#trigger-registry-optional)) are published to Maven Central under `dev.catbit`. `mosaic-core` holds the shared Schemas that both the server DSL and the client renderer are built on, and it's declared as an `implementation` (not `api`) dependency on both sides — add it explicitly alongside whichever module you're pulling in.
 
 ### Server setup
 
 **`gradle/libs.versions.toml`**
 ```toml
 [versions]
-mosaic = "1.7.0"
+mosaic = "1.8.0"
 
 [libraries]
 mosaic-core = { module = "dev.catbit:mosaic-core", version.ref = "mosaic" }
@@ -67,8 +67,8 @@ Or with direct coordinates:
 
 ```kotlin
 dependencies {
-    implementation("dev.catbit:mosaic-core:1.7.0")
-    implementation("dev.catbit:mosaic-server:1.7.0")
+    implementation("dev.catbit:mosaic-core:1.8.0")
+    implementation("dev.catbit:mosaic-server:1.8.0")
 }
 ```
 
@@ -79,7 +79,7 @@ That's the whole backend footprint — `mosaic-server` is a plain JVM library, n
 **`gradle/libs.versions.toml`**
 ```toml
 [versions]
-mosaic = "1.7.0"
+mosaic = "1.8.0"
 
 [libraries]
 mosaic-core = { module = "dev.catbit:mosaic-core", version.ref = "mosaic" }
@@ -102,12 +102,54 @@ Or with direct coordinates:
 
 ```kotlin
 commonMain.dependencies {
-    implementation("dev.catbit:mosaic-core:1.7.0")
-    implementation("dev.catbit:mosaic-client:1.7.0")
+    implementation("dev.catbit:mosaic-core:1.8.0")
+    implementation("dev.catbit:mosaic-client:1.8.0")
 }
 ```
 
 `mosaic-client` targets Android, iOS (`iosArm64`/`iosSimulatorArm64`), Desktop (`jvm`) and Web (`wasmJs`) — pick whichever of those your Compose Multiplatform module already targets, nothing extra to configure per-platform. `mavenCentral()` needs to be in your `dependencyResolutionManagement`/`repositories` block, same as any other Central-hosted dependency.
+
+## Trigger registry (optional)
+
+Every tile and event declares the triggers it fires with `@Triggers`, in the order they are documented (`@Triggers([])` when it fires none). A trigger that carries the id of an item of the schema's own list, such as `OnMenuItemClick`, also names that list: `@Triggers([OnMenuItemClickEventTrigger::class], itemTriggers = [ItemTrigger(OnMenuItemClickEventTrigger::class, "items")])`.
+
+The `mosaic-ksp` processor reads those annotations at build time and generates a `TriggerRegistry`: the node's wire name (its `@SerialName`, the same string as the JSON `type`) to its kind and its fired triggers. `mosaic-core` publishes the registry of the built-in schemas as `BuiltInTriggerRegistry`, readable on every target, so a backend or a tool (a validator that checks that a child event waits for a trigger its parent fires, for instance) never has to copy that list by hand:
+
+```kotlin
+BuiltInTriggerRegistry["Menu"]
+// NodeTriggers(kind = TILE, fired = [FiredTrigger("OnMenuItemClick", itemList = "items")])
+```
+
+A host with its own schemas applies the processor to its module and combines the registries:
+
+```kotlin
+// build.gradle.kts of a multiplatform module
+plugins { alias(libs.plugins.ksp) }
+
+ksp {
+    arg("mosaic.triggers.package", "com.example.triggers")
+    arg("mosaic.triggers.name", "AppTriggerRegistry")
+}
+
+dependencies {
+    add("kspCommonMainMetadata", "dev.catbit:mosaic-ksp:1.8.0")
+}
+
+kotlin.sourceSets.commonMain {
+    kotlin.srcDir(layout.buildDirectory.dir("generated/ksp/metadata/commonMain/kotlin"))
+}
+
+tasks.configureEach {
+    val readsGenerated = name.startsWith("ksp") || name.startsWith("compile") && name.contains("Kotlin")
+    if (name != "kspCommonMainKotlinMetadata" && readsGenerated) dependsOn("kspCommonMainKotlinMetadata")
+}
+```
+
+```kotlin
+val registry = BuiltInTriggerRegistry + AppTriggerRegistry
+```
+
+The build fails, naming the class, for a schema with `@Triggers` but no `@SerialName`, one that is neither a tile nor an event, a trigger without `@SerialName`, or an item trigger that is not in the trigger list. `sample-core` applies the processor and `GET /triggers` on `sample-server` serves the combined registry.
 
 ## A screen, in the DSL
 

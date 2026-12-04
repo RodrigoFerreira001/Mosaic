@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars
 
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
@@ -17,6 +18,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * `events` declared on it are never fired — wire events on the action tiles instead.
  */
 @Immutable
+@Triggers([])
 @Serializable
 @SerialName("BottomAppBar")
 data class BottomAppBarTileSchema(

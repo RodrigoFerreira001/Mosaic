@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.progress
 
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
@@ -21,6 +22,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * `UpdateTiles`.
  */
 @Immutable
+@Triggers([])
 @Serializable
 @SerialName("LinearProgressIndicator")
 data class LinearProgressIndicatorTileSchema(

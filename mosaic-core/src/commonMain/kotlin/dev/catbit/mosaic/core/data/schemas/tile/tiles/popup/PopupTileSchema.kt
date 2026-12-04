@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.popup
 
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
@@ -36,6 +37,7 @@ import kotlinx.serialization.Serializable
  * `Card` or a styled `Box` inside [popupTiles] if you want a surface behind it.
  */
 @Immutable
+@Triggers([])
 @Serializable
 @SerialName("Popup")
 data class PopupTileSchema(

@@ -117,6 +117,7 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnNavigationRa
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnNetworkFailureEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnNetworkResponseEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPageChangedEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPermissionRationaleEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPermissionsAcquiredEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPermissionsDeniedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPullEventTrigger
@@ -1148,6 +1149,7 @@ class MosaicSerializer(
                 OnNavigationRailItemClickEventTrigger::class to OnNavigationRailItemClickEventTrigger.serializer(),
                 OnNetworkFailureEventTrigger::class to OnNetworkFailureEventTrigger.serializer(),
                 OnNetworkResponseEventTrigger::class to OnNetworkResponseEventTrigger.serializer(),
+                OnPermissionRationaleEventTrigger::class to OnPermissionRationaleEventTrigger.serializer(),
                 OnPermissionsAcquiredEventTrigger::class to OnPermissionsAcquiredEventTrigger.serializer(),
                 OnPermissionsDeniedEventTrigger::class to OnPermissionsDeniedEventTrigger.serializer(),
                 OnPauseEventTrigger::class to OnPauseEventTrigger.serializer(),

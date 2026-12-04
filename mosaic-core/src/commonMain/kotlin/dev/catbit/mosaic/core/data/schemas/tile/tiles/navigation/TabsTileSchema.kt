@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation
 
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.annotations.ItemTrigger
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTabItemClickEventTrigger
@@ -35,7 +36,10 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * a fallback. An empty [tabItems] renders nothing at all.
  */
 @Immutable
-@Triggers([OnTabItemClickEventTrigger::class])
+@Triggers(
+    [OnTabItemClickEventTrigger::class],
+    itemTriggers = [ItemTrigger(OnTabItemClickEventTrigger::class, "tabItems")],
+)
 @Serializable
 @SerialName("Tabs")
 data class TabsTileSchema(

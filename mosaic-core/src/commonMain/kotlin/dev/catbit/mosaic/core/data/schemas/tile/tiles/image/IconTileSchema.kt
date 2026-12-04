@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.image
 
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
@@ -19,6 +20,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * container.
  */
 @Immutable
+@Triggers([])
 @Serializable
 @SerialName("Icon")
 data class IconTileSchema(

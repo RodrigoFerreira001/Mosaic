@@ -193,7 +193,8 @@ object GetStartedScreenBuilder : ScreenBuilder {
                     style = { padding(start = 4) }
                 )
                 ShowroomParagraph(
-                    "All three libraries are published on Maven Central under dev.catbit. mosaic-core " +
+                    "All three libraries (plus the optional mosaic-ksp processor, see the trigger registry below) " +
+                        "are published on Maven Central under dev.catbit. mosaic-core " +
                         "holds the shared schemas that both the server DSL and the client renderer use " +
                         "— declare it explicitly (it's an implementation, not an api, dependency) alongside " +
                         "whichever module you're consuming."
@@ -215,7 +216,7 @@ object GetStartedScreenBuilder : ScreenBuilder {
                     code = """
                         // gradle/libs.versions.toml
                         [versions]
-                        mosaic = "1.7.0"
+                        mosaic = "1.8.0"
 
                         [libraries]
                         mosaic-core = { module = "dev.catbit:mosaic-core", version.ref = "mosaic" }
@@ -229,8 +230,8 @@ object GetStartedScreenBuilder : ScreenBuilder {
 
                         // Or with direct coordinates:
                         dependencies {
-                            implementation("dev.catbit:mosaic-core:1.7.0")
-                            implementation("dev.catbit:mosaic-server:1.7.0")
+                            implementation("dev.catbit:mosaic-core:1.8.0")
+                            implementation("dev.catbit:mosaic-server:1.8.0")
                         }
                     """.trimIndent(),
                     language = CodeViewerTileSchema.Language.KOTLIN,
@@ -256,7 +257,7 @@ object GetStartedScreenBuilder : ScreenBuilder {
                     code = """
                         // gradle/libs.versions.toml
                         [versions]
-                        mosaic = "1.7.0"
+                        mosaic = "1.8.0"
 
                         [libraries]
                         mosaic-core = { module = "dev.catbit:mosaic-core", version.ref = "mosaic" }
@@ -274,8 +275,8 @@ object GetStartedScreenBuilder : ScreenBuilder {
 
                         // Or with direct coordinates:
                         commonMain.dependencies {
-                            implementation("dev.catbit:mosaic-core:1.7.0")
-                            implementation("dev.catbit:mosaic-client:1.7.0")
+                            implementation("dev.catbit:mosaic-core:1.8.0")
+                            implementation("dev.catbit:mosaic-client:1.8.0")
                         }
                     """.trimIndent(),
                     language = CodeViewerTileSchema.Language.KOTLIN,
@@ -292,6 +293,57 @@ object GetStartedScreenBuilder : ScreenBuilder {
                             baseUrl = "https://api.example.com",
                             appSplash = { Text("Loading…") }
                         )
+                    """.trimIndent(),
+                    language = CodeViewerTileSchema.Language.KOTLIN,
+                    theme = CodeViewerTileSchema.Theme.ATOM_ONE,
+                    style = { size(width = fillHorizontally(), height = wrapVertically()) }
+                )
+            }
+
+            // Trigger registry — optional, for backends and tools
+            Column(
+                style = { size(width = fillHorizontally(), height = wrapVertically()) },
+                arrangement = arrangeVerticallySpacedBy(8)
+            ) {
+                ShowroomSectionTitle("Trigger registry (optional, mosaic-ksp)")
+                ShowroomParagraph(
+                    "Every tile and event declares the triggers it fires with @Triggers, and a trigger that " +
+                        "carries the id of an item of the schema's own list (OnMenuItemClick) also names that " +
+                        "list with @ItemTrigger. mosaic-core publishes the registry generated from those " +
+                        "annotations as BuiltInTriggerRegistry: node wire name to its kind and its fired " +
+                        "triggers, readable on every target. A host with its own schemas applies the mosaic-ksp " +
+                        "processor to generate a registry of its own and combines the two with +. sample-core " +
+                        "does exactly this, and GET /triggers on sample-server serves the combined registry."
+                )
+                CodeViewer(
+                    code = """
+                        // Built into mosaic-core
+                        BuiltInTriggerRegistry["Menu"]
+                        // NodeTriggers(TILE, [FiredTrigger("OnMenuItemClick", itemList = "items")])
+
+                        // build.gradle.kts of a multiplatform module with your own schemas
+                        plugins { alias(libs.plugins.ksp) }
+
+                        ksp {
+                            arg("mosaic.triggers.package", "com.example.triggers")
+                            arg("mosaic.triggers.name", "AppTriggerRegistry")
+                        }
+
+                        dependencies {
+                            add("kspCommonMainMetadata", "dev.catbit:mosaic-ksp:1.8.0")
+                        }
+
+                        kotlin.sourceSets.commonMain {
+                            kotlin.srcDir(layout.buildDirectory.dir("generated/ksp/metadata/commonMain/kotlin"))
+                        }
+
+                        tasks.configureEach {
+                            val readsGenerated = name.startsWith("ksp") || name.startsWith("compile") && name.contains("Kotlin")
+                            if (name != "kspCommonMainKotlinMetadata" && readsGenerated) dependsOn("kspCommonMainKotlinMetadata")
+                        }
+
+                        // Anywhere
+                        val registry = BuiltInTriggerRegistry + AppTriggerRegistry
                     """.trimIndent(),
                     language = CodeViewerTileSchema.Language.KOTLIN,
                     theme = CodeViewerTileSchema.Theme.ATOM_ONE,

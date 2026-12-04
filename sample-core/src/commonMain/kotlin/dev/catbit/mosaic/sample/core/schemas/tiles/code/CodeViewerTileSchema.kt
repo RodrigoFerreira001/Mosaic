@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.sample.core.schemas.tiles.code
 
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
@@ -14,12 +15,16 @@ import kotlinx.serialization.Serializable
  * **Updatable fields (via UpdateTiles):** `style: StyleSchema`,
  * `visibility: TileSchema.Visibility`, `code: String`, `language: Language`, `theme: Theme`
  *
+ * **Triggers dispatched:** none. The tile emits no trigger and is not clickable, so any `events`
+ * declared on it are never fired.
+ *
  * **Notes:** [language] and [theme] are Mosaic-owned enums decoupled from any specific
  * highlighting library; the client renderer maps them to whatever syntax-highlighting
  * implementation it uses. Dark/light variant selection is left to the renderer (e.g. following
  * the system theme), not encoded in [theme].
  */
 @Immutable
+@Triggers([])
 @Serializable
 @SerialName("CodeViewer")
 data class CodeViewerTileSchema(

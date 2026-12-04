@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs
 
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.annotations.ItemTrigger
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDropdownListCloseEventTrigger
@@ -48,7 +49,8 @@ import kotlinx.serialization.Serializable
         OnDropdownListOpenEventTrigger::class,
         OnDropdownListCloseEventTrigger::class,
         OnDropdownListItemSelectedEventTrigger::class,
-    ]
+    ],
+    itemTriggers = [ItemTrigger(OnDropdownListItemSelectedEventTrigger::class, "options")],
 )
 @Serializable
 @SerialName("DropdownList")

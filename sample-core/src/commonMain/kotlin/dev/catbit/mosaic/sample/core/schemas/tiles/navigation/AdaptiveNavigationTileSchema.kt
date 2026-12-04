@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.sample.core.schemas.tiles.navigation
 
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.annotations.ItemTrigger
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.animation.ContentTransitionSchema
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
@@ -63,7 +64,8 @@ import kotlinx.serialization.Serializable
     [
         OnAdaptiveNavigationItemClickEventTrigger::class,
         OnNavigationEntrySetEventTrigger::class,
-    ]
+    ],
+    itemTriggers = [ItemTrigger(OnAdaptiveNavigationItemClickEventTrigger::class, "entries")],
 )
 @Immutable
 @Serializable

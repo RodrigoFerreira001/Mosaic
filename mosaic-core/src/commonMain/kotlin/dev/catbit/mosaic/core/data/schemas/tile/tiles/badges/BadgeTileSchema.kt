@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.badges
 
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
@@ -20,6 +21,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * sibling. Position it yourself, e.g. inside a `Box` aligned over the tile it decorates.
  */
 @Immutable
+@Triggers([])
 @Serializable
 @SerialName("Badge")
 data class BadgeTileSchema(

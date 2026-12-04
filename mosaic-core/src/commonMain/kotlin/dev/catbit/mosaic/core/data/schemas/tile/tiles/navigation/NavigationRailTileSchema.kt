@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation
 
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.annotations.ItemTrigger
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnNavigationRailItemClickEventTrigger
@@ -35,7 +36,10 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * selected item — performing the actual navigation is up to the events wired to the item clicks.
  */
 @Immutable
-@Triggers([OnNavigationRailItemClickEventTrigger::class])
+@Triggers(
+    [OnNavigationRailItemClickEventTrigger::class],
+    itemTriggers = [ItemTrigger(OnNavigationRailItemClickEventTrigger::class, "items")],
+)
 @Serializable
 @SerialName("NavigationRail")
 data class NavigationRailTileSchema(
