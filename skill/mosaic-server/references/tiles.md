@@ -407,26 +407,45 @@ Column {
 
 ### `DropdownList`
 
-Renders a Material 3 `ExposedDropdownMenuBox` — a read-only anchor field showing the selected option's label plus a dropdown listing every entry in `options`. `kind` picks the anchor composable: `FILLED` → `TextField`, `OUTLINED` → `OutlinedTextField`.
+Renders a Material 3 `ExposedDropdownMenuBox` — a read-only anchor field showing the selected option's label plus a dropdown listing every entry in `options`. `kind` picks the anchor composable: `FILLED` → `TextField`, `OUTLINED` → `OutlinedTextField`. The fields group by the part of the component they feed: the anchor field keeps the `TextField` names (`label`, `placeholder`, `shape`, `colors`), the menu takes the `menu…` fields and the items the `item…` fields. Each one left out keeps the Compose default of its part.
 
 **Parameters:**
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `options` | `List<SelectOption>` (`id`, `label`) | required | The entries listed in the dropdown menu. |
+| `options` | `List<SelectOption>` (`id`, `label`, `leadingIcon`, `trailingIcon`) | required | The entries listed in the dropdown menu — `selectOption(id, label, leadingIcon, trailingIcon)`. An option's optional `leadingIcon`/`trailingIcon` (`IconSchema?`) are drawn before and after its label. |
 | `selectedOptionId` | `String` | required | Id of the option whose label is shown on the anchor. |
 | `enabled` | `Boolean` | `true` | Forwarded to the underlying composable. |
 | `kind` | `Kind` (`FILLED`/`OUTLINED`) | `outlinedDropdownList()` | Anchor field variant. |
 | `supportingText` | `String?` | `null` | Helper text shown below the field. |
 | `state` | `State` (`NORMAL`/`ERROR`) | `normalDropdownList()` | `ERROR` switches the field into Material's error styling. |
+| `label` | `String?` | `null` | Floating label of the anchor field. |
+| `placeholder` | `String?` | `null` | Placeholder of the anchor field. |
+| `shape` | `ShapeSchema?` | `null` | Shape of the anchor field. `null` keeps the default shape of the `kind`. |
+| `colors` | `TextFieldColorsSchema?` | `null` | Colors of the anchor field — `textFieldColors(...)`. Each color set replaces the matching color of `ExposedDropdownMenuDefaults.textFieldColors()` / `outlinedTextFieldColors()`; the rest keep the default. |
+| `menuShape` | `ShapeSchema?` | `null` | Shape of the dropdown menu. `null` keeps `MenuDefaults.shape`. |
+| `menuContainerColor` | `ColorSchema?` | `null` | Container color of the menu. `null` keeps `MenuDefaults.containerColor`. |
+| `menuTonalElevation` | `ElevationSchema?` | `null` | Tonal elevation of the menu — `elevation(...)`. `null` keeps `MenuDefaults.TonalElevation`. It only tints a menu whose container color is the theme `surface`. |
+| `menuShadowElevation` | `ElevationSchema?` | `null` | Shadow elevation of the menu — `elevation(...)`. `null` keeps `MenuDefaults.ShadowElevation`. |
+| `menuBorder` | `BorderStrokeSchema?` | `null` | Border drawn around the menu — `borderStroke(color, thickness)`. `null` draws none. |
+| `menuMatchAnchorWidth` | `Boolean?` | `null` | `false` sizes the menu by its content instead of the anchor's width. `null` is `true`. |
+| `itemColors` | `MenuItemColorsSchema?` | `null` | Colors of every item — `menuItemColors(...)`. Each color set replaces the matching color of `MenuDefaults.itemColors()`; the rest keep the default. |
+| `itemContentPadding` | `PaddingSchema?` | `null` | Content padding of every item, replacing `MenuDefaults.DropdownMenuItemContentPadding` (`paddingValues(...)` helper). |
 
 **DSL example:**
 ```kotlin
 DropdownList(
     id = "country",
-    options = listOf(selectOption("br", "Brazil"), selectOption("us", "United States")),
+    options = listOf(
+        selectOption("br", "Brazil", leadingIcon = icon(name = "flag")),
+        selectOption("us", "United States")
+    ),
     selectedOptionId = "br",
-    kind = outlinedDropdownList()
+    kind = outlinedDropdownList(),
+    label = "Country",
+    menuShape = themeShape(themeShapeLarge()),
+    menuContainerColor = color(themeColorSurfaceVariant()),
+    itemColors = menuItemColors(textColor = color(themeColorPrimary()))
 )
 ```
 

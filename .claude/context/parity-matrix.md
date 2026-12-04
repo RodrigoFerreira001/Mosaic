@@ -21,7 +21,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | Switch | inputs | 6 | 0 | 1 | parity-inputs |
 | RadioButton | inputs | 5 | 0 | 1 | parity-inputs |
 | TextField | inputs | 22 | 0 | 1 | parity-inputs |
-| DropdownList | inputs | 8 | 4 | 1 | parity-inputs |
+| DropdownList | inputs | 21 | 0 | 2 | parity-inputs |
 | DatePicker | inputs | 5 | 11 | 1 | parity-inputs |
 | TimePicker | inputs | 5 | 8 | 1 | parity-inputs |
 | SimpleText | media-text | 17 | 0 | 1 | parity-media-text |
@@ -59,7 +59,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (48 tiles)** | | 291 | 146 | 38 | |
+| **Total (48 tiles)** | | 304 | 142 | 39 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -296,9 +296,9 @@ Schema `TextFieldTileSchema`, serial name `TextField`, package `inputs`. Fields:
 
 ## DropdownList
 
-Schema `DropdownListTileSchema`, serial name `DropdownList`, package `inputs`. Fields: `expanded`, `options`, `selectedOptionId`, `enabled`, `kind`, `supportingText`, `state`.
+Schema `DropdownListTileSchema`, serial name `DropdownList`, package `inputs`. Fields: `expanded`, `options`, `selectedOptionId`, `enabled`, `kind`, `supportingText`, `state`, `label`, `placeholder`, `shape`, `colors`, `menuShape`, `menuContainerColor`, `menuTonalElevation`, `menuShadowElevation`, `menuBorder`, `menuMatchAnchorWidth`, `itemColors`, `itemContentPadding`.
 
-The anchor is a TextField or OutlinedTextField chosen by `kind`; its parameters are tracked in the TextField entry.
+The anchor is a TextField or OutlinedTextField chosen by `kind`; it carries `label`, `placeholder`, `shape` and `colors` with the TextField names, and the rest of its parameters are tracked in the TextField entry. The menu is `ExposedDropdownMenu`; its fields take the `menu` prefix and the items' fields the `item` prefix.
 
 ### `ExposedDropdownMenuBox`  ·  source: ExposedDropdownMenu.kt:135
 
@@ -318,12 +318,29 @@ Expressive overload (experimental): `DropdownMenuItem` also exists with `checked
 | `text` | `@Composable () -> Unit` | mapped | options[].label |
 | `onClick` | `() -> Unit` | mapped | events |
 | `modifier` | `Modifier` | mapped | style |
-| `leadingIcon` | `@Composable (() -> Unit)?` | missing | parity-inputs |
-| `trailingIcon` | `@Composable (() -> Unit)?` | missing | parity-inputs |
+| `leadingIcon` | `@Composable (() -> Unit)?` | mapped | options[].leadingIcon |
+| `trailingIcon` | `@Composable (() -> Unit)?` | mapped | options[].trailingIcon |
 | `enabled` | `Boolean` | mapped | enabled |
-| `colors` | `MenuItemColors` | missing | parity-inputs |
-| `contentPadding` | `PaddingValues` | missing | parity-inputs |
+| `colors` | `MenuItemColors` | mapped | itemColors |
+| `contentPadding` | `PaddingValues` | mapped | itemContentPadding |
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+### `ExposedDropdownMenu`  ·  source: ExposedDropdownMenu.kt:308
+
+Member of `ExposedDropdownMenuBoxScope`; the overload with `matchAnchorWidth`. The older overload with `matchTextFieldWidth` and `focusable` is not what the tile calls.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `expanded` | `Boolean` | mapped | expanded |
+| `onDismissRequest` | `() -> Unit` | mapped | events (OnDropdownListDismissRequest, OnDropdownListClose) |
+| `scrollState` | `ScrollState` | not-serializable | hoisted state |
+| `matchAnchorWidth` | `Boolean` | mapped | menuMatchAnchorWidth |
+| `shape` | `Shape` | mapped | menuShape |
+| `containerColor` | `Color` | mapped | menuContainerColor |
+| `tonalElevation` | `Dp` | mapped | menuTonalElevation |
+| `shadowElevation` | `Dp` | mapped | menuShadowElevation |
+| `border` | `BorderStroke?` | mapped | menuBorder |
+| `content` | `@Composable ColumnScope.() -> Unit` | mapped | options |
 
 ## DatePicker
 

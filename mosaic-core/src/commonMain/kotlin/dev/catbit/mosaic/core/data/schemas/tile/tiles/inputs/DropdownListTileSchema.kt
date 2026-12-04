@@ -7,8 +7,16 @@ import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDropdownListCloseEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDropdownListItemSelectedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDropdownListOpenEventTrigger
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
+import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.MenuItemColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.PaddingSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.TextFieldColorsSchema
 import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableList
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -20,6 +28,23 @@ import kotlinx.serialization.Serializable
  * each with the matching `ExposedDropdownMenuDefaults` colors and the standard expand/collapse
  * trailing icon. [enabled] and [supportingText] are forwarded, and [state] set to [State.ERROR]
  * switches the field into Material's error styling.
+ *
+ * **Anchor field:** [label] and [placeholder] are rendered only when non-null, [shape] replaces the
+ * shape of the anchor field (`null` keeps the default shape of the [kind]) and [colors] overrides the
+ * anchor colors — each color set replaces the matching color of the default anchor colors
+ * (`ExposedDropdownMenuDefaults.textFieldColors()` / `outlinedTextFieldColors()`), every one left `null`
+ * keeps that default. These four have the same names and meaning as on `TextField`.
+ *
+ * **Menu:** the dropdown menu itself (`ExposedDropdownMenu`) takes [menuShape], [menuContainerColor],
+ * [menuTonalElevation], [menuShadowElevation], [menuBorder] and [menuMatchAnchorWidth]. Each one left
+ * `null` keeps the Compose default of the menu (`MenuDefaults.shape`, `MenuDefaults.containerColor`,
+ * `MenuDefaults.TonalElevation`, `MenuDefaults.ShadowElevation`, no border, and a menu as wide as the
+ * anchor). Setting [menuMatchAnchorWidth] to `false` sizes the menu by its content instead.
+ *
+ * **Items:** every item (`DropdownMenuItem`) takes [itemColors] — each color set replaces the matching
+ * color of `MenuDefaults.itemColors()` — and [itemContentPadding], which replaces
+ * `MenuDefaults.DropdownMenuItemContentPadding`. Each [SelectOption] may carry a
+ * [SelectOption.leadingIcon] and a [SelectOption.trailingIcon], drawn before and after its label.
  *
  * **Selection:** the anchor displays the [SelectOption.label] of the option whose
  * [SelectOption.id] equals [selectedOptionId]. Tapping an item dispatches a local
@@ -67,12 +92,26 @@ data class DropdownListTileSchema(
     @SerialName("kind") val kind: Kind,
     @SerialName("supportingText") val supportingText: String?,
     @SerialName("state") val state: State,
+    @SerialName("label") val label: String? = null,
+    @SerialName("placeholder") val placeholder: String? = null,
+    @SerialName("shape") val shape: ShapeSchema? = null,
+    @SerialName("colors") val colors: TextFieldColorsSchema? = null,
+    @SerialName("menuShape") val menuShape: ShapeSchema? = null,
+    @SerialName("menuContainerColor") val menuContainerColor: ColorSchema? = null,
+    @SerialName("menuTonalElevation") val menuTonalElevation: ElevationSchema? = null,
+    @SerialName("menuShadowElevation") val menuShadowElevation: ElevationSchema? = null,
+    @SerialName("menuBorder") val menuBorder: BorderStrokeSchema? = null,
+    @SerialName("menuMatchAnchorWidth") val menuMatchAnchorWidth: Boolean? = null,
+    @SerialName("itemColors") val itemColors: MenuItemColorsSchema? = null,
+    @SerialName("itemContentPadding") val itemContentPadding: PaddingSchema? = null
 ) : TileSchema {
 
     @Serializable
     data class SelectOption(
         @SerialName("id") val id: String,
         @SerialName("label") val label: String,
+        @SerialName("leadingIcon") val leadingIcon: IconSchema? = null,
+        @SerialName("trailingIcon") val trailingIcon: IconSchema? = null,
     )
 
     enum class Kind {

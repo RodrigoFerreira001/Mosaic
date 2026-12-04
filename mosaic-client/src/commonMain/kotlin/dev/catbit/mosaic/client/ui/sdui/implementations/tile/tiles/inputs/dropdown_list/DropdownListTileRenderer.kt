@@ -7,12 +7,22 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.hasErrorState
+import dev.catbit.mosaic.client.extensions.iconOrNull
+import dev.catbit.mosaic.client.extensions.resolve
+import dev.catbit.mosaic.client.extensions.toBorderStroke
+import dev.catbit.mosaic.client.extensions.toComposeColor
+import dev.catbit.mosaic.client.extensions.toComposeShape
+import dev.catbit.mosaic.client.extensions.toDp
+import dev.catbit.mosaic.client.extensions.toPaddingValues
 import dev.catbit.mosaic.client.extensions.textOrNull
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
@@ -53,7 +63,10 @@ object DropdownListTileRenderer : TileRenderer<DropdownListTileSchema> {
                                 enabled = enabled
                             ),
                             value = selectedOptionLabel,
-                            colors = ExposedDropdownMenuDefaults.textFieldColors(),
+                            shape = shape?.toComposeShape() ?: TextFieldDefaults.shape,
+                            colors = colors.resolve(ExposedDropdownMenuDefaults.textFieldColors()),
+                            label = label.textOrNull(),
+                            placeholder = placeholder.textOrNull(),
                             onValueChange = {},
                             readOnly = true,
                             enabled = enabled,
@@ -70,7 +83,10 @@ object DropdownListTileRenderer : TileRenderer<DropdownListTileSchema> {
                                 enabled = enabled
                             ),
                             value = selectedOptionLabel,
-                            colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+                            shape = shape?.toComposeShape() ?: OutlinedTextFieldDefaults.shape,
+                            colors = colors.resolve(ExposedDropdownMenuDefaults.outlinedTextFieldColors()),
+                            label = label.textOrNull(),
+                            placeholder = placeholder.textOrNull(),
                             onValueChange = {},
                             readOnly = true,
                             enabled = enabled,
@@ -86,7 +102,13 @@ object DropdownListTileRenderer : TileRenderer<DropdownListTileSchema> {
                     onDismissRequest = {
                         dispatchEvent(DropdownListTileEvents.OnDropdownListDismissRequest)
                         triggerEvent(EventTriggers.onDropdownListClose())
-                    }
+                    },
+                    matchAnchorWidth = menuMatchAnchorWidth ?: true,
+                    shape = menuShape?.toComposeShape() ?: MenuDefaults.shape,
+                    containerColor = menuContainerColor?.toComposeColor() ?: MenuDefaults.containerColor,
+                    tonalElevation = menuTonalElevation?.toDp() ?: MenuDefaults.TonalElevation,
+                    shadowElevation = menuShadowElevation?.toDp() ?: MenuDefaults.ShadowElevation,
+                    border = menuBorder?.toBorderStroke()
                 ) {
                     options.forEach { option ->
                         DropdownMenuItem(
@@ -96,7 +118,11 @@ object DropdownListTileRenderer : TileRenderer<DropdownListTileSchema> {
                                 triggerEvent(EventTriggers.onDropdownListItemSelected(option.id))
                                 triggerEvent(EventTriggers.onDropdownListClose())
                             },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            leadingIcon = option.leadingIcon.iconOrNull(),
+                            trailingIcon = option.trailingIcon.iconOrNull(),
+                            colors = itemColors.resolve(MenuDefaults.itemColors()),
+                            contentPadding = itemContentPadding?.toPaddingValues() ?: MenuDefaults.DropdownMenuItemContentPadding
                         )
                     }
                 }

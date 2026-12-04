@@ -1,6 +1,14 @@
 package dev.catbit.mosaic.server.builder.tile.builders.inputs
 
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
+import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.MenuItemColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.PaddingSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.TextFieldColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.DropdownListTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
 import dev.catbit.mosaic.server.builder.event.EventSchemaBuilderScope
@@ -22,6 +30,18 @@ internal class DropdownListTileSchemaBuilder(
     private val kind: DropdownListTileSchema.Kind,
     private val supportingText: String?,
     private val state: DropdownListTileSchema.State,
+    private val label: String?,
+    private val placeholder: String?,
+    private val shape: ShapeSchema?,
+    private val colors: TextFieldColorsSchema?,
+    private val menuShape: ShapeSchema?,
+    private val menuContainerColor: ColorSchema?,
+    private val menuTonalElevation: ElevationSchema?,
+    private val menuShadowElevation: ElevationSchema?,
+    private val menuBorder: BorderStrokeSchema?,
+    private val menuMatchAnchorWidth: Boolean?,
+    private val itemColors: MenuItemColorsSchema?,
+    private val itemContentPadding: PaddingSchema?,
 ) : TileSchemaBuilder<DropdownListTileSchema>() {
 
     override fun build(): DropdownListTileSchema {
@@ -43,6 +63,18 @@ internal class DropdownListTileSchemaBuilder(
             kind = kind,
             supportingText = supportingText,
             state = state,
+            label = label,
+            placeholder = placeholder,
+            shape = shape,
+            colors = colors,
+            menuShape = menuShape,
+            menuContainerColor = menuContainerColor,
+            menuTonalElevation = menuTonalElevation,
+            menuShadowElevation = menuShadowElevation,
+            menuBorder = menuBorder,
+            menuMatchAnchorWidth = menuMatchAnchorWidth,
+            itemColors = itemColors,
+            itemContentPadding = itemContentPadding,
         )
     }
 }
@@ -73,6 +105,18 @@ internal class DropdownListTileSchemaBuilder(
  * @param kind Visual style of the anchor field — [filledDropdownList] or [outlinedDropdownList]. Defaults to outlined.
  * @param supportingText Helper text shown below the field. Defaults to none.
  * @param state Visual state of the field — [normalDropdownList] or [errorDropdownList]. Defaults to normal.
+ * @param label Floating label of the anchor field. Defaults to none.
+ * @param placeholder Text shown in the anchor field when no option text is displayed. Defaults to none.
+ * @param shape Shape of the anchor field, built with the shape helpers. Defaults to none (keeps the default shape of the kind).
+ * @param colors Overrides of the anchor field colors, built with [textFieldColors]. Every color left unset keeps the default anchor colors. Defaults to none.
+ * @param menuShape Shape of the dropdown menu. Defaults to none (keeps `MenuDefaults.shape`).
+ * @param menuContainerColor Container color of the dropdown menu. Defaults to none (keeps `MenuDefaults.containerColor`).
+ * @param menuTonalElevation Tonal elevation of the dropdown menu. Defaults to none (keeps `MenuDefaults.TonalElevation`).
+ * @param menuShadowElevation Shadow elevation of the dropdown menu. Defaults to none (keeps `MenuDefaults.ShadowElevation`).
+ * @param menuBorder Border drawn around the dropdown menu, built with [borderStroke]. Defaults to none (no border).
+ * @param menuMatchAnchorWidth Whether the menu is as wide as the anchor field; `false` sizes it by its content. Defaults to none (matches the anchor).
+ * @param itemColors Overrides of the item colors, built with [menuItemColors]. Every color left unset keeps `MenuDefaults.itemColors()`. Defaults to none.
+ * @param itemContentPadding Content padding of every item. Defaults to none (keeps `MenuDefaults.DropdownMenuItemContentPadding`).
  */
 fun TileSchemaBuilderScope.DropdownList(
     id: String = randomId(),
@@ -86,6 +130,18 @@ fun TileSchemaBuilderScope.DropdownList(
     kind: DropdownListTileSchema.Kind = outlinedDropdownList(),
     supportingText: String? = null,
     state: DropdownListTileSchema.State = normalDropdownList(),
+    label: String? = null,
+    placeholder: String? = null,
+    shape: ShapeSchema? = null,
+    colors: TextFieldColorsSchema? = null,
+    menuShape: ShapeSchema? = null,
+    menuContainerColor: ColorSchema? = null,
+    menuTonalElevation: ElevationSchema? = null,
+    menuShadowElevation: ElevationSchema? = null,
+    menuBorder: BorderStrokeSchema? = null,
+    menuMatchAnchorWidth: Boolean? = null,
+    itemColors: MenuItemColorsSchema? = null,
+    itemContentPadding: PaddingSchema? = null,
 ) {
     addBuilder(
         DropdownListTileSchemaBuilder(
@@ -100,12 +156,34 @@ fun TileSchemaBuilderScope.DropdownList(
             kind = kind,
             supportingText = supportingText,
             state = state,
+            label = label,
+            placeholder = placeholder,
+            shape = shape,
+            colors = colors,
+            menuShape = menuShape,
+            menuContainerColor = menuContainerColor,
+            menuTonalElevation = menuTonalElevation,
+            menuShadowElevation = menuShadowElevation,
+            menuBorder = menuBorder,
+            menuMatchAnchorWidth = menuMatchAnchorWidth,
+            itemColors = itemColors,
+            itemContentPadding = itemContentPadding,
         )
     )
 }
 
-/** One entry of a `DropdownList`'s menu — [id] is matched against `selectedOptionId`, [label] is what's displayed. */
-fun selectOption(id: String, label: String) = DropdownListTileSchema.SelectOption(id = id, label = label)
+/**
+ * One entry of a `DropdownList`'s menu — [id] is matched against `selectedOptionId`, [label] is what's displayed.
+ *
+ * @param leadingIcon Icon drawn before the label of the item. Defaults to none.
+ * @param trailingIcon Icon drawn after the label of the item. Defaults to none.
+ */
+fun selectOption(
+    id: String,
+    label: String,
+    leadingIcon: IconSchema? = null,
+    trailingIcon: IconSchema? = null
+) = DropdownListTileSchema.SelectOption(id = id, label = label, leadingIcon = leadingIcon, trailingIcon = trailingIcon)
 
 
 /** Filled dropdown anchor field variant. */

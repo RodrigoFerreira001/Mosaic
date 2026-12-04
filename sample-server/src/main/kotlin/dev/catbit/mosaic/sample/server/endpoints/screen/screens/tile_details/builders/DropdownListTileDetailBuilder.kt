@@ -1,6 +1,22 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
+import dev.catbit.mosaic.server.builder.color.color
+import dev.catbit.mosaic.server.builder.color.themeColorError
+import dev.catbit.mosaic.server.builder.color.themeColorOutline
+import dev.catbit.mosaic.server.builder.color.themeColorPrimary
+import dev.catbit.mosaic.server.builder.color.themeColorSecondaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
+import dev.catbit.mosaic.server.builder.icon.icon
+import dev.catbit.mosaic.server.builder.style.borderStroke
+import dev.catbit.mosaic.server.builder.style.elevation
+import dev.catbit.mosaic.server.builder.style.menuItemColors
+import dev.catbit.mosaic.server.builder.style.paddingValues
+import dev.catbit.mosaic.server.builder.style.rectangleShape
+import dev.catbit.mosaic.server.builder.style.textFieldColors
+import dev.catbit.mosaic.server.builder.style.themeShape
+import dev.catbit.mosaic.server.builder.style.themeShapeExtraLarge
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
@@ -91,6 +107,83 @@ object DropdownListTileDetailBuilder : TileDetailBuilder {
                         selectedOptionId = "a",
                         kind = outlinedDropdownList(),
                         enabled = false
+                    )
+                }
+            }
+
+            ShowroomSectionTitle("Anchor field — label, placeholder, shape, colors")
+            ShowroomNote("The anchor field keeps the TextField names. Left out, each one keeps the default of the kind.")
+            ShowroomDemoCard(title = "label and placeholder, a rectangle shape, and anchor colors") {
+                Row(arrangement = arrangeHorizontallySpacedBy(12)) {
+                    DropdownList(
+                        options = listOf(selectOption("a", "Option A"), selectOption("b", "Option B")),
+                        selectedOptionId = "a",
+                        label = "Plan",
+                        placeholder = "Pick a plan"
+                    )
+                    DropdownList(
+                        options = listOf(selectOption("a", "Option A"), selectOption("b", "Option B")),
+                        selectedOptionId = "a",
+                        kind = filledDropdownList(),
+                        label = "Rectangle",
+                        shape = rectangleShape()
+                    )
+                    DropdownList(
+                        options = listOf(selectOption("a", "Option A"), selectOption("b", "Option B")),
+                        selectedOptionId = "a",
+                        kind = filledDropdownList(),
+                        label = "Colors",
+                        colors = textFieldColors(unfocusedContainerColor = color(themeColorSecondaryContainer()))
+                    )
+                }
+            }
+
+            ShowroomSectionTitle("Menu — menuShape, menuContainerColor, menuBorder, menuTonalElevation, menuShadowElevation, menuMatchAnchorWidth")
+            ShowroomNote("Open each dropdown to see its menu. menuTonalElevation only tints a menu whose container color is the theme surface; menuMatchAnchorWidth = false sizes the menu by its content.")
+            ShowroomDemoCard(title = "A tinted, bordered, extra large menu and a content-sized menu") {
+                Row(arrangement = arrangeHorizontallySpacedBy(12)) {
+                    DropdownList(
+                        options = listOf(selectOption("a", "Option A"), selectOption("b", "Option B")),
+                        selectedOptionId = "a",
+                        label = "Styled menu",
+                        menuShape = themeShape(themeShapeExtraLarge()),
+                        menuContainerColor = color(themeColorTertiaryContainer()),
+                        menuBorder = borderStroke(color(themeColorOutline()), 2),
+                        menuShadowElevation = elevation(12)
+                    )
+                    DropdownList(
+                        options = listOf(selectOption("a", "Option A"), selectOption("b", "Option B")),
+                        selectedOptionId = "a",
+                        label = "Content width",
+                        menuMatchAnchorWidth = false
+                    )
+                }
+            }
+
+            ShowroomSectionTitle("Items — itemColors, itemContentPadding, option icons")
+            ShowroomNote("itemColors and itemContentPadding apply to every item; leadingIcon and trailingIcon belong to each option.")
+            ShowroomDemoCard(title = "Colored text, roomier items, and options with icons") {
+                Row(arrangement = arrangeHorizontallySpacedBy(12)) {
+                    DropdownList(
+                        options = listOf(selectOption("a", "Option A"), selectOption("b", "Option B")),
+                        selectedOptionId = "a",
+                        label = "Item colors",
+                        itemColors = menuItemColors(textColor = color(themeColorPrimary()))
+                    )
+                    DropdownList(
+                        options = listOf(selectOption("a", "Option A"), selectOption("b", "Option B")),
+                        selectedOptionId = "a",
+                        label = "Item padding",
+                        itemContentPadding = paddingValues(horizontal = 24, vertical = 16)
+                    )
+                    DropdownList(
+                        options = listOf(
+                            selectOption("home", "Home", leadingIcon = icon(name = "home")),
+                            selectOption("starred", "Starred", leadingIcon = icon(name = "star"), trailingIcon = icon(name = "check")),
+                            selectOption("trash", "Trash", leadingIcon = icon(name = "delete", color = color(themeColorError())))
+                        ),
+                        selectedOptionId = "home",
+                        label = "Option icons"
                     )
                 }
             }
