@@ -1490,8 +1490,17 @@ Renders an anchor (`tiles`) with a Material 3 `DropdownMenu` attached, listing o
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
 | `tiles` | tile block | required | The anchor — laid out with `Box` semantics, carries `style`/`visibility`. |
-| `items` | `List<MenuItem>` (`id`, `label`, `leadingIcon?`, `trailingIcon?`) — built via `addMenuItem(id, label, leadingIcon?, trailingIcon?)` | required | Entries in the dropdown. |
+| `items` | `List<MenuItem>` (`id`, `label`, `leadingIcon?`, `trailingIcon?`, `enabled?`) — built via `addMenuItem(id, label, leadingIcon?, trailingIcon?, enabled?)` | required | Entries in the dropdown. |
 | `expanded` | `Boolean` | `false` | Whether the menu is currently open. |
+| `offsetX` | `Int?` | `null` | Horizontal offset of the dropdown from its anchor, dp. |
+| `offsetY` | `Int?` | `null` | Vertical offset of the dropdown from its anchor, dp. |
+| `focusable`, `dismissOnBackPress`, `dismissOnClickOutside` | `Boolean?` | `null` (`true`) | The popup properties, named as on `Popup`. With `dismissOnClickOutside = false` a tap outside no longer closes the menu. |
+| `shape` | `ShapeSchema?` | `null` (large theme shape) | Shape of the dropdown, any shape helper. |
+| `containerColor` | `ColorSchema?` | `null` | Color of the dropdown. |
+| `tonalElevation`, `shadowElevation` | `ElevationSchema?` | `null` | `elevation(...)` of the dropdown. |
+| `border` | `BorderStrokeSchema?` | `null` | `borderStroke(color, thickness)` along the dropdown's shape. |
+| `colors` | `MenuItemColorsSchema?` | `null` | `menuItemColors(textColor, leadingIconColor, trailingIconColor, disabledTextColor, ...)` for every item; a color left out keeps its default. |
+| `contentPadding` | `PaddingSchema?` | `null` | Padding inside every item, `paddingValues(...)`. |
 
 **DSL example:**
 ```kotlin
@@ -1517,7 +1526,7 @@ Menu(
 
 **Triggers fired:** `OnMenuItemClick` — fired when an item is tapped, carrying that item's `id`.
 
-**Notes:** dismissing by gesture (tap outside, back) closes the menu locally, no round trip needed. Opening the menu, or closing it programmatically (e.g. after acting on a selection), requires the `ToggleMenu` event pointed at this tile's `id` — it's a toggle, not separate open/close events. `style`/`visibility` apply only to the anchor; the dropdown itself is positioned by Material and unaffected by them.
+**Notes:** an item with `enabled = false` fires no `OnMenuItemClick` and takes the disabled colors. Absent appearance fields keep the current look (large theme shape, 400dp maximum height), not the Compose menu defaults. dismissing by gesture (tap outside, back) closes the menu locally, no round trip needed. Opening the menu, or closing it programmatically (e.g. after acting on a selection), requires the `ToggleMenu` event pointed at this tile's `id` — it's a toggle, not separate open/close events. `style`/`visibility` apply only to the anchor; the dropdown itself is positioned by Material and unaffected by them.
 
 ### `Popup`
 

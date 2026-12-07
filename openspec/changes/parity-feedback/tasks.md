@@ -18,11 +18,11 @@
 
 ## 3. Menu
 
-- [ ] 3.1 In `mosaic-core` add to `MenuTileSchema` `offsetX`, `offsetY`, `focusable`, `dismissOnBackPress`, `dismissOnClickOutside`, `shape`, `containerColor`, `tonalElevation`, `shadowElevation`, `border`, `colors` and `contentPadding`, and `enabled` to `MenuItem`, all `= null`, with KDoc (absent keeps the current look; a disabled item fires no trigger); verify with core tests that the tile round-trips with and without the fields, an untouched tile encodes none and an older payload decodes.
-- [ ] 3.2 Add the parameters to the `Menu` builder, DSL and item scope with KDoc; verify with a `mosaic-server` test that each reaches the schema and an untouched menu has none.
-- [ ] 3.3 Wire the parameters in `MenuTileRenderer` over the current look (the large shape and the 400dp height stay the defaults), resolving `colors` over `MenuDefaults.itemColors()`; verify the client compiles and the existing client tests pass.
-- [ ] 3.4 Add `jvmTest` tests: the dropdown color and shape by pixel, an offset moving the dropdown by bounds, `dismissOnClickOutside = false` keeping it open after a tap outside, a disabled item firing nothing while an enabled one fires `OnMenuItemClick`, the item colors and an untouched menu rendering as before; verify they pass.
-- [ ] 3.5 Sync the docs of the tile: catalog entry and skill reference, the matrix rows flipped to `mapped`, and the showroom page with a demo per parameter; verify every new field appears in each of them.
+- [x] 3.1 In `mosaic-core` add to `MenuTileSchema` `offsetX`, `offsetY`, `focusable`, `dismissOnBackPress`, `dismissOnClickOutside`, `shape`, `containerColor`, `tonalElevation`, `shadowElevation`, `border`, `colors` and `contentPadding`, and `enabled` to `MenuItem`, all `= null`, with KDoc (absent keeps the current look; a disabled item fires no trigger); verify with core tests that the tile round-trips with and without the fields, an untouched tile encodes none and an older payload decodes.
+- [x] 3.2 Add the parameters to the `Menu` builder, DSL and item scope with KDoc; verify with a `mosaic-server` test that each reaches the schema and an untouched menu has none.
+- [x] 3.3 Wire the parameters in `MenuTileRenderer` over the current look (the large shape and the 400dp height stay the defaults), resolving `colors` over `MenuDefaults.itemColors()`; verify the client compiles and the existing client tests pass.
+- [x] 3.4 Add `jvmTest` tests: the dropdown color and shape by pixel, an offset moving the dropdown by bounds, `dismissOnClickOutside = false` keeping it open after a tap outside, a disabled item firing nothing while an enabled one fires `OnMenuItemClick`, the item colors and an untouched menu rendering as before; verify they pass.
+- [x] 3.5 Sync the docs of the tile: catalog entry and skill reference, the matrix rows flipped to `mapped`, and the showroom page with a demo per parameter; verify every new field appears in each of them.
 
 ## 4. Tooltip
 

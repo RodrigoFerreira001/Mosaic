@@ -1,5 +1,11 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.menu
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.PaddingSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.MenuItemColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.ItemTrigger
 import dev.catbit.mosaic.core.annotations.Triggers
@@ -19,6 +25,15 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * [MenuItem.label] plus the optional [MenuItem.leadingIcon] and [MenuItem.trailingIcon]. The
  * menu uses the large theme shape, respects the system bars and is capped at 400dp tall
  * (scrolling beyond that).
+ *
+ * **Appearance:** every field below is optional and, when `null`, keeps the current look. [shape] defaults to the
+ * large theme shape, [containerColor], [tonalElevation], [shadowElevation] and [border] to the Compose menu defaults.
+ * [colors] and [contentPadding] apply to every item (a color left out keeps the default), and an item's
+ * [MenuItem.enabled] `false` turns it off: it fires no `OnMenuItemClick` and takes the disabled colors.
+ *
+ * **Position and popup:** [offsetX] and [offsetY] move the dropdown from its anchor, in dp. [focusable],
+ * [dismissOnBackPress] and [dismissOnClickOutside] are the popup properties, named as on `PopupTileSchema`;
+ * absent they are `true`, `true` and `true`. With [dismissOnClickOutside] `false` a tap outside no longer dismisses the menu.
  *
  * **Open state:** [expanded] drives the menu. Dismissing it (tapping outside or pressing back)
  * dispatches a local `MenuTileEvents.OnToggleMenu` and the holder flips [expanded], so closing
@@ -48,7 +63,19 @@ data class MenuTileSchema(
     @SerialName("visibility") override val visibility: TileSchema.Visibility,
     @SerialName("tiles") val tiles: SerializableImmutableList<TileSchema>,
     @SerialName("items") val items: SerializableImmutableList<MenuItem>,
-    @SerialName("expanded") val expanded: Boolean
+    @SerialName("expanded") val expanded: Boolean,
+    @SerialName("offsetX") val offsetX: Int? = null,
+    @SerialName("offsetY") val offsetY: Int? = null,
+    @SerialName("focusable") val focusable: Boolean? = null,
+    @SerialName("dismissOnBackPress") val dismissOnBackPress: Boolean? = null,
+    @SerialName("dismissOnClickOutside") val dismissOnClickOutside: Boolean? = null,
+    @SerialName("shape") val shape: ShapeSchema? = null,
+    @SerialName("containerColor") val containerColor: ColorSchema? = null,
+    @SerialName("tonalElevation") val tonalElevation: ElevationSchema? = null,
+    @SerialName("shadowElevation") val shadowElevation: ElevationSchema? = null,
+    @SerialName("border") val border: BorderStrokeSchema? = null,
+    @SerialName("colors") val colors: MenuItemColorsSchema? = null,
+    @SerialName("contentPadding") val contentPadding: PaddingSchema? = null
 ) : TileSchema {
 
     @Serializable
@@ -56,6 +83,7 @@ data class MenuTileSchema(
         @SerialName("id") val id: String,
         @SerialName("label") val label: String,
         @SerialName("leadingIcon") val leadingIcon: IconSchema? = null,
-        @SerialName("trailingIcon") val trailingIcon: IconSchema? = null
+        @SerialName("trailingIcon") val trailingIcon: IconSchema? = null,
+        @SerialName("enabled") val enabled: Boolean? = null
     )
 }

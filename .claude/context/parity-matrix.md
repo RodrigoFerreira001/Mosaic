@@ -51,7 +51,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NavigationRail | navigation-bars | 17 | 10 | 1 | parity-navigation-bars |
 | Tabs | navigation-bars | 24 | 0 | 2 | parity-navigation-bars |
 | Badge | feedback | 4 | 0 | 0 | parity-feedback |
-| Menu | feedback | 9 | 10 | 2 | parity-feedback |
+| Menu | feedback | 19 | 0 | 2 | parity-feedback |
 | Popup | feedback | 5 | 0 | 0 | parity-feedback |
 | Tooltip | feedback | 10 | 7 | 1 | parity-feedback |
 | SearchBar | feedback | 2 | 6 | 0 | parity-feedback |
@@ -60,7 +60,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (49 tiles)** | | 463 | 54 | 44 | |
+| **Total (49 tiles)** | | 473 | 44 | 44 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -1113,7 +1113,7 @@ Interaction: the tile fires `OnClick` and `OnLongPress` through `Modifier.styled
 
 ## Menu
 
-Schema `MenuTileSchema`, serial name `Menu`, package `menu`. Fields: `tiles`, `items`, `expanded`.
+Schema `MenuTileSchema`, serial name `Menu`, package `menu`. Fields: `tiles`, `items` (`id`, `label`, `leadingIcon`, `trailingIcon`, `enabled`), `expanded`, `offsetX`, `offsetY`, `focusable`, `dismissOnBackPress`, `dismissOnClickOutside`, `shape`, `containerColor`, `tonalElevation`, `shadowElevation`, `border`, `colors`, `contentPadding`.
 
 ### `DropdownMenu`  ·  source: Menu.kt:162
 
@@ -1122,14 +1122,14 @@ Schema `MenuTileSchema`, serial name `Menu`, package `menu`. Fields: `tiles`, `i
 | `expanded` | `Boolean` | mapped | expanded |
 | `onDismissRequest` | `() -> Unit` | mapped | events |
 | `modifier` | `Modifier` | mapped | style |
-| `offset` | `DpOffset` | missing | parity-feedback |
+| `offset` | `DpOffset` | mapped | offsetX, offsetY |
 | `scrollState` | `ScrollState` | not-serializable | hoisted state |
-| `properties` | `PopupProperties` | missing | parity-feedback |
-| `shape` | `Shape` | missing | parity-feedback |
-| `containerColor` | `Color` | missing | parity-feedback |
-| `tonalElevation` | `Dp` | missing | parity-feedback |
-| `shadowElevation` | `Dp` | missing | parity-feedback |
-| `border` | `BorderStroke?` | missing | parity-feedback |
+| `properties` | `PopupProperties` | mapped | focusable, dismissOnBackPress, dismissOnClickOutside |
+| `shape` | `Shape` | mapped | shape |
+| `containerColor` | `Color` | mapped | containerColor |
+| `tonalElevation` | `Dp` | mapped | tonalElevation |
+| `shadowElevation` | `Dp` | mapped | shadowElevation |
+| `border` | `BorderStroke?` | mapped | border |
 | `content` | `@Composable ColumnScope.() -> Unit` | mapped | items, tiles |
 
 ### `DropdownMenuItem`  ·  source: Menu.kt:370
@@ -1143,9 +1143,9 @@ Expressive overload (experimental): `DropdownMenuItem` also exists with `checked
 | `modifier` | `Modifier` | mapped | style |
 | `leadingIcon` | `@Composable (() -> Unit)?` | mapped | items[].leadingIcon |
 | `trailingIcon` | `@Composable (() -> Unit)?` | mapped | items[].trailingIcon |
-| `enabled` | `Boolean` | missing | parity-feedback |
-| `colors` | `MenuItemColors` | missing | parity-feedback |
-| `contentPadding` | `PaddingValues` | missing | parity-feedback |
+| `enabled` | `Boolean` | mapped | items[].enabled |
+| `colors` | `MenuItemColors` | mapped | colors |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 
 ## Popup

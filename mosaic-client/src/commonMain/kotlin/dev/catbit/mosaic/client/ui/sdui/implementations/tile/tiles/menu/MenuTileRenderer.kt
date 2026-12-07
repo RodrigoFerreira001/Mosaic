@@ -1,5 +1,14 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.menu
 
+import dev.catbit.mosaic.client.extensions.toPaddingValues
+import dev.catbit.mosaic.client.extensions.toDp
+import dev.catbit.mosaic.client.extensions.toComposeShape
+import dev.catbit.mosaic.client.extensions.toComposeColor
+import dev.catbit.mosaic.client.extensions.toBorderStroke
+import dev.catbit.mosaic.client.extensions.resolve
+import androidx.compose.ui.window.PopupProperties
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -34,12 +43,25 @@ object MenuTileRenderer : TileRenderer<MenuTileSchema> {
                     RenderChildren(tiles)
                 }
 
+                val itemColors = colors.resolve(MenuDefaults.itemColors())
+                val itemPadding = contentPadding?.toPaddingValues() ?: MenuDefaults.DropdownMenuItemContentPadding
+
                 DropdownMenu(
                     modifier = Modifier
                         .systemBarsPadding()
                         .heightIn(max = 400.dp),
                     expanded = expanded,
-                    shape = MaterialTheme.shapes.large,
+                    offset = DpOffset((offsetX ?: 0).dp, (offsetY ?: 0).dp),
+                    properties = PopupProperties(
+                        focusable = focusable ?: true,
+                        dismissOnBackPress = dismissOnBackPress ?: true,
+                        dismissOnClickOutside = dismissOnClickOutside ?: true
+                    ),
+                    shape = shape?.toComposeShape() ?: MaterialTheme.shapes.large,
+                    containerColor = containerColor?.toComposeColor() ?: MenuDefaults.containerColor,
+                    tonalElevation = tonalElevation?.toDp() ?: MenuDefaults.TonalElevation,
+                    shadowElevation = shadowElevation?.toDp() ?: MenuDefaults.ShadowElevation,
+                    border = border?.toBorderStroke(),
                     onDismissRequest = { dispatchEvent(MenuTileEvents.OnToggleMenu) }
                 ) {
                     items.forEach { item ->
@@ -50,6 +72,9 @@ object MenuTileRenderer : TileRenderer<MenuTileSchema> {
                             onClick = {
                                 triggerEvent(EventTriggers.onMenuItemClick(item.id))
                             },
+                            enabled = item.enabled ?: true,
+                            colors = itemColors,
+                            contentPadding = itemPadding,
                             leadingIcon = item.leadingIcon?.let { icon ->
                                 { Icon(schema = icon) }
                             },
