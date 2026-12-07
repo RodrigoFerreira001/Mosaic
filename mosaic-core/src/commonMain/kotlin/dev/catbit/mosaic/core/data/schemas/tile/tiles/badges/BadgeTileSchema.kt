@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.badges
 
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnClickEventTrigger
@@ -15,6 +16,10 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * Renders a Material 3 `Badge`. When [content] is non-null it is rendered as the badge's text
  * label and the badge takes its larger, pill-shaped form; when `null` the badge is the small
  * empty dot.
+ *
+ * **Colors:** [containerColor] and [contentColor] color the badge; a color left `null` keeps the Compose default,
+ * and the content color follows the container color. [Icon] and [IconButton] can carry a badge as their `badge`
+ * slot, drawn at their top end.
  *
  * **Triggers dispatched:**
  * - `OnClickEventTrigger` — when tapped, only if an event for it is declared.
@@ -37,5 +42,7 @@ data class BadgeTileSchema(
     @SerialName("style") override val style: StyleSchema,
     @SerialName("searchableTerms") override val searchableTerms: SerializableImmutableList<String>?,
     @SerialName("visibility") override val visibility: TileSchema.Visibility,
-    @SerialName("content") val content: String? = null
+    @SerialName("content") val content: String? = null,
+    @SerialName("containerColor") val containerColor: ColorSchema? = null,
+    @SerialName("contentColor") val contentColor: ColorSchema? = null
 ) : TileSchema

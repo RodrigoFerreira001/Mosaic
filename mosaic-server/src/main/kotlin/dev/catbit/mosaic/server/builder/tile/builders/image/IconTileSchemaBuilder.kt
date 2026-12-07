@@ -18,7 +18,8 @@ internal class IconTileSchemaBuilder(
     private val searchableTerms: List<String>?,
     private val visibility: TileSchema.Visibility,
     private val icon: IconSchema,
-    private val contentDescription: String?
+    private val contentDescription: String?,
+    private val badge: (TileSchemaBuilderScope.() -> Unit)?
 ) : TileSchemaBuilder<IconTileSchema>() {
 
     override fun build() = IconTileSchema(
@@ -28,7 +29,8 @@ internal class IconTileSchemaBuilder(
         searchableTerms = searchableTerms?.toImmutableList(),
         visibility = visibility,
         icon = icon,
-        contentDescription = contentDescription
+        contentDescription = contentDescription,
+        badge = badge?.let { TileSchemaBuilderScope().apply(it).build().lastOrNull() }
     )
 }
 
@@ -47,6 +49,7 @@ internal class IconTileSchemaBuilder(
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.
  * @param icon Material Symbol rendered by this tile.
  * @param contentDescription Text assistive technology reads for the icon. Defaults to none.
+ * @param badge Tile (typically a `Badge`) drawn at the top end of the icon, overlapping it without enlarging the tile; only the last tile of the block is used. Defaults to none.
  */
 fun TileSchemaBuilderScope.Icon(
     id: String = randomId(),
@@ -60,7 +63,8 @@ fun TileSchemaBuilderScope.Icon(
     visibility: TileSchema.Visibility = visible(),
     searchableTerms: List<String>? = null,
     icon: IconSchema,
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    badge: (TileSchemaBuilderScope.() -> Unit)? = null
 ) {
     addBuilder(
         IconTileSchemaBuilder(
@@ -70,7 +74,8 @@ fun TileSchemaBuilderScope.Icon(
             searchableTerms = searchableTerms,
             visibility = visibility,
             icon = icon,
-            contentDescription = contentDescription
+            contentDescription = contentDescription,
+            badge = badge
         )
     )
 }

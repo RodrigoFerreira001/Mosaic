@@ -9,10 +9,18 @@ class IconButtonTileHolder(
     override val id: String,
     override var tile: IconButtonTileSchema,
     override val events: MutableList<EventHolder<*>>,
-    override val tiles: MutableList<TileHolder<*>>? = null
+    override val tiles: MutableList<TileHolder<*>>? = null,
+    private val badge: TileHolder<*>? = null
 ) : TileHolder<IconButtonTileSchema>() {
 
     override fun getTileSchema() = tile.copy(
-        events = events.immutableMapTo { it.get() }
+        events = events.immutableMapTo { it.get() },
+        badge = badge?.get()
     )
+
+    override fun getTileHolder(
+        tileId: String,
+        includeEventsOnSearch: Boolean
+    ): TileHolder<*>? = super.getTileHolder(tileId, includeEventsOnSearch)
+        ?: badge?.getTileHolder(tileId, includeEventsOnSearch)
 }

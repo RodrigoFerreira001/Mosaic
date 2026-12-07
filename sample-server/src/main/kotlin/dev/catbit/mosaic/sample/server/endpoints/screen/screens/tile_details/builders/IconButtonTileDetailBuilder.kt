@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
+import dev.catbit.mosaic.server.builder.tile.builders.badges.Badge
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
@@ -134,6 +136,15 @@ object IconButtonTileDetailBuilder : TileDetailBuilder {
                         enabled = true,
                         border = borderStroke(color(themeColorTertiary()), 3)
                     )
+                }
+            }
+
+            ShowroomSectionTitle("badge")
+            ShowroomNote("A tile drawn at the top end of the button's icon; the button still fires its events and the badge is not drawn while loading.")
+            ShowroomDemoCard(title = "A count badge on a filled icon button and a dot badge on a default one") {
+                Row(arrangement = arrangeHorizontallySpacedBy(24)) {
+                    IconButton(buttonType = filledIconButton(), icon = icon("mail"), badge = { Badge(content = "3") })
+                    IconButton(icon = icon("notifications"), badge = { Badge() })
                 }
             }
 

@@ -50,7 +50,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NavigationBar | navigation-bars | 14 | 0 | 1 | parity-navigation-bars |
 | NavigationRail | navigation-bars | 17 | 10 | 1 | parity-navigation-bars |
 | Tabs | navigation-bars | 24 | 0 | 2 | parity-navigation-bars |
-| Badge | feedback | 2 | 2 | 0 | parity-feedback |
+| Badge | feedback | 4 | 0 | 0 | parity-feedback |
 | Menu | feedback | 9 | 10 | 2 | parity-feedback |
 | Popup | feedback | 5 | 0 | 0 | parity-feedback |
 | Tooltip | feedback | 10 | 7 | 1 | parity-feedback |
@@ -60,7 +60,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (49 tiles)** | | 454 | 63 | 44 | |
+| **Total (49 tiles)** | | 456 | 61 | 44 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -89,7 +89,7 @@ Expressive overload (experimental): `Button` also exists with `shapes`; tracked 
 
 ## IconButton
 
-Schema `IconButtonTileSchema`, serial name `IconButton`, package `buttons`. Fields: `icon`, `buttonType`, `loading`, `enabled`, `colors`, `shape`, `border`.
+Schema `IconButtonTileSchema`, serial name `IconButton`, package `buttons`. Fields: `icon`, `buttonType`, `loading`, `enabled`, `colors`, `shape`, `border`, `badge` (a `BadgedBox` slot around the icon, see the Badge entry).
 
 ### `IconButton`, `FilledIconButton`, `FilledTonalIconButton`, `OutlinedIconButton`  ·  source: IconButton.kt:92 (and siblings)
 
@@ -586,7 +586,7 @@ The `ui-text` sources (`SpanStyle`, `ParagraphStyle`, `TextLinkStyles`, `LinkAnn
 
 ## Icon
 
-Schema `IconTileSchema`, serial name `Icon`, package `image`. Fields: `icon`, `contentDescription`.
+Schema `IconTileSchema`, serial name `Icon`, package `image`. Fields: `icon`, `contentDescription`, `badge` (a `BadgedBox` slot, see the Badge entry).
 
 Interaction: the tile fires `OnClick` and `OnLongPress` through `Modifier.styledWith`, each only when the tile declares an event for it; the composable has no click parameter of its own, so this is not a row of the table.
 
@@ -1096,19 +1096,19 @@ Tab badges use `BadgedBox`; see the Badge entry. `iconPosition` `START` renders 
 
 ## Badge
 
-Schema `BadgeTileSchema`, serial name `Badge`, package `badges`. Fields: `content`.
+Schema `BadgeTileSchema`, serial name `Badge`, package `badges`. Fields: `content`, `containerColor`, `contentColor`.
 
 Interaction: the tile fires `OnClick` and `OnLongPress` through `Modifier.styledWith`, each only when the tile declares an event for it; the composable has no click parameter of its own, so this is not a row of the table.
 
-Tabs wraps a tab icon or label in `BadgedBox`, whose parameters are `badge`, `modifier`, `content`.
+`BadgedBox` (parameters `badge`, `modifier`, `content`) is used by `Tabs` and the navigation bar and rail items, from a badge text, and by `Icon` and `IconButton`, from a `badge` tile slot (both through the shared `badgedWith` and `badgedWithTile` extensions).
 
 ### `Badge`  ·  source: Badge.kt:150
 
 | Parameter | Type | Status | Carried by / planned change |
 |---|---|---|---|
 | `modifier` | `Modifier` | mapped | style |
-| `containerColor` | `Color` | missing | parity-feedback |
-| `contentColor` | `Color` | missing | parity-feedback |
+| `containerColor` | `Color` | mapped | containerColor |
+| `contentColor` | `Color` | mapped | contentColor |
 | `content` | `@Composable (RowScope.() -> Unit)?` | mapped | content |
 
 ## Menu

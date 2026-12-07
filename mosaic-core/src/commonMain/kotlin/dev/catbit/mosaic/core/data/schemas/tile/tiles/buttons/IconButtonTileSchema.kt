@@ -40,6 +40,11 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * so a loading button is disabled for real: it takes Material's disabled colors and is reported
  * as disabled to accessibility services. A slow action therefore cannot be submitted twice.
  *
+ * **Badge:** [badge] is an optional tile (typically a `Badge`) drawn at the top end of the button's icon, as a
+ * Compose `BadgedBox` does, overlapping the icon without enlarging the button; tapping the button still fires its
+ * events. It is a child tile: it can be found by its id and updated with `UpdateTiles`. It is not drawn while
+ * [loading] is `true`.
+ *
  * **Triggers dispatched:**
  * - `OnClickEventTrigger` — fired when the button is tapped while interactive.
  */
@@ -60,6 +65,7 @@ data class IconButtonTileSchema(
     @SerialName("colors") val colors: IconButtonColorsSchema? = null,
     @SerialName("shape") val shape: ShapeSchema? = null,
     @SerialName("border") val border: BorderStrokeSchema? = null,
+    @SerialName("badge") val badge: TileSchema? = null,
 ) : TileSchema {
 
     enum class Type {

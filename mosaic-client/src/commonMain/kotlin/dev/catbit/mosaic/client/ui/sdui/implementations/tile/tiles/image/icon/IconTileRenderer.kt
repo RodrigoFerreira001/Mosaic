@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.image.icon
 
+import androidx.compose.material3.BadgedBox
 import androidx.compose.foundation.layout.visible
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,17 +19,33 @@ object IconTileRenderer : TileRenderer<IconTileSchema> {
         tileSchema: IconTileSchema,
     ) {
         with(tileSchema) {
-            Icon(
-                modifier = Modifier
-                    .visible(isVisible())
-                    .styledWith(
-                        style = style,
-                        onClick = onClick(events),
-                        onLongClick = onLongPress(events)
-                    ),
-                schema = icon,
-                contentDescription = contentDescription
-            )
+            val modifier = Modifier
+                .visible(isVisible())
+                .styledWith(
+                    style = style,
+                    onClick = onClick(events),
+                    onLongClick = onLongPress(events)
+                )
+
+            val badgeTile = badge
+
+            if (badgeTile != null) {
+                BadgedBox(
+                    modifier = modifier,
+                    badge = { RenderChild(badgeTile) }
+                ) {
+                    Icon(
+                        schema = icon,
+                        contentDescription = contentDescription
+                    )
+                }
+            } else {
+                Icon(
+                    modifier = modifier,
+                    schema = icon,
+                    contentDescription = contentDescription
+                )
+            }
         }
     }
 }

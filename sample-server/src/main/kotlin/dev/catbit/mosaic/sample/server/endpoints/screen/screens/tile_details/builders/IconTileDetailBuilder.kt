@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.tile.builders.badges.Badge
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
@@ -116,6 +117,16 @@ object IconTileDetailBuilder : TileDetailBuilder {
                 Row(arrangement = arrangeHorizontallySpacedBy(20), alignment = alignVerticallyToCenter()) {
                     Icon(icon = icon("verified", size = 32))
                     Icon(icon = icon("verified", size = 32), contentDescription = "Verified account")
+                }
+            }
+
+            ShowroomSectionTitle("badge")
+            ShowroomNote("A tile (typically a Badge) drawn at the top end of the icon, overlapping it without enlarging the tile. A Badge with no content is the small dot.")
+            ShowroomDemoCard(title = "A count badge, a dot badge and a badge with its own color") {
+                Row(arrangement = arrangeHorizontallySpacedBy(24)) {
+                    Icon(icon = icon("mail", size = 32), badge = { Badge(content = "3") })
+                    Icon(icon = icon("notifications", size = 32), badge = { Badge() })
+                    Icon(icon = icon("shopping_cart", size = 32), badge = { Badge(content = "99", containerColor = color(themeColorTertiary())) })
                 }
             }
 

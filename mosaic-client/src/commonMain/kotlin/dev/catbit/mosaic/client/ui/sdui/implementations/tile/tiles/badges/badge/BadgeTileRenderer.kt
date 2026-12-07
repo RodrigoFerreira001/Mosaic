@@ -1,5 +1,8 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.badges.badge
 
+import dev.catbit.mosaic.client.extensions.toComposeColor
+import androidx.compose.material3.contentColorFor
+import androidx.compose.material3.BadgeDefaults
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Text
@@ -19,7 +22,11 @@ object BadgeTileRenderer : TileRenderer<BadgeTileSchema> {
         tileSchema: BadgeTileSchema,
     ) {
         with(tileSchema) {
+            val container = containerColor?.toComposeColor() ?: BadgeDefaults.containerColor
+
             Badge(
+                containerColor = container,
+                contentColor = contentColor?.toComposeColor() ?: contentColorFor(container),
                 modifier = Modifier
                     .visible(isVisible())
                     .styledWith(

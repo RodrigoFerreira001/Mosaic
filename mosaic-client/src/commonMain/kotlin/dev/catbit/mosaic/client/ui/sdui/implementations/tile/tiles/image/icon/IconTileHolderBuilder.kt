@@ -12,7 +12,8 @@ object IconTileHolderBuilder : TileHolderBuilder<IconTileSchema, IconTileHolder>
         IconTileHolder(
             id = id,
             tile = this,
-            events = events.buildEventHolders()
+            events = events.buildEventHolders(),
+            badge = badge?.let { buildTileHolder(it) }
         )
     }
 }

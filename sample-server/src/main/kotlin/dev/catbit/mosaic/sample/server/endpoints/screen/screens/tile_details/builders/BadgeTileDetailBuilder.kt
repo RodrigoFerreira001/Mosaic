@@ -1,5 +1,10 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.tile.builders.image.Icon
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
+import dev.catbit.mosaic.server.builder.color.themeColorPrimary
+import dev.catbit.mosaic.server.builder.color.themeColorOnTertiary
+import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.server.builder.placement.arrangeVerticallySpacedBy
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
@@ -92,6 +97,26 @@ object BadgeTileDetailBuilder : TileDetailBuilder {
                         }
                     )
                     SimpleText(id = "badge_tap_status", text = "Nothing yet")
+                }
+            }
+
+            ShowroomSectionTitle("containerColor and contentColor")
+            ShowroomDemoCard(title = "A badge in the tertiary colors; the text color follows the container when only containerColor is set") {
+                Row(arrangement = arrangeHorizontallySpacedBy(12)) {
+                    Badge(
+                        content = "12",
+                        containerColor = color(themeColorTertiary()),
+                        contentColor = color(themeColorOnTertiary())
+                    )
+                    Badge(content = "7", containerColor = color(themeColorPrimary()))
+                }
+            }
+
+            ShowroomSectionTitle("As the badge of an Icon or an IconButton")
+            ShowroomDemoCard(title = "The badge slot draws a Badge at the top end of the host, like a BadgedBox") {
+                Row(arrangement = arrangeHorizontallySpacedBy(24)) {
+                    Icon(icon = icon("mail", size = 32), badge = { Badge(content = "3") })
+                    IconButton(icon = icon("notifications"), badge = { Badge() })
                 }
             }
 

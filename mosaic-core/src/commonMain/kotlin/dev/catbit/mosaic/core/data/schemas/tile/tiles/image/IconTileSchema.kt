@@ -19,6 +19,10 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * [contentDescription] is the text assistive technology reads for the icon; `null` leaves the icon
  * without a description, as before.
  *
+ * **Badge:** [badge] is an optional tile (typically a `Badge`) drawn at the top end of the icon, as a Compose
+ * `BadgedBox` does, overlapping the icon without enlarging the tile. It is a child tile: it can be found by its
+ * id and updated with `UpdateTiles`.
+ *
  * **Triggers dispatched:**
  * - `OnClickEventTrigger` — when tapped, only if an event for it is declared.
  * - `OnLongPressEventTrigger` — when long pressed, only if an event for it is declared.
@@ -38,5 +42,6 @@ data class IconTileSchema(
     override val searchableTerms: SerializableImmutableList<String>?,
     override val visibility: TileSchema.Visibility,
     val icon: IconSchema,
-    val contentDescription: String? = null
+    val contentDescription: String? = null,
+    val badge: TileSchema? = null
 ) : TileSchema

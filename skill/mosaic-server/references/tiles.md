@@ -202,6 +202,7 @@ Renders a Material 3 icon-only button. The concrete composable is picked by `but
 | `enabled` | `Boolean` | required (no default) | Whether the button is interactive. Ignored (treated as disabled) while `loading` is `true`. |
 | `colors` | `IconButtonColorsSchema?` | `null` | Container, content, disabled container and disabled content colors — `iconButtonColors(...)`. Each color set replaces the matching color of the variant's own default colors; the rest keep it. |
 | `shape` | `ShapeSchema?` | `null` | Shape of the container, any shape schema, for all four variants. `null` keeps the variant default (`standardShape`, `filledShape` or `outlinedShape`). |
+| `badge` | tile block? | `null` | A tile (typically a `Badge`) drawn at the top end of the button's icon, overlapping it without enlarging the button; tapping the button still fires its events. Not drawn while `loading`. A child tile: findable by id and updatable with `UpdateTiles`. |
 | `border` | `BorderStrokeSchema?` | `null` | The button's own border — `borderStroke(color, thickness)`, drawn along `shape`. Only the outlined variant takes one in Compose: it replaces that variant's default outline and has no effect on the other three. Not `style { border(...) }`, which wraps the whole tile box. |
 
 **DSL example:**
@@ -669,6 +670,7 @@ Renders a single Material Symbol described by `icon` — its name, color, size a
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
 | `icon` | `IconSchema` | required | Material Symbol name, color, size and style. |
+| `badge` | tile block? | `null` | A tile (typically a `Badge`) drawn at the top end of the icon like a `BadgedBox`, overlapping it without enlarging the tile. A child tile: findable by id and updatable with `UpdateTiles`; only the last tile of the block is used. |
 | `contentDescription` | `String?` | `null` | Text assistive technology reads for the icon. `null` leaves the icon without a description. |
 
 **DSL example:**
@@ -1457,6 +1459,8 @@ Renders a Material 3 `Badge`. Non-null `content` → pill-shaped badge with that
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
 | `content` | `String?` | `null` (dot form) | Text shown inside the badge. |
+| `containerColor` | `ColorSchema?` | `null` | Color of the badge. |
+| `contentColor` | `ColorSchema?` | `null` (follows `containerColor`) | Color of the badge's text. |
 
 **DSL example:**
 ```kotlin
@@ -1468,7 +1472,7 @@ Box(alignment = alignToTopEnd()) {
 
 **Triggers fired:** `OnClick` (tapped) and `OnLongPress` (long pressed), each only when the tile declares an event for it. A tile with neither renders with no click target; set a content description when a tile is made tappable.
 
-**Notes:** a standalone badge, **not** a `BadgedBox` — it doesn't attach itself to a sibling automatically. Position it yourself, typically inside a `Box` aligned over the tile it decorates (as in the example above).
+**Notes:** a standalone badge, **not** a `BadgedBox` — it doesn't attach itself to a sibling automatically. Position it yourself, typically inside a `Box` aligned over the tile it decorates (as in the example above), or hand it to the `badge` slot of an `Icon` or an `IconButton`, which draws it at their top end.
 
 ### `Menu`
 

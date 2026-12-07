@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.icon_button
 
+import dev.catbit.mosaic.client.extensions.badgedWithTile
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,7 +39,7 @@ object IconButtonTileRenderer : TileRenderer<IconButtonTileSchema> {
             val isEnabled = enabled && !loading
             val customShape = shape?.toComposeShape()
 
-            val content: @Composable () -> Unit = {
+            val baseContent: @Composable () -> Unit = {
                 if (loading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
@@ -50,6 +51,9 @@ object IconButtonTileRenderer : TileRenderer<IconButtonTileSchema> {
                     Icon(icon)
                 }
             }
+            val content: @Composable () -> Unit = baseContent.badgedWithTile(
+                badge?.takeIf { !loading }?.let { slot -> { RenderChild(slot) } }
+            )
 
             when (buttonType) {
                 IconButtonTileSchema.Type.DEFAULT ->

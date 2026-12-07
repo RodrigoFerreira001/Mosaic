@@ -26,7 +26,8 @@ internal class IconButtonTileSchemaBuilder(
     private val enabled: Boolean,
     private val colors: IconButtonColorsSchema?,
     private val shape: ShapeSchema?,
-    private val border: BorderStrokeSchema?
+    private val border: BorderStrokeSchema?,
+    private val badge: (TileSchemaBuilderScope.() -> Unit)?
 ) : TileSchemaBuilder<IconButtonTileSchema>() {
 
     override fun build() = IconButtonTileSchema(
@@ -41,7 +42,8 @@ internal class IconButtonTileSchemaBuilder(
         enabled = enabled,
         colors = colors,
         shape = shape,
-        border = border
+        border = border,
+        badge = badge?.let { TileSchemaBuilderScope().apply(it).build().lastOrNull() }
     )
 }
 
@@ -64,6 +66,7 @@ internal class IconButtonTileSchemaBuilder(
  * @param colors Color overrides built with `iconButtonColors(...)`; each color left out keeps the default of the selected variant. Defaults to none.
  * @param shape Shape of the button's container, any shape schema (`circleShape()`, `cutCornerShape(...)`, `themeShape(...)`, ...), for all four variants. Defaults to `null`, which keeps the variant's default shape.
  * @param border The button's own border built with `borderStroke(...)`, drawn along its shape. Only the outlined variant takes a border, so it has no effect on the other three. Not `style { border(...) }`, which wraps the whole tile box. Defaults to none.
+ * @param badge Tile (typically a `Badge`) drawn at the top end of the button's icon, overlapping it without enlarging the button; not drawn while [loading] is true, and only the last tile of the block is used. Defaults to none.
  */
 fun TileSchemaBuilderScope.IconButton(
     id: String = randomId(),
@@ -82,7 +85,8 @@ fun TileSchemaBuilderScope.IconButton(
     enabled: Boolean = true,
     colors: IconButtonColorsSchema? = null,
     shape: ShapeSchema? = null,
-    border: BorderStrokeSchema? = null
+    border: BorderStrokeSchema? = null,
+    badge: (TileSchemaBuilderScope.() -> Unit)? = null
 ) {
     addBuilder(
         IconButtonTileSchemaBuilder(
@@ -97,7 +101,8 @@ fun TileSchemaBuilderScope.IconButton(
             enabled = enabled,
             colors = colors,
             shape = shape,
-            border = border
+            border = border,
+            badge = badge
         )
     )
 }

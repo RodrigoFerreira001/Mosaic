@@ -26,3 +26,22 @@ fun (@Composable () -> Unit)?.badgedWith(
         )
     }
 }
+
+/**
+ * Wraps this composable in a `BadgedBox` whose badge is the [badge] slot, the way a host tile (`Icon`,
+ * `IconButton`) carries a `badge` tile: the badge overlaps the top end of this composable without enlarging
+ * it. A `null` [badge] returns this unchanged.
+ */
+fun (@Composable () -> Unit).badgedWithTile(
+    badge: (@Composable () -> Unit)?
+): @Composable () -> Unit {
+    if (badge == null) return this
+    val content = this
+
+    return {
+        BadgedBox(
+            badge = { badge() },
+            content = { content() }
+        )
+    }
+}
