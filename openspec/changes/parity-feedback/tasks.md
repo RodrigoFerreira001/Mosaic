@@ -38,7 +38,7 @@
 - [x] 5.2 Add the parameters to the `SearchBar` builder and DSL (the suggestions as a tile block) with KDoc; verify with a `mosaic-server` test that each reaches the schema and an untouched search bar has none.
 - [x] 5.3 In `mosaic-client` keep the suggestion holders in `SearchBarTileHolder` (listed in `tiles`) with an `OnExpandedChanged` tile event that updates `expanded`, apply the surface parameters to the field, and draw the dropdown as a `Popup` under the field in `SearchBarTileRenderer`, expanding on focus when there are suggestions, collapsing on search, outside tap and Back, and firing the two triggers once per change only when declared; verify the client compiles and the existing client tests pass.
 - [x] 5.4 Add `jvmTest` tests: the field color and shape by pixel, the dropdown drawn under the field only while expanded and with suggestions, focus expanding it and a search collapsing it, the server setting `expanded` through an update, each trigger firing once, a search bar with no suggestions never drawing it, the holder returning the suggestions and the expanded value, and an untouched search bar behaving as before; verify they pass.
-- [ ] 5.5 Sync the docs of the tile and the triggers: catalog entry and skill reference, the matrix rows flipped to `mapped`, and the showroom page with a demo per parameter and a suggestions demo; verify every new field and trigger appear in each of them.
+- [x] 5.5 Sync the docs of the tile and the triggers: catalog entry and skill reference, the matrix rows flipped to `mapped`, and the showroom page with a demo per parameter and a suggestions demo; verify every new field and trigger appear in each of them.
 
 ## 6. Screen overlay appearance
 

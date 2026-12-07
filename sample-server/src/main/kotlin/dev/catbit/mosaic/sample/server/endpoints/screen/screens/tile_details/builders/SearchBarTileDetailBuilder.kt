@@ -1,5 +1,11 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.style.elevation
+import dev.catbit.mosaic.server.builder.style.cutCornerShape
+import dev.catbit.mosaic.server.builder.style.borderStroke
+import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
+import dev.catbit.mosaic.server.builder.color.themeColorOnTertiaryContainer
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
@@ -150,6 +156,35 @@ object SearchBarTileDetailBuilder : TileDetailBuilder {
                     placeholder = "Sharp clear icon",
                     query = "type here",
                     clearIconStyle = sharpSearchBarClearIcon()
+                )
+            }
+
+            ShowroomSectionTitle("shape, containerColor, contentColor, elevations, border")
+            ShowroomDemoCard(title = "A rectangular tertiary search bar with a 4dp shadow and a border") {
+                SearchBar(
+                    placeholder = "Styled",
+                    shape = cutCornerShape(all = 12),
+                    containerColor = color(themeColorTertiaryContainer()),
+                    contentColor = color(themeColorOnTertiaryContainer()),
+                    shadowElevation = elevation(4),
+                    border = borderStroke(color(themeColorTertiary()), 2)
+                )
+            }
+
+            ShowroomSectionTitle("suggestions and expanded")
+            ShowroomDemoCard(title = "Focus the field: a docked dropdown of suggestions opens under it; a search, a tap outside or Back closes it") {
+                SearchBar(
+                    id = "search_suggestions_demo",
+                    placeholder = "Try focusing me",
+                    suggestions = {
+                        SimpleText(text = "Recent: kotlin", style = { padding(horizontal = 16, vertical = 12) })
+                        SimpleText(text = "Recent: compose", style = { padding(horizontal = 16, vertical = 12) })
+                        SimpleText(text = "Recent: mosaic", style = { padding(horizontal = 16, vertical = 12) })
+                    },
+                    events = {
+                        DisplaySnackbar(trigger = EventTriggers.onSearchBarExpand(), message = "Suggestions opened")
+                        DisplaySnackbar(trigger = EventTriggers.onSearchBarCollapse(), message = "Suggestions closed")
+                    }
                 )
             }
 

@@ -1575,6 +1575,13 @@ Renders a search field — a `Surface` (extra-large shape, high surface-containe
 | `leadingIcon` | tile block? | `null` | **Any tile** in the leading slot (not just `IconSchema`). |
 | `trailingIcon` | tile block? | `null` | **Any tile** in the trailing slot — cross-fades out for a built-in clear button once `query` has text, see Notes. |
 | `clearIconStyle` | `Style` (`OUTLINED`/`ROUNDED`/`SHARP`) | `outlinedSearchBarClearIcon()` | Glyph style variant of the built-in `clear` icon shown once `query` has text. |
+| `shape` | `ShapeSchema?` | `null` (extra-large theme shape) | Shape of the field's surface and of the dropdown. |
+| `containerColor` | `ColorSchema?` | `null` | Color of the surface (default `surfaceContainerHigh`). |
+| `contentColor` | `ColorSchema?` | `null` (follows `containerColor`) | Color of the surface's content. |
+| `tonalElevation`, `shadowElevation` | `ElevationSchema?` | `null` | `elevation(...)` of the surface. |
+| `border` | `BorderStrokeSchema?` | `null` | `borderStroke(color, thickness)` along the surface's shape. |
+| `suggestions` | tile block? | `null` | Child tiles drawn in a docked dropdown right under the field, as wide as the field, while `expanded` is true. Findable by id and updatable with `UpdateTiles`. No suggestions never draws the dropdown. |
+| `expanded` | `Boolean?` | `null` (collapsed) | Whether the dropdown is open. Focusing the field expands it (when there are suggestions); a search, a tap outside or Back collapses it; the server can set it with `UpdateTiles`. |
 
 **DSL example:**
 ```kotlin
@@ -1592,9 +1599,9 @@ SearchBar(
 )
 ```
 
-**Triggers fired:** `OnQueryChanged` (every keystroke, new text as incoming data — clearing also fires it, with an empty string), `OnQueryCleared` (clear button pressed, fires right before `OnQueryChanged` above), `OnSearch` (IME "Search" pressed, current `query` as incoming data).
+**Triggers fired:** `OnQueryChanged` (every keystroke, new text as incoming data — clearing also fires it, with an empty string), `OnQueryCleared` (clear button pressed, fires right before `OnQueryChanged` above), `OnSearch` (IME "Search" pressed, current `query` as incoming data)., `OnSearchBarExpand` and `OnSearchBarCollapse` (once each time the dropdown opens or closes, each only if an event for it is declared).
 
-**Notes:** `leadingIcon`/`trailingIcon` accept **any tile**, not just an icon — the one exception among all icon-bearing fields across the tile catalog. The trailing slot is shared with a built-in clear button: while `query` is empty it shows `trailingIcon` (if set); as soon as there's text it cross-fades to `clear`, so a custom trailing icon and the clear button are never visible together. This is only the input field — no suggestion list, no expanded state; pair it with a `LazyColumn`/`Column`'s `filterChildrenByTerm` to show results, as in the example.
+**Notes:** without `suggestions` the tile is only the input field; a full-screen expanded search bar is not supported. `leadingIcon`/`trailingIcon` accept **any tile**, not just an icon — the one exception among all icon-bearing fields across the tile catalog. The trailing slot is shared with a built-in clear button: while `query` is empty it shows `trailingIcon` (if set); as soon as there's text it cross-fades to `clear`, so a custom trailing icon and the clear button are never visible together. This is only the input field — no suggestion list, no expanded state; pair it with a `LazyColumn`/`Column`'s `filterChildrenByTerm` to show results, as in the example.
 
 ### `SystemBroadcastListener`
 

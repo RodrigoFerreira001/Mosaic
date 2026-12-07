@@ -1198,7 +1198,9 @@ Schema `TooltipTileSchema`, serial name `Tooltip`, package `tooltip`. Fields: `t
 
 ## SearchBar
 
-Schema `SearchBarTileSchema`, serial name `SearchBar`, package `search`. Fields: `query`, `placeholder`, `leadingIcon`, `trailingIcon`, `clearIconStyle`.
+Schema `SearchBarTileSchema`, serial name `SearchBar`, package `search`. Fields: `query`, `placeholder`, `leadingIcon`, `trailingIcon`, `clearIconStyle`, `shape`, `containerColor`, `contentColor`, `tonalElevation`, `shadowElevation`, `border`, `suggestions`, `expanded`.
+
+The docked dropdown (`suggestions`, `expanded`, `OnSearchBarExpand`, `OnSearchBarCollapse`) follows `DockedSearchBar`; the full-screen `ExpandedFullScreenSearchBar` is not carried.
 
 Custom composition: `Surface` + `BasicTextField` + `IconButton` + `SearchBarDefaults`/`TextFieldDefaults`; it does not call M3 `SearchBar`. Parity is measured against `SearchBar`/`DockedSearchBar`, listed separately.
 
@@ -1207,12 +1209,12 @@ Custom composition: `Surface` + `BasicTextField` + `IconButton` + `SearchBarDefa
 | Parameter | Type | Status | Carried by / planned change |
 |---|---|---|---|
 | `modifier` | `Modifier` | mapped | style |
-| `shape` | `Shape` | missing | parity-feedback |
-| `color` | `Color` | missing | parity-feedback |
-| `contentColor` | `Color` | missing | parity-feedback |
-| `tonalElevation` | `Dp` | missing | parity-feedback |
-| `shadowElevation` | `Dp` | missing | parity-feedback |
-| `border` | `BorderStroke?` | missing | parity-feedback |
+| `shape` | `Shape` | mapped | shape |
+| `color` | `Color` | mapped | containerColor |
+| `contentColor` | `Color` | mapped | contentColor |
+| `tonalElevation` | `Dp` | mapped | tonalElevation |
+| `shadowElevation` | `Dp` | mapped | shadowElevation |
+| `border` | `BorderStroke?` | mapped | border |
 | `content` | `@Composable () -> Unit` | mapped | query, placeholder, leadingIcon, trailingIcon, clearIconStyle |
 
 ## CircularProgressIndicator
