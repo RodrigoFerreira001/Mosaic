@@ -30,9 +30,9 @@ Run through OpenSpec, one change per line, in this order. The Compose/Material 3
 - [ ] **`parity-media-text`** — SimpleText, Icon, Image, AsyncImage, Badge: **make leaf tiles clickable** (`SimpleText`,
   `Image`, `AsyncImage`, `Icon` and `Badge` render no interaction today; pass `onClick(events)` /
   `onLongPress(events)` from `TileRenderingScopeExtensions.kt` into `styledWith` and add `OnClick` / `OnLongPress`
-  to each `@Triggers`), **rich text in `SimpleText`** (a serializable span model folded into an `AnnotatedString`,
-  with links and per-span styling; the largest schema surface of the group), color filter, filter quality and the
-  Coil placeholder, error and fallback. Size: L.
+  to each `@Triggers`), **a new `RichText` tile** (a string plus a list of `TextSpan`, folded into an `AnnotatedString`:
+  style, paragraph, link and inline icon spans, and the `OnTextLinkClick` trigger; the largest schema surface of the
+  group), `Icon.contentDescription`, color filter, filter quality and the Coil placeholder, error and fallback. Size: L.
 - [ ] **`parity-containers`** — Box, Column, Row, FlowRow, LazyColumn, LazyRow, Grid, FlexBox, Card, Carousel, Pager,
   PullToRefresh, SelectionContainer: content padding, reverse layout, scroll options, Card colors, elevation, border
   and enabled; **long press on the remaining containers** (`FlowRow`, `FlexBox`, `LazyColumn`, `LazyRow`, `Card`,
