@@ -145,9 +145,10 @@ data class RichTextTileSchema(
         ) : TextSpan
 
         /**
-         * An icon drawn inline in place of the range, the Compose `InlineTextContent` with a `Placeholder`.
-         * [width] and [height] are in sp and default to the icon's own size, or 24 when it has none;
-         * [verticalAlign] defaults to [PlaceholderVerticalAlignSchema.ABOVE_BASELINE].
+         * An icon drawn inline in place of the range, the Compose `InlineTextContent` with a `Placeholder`. The icon
+         * is drawn whole, at the size its own [IconSchema] gives it (`16`, `24`, `32`, ...; `24` when it has none),
+         * in a square slot of exactly that size, so nothing is cut. [verticalAlign] defaults to
+         * [PlaceholderVerticalAlignSchema.ABOVE_BASELINE].
          */
         @Serializable
         @SerialName("inlineIcon")
@@ -155,8 +156,6 @@ data class RichTextTileSchema(
             @SerialName("start") override val start: Int,
             @SerialName("end") override val end: Int,
             @SerialName("icon") val icon: IconSchema,
-            @SerialName("width") val width: Float? = null,
-            @SerialName("height") val height: Float? = null,
             @SerialName("verticalAlign") val verticalAlign: PlaceholderVerticalAlignSchema? = null
         ) : TextSpan
     }

@@ -429,7 +429,7 @@ resourcePainter("drawable_name")   colorPainter(color(...))    // placeholder / 
 
 ```kotlin
 // Builder form — ranges are computed; blocks nest
-RichText { append("Read the "); bold("terms"); append(" first"); clickableLink("link", tag = "t"); icon(icon("star"), alternateText = "star") }
+RichText { append("Read the "); bold("terms"); append(" first"); clickableLink("link", tag = "t"); icon(icon("star", size = 16), alternateText = "star") }
 // Schema helpers
 spanStyle(typography, color, background, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, baselineShift)
 paragraphStyle(textAlign = centerTextAlign(), lineHeight, textIndent = textIndent(8f, 4f))

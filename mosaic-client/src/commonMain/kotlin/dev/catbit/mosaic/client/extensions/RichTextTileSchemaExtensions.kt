@@ -4,6 +4,7 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.ParagraphStyle
@@ -16,6 +17,7 @@ import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.catbit.mosaic.client.ui.composables.icon.Icon
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema
@@ -26,7 +28,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.Sp
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.TextLinkStylesSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.TextSpan
 
-private const val DEFAULT_ICON_SIZE = 24f
+private const val DEFAULT_ICON_SIZE = 24
 
 /** Maps each [BaselineShiftSchema] to the Compose [BaselineShift]. */
 fun BaselineShiftSchema.toBaselineShift(): BaselineShift = when (this) {
@@ -136,16 +138,18 @@ fun RichTextTileSchema.toRichTextContent(onLinkClick: (tag: String) -> Unit): Ri
             }
         }
     }
+    val density = LocalDensity.current
     val inlineContent = icons.mapIndexed { index, span ->
+        val iconSize = span.icon.size ?: DEFAULT_ICON_SIZE
+        val slot = with(density) { iconSize.dp.toSp() }
         inlineIconId(index) to InlineTextContent(
             Placeholder(
-                width = (span.width ?: span.icon.size?.toFloat() ?: DEFAULT_ICON_SIZE).sp,
-                height = (span.height ?: span.icon.size?.toFloat() ?: DEFAULT_ICON_SIZE).sp,
+                width = slot,
+                height = slot,
                 placeholderVerticalAlign = span.verticalAlign?.toPlaceholderVerticalAlign() ?: PlaceholderVerticalAlign.AboveBaseline
             )
         ) {
-            val side = minOf(span.width ?: DEFAULT_ICON_SIZE, span.height ?: DEFAULT_ICON_SIZE).toInt()
-            Icon(schema = span.icon.copy(size = span.icon.size ?: side))
+            Icon(schema = span.icon.copy(size = iconSize))
         }
     }.toMap()
     return RichTextContent(annotated, inlineContent)

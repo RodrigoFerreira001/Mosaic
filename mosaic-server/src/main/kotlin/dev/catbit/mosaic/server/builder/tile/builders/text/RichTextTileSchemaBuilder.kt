@@ -192,21 +192,17 @@ class RichTextBuilderScope internal constructor() {
     /**
      * Appends an inline [icon] in place of [alternateText], the text assistive technology reads for it.
      *
-     * @param icon The icon drawn inline.
+     * @param icon The icon drawn inline, whole and at its own size (`size` of the [IconSchema]; 24 when it has none).
      * @param alternateText What a screen reader says for the icon; also the characters the icon replaces. Required, non-empty.
-     * @param width Width of the icon slot, in sp. Defaults to none (the icon's own size, or 24).
-     * @param height Height of the icon slot, in sp. Defaults to none (the icon's own size, or 24).
      * @param verticalAlign How the icon sits against the text line, [aboveBaselineInlineIconAlign] and the other `…InlineIconAlign` helpers. Defaults to none (above the baseline).
      */
     fun icon(
         icon: IconSchema,
         alternateText: String,
-        width: Float? = null,
-        height: Float? = null,
         verticalAlign: PlaceholderVerticalAlignSchema? = null
     ) {
         require(alternateText.isNotEmpty()) { "An inline icon needs a non-empty alternate text" }
-        piece(alternateText) { start, end -> TextSpan.InlineIcon(start, end, icon, width, height, verticalAlign) }
+        piece(alternateText) { start, end -> TextSpan.InlineIcon(start, end, icon, verticalAlign) }
     }
 }
 

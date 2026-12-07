@@ -7,6 +7,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.graphics.toPixelMap
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.image.icon.IconTileRenderer
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.IconTileSchema
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.text.LinkAnnotation
@@ -201,8 +206,8 @@ class RichTextTileRendererTest {
     }
 
     @Test
-    fun anInlineIconKeepsTheTextAndReservesASlot() {
-        val span = TextSpan.InlineIcon(5, 6, IconSchema(name = "star"), 20f, 20f, PlaceholderVerticalAlignSchema.CENTER)
+    fun anInlineIconKeepsTheTextAndReservesASlotOfItsOwnSize() {
+        val span = TextSpan.InlineIcon(5, 6, IconSchema(name = "star", size = 20), PlaceholderVerticalAlignSchema.CENTER)
 
         val layout = layoutOf(richText("Star ★ here", listOf(span)))
 
@@ -214,13 +219,55 @@ class RichTextTileRendererTest {
     }
 
     @Test
-    fun anInlineIconWithoutASizeUsesItsOwnSizeOrTwentyFour() {
-        val sized = TextSpan.InlineIcon(0, 1, IconSchema(name = "star", size = 32))
-        val unsized = TextSpan.InlineIcon(2, 3, IconSchema(name = "star"))
+    fun theSlotOfAnInlineIconIsASquareOfTheIconSize() {
+        val sizes = listOf(16, 24, 32)
+        val spans = sizes.mapIndexed { index, size -> TextSpan.InlineIcon(index * 2, index * 2 + 1, IconSchema(name = "star", size = size)) }
 
-        val rects = layoutOf(richText("* *", listOf(sized, unsized))).placeholderRects.filterNotNull()
+        val rects = layoutOf(richText("* * *", spans)).placeholderRects.filterNotNull()
 
-        assertEquals(listOf(32f, 24f), rects.map { it.width })
+        assertEquals(sizes.map { it.toFloat() }, rects.map { it.width })
+        assertEquals(sizes.map { it.toFloat() }, rects.map { it.height })
+    }
+
+    @Test
+    fun anInlineIconWithoutASizeGetsTwentyFour() {
+        val rects = layoutOf(richText("*", listOf(TextSpan.InlineIcon(0, 1, IconSchema(name = "star"))))).placeholderRects.filterNotNull()
+
+        assertEquals(listOf(24f), rects.map { it.width })
+        assertEquals(listOf(24f), rects.map { it.height })
+    }
+
+    private fun iconRedBounds(content: ComposeUiTest.() -> Unit): Pair<Int, Int> {
+        var bounds = 0 to 0
+        runComposeUiTest {
+            content()
+            val pixels = onRoot().captureToImage().toPixelMap()
+            val red = (0 until pixels.height).flatMap { y -> (0 until pixels.width).map { x -> x to y } }
+                .filter { (x, y) -> pixels[x, y].let { it.red > 0.8f && it.green < 0.35f && it.blue < 0.35f } }
+            bounds = (red.maxOf { it.first } - red.minOf { it.first } + 1) to (red.maxOf { it.second } - red.minOf { it.second } + 1)
+        }
+        return bounds
+    }
+
+    @Test
+    fun anInlineIconIsDrawnWholeAtItsOwnSizeAtEveryAlignment() {
+        listOf(16, 24, 32).forEach { size ->
+            val icon = IconSchema(name = "favorite", size = size, color = red)
+            val standalone = IconTileSchema(
+                id = "icon", events = persistentListOf(), style = wrapStyle, searchableTerms = null,
+                visibility = TileSchema.Visibility.VISIBLE, icon = icon
+            )
+            val reference = iconRedBounds { renderTile(IconTileRenderer, standalone) }
+
+            PlaceholderVerticalAlignSchema.entries.forEach { align ->
+                val inline = iconRedBounds {
+                    renderTile(RichTextTileRenderer, richText("Ab * cd", listOf(TextSpan.InlineIcon(3, 4, icon, align))))
+                }
+
+                assertTrue(kotlin.math.abs(reference.first - inline.first) <= 1, "width: size $size, $align, $reference vs $inline")
+                assertTrue(kotlin.math.abs(reference.second - inline.second) <= 1, "height: size $size, $align, $reference vs $inline")
+            }
+        }
     }
 
     @Test

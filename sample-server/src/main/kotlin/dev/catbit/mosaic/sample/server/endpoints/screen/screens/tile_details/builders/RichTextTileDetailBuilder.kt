@@ -159,15 +159,15 @@ object RichTextTileDetailBuilder : TileDetailBuilder {
             }
 
             ShowroomSectionTitle("Inline icons")
-            ShowroomNote("An icon span replaces the characters of its range with an icon; those characters are what a screen reader says. width and height are in sp and default to the icon's own size, or 24.")
-            ShowroomDemoCard(title = "An icon in a sentence, at three vertical alignments") {
+            ShowroomNote("An icon span replaces the characters of its range with an icon; those characters are what a screen reader says. The icon is drawn whole at the size of its own schema (16, 24, 32...; 24 when it has none), so size it with icon(name, size = ...).")
+            ShowroomDemoCard(title = "Icons of size 16, 24 and 32 in a sentence, at three vertical alignments") {
                 RichText(typography = typographyBodyLarge()) {
                     append("Rate it ")
-                    icon(icon("star", color = color(themeColorTertiary())), alternateText = "star", width = 20f, height = 20f)
+                    icon(icon("star", size = 16, color = color(themeColorTertiary())), alternateText = "star")
                     append(" above the baseline, ")
-                    icon(icon("favorite", color = color(themeColorError())), alternateText = "heart", width = 20f, height = 20f, verticalAlign = centerInlineIconAlign())
+                    icon(icon("favorite", size = 24, color = color(themeColorError())), alternateText = "heart", verticalAlign = centerInlineIconAlign())
                     append(" centered, ")
-                    icon(icon("check_circle", color = color(themeColorPrimary())), alternateText = "check", width = 20f, height = 20f, verticalAlign = textCenterInlineIconAlign())
+                    icon(icon("check_circle", size = 32, color = color(themeColorPrimary())), alternateText = "check", verticalAlign = textCenterInlineIconAlign())
                     append(" text centered.")
                 }
             }
@@ -212,7 +212,7 @@ object RichTextTileDetailBuilder : TileDetailBuilder {
                     append("O, x")
                     superscript("2")
                     append(" ")
-                    icon(icon("star"), alternateText = "star", width = 18f, height = 18f)
+                    icon(icon("star", size = 18), alternateText = "star")
                     newLine()
                     paragraph(paragraphStyle(textAlign = centerTextAlign())) { append("Centered line") }
                 }

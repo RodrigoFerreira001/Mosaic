@@ -73,7 +73,7 @@ class RichTextTileSchemaSerializationTest {
             )
         ),
         TextSpan.Clickable(18, 21, "terms"),
-        TextSpan.InlineIcon(22, 23, IconSchema(name = "star"), 20f, 20f, PlaceholderVerticalAlignSchema.CENTER)
+        TextSpan.InlineIcon(22, 23, IconSchema(name = "star", size = 20), PlaceholderVerticalAlignSchema.CENTER)
     )
 
     private fun encode(tile: RichTextTileSchema) = serializer.json.encodeToString(RichTextTileSchema.serializer(), tile)

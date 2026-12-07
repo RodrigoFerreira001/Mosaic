@@ -76,7 +76,7 @@ Renders a Compose `Text` of an `AnnotatedString`: `text` plus a list of `spans`,
 | `Paragraph` | `style: ParagraphStyleSchema` | `textAlign`, `lineHeight` (sp) and `textIndent(firstLine, restLine)` over the paragraphs the range touches; paragraphs end at a `\n`. |
 | `Url` | `url`, `styles: TextLinkStylesSchema?` | A link that opens `url` in the platform. |
 | `Clickable` | `tag`, `styles: TextLinkStylesSchema?` | A link that fires `OnTextLinkClick` with `tag`. |
-| `InlineIcon` | `icon`, `width?`, `height?`, `verticalAlign?` | An icon drawn inline in place of the characters of the range (the text a screen reader reads). `width` and `height` are in sp and default to the icon's own size, or 24; `verticalAlign` defaults to above the baseline (`aboveBaselineInlineIconAlign()` and the other `…InlineIconAlign()` helpers). Two icon spans must not overlap. |
+| `InlineIcon` | `icon`, `verticalAlign?` | An icon drawn inline in place of the characters of the range (the text a screen reader reads). It is drawn whole, at the size of its own `IconSchema` (`size = 16`, `24`, `32`...; 24 when it has none), in a square slot of that size, so nothing is cut; there is no separate width or height. `verticalAlign` defaults to above the baseline (`aboveBaselineInlineIconAlign()` and the other `…InlineIconAlign()` helpers). Two icon spans must not overlap. |
 
 `textLinkStyles(style, focusedStyle, hoveredStyle, pressedStyle)` styles a link in each state; a state left `null` keeps the normal style.
 
@@ -96,7 +96,7 @@ RichText(
     append("O and x")
     superscript("2")
     append(" ")
-    icon(icon("star"), alternateText = "star", width = 18f, height = 18f)
+    icon(icon("star", size = 18), alternateText = "star")
     newLine()
     paragraph(paragraphStyle(textAlign = centerTextAlign())) { append("Centered line") }
 }
@@ -105,7 +105,7 @@ RichText(
 RichText(text = "Read the terms", spans = listOf(TextSpan.Clickable(start = 9, end = 14, tag = "terms")))
 ```
 
-**Builder scope** (`RichTextBuilderScope`): `append`, `newLine`, `styled` (text or block, blocks nest), the shortcuts `bold`, `italic`, `underline`, `strikethrough`, `superscript`, `subscript`, `colored`, `highlighted`, `sized` and `typographic`, `paragraph` (text or block), `urlLink` and `clickableLink` (text or block), and `icon(icon, alternateText, width, height, verticalAlign)`. Helpers: `spanStyle`, `paragraphStyle`, `textIndent`, `textLinkStyles`.
+**Builder scope** (`RichTextBuilderScope`): `append`, `newLine`, `styled` (text or block, blocks nest), the shortcuts `bold`, `italic`, `underline`, `strikethrough`, `superscript`, `subscript`, `colored`, `highlighted`, `sized` and `typographic`, `paragraph` (text or block), `urlLink` and `clickableLink` (text or block), and `icon(icon, alternateText, verticalAlign)`. Helpers: `spanStyle`, `paragraphStyle`, `textIndent`, `textLinkStyles`.
 
 **Triggers fired:** `OnClick` (tapped) and `OnLongPress` (long pressed), each only when the tile declares an event for it, and `OnTextLinkClick(tag)` when a clickable link is activated, so an event is wired to one tag; two links with one tag run the same events. A tile with neither `OnClick` nor `OnLongPress` has no click target of its own, but its links are always active.
 

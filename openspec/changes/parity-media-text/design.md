@@ -57,7 +57,7 @@ Each leaf schema adds `OnClickEventTrigger` and `OnLongPressEventTrigger` to `@T
 | `Paragraph` | `style: ParagraphStyleSchema` | `AnnotatedString.Range<ParagraphStyle>` |
 | `Url` | `url: String`, `styles: TextLinkStylesSchema? = null` | `LinkAnnotation.Url` |
 | `Clickable` | `tag: String`, `styles: TextLinkStylesSchema? = null` | `LinkAnnotation.Clickable` |
-| `InlineIcon` | `icon: IconSchema`, `width: Float? = null`, `height: Float? = null`, `verticalAlign: PlaceholderVerticalAlignSchema? = null` | `InlineTextContent` + `appendInlineContent` |
+| `InlineIcon` | `icon: IconSchema`, `verticalAlign: PlaceholderVerticalAlignSchema? = null` | `InlineTextContent` + `appendInlineContent` |
 
 - `SpanStyleSchema`: `typography: TypographySchema?`, `color: ColorSchema?`, `background: ColorSchema?`, `fontSize: Float?`, `fontStyle`, `fontWeight`, `fontFamily`, `letterSpacing: Float?`, `textDecoration`, `baselineShift: BaselineShiftSchema?`. The typography token is the base (`toTextStyle().toSpanStyle()`) and each other property replaces one of it.
 - `BaselineShiftSchema`: sealed `Superscript`, `Subscript`, `Custom(multiplier: Float)`.
@@ -83,7 +83,7 @@ Files under `ui/sdui/implementations/tile/tiles/text/rich_text/`: `RichTextTileD
 
 1. Drops spans whose range is invalid (negative start, `end <= start`, `end > text.length`), and an `InlineIcon` that overlaps an earlier one.
 2. Builds the `AnnotatedString` with `buildAnnotatedString`: each `InlineIcon` range is appended with `appendInlineContent(id, alternateText)`, where the alternate text is the substring it covers, so every other index is preserved; the other characters are appended as text; then `addStyle` for `Style` and `Paragraph` spans and `addLink` for `Url` and `Clickable` spans (a `LinkAnnotation.Clickable` with `linkInteractionListener = { triggerEvent(EventTriggers.onTextLinkClick(tag)) }`; a `LinkAnnotation.Url` keeps Compose's default listener, which opens the URL with `LocalUriHandler`).
-3. Builds `inlineContent` with one `InlineTextContent(Placeholder(width, height, verticalAlign)) { Icon(schema) }` per icon span, the placeholder `width` and `height` in sp.
+3. Builds `inlineContent` with one `InlineTextContent(Placeholder(slot, slot, verticalAlign)) { Icon(schema) }` per icon span. The icon is drawn whole at the size of its own schema (24 when it has none), and the slot is a square of that same size, converted from dp to sp with the current density so the two always match; an icon larger than its slot would be cut by the line box, so the span carries no separate width or height.
 4. Calls `Text(text = annotated, inlineContent = ..., <whole-text parameters as SimpleText>)` with the modifier of D2.
 
 `SpanStyleSchema` resolves with a composable `resolve()` because typography and colors read the theme; the typography token is merged under the other properties.

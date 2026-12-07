@@ -101,7 +101,7 @@ class RichTextTileSchemaBuilderTest {
                 append(" ")
                 urlLink("docs", url = "https://example.com", styles = styles)
                 append(" ")
-                icon(icon, alternateText = "star", width = 18f, height = 18f, verticalAlign = centerInlineIconAlign())
+                icon(icon, alternateText = "star", verticalAlign = centerInlineIconAlign())
             }
         }
 
@@ -111,7 +111,7 @@ class RichTextTileSchemaBuilderTest {
                 TextSpan.Paragraph(0, 6, paragraphStyle(textAlign = centerTextAlign(), textIndent = TextIndentSchema(8f, 4f))),
                 TextSpan.Clickable(7, 12, "terms"),
                 TextSpan.Url(13, 17, "https://example.com", styles),
-                TextSpan.InlineIcon(18, 22, icon, 18f, 18f, PlaceholderVerticalAlignSchema.CENTER)
+                TextSpan.InlineIcon(18, 22, icon, PlaceholderVerticalAlignSchema.CENTER)
             ),
             tile.spans?.toList()
         )

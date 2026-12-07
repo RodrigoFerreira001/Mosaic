@@ -66,15 +66,19 @@ A link span SHALL be either a URL link or a clickable link, each optionally styl
 - **THEN** the link is drawn with that color while pressed
 
 ### Requirement: Inline icons
-An icon span SHALL replace the characters of its range with an icon drawn inline, sized by an optional width and height and aligned by an optional vertical alignment, and the characters it covers SHALL be the text assistive technology reads in its place.
+An icon span SHALL replace the characters of its range with an icon drawn inline, whole and at the size its own icon schema gives it, in a square slot of exactly that size, aligned by an optional vertical alignment, and the characters it covers SHALL be the text assistive technology reads in its place.
 
 #### Scenario: Icon in a sentence
 - **WHEN** an icon span covers one character of the text
 - **THEN** an icon is drawn in that position and the surrounding characters keep their positions relative to it
 
+#### Scenario: Sizes 16, 24 and 32
+- **WHEN** an icon span holds an icon of size 16, 24 or 32
+- **THEN** the icon is drawn complete at that size, in a slot of that size, and no part of it is cut at any vertical alignment
+
 #### Scenario: Default size
-- **WHEN** an icon span sets no size
-- **THEN** the icon is sized by the icon's own size, or twenty-four when it has none
+- **WHEN** the icon of an icon span has no size
+- **THEN** it is drawn at twenty-four
 
 ### Requirement: Invalid ranges
 A span whose start is negative, whose end is not greater than its start, or whose end exceeds the text length SHALL be rejected when the tile is built on the server, and SHALL be ignored when a client decodes it, and two icon spans SHALL NOT overlap.
