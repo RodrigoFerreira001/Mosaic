@@ -17,7 +17,8 @@ object DisplayBottomSheetEventRunner : EventRunner<DisplayBottomSheetEventSchema
                 isCancellable = isCancellable,
                 fill = fill,
                 allowsPartialExpansion = allowsPartialExpansion,
-                tileSchemas = tiles
+                tileSchemas = tiles,
+                appearance = appearance
             )
                 .onSuccess {
                     onTrigger(EventTriggers.onSuccess())

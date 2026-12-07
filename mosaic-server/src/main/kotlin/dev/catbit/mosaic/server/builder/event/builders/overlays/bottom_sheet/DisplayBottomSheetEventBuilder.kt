@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.server.builder.event.builders.overlays.bottom_sheet
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.SheetAppearanceSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.overlays.bottom_sheet.DisplayBottomSheetEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 import dev.catbit.mosaic.core.extensions.randomId
@@ -15,7 +16,8 @@ internal class DisplayBottomSheetEventBuilder(
     private val bottomSheetId: String,
     private val isCancellable: Boolean,
     private val fill: Boolean,
-    private val allowsPartialExpansion: Boolean
+    private val allowsPartialExpansion: Boolean,
+    private val appearance: SheetAppearanceSchema?
 ) : EventSchemaBuilder<DisplayBottomSheetEventSchema>() {
 
     override fun build() = DisplayBottomSheetEventSchema(
@@ -26,7 +28,8 @@ internal class DisplayBottomSheetEventBuilder(
         bottomSheetId = bottomSheetId,
         isCancellable = isCancellable,
         fill = fill,
-        allowsPartialExpansion = allowsPartialExpansion
+        allowsPartialExpansion = allowsPartialExpansion,
+        appearance = appearance
     )
 }
 
@@ -47,6 +50,7 @@ internal class DisplayBottomSheetEventBuilder(
  * @param isCancellable Whether the user can dismiss the sheet by gesture. Defaults to true.
  * @param fill Whether the sheet takes the full available height. Defaults to false.
  * @param allowsPartialExpansion Whether the sheet stops at a half-expanded state before reaching full height. Defaults to false.
+ * @param appearance Shape, colors, elevation, maximum width, drag handle (the scrim color does not apply to this non-modal sheet) built with `sheetAppearance(...)`. Defaults to none, which keeps the current look.
  * @param tiles Tile tree rendered as the sheet's content.
  */
 fun EventSchemaBuilderScope.DisplayBottomSheet(
@@ -57,6 +61,7 @@ fun EventSchemaBuilderScope.DisplayBottomSheet(
     isCancellable: Boolean = true,
     fill: Boolean = false,
     allowsPartialExpansion: Boolean = false,
+    appearance: SheetAppearanceSchema? = null,
     tiles: TileSchemaBuilderScope.() -> Unit
 ) {
     addBuilder(
@@ -68,7 +73,8 @@ fun EventSchemaBuilderScope.DisplayBottomSheet(
             bottomSheetId = bottomSheetId,
             isCancellable = isCancellable,
             fill = fill,
-            allowsPartialExpansion = allowsPartialExpansion
+            allowsPartialExpansion = allowsPartialExpansion,
+            appearance = appearance
         )
     )
 }

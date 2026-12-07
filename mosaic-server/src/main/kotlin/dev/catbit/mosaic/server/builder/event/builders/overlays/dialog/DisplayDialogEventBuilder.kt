@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.server.builder.event.builders.overlays.dialog
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.DialogAppearanceSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.overlays.dialog.DisplayDialogEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 import dev.catbit.mosaic.core.extensions.randomId
@@ -14,7 +15,8 @@ internal class DisplayDialogEventBuilder(
     private val tiles: TileSchemaBuilderScope.() -> Unit,
     private val dialogId: String,
     private val isCancellable: Boolean,
-    private val usePlatformDefaultWidth: Boolean
+    private val usePlatformDefaultWidth: Boolean,
+    private val appearance: DialogAppearanceSchema?
 ) : EventSchemaBuilder<DisplayDialogEventSchema>() {
 
     override fun build() = DisplayDialogEventSchema(
@@ -24,7 +26,8 @@ internal class DisplayDialogEventBuilder(
         tiles = TileSchemaBuilderScope().apply(tiles).build(),
         dialogId = dialogId,
         isCancellable = isCancellable,
-        usePlatformDefaultWidth = usePlatformDefaultWidth
+        usePlatformDefaultWidth = usePlatformDefaultWidth,
+        appearance = appearance
     )
 }
 
@@ -43,6 +46,7 @@ internal class DisplayDialogEventBuilder(
  * @param dialogId Id the dialog is registered under, matched by a later `DismissDialog`.
  * @param isCancellable Whether the user can dismiss the dialog with the back gesture or a scrim tap. Defaults to true.
  * @param usePlatformDefaultWidth Whether the dialog keeps the platform's default width instead of sizing from its content. Defaults to false.
+ * @param appearance Shape, colors and elevation of the dialog's surface built with `dialogAppearance(...)`. Defaults to none, which keeps the current look.
  * @param tiles Tile tree rendered as the dialog's content.
  */
 fun EventSchemaBuilderScope.DisplayDialog(
@@ -52,6 +56,7 @@ fun EventSchemaBuilderScope.DisplayDialog(
     dialogId: String,
     isCancellable: Boolean = true,
     usePlatformDefaultWidth: Boolean = false,
+    appearance: DialogAppearanceSchema? = null,
     tiles: TileSchemaBuilderScope.() -> Unit
 ) {
     addBuilder(
@@ -62,7 +67,8 @@ fun EventSchemaBuilderScope.DisplayDialog(
             tiles = tiles,
             dialogId = dialogId,
             isCancellable = isCancellable,
-            usePlatformDefaultWidth = usePlatformDefaultWidth
+            usePlatformDefaultWidth = usePlatformDefaultWidth,
+            appearance = appearance
         )
     )
 }

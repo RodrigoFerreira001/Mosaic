@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.SnackbarAppearanceSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.overlays.snackbar.DisplaySnackbarEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 import dev.catbit.mosaic.core.extensions.randomId
@@ -12,7 +13,8 @@ internal class DisplaySnackbarEventBuilder(
     private val events: EventSchemaBuilderScope.() -> Unit = {},
     private val message: String,
     private val duration: DisplaySnackbarEventSchema.SnackbarDuration,
-    private val actionLabel: String?
+    private val actionLabel: String?,
+    private val appearance: SnackbarAppearanceSchema?
 ) : EventSchemaBuilder<DisplaySnackbarEventSchema>() {
 
     override fun build() = DisplaySnackbarEventSchema(
@@ -21,7 +23,8 @@ internal class DisplaySnackbarEventBuilder(
         events = EventSchemaBuilderScope().apply(events).build(),
         message = message,
         duration = duration,
-        actionLabel = actionLabel
+        actionLabel = actionLabel,
+        appearance = appearance
     )
 }
 
@@ -39,6 +42,7 @@ internal class DisplaySnackbarEventBuilder(
  * @param message Text shown in the snackbar.
  * @param duration How long the snackbar stays visible — [snackbarShortDuration], [snackbarLongDuration] or [snackbarIndefiniteDuration]. Defaults to short.
  * @param actionLabel Label of the snackbar's action button. Defaults to none (no action button).
+ * @param appearance Colors and shape of the snackbar built with `snackbarAppearance(...)`. Defaults to none, which keeps the Material 3 default.
  * @param events Child events chained after this one, wired to its triggers (`onSuccess`, `onSnackbarAction`, `onSnackbarDismissed`).
  */
 fun EventSchemaBuilderScope.DisplaySnackbar(
@@ -47,6 +51,7 @@ fun EventSchemaBuilderScope.DisplaySnackbar(
     message: String,
     duration: DisplaySnackbarEventSchema.SnackbarDuration = snackbarShortDuration(),
     actionLabel: String? = null,
+    appearance: SnackbarAppearanceSchema? = null,
     events: EventSchemaBuilderScope.() -> Unit = {}
 ) {
     addBuilder(
@@ -56,7 +61,8 @@ fun EventSchemaBuilderScope.DisplaySnackbar(
             events = events,
             message = message,
             duration = duration,
-            actionLabel = actionLabel
+            actionLabel = actionLabel,
+            appearance = appearance
         )
     )
 }

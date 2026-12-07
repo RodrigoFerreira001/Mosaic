@@ -16,7 +16,8 @@ object DisplayDialogEventRunner : EventRunner<DisplayDialogEventSchema> {
                 id = dialogId,
                 isCancellable = isCancellable,
                 usePlatformDefaultWidth = usePlatformDefaultWidth,
-                tileSchemas = tiles
+                tileSchemas = tiles,
+                appearance = appearance
             )
                 .onSuccess {
                     onTrigger(EventTriggers.onSuccess())

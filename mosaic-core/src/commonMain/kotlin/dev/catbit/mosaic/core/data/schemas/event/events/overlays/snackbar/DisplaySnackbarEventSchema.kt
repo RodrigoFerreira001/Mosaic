@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.core.data.schemas.event.events.overlays.snackbar
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.SnackbarAppearanceSchema
 import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
@@ -15,6 +16,9 @@ import kotlinx.serialization.Serializable
  * Shows a snackbar with [message], by broadcasting a display command on the screen channel.
  * [duration] maps onto Material's `Short`, `Long` and `Indefinite`, and [actionLabel] adds an
  * action button when non-null.
+ *
+ * [appearance] gives the snackbar its colors and shape (see [SnackbarAppearanceSchema]); absent, it looks as the
+ * Material 3 default does.
  *
  * **incomingData consumed:** not used.
  *
@@ -43,7 +47,8 @@ data class DisplaySnackbarEventSchema(
     @SerialName("events") override val events: SerializableImmutableList<EventSchema>?,
     val message: String,
     val duration: SnackbarDuration = SnackbarDuration.Short,
-    val actionLabel: String? = null
+    val actionLabel: String? = null,
+    val appearance: SnackbarAppearanceSchema? = null
 ) : EventSchema {
 
     @Serializable

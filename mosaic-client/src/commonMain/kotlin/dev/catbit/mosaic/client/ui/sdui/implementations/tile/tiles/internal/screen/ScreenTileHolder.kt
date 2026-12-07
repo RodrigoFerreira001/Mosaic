@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.DialogAppearanceSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.SheetAppearanceSchema
 import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.client.exceptions.OverlayAlreadyAddedException
 import dev.catbit.mosaic.client.exceptions.OverlayNotExistsException
@@ -93,7 +95,8 @@ class ScreenTileHolder(
         tiles: List<TileHolder<*>>,
         isCancellable: Boolean,
         fill: Boolean,
-        allowsPartialExpansion: Boolean
+        allowsPartialExpansion: Boolean,
+        appearance: SheetAppearanceSchema? = null
     ) {
         addOverlay(
             overlayId = id,
@@ -102,6 +105,7 @@ class ScreenTileHolder(
                 isCancellable = isCancellable,
                 fill = fill,
                 allowsPartialExpansion = allowsPartialExpansion,
+                appearance = appearance,
             )
         )
     }
@@ -111,7 +115,8 @@ class ScreenTileHolder(
         tiles: List<TileHolder<*>>,
         isCancellable: Boolean,
         fill: Boolean,
-        allowsPartialExpansion: Boolean
+        allowsPartialExpansion: Boolean,
+        appearance: SheetAppearanceSchema? = null
     ) {
         addOverlay(
             overlayId = id,
@@ -120,6 +125,7 @@ class ScreenTileHolder(
                 isCancellable = isCancellable,
                 fill = fill,
                 allowsPartialExpansion = allowsPartialExpansion,
+                appearance = appearance,
             )
         )
     }
@@ -128,7 +134,8 @@ class ScreenTileHolder(
         id: String,
         tiles: List<TileHolder<*>>,
         isCancellable: Boolean,
-        usePlatformDefaultWidth: Boolean
+        usePlatformDefaultWidth: Boolean,
+        appearance: DialogAppearanceSchema? = null
     ) {
         addOverlay(
             overlayId = id,
@@ -136,6 +143,7 @@ class ScreenTileHolder(
                 tiles = tiles,
                 isCancellable = isCancellable,
                 usePlatformDefaultWidth = usePlatformDefaultWidth,
+                appearance = appearance,
             )
         )
     }
@@ -185,7 +193,8 @@ class ScreenTileHolder(
             override val isCancellable: Boolean,
             override val isDismissing: Boolean = false,
             val fill: Boolean,
-            val allowsPartialExpansion: Boolean
+            val allowsPartialExpansion: Boolean,
+            val appearance: SheetAppearanceSchema? = null
         ) : StackableOverlay()
 
         data class ModalBottomSheet(
@@ -193,14 +202,16 @@ class ScreenTileHolder(
             override val isCancellable: Boolean,
             override val isDismissing: Boolean = false,
             val fill: Boolean,
-            val allowsPartialExpansion: Boolean
+            val allowsPartialExpansion: Boolean,
+            val appearance: SheetAppearanceSchema? = null
         ) : StackableOverlay()
 
         data class Dialog(
             override val tiles: List<TileHolder<*>>,
             override val isCancellable: Boolean,
             override val isDismissing: Boolean = false,
-            val usePlatformDefaultWidth: Boolean
+            val usePlatformDefaultWidth: Boolean,
+            val appearance: DialogAppearanceSchema? = null
         ) : StackableOverlay()
 
         fun toSchema() = when (this) {
@@ -210,6 +221,7 @@ class ScreenTileHolder(
                 isDismissing = isDismissing,
                 fill = fill,
                 allowsPartialExpansion = allowsPartialExpansion,
+                appearance = appearance,
             )
 
             is ModalBottomSheet -> ScreenTileSchema.StackableOverlay.ModalBottomSheet(
@@ -218,6 +230,7 @@ class ScreenTileHolder(
                 isDismissing = isDismissing,
                 fill = fill,
                 allowsPartialExpansion = allowsPartialExpansion,
+                appearance = appearance,
             )
 
             is Dialog -> ScreenTileSchema.StackableOverlay.Dialog(
@@ -225,6 +238,7 @@ class ScreenTileHolder(
                 isCancellable = isCancellable,
                 isDismissing = isDismissing,
                 usePlatformDefaultWidth = usePlatformDefaultWidth,
+                appearance = appearance,
             )
         }
     }

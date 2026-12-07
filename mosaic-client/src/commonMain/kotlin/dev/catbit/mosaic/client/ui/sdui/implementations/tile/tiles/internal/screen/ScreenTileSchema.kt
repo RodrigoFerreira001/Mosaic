@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.SheetAppearanceSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.DialogAppearanceSchema
 import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
@@ -51,7 +53,8 @@ data class ScreenTileSchema(
             @SerialName("isCancellable") override val isCancellable: Boolean,
             @SerialName("isDismissing") override val isDismissing: Boolean,
             @SerialName("fill") val fill: Boolean,
-            @SerialName("allowsPartialExpansion") val allowsPartialExpansion: Boolean
+            @SerialName("allowsPartialExpansion") val allowsPartialExpansion: Boolean,
+            @SerialName("appearance") val appearance: SheetAppearanceSchema? = null
         ) : StackableOverlay
 
         @Serializable
@@ -61,7 +64,8 @@ data class ScreenTileSchema(
             @SerialName("isCancellable") override val isCancellable: Boolean,
             @SerialName("isDismissing") override val isDismissing: Boolean,
             @SerialName("fill") val fill: Boolean,
-            @SerialName("allowsPartialExpansion") val allowsPartialExpansion: Boolean
+            @SerialName("allowsPartialExpansion") val allowsPartialExpansion: Boolean,
+            @SerialName("appearance") val appearance: SheetAppearanceSchema? = null
         ) : StackableOverlay
 
         @Serializable
@@ -70,7 +74,8 @@ data class ScreenTileSchema(
             @SerialName("tiles") override val tiles: ImmutableList<TileSchema>,
             @SerialName("isCancellable") override val isCancellable: Boolean,
             @SerialName("isDismissing") override val isDismissing: Boolean,
-            @SerialName("usePlatformDefaultWidth") val usePlatformDefaultWidth: Boolean
+            @SerialName("usePlatformDefaultWidth") val usePlatformDefaultWidth: Boolean,
+            @SerialName("appearance") val appearance: DialogAppearanceSchema? = null
         ) : StackableOverlay
     }
 }

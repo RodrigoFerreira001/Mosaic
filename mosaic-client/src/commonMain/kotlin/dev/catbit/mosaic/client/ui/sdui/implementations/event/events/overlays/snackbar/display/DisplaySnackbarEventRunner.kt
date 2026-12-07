@@ -21,6 +21,7 @@ object DisplaySnackbarEventRunner : EventRunner<DisplaySnackbarEventSchema> {
                 message = event.message,
                 duration = duration,
                 actionLabel = event.actionLabel,
+                appearance = event.appearance,
                 onAction = {
                     onTrigger(EventTriggers.onSnackbarAction())
                 },

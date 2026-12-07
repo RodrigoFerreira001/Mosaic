@@ -1,5 +1,16 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.SnackbarAppearanceSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.SheetAppearanceSchema
+import dev.catbit.mosaic.client.extensions.toDp
+import dev.catbit.mosaic.client.extensions.toComposeShape
+import dev.catbit.mosaic.client.extensions.toComposeColor
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.contentColorFor
+import androidx.compose.material3.SnackbarVisuals
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarDefaults
+import androidx.compose.material3.Snackbar
 import androidx.compose.runtime.CompositionLocalProvider
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.TopAppBarScrollBehaviorHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalTopAppBarScrollBehaviorHolder
@@ -113,9 +124,12 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
                 when (data) {
                     is ScreenTileScreenTilesBroadcastData.DisplaySnackbar -> coroutineScope.launch {
                         val result = snackbarHostState.showSnackbar(
-                            message = data.message,
-                            duration = data.duration,
-                            actionLabel = data.actionLabel
+                            StyledSnackbarVisuals(
+                                message = data.message,
+                                actionLabel = data.actionLabel,
+                                duration = data.duration,
+                                appearance = data.appearance
+                            )
                         )
                         when (result) {
                             SnackbarResult.Dismissed -> data.onDismiss?.invoke()
@@ -240,14 +254,19 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
             BottomSheet(
                 onDismissRequest = finish,
                 state = sheetState,
-                maxWidth = 400.dp,
+                maxWidth = overlay.appearance?.maxWidth?.dp ?: 400.dp,
                 dragHandle = null,
                 gesturesEnabled = overlay.isCancellable,
-                backHandlerEnabled = overlay.isCancellable
+                backHandlerEnabled = overlay.isCancellable,
+                shape = overlay.appearance?.shape?.toComposeShape() ?: BottomSheetDefaults.ExpandedShape,
+                containerColor = sheetContainer(overlay.appearance),
+                contentColor = overlay.appearance?.contentColor?.toComposeColor() ?: contentColorFor(sheetContainer(overlay.appearance)),
+                tonalElevation = overlay.appearance?.tonalElevation?.toDp() ?: BottomSheetDefaults.Elevation
             ) {
                 SheetContent(
                     isCancellable = overlay.isCancellable,
-                    fill = overlay.fill
+                    fill = overlay.fill,
+                    dragHandle = overlay.appearance?.dragHandle
                 ) {
                     RenderChildren(overlay.tiles)
                 }
@@ -290,9 +309,14 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
         ModalBottomSheet(
             onDismissRequest = finish,
             sheetState = sheetState,
-            sheetMaxWidth = 400.dp,
+            sheetMaxWidth = overlay.appearance?.maxWidth?.dp ?: 400.dp,
             dragHandle = null,
             sheetGesturesEnabled = overlay.isCancellable,
+            shape = overlay.appearance?.shape?.toComposeShape() ?: BottomSheetDefaults.ExpandedShape,
+            containerColor = sheetContainer(overlay.appearance),
+            contentColor = overlay.appearance?.contentColor?.toComposeColor() ?: contentColorFor(sheetContainer(overlay.appearance)),
+            tonalElevation = overlay.appearance?.tonalElevation?.toDp() ?: 0.dp,
+            scrimColor = overlay.appearance?.scrimColor?.toComposeColor() ?: BottomSheetDefaults.ScrimColor,
             properties = ModalBottomSheetProperties(
                 shouldDismissOnBackPress = overlay.isCancellable,
                 shouldDismissOnClickOutside = overlay.isCancellable
@@ -300,7 +324,8 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
         ) {
             SheetContent(
                 isCancellable = overlay.isCancellable,
-                fill = overlay.fill
+                fill = overlay.fill,
+                dragHandle = overlay.appearance?.dragHandle
             ) {
                 RenderChildren(overlay.tiles)
             }
@@ -309,9 +334,15 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
+    private fun sheetContainer(appearance: SheetAppearanceSchema?): Color =
+        appearance?.containerColor?.toComposeColor() ?: BottomSheetDefaults.ContainerColor
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
     private fun SheetContent(
         isCancellable: Boolean,
         fill: Boolean,
+        dragHandle: Boolean?,
         content: @Composable ColumnScope.() -> Unit
     ) {
         Column(
@@ -319,15 +350,16 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
                 .fillMaxWidth()
                 .then(if (fill) Modifier.fillMaxHeight() else Modifier)
         ) {
-            if (isCancellable) {
-                Box(
+            when {
+                dragHandle == false -> Unit
+                dragHandle == true || isCancellable -> Box(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
                     BottomSheetDefaults.DragHandle()
                 }
-            } else {
-                Box(modifier = Modifier.size(44.dp))
+
+                else -> Box(modifier = Modifier.size(44.dp))
             }
             content()
         }
@@ -354,6 +386,8 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
             if (overlay.isDismissing) finish()
         }
 
+        val dialogContainer = overlay.appearance?.containerColor?.toComposeColor() ?: MaterialTheme.colorScheme.surface
+
         BasicAlertDialog(
             onDismissRequest = { if (overlay.isCancellable) finish() },
             properties = DialogProperties(
@@ -366,8 +400,10 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
                 modifier = Modifier
                     .fillMaxWidth()
                     .wrapContentHeight(),
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surface
+                shape = overlay.appearance?.shape?.toComposeShape() ?: MaterialTheme.shapes.large,
+                color = dialogContainer,
+                contentColor = overlay.appearance?.contentColor?.toComposeColor() ?: contentColorFor(dialogContainer),
+                tonalElevation = overlay.appearance?.tonalElevation?.toDp() ?: 0.dp
             ) {
                 Column(
                     modifier = Modifier
@@ -407,7 +443,17 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
             },
             properties = PopupProperties(focusable = false)
         ) {
-            SnackbarHost(hostState)
+            SnackbarHost(hostState) { snackbarData ->
+                val appearance = (snackbarData.visuals as? StyledSnackbarVisuals)?.appearance
+                Snackbar(
+                    snackbarData = snackbarData,
+                    shape = appearance?.shape?.toComposeShape() ?: SnackbarDefaults.shape,
+                    containerColor = appearance?.containerColor?.toComposeColor() ?: SnackbarDefaults.color,
+                    contentColor = appearance?.contentColor?.toComposeColor() ?: SnackbarDefaults.contentColor,
+                    actionContentColor = appearance?.actionContentColor?.toComposeColor() ?: SnackbarDefaults.actionContentColor,
+                    dismissActionContentColor = appearance?.dismissActionContentColor?.toComposeColor() ?: SnackbarDefaults.dismissActionContentColor
+                )
+            }
         }
     }
 
@@ -425,5 +471,14 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
             x = (windowSize.width - popupContentSize.width) / 2,
             y = windowSize.height - popupContentSize.height - bottomPaddingPx
         )
+    }
+
+    private class StyledSnackbarVisuals(
+        override val message: String,
+        override val actionLabel: String?,
+        override val duration: SnackbarDuration,
+        val appearance: SnackbarAppearanceSchema?
+    ) : SnackbarVisuals {
+        override val withDismissAction: Boolean = false
     }
 }

@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.core.data.schemas.event.events.overlays.bottom_sheet
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.SheetAppearanceSchema
 import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
@@ -20,6 +21,8 @@ import kotlinx.serialization.Serializable
  * [isCancellable] decides whether the user can dismiss it by gesture, [fill] whether it takes the
  * full height, and [allowsPartialExpansion] whether it stops at a half-expanded state before
  * reaching full height.
+ *
+ * [appearance] gives the sheet a shape, colors, elevation, maximum width and drag handle choice; the scrim color does not apply to this non-modal sheet (see [SheetAppearanceSchema]); absent, the sheet looks as before.
  *
  * **incomingData consumed:** not used.
  *
@@ -47,5 +50,6 @@ data class DisplayBottomSheetEventSchema(
     @SerialName("tiles") val tiles: SerializableImmutableList<TileSchema>,
     @SerialName("isCancellable") val isCancellable: Boolean,
     @SerialName("fill") val fill: Boolean,
-    @SerialName("allowsPartialExpansion") val allowsPartialExpansion: Boolean
+    @SerialName("allowsPartialExpansion") val allowsPartialExpansion: Boolean,
+    @SerialName("appearance") val appearance: SheetAppearanceSchema? = null
 ) : EventSchema

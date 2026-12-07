@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.core.data.schemas.event.events.overlays.dialog
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.DialogAppearanceSchema
 import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
@@ -19,6 +20,9 @@ import kotlinx.serialization.Serializable
  * [isCancellable] decides whether the user can dismiss it with the back gesture or a scrim tap,
  * and [usePlatformDefaultWidth] whether the dialog keeps the platform's default width or is free
  * to size itself from its content.
+ *
+ * [appearance] gives the dialog's surface a shape, colors and elevation (see [DialogAppearanceSchema]); absent, the
+ * dialog looks as before.
  *
  * **incomingData consumed:** not used.
  *
@@ -45,5 +49,6 @@ data class DisplayDialogEventSchema(
     @SerialName("dialogId") val dialogId: String,
     @SerialName("tiles") val tiles: SerializableImmutableList<TileSchema>,
     @SerialName("isCancellable") val isCancellable: Boolean,
-    @SerialName("usePlatformDefaultWidth") val usePlatformDefaultWidth: Boolean
+    @SerialName("usePlatformDefaultWidth") val usePlatformDefaultWidth: Boolean,
+    @SerialName("appearance") val appearance: DialogAppearanceSchema? = null
 ) : EventSchema

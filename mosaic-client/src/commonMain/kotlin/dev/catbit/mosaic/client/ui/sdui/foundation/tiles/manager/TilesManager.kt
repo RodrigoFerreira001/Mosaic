@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.DialogAppearanceSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.SheetAppearanceSchema
 import androidx.compose.runtime.Stable
 import dev.catbit.mosaic.client.exceptions.EventNotFoundException
 import dev.catbit.mosaic.client.exceptions.TileNotFoundException
@@ -389,7 +391,8 @@ class TilesManager(
         isCancellable: Boolean,
         fill: Boolean,
         allowsPartialExpansion: Boolean,
-        tileSchemas: List<TileSchema>
+        tileSchemas: List<TileSchema>,
+        appearance: SheetAppearanceSchema?
     ) = runCatching {
         screenTileHolder.apply {
             addBottomSheet(
@@ -397,6 +400,7 @@ class TilesManager(
                 isCancellable = isCancellable,
                 fill = fill,
                 allowsPartialExpansion = allowsPartialExpansion,
+                appearance = appearance,
                 tiles = with(tileHolderBuilderManager) {
                     tileSchemas.map { tileSchema ->
                         builderScope.build(tileSchema)
@@ -423,7 +427,8 @@ class TilesManager(
         isCancellable: Boolean,
         fill: Boolean,
         allowsPartialExpansion: Boolean,
-        tileSchemas: List<TileSchema>
+        tileSchemas: List<TileSchema>,
+        appearance: SheetAppearanceSchema?
     ) = runCatching {
         screenTileHolder.apply {
             addModalBottomSheet(
@@ -431,6 +436,7 @@ class TilesManager(
                 isCancellable = isCancellable,
                 fill = fill,
                 allowsPartialExpansion = allowsPartialExpansion,
+                appearance = appearance,
                 tiles = with(tileHolderBuilderManager) {
                     tileSchemas.map { tileSchema ->
                         builderScope.build(tileSchema)
@@ -456,13 +462,15 @@ class TilesManager(
         id: String,
         isCancellable: Boolean,
         usePlatformDefaultWidth: Boolean,
-        tileSchemas: List<TileSchema>
+        tileSchemas: List<TileSchema>,
+        appearance: DialogAppearanceSchema?
     ) = runCatching {
         screenTileHolder.apply {
             addDialog(
                 id = id,
                 isCancellable = isCancellable,
                 usePlatformDefaultWidth = usePlatformDefaultWidth,
+                appearance = appearance,
                 tiles = with(tileHolderBuilderManager) {
                     tileSchemas.map { tileSchema ->
                         builderScope.build(tileSchema)

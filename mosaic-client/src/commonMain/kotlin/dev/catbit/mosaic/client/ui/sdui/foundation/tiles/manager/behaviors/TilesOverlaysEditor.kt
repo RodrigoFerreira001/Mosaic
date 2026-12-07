@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.DialogAppearanceSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.SheetAppearanceSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 
 /**
@@ -35,7 +37,8 @@ interface TilesOverlaysEditor {
         isCancellable: Boolean,
         fill: Boolean,
         allowsPartialExpansion: Boolean,
-        tileSchemas: List<TileSchema>
+        tileSchemas: List<TileSchema>,
+        appearance: SheetAppearanceSchema? = null
     ): Result<Unit>
 
     /**
@@ -65,7 +68,8 @@ interface TilesOverlaysEditor {
         isCancellable: Boolean,
         fill: Boolean,
         allowsPartialExpansion: Boolean,
-        tileSchemas: List<TileSchema>
+        tileSchemas: List<TileSchema>,
+        appearance: SheetAppearanceSchema? = null
     ): Result<Unit>
 
     /**
@@ -92,7 +96,8 @@ interface TilesOverlaysEditor {
         id: String,
         isCancellable: Boolean,
         usePlatformDefaultWidth: Boolean,
-        tileSchemas: List<TileSchema>
+        tileSchemas: List<TileSchema>,
+        appearance: DialogAppearanceSchema? = null
     ): Result<Unit>
 
     /**
