@@ -54,11 +54,12 @@ Run through OpenSpec, one change per line, in this order. The Compose/Material 3
   `selectedIcon`; Tabs `indicator`, `divider`, `iconPosition` (`Tab` or `LeadingIconTab`), `edgePadding`, `minTabWidth`
   and tab `enabled`. Fixes the `NavigationRail` footer, which was built from the header. The wide modal rail is left
   to its own tile in front B (`WideNavigationRail`). Part of 2.0.0.
-- [ ] **`parity-feedback`** — Menu, Popup, Tooltip, SearchBar, Circular and Linear progress indicators, and the screen
+- [x] **`parity-feedback`** — Menu, Popup, Tooltip, SearchBar, Circular and Linear progress indicators, and the screen
   overlays: colors and shape of the overlays; **progress indicator colors** (`color` and `trackColor`, mirroring
   `TooltipTileSchema`); **`SearchBar` expanded state and suggestions** (today only the input field; the workaround
   is a `LazyColumn` driven by `filterChildrenByTerm`); **`Badge` as a slot** (not a `BadgedBox`; generalise
-  `TabsTileRenderer.badgedWith` so any host tile can carry a badge). Size: L.
+  `TabsTileRenderer.badgedWith` so any host tile can carry a badge). Size: L. Done: the navigation drawer's scrim
+  and gestures rows stay `missing` in the parity matrix and wait for front B's `NavigationDrawer` tile.
 - [ ] **`parity-style`** — `StyleSchema`: `alpha`, `rotate`, `scale`, `offset`, `shadow`, `aspectRatio`, `zIndex`, all
   optional; and the **hand pointer** on clickable tiles (`Modifier.handPointer()` exists in `HandPointer.kt` but
   only the SearchBar uses it; `styledWith` owns the single `combinedClickable`, so applying it there covers every

@@ -50,9 +50,9 @@
 
 ## 7. Integration
 
-- [ ] 7.1 Build and test: run the `mosaic-core`, `mosaic-server`, `mosaic-client` and `sample-server` builds and tests on every target in one limited JVM and release every process afterwards; verify all pass and report any failure with its output (the iOS simulator test tasks and the `sample-client` Android manifest and Wasm configuration tasks fail before this change too and are reported as such).
-- [ ] 7.2 Compare the screens of the sample server before and after this change with random ids normalized, fetching every listed URL; verify the only differences are the new fields and demo sections on the detail pages of the seven tiles, `Icon`, `IconButton` and the four events, and none elsewhere.
-- [ ] 7.3 Confirm the Rule 8 sync for every tile and event touched with a script (KDoc, catalog, skill, showroom, matrix), confirm `gradle/libs.versions.toml` still reads `2.0.0`, and update `ROADMAD.md` (mark `parity-feedback` done and note the drawer rows left for front B's `NavigationDrawer`); verify the script reports no missing entry.
+- [x] 7.1 Build and test: run the `mosaic-core`, `mosaic-server`, `mosaic-client` and `sample-server` builds and tests on every target in one limited JVM and release every process afterwards; verify all pass and report any failure with its output (the iOS simulator test tasks and the `sample-client` Android manifest and Wasm configuration tasks fail before this change too and are reported as such).
+- [x] 7.2 Compare the screens of the sample server before and after this change with random ids normalized, fetching every listed URL; verify the only differences are the new fields and demo sections on the detail pages of the seven tiles, `Icon`, `IconButton` and the four events, and none elsewhere.
+- [x] 7.3 Confirm the Rule 8 sync for every tile and event touched with a script (KDoc, catalog, skill, showroom, matrix), confirm `gradle/libs.versions.toml` still reads `2.0.0`, and update `ROADMAD.md` (mark `parity-feedback` done and note the drawer rows left for front B's `NavigationDrawer`); verify the script reports no missing entry.
 
 ## Workflow follow-up
 
