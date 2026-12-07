@@ -76,6 +76,10 @@ An icon span SHALL replace the characters of its range with an icon drawn inline
 - **WHEN** an icon span holds an icon of size 16, 24 or 32
 - **THEN** the icon is drawn complete at that size, in a slot of that size, and no part of it is cut at any vertical alignment
 
+#### Scenario: A tappable icon
+- **WHEN** a clickable link covers the range of an icon span and the icon is tapped
+- **THEN** the link's tag fires `OnTextLinkClick`, so an inline icon is made tappable by covering it with a clickable link
+
 #### Scenario: Default size
 - **WHEN** the icon of an icon span has no size
 - **THEN** it is drawn at twenty-four

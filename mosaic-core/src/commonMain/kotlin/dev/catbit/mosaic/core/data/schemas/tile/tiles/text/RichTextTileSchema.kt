@@ -41,7 +41,8 @@ import kotlinx.serialization.Serializable
  *   style, weight and family, letter spacing, text decoration and baseline shift (superscript, subscript or a
  *   custom multiplier).
  * - [TextSpan.Paragraph] — a [ParagraphStyleSchema] over the paragraphs the range touches: text alignment, line
- *   height and indent. Paragraphs are separated by a line break (`\n`).
+ *   height and indent. As in Compose, a paragraph span is a paragraph of its own: it starts on a new line and
+ *   ends the line where its range ends, so it needs no line break after it.
  * - [TextSpan.Url] — a link that opens [TextSpan.Url.url] in the platform when activated.
  * - [TextSpan.Clickable] — a link that carries a [TextSpan.Clickable.tag] and fires `OnTextLinkClick` with it
  *   when activated.
@@ -148,7 +149,8 @@ data class RichTextTileSchema(
          * An icon drawn inline in place of the range, the Compose `InlineTextContent` with a `Placeholder`. The icon
          * is drawn whole, at the size its own [IconSchema] gives it (`16`, `24`, `32`, ...; `24` when it has none),
          * in a square slot of exactly that size, so nothing is cut. [verticalAlign] defaults to
-         * [PlaceholderVerticalAlignSchema.ABOVE_BASELINE].
+         * [PlaceholderVerticalAlignSchema.ABOVE_BASELINE]. An icon span has no click of its own: to make the icon
+         * tappable, cover its range with a [Clickable] span, and a tap on the icon fires that link's tag.
          */
         @Serializable
         @SerialName("inlineIcon")

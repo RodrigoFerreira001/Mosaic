@@ -12,7 +12,9 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.graphics.toPixelMap
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.image.icon.IconTileRenderer
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.IconTileSchema
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -268,6 +270,24 @@ class RichTextTileRendererTest {
                 assertTrue(kotlin.math.abs(reference.second - inline.second) <= 1, "height: size $size, $align, $reference vs $inline")
             }
         }
+    }
+
+    @Test
+    fun tappingAnInlineIconCoveredByAClickableLinkFiresItsTag() {
+        val received = mutableListOf<UIEvent>()
+        val forInfo = events(EventTriggers.onTextLinkClick("info"))
+        val icon = IconSchema(name = "info", size = 24)
+        val spans = listOf(TextSpan.Clickable(6, 7, "info"), TextSpan.InlineIcon(6, 7, icon))
+        val tile = richText("Price ? here", spans, forInfo)
+
+        runComposeUiTest {
+            renderTile(RichTextTileRenderer, tile, onEvent = { received += it })
+            val rect = assertNotNull(layoutResult().placeholderRects.single())
+            onNode(textNode).performTouchInput { click(rect.center) }
+        }
+
+        val fired = received.filterIsInstance<UIEvent.EventSchemaHolderUIEvent>().flatMap { it.events }
+        assertEquals(forInfo, fired)
     }
 
     @Test

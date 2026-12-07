@@ -73,10 +73,10 @@ Renders a Compose `Text` of an `AnnotatedString`: `text` plus a list of `spans`,
 | Variant | Extra fields | What it does |
 |---|---|---|
 | `Style` | `style: SpanStyleSchema` | `typography` (the base of the span), `color`, `background`, `fontSize` (sp), `fontStyle`, `fontWeight`, `fontFamily`, `letterSpacing` (sp), `textDecoration` and `baselineShift` (`superscriptBaselineShift()`, `subscriptBaselineShift()`, `customBaselineShift(multiplier)`) over the range. A property left `null` keeps the whole-text value. |
-| `Paragraph` | `style: ParagraphStyleSchema` | `textAlign`, `lineHeight` (sp) and `textIndent(firstLine, restLine)` over the paragraphs the range touches; paragraphs end at a `\n`. |
+| `Paragraph` | `style: ParagraphStyleSchema` | `textAlign`, `lineHeight` (sp) and `textIndent(firstLine, restLine)` over the paragraphs the range touches. A paragraph span is a paragraph of its own: it starts on a new line and ends the line where its range ends, so it needs no line break after it. |
 | `Url` | `url`, `styles: TextLinkStylesSchema?` | A link that opens `url` in the platform. |
 | `Clickable` | `tag`, `styles: TextLinkStylesSchema?` | A link that fires `OnTextLinkClick` with `tag`. |
-| `InlineIcon` | `icon`, `verticalAlign?` | An icon drawn inline in place of the characters of the range (the text a screen reader reads). It is drawn whole, at the size of its own `IconSchema` (`size = 16`, `24`, `32`...; 24 when it has none), in a square slot of that size, so nothing is cut; there is no separate width or height. `verticalAlign` defaults to above the baseline (`aboveBaselineInlineIconAlign()` and the other `…InlineIconAlign()` helpers). Two icon spans must not overlap. |
+| `InlineIcon` | `icon`, `verticalAlign?` | An icon drawn inline in place of the characters of the range (the text a screen reader reads). It is drawn whole, at the size of its own `IconSchema` (`size = 16`, `24`, `32`...; 24 when it has none), in a square slot of that size, so nothing is cut; there is no separate width or height. `verticalAlign` defaults to above the baseline (`aboveBaselineInlineIconAlign()` and the other `…InlineIconAlign()` helpers). Two icon spans must not overlap. An icon has no click of its own: to make it tappable, cover its range with a `Clickable` span (in the builder, `clickableLink(tag) { icon(...) }`) and a tap on the icon fires that tag. |
 
 `textLinkStyles(style, focusedStyle, hoveredStyle, pressedStyle)` styles a link in each state; a state left `null` keeps the normal style.
 

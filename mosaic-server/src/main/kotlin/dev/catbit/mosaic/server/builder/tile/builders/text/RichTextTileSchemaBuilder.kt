@@ -113,7 +113,7 @@ class RichTextBuilderScope internal constructor() {
         this.text.append(text)
     }
 
-    /** Appends a line break, which ends the current paragraph. */
+    /** Appends a line break. */
     fun newLine() = append("\n")
 
     private fun piece(text: String, span: (start: Int, end: Int) -> TextSpan) {
@@ -166,7 +166,7 @@ class RichTextBuilderScope internal constructor() {
     /** Appends [text] with the [typography] token as its base style. */
     fun typographic(text: String, typography: TypographySchema) = styled(text, spanStyle(typography = typography))
 
-    /** Appends [text] as a paragraph formatted with [style]; end it with [newLine] to start the next one. */
+    /** Appends [text] as a paragraph of its own formatted with [style]; it starts on a new line and ends the line where it ends, so no [newLine] is needed after it. */
     fun paragraph(text: String, style: ParagraphStyleSchema) = piece(text) { start, end -> TextSpan.Paragraph(start, end, style) }
 
     /** Formats everything [content] appends as paragraphs with [style]. */
