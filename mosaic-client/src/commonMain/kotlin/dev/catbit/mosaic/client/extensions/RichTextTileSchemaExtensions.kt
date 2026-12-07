@@ -11,6 +11,8 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -170,7 +172,9 @@ fun RichTextTileSchema.toRichTextContent(onLinkClick: (tag: String) -> Unit): Ri
                     .fillMaxSize()
                     .then(
                         if (tag == null) Modifier
-                        else Modifier.clickable(onClickLabel = description, role = Role.Button) { onLinkClick(tag) }
+                        else Modifier
+                            .pointerHoverIcon(PointerIcon.Hand)
+                            .clickable(onClickLabel = description, role = Role.Button) { onLinkClick(tag) }
                     ),
                 contentAlignment = Alignment.Center
             ) {

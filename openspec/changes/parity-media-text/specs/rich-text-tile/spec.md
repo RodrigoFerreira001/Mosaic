@@ -80,6 +80,10 @@ An icon span SHALL replace the characters of its range with an icon drawn inline
 - **WHEN** an icon span carries a tag and the icon is tapped
 - **THEN** `OnTextLinkClick` fires with that tag, and an icon span without a tag does nothing when tapped
 
+#### Scenario: Hand cursor
+- **WHEN** a pointer hovers a tagged icon span
+- **THEN** the cursor is the hand, and over an icon span without a tag it stays the default
+
 #### Scenario: Long alternate text does not move other spans
 - **WHEN** an icon span covers sixteen characters and a link or a style span comes after it
 - **THEN** the link and the style cover the same characters of the text as before, and tapping the link fires its tag

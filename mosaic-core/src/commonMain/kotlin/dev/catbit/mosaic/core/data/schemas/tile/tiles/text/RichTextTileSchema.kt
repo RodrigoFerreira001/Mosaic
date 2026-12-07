@@ -152,7 +152,8 @@ data class RichTextTileSchema(
          * [PlaceholderVerticalAlignSchema.ABOVE_BASELINE]. The characters of the range are the icon's alternate
          * text: they are the description assistive technology reads for the icon, and the client lays the icon out
          * as one character, shifting every other span accordingly. When [tag] is set the icon is tappable: a tap
-         * fires `OnTextLinkClick` with that tag, exactly like a [Clickable] link.
+         * fires `OnTextLinkClick` with that tag, exactly like a [Clickable] link, and on a platform with a pointer
+         * the icon shows the hand cursor.
          */
         @Serializable
         @SerialName("inlineIcon")
