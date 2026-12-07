@@ -193,6 +193,9 @@ alignHorizontallyToStart()  alignHorizontallyToCenter()  alignHorizontallyToEnd(
 
 // Vertical alignment
 alignVerticallyToTop()  alignVerticallyToCenter()  alignVerticallyToBottom()
+// Wire names are unique across all alignments (so StyleSchema.align can hold any of them): the centers are
+// "center_horizontally", "center_vertically" and, for Box, "center". Breaking in 2.0.0: a Row/Column that centers
+// its cross axis, written by an older server, no longer decodes (it was "center" for both).
 
 // Two-dimensional alignment (for Box, AsyncImage, Popup)
 alignToTopStart()   alignToTopCenter()   alignToTopEnd()

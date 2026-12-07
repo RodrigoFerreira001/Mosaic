@@ -34,7 +34,8 @@ Run through OpenSpec, one change per line, in this order. The Compose/Material 3
   new **`RichText` tile**: a string plus `TextSpan`s (style, paragraph, URL and clickable links, inline icons), the
   builder form that computes the ranges, and the `OnTextLinkClick(tag)` trigger. Part of 2.0.0.
 - [ ] **`parity-containers`** — Box, Column, Row, FlowRow, LazyColumn, LazyRow, Grid, FlexBox, Card, Carousel, Pager,
-  PullToRefresh, SelectionContainer: content padding, reverse layout, scroll options, Card colors, elevation, border
+  PullToRefresh, SelectionContainer (**breaking**, part of 2.0.0: the wire names of the centered `Row` and `Column`
+  alignments become `center_vertically` and `center_horizontally`, so a child's `align` can be any alignment): content padding, reverse layout, scroll options, Card colors, elevation, border
   and enabled; **long press on the remaining containers** (`FlowRow`, `FlexBox`, `LazyColumn`, `LazyRow`, `Card`,
   `Carousel`, `Pager`; `Modifier.styledWith` already takes `onLongClick`); **`LocalBoxScope`** (eight tiles are a
   `Box` under the hood and none publishes a scope, so children cannot reach `BoxScope.align` or `matchParentSize`;

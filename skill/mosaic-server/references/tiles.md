@@ -842,7 +842,7 @@ Renders a Compose `Column` stacking `tiles` vertically, spaced by `arrangement` 
 | `tiles` | `List<TileSchema>` | required | Children, stacked vertically. |
 | `filterChildrenByTerm` | `String?` | `null` | When set, only renders children whose `searchableTerms` contain this term (case-insensitive substring); children without `searchableTerms` are filtered out. |
 | `arrangement` | `ArrangementSchema.Vertical` | `arrangeVerticallyToTop()` | Spacing between children along the main axis. |
-| `alignment` | `AlignmentSchema.Horizontal` | `alignHorizontallyToStart()` | Cross-axis alignment. |
+| `alignment` | `AlignmentSchema.Horizontal` | `alignHorizontallyToStart()` | Cross-axis alignment. **Breaking in 2.0.0:** the centered value's wire name is now `center_horizontally` (was `center`); a payload from an older server that centers a `Column` no longer decodes. |
 | `scrollable` | `Boolean` | `false` | Whether the column can be scrolled vertically. |
 
 **DSL example:**
@@ -868,7 +868,7 @@ Renders a Compose `LazyColumn` over `tiles` — one lazy item per child, keyed b
 | `tiles` | `List<TileSchema>` | required | Children, virtualized. |
 | `filterChildrenByTerm` | `String?` | `null` | Same substring filter as `Column`. |
 | `arrangement` | `ArrangementSchema.Vertical` | `arrangeVerticallyToTop()` | Spacing between items. |
-| `alignment` | `AlignmentSchema.Horizontal` | `alignHorizontallyToStart()` | Cross-axis alignment. |
+| `alignment` | `AlignmentSchema.Horizontal` | `alignHorizontallyToStart()` | Cross-axis alignment. **Breaking in 2.0.0:** the centered value's wire name is now `center_horizontally` (was `center`); a payload from an older server that centers a `Column` no longer decodes. |
 | `scrollThreshold` | `Int?` | `null` | Infinite-scroll pagination guard — see Notes. |
 | `considerLoadingItemAtEndOnThresholdReached` | `Boolean` | `true` | Requires the list to have grown by more than one item to re-fire the threshold trigger, accounting for a trailing loading placeholder. |
 | `displayScrollbar` | `Boolean` | `false` | Draws a vertical scrollbar on the trailing edge — honoured on every platform, typically useful on desktop/web. |
@@ -895,7 +895,7 @@ Horizontal counterpart of `LazyColumn` — same virtualization, pagination and s
 | `tiles` | `List<TileSchema>` | required | Children, virtualized. |
 | `filterChildrenByTerm` | `String?` | `null` | Same substring filter. |
 | `arrangement` | `ArrangementSchema.Horizontal` | `arrangeHorizontallyToStart()` | Spacing between items. |
-| `alignment` | `AlignmentSchema.Vertical` | `alignVerticallyToTop()` | Cross-axis alignment. |
+| `alignment` | `AlignmentSchema.Vertical` | `alignVerticallyToTop()` | Cross-axis alignment. **Breaking in 2.0.0:** the centered value's wire name is now `center_vertically` (was `center`); a payload from an older server that centers a `Row` no longer decodes. |
 | `scrollThreshold` | `Int?` | `null` | Same pagination guard as `LazyColumn`. |
 | `considerLoadingItemAtEndOnThresholdReached` | `Boolean` | `true` | Same as `LazyColumn`. |
 | `displayScrollbar` | `Boolean` | `false` | Draws a horizontal scrollbar along the bottom edge. |
@@ -922,7 +922,7 @@ Renders a Compose `Row` laying `tiles` out horizontally, spaced by `arrangement`
 | `tiles` | `List<TileSchema>` | required | Children, laid out horizontally. |
 | `filterChildrenByTerm` | `String?` | `null` | Same substring filter as `Column`. |
 | `arrangement` | `ArrangementSchema.Horizontal` | `arrangeHorizontallyToStart()` | Spacing between children. |
-| `alignment` | `AlignmentSchema.Vertical` | `alignVerticallyToTop()` | Cross-axis alignment. |
+| `alignment` | `AlignmentSchema.Vertical` | `alignVerticallyToTop()` | Cross-axis alignment. **Breaking in 2.0.0:** the centered value's wire name is now `center_vertically` (was `center`); a payload from an older server that centers a `Row` no longer decodes. |
 | `scrollable` | `Boolean` | `false` | Whether the row can be scrolled horizontally. |
 
 **DSL example:**

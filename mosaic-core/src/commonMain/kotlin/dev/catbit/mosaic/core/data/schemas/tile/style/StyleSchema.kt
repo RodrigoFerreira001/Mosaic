@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.style
 
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -11,11 +12,24 @@ import kotlinx.serialization.Serializable
  * 1. [windowInsets] — padding to avoid overlapping system UI (status bar, nav bar, IME…)
  * 2. [margin] — outer spacing around the tile (applied as `Modifier.padding` outside the size)
  * 3. [size] — width and height constraints
- * 4. [clip] — shape clip applied before background, so the background respects the shape
- * 5. [background] — fill: solid color or gradient, with an optional alpha
- * 6. onClick (injected by tile, not part of this schema)
- * 7. [border] — drawn over the background, after clip
- * 8. [padding] — inner spacing between the border and content
+ * 4. [align] and [matchParentSize] — how the tile sits in its parent (see below)
+ * 5. [clip] — shape clip applied before background, so the background respects the shape
+ * 6. [background] — fill: solid color or gradient, with an optional alpha
+ * 7. onClick (injected by tile, not part of this schema)
+ * 8. [border] — drawn over the background, after clip
+ * 9. [padding] — inner spacing between the border and content
+ *
+ * **Position in the parent:** [align] and [matchParentSize] are the Compose `Modifier.align` and
+ * `BoxScope.matchParentSize`, and like [SizeSchema.Behavior.Horizontal.Weight] they depend on the tile's
+ * direct parent.
+ * - [align] is resolved by its kind: an [AlignmentSchema.TwoDimensional] positions the tile inside a `Box`
+ *   (and inside a tile that is a `Box` under the hood: `PullToRefresh`, `Shimmer`, `AdaptiveVisibility`,
+ *   `Popup`), an [AlignmentSchema.Horizontal] positions it across a `Column`, an [AlignmentSchema.Vertical]
+ *   across a `Row`. A kind that does not fit the parent, a parent of another kind and `null` leave the tile
+ *   placed as its parent places it; nothing fails.
+ * - [matchParentSize] set to `true` gives the tile the size of the `Box` it is in, measured after the other
+ *   children, so it never enlarges the box (a scrim over an image, for example). In any other parent, and
+ *   when `null`, [size] decides.
  *
  * **Notes:**
  * - [size] is the only mandatory field; all others are optional.
@@ -35,7 +49,9 @@ data class StyleSchema(
     @SerialName("background") val background: BackgroundSchema? = null,
     @SerialName("border") val border: BorderSchema? = null,
     @SerialName("clip") val clip: ClipSchema? = null,
-    @SerialName("windowInsets") val windowInsets: WindowInsetsSchema? = null
+    @SerialName("windowInsets") val windowInsets: WindowInsetsSchema? = null,
+    @SerialName("align") val align: AlignmentSchema? = null,
+    @SerialName("matchParentSize") val matchParentSize: Boolean? = null
 ) {
     companion object {
         fun default() = StyleSchema(

@@ -8,14 +8,21 @@ import kotlinx.serialization.Serializable
  * Alignment value for positioning children inside a container tile.
  *
  * Three sub-interfaces exist for different container types:
- * - [Vertical] — used as the `alignment` parameter of a `ColumnTile` (cross-axis, horizontal alignment).
+ * - [Vertical] — used as the `alignment` parameter of a `RowTile` (cross-axis, vertical alignment).
  *   Maps to `Alignment.Vertical`: [Vertical.Top] → `Alignment.Top`, [Vertical.Center] → `Alignment.CenterVertically`,
  *   [Vertical.Bottom] → `Alignment.Bottom`.
- * - [Horizontal] — used as the `alignment` parameter of a `RowTile` (cross-axis, vertical alignment).
+ * - [Horizontal] — used as the `alignment` parameter of a `ColumnTile` (cross-axis, horizontal alignment).
  *   Maps to `Alignment.Horizontal`: [Horizontal.Start] → `Alignment.Start`, [Horizontal.Center] → `Alignment.CenterHorizontally`,
  *   [Horizontal.End] → `Alignment.End`.
  * - [TwoDimensional] — used as the `contentAlignment` of a `BoxTile`. Maps to `Alignment` (e.g.
  *   [TwoDimensional.Center] → `Alignment.Center`, [TwoDimensional.TopStart] → `Alignment.TopStart`).
+ *
+ * **Wire names:** every leaf has a wire name unique across the whole hierarchy, so [AlignmentSchema] itself can be
+ * the type of a field (`StyleSchema.align`) and the kind is told from the name alone. The centers are
+ * `"center_vertically"` ([Vertical.Center]), `"center_horizontally"` ([Horizontal.Center]) and `"center"`
+ * ([TwoDimensional.Center]). **Breaking in 2.0.0:** before it, [Vertical.Center] and [Horizontal.Center] were both
+ * `"center"`, so a `Row`, `Column`, `LazyRow` or `LazyColumn` payload that centers its cross axis, written by an
+ * older server, no longer decodes in a 2.0.0 client, and the reverse.
  *
  * **DSL helpers (mosaic-server):**
  * ```kotlin
@@ -48,7 +55,7 @@ sealed interface AlignmentSchema {
         data object Top : Vertical
 
         @Serializable
-        @SerialName("center")
+        @SerialName("center_vertically")
         data object Center : Vertical
 
         @Serializable
@@ -65,7 +72,7 @@ sealed interface AlignmentSchema {
         data object Start : Horizontal
 
         @Serializable
-        @SerialName("center")
+        @SerialName("center_horizontally")
         data object Center : Horizontal
 
         @Serializable

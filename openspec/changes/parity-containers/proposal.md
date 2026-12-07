@@ -6,7 +6,7 @@ The container tiles (`Box`, `Column`, `Row`, `FlowRow`, `LazyColumn`, `LazyRow`,
 
 ## What Changes
 
-- **Per-child alignment and `matchParentSize`**: `StyleSchema` gains `align: AlignmentSchema?`, resolved against the child's direct parent (a `Box` takes a two-dimensional alignment, a `Column` a horizontal one, a `Row` a vertical one; a variant that does not fit the parent is ignored, as `Weight` is outside a `Row`/`Column`), and `matchParentSize: Boolean?`, which fills the `Box` the child is in without growing it. A `LocalBoxScope` is published by every renderer whose children sit directly in a `Box`, and the other containers reset it.
+- **Per-child alignment and `matchParentSize`**: `StyleSchema` gains `align: AlignmentSchema?`, which needs the wire names of `AlignmentSchema` to be unique (see Breaking), resolved against the child's direct parent (a `Box` takes a two-dimensional alignment, a `Column` a horizontal one, a `Row` a vertical one; a variant that does not fit the parent is ignored, as `Weight` is outside a `Row`/`Column`), and `matchParentSize: Boolean?`, which fills the `Box` the child is in without growing it. A `LocalBoxScope` is published by every renderer whose children sit directly in a `Box`, and the other containers reset it.
 - **Long press** (`OnLongPress`) on `FlowRow`, `FlexBox`, `LazyColumn`, `LazyRow`, `Card`, `Carousel` and `Pager`, fired only when an event is declared for it.
 - **`Card`**: `shape`, `colors` (`CardColorsSchema`), `elevation` (`CardElevationSchema`), `border` (`BorderStrokeSchema`, not on the elevated kind) and `enabled`. A card is clickable only when it declares `OnClick` or `OnLongPress`; without either it is the non-clickable Compose card, so it no longer shows a ripple and a button role that did nothing.
 - **`LazyColumn` and `LazyRow`**: `contentPadding` (`PaddingSchema`), `reverseLayout`, `userScrollEnabled`.
@@ -15,7 +15,8 @@ The container tiles (`Box`, `Column`, `Row`, `FlowRow`, `LazyColumn`, `LazyRow`,
 - **`Box`**: `propagateMinConstraints`.
 - **`PullToRefresh`**: `enabled`, `threshold`, `contentAlignment` and an `indicator` child tile.
 - **Matrix correction**: the four width parameters of the carousels (`preferredItemWidth`, `minSmallItemWidth`, `maxSmallItemWidth`, `itemWidth`) are already carried by `Carousel.type`; the matrix lists them as `missing` and is corrected.
-- The tile catalog, skills, showroom pages and parity matrix are updated for the thirteen tiles and for the style fields, with a demo per new parameter. Every new field is optional, so a payload that omits them renders as before, except the `Card` clickability above. The framework version stays `2.0.0`.
+- **Breaking: two wire names change.** `AlignmentSchema.Vertical.Center` and `AlignmentSchema.Horizontal.Center` were both `"center"`, the same as `TwoDimensional.Center`, so the root `AlignmentSchema` could not be serialized and `StyleSchema.align` could not use it. They become `"center_vertically"` and `"center_horizontally"`; `"center"` stays the box center. A `Row`, `Column`, `LazyRow` or `LazyColumn` that centers its cross axis, written by an older server, no longer decodes in a 2.0.0 client, and a client's cached screens written before it must be refreshed. Accepted for 2.0.0, which reads only what a 2.0.0 server writes.
+- The tile catalog, skills, showroom pages and parity matrix are updated for the thirteen tiles and for the style fields, with a demo per new parameter. Every new field is optional, so a payload that omits them renders as before, except for the `Card` clickability above and the alignment wire names. The framework version stays `2.0.0`.
 
 ## Capabilities
 
@@ -33,7 +34,7 @@ None.
 
 - **Modules**: `mosaic-core` (`StyleSchema`, eight container schemas), `mosaic-server` (style DSL, eight builders), `mosaic-client` (the style modifiers, a new composition local, thirteen renderers, one holder), `sample-server` (the container detail pages).
 - **Rule 8 sync targets**: the thirteen tiles, `StyleSchema`, in KDoc, `tiles-catalog.md`, `skill/mosaic-server`, `skill/mosaic` and `architecture.md` for the scope mechanism, the showroom and the parity matrix.
-- **Compatibility**: additive, with one visible change: a `Card` with no click or long press event stops being clickable. A client older than this change cannot decode a screen that uses the new fields.
+- **Compatibility**: additive except for two changes: the wire names of the two centered alignments (breaking, see What Changes) and a `Card` with no click or long press event, which stops being clickable. A client older than this change cannot decode a screen that uses the new fields.
 - **Dependencies**: none added.
 
 ## Out of Scope

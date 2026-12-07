@@ -43,8 +43,19 @@ Every container whose children are composed directly inside a `Box` SHALL make t
 - **WHEN** a child of a `PullToRefresh` sets a two-dimensional alignment
 - **THEN** it is placed inside the container's box accordingly
 
-### Requirement: Older payloads render as before
-A payload written before this change SHALL decode and render the same as before.
+### Requirement: Alignment wire names are unique
+Every alignment value SHALL have a wire name unique across all alignment kinds, so that an alignment of any kind can be carried by one field and its kind told from the name alone, and the centers SHALL be `center_vertically` (a row's alignment), `center_horizontally` (a column's alignment) and `center` (a box's alignment).
+
+#### Scenario: Every value round-trips as the root type
+- **WHEN** each alignment value is encoded and decoded as an alignment of unknown kind
+- **THEN** the same value comes back
+
+#### Scenario: A centered row
+- **WHEN** a `Row` centers its cross axis
+- **THEN** its payload carries `center_vertically`, and a payload that carries `center` for that field does not decode
+
+### Requirement: Payloads without the new fields render as before
+A payload written before this change that does not center a `Row`, `Column`, `LazyRow` or `LazyColumn` SHALL decode and render the same as before.
 
 #### Scenario: A style without the new fields
 - **WHEN** a payload sets neither the alignment nor the flag on any tile
