@@ -7,6 +7,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.graphics.toPixelMap
@@ -213,7 +214,7 @@ class RichTextTileRendererTest {
 
         val layout = layoutOf(richText("Star ★ here", listOf(span)))
 
-        assertEquals("Star ★ here", layout.layoutInput.text.text)
+        assertEquals("Star \uFFFD here", layout.layoutInput.text.text)
         assertEquals(1, layout.placeholderRects.size)
         val rect = assertNotNull(layout.placeholderRects.single())
         assertEquals(20f, rect.width)
@@ -252,42 +253,102 @@ class RichTextTileRendererTest {
     }
 
     @Test
-    fun anInlineIconIsDrawnWholeAtItsOwnSizeAtEveryAlignment() {
-        listOf(16, 24, 32).forEach { size ->
-            val icon = IconSchema(name = "favorite", size = size, color = red)
-            val standalone = IconTileSchema(
-                id = "icon", events = persistentListOf(), style = wrapStyle, searchableTerms = null,
-                visibility = TileSchema.Visibility.VISIBLE, icon = icon
-            )
-            val reference = iconRedBounds { renderTile(IconTileRenderer, standalone) }
+    fun anInlineIconIsDrawnWholeAtItsOwnSizeAtEveryAlignmentAndDensity() {
+        listOf(1f, 2f, 3f).forEach { density ->
+            listOf(16, 24, 32).forEach { size ->
+                val icon = IconSchema(name = "favorite", size = size, color = red)
+                val standalone = IconTileSchema(
+                    id = "icon", events = persistentListOf(), style = wrapStyle, searchableTerms = null,
+                    visibility = TileSchema.Visibility.VISIBLE, icon = icon
+                )
+                val reference = iconRedBounds { renderTile(IconTileRenderer, standalone, density = density) }
 
-            PlaceholderVerticalAlignSchema.entries.forEach { align ->
-                val inline = iconRedBounds {
-                    renderTile(RichTextTileRenderer, richText("Ab * cd", listOf(TextSpan.InlineIcon(3, 4, icon, align))))
+                PlaceholderVerticalAlignSchema.entries.forEach { align ->
+                    listOf(null, "tag").forEach { tag ->
+                        val inline = iconRedBounds {
+                            renderTile(RichTextTileRenderer, richText("Ab * cd", listOf(TextSpan.InlineIcon(3, 4, icon, align, tag))), density = density)
+                        }
+
+                        val label = "density $density, size $size, $align, tag $tag, $reference vs $inline"
+                        assertTrue(kotlin.math.abs(reference.first - inline.first) <= 1, "width: $label")
+                        assertTrue(kotlin.math.abs(reference.second - inline.second) <= 1, "height: $label")
+                    }
                 }
-
-                assertTrue(kotlin.math.abs(reference.first - inline.first) <= 1, "width: size $size, $align, $reference vs $inline")
-                assertTrue(kotlin.math.abs(reference.second - inline.second) <= 1, "height: size $size, $align, $reference vs $inline")
             }
         }
     }
 
     @Test
-    fun tappingAnInlineIconCoveredByAClickableLinkFiresItsTag() {
+    fun tappingAnInlineIconWithATagFiresItsTag() {
         val received = mutableListOf<UIEvent>()
         val forInfo = events(EventTriggers.onTextLinkClick("info"))
-        val icon = IconSchema(name = "info", size = 24)
-        val spans = listOf(TextSpan.Clickable(6, 7, "info"), TextSpan.InlineIcon(6, 7, icon))
-        val tile = richText("Price ? here", spans, forInfo)
+        val tile = richText("Price Delivery details here", listOf(TextSpan.InlineIcon(6, 22, IconSchema(name = "info", size = 24), tag = "info")), forInfo)
 
         runComposeUiTest {
-            renderTile(RichTextTileRenderer, tile, onEvent = { received += it })
+            renderTile(RichTextTileRenderer, tile, onEvent = { received += it }, density = 3f)
             val rect = assertNotNull(layoutResult().placeholderRects.single())
             onNode(textNode).performTouchInput { click(rect.center) }
         }
 
         val fired = received.filterIsInstance<UIEvent.EventSchemaHolderUIEvent>().flatMap { it.events }
         assertEquals(forInfo, fired)
+    }
+
+    @Test
+    fun anInlineIconWithoutATagIsNotTappableAndKeepsItsDescription() {
+        val received = mutableListOf<UIEvent>()
+        val tile = richText("Price Delivery details here", listOf(TextSpan.InlineIcon(6, 22, IconSchema(name = "info", size = 24))), events(EventTriggers.onTextLinkClick("info")))
+
+        runComposeUiTest {
+            renderTile(RichTextTileRenderer, tile, onEvent = { received += it })
+            val rect = assertNotNull(layoutResult().placeholderRects.single())
+            onNode(textNode).performTouchInput { click(rect.center) }
+            onAllNodes(hasContentDescription("Delivery details")).assertCountEquals(1)
+        }
+
+        assertTrue(received.filterIsInstance<UIEvent.EventSchemaHolderUIEvent>().flatMap { it.events }.isEmpty())
+    }
+
+    @Test
+    fun aLinkAfterIconsWithLongAlternateTextStillCoversItsCharacters() {
+        val text = "Rating then Delivery then terms end"
+        val spans = listOf(
+            TextSpan.InlineIcon(0, 6, IconSchema(name = "star", size = 16)),
+            TextSpan.InlineIcon(12, 20, IconSchema(name = "info", size = 16)),
+            TextSpan.Clickable(26, 31, "terms"),
+            TextSpan.Style(26, 31, SpanStyleSchema(color = red)),
+            TextSpan.Style(0, 20, SpanStyleSchema(fontWeight = FontWeightSchema.BOLD))
+        )
+
+        val annotated = layoutOf(richText(text, spans)).layoutInput.text
+
+        assertEquals("\uFFFD then \uFFFD then terms end", annotated.text)
+        val link = annotated.getLinkAnnotations(0, annotated.length).single()
+        assertEquals("terms", annotated.text.substring(link.start, link.end))
+        val colored = annotated.spanStyles.single { it.item.color == redColor }
+        assertEquals("terms", annotated.text.substring(colored.start, colored.end))
+        val covering = annotated.spanStyles.single { it.item.fontWeight == FontWeight.Bold }
+        assertEquals("\uFFFD then \uFFFD", annotated.text.substring(covering.start, covering.end))
+    }
+
+    @Test
+    fun tappingALinkAfterIconsWithLongAlternateTextFiresItsTag() {
+        val received = mutableListOf<UIEvent>()
+        val forTerms = events(EventTriggers.onTextLinkClick("terms"))
+        val spans = listOf(
+            TextSpan.InlineIcon(0, 6, IconSchema(name = "star", size = 16)),
+            TextSpan.InlineIcon(12, 20, IconSchema(name = "info", size = 16)),
+            TextSpan.Clickable(26, 31, "terms")
+        )
+
+        runComposeUiTest {
+            renderTile(RichTextTileRenderer, richText("Rating then Delivery then terms end", spans, forTerms), onEvent = { received += it }, density = 3f)
+            val layout = layoutResult()
+            val center = layout.getBoundingBox(layout.layoutInput.text.text.indexOf("terms") + 2).center
+            onNode(textNode).performTouchInput { click(center) }
+        }
+
+        assertEquals(forTerms, received.filterIsInstance<UIEvent.EventSchemaHolderUIEvent>().flatMap { it.events })
     }
 
     @Test
@@ -303,7 +364,7 @@ class RichTextTileRendererTest {
 
         val layout = layoutOf(richText("abcdef", spans))
 
-        assertEquals("abcdef", layout.layoutInput.text.text)
+        assertEquals("\uFFFDdef", layout.layoutInput.text.text)
         assertEquals(1, layout.placeholderRects.size)
         assertTrue(layout.layoutInput.text.spanStyles.isEmpty())
     }

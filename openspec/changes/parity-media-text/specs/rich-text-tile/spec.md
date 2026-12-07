@@ -66,7 +66,7 @@ A link span SHALL be either a URL link or a clickable link, each optionally styl
 - **THEN** the link is drawn with that color while pressed
 
 ### Requirement: Inline icons
-An icon span SHALL replace the characters of its range with an icon drawn inline, whole and at the size its own icon schema gives it, in a square slot of exactly that size, aligned by an optional vertical alignment, and the characters it covers SHALL be the text assistive technology reads in its place.
+An icon span SHALL replace the characters of its range with an icon drawn inline, whole and at the size its own icon schema gives it, in a square slot of exactly that size, aligned by an optional vertical alignment, and the characters it covers SHALL be the icon's alternate text, which assistive technology reads as the description of the icon. An icon span MAY carry a tag, which makes the icon tappable.
 
 #### Scenario: Icon in a sentence
 - **WHEN** an icon span covers one character of the text
@@ -77,8 +77,12 @@ An icon span SHALL replace the characters of its range with an icon drawn inline
 - **THEN** the icon is drawn complete at that size, in a slot of that size, and no part of it is cut at any vertical alignment
 
 #### Scenario: A tappable icon
-- **WHEN** a clickable link covers the range of an icon span and the icon is tapped
-- **THEN** the link's tag fires `OnTextLinkClick`, so an inline icon is made tappable by covering it with a clickable link
+- **WHEN** an icon span carries a tag and the icon is tapped
+- **THEN** `OnTextLinkClick` fires with that tag, and an icon span without a tag does nothing when tapped
+
+#### Scenario: Long alternate text does not move other spans
+- **WHEN** an icon span covers sixteen characters and a link or a style span comes after it
+- **THEN** the link and the style cover the same characters of the text as before, and tapping the link fires its tag
 
 #### Scenario: Default size
 - **WHEN** the icon of an icon span has no size

@@ -582,7 +582,7 @@ The `ui-text` sources (`SpanStyle`, `ParagraphStyle`, `TextLinkStyles`, `LinkAnn
 | `width` | `TextUnit` | mapped | spans[InlineIcon].icon.size (the slot is a square of the icon's size) |
 | `height` | `TextUnit` | mapped | spans[InlineIcon].icon.size (the slot is a square of the icon's size) |
 | `placeholderVerticalAlign` | `PlaceholderVerticalAlign` | mapped | spans[InlineIcon].verticalAlign |
-| `children` | `@Composable (String) -> Unit` | mapped | spans[InlineIcon].icon |
+| `children` | `@Composable (String) -> Unit` | mapped | spans[InlineIcon].icon (a tagged icon is clickable through `tag`) |
 
 ## Icon
 

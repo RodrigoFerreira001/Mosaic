@@ -118,6 +118,22 @@ class RichTextTileSchemaBuilderTest {
     }
 
     @Test
+    fun anIconTagReachesTheSpanAndDefaultsToNone() {
+        val star = IconSchema(name = "star")
+
+        val tile = build {
+            RichText {
+                icon(star, alternateText = "Info", tag = "info")
+                append(" ")
+                icon(star, alternateText = "Plain")
+            }
+        }
+
+        assertEquals(TextSpan.InlineIcon(0, 4, star, null, "info"), tile.spans!![0])
+        assertNull((tile.spans!![1] as TextSpan.InlineIcon).tag)
+    }
+
+    @Test
     fun theBlockFormsOfTheLinksCoverEverythingAppended() {
         val tile = build {
             RichText {

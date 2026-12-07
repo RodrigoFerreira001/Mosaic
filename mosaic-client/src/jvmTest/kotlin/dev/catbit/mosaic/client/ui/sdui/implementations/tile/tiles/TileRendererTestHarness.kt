@@ -16,6 +16,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import dev.catbit.material_symbols.MaterialSymbolFontsConfig
 import dev.catbit.material_symbols.MaterialSymbolsRenderingScope
@@ -50,20 +52,24 @@ internal fun <T : TileSchema> ComposeUiTest.renderTile(
     tile: T,
     onEvent: (UIEvent) -> Unit = {},
     childRenderers: Map<KClass<out TileSchema>, TileRenderer<*>> = emptyMap(),
-    drawables: Map<String, DrawableResource>? = null
+    drawables: Map<String, DrawableResource>? = null,
+    density: Float? = null
 ) {
     setContent {
         val content: @Composable () -> Unit = {
-            MaterialTheme {
-                MaterialSymbolsRenderingScope(MaterialSymbolFontsConfig()) {
-                    CompositionLocalProvider(LocalTileRendererManager provides TileRendererManager(childRenderers)) {
-                        Box(Modifier.background(Color.White).padding(8.dp)) {
-                            val scope = TileRenderingScope(tile.id, tile.events, onEvent)
-                            with(renderer) { scope.Render(tile) }
+            val base: @Composable () -> Unit = {
+                MaterialTheme {
+                    MaterialSymbolsRenderingScope(MaterialSymbolFontsConfig()) {
+                        CompositionLocalProvider(LocalTileRendererManager provides TileRendererManager(childRenderers)) {
+                            Box(Modifier.background(Color.White).padding(8.dp)) {
+                                val scope = TileRenderingScope(tile.id, tile.events, onEvent)
+                                with(renderer) { scope.Render(tile) }
+                            }
                         }
                     }
                 }
             }
+            if (density == null) base() else CompositionLocalProvider(LocalDensity provides Density(density)) { base() }
         }
         if (drawables == null) {
             content()

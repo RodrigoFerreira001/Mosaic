@@ -194,15 +194,17 @@ class RichTextBuilderScope internal constructor() {
      *
      * @param icon The icon drawn inline, whole and at its own size (`size` of the [IconSchema]; 24 when it has none).
      * @param alternateText What a screen reader says for the icon; also the characters the icon replaces. Required, non-empty.
+     * @param tag Makes the icon tappable: a tap fires `onTextLinkClick(tag)`. Defaults to none (not tappable).
      * @param verticalAlign How the icon sits against the text line, [aboveBaselineInlineIconAlign] and the other `…InlineIconAlign` helpers. Defaults to none (above the baseline).
      */
     fun icon(
         icon: IconSchema,
         alternateText: String,
+        tag: String? = null,
         verticalAlign: PlaceholderVerticalAlignSchema? = null
     ) {
         require(alternateText.isNotEmpty()) { "An inline icon needs a non-empty alternate text" }
-        piece(alternateText) { start, end -> TextSpan.InlineIcon(start, end, icon, verticalAlign) }
+        piece(alternateText) { start, end -> TextSpan.InlineIcon(start, end, icon, verticalAlign, tag) }
     }
 }
 

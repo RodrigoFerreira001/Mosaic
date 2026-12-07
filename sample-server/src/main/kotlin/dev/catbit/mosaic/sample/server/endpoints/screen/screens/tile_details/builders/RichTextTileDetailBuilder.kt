@@ -41,7 +41,6 @@ import dev.catbit.mosaic.server.builder.text.centerTextAlign
 import dev.catbit.mosaic.server.builder.text.endTextAlign
 import dev.catbit.mosaic.server.builder.text.monospaceFontFamily
 import dev.catbit.mosaic.server.builder.text.lineThroughTextDecoration
-import dev.catbit.mosaic.server.builder.text.noneTextDecoration
 import dev.catbit.mosaic.server.builder.text.underlineTextDecoration
 import dev.catbit.mosaic.server.builder.text.semiBoldFontWeight
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
@@ -178,7 +177,7 @@ object RichTextTileDetailBuilder : TileDetailBuilder {
             }
 
             ShowroomSectionTitle("Inline icons")
-            ShowroomNote("An icon span replaces the characters of its range with an icon; those characters are what a screen reader says. The icon is drawn whole at the size of its own schema (16, 24, 32...; 24 when it has none), so size it with icon(name, size = ...).")
+            ShowroomNote("An icon span replaces the characters of its range with an icon; those characters are its alternate text, what a screen reader says for the icon. The icon is drawn whole at the size of its own schema (16, 24, 32...; 24 when it has none), so size it with icon(name, size = ...). Give it a tag to make it tappable: a tap fires OnTextLinkClick(tag).")
             ShowroomDemoCard(title = "Icons of size 16, 24 and 32 in a sentence, at three vertical alignments") {
                 RichText(typography = typographyBodyLarge()) {
                     append("Rate it ")
@@ -192,7 +191,7 @@ object RichTextTileDetailBuilder : TileDetailBuilder {
             }
 
             ShowroomSectionTitle("A complete example — a product card with a tappable info icon")
-            ShowroomNote("One RichText carries the whole product text: a title, a rating with an inline star, a price with a raised cents and a struck-through old price, a discount badge, and a delivery line. The info icon at its end is an inline icon wrapped in a clickable link: tapping it fires OnTextLinkClick(\"delivery_info\"), which opens a dialog (another RichText) with the details. The return policy link fires a different tag and shows a snackbar instead.")
+            ShowroomNote("One RichText carries the whole product text: a title, a rating with an inline star, a price with a raised cents and a struck-through old price, a discount badge, and a delivery line. The info icon at its end is an inline icon with a tag: tapping it fires OnTextLinkClick(\"delivery_info\"), which opens a dialog (another RichText) with the details. The return policy link fires a different tag and shows a snackbar instead.")
             ShowroomDemoCard(title = "Tap the info icon next to the delivery date, or the return policy link") {
                 Card(
                     kind = outlinedCard(),
@@ -282,9 +281,12 @@ object RichTextTileDetailBuilder : TileDetailBuilder {
                             append(" Free delivery by ")
                             bold("Friday, Dec 12")
                             append(" ")
-                            clickableLink(tag = "delivery_info", styles = textLinkStyles(style = spanStyle(textDecoration = noneTextDecoration()))) {
-                                icon(icon("info", size = 18, color = color(themeColorPrimary())), alternateText = "Delivery details", verticalAlign = centerInlineIconAlign())
-                            }
+                            icon(
+                                icon("info", size = 18, color = color(themeColorPrimary())),
+                                alternateText = "Delivery details",
+                                tag = "delivery_info",
+                                verticalAlign = centerInlineIconAlign()
+                            )
                             newLine()
                             newLine()
                             colored("Prices include VAT. Read our ", color(themeColorOnSurfaceVariant()))

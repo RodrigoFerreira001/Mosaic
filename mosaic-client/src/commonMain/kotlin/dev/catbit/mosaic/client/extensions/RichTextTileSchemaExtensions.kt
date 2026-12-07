@@ -1,5 +1,12 @@
 package dev.catbit.mosaic.client.extensions
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.runtime.Composable
@@ -108,9 +115,14 @@ class RichTextContent(
 
 /**
  * Folds this tile into a [RichTextContent]: the text with a `SpanStyle` for each style span, a `ParagraphStyle`
- * for each paragraph span, a link annotation for each URL or clickable link (a clickable one calls
- * [onLinkClick] with its tag), and, for each inline icon span, the characters of its range appended as inline
- * content so every index stays where the server put it.
+ * for each paragraph span and a link annotation for each URL or clickable link (a clickable one calls
+ * [onLinkClick] with its tag).
+ *
+ * Compose lays an inline icon out as a single character, whatever the length of the range it replaces, so each
+ * icon span is appended as one placeholder character and every other span is moved by the characters its icon
+ * ranges before it gave up: a link or a style after an icon with a long alternate text still lands on the
+ * characters the server meant. The alternate text of an icon is kept as the content description of its icon, and
+ * an icon with a tag calls [onLinkClick] with it when tapped.
  */
 @Composable
 fun RichTextTileSchema.toRichTextContent(onLinkClick: (tag: String) -> Unit): RichTextContent {
@@ -120,19 +132,21 @@ fun RichTextTileSchema.toRichTextContent(onLinkClick: (tag: String) -> Unit): Ri
         var cursor = 0
         icons.forEachIndexed { index, icon ->
             append(text.substring(cursor, icon.start))
-            appendInlineContent(inlineIconId(index), text.substring(icon.start, icon.end))
+            appendInlineContent(inlineIconId(index))
             cursor = icon.end
         }
         append(text.substring(cursor))
         spans.forEach { span ->
+            val start = icons.collapsedStart(span.start)
+            val end = icons.collapsedEnd(span.end)
             when (span) {
-                is TextSpan.Style -> addStyle(span.style.toSpanStyle(), span.start, span.end)
-                is TextSpan.Paragraph -> addStyle(span.style.toParagraphStyle(), span.start, span.end)
-                is TextSpan.Url -> addLink(LinkAnnotation.Url(span.url, span.styles?.toTextLinkStyles()), span.start, span.end)
+                is TextSpan.Style -> addStyle(span.style.toSpanStyle(), start, end)
+                is TextSpan.Paragraph -> addStyle(span.style.toParagraphStyle(), start, end)
+                is TextSpan.Url -> addLink(LinkAnnotation.Url(span.url, span.styles?.toTextLinkStyles()), start, end)
                 is TextSpan.Clickable -> addLink(
                     LinkAnnotation.Clickable(span.tag, span.styles?.toTextLinkStyles()) { onLinkClick(span.tag) },
-                    span.start,
-                    span.end
+                    start,
+                    end
                 )
                 is TextSpan.InlineIcon -> Unit
             }
@@ -142,6 +156,7 @@ fun RichTextTileSchema.toRichTextContent(onLinkClick: (tag: String) -> Unit): Ri
     val inlineContent = icons.mapIndexed { index, span ->
         val iconSize = span.icon.size ?: DEFAULT_ICON_SIZE
         val slot = with(density) { iconSize.dp.toSp() }
+        val description = text.substring(span.start, span.end)
         inlineIconId(index) to InlineTextContent(
             Placeholder(
                 width = slot,
@@ -149,10 +164,40 @@ fun RichTextTileSchema.toRichTextContent(onLinkClick: (tag: String) -> Unit): Ri
                 placeholderVerticalAlign = span.verticalAlign?.toPlaceholderVerticalAlign() ?: PlaceholderVerticalAlign.AboveBaseline
             )
         ) {
-            Icon(schema = span.icon.copy(size = iconSize))
+            val tag = span.tag
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (tag == null) Modifier
+                        else Modifier.clickable(onClickLabel = description, role = Role.Button) { onLinkClick(tag) }
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    schema = span.icon.copy(size = iconSize),
+                    modifier = Modifier.wrapContentSize(unbounded = true),
+                    contentDescription = description
+                )
+            }
         }
     }.toMap()
     return RichTextContent(annotated, inlineContent)
+}
+
+private fun List<TextSpan.InlineIcon>.collapsedStart(position: Int) = collapsed(position, isEnd = false)
+
+private fun List<TextSpan.InlineIcon>.collapsedEnd(position: Int) = collapsed(position, isEnd = true)
+
+private fun List<TextSpan.InlineIcon>.collapsed(position: Int, isEnd: Boolean): Int {
+    var given = 0
+    for (icon in this) {
+        when {
+            position >= icon.end -> given += icon.end - icon.start - 1
+            position > icon.start -> return icon.start - given + if (isEnd) 1 else 0
+        }
+    }
+    return position - given
 }
 
 private fun inlineIconId(index: Int) = "mosaic-inline-icon-$index"

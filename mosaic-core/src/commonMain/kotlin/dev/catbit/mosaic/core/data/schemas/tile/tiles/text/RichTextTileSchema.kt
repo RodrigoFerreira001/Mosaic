@@ -46,13 +46,13 @@ import kotlinx.serialization.Serializable
  * - [TextSpan.Url] — a link that opens [TextSpan.Url.url] in the platform when activated.
  * - [TextSpan.Clickable] — a link that carries a [TextSpan.Clickable.tag] and fires `OnTextLinkClick` with it
  *   when activated.
- * - [TextSpan.InlineIcon] — an icon drawn inline in place of the characters of its range (the text assistive
- *   technology reads); two icon spans must not overlap.
+ * - [TextSpan.InlineIcon] — an icon drawn inline in place of the characters of its range (its alternate text,
+ *   read by assistive technology), optionally tappable through a tag; two icon spans must not overlap.
  *
  * **Triggers dispatched:**
  * - `OnClickEventTrigger` — when tapped, only if an event for it is declared.
  * - `OnLongPressEventTrigger` — when long pressed, only if an event for it is declared.
- * - `OnTextLinkClickEventTrigger` — when a [TextSpan.Clickable] link is activated; the trigger carries the
+ * - `OnTextLinkClickEventTrigger` — when a [TextSpan.Clickable] link is activated or a [TextSpan.InlineIcon] with a tag is tapped; the trigger carries the
  *   link's tag, so an event is wired to one tag (two links with one tag run the same events).
  *
  * A tile is interactive only when it declares an event for the matching trigger, so a tile with neither
@@ -149,8 +149,10 @@ data class RichTextTileSchema(
          * An icon drawn inline in place of the range, the Compose `InlineTextContent` with a `Placeholder`. The icon
          * is drawn whole, at the size its own [IconSchema] gives it (`16`, `24`, `32`, ...; `24` when it has none),
          * in a square slot of exactly that size, so nothing is cut. [verticalAlign] defaults to
-         * [PlaceholderVerticalAlignSchema.ABOVE_BASELINE]. An icon span has no click of its own: to make the icon
-         * tappable, cover its range with a [Clickable] span, and a tap on the icon fires that link's tag.
+         * [PlaceholderVerticalAlignSchema.ABOVE_BASELINE]. The characters of the range are the icon's alternate
+         * text: they are the description assistive technology reads for the icon, and the client lays the icon out
+         * as one character, shifting every other span accordingly. When [tag] is set the icon is tappable: a tap
+         * fires `OnTextLinkClick` with that tag, exactly like a [Clickable] link.
          */
         @Serializable
         @SerialName("inlineIcon")
@@ -158,7 +160,8 @@ data class RichTextTileSchema(
             @SerialName("start") override val start: Int,
             @SerialName("end") override val end: Int,
             @SerialName("icon") val icon: IconSchema,
-            @SerialName("verticalAlign") val verticalAlign: PlaceholderVerticalAlignSchema? = null
+            @SerialName("verticalAlign") val verticalAlign: PlaceholderVerticalAlignSchema? = null,
+            @SerialName("tag") val tag: String? = null
         ) : TextSpan
     }
 
