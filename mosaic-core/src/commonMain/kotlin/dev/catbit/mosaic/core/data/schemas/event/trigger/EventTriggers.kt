@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.core.data.schemas.event.trigger
 
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTooltipDismissEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.InlineEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAsyncImageLoadFailureEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAsyncImageLoadStartEventTrigger
@@ -164,6 +165,7 @@ object EventTriggers {
     fun onTimePickerOpen() = OnTimePickerOpenEventTrigger
     fun onTimePickerClose() = OnTimePickerCloseEventTrigger
     fun onTimeSelected() = OnTimeSelectedEventTrigger
+    fun onTooltipDismiss() = OnTooltipDismissEventTrigger
     fun onUncheck() = OnUncheckEventTrigger
     fun onUploadProgress() = OnUploadProgressEventTrigger
     fun onWidthBreakpointSatisfied() = OnWidthBreakpointSatisfiedEventTrigger

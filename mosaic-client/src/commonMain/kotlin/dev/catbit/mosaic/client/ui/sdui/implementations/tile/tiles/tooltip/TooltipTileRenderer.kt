@@ -1,5 +1,8 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.tooltip
 
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.client.extensions.toDp
+import dev.catbit.mosaic.client.extensions.callbackFor
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
@@ -35,19 +38,32 @@ object TooltipTileRenderer : TileRenderer<TooltipTileSchema> {
                 )
             }
 
+            val dismissCallback = callbackFor(EventTriggers.onTooltipDismiss(), events)
+
             TooltipBox(
                 modifier = Modifier
                     .visible(isVisible())
                     .styledWith(style),
                 positionProvider = positionProvider,
                 state = tooltipState,
+                onDismissRequest = dismissCallback?.let { callback ->
+                    {
+                        tooltipState.dismiss()
+                        callback()
+                    }
+                },
+                focusable = focusable ?: false,
+                enableUserInput = enableUserInput ?: true,
+                hasAction = hasAction ?: false,
                 tooltip = {
                     PlainTooltip(
                         caretShape = if (showCaret) TooltipDefaults.caretShape() else null,
                         maxWidth = maxWidth?.dp ?: TooltipDefaults.plainTooltipMaxWidth,
                         shape = shape?.toComposeShape() ?: TooltipDefaults.plainTooltipContainerShape,
                         contentColor = contentColor?.toComposeColor() ?: TooltipDefaults.plainTooltipContentColor,
-                        containerColor = containerColor?.toComposeColor() ?: TooltipDefaults.plainTooltipContainerColor
+                        containerColor = containerColor?.toComposeColor() ?: TooltipDefaults.plainTooltipContainerColor,
+                        tonalElevation = tonalElevation?.toDp() ?: 0.dp,
+                        shadowElevation = shadowElevation?.toDp() ?: 0.dp
                     ) {
                         Text(text)
                     }

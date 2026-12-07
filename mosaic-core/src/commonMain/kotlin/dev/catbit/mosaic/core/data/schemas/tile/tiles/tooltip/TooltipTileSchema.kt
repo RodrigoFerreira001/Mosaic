@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.tooltip
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTooltipDismissEventTrigger
 import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
@@ -22,15 +24,26 @@ import kotlinx.serialization.Serializable
  * [showCaret] toggles the little pointer arrow, and [maxWidth], [shape], [contentColor] and
  * [containerColor] each override the corresponding `TooltipDefaults` value when non-null.
  *
- * **Triggers dispatched:** none. The tile emits no trigger of its own, so any `events` declared
- * on it are never fired — wire events on the wrapped tiles instead.
+ * [tonalElevation] and [shadowElevation] raise the tooltip surface (none when `null`).
+ *
+ * **Input behavior:** [enableUserInput] `false` stops a long press, a hover or a keyboard focus on the anchor from
+ * showing the tooltip (`true` when `null`). [focusable] `true` makes the tooltip consume touch while shown and move
+ * accessibility focus into it (`false` when `null`), and [hasAction] tells Material that the tooltip contains an
+ * action, which forces it focusable for assistive technology (`false` when `null`).
+ *
+ * **Triggers dispatched:**
+ * - `OnTooltipDismissEventTrigger` — fired when the user taps outside the tooltip while it is shown, which dismisses
+ *   it, and only if an event for it is declared. A tooltip that goes away on its own, for example when its anchor
+ *   is no longer pressed, does not fire it.
+ *
+ * Any other `events` declared on the tile are never fired — wire events on the wrapped tiles instead.
  *
  * **Notes:** [style] and [visibility] apply to the `TooltipBox` itself — that is, to the anchor
  * — not to the tooltip surface, whose look is controlled by the fields above. Only plain
  * tooltips are supported; there is no rich tooltip variant with a title and actions.
  */
 @Immutable
-@Triggers([])
+@Triggers([OnTooltipDismissEventTrigger::class])
 @Serializable
 @SerialName("Tooltip")
 data class TooltipTileSchema(
@@ -47,7 +60,12 @@ data class TooltipTileSchema(
     @SerialName("maxWidth") val maxWidth: Int?,
     @SerialName("shape") val shape: ShapeSchema?,
     @SerialName("contentColor") val contentColor: ColorSchema?,
-    @SerialName("containerColor") val containerColor: ColorSchema?
+    @SerialName("containerColor") val containerColor: ColorSchema?,
+    @SerialName("tonalElevation") val tonalElevation: ElevationSchema? = null,
+    @SerialName("shadowElevation") val shadowElevation: ElevationSchema? = null,
+    @SerialName("focusable") val focusable: Boolean? = null,
+    @SerialName("enableUserInput") val enableUserInput: Boolean? = null,
+    @SerialName("hasAction") val hasAction: Boolean? = null
 ) : TileSchema {
 
     @Serializable

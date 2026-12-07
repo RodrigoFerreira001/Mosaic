@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.server.builder.tile.builders.tooltip
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
@@ -44,7 +45,12 @@ internal class TooltipTileSchemaBuilder(
     private val maxWidth: Int?,
     private val shape: ShapeSchema?,
     private val contentColor: ColorSchema?,
-    private val containerColor: ColorSchema?
+    private val containerColor: ColorSchema?,
+    private val tonalElevation: ElevationSchema?,
+    private val shadowElevation: ElevationSchema?,
+    private val focusable: Boolean?,
+    private val enableUserInput: Boolean?,
+    private val hasAction: Boolean?
 ) : TileSchemaBuilder<TooltipTileSchema>() {
 
     override fun build() = TooltipTileSchema(
@@ -61,7 +67,12 @@ internal class TooltipTileSchemaBuilder(
         maxWidth = maxWidth,
         shape = shape,
         contentColor = contentColor,
-        containerColor = containerColor
+        containerColor = containerColor,
+        tonalElevation = tonalElevation,
+        shadowElevation = shadowElevation,
+        focusable = focusable,
+        enableUserInput = enableUserInput,
+        hasAction = hasAction
     )
 }
 
@@ -74,7 +85,8 @@ internal class TooltipTileSchemaBuilder(
  * [containerColor] each override the corresponding Material default when non-null. [style] and
  * [visibility] apply to the anchor, not to the tooltip surface, whose look is controlled by the
  * fields above. Only plain tooltips are supported — there is no rich variant with a title and
- * actions. Dispatches no triggers at all — wire events on the wrapped [tiles] instead.
+ * actions. Dispatches `onTooltipDismiss` when the user taps outside the shown tooltip, only when an event for it is
+ * declared; wire any other events on the wrapped [tiles].
  *
  * @param id Unique identifier of the tile. Defaults to a random id.
  * @param style Layout/appearance modifiers applied to the anchor (size, padding, background, etc).
@@ -88,7 +100,12 @@ internal class TooltipTileSchemaBuilder(
  * @param shape Corner shape of the tooltip surface. Defaults to none (Material default).
  * @param contentColor Color of the tooltip's text. Defaults to none (Material default).
  * @param containerColor Background color of the tooltip surface. Defaults to none (Material default).
- * @param events Events owned by this tile. Never fired, since the tile dispatches no triggers.
+ * @param tonalElevation Tonal elevation of the tooltip surface built with `elevation(...)`. Defaults to none (0dp).
+ * @param shadowElevation Shadow elevation of the tooltip surface built with `elevation(...)`. Defaults to none (0dp).
+ * @param focusable Whether the tooltip consumes touch while shown and takes accessibility focus. Defaults to `null`, which is `false`.
+ * @param enableUserInput Whether a long press, hover or keyboard focus on the anchor shows the tooltip. Defaults to `null`, which is `true`.
+ * @param hasAction Whether the tooltip contains an action, which forces it focusable for assistive technology. Defaults to `null`, which is `false`.
+ * @param events Events owned by this tile, wired to its trigger (`onTooltipDismiss`).
  * @param tiles Child tiles forming the anchor the tooltip is attached to.
  */
 fun TileSchemaBuilderScope.Tooltip(
@@ -104,6 +121,11 @@ fun TileSchemaBuilderScope.Tooltip(
     shape: ShapeSchema? = null,
     contentColor: ColorSchema? = null,
     containerColor: ColorSchema? = null,
+    tonalElevation: ElevationSchema? = null,
+    shadowElevation: ElevationSchema? = null,
+    focusable: Boolean? = null,
+    enableUserInput: Boolean? = null,
+    hasAction: Boolean? = null,
     events: EventSchemaBuilderScope.() -> Unit = {},
     tiles: TileSchemaBuilderScope.() -> Unit,
 ) {
@@ -122,7 +144,12 @@ fun TileSchemaBuilderScope.Tooltip(
             maxWidth = maxWidth,
             shape = shape,
             contentColor = contentColor,
-            containerColor = containerColor
+            containerColor = containerColor,
+            tonalElevation = tonalElevation,
+            shadowElevation = shadowElevation,
+            focusable = focusable,
+            enableUserInput = enableUserInput,
+            hasAction = hasAction
         )
     )
 }

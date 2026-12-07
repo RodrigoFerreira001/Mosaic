@@ -1,5 +1,8 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.style.elevation
+import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
@@ -28,7 +31,8 @@ object TooltipTileDetailBuilder : TileDetailBuilder {
                 description = "Wraps an anchor tile and shows text on long-press/hover — the gesture is handled " +
                     "entirely by the client, with no server-side state. Unlike Menu/Popup, Tooltip has no " +
                     "server-controlled expanded — it's purely client-side. text, position, and appearance " +
-                    "(shape/colors) are fixed in the schema, not reactive to events."
+                    "(shape, colors, elevations) are fixed in the schema. The only event is OnTooltipDismiss, " +
+                    "fired when the user taps outside a shown tooltip."
             )
 
             ShowroomSectionTitle("Interactive demo")
@@ -46,6 +50,37 @@ object TooltipTileDetailBuilder : TileDetailBuilder {
                     Tooltip(text = "End", position = tooltipPositionEnd(), showCaret = true) {
                         IconButton(icon = icon("arrow_forward"))
                     }
+                }
+            }
+
+            ShowroomSectionTitle("tonalElevation, shadowElevation")
+            ShowroomDemoCard(title = "A tooltip raised with 6dp of tonal and 8dp of shadow elevation") {
+                Tooltip(text = "Raised", tonalElevation = elevation(6), shadowElevation = elevation(8)) {
+                    IconButton(icon = icon("layers"))
+                }
+            }
+
+            ShowroomSectionTitle("enableUserInput, focusable, hasAction")
+            ShowroomDemoCard(title = "enableUserInput = false: this tooltip never shows from a long press or hover; focusable and hasAction describe an actionable tooltip to assistive technology") {
+                Row(arrangement = arrangeHorizontallySpacedBy(16)) {
+                    Tooltip(text = "You will not see this", enableUserInput = false) {
+                        IconButton(icon = icon("visibility_off"))
+                    }
+                    Tooltip(text = "Press and hold", focusable = true, hasAction = true) {
+                        IconButton(icon = icon("accessibility"))
+                    }
+                }
+            }
+
+            ShowroomSectionTitle("OnTooltipDismiss")
+            ShowroomDemoCard(title = "Show the tooltip, then tap outside it: the event fires and a snackbar confirms") {
+                Tooltip(
+                    text = "Tap outside me",
+                    events = {
+                        DisplaySnackbar(trigger = EventTriggers.onTooltipDismiss(), message = "Tooltip dismissed")
+                    }
+                ) {
+                    IconButton(icon = icon("touch_app"))
                 }
             }
 

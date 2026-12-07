@@ -53,14 +53,14 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | Badge | feedback | 4 | 0 | 0 | parity-feedback |
 | Menu | feedback | 19 | 0 | 2 | parity-feedback |
 | Popup | feedback | 5 | 0 | 0 | parity-feedback |
-| Tooltip | feedback | 10 | 7 | 1 | parity-feedback |
+| Tooltip | feedback | 17 | 0 | 1 | parity-feedback |
 | SearchBar | feedback | 2 | 6 | 0 | parity-feedback |
 | CircularProgressIndicator | feedback | 6 | 0 | 0 | parity-feedback |
 | LinearProgressIndicator | feedback | 5 | 0 | 0 | parity-feedback |
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (49 tiles)** | | 473 | 44 | 44 | |
+| **Total (49 tiles)** | | 480 | 37 | 44 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -1166,7 +1166,7 @@ Renders a `Box` for the anchor `tiles`; `Popup` positions the `popupTiles`.
 
 ## Tooltip
 
-Schema `TooltipTileSchema`, serial name `Tooltip`, package `tooltip`. Fields: `tiles`, `text`, `position`, `spacing`, `showCaret`, `maxWidth`, `shape`, `contentColor`, `containerColor`.
+Schema `TooltipTileSchema`, serial name `Tooltip`, package `tooltip`. Fields: `tiles`, `text`, `position`, `spacing`, `showCaret`, `maxWidth`, `shape`, `contentColor`, `containerColor`, `tonalElevation`, `shadowElevation`, `focusable`, `enableUserInput`, `hasAction`.
 
 ### `TooltipBox`  ·  source: Tooltip.kt:165
 
@@ -1176,10 +1176,10 @@ Schema `TooltipTileSchema`, serial name `Tooltip`, package `tooltip`. Fields: `t
 | `tooltip` | `@Composable TooltipScope.() -> Unit` | mapped | text |
 | `state` | `TooltipState` | not-serializable | hoisted state |
 | `modifier` | `Modifier` | mapped | style |
-| `onDismissRequest` | `(() -> Unit)?` | missing | parity-feedback |
-| `focusable` | `Boolean` | missing | parity-feedback |
-| `enableUserInput` | `Boolean` | missing | parity-feedback |
-| `hasAction` | `Boolean` | missing | parity-feedback |
+| `onDismissRequest` | `(() -> Unit)?` | mapped | events (OnTooltipDismiss; passing it replaces Material's own dismissal, so the renderer dismisses the state too) |
+| `focusable` | `Boolean` | mapped | focusable |
+| `enableUserInput` | `Boolean` | mapped | enableUserInput |
+| `hasAction` | `Boolean` | mapped | hasAction |
 | `content` | `@Composable () -> Unit` | mapped | tiles |
 
 ### `PlainTooltip`  ·  source: Tooltip.kt:340
@@ -1187,13 +1187,13 @@ Schema `TooltipTileSchema`, serial name `Tooltip`, package `tooltip`. Fields: `t
 | Parameter | Type | Status | Carried by / planned change |
 |---|---|---|---|
 | `modifier` | `Modifier` | mapped | style |
-| `caretShape` | `(Shape)?` | missing | parity-feedback |
+| `caretShape` | `(Shape)?` | mapped | showCaret (the default caret shape; a custom one is not serializable) |
 | `maxWidth` | `Dp` | mapped | maxWidth |
 | `shape` | `Shape` | mapped | shape |
 | `contentColor` | `Color` | mapped | contentColor |
 | `containerColor` | `Color` | mapped | containerColor |
-| `tonalElevation` | `Dp` | missing | parity-feedback |
-| `shadowElevation` | `Dp` | missing | parity-feedback |
+| `tonalElevation` | `Dp` | mapped | tonalElevation |
+| `shadowElevation` | `Dp` | mapped | shadowElevation |
 | `content` | `@Composable () -> Unit` | mapped | tiles |
 
 ## SearchBar

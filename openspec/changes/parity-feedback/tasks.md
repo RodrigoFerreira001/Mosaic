@@ -26,11 +26,11 @@
 
 ## 4. Tooltip
 
-- [ ] 4.1 Confirm in the Material 3 `1.12.0-alpha03` sources that `TooltipBox.onDismissRequest` reports a user dismissal, then in `mosaic-core` add `OnTooltipDismissEventTrigger` (registered in `MosaicSerializer` and `EventTriggers`, listed in the tile's `@Triggers`) and `tonalElevation`, `shadowElevation`, `focusable`, `enableUserInput` and `hasAction` to `TooltipTileSchema`, all `= null`, with KDoc; verify with core tests (including `TriggerRegistryTest`) that the tile round-trips with and without the fields, an untouched tile encodes none, an older payload decodes and the trigger is registered; pause and ask if the dismissal cannot be reported.
-- [ ] 4.2 Add the parameters to the `Tooltip` builder and DSL with KDoc; verify with a `mosaic-server` test that each reaches the schema and an untouched tooltip has none.
-- [ ] 4.3 Wire the parameters in `TooltipTileRenderer` and fire `OnTooltipDismiss` from `onDismissRequest` only when an event for it is declared; verify the client compiles and the existing client tests pass.
-- [ ] 4.4 Add `jvmTest` tests: `enableUserInput = false` not showing the tooltip on a hover or long press, the dismiss trigger firing when the tooltip is dismissed and not firing without a declared event, the elevations being accepted and an untouched tooltip rendering as before; verify they pass.
-- [ ] 4.5 Sync the docs of the tile and the trigger: catalog entry and skill reference, the matrix rows flipped to `mapped` (the caret row through `showCaret`), and the showroom page with a demo per parameter; verify every new field and the trigger appear in each of them.
+- [x] 4.1 Confirm in the Material 3 `1.12.0-alpha03` sources that `TooltipBox.onDismissRequest` reports a user dismissal, then in `mosaic-core` add `OnTooltipDismissEventTrigger` (registered in `MosaicSerializer` and `EventTriggers`, listed in the tile's `@Triggers`) and `tonalElevation`, `shadowElevation`, `focusable`, `enableUserInput` and `hasAction` to `TooltipTileSchema`, all `= null`, with KDoc; verify with core tests (including `TriggerRegistryTest`) that the tile round-trips with and without the fields, an untouched tile encodes none, an older payload decodes and the trigger is registered; pause and ask if the dismissal cannot be reported.
+- [x] 4.2 Add the parameters to the `Tooltip` builder and DSL with KDoc; verify with a `mosaic-server` test that each reaches the schema and an untouched tooltip has none.
+- [x] 4.3 Wire the parameters in `TooltipTileRenderer` and fire `OnTooltipDismiss` from `onDismissRequest` only when an event for it is declared; verify the client compiles and the existing client tests pass.
+- [x] 4.4 Add `jvmTest` tests: `enableUserInput = false` not showing the tooltip on a hover or long press, the dismiss trigger firing when the tooltip is dismissed and not firing without a declared event, the elevations being accepted and an untouched tooltip rendering as before; verify they pass.
+- [x] 4.5 Sync the docs of the tile and the trigger: catalog entry and skill reference, the matrix rows flipped to `mapped` (the caret row through `showCaret`), and the showroom page with a demo per parameter; verify every new field and the trigger appear in each of them.
 
 ## 5. SearchBar
 

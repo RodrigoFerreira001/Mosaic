@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.core.serialization
 
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTooltipDismissEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.data.AccessModeSchema
 import dev.catbit.mosaic.core.data.schemas.event.data.DataSourceSchema
@@ -1179,6 +1180,7 @@ class MosaicSerializer(
                 OnTimePickerOpenEventTrigger::class to OnTimePickerOpenEventTrigger.serializer(),
                 OnTimePickerCloseEventTrigger::class to OnTimePickerCloseEventTrigger.serializer(),
                 OnTimeSelectedEventTrigger::class to OnTimeSelectedEventTrigger.serializer(),
+                OnTooltipDismissEventTrigger::class to OnTooltipDismissEventTrigger.serializer(),
                 OnTrailingIconClickEventTrigger::class to OnTrailingIconClickEventTrigger.serializer(),
                 OnUncheckEventTrigger::class to OnUncheckEventTrigger.serializer(),
                 OnUploadProgressEventTrigger::class to OnUploadProgressEventTrigger.serializer(),

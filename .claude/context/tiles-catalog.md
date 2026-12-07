@@ -1634,6 +1634,11 @@ Wraps `tiles` in a Material 3 `TooltipBox` showing a `PlainTooltip` with `text`.
 | `shape` | `ShapeSchema?` | `null` | Overrides the tooltip surface's shape. |
 | `contentColor` | `ColorSchema?` | `null` | Overrides the tooltip text color. |
 | `containerColor` | `ColorSchema?` | `null` | Overrides the tooltip surface color. |
+| `tonalElevation` | `ElevationSchema?` | `null` (0dp) | Tonal elevation of the tooltip surface, `elevation(...)`. |
+| `shadowElevation` | `ElevationSchema?` | `null` (0dp) | Shadow elevation of the tooltip surface, `elevation(...)`. |
+| `focusable` | `Boolean?` | `null` (`false`) | `true` makes the tooltip consume touch while shown and move accessibility focus into it. |
+| `enableUserInput` | `Boolean?` | `null` (`true`) | `false` stops a long press, hover or keyboard focus on the anchor from showing the tooltip. |
+| `hasAction` | `Boolean?` | `null` (`false`) | Tells Material the tooltip contains an action, which forces it focusable for assistive technology. |
 
 **DSL example:**
 ```kotlin
@@ -1642,6 +1647,6 @@ Tooltip(text = "Copies the invite link", position = tooltipPositionBelow()) {
 }
 ```
 
-**Triggers fired:** none. `events` declared on this tile are never fired — wire events on the wrapped tiles instead.
+**Triggers fired:** `OnTooltipDismiss` — when the user taps outside the shown tooltip, which dismisses it, and only if an event for it is declared (a tooltip that goes away on its own does not fire it). Other `events` declared on this tile are never fired — wire events on the wrapped tiles.
 
 **Notes:** `style`/`visibility` apply to the `TooltipBox` (the anchor), not to the tooltip surface — that's controlled by `shape`/`contentColor`/`containerColor` above. Only plain tooltips are supported, no rich variant with a title/actions.
