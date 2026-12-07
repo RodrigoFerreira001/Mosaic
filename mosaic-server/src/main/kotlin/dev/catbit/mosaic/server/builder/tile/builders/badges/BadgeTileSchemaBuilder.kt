@@ -33,10 +33,12 @@ internal class BadgeTileSchemaBuilder(
  * Renders a Material 3 badge. When [content] is non-null it is shown as the badge's text label
  * and the badge takes its larger, pill-shaped form; when `null` the badge is the small empty
  * dot. This is a standalone badge, not attached to a sibling tile — position it yourself, e.g.
- * inside a `Box` aligned over the tile it decorates. Dispatches no triggers and is not clickable.
+ * inside a `Box` aligned over the tile it decorates. Dispatches `onClick` on a tap and
+ * `onLongPress` on a long press, and only when an event for the trigger is declared — a badge
+ * with neither is not clickable.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.
- * @param events Events owned by this tile. Never fired, since the badge dispatches no triggers.
+ * @param events Events owned by this tile, wired to its triggers (`onClick`, `onLongPress`).
  * @param style Layout/appearance modifiers (size, padding, background, etc).
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.

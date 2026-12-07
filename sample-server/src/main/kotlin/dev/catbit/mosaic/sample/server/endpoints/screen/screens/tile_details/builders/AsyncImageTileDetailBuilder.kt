@@ -2,6 +2,7 @@ package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.bu
 
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.AsyncImageTileSchema
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
@@ -19,6 +20,7 @@ import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.FlowRow
 import dev.catbit.mosaic.server.builder.tile.builders.image.AsyncImage
+import dev.catbit.mosaic.server.builder.tile.builders.image.urlImageModel
 import dev.catbit.mosaic.server.builder.tile.builders.image.cropContentScale
 import dev.catbit.mosaic.server.builder.tile.builders.image.fillBoundsContentScale
 import dev.catbit.mosaic.server.builder.tile.builders.image.fillHeightContentScale
@@ -117,6 +119,34 @@ object AsyncImageTileDetailBuilder : TileDetailBuilder {
                             )
                         }
                     }
+                }
+            }
+
+            ShowroomSectionTitle("Tappable — OnClick and OnLongPress")
+            ShowroomNote("A tile is tappable only when it declares an event for the trigger; one with neither has no click target. Tap it, then press and hold it, and watch the status.")
+            ShowroomDemoCard(title = "One tile, an event per trigger, a status that follows") {
+                Column(arrangement = arrangeVerticallySpacedBy(12)) {
+                    AsyncImage(
+                        id = "async_image_tap",
+                        model = urlImageModel("https://picsum.photos/id/237/200/200"),
+                        contentDescription = "A dog",
+                        style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) },
+                        events = {
+                            UpdateTiles(
+                                trigger = EventTriggers.onClick(),
+                                updates = {
+                                    update(tileId = "async_image_tap_status", updateData = inlineTileUpdateData("text" to "Tapped"))
+                                }
+                            )
+                            UpdateTiles(
+                                trigger = EventTriggers.onLongPress(),
+                                updates = {
+                                    update(tileId = "async_image_tap_status", updateData = inlineTileUpdateData("text" to "Long pressed"))
+                                }
+                            )
+                        }
+                    )
+                    SimpleText(id = "async_image_tap_status", text = "Nothing yet")
                 }
             }
 

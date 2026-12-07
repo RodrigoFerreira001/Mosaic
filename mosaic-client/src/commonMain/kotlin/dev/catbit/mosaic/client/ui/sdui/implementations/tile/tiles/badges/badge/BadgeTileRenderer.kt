@@ -5,6 +5,8 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import dev.catbit.mosaic.client.extensions.onClick
+import dev.catbit.mosaic.client.extensions.onLongPress
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
@@ -20,7 +22,11 @@ object BadgeTileRenderer : TileRenderer<BadgeTileSchema> {
             Badge(
                 modifier = Modifier
                     .visible(isVisible())
-                    .styledWith(style)
+                    .styledWith(
+                        style = style,
+                        onClick = onClick(events),
+                        onLongClick = onLongPress(events)
+                    )
             ) {
                 content?.let {
                     Text(it)

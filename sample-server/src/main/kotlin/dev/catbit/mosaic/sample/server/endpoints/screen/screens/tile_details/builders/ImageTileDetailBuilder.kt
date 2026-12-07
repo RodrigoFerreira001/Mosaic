@@ -1,5 +1,8 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
+import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
@@ -135,6 +138,34 @@ object ImageTileDetailBuilder : TileDetailBuilder {
                             }
                         }
                     }
+                }
+            }
+
+            ShowroomSectionTitle("Tappable — OnClick and OnLongPress")
+            ShowroomNote("A tile is tappable only when it declares an event for the trigger; one with neither has no click target. Tap it, then press and hold it, and watch the status.")
+            ShowroomDemoCard(title = "One tile, an event per trigger, a status that follows") {
+                Column(arrangement = arrangeVerticallySpacedBy(12)) {
+                    Image(
+                        id = "image_tap",
+                        resourceName = "mosaic_logo",
+                        contentDescription = "Mosaic logo",
+                        style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) },
+                        events = {
+                            UpdateTiles(
+                                trigger = EventTriggers.onClick(),
+                                updates = {
+                                    update(tileId = "image_tap_status", updateData = inlineTileUpdateData("text" to "Tapped"))
+                                }
+                            )
+                            UpdateTiles(
+                                trigger = EventTriggers.onLongPress(),
+                                updates = {
+                                    update(tileId = "image_tap_status", updateData = inlineTileUpdateData("text" to "Long pressed"))
+                                }
+                            )
+                        }
+                    )
+                    SimpleText(id = "image_tap_status", text = "Nothing yet")
                 }
             }
 

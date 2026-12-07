@@ -2,6 +2,8 @@ package dev.catbit.mosaic.core.data.schemas.tile.tiles.image
 
 import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnClickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnLongPressEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
@@ -17,14 +19,19 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * [contentScale] maps onto the Compose `ContentScale` of the same name, and
  * [contentDescription], [alpha] and [alignment] are forwarded as-is.
  *
- * **Triggers dispatched:** none. The tile emits no trigger of its own and is not clickable, so
- * any `events` declared on it are never fired.
+ * **Triggers dispatched:**
+ * - `OnClickEventTrigger` — when tapped, only if an event for it is declared.
+ * - `OnLongPressEventTrigger` — when long pressed, only if an event for it is declared.
+ *
+ * **Interaction:** the tile becomes tappable when it declares an event for the matching trigger — `OnClick`
+ * on a tap, `OnLongPress` on a long press — and only then, so a tile with neither renders exactly as it always
+ * did, with no click target. Set a content description when a tile is made tappable, so a screen reader can name it.
  *
  * **Notes:** use [AsyncImageTileSchema] for images that come from the network or from raw bytes;
  * this tile can only show assets that ship with the client.
  */
 @Immutable
-@Triggers([])
+@Triggers([OnClickEventTrigger::class, OnLongPressEventTrigger::class])
 @Serializable
 @SerialName("Image")
 data class ImageTileSchema(

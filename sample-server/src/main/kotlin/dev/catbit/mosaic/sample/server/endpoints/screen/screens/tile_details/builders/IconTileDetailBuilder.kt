@@ -1,5 +1,9 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
+import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
+import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
@@ -33,7 +37,9 @@ object IconTileDetailBuilder : TileDetailBuilder {
         ShowroomScaffold {
             ShowroomHero(
                 description = "Renders a single Material Symbols icon using Mosaic's Icon composable, " +
-                    "resolved from an IconSchema — no interaction of its own. Use Icon for decorative or " +
+                    "resolved from an IconSchema. By default it does not respond to touch: declare an OnClick or " +
+                    "OnLongPress event to make it tappable, and set a contentDescription so a screen reader can name it. " +
+                    "Use Icon for decorative or " +
                     "informative elements that don't respond to touch — a status indicator, a marker next to " +
                     "text, an icon inside a Row. For clickable icons, use IconButton or wrap the icon in a " +
                     "Button. The IconSchema is built with the icon(name, color, size, style) helper, where " +
@@ -74,6 +80,42 @@ object IconTileDetailBuilder : TileDetailBuilder {
                         Icon(icon = icon("settings", size = 36, style = sharpIcon()))
                         SimpleText(text = "sharpIcon()", typography = typographyLabelMedium())
                     }
+                }
+            }
+
+            ShowroomSectionTitle("Tappable — OnClick and OnLongPress")
+            ShowroomNote("A tile is tappable only when it declares an event for the trigger; one with neither has no click target. Tap it, then press and hold it, and watch the status.")
+            ShowroomDemoCard(title = "One tile, an event per trigger, a status that follows") {
+                Column(arrangement = arrangeVerticallySpacedBy(12)) {
+                    Icon(
+                        id = "icon_tap",
+                        icon = icon("favorite", size = 32, color = color(themeColorError())),
+                        contentDescription = "Favorite",
+                        events = {
+                            UpdateTiles(
+                                trigger = EventTriggers.onClick(),
+                                updates = {
+                                    update(tileId = "icon_tap_status", updateData = inlineTileUpdateData("text" to "Tapped"))
+                                }
+                            )
+                            UpdateTiles(
+                                trigger = EventTriggers.onLongPress(),
+                                updates = {
+                                    update(tileId = "icon_tap_status", updateData = inlineTileUpdateData("text" to "Long pressed"))
+                                }
+                            )
+                        }
+                    )
+                    SimpleText(id = "icon_tap_status", text = "Nothing yet")
+                }
+            }
+
+            ShowroomSectionTitle("contentDescription")
+            ShowroomNote("The text a screen reader reads for the icon. Left out, the icon has no description, which is right for a decorative one.")
+            ShowroomDemoCard(title = "A decorative icon, and the same icon with a description") {
+                Row(arrangement = arrangeHorizontallySpacedBy(20), alignment = alignVerticallyToCenter()) {
+                    Icon(icon = icon("verified", size = 32))
+                    Icon(icon = icon("verified", size = 32), contentDescription = "Verified account")
                 }
             }
 

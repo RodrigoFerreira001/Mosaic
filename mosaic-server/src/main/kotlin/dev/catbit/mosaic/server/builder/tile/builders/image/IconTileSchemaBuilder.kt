@@ -17,7 +17,8 @@ internal class IconTileSchemaBuilder(
     private val style: StyleSchemaBuilderScope.() -> Unit,
     private val searchableTerms: List<String>?,
     private val visibility: TileSchema.Visibility,
-    private val icon: IconSchema
+    private val icon: IconSchema,
+    private val contentDescription: String?
 ) : TileSchemaBuilder<IconTileSchema>() {
 
     override fun build() = IconTileSchema(
@@ -26,23 +27,26 @@ internal class IconTileSchemaBuilder(
         style = StyleSchemaBuilderScope().apply(style).buildStyle(),
         searchableTerms = searchableTerms?.toImmutableList(),
         visibility = visibility,
-        icon = icon
+        icon = icon,
+        contentDescription = contentDescription
     )
 }
 
 /**
  * Renders a single Material Symbol described by [icon], honouring its name, color, size and
  * style. This is the standalone icon tile — its `style` is applied to the icon's own layout
- * node. Dispatches no triggers at all — not even `onDisplay` — and is not clickable, so any
- * `events` declared on it are never fired. Use `IconButton` for a tappable icon, or wrap this
- * tile in a clickable container.
+ * node. Dispatches `onClick` on a tap and `onLongPress` on a long press, and only when an event
+ * for the trigger is declared — a tile with neither is not clickable. Set [contentDescription]
+ * when the tile is made tappable. Use `IconButton` for a tappable icon with the Material button
+ * styling.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.
- * @param events Events owned by this tile. Never fired, since the tile dispatches no triggers.
+ * @param events Events owned by this tile, wired to its triggers (`onClick`, `onLongPress`).
  * @param style Layout/appearance modifiers (size, padding, background, etc). Defaults to wrapping its content.
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.
  * @param icon Material Symbol rendered by this tile.
+ * @param contentDescription Text assistive technology reads for the icon. Defaults to none.
  */
 fun TileSchemaBuilderScope.Icon(
     id: String = randomId(),
@@ -55,7 +59,8 @@ fun TileSchemaBuilderScope.Icon(
     },
     visibility: TileSchema.Visibility = visible(),
     searchableTerms: List<String>? = null,
-    icon: IconSchema
+    icon: IconSchema,
+    contentDescription: String? = null
 ) {
     addBuilder(
         IconTileSchemaBuilder(
@@ -64,7 +69,8 @@ fun TileSchemaBuilderScope.Icon(
             style = style,
             searchableTerms = searchableTerms,
             visibility = visibility,
-            icon = icon
+            icon = icon,
+            contentDescription = contentDescription
         )
     )
 }

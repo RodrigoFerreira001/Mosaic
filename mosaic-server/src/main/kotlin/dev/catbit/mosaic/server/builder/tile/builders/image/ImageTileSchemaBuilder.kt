@@ -42,12 +42,14 @@ internal class ImageTileSchemaBuilder(
 /**
  * Renders a Compose `Image` from a drawable bundled with the client application. [resourceName]
  * is looked up in the app's `DrawableResourcesHolder`; when no resource is registered under that
- * name **nothing is rendered at all** — there is no fallback and no error trigger. Dispatches no
- * triggers and is not clickable. Use `AsyncImage` for images that come from the network or from
+ * name **nothing is rendered at all** — there is no fallback and no error trigger. Dispatches
+ * `onClick` on a tap and `onLongPress` on a long press, and only when an event for the trigger is
+ * declared — a tile with neither is not clickable; set [contentDescription] when it is made
+ * tappable. Use `AsyncImage` for images that come from the network or from
  * raw bytes — this tile can only show assets that ship with the client.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.
- * @param events Events owned by this tile. Never fired, since the tile dispatches no triggers.
+ * @param events Events owned by this tile, wired to its triggers (`onClick`, `onLongPress`).
  * @param style Layout/appearance modifiers (size, padding, background, etc).
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.

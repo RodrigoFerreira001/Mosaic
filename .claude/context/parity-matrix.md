@@ -25,7 +25,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | DatePicker | inputs | 22 | 1 | 3 | parity-inputs |
 | TimePicker | inputs | 19 | 1 | 1 | parity-inputs |
 | SimpleText | media-text | 17 | 0 | 1 | parity-media-text |
-| Icon | media-text | 3 | 1 | 0 | parity-media-text |
+| Icon | media-text | 4 | 0 | 0 | parity-media-text |
 | Image | media-text | 6 | 1 | 0 | parity-media-text |
 | AsyncImage | media-text | 8 | 4 | 0 | parity-media-text |
 | Box | containers | 3 | 1 | 0 | parity-containers |
@@ -59,7 +59,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (48 tiles)** | | 339 | 125 | 41 | |
+| **Total (48 tiles)** | | 340 | 124 | 41 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -494,7 +494,9 @@ SimpleText is the single tile behind every `Text` the renderers use for labels.
 
 ## Icon
 
-Schema `IconTileSchema`, serial name `Icon`, package `image`. Fields: `icon`.
+Schema `IconTileSchema`, serial name `Icon`, package `image`. Fields: `icon`, `contentDescription`.
+
+Interaction: the tile fires `OnClick` and `OnLongPress` through `Modifier.styledWith`, each only when the tile declares an event for it; the composable has no click parameter of its own, so this is not a row of the table.
 
 The renderer calls Mosaic's own icon composable (`ui/composables/icon`, material-symbols), not the M3 `Icon`; the M3 overloads are listed as the reference for parity.
 
@@ -503,13 +505,15 @@ The renderer calls Mosaic's own icon composable (`ui/composables/icon`, material
 | Parameter | Type | Status | Carried by / planned change |
 |---|---|---|---|
 | `imageVector` | `ImageVector` | mapped | icon (name, style) |
-| `contentDescription` | `String?` | missing | parity-media-text |
+| `contentDescription` | `String?` | mapped | contentDescription |
 | `modifier` | `Modifier` | mapped | style |
 | `tint` | `Color` | mapped | icon.color |
 
 ## Image
 
 Schema `ImageTileSchema`, serial name `Image`, package `image`. Fields: `resourceName`, `contentDescription`, `contentScale`, `alpha`, `alignment`.
+
+Interaction: the tile fires `OnClick` and `OnLongPress` through `Modifier.styledWith`, each only when the tile declares an event for it; the composable has no click parameter of its own, so this is not a row of the table.
 
 ### `Image`  ·  source: unverified
 
@@ -526,6 +530,8 @@ Schema `ImageTileSchema`, serial name `Image`, package `image`. Fields: `resourc
 ## AsyncImage
 
 Schema `AsyncImageTileSchema`, serial name `AsyncImage`, package `image`. Fields: `model`, `contentDescription`, `contentScale`, `alpha`, `clipToBounds`, `alignment`.
+
+Interaction: the tile fires `OnClick` and `OnLongPress` through `Modifier.styledWith`, each only when the tile declares an event for it; the composable has no click parameter of its own, so this is not a row of the table.
 
 ### `AsyncImage`  ·  source: unverified
 
@@ -985,6 +991,8 @@ Tab badges use `BadgedBox`; see the Badge entry.
 ## Badge
 
 Schema `BadgeTileSchema`, serial name `Badge`, package `badges`. Fields: `content`.
+
+Interaction: the tile fires `OnClick` and `OnLongPress` through `Modifier.styledWith`, each only when the tile declares an event for it; the composable has no click parameter of its own, so this is not a row of the table.
 
 Tabs wraps a tab icon or label in `BadgedBox`, whose parameters are `badge`, `modifier`, `content`.
 

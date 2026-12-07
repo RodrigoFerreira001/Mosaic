@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import coil3.compose.AsyncImage
 import dev.catbit.mosaic.client.extensions.toAlignment
 import dev.catbit.mosaic.client.extensions.toContentScale
+import dev.catbit.mosaic.client.extensions.onClick
+import dev.catbit.mosaic.client.extensions.onLongPress
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
@@ -35,7 +37,11 @@ object AsyncImageTileRenderer : TileRenderer<AsyncImageTileSchema> {
             AsyncImage(
                 modifier = Modifier
                     .visible(isVisible())
-                    .styledWith(style),
+                    .styledWith(
+                        style = style,
+                        onClick = onClick(events),
+                        onLongClick = onLongPress(events)
+                    ),
                 onLoading = { triggerEvent(EventTriggers.onAsyncImageLoadStart()) },
                 onError = { triggerEvent(EventTriggers.onAsyncImageLoadFailure()) },
                 onSuccess = { triggerEvent(EventTriggers.onAsyncImageLoadSuccess()) },

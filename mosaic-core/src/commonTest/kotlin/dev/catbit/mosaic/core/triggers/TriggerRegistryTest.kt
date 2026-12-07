@@ -73,7 +73,7 @@ class TriggerRegistryTest {
 
     @Test
     fun aTileThatFiresNothingHasAnEmptyRow() {
-        assertEquals(emptyList(), assertNotNull(BuiltInTriggerRegistry["Badge"]).fired)
+        assertEquals(emptyList(), assertNotNull(BuiltInTriggerRegistry["Text"]).fired)
     }
 
     @Test

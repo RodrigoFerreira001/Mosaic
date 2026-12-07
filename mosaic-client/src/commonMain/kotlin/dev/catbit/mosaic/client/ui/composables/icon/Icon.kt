@@ -52,12 +52,14 @@ fun Icon(
  * @param filled whether to use the filled variant of the icon — not part of [IconSchema] itself, so
  * it's a separate parameter, `false` by default.
  * @param modifier applied to the rendered glyph.
+ * @param contentDescription text assistive technology reads for the icon; `null` leaves it without one.
  */
 @Composable
 fun Icon(
     schema: IconSchema,
     filled: Boolean = false,
     modifier: Modifier = Modifier,
+    contentDescription: String? = null,
 ) {
     with(schema) {
         Icon(
@@ -66,7 +68,8 @@ fun Icon(
             name = name,
             tint = color?.toComposeColor(),
             size = size?.dp,
-            style = style.toMaterialSymbolStyle()
+            style = style.toMaterialSymbolStyle(),
+            contentDescription = contentDescription
         )
     }
 }

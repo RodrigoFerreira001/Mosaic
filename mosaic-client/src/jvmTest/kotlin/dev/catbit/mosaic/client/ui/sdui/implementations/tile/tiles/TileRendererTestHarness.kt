@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,12 +21,16 @@ import dev.catbit.material_symbols.MaterialSymbolFontsConfig
 import dev.catbit.material_symbols.MaterialSymbolsRenderingScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalTileRendererManager
+import dev.catbit.mosaic.client.ui.sdui.foundation.resources.DrawableResourcesHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRendererManager
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
+import org.jetbrains.compose.resources.DrawableResource
+import org.koin.compose.KoinApplication
+import org.koin.dsl.module
 import kotlin.reflect.KClass
 
 internal val wrapStyle = StyleSchema(
@@ -43,17 +48,27 @@ internal fun <T : TileSchema> ComposeUiTest.renderTile(
     renderer: TileRenderer<T>,
     tile: T,
     onEvent: (UIEvent) -> Unit = {},
-    childRenderers: Map<KClass<out TileSchema>, TileRenderer<*>> = emptyMap()
+    childRenderers: Map<KClass<out TileSchema>, TileRenderer<*>> = emptyMap(),
+    drawables: Map<String, DrawableResource>? = null
 ) {
     setContent {
-        MaterialTheme {
-            MaterialSymbolsRenderingScope(MaterialSymbolFontsConfig()) {
-                CompositionLocalProvider(LocalTileRendererManager provides TileRendererManager(childRenderers)) {
-                    Box(Modifier.background(Color.White).padding(8.dp)) {
-                        val scope = TileRenderingScope(tile.id, tile.events, onEvent)
-                        with(renderer) { scope.Render(tile) }
+        val content: @Composable () -> Unit = {
+            MaterialTheme {
+                MaterialSymbolsRenderingScope(MaterialSymbolFontsConfig()) {
+                    CompositionLocalProvider(LocalTileRendererManager provides TileRendererManager(childRenderers)) {
+                        Box(Modifier.background(Color.White).padding(8.dp)) {
+                            val scope = TileRenderingScope(tile.id, tile.events, onEvent)
+                            with(renderer) { scope.Render(tile) }
+                        }
                     }
                 }
+            }
+        }
+        if (drawables == null) {
+            content()
+        } else {
+            KoinApplication(application = { modules(module { single { DrawableResourcesHolder(drawables) } }) }) {
+                content()
             }
         }
     }

@@ -614,13 +614,21 @@ Renders a single Material Symbol described by `icon` — its name, color, size a
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
 | `icon` | `IconSchema` | required | Material Symbol name, color, size and style. |
+| `contentDescription` | `String?` | `null` | Text assistive technology reads for the icon. `null` leaves the icon without a description. |
 
 **DSL example:**
 ```kotlin
 Icon(id = "star", icon = icon(name = "star", color = color(ColorSchema.Theme.Color.PRIMARY)))
+
+Icon(
+    id = "favorite",
+    icon = icon(name = "favorite"),
+    contentDescription = "Add to favorites",
+    events = { /* Trigger events on OnClick */ }
+)
 ```
 
-**Triggers fired:** none — not even `OnDisplay`. Not clickable; use `IconButton` for a tappable icon, or wrap this tile in a clickable container.
+**Triggers fired:** `OnClick` (tapped) and `OnLongPress` (long pressed), each only when the tile declares an event for it — a tile is interactive only when it declares an event for the matching trigger, so a tile with neither renders with no click target; set a content description when a tile is made tappable. No `OnDisplay`. Use `IconButton` for a tappable icon with the Material button styling.
 
 **Notes:** `style` defaults to wrap-content on both axes.
 
@@ -647,7 +655,7 @@ Image(
 )
 ```
 
-**Triggers fired:** none — not clickable.
+**Triggers fired:** `OnClick` (tapped) and `OnLongPress` (long pressed), each only when the tile declares an event for it — a tile is interactive only when it declares an event for the matching trigger, so a tile with neither renders with no click target; set a content description when a tile is made tappable.
 
 **Notes:** use `AsyncImage` for images from the network or raw bytes — this tile can only show assets bundled with the client app.
 
@@ -682,9 +690,9 @@ AsyncImage(
 )
 ```
 
-**Triggers fired:** `OnAsyncImageLoadStart` (Coil enters loading state), `OnAsyncImageLoadSuccess` (decoded and drawn), `OnAsyncImageLoadFailure` (load failed) — all three can fire more than once over the tile's lifetime, including on every reload triggered by `model` changing.
+**Triggers fired:** `OnAsyncImageLoadStart` (Coil enters loading state), `OnAsyncImageLoadSuccess` (decoded and drawn), `OnAsyncImageLoadFailure` (load failed) — all three can fire more than once over the tile's lifetime, including on every reload triggered by `model` changing. Also `OnClick` (tapped) and `OnLongPress` (long pressed).
 
-**Notes:** not clickable, fires no `OnDisplay`. There's no built-in placeholder or error image — render one yourself by reacting to the load triggers.
+**Notes:** fires no `OnDisplay`. `OnClick` and `OnLongPress` are fired only when the tile declares an event for them — a tile is interactive only when it declares an event for the matching trigger, so a tile with neither renders with no click target; set a content description when a tile is made tappable. There's no built-in placeholder or error image — render one yourself by reacting to the load triggers.
 
 ## Containers & layout
 
@@ -1340,7 +1348,7 @@ Box(alignment = alignToTopEnd()) {
 }
 ```
 
-**Triggers fired:** none — not clickable.
+**Triggers fired:** `OnClick` (tapped) and `OnLongPress` (long pressed), each only when the tile declares an event for it — a tile is interactive only when it declares an event for the matching trigger, so a tile with neither renders with no click target; set a content description when a tile is made tappable.
 
 **Notes:** a standalone badge, **not** a `BadgedBox` — it doesn't attach itself to a sibling automatically. Position it yourself, typically inside a `Box` aligned over the tile it decorates (as in the example above).
 

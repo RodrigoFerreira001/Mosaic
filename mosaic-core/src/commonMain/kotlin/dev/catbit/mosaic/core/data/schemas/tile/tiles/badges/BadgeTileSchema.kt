@@ -2,6 +2,8 @@ package dev.catbit.mosaic.core.data.schemas.tile.tiles.badges
 
 import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnClickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnLongPressEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
@@ -14,14 +16,19 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * label and the badge takes its larger, pill-shaped form; when `null` the badge is the small
  * empty dot.
  *
- * **Triggers dispatched:** none. The badge emits no trigger and is not clickable, so any
- * `events` declared on it are never fired.
+ * **Triggers dispatched:**
+ * - `OnClickEventTrigger` — when tapped, only if an event for it is declared.
+ * - `OnLongPressEventTrigger` — when long pressed, only if an event for it is declared.
+ *
+ * **Interaction:** the tile becomes tappable when it declares an event for the matching trigger — `OnClick`
+ * on a tap, `OnLongPress` on a long press — and only then, so a tile with neither renders exactly as it always
+ * did, with no click target. Set a content description when a tile is made tappable, so a screen reader can name it.
  *
  * **Notes:** this tile is a standalone badge, not a `BadgedBox` — it does not attach itself to a
  * sibling. Position it yourself, e.g. inside a `Box` aligned over the tile it decorates.
  */
 @Immutable
-@Triggers([])
+@Triggers([OnClickEventTrigger::class, OnLongPressEventTrigger::class])
 @Serializable
 @SerialName("Badge")
 data class BadgeTileSchema(

@@ -47,12 +47,12 @@ internal class AsyncImageTileSchemaBuilder(
  * ([base64ImageModel], decoded on the client before being handed to Coil). Dispatches
  * `onAsyncImageLoadStart` / `onAsyncImageLoadSuccess` / `onAsyncImageLoadFailure` on every load
  * state change, including reloads triggered by a [model] change, so they may fire more than once
- * over the tile's lifetime. The tile is not clickable and fires no display trigger — wrap it in
- * a `Box` or `Card` for tap handling. There is no built-in placeholder or error image: render one
- * yourself by reacting to the load triggers.
+ * over the tile's lifetime. Also dispatches `onClick` on a tap and `onLongPress` on a long press,
+ * only when an event for the trigger is declared — a tile with neither is not clickable; set
+ * [contentDescription] when it is made tappable. It fires no display trigger.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.
- * @param events Events owned by this tile, wired to its triggers (load start, load success, load failure).
+ * @param events Events owned by this tile, wired to its triggers (load start, load success, load failure, `onClick`, `onLongPress`).
  * @param style Layout/appearance modifiers (size, padding, background, etc).
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.

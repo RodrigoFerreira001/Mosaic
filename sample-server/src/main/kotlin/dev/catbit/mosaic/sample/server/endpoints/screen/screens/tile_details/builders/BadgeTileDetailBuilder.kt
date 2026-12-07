@@ -1,6 +1,9 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.server.builder.placement.arrangeVerticallySpacedBy
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
+import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
@@ -63,6 +66,32 @@ object BadgeTileDetailBuilder : TileDetailBuilder {
                             UpdateTiles(trigger = EventTriggers.onClick(), updates = { update(tileId = "badge_demo", updateData = inlineTileUpdateData("content" to "99+")) })
                         }
                     )
+                }
+            }
+
+            ShowroomSectionTitle("Tappable — OnClick and OnLongPress")
+            ShowroomNote("A tile is tappable only when it declares an event for the trigger; one with neither has no click target. Tap it, then press and hold it, and watch the status.")
+            ShowroomDemoCard(title = "One tile, an event per trigger, a status that follows") {
+                Column(arrangement = arrangeVerticallySpacedBy(12)) {
+                    Badge(
+                        id = "badge_tap",
+                        content = "3",
+                        events = {
+                            UpdateTiles(
+                                trigger = EventTriggers.onClick(),
+                                updates = {
+                                    update(tileId = "badge_tap_status", updateData = inlineTileUpdateData("text" to "Tapped"))
+                                }
+                            )
+                            UpdateTiles(
+                                trigger = EventTriggers.onLongPress(),
+                                updates = {
+                                    update(tileId = "badge_tap_status", updateData = inlineTileUpdateData("text" to "Long pressed"))
+                                }
+                            )
+                        }
+                    )
+                    SimpleText(id = "badge_tap_status", text = "Nothing yet")
                 }
             }
 

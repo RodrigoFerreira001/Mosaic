@@ -2,6 +2,8 @@ package dev.catbit.mosaic.core.data.schemas.tile.tiles.image
 
 import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnClickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnLongPressEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAsyncImageLoadFailureEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAsyncImageLoadStartEventTrigger
@@ -23,13 +25,17 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * - `OnAsyncImageLoadStartEventTrigger` — when Coil enters its loading state.
  * - `OnAsyncImageLoadSuccessEventTrigger` — when the image has been decoded and drawn.
  * - `OnAsyncImageLoadFailureEventTrigger` — when the load fails.
+ * - `OnClickEventTrigger` — when tapped, only if an event for it is declared.
+ * - `OnLongPressEventTrigger` — when long pressed, only if an event for it is declared.
  *
- * These fire on every load state change, including reloads after the [model] changes, so they
+ * The load triggers fire on every load state change, including reloads after the [model] changes, so they
  * may fire more than once over the tile's lifetime.
  *
- * **Notes:** the tile is not clickable and fires no display trigger — wrap it in a `Box` or
- * `Card` when you need tap handling. There is no built-in placeholder or error image: render
- * one yourself by reacting to the load triggers.
+ * **Interaction:** the tile becomes tappable when it declares an event for the matching trigger — `OnClick`
+ * on a tap, `OnLongPress` on a long press — and only then, so a tile with neither renders exactly as it always
+ * did, with no click target. Set a content description when a tile is made tappable, so a screen reader can name it.
+ *
+ * **Notes:** the tile fires no display trigger.
  */
 @Immutable
 @Triggers(
@@ -37,6 +43,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
         OnAsyncImageLoadStartEventTrigger::class,
         OnAsyncImageLoadSuccessEventTrigger::class,
         OnAsyncImageLoadFailureEventTrigger::class,
+        OnClickEventTrigger::class,
+        OnLongPressEventTrigger::class,
     ]
 )
 @Serializable
