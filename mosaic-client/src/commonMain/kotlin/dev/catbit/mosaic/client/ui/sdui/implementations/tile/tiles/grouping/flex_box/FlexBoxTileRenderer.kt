@@ -20,6 +20,7 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalFlexBoxS
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.FlexBoxTileSchema
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
 
 @OptIn(ExperimentalFlexBoxApi::class)
 object FlexBoxTileRenderer : TileRenderer<FlexBoxTileSchema> {
@@ -47,7 +48,10 @@ object FlexBoxTileRenderer : TileRenderer<FlexBoxTileSchema> {
                     rowGap(rowGap.dp)
                 }
             ) {
-                CompositionLocalProvider(LocalFlexBoxScope provides this) {
+                CompositionLocalProvider(
+                    LocalFlexBoxScope provides this,
+                    LocalBoxScope provides null
+                ) {
                     RenderChildren(displayedTiles)
                 }
             }

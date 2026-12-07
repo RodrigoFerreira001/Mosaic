@@ -19,6 +19,8 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.popup.PopupTileSchema
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
+import androidx.compose.runtime.CompositionLocalProvider
 
 object PopupTileRenderer : TileRenderer<PopupTileSchema> {
 
@@ -30,7 +32,9 @@ object PopupTileRenderer : TileRenderer<PopupTileSchema> {
                     .visible(isVisible())
                     .styledWith(style)
             ) {
-                RenderChildren(tiles)
+                CompositionLocalProvider(LocalBoxScope provides this) {
+                    RenderChildren(tiles)
+                }
 
                 if (expanded) {
                     val density = LocalDensity.current

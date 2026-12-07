@@ -21,6 +21,7 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingS
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.GridTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.GridTileSchema.GridFlowSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.GridTileSchema.GridTrackSchema
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
 
 @OptIn(ExperimentalLayoutApi::class)
 object GridTileRenderer : TileRenderer<GridTileSchema> {
@@ -72,7 +73,10 @@ object GridTileRenderer : TileRenderer<GridTileSchema> {
                     rowGap(rowGap.dp)
                 }
             ) {
-                CompositionLocalProvider(LocalGridScope provides this) {
+                CompositionLocalProvider(
+                    LocalGridScope provides this,
+                    LocalBoxScope provides null
+                ) {
                     displayedTiles.forEach { tile -> RenderChild(tile) }
                 }
             }

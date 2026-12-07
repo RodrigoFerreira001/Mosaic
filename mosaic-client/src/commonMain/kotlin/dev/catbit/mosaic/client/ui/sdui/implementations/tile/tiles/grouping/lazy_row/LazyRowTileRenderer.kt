@@ -32,6 +32,7 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.row.
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnScrolledEventTrigger.ScrollDirection
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.LazyRowTileSchema
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
 
 object LazyRowTileRenderer : TileRenderer<LazyRowTileSchema> {
 
@@ -95,7 +96,8 @@ object LazyRowTileRenderer : TileRenderer<LazyRowTileSchema> {
                         CompositionLocalProvider(
                             LocalLazyItemScope provides this,
                             LocalRowScope provides null,
-                            LocalFlowRowScope provides null
+                            LocalFlowRowScope provides null,
+                            LocalBoxScope provides null
                         ) {
                             RenderChild(tileSchema)
                         }

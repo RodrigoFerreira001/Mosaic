@@ -16,6 +16,7 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.CardTileSchema
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
 
 object CardTileRenderer : TileRenderer<CardTileSchema> {
 
@@ -37,7 +38,8 @@ object CardTileRenderer : TileRenderer<CardTileSchema> {
             val content: @Composable ColumnScope.() -> Unit = {
                 CompositionLocalProvider(
                     LocalColumnScope provides this,
-                    LocalLazyItemScope provides null
+                    LocalLazyItemScope provides null,
+                    LocalBoxScope provides null
                 ) {
                     RenderChildren(tiles)
                 }

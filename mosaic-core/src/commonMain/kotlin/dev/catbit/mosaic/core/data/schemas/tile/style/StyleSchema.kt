@@ -28,8 +28,8 @@ import kotlinx.serialization.Serializable
  *   across a `Row`. A kind that does not fit the parent, a parent of another kind and `null` leave the tile
  *   placed as its parent places it; nothing fails.
  * - [matchParentSize] set to `true` gives the tile the size of the `Box` it is in, measured after the other
- *   children, so it never enlarges the box (a scrim over an image, for example). In any other parent, and
- *   when `null`, [size] decides.
+ *   children, so it never enlarges the box (a scrim over an image, for example); [size] is not applied then.
+ *   In any other parent, and when `null` or `false`, [size] decides.
  *
  * **Notes:**
  * - [size] is the only mandatory field; all others are optional.

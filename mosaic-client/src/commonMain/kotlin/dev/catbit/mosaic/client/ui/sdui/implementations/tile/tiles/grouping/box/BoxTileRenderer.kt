@@ -13,6 +13,10 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.BoxTileSchema
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalColumnScope
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalRowScope
+import androidx.compose.runtime.CompositionLocalProvider
 
 object BoxTileRenderer : TileRenderer<BoxTileSchema> {
 
@@ -34,7 +38,13 @@ object BoxTileRenderer : TileRenderer<BoxTileSchema> {
                     ),
                 contentAlignment = alignment.toAlignment()
             ) {
-                RenderChildren(tiles)
+                CompositionLocalProvider(
+                    LocalBoxScope provides this,
+                    LocalColumnScope provides null,
+                    LocalRowScope provides null
+                ) {
+                    RenderChildren(tiles)
+                }
             }
         }
     }

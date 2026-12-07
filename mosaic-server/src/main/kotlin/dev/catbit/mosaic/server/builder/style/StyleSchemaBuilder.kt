@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.server.builder.style
 
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
+import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.BackgroundSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.BorderSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ClipSchema
@@ -17,9 +18,9 @@ import dev.catbit.mosaic.server.builder.GenericBuilderScope
 
 /**
  * Receiver of every tile builder's `style = { }` lambda. Accumulates size, spacing, background,
- * border, clip and window-insets settings and compiles them into a [StyleSchema] via
- * [buildStyle]. Every setter (`size`, `margin`, `padding`, `background`, `border`, `clip`,
- * `windowInsets`) simply overwrites its own field — calling one twice keeps only the last value.
+ * border, clip, window-insets, alignment and match-parent-size settings and compiles them into a
+ * [StyleSchema] via [buildStyle]. Every setter (`size`, `margin`, `padding`, `background`, `border`,
+ * `clip`, `windowInsets`, `align`, `matchParentSize`) simply overwrites its own field — calling one twice keeps only the last value.
  */
 class StyleSchemaBuilderScope : GenericBuilderScope<StyleSchema, GenericBuilder<StyleSchema>>() {
 
@@ -33,6 +34,8 @@ class StyleSchemaBuilderScope : GenericBuilderScope<StyleSchema, GenericBuilder<
     private var border: BorderSchema? = null
     private var clip: ClipSchema? = null
     private var windowInsetsSchema: WindowInsetsSchema? = null
+    private var align: AlignmentSchema? = null
+    private var matchParentSize: Boolean? = null
 
     /**
      * Sets the tile's width/height behavior.
@@ -243,6 +246,33 @@ class StyleSchemaBuilderScope : GenericBuilderScope<StyleSchema, GenericBuilder<
         windowInsets: WindowInsetsSchema
     ) {
         windowInsetsSchema = windowInsets
+    }
+
+    /**
+     * Aligns the tile inside its direct parent, the Compose `Modifier.align`. The kind of [alignment]
+     * says which parent it is for: [alignToTopEnd] and the other `alignTo…` helpers position the tile
+     * inside a `Box`, [alignHorizontallyToEnd] and the other `alignHorizontallyTo…` helpers across a
+     * `Column`, [alignVerticallyToBottom] and the other `alignVerticallyTo…` helpers across a `Row`.
+     * A kind that does not fit the parent is ignored, as is an alignment in any other parent.
+     */
+    fun align(
+        alignment: AlignmentSchema
+    ) {
+        align = alignment
+    }
+
+    /**
+     * Makes the tile fill the `Box` it is in without enlarging it, the Compose `BoxScope.matchParentSize`:
+     * the tile is sized after the box's other children, so it takes the box's size, for a scrim over an
+     * image for example. It applies to both axes at once and replaces [size], and only inside a `Box`;
+     * in any other parent the tile keeps the size [size] gives it.
+     *
+     * @param enabled `true` to match the parent's size. Defaults to `true`.
+     */
+    fun matchParentSize(
+        enabled: Boolean = true
+    ) {
+        matchParentSize = enabled
     }
 
     /** Fills the available width, optionally capped at [max] dp. */
@@ -583,6 +613,8 @@ class StyleSchemaBuilderScope : GenericBuilderScope<StyleSchema, GenericBuilder<
         background = background,
         border = border,
         clip = clip,
-        windowInsets = windowInsetsSchema
+        windowInsets = windowInsetsSchema,
+        align = align,
+        matchParentSize = matchParentSize
     )
 }

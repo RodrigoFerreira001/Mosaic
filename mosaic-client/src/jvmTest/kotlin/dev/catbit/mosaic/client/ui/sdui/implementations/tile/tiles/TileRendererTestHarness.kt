@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
@@ -22,7 +23,9 @@ import androidx.compose.ui.unit.dp
 import dev.catbit.material_symbols.MaterialSymbolFontsConfig
 import dev.catbit.material_symbols.MaterialSymbolsRenderingScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalScreenTilesBroadcastChannel
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalTileRendererManager
+import dev.catbit.mosaic.client.ui.sdui.foundation.screen_tiles_broadcast.ScreenTilesBroadcastChannel
 import dev.catbit.mosaic.client.ui.sdui.foundation.resources.DrawableResourcesHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRendererManager
@@ -60,7 +63,10 @@ internal fun <T : TileSchema> ComposeUiTest.renderTile(
             val base: @Composable () -> Unit = {
                 MaterialTheme {
                     MaterialSymbolsRenderingScope(MaterialSymbolFontsConfig()) {
-                        CompositionLocalProvider(LocalTileRendererManager provides TileRendererManager(childRenderers)) {
+                        CompositionLocalProvider(
+                            LocalTileRendererManager provides TileRendererManager(childRenderers),
+                            LocalScreenTilesBroadcastChannel provides remember { ScreenTilesBroadcastChannel() }
+                        ) {
                             Box(Modifier.background(Color.White).padding(8.dp)) {
                                 val scope = TileRenderingScope(tile.id, tile.events, onEvent)
                                 with(renderer) { scope.Render(tile) }

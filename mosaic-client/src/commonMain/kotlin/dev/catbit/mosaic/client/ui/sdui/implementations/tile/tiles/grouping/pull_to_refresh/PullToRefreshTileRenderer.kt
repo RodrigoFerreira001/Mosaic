@@ -11,6 +11,8 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingS
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPullEventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.PullToRefreshTileSchema
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
+import androidx.compose.runtime.CompositionLocalProvider
 
 object PullToRefreshTileRenderer : TileRenderer<PullToRefreshTileSchema> {
 
@@ -32,7 +34,9 @@ object PullToRefreshTileRenderer : TileRenderer<PullToRefreshTileSchema> {
                     triggerEvent(EventTriggers.onPull())
                 }
             ) {
-                RenderChildren(tiles)
+                CompositionLocalProvider(LocalBoxScope provides this) {
+                    RenderChildren(tiles)
+                }
             }
         }
     }

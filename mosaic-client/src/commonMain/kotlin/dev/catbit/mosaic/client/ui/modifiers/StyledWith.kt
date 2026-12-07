@@ -16,6 +16,7 @@ import dev.catbit.mosaic.client.extensions.toComposeWindowInsets
 import dev.catbit.mosaic.client.extensions.toPaddingValues
 import dev.catbit.mosaic.client.extensions.toComposeShape
 import dev.catbit.mosaic.client.extensions.toShape
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 
 /**
@@ -30,23 +31,27 @@ fun Modifier.styledWith(
     style: StyleSchema,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null
-): Modifier = this
-    .thenIfNotNull(style.windowInsets) { Modifier.windowInsetsPadding(it.toComposeWindowInsets()) }
-    .thenIfNotNull(style.margin) { Modifier.padding(it.toPaddingValues()) }
-    .then(Modifier.size(style.size))
-    .thenIfNotNull(style.clip) { Modifier.clip(it.shape.toComposeShape()) }
-    .thenIfNotNull(style.background) { Modifier.background(brush = it.toBrush(), alpha = it.alpha) }
-    .thenIf(onClick != null || onLongClick != null) {
-        Modifier.combinedClickable(
-            onClick = { onClick?.invoke() },
-            onLongClick = onLongClick
-        )
-    }
-    .thenIfNotNull(style.border) { border ->
-        Modifier.border(
-            width = border.thickness.dp,
-            color = border.color.toComposeColor(),
-            shape = border.radius?.toShape() ?: RectangleShape
-        )
-    }
-    .thenIfNotNull(style.padding) { Modifier.padding(it.toPaddingValues()) }
+): Modifier {
+    val matchesParentSize = style.matchParentSize == true && LocalBoxScope.current != null
+    return this
+        .thenIfNotNull(style.windowInsets) { Modifier.windowInsetsPadding(it.toComposeWindowInsets()) }
+        .thenIfNotNull(style.margin) { Modifier.padding(it.toPaddingValues()) }
+        .then(if (matchesParentSize) Modifier else Modifier.size(style.size))
+        .then(Modifier.position(style))
+        .thenIfNotNull(style.clip) { Modifier.clip(it.shape.toComposeShape()) }
+        .thenIfNotNull(style.background) { Modifier.background(brush = it.toBrush(), alpha = it.alpha) }
+        .thenIf(onClick != null || onLongClick != null) {
+            Modifier.combinedClickable(
+                onClick = { onClick?.invoke() },
+                onLongClick = onLongClick
+            )
+        }
+        .thenIfNotNull(style.border) { border ->
+            Modifier.border(
+                width = border.thickness.dp,
+                color = border.color.toComposeColor(),
+                shape = border.radius?.toShape() ?: RectangleShape
+            )
+        }
+        .thenIfNotNull(style.padding) { Modifier.padding(it.toPaddingValues()) }
+}

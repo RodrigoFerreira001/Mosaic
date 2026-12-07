@@ -24,6 +24,7 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingS
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnScrolledEventTrigger.ScrollDirection
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.ColumnTileSchema
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
 
 object ColumnTileRenderer : TileRenderer<ColumnTileSchema> {
 
@@ -76,7 +77,8 @@ object ColumnTileRenderer : TileRenderer<ColumnTileSchema> {
             ) {
                 CompositionLocalProvider(
                     LocalColumnScope provides this,
-                    LocalLazyItemScope provides null
+                    LocalLazyItemScope provides null,
+                    LocalBoxScope provides null
                 ) {
                     RenderChildren(displayedTiles)
                 }

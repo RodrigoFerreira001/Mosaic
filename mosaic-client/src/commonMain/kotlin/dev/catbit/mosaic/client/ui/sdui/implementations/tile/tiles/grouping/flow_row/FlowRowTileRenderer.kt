@@ -16,6 +16,7 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalRowScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.FlowRowTileSchema
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
 
 object FlowRowTileRenderer : TileRenderer<FlowRowTileSchema> {
 
@@ -40,6 +41,7 @@ object FlowRowTileRenderer : TileRenderer<FlowRowTileSchema> {
                     LocalFlowRowScope provides this,
                     LocalRowScope provides null,
                     LocalLazyItemScope provides null,
+                    LocalBoxScope provides null,
                 ) {
                     RenderChildren(displayedTiles)
                 }

@@ -10,6 +10,8 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.system.SystemBroadcastListenerTileSchema
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
+import androidx.compose.runtime.CompositionLocalProvider
 
 object SystemBroadcastListenerTileRenderer : TileRenderer<SystemBroadcastListenerTileSchema> {
 
@@ -31,7 +33,9 @@ object SystemBroadcastListenerTileRenderer : TileRenderer<SystemBroadcastListene
                     .visible(isVisible())
                     .styledWith(style)
             ) {
-                RenderChildren(tiles)
+                CompositionLocalProvider(LocalBoxScope provides this) {
+                    RenderChildren(tiles)
+                }
             }
         }
     }
