@@ -14,7 +14,8 @@ object SearchBarTileHolderBuilder : TileHolderBuilder<SearchBarTileSchema, Searc
             tile = tileModel,
             events = events.buildEventHolders(),
             leadingIconHolder = leadingIcon?.let { buildTileHolder(it) },
-            trailingIconHolder = trailingIcon?.let { buildTileHolder(it) }
+            trailingIconHolder = trailingIcon?.let { buildTileHolder(it) },
+            suggestionHolders = suggestions?.buildTileHolders()
         )
     }
 }

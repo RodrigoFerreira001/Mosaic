@@ -1,5 +1,9 @@
 package dev.catbit.mosaic.server.builder.tile.builders.search
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.search.SearchBarTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
@@ -20,7 +24,15 @@ internal class SearchBarTileSchemaBuilder(
     private val placeholder: String?,
     private val leadingIcon: (TileSchemaBuilderScope.() -> Unit)?,
     private val trailingIcon: (TileSchemaBuilderScope.() -> Unit)?,
-    private val clearIconStyle: SearchBarTileSchema.Style
+    private val clearIconStyle: SearchBarTileSchema.Style,
+    private val shape: ShapeSchema?,
+    private val containerColor: ColorSchema?,
+    private val contentColor: ColorSchema?,
+    private val tonalElevation: ElevationSchema?,
+    private val shadowElevation: ElevationSchema?,
+    private val border: BorderStrokeSchema?,
+    private val suggestions: (TileSchemaBuilderScope.() -> Unit)?,
+    private val expanded: Boolean?
 ) : TileSchemaBuilder<SearchBarTileSchema>() {
 
     override fun build() = SearchBarTileSchema(
@@ -35,7 +47,15 @@ internal class SearchBarTileSchemaBuilder(
             ?.firstOrNull(),
         trailingIcon = trailingIcon?.let { TileSchemaBuilderScope().apply(it).build() }
             ?.firstOrNull(),
-        clearIconStyle = clearIconStyle
+        clearIconStyle = clearIconStyle,
+        shape = shape,
+        containerColor = containerColor,
+        contentColor = contentColor,
+        tonalElevation = tonalElevation,
+        shadowElevation = shadowElevation,
+        border = border,
+        suggestions = suggestions?.let { TileSchemaBuilderScope().apply(it).build().toImmutableList() },
+        expanded = expanded
     )
 }
 
@@ -46,12 +66,13 @@ internal class SearchBarTileSchemaBuilder(
  * [trailingIcon] (if any); as soon as [query] has text it cross-fades to a built-in clear icon
  * button, so a custom trailing icon is never visible at the same time as the clear button. Typing
  * and pressing clear update the query locally on the client (no server round trip needed for the
- * text to change). This is only the input field — it has no expanded state and shows no
- * suggestion list; pair it with e.g. a `LazyColumn` whose `filterChildrenByTerm` is driven by the
- * query to render results. Dispatches `onQueryChanged` (carrying the new text) on every keystroke
+ * text to change). With [suggestions] it also shows a docked dropdown of tiles directly under the
+ * field while [expanded] is `true`: focusing the field expands it, and running a search, tapping outside or
+ * pressing Back collapses it. Dispatches `onQueryChanged` (carrying the new text) on every keystroke
  * and also when clear is pressed (with an empty string); `onQueryCleared` when the clear button
  * is pressed, right before the query-changed trigger; and `onSearch` (carrying the current
- * [query]) when the IME "Search" action is pressed.
+ * [query]) when the IME "Search" action is pressed; `onSearchBarExpand` and `onSearchBarCollapse` once each time
+ * the dropdown opens or closes, only when an event for them is declared.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.
  * @param events Events owned by this tile, wired to its triggers (`onQueryChanged`, `onQueryCleared`, `onSearch`).
@@ -63,6 +84,14 @@ internal class SearchBarTileSchemaBuilder(
  * @param leadingIcon Tile rendered in the leading slot. Defaults to none.
  * @param trailingIcon Tile rendered in the trailing slot while [query] is empty; replaced by a clear button once it has text. Defaults to none.
  * @param clearIconStyle Glyph style variant of the built-in `clear` icon — outlined, rounded, or sharp. Defaults to outlined.
+ * @param shape Shape of the field's surface and of the dropdown, any shape schema. Defaults to `null`, which keeps the extra-large theme shape.
+ * @param containerColor Color of the surface. Defaults to `null`, which keeps the `surfaceContainerHigh` color.
+ * @param contentColor Color of the surface's content. Defaults to `null`, which follows the container color.
+ * @param tonalElevation Tonal elevation of the surface built with `elevation(...)`. Defaults to none.
+ * @param shadowElevation Shadow elevation of the surface built with `elevation(...)`. Defaults to none.
+ * @param border The surface's border built with `borderStroke(...)`. Defaults to none.
+ * @param suggestions Tiles drawn in a dropdown under the field while [expanded] is `true`; they are child tiles findable by id. Defaults to none, which never draws the dropdown.
+ * @param expanded Whether the dropdown starts open. Defaults to `null`, which is closed.
  */
 fun TileSchemaBuilderScope.SearchBar(
     id: String = randomId(),
@@ -74,7 +103,15 @@ fun TileSchemaBuilderScope.SearchBar(
     placeholder: String? = null,
     leadingIcon: (TileSchemaBuilderScope.() -> Unit)? = null,
     trailingIcon: (TileSchemaBuilderScope.() -> Unit)? = null,
-    clearIconStyle: SearchBarTileSchema.Style = outlinedSearchBarClearIcon()
+    clearIconStyle: SearchBarTileSchema.Style = outlinedSearchBarClearIcon(),
+    shape: ShapeSchema? = null,
+    containerColor: ColorSchema? = null,
+    contentColor: ColorSchema? = null,
+    tonalElevation: ElevationSchema? = null,
+    shadowElevation: ElevationSchema? = null,
+    border: BorderStrokeSchema? = null,
+    suggestions: (TileSchemaBuilderScope.() -> Unit)? = null,
+    expanded: Boolean? = null
 ) {
     addBuilder(
         SearchBarTileSchemaBuilder(
@@ -87,7 +124,15 @@ fun TileSchemaBuilderScope.SearchBar(
             placeholder = placeholder,
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
-            clearIconStyle = clearIconStyle
+            clearIconStyle = clearIconStyle,
+            shape = shape,
+            containerColor = containerColor,
+            contentColor = contentColor,
+            tonalElevation = tonalElevation,
+            shadowElevation = shadowElevation,
+            border = border,
+            suggestions = suggestions,
+            expanded = expanded
         )
     )
 }

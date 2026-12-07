@@ -1,5 +1,11 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.search
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSearchBarExpandEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSearchBarCollapseEventTrigger
 import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
@@ -26,6 +32,17 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * clear dispatches `OnQueryCleared`; the holder applies both to its own state, so the text
  * survives without a round trip to the server.
  *
+ * **Appearance:** [shape], [containerColor], [contentColor], [tonalElevation], [shadowElevation] and [border] style the
+ * field's surface, and, while the dropdown is shown, the dropdown's surface too. Each one left `null` keeps the current
+ * look (the extra-large shape, the `surfaceContainerHigh` color, no elevation and no border).
+ *
+ * **Suggestions:** [suggestions] is a block of child tiles drawn in a dropdown surface directly under the field, as
+ * wide as the field, like a Compose `DockedSearchBar`. It is drawn only while [expanded] is `true` and [suggestions]
+ * is not empty. Focusing the field of a search bar that has suggestions expands it; running a search, tapping outside
+ * the dropdown or pressing Back collapses it; the server can also set [expanded] with `UpdateTiles`. The holder keeps
+ * the state, so expanding and collapsing by gesture needs no round trip. The suggestion tiles can be found by their
+ * ids and updated with `UpdateTiles`, for example to fill the list from the query.
+ *
  * **Triggers dispatched:**
  * - `OnQueryChangedEventTrigger` — on every keystroke, with the new text as the event's incoming
  *   data. Pressing clear also fires it, with an empty string.
@@ -33,10 +50,12 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  *   query-changed trigger above.
  * - `OnSearchEventTrigger` — when the IME "Search" action is pressed, with the current [query]
  *   as the event's incoming data.
+ * - `OnSearchBarExpandEventTrigger` — once each time the suggestions dropdown opens, only if an event for it is
+ *   declared.
+ * - `OnSearchBarCollapseEventTrigger` — once each time it closes, only if an event for it is declared.
  *
- * **Notes:** this is only the input field — it has no expanded state and shows no suggestion
- * list. Render results yourself, e.g. by pairing it with a `LazyColumn` whose
- * `filterChildrenByTerm` is driven by the query.
+ * **Notes:** without [suggestions] the tile is only the input field. A full-screen expanded search bar is not
+ * supported.
  *
  * [clearIconStyle] picks the glyph style variant — [Style.OUTLINED] (default), [Style.ROUNDED],
  * or [Style.SHARP] — for the built-in `clear` icon shown once [query] has text.
@@ -47,6 +66,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
         OnQueryChangedEventTrigger::class,
         OnQueryClearedEventTrigger::class,
         OnSearchEventTrigger::class,
+        OnSearchBarExpandEventTrigger::class,
+        OnSearchBarCollapseEventTrigger::class,
     ]
 )
 @Serializable
@@ -61,7 +82,15 @@ data class SearchBarTileSchema(
     @SerialName("placeholder") val placeholder: String? = null,
     @SerialName("leadingIcon") val leadingIcon: TileSchema? = null,
     @SerialName("trailingIcon") val trailingIcon: TileSchema? = null,
-    @SerialName("clearIconStyle") val clearIconStyle: Style = Style.OUTLINED
+    @SerialName("clearIconStyle") val clearIconStyle: Style = Style.OUTLINED,
+    @SerialName("shape") val shape: ShapeSchema? = null,
+    @SerialName("containerColor") val containerColor: ColorSchema? = null,
+    @SerialName("contentColor") val contentColor: ColorSchema? = null,
+    @SerialName("tonalElevation") val tonalElevation: ElevationSchema? = null,
+    @SerialName("shadowElevation") val shadowElevation: ElevationSchema? = null,
+    @SerialName("border") val border: BorderStrokeSchema? = null,
+    @SerialName("suggestions") val suggestions: SerializableImmutableList<TileSchema>? = null,
+    @SerialName("expanded") val expanded: Boolean? = null
 ) : TileSchema {
 
     enum class Style {

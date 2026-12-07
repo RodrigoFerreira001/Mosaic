@@ -13,18 +13,21 @@ class SearchBarTileHolder(
     override val events: MutableList<EventHolder<*>>,
     private val leadingIconHolder: TileHolder<*>?,
     private val trailingIconHolder: TileHolder<*>?,
+    private val suggestionHolders: List<TileHolder<*>>? = null
 ) : TileHolder<SearchBarTileSchema>() {
 
     override val tiles: MutableList<TileHolder<*>> =
         mutableListOf<TileHolder<*>>().apply {
             leadingIconHolder?.let(::add)
             trailingIconHolder?.let(::add)
+            suggestionHolders?.let(::addAll)
         }
 
     override fun getTileSchema() = tile.copy(
         events = events.immutableMapTo { it.get() },
         leadingIcon = leadingIconHolder?.get(),
-        trailingIcon = trailingIconHolder?.get()
+        trailingIcon = trailingIconHolder?.get(),
+        suggestions = suggestionHolders?.immutableMapTo { it.get() }
     )
 
     override fun TileEventScope.onTileEvent(event: TileEvent) {
@@ -35,6 +38,10 @@ class SearchBarTileHolder(
 
             is SearchBarTileEvents.OnQueryCleared -> {
                 tile = tile.copy(query = "")
+            }
+
+            is SearchBarTileEvents.OnExpandedChanged -> {
+                tile = tile.copy(expanded = event.expanded)
             }
         }
     }

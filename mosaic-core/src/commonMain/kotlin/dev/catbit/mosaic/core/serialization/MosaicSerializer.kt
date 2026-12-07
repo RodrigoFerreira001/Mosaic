@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.core.serialization
 
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSearchBarExpandEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSearchBarCollapseEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTooltipDismissEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.data.AccessModeSchema
@@ -1164,6 +1166,8 @@ class MosaicSerializer(
                 OnScreenStopEventTrigger::class to OnScreenStopEventTrigger.serializer(),
                 OnScrolledEventTrigger::class to OnScrolledEventTrigger.serializer(),
                 OnScrollThresholdReachedEventTrigger::class to OnScrollThresholdReachedEventTrigger.serializer(),
+                OnSearchBarCollapseEventTrigger::class to OnSearchBarCollapseEventTrigger.serializer(),
+                OnSearchBarExpandEventTrigger::class to OnSearchBarExpandEventTrigger.serializer(),
                 OnSearchEventTrigger::class to OnSearchEventTrigger.serializer(),
                 OnSnackbarActionEventTrigger::class to OnSnackbarActionEventTrigger.serializer(),
                 OnSnackbarDismissedEventTrigger::class to OnSnackbarDismissedEventTrigger.serializer(),

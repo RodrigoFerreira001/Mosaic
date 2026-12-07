@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.event.trigger
 
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSearchBarExpandEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSearchBarCollapseEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTooltipDismissEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.InlineEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAsyncImageLoadFailureEventTrigger
@@ -148,6 +150,8 @@ object EventTriggers {
     fun onScreenStart() = OnScreenStartEventTrigger
     fun onScreenStop() = OnScreenStopEventTrigger
     fun onSearch() = OnSearchEventTrigger
+    fun onSearchBarCollapse() = OnSearchBarCollapseEventTrigger
+    fun onSearchBarExpand() = OnSearchBarExpandEventTrigger
     fun onSnackbarAction() = OnSnackbarActionEventTrigger
     fun onSnackbarDismissed() = OnSnackbarDismissedEventTrigger
     fun onPageChanged(direction: OnPageChangedEventTrigger.Direction) = OnPageChangedEventTrigger(direction)
