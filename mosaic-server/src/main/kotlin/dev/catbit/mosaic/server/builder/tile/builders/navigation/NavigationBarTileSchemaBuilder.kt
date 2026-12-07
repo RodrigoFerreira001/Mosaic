@@ -1,5 +1,9 @@
 package dev.catbit.mosaic.server.builder.tile.builders.navigation
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.WindowInsetsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.NavigationBarItemColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.NavigationBarTileSchema
@@ -20,7 +24,13 @@ internal class NavigationBarTileSchemaBuilder(
     private val searchableTerms: List<String>?,
     private val visibility: TileSchema.Visibility,
     private val items: NavigationBarItemSchemaBuilderScope.() -> Unit,
-    private val selectedItemId: String
+    private val selectedItemId: String,
+    private val containerColor: ColorSchema?,
+    private val contentColor: ColorSchema?,
+    private val tonalElevation: ElevationSchema?,
+    private val containerInsets: WindowInsetsSchema?,
+    private val colors: NavigationBarItemColorsSchema?,
+    private val alwaysShowLabel: Boolean?
 ) : TileSchemaBuilder<NavigationBarTileSchema>() {
 
     override fun build() = NavigationBarTileSchema(
@@ -30,7 +40,13 @@ internal class NavigationBarTileSchemaBuilder(
         searchableTerms = searchableTerms?.toImmutableList(),
         visibility = visibility,
         items = NavigationBarItemSchemaBuilderScope().apply(items).build(),
-        selectedItemId = selectedItemId
+        selectedItemId = selectedItemId,
+        containerColor = containerColor,
+        contentColor = contentColor,
+        tonalElevation = tonalElevation,
+        containerInsets = containerInsets,
+        colors = colors,
+        alwaysShowLabel = alwaysShowLabel
     )
 }
 
@@ -51,6 +67,12 @@ internal class NavigationBarTileSchemaBuilder(
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.
  * @param selectedItemId Id of the currently selected item.
+ * @param containerColor Color of the bar. Defaults to `null`, which keeps the Material 3 default.
+ * @param contentColor Color of the bar's content. Defaults to `null`, which follows [containerColor].
+ * @param tonalElevation Elevation of the bar built with `elevation(...)`. Defaults to the Material 3 default.
+ * @param containerInsets The bar's own window insets, built with `containerInsets…()` (e.g. `containerInsetsNavigationBar()`): the background extends under the system area. Not `style { windowInsets(...) }`, which pads outside the tile. Defaults to the default insets.
+ * @param colors Color overrides for every item built with `navigationBarItemColors(...)`; each color left out keeps the default. Defaults to none.
+ * @param alwaysShowLabel `true` shows every item's label, `false` only the selected item's. Defaults to `null`, which is `true`.
  * @param items Bar entries, declared with `item`.
  */
 fun TileSchemaBuilderScope.NavigationBar(
@@ -60,6 +82,12 @@ fun TileSchemaBuilderScope.NavigationBar(
     visibility: TileSchema.Visibility = visible(),
     searchableTerms: List<String>? = null,
     selectedItemId: String,
+    containerColor: ColorSchema? = null,
+    contentColor: ColorSchema? = null,
+    tonalElevation: ElevationSchema? = null,
+    containerInsets: WindowInsetsSchema? = null,
+    colors: NavigationBarItemColorsSchema? = null,
+    alwaysShowLabel: Boolean? = null,
     items: NavigationBarItemSchemaBuilderScope.() -> Unit
 ) {
     addBuilder(
@@ -70,7 +98,13 @@ fun TileSchemaBuilderScope.NavigationBar(
             searchableTerms = searchableTerms,
             visibility = visibility,
             items = items,
-            selectedItemId = selectedItemId
+            selectedItemId = selectedItemId,
+            containerColor = containerColor,
+            contentColor = contentColor,
+            tonalElevation = tonalElevation,
+            containerInsets = containerInsets,
+            colors = colors,
+            alwaysShowLabel = alwaysShowLabel
         )
     )
 }
@@ -78,13 +112,19 @@ fun TileSchemaBuilderScope.NavigationBar(
 class NavigationBarItemSchemaBuilder(
     private val id: String,
     private val icon: IconSchema,
-    private val label: String? = null
+    private val label: String? = null,
+    private val enabled: Boolean? = null,
+    private val badgeText: String? = null,
+    private val selectedIcon: IconSchema? = null
 ) : GenericBuilder<NavigationBarTileSchema.NavigationBarItem>() {
 
     override fun build() = NavigationBarTileSchema.NavigationBarItem(
         id = id,
         icon = icon,
-        label = label
+        label = label,
+        enabled = enabled,
+        badgeText = badgeText,
+        selectedIcon = selectedIcon
     )
 }
 
@@ -97,17 +137,26 @@ class NavigationBarItemSchemaBuilderScope :
      * @param id Identifier matched against `selectedItemId` and carried by `onNavigationBarItemClick` when this item is tapped.
      * @param icon Icon shown for this item, drawn filled when selected and outlined otherwise.
      * @param label Text shown centered under the icon. Defaults to none (icon only).
+     * @param enabled `false` turns the item off: it fires no click trigger and does not change the selection. Defaults to `null`, which is `true`.
+     * @param badgeText Badge on the icon: `null` none, an empty string the small dot, any other value as the badge's text. Defaults to none.
+     * @param selectedIcon Icon drawn instead of [icon] while the item is selected. Defaults to `null`, which draws [icon] filled.
      */
     fun item(
         id: String,
         icon: IconSchema,
-        label: String? = null
+        label: String? = null,
+        enabled: Boolean? = null,
+        badgeText: String? = null,
+        selectedIcon: IconSchema? = null
     ) {
         addBuilder(
             NavigationBarItemSchemaBuilder(
                 id = id,
                 icon = icon,
-                label = label
+                label = label,
+                enabled = enabled,
+                badgeText = badgeText,
+                selectedIcon = selectedIcon
             )
         )
     }

@@ -1,5 +1,8 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.WindowInsetsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.NavigationRailItemColorsSchema
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.ItemTrigger
 import dev.catbit.mosaic.core.annotations.Triggers
@@ -23,6 +26,18 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * **Header and footer:** [header] is rendered in the rail's header slot above the items;
  * [footer] is rendered at the very bottom, pushed down by a weighted spacer so it hugs the
  * bottom edge. Both are arbitrary tiles and both are optional.
+ *
+ * **Appearance:** every field below is optional and, when `null`, keeps the Compose default. [containerColor] and
+ * [contentColor] color the rail (the content color follows the container color when `null`), [containerInsets] are
+ * its own window insets (the background extends under the system area, unlike `style.windowInsets`, which pads
+ * outside the tile). [colors] is applied over the defaults of every item, so a color left out keeps its
+ * default; [alwaysShowLabel] `true` shows every item's label, `false` only the selected item's (`true` when `null`).
+ *
+ * **Items:** an item's `enabled` `false` turns it off: it fires no click trigger, does not change the selection and
+ * takes the disabled colors (`true` when `null`). Its `badgeText` draws a badge on the icon, with the same rule as
+ * `TabsTileSchema.TabItem.badgeText`: `null` no badge, an empty string the small dot, any other value as the
+ * badge's text. Its `selectedIcon`, when set, is drawn instead of `icon` while the item is selected; when `null` the
+ * item draws `icon` filled when selected.
  *
  * **Selection:** tapping an item dispatches a local `NavigationRailTileEvents.OnItemClicked` and
  * the holder stores the new [selectedItemId], so the highlight moves immediately without a
@@ -51,13 +66,21 @@ data class NavigationRailTileSchema(
     @SerialName("items") val items: SerializableImmutableList<NavigationRailItem>,
     @SerialName("selectedItemId") val selectedItemId: String,
     @SerialName("header") val header: TileSchema? = null,
-    @SerialName("footer") val footer: TileSchema? = null
+    @SerialName("footer") val footer: TileSchema? = null,
+    @SerialName("containerColor") val containerColor: ColorSchema? = null,
+    @SerialName("contentColor") val contentColor: ColorSchema? = null,
+    @SerialName("containerInsets") val containerInsets: WindowInsetsSchema? = null,
+    @SerialName("colors") val colors: NavigationRailItemColorsSchema? = null,
+    @SerialName("alwaysShowLabel") val alwaysShowLabel: Boolean? = null
 ) : TileSchema {
 
     @Serializable
     data class NavigationRailItem(
         @SerialName("id") val id: String,
         @SerialName("icon") val icon: IconSchema,
-        @SerialName("label") val label: String?
+        @SerialName("label") val label: String?,
+        @SerialName("enabled") val enabled: Boolean? = null,
+        @SerialName("badgeText") val badgeText: String? = null,
+        @SerialName("selectedIcon") val selectedIcon: IconSchema? = null
     )
 }

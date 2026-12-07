@@ -1268,8 +1268,14 @@ Renders a Material 3 `NavigationBar` with one `NavigationBarItem` per entry in `
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `items` | `List<NavigationBarItem>` (`id`, `icon`, `label?`) — built via `item(id, icon, label?)` | required | Entries, one per bar item. |
+| `items` | `List<NavigationBarItem>` (`id`, `icon`, `label?`, `enabled?`, `badgeText?`, `selectedIcon?`) — built via `item(id, icon, label?, enabled?, badgeText?, selectedIcon?)` | required | Entries, one per bar item. Items also take `enabled` (`false`: no click trigger, no selection change, disabled colors), `badgeText` (`null` none, `""` the dot, other text as the badge's text, the rule of `TabItem.badgeText`) and `selectedIcon` (drawn instead of `icon` while selected; absent, `icon` is drawn filled). |
 | `selectedItemId` | `String` | required | Id of the currently highlighted item. |
+| `containerColor` | `ColorSchema?` | `null` | Color of the bar. |
+| `contentColor` | `ColorSchema?` | `null` (follows `containerColor`) | Color of the bar's content. |
+| `tonalElevation` | `ElevationSchema?` | `null` | Elevation of the bar, `elevation(...)`. |
+| `containerInsets` | `WindowInsetsSchema?` | `null` (the default) | The bar's own window insets, `containerInsets…()`: the background extends under the system area. Not `style { windowInsets(...) }`, which pads outside the tile. |
+| `colors` | `NavigationBarItemColorsSchema?` | `null` | `navigationBarItemColors(selectedIconColor, selectedTextColor, indicatorColor, unselectedIconColor, unselectedTextColor, disabledIconColor, disabledTextColor)` for every item; a color left out keeps its default. |
+| `alwaysShowLabel` | `Boolean?` | `null` (`true`) | `true` shows every item's label, `false` only the selected item's. |
 
 **DSL example:**
 ```kotlin
@@ -1303,10 +1309,15 @@ Side-rail counterpart of `NavigationBar` — same selection mechanism, plus opti
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `items` | `List<NavigationRailItem>` (`id`, `icon`, `label?`) — built via `addItem(id, icon, label?)` | required | Entries, one per rail item. |
+| `items` | `List<NavigationRailItem>` (`id`, `icon`, `label?`, `enabled?`, `badgeText?`, `selectedIcon?`) — built via `addItem(id, icon, label?, enabled?, badgeText?, selectedIcon?)` | required | Entries, one per rail item. Items also take `enabled` (`false`: no click trigger, no selection change, disabled colors), `badgeText` (`null` none, `""` the dot, other text as the badge's text, the rule of `TabItem.badgeText`) and `selectedIcon` (drawn instead of `icon` while selected; absent, `icon` is drawn filled). |
 | `selectedItemId` | `String` | required | Id of the currently highlighted item. |
 | `header` | tile block? | `null` | Rendered above the items. |
 | `footer` | tile block? | `null` | Rendered at the bottom, pushed down by a weighted spacer. |
+| `containerColor` | `ColorSchema?` | `null` | Color of the rail. |
+| `contentColor` | `ColorSchema?` | `null` (follows `containerColor`) | Color of the rail's content. |
+| `containerInsets` | `WindowInsetsSchema?` | `null` (the default) | The rail's own window insets, `containerInsets…()`: the background extends under the system area. Not `style { windowInsets(...) }`, which pads outside the tile. |
+| `colors` | `NavigationRailItemColorsSchema?` | `null` | `navigationRailItemColors(selectedIconColor, selectedTextColor, indicatorColor, unselectedIconColor, unselectedTextColor, disabledIconColor, disabledTextColor)` for every item; a color left out keeps its default. |
+| `alwaysShowLabel` | `Boolean?` | `null` (`true`) | `true` shows every item's label, `false` only the selected item's. |
 
 **DSL example:**
 ```kotlin
@@ -1319,7 +1330,7 @@ NavigationRail(
 
 **Triggers fired:** `OnNavigationRailItemClick` — same semantics as `NavigationBar`'s `OnNavigationBarItemClick`.
 
-**Notes:** the sub-builder for adding an item is named `addItem` here, not `item` (as in `NavigationBar`) — a real naming inconsistency between the two, not a typo in this catalog. Same "selection is local-only, navigation is your job" pattern as `NavigationBar`.
+**Notes:** before this change the holder built the `footer` from the `header` tile, so a rail with a footer drew the header's tile there (and none without a header); `header` and `footer` are now distinct children, each found by its id. The wide modal rail (`ModalWideNavigationRail`) is a separate component and is not carried by this tile. The sub-builder for adding an item is named `addItem` here, not `item` (as in `NavigationBar`) — a real naming inconsistency between the two, not a typo in this catalog. Same "selection is local-only, navigation is your job" pattern as `NavigationBar`.
 
 ### `Tabs`
 

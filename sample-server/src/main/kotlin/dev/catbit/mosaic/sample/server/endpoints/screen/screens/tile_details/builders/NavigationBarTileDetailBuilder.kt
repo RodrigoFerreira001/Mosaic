@@ -1,5 +1,12 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.style.navigationBarItemColors
+import dev.catbit.mosaic.server.builder.style.elevation
+import dev.catbit.mosaic.server.builder.style.containerInsetsNavigationBar
+import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
@@ -51,6 +58,48 @@ object NavigationBarTileDetailBuilder : TileDetailBuilder {
                     }
                 )
                 SimpleText(id = "nav_bar_demo_label", text = "Active: home")
+            }
+
+            ShowroomSectionTitle("containerColor, contentColor, tonalElevation, containerInsets")
+            ShowroomDemoCard(title = "A tinted bar with 12dp elevation; containerInsets = containerInsetsNavigationBar() puts its background under the gesture bar") {
+                NavigationBar(
+                    selectedItemId = "home",
+                    containerColor = color(themeColorPrimaryContainer()),
+                    contentColor = color(themeColorOnPrimaryContainer()),
+                    tonalElevation = elevation(12),
+                    containerInsets = containerInsetsNavigationBar(),
+                    items = {
+                        item(id = "home", icon = icon("home"), label = "Home")
+                        item(id = "search", icon = icon("search"), label = "Search")
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("colors and alwaysShowLabel")
+            ShowroomDemoCard(title = "A custom indicator color, and alwaysShowLabel = false showing only the selected label") {
+                NavigationBar(
+                    selectedItemId = "home",
+                    colors = navigationBarItemColors(indicatorColor = color(themeColorTertiaryContainer())),
+                    alwaysShowLabel = false,
+                    items = {
+                        item(id = "home", icon = icon("home"), label = "Home")
+                        item(id = "search", icon = icon("search"), label = "Search")
+                        item(id = "profile", icon = icon("person"), label = "Profile")
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("Item enabled, badgeText, selectedIcon")
+            ShowroomDemoCard(title = "A text badge, a dot badge, a different selected icon and a disabled item") {
+                NavigationBar(
+                    selectedItemId = "home",
+                    items = {
+                        item(id = "home", icon = icon("home"), label = "Home", selectedIcon = icon("star"))
+                        item(id = "inbox", icon = icon("mail"), label = "Inbox", badgeText = "3")
+                        item(id = "alerts", icon = icon("notifications"), label = "Alerts", badgeText = "")
+                        item(id = "admin", icon = icon("lock"), label = "Admin", enabled = false)
+                    }
+                )
             }
 
             ShowroomSectionTitle("Code sample")

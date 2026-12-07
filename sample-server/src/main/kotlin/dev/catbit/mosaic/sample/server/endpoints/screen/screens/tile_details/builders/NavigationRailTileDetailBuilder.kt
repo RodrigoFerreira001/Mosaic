@@ -1,5 +1,11 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.style.navigationRailItemColors
+import dev.catbit.mosaic.server.builder.style.containerInsetsStatusBar
+import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
@@ -70,6 +76,39 @@ object NavigationRailTileDetailBuilder : TileDetailBuilder {
                     }
                 )
                 SimpleText(id = "nav_rail_demo_label", text = "Active: home")
+            }
+
+            ShowroomSectionTitle("containerColor, contentColor, containerInsets, colors, alwaysShowLabel")
+            ShowroomDemoCard(title = "A tinted rail with its own indicator color; alwaysShowLabel = false hides the unselected labels; containerInsets = containerInsetsStatusBar() puts the background under the status bar") {
+                NavigationRail(
+                    selectedItemId = "home",
+                    style = { size(width = wrapHorizontally(), height = fixedVertically(240)) },
+                    containerColor = color(themeColorPrimaryContainer()),
+                    contentColor = color(themeColorOnPrimaryContainer()),
+                    containerInsets = containerInsetsStatusBar(),
+                    colors = navigationRailItemColors(indicatorColor = color(themeColorTertiaryContainer())),
+                    alwaysShowLabel = false,
+                    items = {
+                        addItem(id = "home", icon = icon("home"), label = "Home")
+                        addItem(id = "library", icon = icon("library_books"), label = "Library")
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("Item enabled, badgeText, selectedIcon")
+            ShowroomDemoCard(title = "A text badge, a dot badge, a different selected icon and a disabled item; the footer is its own tile, distinct from the header") {
+                NavigationRail(
+                    selectedItemId = "home",
+                    style = { size(width = wrapHorizontally(), height = fixedVertically(360)) },
+                    header = { IconButton(icon = icon("menu")) },
+                    footer = { IconButton(icon = icon("settings")) },
+                    items = {
+                        addItem(id = "home", icon = icon("home"), label = "Home", selectedIcon = icon("star"))
+                        addItem(id = "inbox", icon = icon("mail"), label = "Inbox", badgeText = "3")
+                        addItem(id = "alerts", icon = icon("notifications"), label = "Alerts", badgeText = "")
+                        addItem(id = "admin", icon = icon("lock"), label = "Admin", enabled = false)
+                    }
+                )
             }
 
             ShowroomSectionTitle("Code sample")

@@ -47,8 +47,8 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | AdaptiveVisibility | containers | 2 | 2 | 0 | parity-containers |
 | TopAppBar | navigation-bars | 20 | 0 | 0 | parity-navigation-bars |
 | BottomAppBar | navigation-bars | 8 | 0 | 0 | parity-navigation-bars |
-| NavigationBar | navigation-bars | 7 | 7 | 1 | parity-navigation-bars |
-| NavigationRail | navigation-bars | 11 | 16 | 1 | parity-navigation-bars |
+| NavigationBar | navigation-bars | 14 | 0 | 1 | parity-navigation-bars |
+| NavigationRail | navigation-bars | 17 | 10 | 1 | parity-navigation-bars |
 | Tabs | navigation-bars | 11 | 13 | 2 | parity-navigation-bars |
 | Badge | feedback | 2 | 2 | 0 | parity-feedback |
 | Menu | feedback | 9 | 10 | 2 | parity-feedback |
@@ -60,7 +60,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (49 tiles)** | | 428 | 89 | 44 | |
+| **Total (49 tiles)** | | 441 | 76 | 44 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -969,17 +969,19 @@ Schema `BottomAppBarTileSchema`, serial name `BottomAppBar`, package `app_bars`.
 
 ## NavigationBar
 
-Schema `NavigationBarTileSchema`, serial name `NavigationBar`, package `navigation`. Fields: `items`, `selectedItemId`.
+Schema `NavigationBarTileSchema`, serial name `NavigationBar`, package `navigation`. Fields: `items` (`id`, `icon`, `label`, `enabled`, `badgeText`, `selectedIcon`), `selectedItemId`, `containerColor`, `contentColor`, `tonalElevation`, `containerInsets`, `colors`, `alwaysShowLabel`.
+
+Item `badgeText` wraps the icon in a `BadgedBox` (see the Badge entry); `selectedIcon` replaces the icon while selected.
 
 ### `NavigationBar`  ·  source: NavigationBar.kt:112
 
 | Parameter | Type | Status | Carried by / planned change |
 |---|---|---|---|
 | `modifier` | `Modifier` | mapped | style |
-| `containerColor` | `Color` | missing | parity-navigation-bars |
-| `contentColor` | `Color` | missing | parity-navigation-bars |
-| `tonalElevation` | `Dp` | missing | parity-navigation-bars |
-| `windowInsets` | `WindowInsets` | missing | parity-navigation-bars |
+| `containerColor` | `Color` | mapped | containerColor |
+| `contentColor` | `Color` | mapped | contentColor |
+| `tonalElevation` | `Dp` | mapped | tonalElevation |
+| `windowInsets` | `WindowInsets` | mapped | containerInsets |
 | `content` | `@Composable RowScope.() -> Unit` | mapped | items |
 
 ### `NavigationBarItem`  ·  source: NavigationBar.kt:198
@@ -990,25 +992,27 @@ Schema `NavigationBarTileSchema`, serial name `NavigationBar`, package `navigati
 | `onClick` | `() -> Unit` | mapped | events (OnNavigationItemClick) |
 | `icon` | `@Composable () -> Unit` | mapped | items[].icon |
 | `modifier` | `Modifier` | mapped | style |
-| `enabled` | `Boolean` | missing | parity-navigation-bars |
+| `enabled` | `Boolean` | mapped | items[].enabled |
 | `label` | `@Composable (() -> Unit)?` | mapped | items[].label |
-| `alwaysShowLabel` | `Boolean` | missing | parity-navigation-bars |
-| `colors` | `NavigationBarItemColors` | missing | parity-navigation-bars |
+| `alwaysShowLabel` | `Boolean` | mapped | alwaysShowLabel |
+| `colors` | `NavigationBarItemColors` | mapped | colors |
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 
 ## NavigationRail
 
-Schema `NavigationRailTileSchema`, serial name `NavigationRail`, package `navigation`. Fields: `items`, `selectedItemId`, `header`, `footer`.
+Schema `NavigationRailTileSchema`, serial name `NavigationRail`, package `navigation`. Fields: `items` (`id`, `icon`, `label`, `enabled`, `badgeText`, `selectedIcon`), `selectedItemId`, `header`, `footer`, `containerColor`, `contentColor`, `containerInsets`, `colors`, `alwaysShowLabel`.
+
+Item `badgeText` wraps the icon in a `BadgedBox` (see the Badge entry); `selectedIcon` replaces the icon while selected. The `ModalWideNavigationRail` rows stay `missing`: the wide rail is a new component (front B) and `NavigationRail` is not changed to carry it.
 
 ### `NavigationRail`  ·  source: NavigationRail.kt:120
 
 | Parameter | Type | Status | Carried by / planned change |
 |---|---|---|---|
 | `modifier` | `Modifier` | mapped | style |
-| `containerColor` | `Color` | missing | parity-navigation-bars |
-| `contentColor` | `Color` | missing | parity-navigation-bars |
+| `containerColor` | `Color` | mapped | containerColor |
+| `contentColor` | `Color` | mapped | contentColor |
 | `header` | `@Composable (ColumnScope.() -> Unit)?` | mapped | header |
-| `windowInsets` | `WindowInsets` | missing | parity-navigation-bars |
+| `windowInsets` | `WindowInsets` | mapped | containerInsets |
 | `content` | `@Composable ColumnScope.() -> Unit` | mapped | items |
 
 ### `NavigationRailItem`  ·  source: NavigationRail.kt:202
@@ -1019,10 +1023,10 @@ Schema `NavigationRailTileSchema`, serial name `NavigationRail`, package `naviga
 | `onClick` | `() -> Unit` | mapped | events (OnNavigationItemClick) |
 | `icon` | `@Composable () -> Unit` | mapped | items[].icon |
 | `modifier` | `Modifier` | mapped | style |
-| `enabled` | `Boolean` | missing | parity-navigation-bars |
+| `enabled` | `Boolean` | mapped | items[].enabled |
 | `label` | `@Composable (() -> Unit)?` | mapped | items[].label |
-| `alwaysShowLabel` | `Boolean` | missing | parity-navigation-bars |
-| `colors` | `NavigationRailItemColors` | missing | parity-navigation-bars |
+| `alwaysShowLabel` | `Boolean` | mapped | alwaysShowLabel |
+| `colors` | `NavigationRailItemColors` | mapped | colors |
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 
 ### `ModalWideNavigationRail`  ·  source: WideNavigationRail.kt:537
@@ -1030,17 +1034,17 @@ Schema `NavigationRailTileSchema`, serial name `NavigationRail`, package `naviga
 | Parameter | Type | Status | Carried by / planned change |
 |---|---|---|---|
 | `modifier` | `Modifier` | mapped | style |
-| `state` | `WideNavigationRailState` | missing | parity-navigation-bars |
-| `hideOnCollapse` | `Boolean` | missing | parity-navigation-bars |
-| `collapsedShape` | `Shape` | missing | parity-navigation-bars |
-| `expandedShape` | `Shape` | missing | parity-navigation-bars |
-| `colors` | `WideNavigationRailColors` | missing | parity-navigation-bars |
+| `state` | `WideNavigationRailState` | missing | wide rail, new tile (front B) |
+| `hideOnCollapse` | `Boolean` | missing | wide rail, new tile (front B) |
+| `collapsedShape` | `Shape` | missing | wide rail, new tile (front B) |
+| `expandedShape` | `Shape` | missing | wide rail, new tile (front B) |
+| `colors` | `WideNavigationRailColors` | missing | wide rail, new tile (front B) |
 | `header` | `@Composable (() -> Unit)?` | mapped | header |
-| `expandedHeaderTopPadding` | `Dp` | missing | parity-navigation-bars |
-| `windowInsets` | `WindowInsets` | missing | parity-navigation-bars |
-| `arrangement` | `Arrangement.Vertical` | missing | parity-navigation-bars |
-| `expandedProperties` | `ModalWideNavigationRailProperties` | missing | parity-navigation-bars |
-| `contentPadding` | `PaddingValues` | missing | parity-navigation-bars |
+| `expandedHeaderTopPadding` | `Dp` | missing | wide rail, new tile (front B) |
+| `windowInsets` | `WindowInsets` | missing | wide rail, new tile (front B) |
+| `arrangement` | `Arrangement.Vertical` | missing | wide rail, new tile (front B) |
+| `expandedProperties` | `ModalWideNavigationRailProperties` | missing | wide rail, new tile (front B) |
+| `contentPadding` | `PaddingValues` | missing | wide rail, new tile (front B) |
 | `content` | `@Composable () -> Unit` | mapped | items |
 
 ## Tabs

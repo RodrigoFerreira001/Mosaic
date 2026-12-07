@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.tabs
 
+import dev.catbit.mosaic.client.extensions.badgedWith
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -84,23 +85,6 @@ object TabsTileRenderer : TileRenderer<TabsTileSchema> {
                             tabs = tabs
                         )
             }
-        }
-    }
-
-    private fun (@Composable () -> Unit)?.badgedWith(
-        badgeText: String?
-    ): (@Composable () -> Unit)? {
-        val content = this ?: return null
-        if (badgeText == null) return content
-
-        return {
-            BadgedBox(
-                badge = {
-                    if (badgeText.isEmpty()) Badge()
-                    else Badge { Text(badgeText) }
-                },
-                content = { content() }
-            )
         }
     }
 }

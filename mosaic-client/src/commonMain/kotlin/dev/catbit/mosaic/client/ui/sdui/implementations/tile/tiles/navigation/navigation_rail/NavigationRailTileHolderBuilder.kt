@@ -14,7 +14,7 @@ object NavigationRailTileHolderBuilder : TileHolderBuilder<NavigationRailTileSch
             tile = this,
             events = events.buildEventHolders(),
             header = header?.let { buildTileHolder(it) },
-            footer = header?.let { buildTileHolder(it) }
+            footer = footer?.let { buildTileHolder(it) }
         )
     }
 }
