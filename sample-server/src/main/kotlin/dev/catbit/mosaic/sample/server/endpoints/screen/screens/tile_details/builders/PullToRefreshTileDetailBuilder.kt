@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.placement.alignToBottomEnd
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
@@ -72,6 +73,35 @@ object PullToRefreshTileDetailBuilder : TileDetailBuilder {
                             SimpleText(text = "Pull down this area")
                         }
                     }
+                )
+            }
+
+            ShowroomSectionTitle("enabled, threshold, contentAlignment, indicator")
+            ShowroomDemoCard(title = "enabled = false — pulling does nothing and OnPull never fires") {
+                PullToRefresh(
+                    enabled = false,
+                    tiles = { Column { SimpleText(text = "Pull is turned off here") } }
+                )
+            }
+            ShowroomDemoCard(title = "threshold = 200 — a much longer pull is needed before the refresh starts") {
+                PullToRefresh(
+                    threshold = 200,
+                    tiles = { Column { SimpleText(text = "Pull far down this area") } }
+                )
+            }
+            ShowroomDemoCard(title = "contentAlignment = alignToBottomEnd() — the content sits at the bottom end of the box") {
+                PullToRefresh(
+                    style = { size(width = fillHorizontally(), height = fixedVertically(96)) },
+                    contentAlignment = alignToBottomEnd(),
+                    tiles = { SimpleText(text = "Bottom end") }
+                )
+            }
+            ShowroomDemoCard(title = "indicator = a tile block — drawn at the top center in place of the default spinner while refreshing") {
+                PullToRefresh(
+                    isRefreshing = true,
+                    style = { size(width = fillHorizontally(), height = fixedVertically(96)) },
+                    indicator = { SimpleText(text = "Refreshing…") },
+                    tiles = { Column { SimpleText(text = "isRefreshing = true keeps the custom indicator on screen") } }
                 )
             }
 

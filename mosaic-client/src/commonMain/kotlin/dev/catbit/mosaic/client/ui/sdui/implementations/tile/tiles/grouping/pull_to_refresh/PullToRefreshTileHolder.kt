@@ -11,13 +11,21 @@ class PullToRefreshTileHolder(
     override val id: String,
     override var tile: PullToRefreshTileSchema,
     override val events: MutableList<EventHolder<*>>,
-    override val tiles: MutableList<TileHolder<*>>
+    override val tiles: MutableList<TileHolder<*>>,
+    private val indicator: TileHolder<*>? = null
 ) : TileHolder<PullToRefreshTileSchema>() {
 
     override fun getTileSchema() = tile.copy(
         tiles = tiles.immutableMapTo { it.get() },
-        events = events.immutableMapTo { it.get() }
+        events = events.immutableMapTo { it.get() },
+        indicator = indicator?.get()
     )
+
+    override fun getTileHolder(
+        tileId: String,
+        includeEventsOnSearch: Boolean
+    ): TileHolder<*>? = super.getTileHolder(tileId, includeEventsOnSearch)
+        ?: indicator?.getTileHolder(tileId, includeEventsOnSearch)
 
     override fun TileEventScope.onTileEvent(event: TileEvent) {
         when (event) {

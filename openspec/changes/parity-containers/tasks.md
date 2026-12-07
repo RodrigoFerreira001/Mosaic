@@ -33,11 +33,11 @@
 
 ## 5. PullToRefresh
 
-- [ ] 5.1 Add `enabled`, `threshold`, `contentAlignment` and an `indicator` tile slot to `PullToRefreshTileSchema`, all `= null`, with KDoc (the indicator gets no pull progress), and keep the indicator holder in `PullToRefreshTileHolder` and its holder builder, copying it back in `getTileSchema()`; verify with a core test that the tile round-trips with and without the fields, an untouched tile encodes none and an older payload decodes, and with a client test that the holder keeps and returns the indicator.
-- [ ] 5.2 Add the parameters to the `PullToRefresh` builder and DSL (the indicator as a tile block like the other slots) with KDoc; verify with a `mosaic-server` test that each reaches the schema and an untouched tile has none.
-- [ ] 5.3 Wire the parameters and the indicator slot in `PullToRefreshTileRenderer` as in design D7; verify the client compiles and the existing client tests pass.
-- [ ] 5.4 Add `jvmTest` renderer tests: a disabled tile does not fire `OnPull` on a pull gesture while an enabled one does, the indicator tile is drawn at the top center while refreshing and the default indicator is not, the content alignment moves a child, and the threshold changes the pull distance needed; verify they pass.
-- [ ] 5.5 Sync the PullToRefresh docs: catalog entry and skill reference, the matrix rows flipped to `mapped`, and the showroom page with a demo per parameter; verify every new field appears in each of them.
+- [x] 5.1 Add `enabled`, `threshold`, `contentAlignment` and an `indicator` tile slot to `PullToRefreshTileSchema`, all `= null`, with KDoc (the indicator gets no pull progress), and keep the indicator holder in `PullToRefreshTileHolder` and its holder builder, copying it back in `getTileSchema()`; verify with a core test that the tile round-trips with and without the fields, an untouched tile encodes none and an older payload decodes, and with a client test that the holder keeps and returns the indicator.
+- [x] 5.2 Add the parameters to the `PullToRefresh` builder and DSL (the indicator as a tile block like the other slots) with KDoc; verify with a `mosaic-server` test that each reaches the schema and an untouched tile has none.
+- [x] 5.3 Wire the parameters and the indicator slot in `PullToRefreshTileRenderer` as in design D7; verify the client compiles and the existing client tests pass.
+- [x] 5.4 Add `jvmTest` renderer tests: a disabled tile does not fire `OnPull` on a pull gesture while an enabled one does, the indicator tile is drawn at the top center while refreshing and the default indicator is not, the content alignment moves a child, and the threshold changes the pull distance needed; verify they pass.
+- [x] 5.5 Sync the PullToRefresh docs: catalog entry and skill reference, the matrix rows flipped to `mapped`, and the showroom page with a demo per parameter; verify every new field appears in each of them.
 
 ## 6. Integration
 

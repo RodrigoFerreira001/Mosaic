@@ -13,7 +13,8 @@ object PullToRefreshTileHolderBuilder : TileHolderBuilder<PullToRefreshTileSchem
             id = id,
             tile = tileModel,
             events = events.buildEventHolders(),
-            tiles = tiles.buildTileHolders()
+            tiles = tiles.buildTileHolders(),
+            indicator = indicator?.let { buildTileHolder(it) }
         )
     }
 }

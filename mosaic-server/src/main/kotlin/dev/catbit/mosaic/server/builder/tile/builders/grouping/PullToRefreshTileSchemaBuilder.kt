@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.server.builder.tile.builders.grouping
 
+import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.PullToRefreshTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
@@ -17,7 +18,11 @@ internal class PullToRefreshTileSchemaBuilder(
     private val style: StyleSchemaBuilderScope.() -> Unit,
     private val searchableTerms: List<String>?,
     private val visibility: TileSchema.Visibility,
-    private val isRefreshing: Boolean
+    private val isRefreshing: Boolean,
+    private val enabled: Boolean?,
+    private val threshold: Int?,
+    private val contentAlignment: AlignmentSchema.TwoDimensional?,
+    private val indicator: (TileSchemaBuilderScope.() -> Unit)?
 ) : TileSchemaBuilder<PullToRefreshTileSchema>() {
 
     override fun build() = PullToRefreshTileSchema(
@@ -27,7 +32,11 @@ internal class PullToRefreshTileSchemaBuilder(
         style = StyleSchemaBuilderScope().apply(style).buildStyle(),
         searchableTerms = searchableTerms?.toImmutableList(),
         visibility = visibility,
-        isRefreshing = isRefreshing
+        isRefreshing = isRefreshing,
+        enabled = enabled,
+        threshold = threshold,
+        contentAlignment = contentAlignment,
+        indicator = indicator?.let { TileSchemaBuilderScope().apply(it).build().lastOrNull() }
     )
 }
 
@@ -38,7 +47,7 @@ internal class PullToRefreshTileSchemaBuilder(
  * work to that trigger. Stopping the indicator is the server's job: chain a
  * `StopRefreshingEventSchema` pointing at this tile's [id] onto the end of the refresh flow, on
  * both the success and failure branch, otherwise it keeps spinning. Children are laid out with
- * `Box` semantics and no scope CompositionLocal; put a scrollable tile inside for the gesture to
+ * `Box` semantics and a child can use `style { align(...) }`; put a scrollable tile inside for the gesture to
  * feel natural. Dispatches `onDisplay` once when composed.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.
@@ -48,6 +57,10 @@ internal class PullToRefreshTileSchemaBuilder(
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.
  * @param isRefreshing Whether the refresh indicator is currently shown.
+ * @param enabled `false` turns the pull gesture off, so `onPull` never fires. Defaults to `null`, which is `true`.
+ * @param threshold Distance in dp the user must pull before the refresh starts. Defaults to `null`, which is the Material 3 default.
+ * @param contentAlignment Alignment of [tiles] inside the container, built with `alignTo…()`. Defaults to `null`, which is the top start.
+ * @param indicator Tile drawn at the top center instead of the default spinner while refreshing; it gets no pull progress, so use a static or self-animated tile. Only the last tile of the block is used. Defaults to none.
  */
 fun TileSchemaBuilderScope.PullToRefresh(
     id: String = randomId(),
@@ -56,7 +69,11 @@ fun TileSchemaBuilderScope.PullToRefresh(
     style: StyleSchemaBuilderScope.() -> Unit = {},
     visibility: TileSchema.Visibility = visible(),
     searchableTerms: List<String>? = null,
-    isRefreshing: Boolean = false
+    isRefreshing: Boolean = false,
+    enabled: Boolean? = null,
+    threshold: Int? = null,
+    contentAlignment: AlignmentSchema.TwoDimensional? = null,
+    indicator: (TileSchemaBuilderScope.() -> Unit)? = null
 ) {
     addBuilder(
         PullToRefreshTileSchemaBuilder(
@@ -66,7 +83,11 @@ fun TileSchemaBuilderScope.PullToRefresh(
             style = style,
             searchableTerms = searchableTerms,
             visibility = visibility,
-            isRefreshing = isRefreshing
+            isRefreshing = isRefreshing,
+            enabled = enabled,
+            threshold = threshold,
+            contentAlignment = contentAlignment,
+            indicator = indicator
         )
     )
 }

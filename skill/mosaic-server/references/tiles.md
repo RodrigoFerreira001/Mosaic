@@ -1171,6 +1171,10 @@ Renders a Material 3 `PullToRefreshBox` wrapping `tiles`, showing the refresh in
 |---|---|---|---|
 | `tiles` | `List<TileSchema>` | required | Content wrapped by the pull gesture — put a scrollable tile inside for the gesture to feel natural. |
 | `isRefreshing` | `Boolean` | `false` | Whether the refresh indicator is currently shown. |
+| `enabled` | `Boolean?` | `null` (`true`) | `false` turns the pull gesture off, so `OnPull` never fires. |
+| `threshold` | `Int?` | `null` (Material 3 default) | Distance in dp the user must pull before the refresh starts. |
+| `contentAlignment` | `AlignmentSchema.TwoDimensional?` | `null` (top start) | Alignment of `tiles` inside the container, `alignTo…()`. |
+| `indicator` | `TileSchema?` (a tile block) | `null` (default spinner) | Tile drawn at the top center instead of the default spinner, only while refreshing. It gets no pull progress, so use a static or self-animated tile. Only the last tile of the block is used. |
 
 **DSL example:**
 ```kotlin

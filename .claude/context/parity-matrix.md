@@ -41,7 +41,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | Card | containers | 8 | 0 | 1 | parity-containers |
 | Carousel | containers | 9 | 0 | 2 | parity-containers |
 | Pager | containers | 9 | 0 | 6 | parity-containers |
-| PullToRefresh | containers | 4 | 4 | 1 | parity-containers |
+| PullToRefresh | containers | 8 | 0 | 1 | parity-containers |
 | SelectionContainer | containers | 2 | 0 | 0 | parity-containers |
 | Shimmer | containers | 2 | 2 | 0 | parity-containers |
 | AdaptiveVisibility | containers | 2 | 2 | 0 | parity-containers |
@@ -60,7 +60,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (49 tiles)** | | 407 | 110 | 44 | |
+| **Total (49 tiles)** | | 411 | 106 | 44 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -855,7 +855,7 @@ Schema `PagerTileSchema`, serial name `Pager`, package `grouping`. Fields: `tile
 
 ## PullToRefresh
 
-Schema `PullToRefreshTileSchema`, serial name `PullToRefresh`, package `grouping`. Fields: `tiles`, `isRefreshing`.
+Schema `PullToRefreshTileSchema`, serial name `PullToRefresh`, package `grouping`. Fields: `tiles`, `isRefreshing`, `enabled`, `threshold`, `contentAlignment`, `indicator`.
 
 ### `PullToRefreshBox`  ·  source: PullToRefresh.kt:134
 
@@ -865,10 +865,10 @@ Schema `PullToRefreshTileSchema`, serial name `PullToRefresh`, package `grouping
 | `onRefresh` | `() -> Unit` | mapped | events |
 | `modifier` | `Modifier` | mapped | style |
 | `state` | `PullToRefreshState` | not-serializable | hoisted state |
-| `contentAlignment` | `Alignment` | missing | parity-containers |
-| `indicator` | `@Composable BoxScope.() -> Unit` | missing | parity-containers |
-| `enabled` | `Boolean` | missing | parity-containers |
-| `threshold` | `Dp` | missing | parity-containers |
+| `contentAlignment` | `Alignment` | mapped | contentAlignment |
+| `indicator` | `@Composable BoxScope.() -> Unit` | mapped | indicator |
+| `enabled` | `Boolean` | mapped | enabled |
+| `threshold` | `Dp` | mapped | threshold |
 | `content` | `@Composable BoxScope.() -> Unit` | mapped | tiles |
 
 ## SelectionContainer
