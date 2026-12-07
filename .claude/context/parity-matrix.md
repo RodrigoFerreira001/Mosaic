@@ -54,13 +54,13 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | Menu | feedback | 19 | 0 | 2 | parity-feedback |
 | Popup | feedback | 5 | 0 | 0 | parity-feedback |
 | Tooltip | feedback | 17 | 0 | 1 | parity-feedback |
-| SearchBar | feedback | 2 | 6 | 0 | parity-feedback |
+| SearchBar | feedback | 8 | 0 | 0 | parity-feedback |
 | CircularProgressIndicator | feedback | 6 | 0 | 0 | parity-feedback |
 | LinearProgressIndicator | feedback | 5 | 0 | 0 | parity-feedback |
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (49 tiles)** | | 480 | 37 | 44 | |
+| **Total (49 tiles)** | | 486 | 31 | 44 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -1274,7 +1274,7 @@ Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss
 |---|---|---|---|
 | `onDismissRequest` | `() -> Unit` | mapped | events (Dismiss* events) |
 | `modifier` | `Modifier` | mapped | style |
-| `properties` | `DialogProperties` | missing | parity-feedback |
+| `properties` | `DialogProperties` | mapped | isCancellable, usePlatformDefaultWidth (the secure-surface policy flags are not carried) |
 | `content` | `@Composable () -> Unit` | mapped | tiles carried by the Display* event |
 
 ### `ModalBottomSheet`  ·  source: ModalBottomSheet.kt:96
@@ -1284,16 +1284,16 @@ Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss
 | `onDismissRequest` | `() -> Unit` | mapped | events (Dismiss* events) |
 | `modifier` | `Modifier` | mapped | style |
 | `sheetState` | `SheetState` | not-serializable | hoisted state |
-| `sheetMaxWidth` | `Dp` | missing | parity-feedback |
-| `sheetGesturesEnabled` | `Boolean` | missing | parity-feedback |
-| `shape` | `Shape` | missing | parity-feedback |
-| `containerColor` | `Color` | missing | parity-feedback |
-| `contentColor` | `Color` | missing | parity-feedback |
-| `tonalElevation` | `Dp` | missing | parity-feedback |
-| `scrimColor` | `Color` | missing | parity-feedback |
-| `dragHandle` | `@Composable (() -> Unit)?` | missing | parity-feedback |
-| `contentWindowInsets` | `@Composable () -> WindowInsets` | missing | parity-feedback |
-| `properties` | `ModalBottomSheetProperties` | missing | parity-feedback |
+| `sheetMaxWidth` | `Dp` | mapped | appearance.maxWidth |
+| `sheetGesturesEnabled` | `Boolean` | mapped | isCancellable |
+| `shape` | `Shape` | mapped | appearance.shape |
+| `containerColor` | `Color` | mapped | appearance.containerColor |
+| `contentColor` | `Color` | mapped | appearance.contentColor |
+| `tonalElevation` | `Dp` | mapped | appearance.tonalElevation |
+| `scrimColor` | `Color` | mapped | appearance.scrimColor |
+| `dragHandle` | `@Composable (() -> Unit)?` | mapped | appearance.dragHandle |
+| `contentWindowInsets` | `@Composable () -> WindowInsets` | missing | not carried: left for a later change |
+| `properties` | `ModalBottomSheetProperties` | mapped | isCancellable (dismiss on back and on a tap outside) |
 | `content` | `@Composable ColumnScope.() -> Unit` | mapped | tiles carried by the Display* event |
 
 ### `ModalNavigationDrawer`  ·  source: NavigationDrawer.kt:333
@@ -1303,8 +1303,8 @@ Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss
 | `drawerContent` | `@Composable () -> Unit` | mapped | tiles carried by the DisplayNavigationDrawer event |
 | `modifier` | `Modifier` | mapped | style |
 | `drawerState` | `DrawerState` | not-serializable | hoisted state |
-| `gesturesEnabled` | `Boolean` | missing | parity-feedback |
-| `scrimColor` | `Color` | missing | parity-feedback |
+| `gesturesEnabled` | `Boolean` | missing | not carried: the drawer travels through the Screen model chain and waits for the `NavigationDrawer` tile (front B) |
+| `scrimColor` | `Color` | missing | not carried: same reason as `gesturesEnabled` |
 | `content` | `@Composable () -> Unit` | mapped | tiles carried by the Display* event |
 
 ### `SnackbarHost`  ·  source: SnackbarHost.kt:216
@@ -1313,7 +1313,7 @@ Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss
 |---|---|---|---|
 | `hostState` | `SnackbarHostState` | not-serializable | hoisted state |
 | `modifier` | `Modifier` | mapped | style |
-| `snackbar` | `@Composable (SnackbarData) -> Unit` | missing | parity-feedback |
+| `snackbar` | `@Composable (SnackbarData) -> Unit` | mapped | DisplaySnackbar.appearance (the per-snackbar Snackbar parameters: colors and shape) |
 
 ## Child modifiers
 

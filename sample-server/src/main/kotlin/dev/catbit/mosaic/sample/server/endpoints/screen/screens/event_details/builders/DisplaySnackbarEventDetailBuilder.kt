@@ -1,5 +1,12 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders
 
+import dev.catbit.mosaic.server.builder.style.snackbarAppearance
+import dev.catbit.mosaic.server.builder.style.elevation
+import dev.catbit.mosaic.server.builder.style.cutCornerShape
+import dev.catbit.mosaic.server.builder.color.themeColorOnTertiaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
+import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
@@ -85,6 +92,30 @@ object DisplaySnackbarEventDetailBuilder : EventDetailBuilder {
                     "Tap \"Undo\" inside the snackbar itself (not the button that opened it) to see the text " +
                         "above change — only onSnackbarAction() updates the tile; letting the snackbar disappear " +
                         "on its own fires onSnackbarDismissed(), which this example doesn't handle."
+                )
+            }
+
+            ShowroomSectionTitle("appearance")
+            ShowroomDemoCard(title = "A snackbar with its own container, message, action colors and a cut-corner shape; the action still fires OnSnackbarAction") {
+                Button(
+                    text = "Show styled snackbar",
+                    buttonType = outlinedButton(),
+                    events = {
+                        DisplaySnackbar(
+                            trigger = EventTriggers.onClick(),
+                            message = "A styled snackbar",
+                            actionLabel = "Undo",
+                            appearance = snackbarAppearance(
+                                containerColor = color(themeColorTertiaryContainer()),
+                                contentColor = color(themeColorOnTertiaryContainer()),
+                                actionContentColor = color(themeColorTertiary()),
+                                shape = cutCornerShape(all = 12)
+                            ),
+                            events = {
+                                DisplaySnackbar(trigger = EventTriggers.onSnackbarAction(), message = "Action pressed")
+                            }
+                        )
+                    }
                 )
             }
 

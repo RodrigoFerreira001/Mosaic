@@ -824,6 +824,7 @@ Shows a **non-modal** bottom sheet built from `tiles`, registered under `bottomS
 | `isCancellable` | `Boolean` | required | Whether the user can dismiss it by gesture. |
 | `fill` | `Boolean` | required | Whether the sheet takes the full height. |
 | `allowsPartialExpansion` | `Boolean` | required | Whether it stops at a half-expanded state before reaching full height. |
+| `appearance` | `SheetAppearanceSchema?` | `null` | `sheetAppearance(shape, containerColor, contentColor, tonalElevation, scrimColor, maxWidth, dragHandle)`. A value left out keeps the current look. `scrimColor` does not apply to this non-modal sheet. `maxWidth` is dp (default 400). `dragHandle`: `true` always draws the handle, `false` draws neither handle nor spacer, absent keeps the rule (handle when cancellable, 44dp spacer otherwise). |
 
 **DSL example:**
 ```kotlin
@@ -873,6 +874,7 @@ Shows a **modal** bottom sheet built from `tiles`, registered under `modalBottom
 | `isCancellable` | `Boolean` | required | Whether the user can dismiss it by gesture or scrim tap. |
 | `fill` | `Boolean` | required | Whether the sheet takes the full height. |
 | `allowsPartialExpansion` | `Boolean` | required | Whether it stops at a half-expanded state. |
+| `appearance` | `SheetAppearanceSchema?` | `null` | `sheetAppearance(shape, containerColor, contentColor, tonalElevation, scrimColor, maxWidth, dragHandle)`. A value left out keeps the current look. `scrimColor` is the color of the area behind the sheet. `maxWidth` is dp (default 400). `dragHandle`: `true` always draws the handle, `false` draws neither handle nor spacer, absent keeps the rule (handle when cancellable, 44dp spacer otherwise). |
 
 **DSL example:**
 ```kotlin
@@ -921,6 +923,7 @@ Shows a dialog built from `tiles`, registered under `dialogId`.
 | `tiles` | `List<TileSchema>` | required | Dialog content. |
 | `isCancellable` | `Boolean` | required | Whether the back gesture or a scrim tap dismisses it. |
 | `usePlatformDefaultWidth` | `Boolean` | required | `true` keeps the platform's default width; `false` lets the dialog size itself from its content. |
+| `appearance` | `DialogAppearanceSchema?` | `null` | `dialogAppearance(shape, containerColor, contentColor, tonalElevation)` for the dialog's surface. A value left out keeps the current look (large shape, `surface` color, no elevation). |
 
 **DSL example:**
 ```kotlin
@@ -997,6 +1000,7 @@ Shows a snackbar with `message`, by broadcasting a display command on the screen
 | `message` | `String` | required | Snackbar text. |
 | `duration` | `SnackbarDuration` (`Short`/`Long`/`Indefinite`) | `Short` — `snackbarShortDuration()`/`snackbarLongDuration()`/`snackbarIndefiniteDuration()` | How long it stays visible. |
 | `actionLabel` | `String?` | `null` | Adds an action button when non-null. |
+| `appearance` | `SnackbarAppearanceSchema?` | `null` | `snackbarAppearance(containerColor, contentColor, actionContentColor, dismissActionContentColor, shape)`. A value left out keeps the Material 3 default. `OnSnackbarAction` and `OnSnackbarDismissed` fire as before. |
 
 **DSL example:**
 ```kotlin

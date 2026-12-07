@@ -1,5 +1,11 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders
 
+import dev.catbit.mosaic.server.builder.style.sheetAppearance
+import dev.catbit.mosaic.server.builder.style.elevation
+import dev.catbit.mosaic.server.builder.style.cutCornerShape
+import dev.catbit.mosaic.server.builder.color.themeColorOnTertiaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
@@ -256,6 +262,31 @@ object DisplayBottomSheetEventDetailBuilder : EventDetailBuilder {
                                     CloseSheetButton(ON_DISPLAY_SHEET_ID)
                                 }
                             }
+                        )
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("appearance")
+            ShowroomDemoCard(title = "A sheet with a cut-corner shape, tertiary container color, a 320dp maximum width and no drag handle") {
+                Button(
+                    text = "Open styled sheet",
+                    buttonType = outlinedButton(),
+                    events = {
+                        DisplayBottomSheet(
+                            trigger = EventTriggers.onClick(),
+                            bottomSheetId = "displaybottomsheet_appearance",
+                            isCancellable = true,
+                            fill = false,
+                            appearance = sheetAppearance(
+                                shape = cutCornerShape(all = 24),
+                                containerColor = color(themeColorTertiaryContainer()),
+                                contentColor = color(themeColorOnTertiaryContainer()),
+                                tonalElevation = elevation(6),
+                                maxWidth = 320,
+                                dragHandle = false
+                            ),
+                            tiles = { SimpleText(text = "A styled sheet", style = { padding(horizontal = 24, vertical = 24) }) }
                         )
                     }
                 )

@@ -1,5 +1,11 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders
 
+import dev.catbit.mosaic.server.builder.style.dialogAppearance
+import dev.catbit.mosaic.server.builder.style.elevation
+import dev.catbit.mosaic.server.builder.style.cutCornerShape
+import dev.catbit.mosaic.server.builder.color.themeColorOnTertiaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
@@ -401,6 +407,33 @@ object DisplayDialogEventDetailBuilder : EventDetailBuilder {
                                     )
                                     CloseDialogButton(ON_DISPLAY_DIALOG_ID)
                                 }
+                            }
+                        )
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("appearance")
+            ShowroomDemoCard(title = "A cut-corner dialog in the tertiary container color, with 6dp of tonal elevation") {
+                Button(
+                    text = "Open styled dialog",
+                    buttonType = outlinedButton(),
+                    events = {
+                        DisplayDialog(
+                            trigger = EventTriggers.onClick(),
+                            dialogId = "display_dialog_appearance",
+                            appearance = dialogAppearance(
+                                shape = cutCornerShape(all = 24),
+                                containerColor = color(themeColorTertiaryContainer()),
+                                contentColor = color(themeColorOnTertiaryContainer()),
+                                tonalElevation = elevation(6)
+                            ),
+                            tiles = {
+                                SimpleText(text = "A dialog with its own shape and colors")
+                                Button(
+                                    text = "Close",
+                                    events = { DismissDialog(trigger = EventTriggers.onClick(), dialogId = "display_dialog_appearance") }
+                                )
                             }
                         )
                     }
