@@ -32,15 +32,15 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | Box | containers | 3 | 1 | 0 | parity-containers |
 | Column | containers | 4 | 0 | 0 | parity-containers |
 | Row | containers | 4 | 0 | 0 | parity-containers |
-| FlowRow | containers | 5 | 3 | 0 | parity-containers |
+| FlowRow | containers | 8 | 2 | 0 | parity-containers |
 | Grid | containers | 3 | 0 | 0 | parity-containers |
 | FlexBox | containers | 3 | 0 | 0 | parity-containers |
-| LazyColumn | containers | 4 | 3 | 3 | parity-containers |
-| LazyRow | containers | 4 | 3 | 3 | parity-containers |
+| LazyColumn | containers | 7 | 0 | 3 | parity-containers |
+| LazyRow | containers | 7 | 0 | 3 | parity-containers |
 | LazyTiles | containers | 2 | 2 | 0 | parity-containers |
 | Card | containers | 8 | 0 | 1 | parity-containers |
-| Carousel | containers | 5 | 4 | 2 | parity-containers |
-| Pager | containers | 6 | 3 | 6 | parity-containers |
+| Carousel | containers | 9 | 0 | 2 | parity-containers |
+| Pager | containers | 9 | 0 | 6 | parity-containers |
 | PullToRefresh | containers | 4 | 4 | 1 | parity-containers |
 | SelectionContainer | containers | 2 | 0 | 0 | parity-containers |
 | Shimmer | containers | 2 | 2 | 0 | parity-containers |
@@ -60,7 +60,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (49 tiles)** | | 391 | 124 | 44 | |
+| **Total (49 tiles)** | | 407 | 110 | 44 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -690,7 +690,7 @@ Scrolling is `horizontalScroll(rememberScrollState())` applied when `scrollable`
 
 ## FlowRow
 
-Schema `FlowRowTileSchema`, serial name `FlowRow`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `horizontalArrangement`, `verticalArrangement`, `maxItemsInEachRow`. Interaction: `OnLongPress` through `Modifier.combinedClickable(onLongClick)` on the tile's `modifier`, only when an event is declared; `OnClick` through the same modifier.
+Schema `FlowRowTileSchema`, serial name `FlowRow`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `horizontalArrangement`, `verticalArrangement`, `maxItemsInEachRow`, `itemVerticalAlignment`, `maxLines`, `overflow`. Interaction: `OnLongPress` through `Modifier.combinedClickable(onLongClick)` on the tile's `modifier`, only when an event is declared; `OnClick` through the same modifier.
 
 ### `FlowRow`  ·  source: unverified
 
@@ -699,11 +699,18 @@ Schema `FlowRowTileSchema`, serial name `FlowRow`, package `grouping`. Fields: `
 | `modifier` | `Modifier` | mapped | style |
 | `horizontalArrangement` | `Arrangement.Horizontal` | mapped | horizontalArrangement |
 | `verticalArrangement` | `Arrangement.Vertical` | mapped | verticalArrangement |
-| `itemVerticalAlignment` | `Alignment.Vertical` | missing | parity-containers |
+| `itemVerticalAlignment` | `Alignment.Vertical` | mapped | itemVerticalAlignment |
 | `maxItemsInEachRow` | `Int` | mapped | maxItemsInEachRow |
-| `maxLines` | `Int` | missing | parity-containers |
-| `overflow` | `FlowRowOverflow` | missing | parity-containers |
+| `maxLines` | `Int` | mapped | maxLines |
+| `overflow` | `FlowRowOverflow` | mapped | overflow (`FlowOverflowSchema`: `Clip`, `Visible`) |
 | `content` | `@Composable FlowRowScope.() -> Unit` | mapped | tiles |
+
+`FlowRowOverflow.expandIndicator` and `expandOrCollapseIndicator` take lambdas that receive an item count only known at run time, so they are not carried:
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `FlowRowOverflow.expandIndicator` | `@Composable FlowRowOverflowScope.() -> Unit` | missing | needs the run-time hidden item count; no serializable form yet |
+| `FlowRowOverflow.expandOrCollapseIndicator` | `(expand, collapse) indicator lambdas` | missing | same reason |
 
 ## Grid
 
@@ -731,7 +738,7 @@ Schema `FlexBoxTileSchema`, serial name `FlexBox`, package `grouping`. Fields: `
 
 ## LazyColumn
 
-Schema `LazyColumnTileSchema`, serial name `LazyColumn`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `arrangement`, `alignment`, `scrollThreshold`, `considerLoadingItemAtEndOnThresholdReached`, `displayScrollbar`. Interaction: `OnLongPress` through `Modifier.combinedClickable(onLongClick)` on the tile's `modifier`, only when an event is declared; `OnClick` through the same modifier.
+Schema `LazyColumnTileSchema`, serial name `LazyColumn`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `arrangement`, `alignment`, `scrollThreshold`, `considerLoadingItemAtEndOnThresholdReached`, `displayScrollbar`, `contentPadding`, `reverseLayout`, `userScrollEnabled`. Interaction: `OnLongPress` through `Modifier.combinedClickable(onLongClick)` on the tile's `modifier`, only when an event is declared; `OnClick` through the same modifier.
 
 ### `LazyColumn`  ·  source: unverified
 
@@ -739,18 +746,18 @@ Schema `LazyColumnTileSchema`, serial name `LazyColumn`, package `grouping`. Fie
 |---|---|---|---|
 | `modifier` | `Modifier` | mapped | style |
 | `state` | `LazyListState` | not-serializable | hoisted state |
-| `contentPadding` | `PaddingValues` | missing | parity-containers |
-| `reverseLayout` | `Boolean` | missing | parity-containers |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding (`PaddingSchema`, four sides) |
+| `reverseLayout` | `Boolean` | mapped | reverseLayout |
 | `verticalArrangement` | `Arrangement.Vertical` | mapped | arrangement |
 | `horizontalAlignment` | `Alignment.Horizontal` | mapped | alignment |
 | `flingBehavior` | `FlingBehavior` | not-serializable | custom behavior object |
-| `userScrollEnabled` | `Boolean` | missing | parity-containers |
+| `userScrollEnabled` | `Boolean` | mapped | userScrollEnabled |
 | `overscrollEffect` | `OverscrollEffect?` | not-serializable | custom behavior object |
 | `content` | `LazyListScope.() -> Unit` | mapped | tiles |
 
 ## LazyRow
 
-Schema `LazyRowTileSchema`, serial name `LazyRow`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `arrangement`, `alignment`, `scrollThreshold`, `considerLoadingItemAtEndOnThresholdReached`, `displayScrollbar`. Interaction: `OnLongPress` through `Modifier.combinedClickable(onLongClick)` on the tile's `modifier`, only when an event is declared; `OnClick` through the same modifier.
+Schema `LazyRowTileSchema`, serial name `LazyRow`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `arrangement`, `alignment`, `scrollThreshold`, `considerLoadingItemAtEndOnThresholdReached`, `displayScrollbar`, `contentPadding`, `reverseLayout`, `userScrollEnabled`. Interaction: `OnLongPress` through `Modifier.combinedClickable(onLongClick)` on the tile's `modifier`, only when an event is declared; `OnClick` through the same modifier.
 
 ### `LazyRow`  ·  source: unverified
 
@@ -758,12 +765,12 @@ Schema `LazyRowTileSchema`, serial name `LazyRow`, package `grouping`. Fields: `
 |---|---|---|---|
 | `modifier` | `Modifier` | mapped | style |
 | `state` | `LazyListState` | not-serializable | hoisted state |
-| `contentPadding` | `PaddingValues` | missing | parity-containers |
-| `reverseLayout` | `Boolean` | missing | parity-containers |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding (`PaddingSchema`, four sides) |
+| `reverseLayout` | `Boolean` | mapped | reverseLayout |
 | `horizontalArrangement` | `Arrangement.Horizontal` | mapped | arrangement |
 | `verticalAlignment` | `Alignment.Vertical` | mapped | alignment |
 | `flingBehavior` | `FlingBehavior` | not-serializable | custom behavior object |
-| `userScrollEnabled` | `Boolean` | missing | parity-containers |
+| `userScrollEnabled` | `Boolean` | mapped | userScrollEnabled |
 | `overscrollEffect` | `OverscrollEffect?` | not-serializable | custom behavior object |
 | `content` | `LazyListScope.() -> Unit` | mapped | tiles |
 
@@ -811,20 +818,20 @@ Schema `CarouselTileSchema`, serial name `Carousel`, package `grouping`. Fields:
 | Parameter | Type | Status | Carried by / planned change |
 |---|---|---|---|
 | `state` | `CarouselState` | not-serializable | hoisted state |
-| `preferredItemWidth` | `Dp` | missing | parity-containers (not on HorizontalUncontainedCarousel) |
+| `preferredItemWidth` | `Dp` | mapped | type (`multiBrowse.preferredItemWidth`; not on HorizontalUncontainedCarousel) |
 | `modifier` | `Modifier` | mapped | style |
 | `itemSpacing` | `Dp` | mapped | itemSpacing |
 | `flingBehavior` | `TargetedFlingBehavior` | not-serializable | custom behavior object |
 | `userScrollEnabled` | `Boolean` | mapped | userScrollEnabled |
-| `minSmallItemWidth` | `Dp` | missing | parity-containers (not on HorizontalUncontainedCarousel) |
-| `maxSmallItemWidth` | `Dp` | missing | parity-containers (not on HorizontalUncontainedCarousel) |
-| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `minSmallItemWidth` | `Dp` | mapped | type (`multiBrowse.minSmallItemWidth`; not on HorizontalUncontainedCarousel) |
+| `maxSmallItemWidth` | `Dp` | mapped | type (`multiBrowse.maxSmallItemWidth`; not on HorizontalUncontainedCarousel) |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding (`Int`, horizontal only) |
 | `content` | `@Composable CarouselItemScope.(itemIndex: Int) -> Unit` | mapped | tiles |
-| `itemWidth` | `Dp` | missing | parity-containers (not on HorizontalMultiBrowseCarousel) |
+| `itemWidth` | `Dp` | mapped | type (`uncontained.itemWidth`; not on HorizontalMultiBrowseCarousel) |
 
 ## Pager
 
-Schema `PagerTileSchema`, serial name `Pager`, package `grouping`. Fields: `tiles`, `pageSize`, `pageSpacing`, `contentPadding`, `beyondViewportPageCount`. Interaction: `OnLongPress` through `Modifier.combinedClickable(onLongClick)` on the tile's `modifier`, only when an event is declared; no `OnClick`.
+Schema `PagerTileSchema`, serial name `Pager`, package `grouping`. Fields: `tiles`, `pageSize`, `pageSpacing`, `contentPadding`, `beyondViewportPageCount`, `verticalAlignment`, `userScrollEnabled`, `reverseLayout`. Interaction: `OnLongPress` through `Modifier.combinedClickable(onLongClick)` on the tile's `modifier`, only when an event is declared; no `OnClick`.
 
 ### `HorizontalPager`  ·  source: unverified
 
@@ -832,14 +839,14 @@ Schema `PagerTileSchema`, serial name `Pager`, package `grouping`. Fields: `tile
 |---|---|---|---|
 | `state` | `PagerState` | not-serializable | hoisted state |
 | `modifier` | `Modifier` | mapped | style |
-| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding (`Int`, horizontal only) |
 | `pageSize` | `PageSize` | mapped | pageSize |
 | `beyondViewportPageCount` | `Int` | mapped | beyondViewportPageCount |
 | `pageSpacing` | `Dp` | mapped | pageSpacing |
-| `verticalAlignment` | `Alignment.Vertical` | missing | parity-containers |
+| `verticalAlignment` | `Alignment.Vertical` | mapped | verticalAlignment |
 | `flingBehavior` | `TargetedFlingBehavior` | not-serializable | custom behavior object |
-| `userScrollEnabled` | `Boolean` | missing | parity-containers |
-| `reverseLayout` | `Boolean` | missing | parity-containers |
+| `userScrollEnabled` | `Boolean` | mapped | userScrollEnabled |
+| `reverseLayout` | `Boolean` | mapped | reverseLayout |
 | `key` | `((Int) -> Any)?` | not-serializable | key lambda |
 | `pageNestedScrollConnection` | `NestedScrollConnection` | not-serializable | custom behavior object |
 | `snapPosition` | `SnapPosition` | not-serializable | custom behavior object |

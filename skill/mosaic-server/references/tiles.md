@@ -806,7 +806,7 @@ Box(alignment = alignToCenter()) {
 
 **Triggers fired:** `OnDisplay` (always), `OnClick`/`OnLongPress` (only if the matching event is declared on this tile — otherwise the box isn't made interactive at all).
 
-**Notes:** never scrollable, publishes no scope `CompositionLocal` — children can't use `weight` or other column/row scope modifiers inside a `Box`.
+**Notes:** never scrollable. Publishes `BoxScope`, so a child can set `style { align(...) }` and `style { matchParentSize() }`; children can't use `weight` or other column/row scope modifiers inside a `Box`. `propagateMinConstraints` is not carried: every tile's `size` resets minimum constraints, so a child could never observe it.
 
 ### `Card`
 
@@ -876,6 +876,9 @@ Renders a Compose `LazyColumn` over `tiles` — one lazy item per child, keyed b
 | `alignment` | `AlignmentSchema.Horizontal` | `alignHorizontallyToStart()` | Cross-axis alignment. **Breaking in 2.0.0:** the centered value's wire name is now `center_horizontally` (was `center`); a payload from an older server that centers a `Column` no longer decodes. |
 | `scrollThreshold` | `Int?` | `null` | Infinite-scroll pagination guard — see Notes. |
 | `considerLoadingItemAtEndOnThresholdReached` | `Boolean` | `true` | Requires the list to have grown by more than one item to re-fire the threshold trigger, accounting for a trailing loading placeholder. |
+| `contentPadding` | `PaddingSchema?` | `null` | Padding around the items inside the list, on its four sides in dp; the first and last item can scroll clear of it. `null` is no padding. |
+| `reverseLayout` | `Boolean?` | `null` (`false`) | `true` lays the items out from the bottom and starts at the last one. |
+| `userScrollEnabled` | `Boolean?` | `null` (`true`) | `false` stops scrolling by touch or wheel; the scroll commands addressed to this tile's `id` still work. |
 | `displayScrollbar` | `Boolean` | `false` | Draws a vertical scrollbar on the trailing edge — honoured on every platform, typically useful on desktop/web. |
 
 **DSL example:**
@@ -903,6 +906,9 @@ Horizontal counterpart of `LazyColumn` — same virtualization, pagination and s
 | `alignment` | `AlignmentSchema.Vertical` | `alignVerticallyToTop()` | Cross-axis alignment. **Breaking in 2.0.0:** the centered value's wire name is now `center_vertically` (was `center`); a payload from an older server that centers a `Row` no longer decodes. |
 | `scrollThreshold` | `Int?` | `null` | Same pagination guard as `LazyColumn`. |
 | `considerLoadingItemAtEndOnThresholdReached` | `Boolean` | `true` | Same as `LazyColumn`. |
+| `contentPadding` | `PaddingSchema?` | `null` | Padding around the items inside the list, on its four sides in dp; the first and last item can scroll clear of it. `null` is no padding. |
+| `reverseLayout` | `Boolean?` | `null` (`false`) | `true` lays the items out from the end and starts at the last one. |
+| `userScrollEnabled` | `Boolean?` | `null` (`true`) | `false` stops scrolling by touch or wheel; the scroll commands addressed to this tile's `id` still work. |
 | `displayScrollbar` | `Boolean` | `false` | Draws a horizontal scrollbar along the bottom edge. |
 
 **DSL example:**
@@ -997,7 +1003,7 @@ Renders a Material 3 horizontal carousel over `tiles`, one child per item. `type
 | `tiles` | `List<TileSchema>` | required | One child per carousel item. |
 | `type` | `CarouselTypeSchema` — `multiBrowse(preferredItemWidth, minSmallItemWidth?, maxSmallItemWidth?)` or `uncontained(itemWidth)` | required | Layout strategy — see above. |
 | `itemSpacing` | `Int` | `0` | Gap between items, dp. |
-| `contentPadding` | `Int` | `0` | Horizontal padding around the carousel content, dp. |
+| `contentPadding` | `Int` | `0` | Horizontal padding around the carousel content, dp (horizontal only). |
 | `userScrollEnabled` | `Boolean` | `true` | Whether the user can swipe manually. |
 
 **DSL example:**
@@ -1053,6 +1059,9 @@ Renders a Compose `FlowRow` laying `tiles` out horizontally, wrapping onto new l
 | `horizontalArrangement` | `ArrangementSchema.Horizontal` | `arrangeHorizontallyToStart()` | Spacing between items within a line. |
 | `verticalArrangement` | `ArrangementSchema.Vertical` | `arrangeVerticallyToTop()` | Spacing between the lines themselves. |
 | `maxItemsInEachRow` | `Int` | `Int.MAX_VALUE` | Caps how many children a single line may hold. |
+| `itemVerticalAlignment` | `AlignmentSchema.Vertical?` | `null` (top) | Vertical alignment of each item within its line, `alignVerticallyTo…()`. |
+| `maxLines` | `Int?` | `null` (unbounded) | Maximum number of lines; items that do not fit are not laid out. |
+| `overflow` | `FlowOverflowSchema?` | `null` (clip) | What happens to the items beyond `maxLines`: `flowOverflowClip()` or `flowOverflowVisible()` (keeps the clipped items drawn). The Compose expand indicators are not carried: they need a run-time item count. |
 
 **DSL example:**
 ```kotlin
@@ -1135,8 +1144,11 @@ Renders a Compose `HorizontalPager` over `tiles`, one page per child.
 | `tiles` | `List<TileSchema>` | required | One child per page. |
 | `pageSize` | `PageSizeSchema` (`Fill`/`Fixed(dp)`) | `pageFill()` | Full-width pages or a fixed width — `pageFill()`/`pageFixed(dp)`. |
 | `pageSpacing` | `Int` | `0` | Gap between pages, dp. |
-| `contentPadding` | `Int` | `0` | Horizontal padding around the pager content, dp. |
+| `contentPadding` | `Int` | `0` | Horizontal padding around the pager content, dp (horizontal only, unlike the four-sided `contentPadding` of `LazyColumn`/`LazyRow`). |
 | `beyondViewportPageCount` | `Int` | `0` | How many off-screen pages stay composed. |
+| `verticalAlignment` | `AlignmentSchema.Vertical?` | `null` (centered) | Vertical alignment of a page shorter than the pager, `alignVerticallyTo…()`. |
+| `userScrollEnabled` | `Boolean?` | `null` (`true`) | `false` stops swiping; the page commands addressed to this tile's `id` still work. |
+| `reverseLayout` | `Boolean?` | `null` (`false`) | `true` lays the pages out from the end and starts at the last one. |
 
 **DSL example:**
 ```kotlin

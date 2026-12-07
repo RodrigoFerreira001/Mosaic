@@ -1,5 +1,8 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.placement.alignVerticallyToCenter
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.flowOverflowClip
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.flowOverflowVisible
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
@@ -91,6 +94,36 @@ object FlowRowTileDetailBuilder : TileDetailBuilder {
                     listOf("Kotlin", "Compose", "Mosaic").forEach { SimpleText(text = it, style = { padding(horizontal = 12, vertical = 12) }) }
                 }
                 SimpleText(id = "flow_row_long_press_status", text = "Nothing yet")
+            }
+
+            ShowroomSectionTitle("itemVerticalAlignment, maxLines, overflow")
+            ShowroomDemoCard(title = "itemVerticalAlignment = alignVerticallyToCenter() — the short chips sit in the middle of the line") {
+                FlowRow(
+                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
+                    itemVerticalAlignment = alignVerticallyToCenter()
+                ) {
+                    SimpleText(text = "Short")
+                    SimpleText(text = "Tall", style = { size(width = wrapHorizontally(), height = fixedVertically(48)) })
+                    SimpleText(text = "Short")
+                }
+            }
+            ShowroomDemoCard(title = "maxLines = 1 — what does not fit in one line is clipped (flowOverflowClip())") {
+                FlowRow(
+                    style = { size(width = fixedHorizontally(160), height = wrapVertically()) },
+                    maxLines = 1,
+                    overflow = flowOverflowClip()
+                ) {
+                    listOf("Kotlin", "Compose", "Mosaic", "Server", "Driven", "UI").forEach { SimpleText(text = it, style = { padding(horizontal = 8, vertical = 8) }) }
+                }
+            }
+            ShowroomDemoCard(title = "overflow = flowOverflowVisible() — the items past the limit stay drawn instead of clipped away") {
+                FlowRow(
+                    style = { size(width = fixedHorizontally(160), height = wrapVertically()) },
+                    maxLines = 1,
+                    overflow = flowOverflowVisible()
+                ) {
+                    listOf("Kotlin", "Compose", "Mosaic", "Server", "Driven", "UI").forEach { SimpleText(text = it, style = { padding(horizontal = 8, vertical = 8) }) }
+                }
             }
 
             ShowroomSectionTitle("Code sample")

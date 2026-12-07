@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.style.paddingValues
 import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
@@ -67,6 +68,32 @@ object LazyRowTileDetailBuilder : TileDetailBuilder {
                     repeat(8) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
                 }
                 SimpleText(id = "lazy_row_long_press_status", text = "Nothing yet")
+            }
+
+            ShowroomSectionTitle("contentPadding, reverseLayout, userScrollEnabled")
+            ShowroomDemoCard(title = "Padding of 24dp around the items, so the last item scrolls clear of the edge") {
+                LazyRow(
+                    style = { size(width = fillHorizontally(), height = fixedVertically(56)) },
+                    contentPadding = paddingValues(all = 24)
+                ) {
+                    repeat(6) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
+                }
+            }
+            ShowroomDemoCard(title = "reverseLayout = true — the list starts at the last item and the first sits at the end") {
+                LazyRow(
+                    style = { size(width = fillHorizontally(), height = fixedVertically(56)) },
+                    reverseLayout = true
+                ) {
+                    repeat(6) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
+                }
+            }
+            ShowroomDemoCard(title = "userScrollEnabled = false — dragging does nothing; ScrollColumnTile-style commands still scroll it") {
+                LazyRow(
+                    style = { size(width = fillHorizontally(), height = fixedVertically(56)) },
+                    userScrollEnabled = false
+                ) {
+                    repeat(6) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
+                }
             }
 
             ShowroomSectionTitle("Code sample")

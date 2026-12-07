@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.placement.alignVerticallyToBottom
 import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPageChangedEventTrigger
@@ -83,6 +84,27 @@ object PagerTileDetailBuilder : TileDetailBuilder {
                     repeat(3) { i -> SimpleText(text = "Page $i", style = { padding(horizontal = 12, vertical = 12) }) }
                 }
                 SimpleText(id = "pager_long_press_status", text = "Nothing yet")
+            }
+
+            ShowroomSectionTitle("verticalAlignment, userScrollEnabled, reverseLayout")
+            ShowroomDemoCard(title = "verticalAlignment aligns a page shorter than the pager; reverseLayout starts from the last page") {
+                Pager(
+                    pageSize = pageFill(),
+                    style = { size(width = fillHorizontally(), height = fixedVertically(80)) },
+                    verticalAlignment = alignVerticallyToBottom(),
+                    reverseLayout = true
+                ) {
+                    repeat(3) { i -> SimpleText(text = "Page $i (bottom, reversed)") }
+                }
+            }
+            ShowroomDemoCard(title = "userScrollEnabled = false — swiping does nothing; ScrollPager commands still turn the page") {
+                Pager(
+                    pageSize = pageFill(),
+                    style = { size(width = fillHorizontally(), height = fixedVertically(60)) },
+                    userScrollEnabled = false
+                ) {
+                    repeat(3) { i -> SimpleText(text = "Locked page $i") }
+                }
             }
 
             ShowroomSectionTitle("Code sample")
