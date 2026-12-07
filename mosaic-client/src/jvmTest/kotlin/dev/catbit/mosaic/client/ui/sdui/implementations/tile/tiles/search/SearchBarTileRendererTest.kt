@@ -17,6 +17,8 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.runComposeUiTest
 import dev.catbit.material_symbols.MaterialSymbolFontsConfig
 import dev.catbit.material_symbols.MaterialSymbolsRenderingScope
@@ -241,5 +243,19 @@ class SearchBarTileRendererTest {
         assertEquals(listOf("s1", "s2"), holder.get().suggestions?.map { it.id })
         assertEquals(true, holder.get().expanded)
         assertEquals("s2", holder.getTileHolder("s2")?.id)
+    }
+
+    @Test
+    fun aSuggestionWithAClickEventCanBeClicked() {
+        val received = mutableListOf<UIEvent>()
+        runComposeUiTest {
+            val clickable = suggestion("s1").copy(
+                events = persistentListOf(TriggerEventEventSchema("picked", EventTriggers.onClick(), null, "target"))
+            )
+            show(bar(expanded = true).copy(suggestions = persistentListOf(clickable)), received)
+            onNode(isPopup()).performTouchInput { click(androidx.compose.ui.geometry.Offset(28f, 80f)) }
+            waitForIdle()
+        }
+        assertTrue("picked" in fired(received), received.toString())
     }
 }

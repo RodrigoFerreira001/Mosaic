@@ -172,14 +172,26 @@ object SearchBarTileDetailBuilder : TileDetailBuilder {
             }
 
             ShowroomSectionTitle("suggestions and expanded")
-            ShowroomDemoCard(title = "Focus the field: a docked dropdown of suggestions opens under it; a search, a tap outside or Back closes it") {
+            ShowroomDemoCard(title = "Focus the field: a docked dropdown opens under it. Suggestions are ordinary tiles, so each one needs its own onClick event to react; a search, a tap outside or Back closes it") {
                 SearchBar(
                     id = "search_suggestions_demo",
                     placeholder = "Try focusing me",
                     suggestions = {
-                        SimpleText(text = "Recent: kotlin", style = { padding(horizontal = 16, vertical = 12) })
-                        SimpleText(text = "Recent: compose", style = { padding(horizontal = 16, vertical = 12) })
-                        SimpleText(text = "Recent: mosaic", style = { padding(horizontal = 16, vertical = 12) })
+                        SimpleText(
+                            text = "Recent: kotlin",
+                            style = { padding(horizontal = 16, vertical = 12) },
+                            events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Picked kotlin") }
+                        )
+                        SimpleText(
+                            text = "Recent: compose",
+                            style = { padding(horizontal = 16, vertical = 12) },
+                            events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Picked compose") }
+                        )
+                        SimpleText(
+                            text = "Recent: mosaic",
+                            style = { padding(horizontal = 16, vertical = 12) },
+                            events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Picked mosaic") }
+                        )
                     },
                     events = {
                         DisplaySnackbar(trigger = EventTriggers.onSearchBarExpand(), message = "Suggestions opened")
