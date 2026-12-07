@@ -32,9 +32,9 @@
 
 ## 5. Integration
 
-- [ ] 5.1 Build and test: run the `mosaic-core`, `mosaic-server`, `mosaic-client` and `sample-server` builds and tests on every target; verify all pass, and report any failure with its output (the iOS simulator test tasks, and the `sample-client` Android manifest and Wasm configuration tasks, fail before this change too and are reported as such).
-- [ ] 5.2 Compare the screens of the sample server before and after this change with random ids normalized; verify the only differences are the new fields and demo sections on the pages of the changed tiles, the new `RichText` page and its catalog card, and none on any other screen.
-- [ ] 5.3 Confirm the Rule 8 sync for the four changed tiles and the new one with a script (KDoc, catalog, skill, showroom, matrix), confirm `gradle/libs.versions.toml` still reads `2.0.0`, and update `ROADMAD.md` (mark `parity-media-text` done, noting that rich text became the `RichText` tile); verify the script reports no missing entry and the version appears once.
+- [x] 5.1 Build and test: run the `mosaic-core`, `mosaic-server`, `mosaic-client` and `sample-server` builds and tests on every target; verify all pass, and report any failure with its output (the iOS simulator test tasks, and the `sample-client` Android manifest and Wasm configuration tasks, fail before this change too and are reported as such).
+- [x] 5.2 Compare the screens of the sample server before and after this change with random ids normalized; verify the only differences are the new fields and demo sections on the pages of the changed tiles, the new `RichText` page and its catalog card, and none on any other screen.
+- [x] 5.3 Confirm the Rule 8 sync for the four changed tiles and the new one with a script (KDoc, catalog, skill, showroom, matrix), confirm `gradle/libs.versions.toml` still reads `2.0.0`, and update `ROADMAD.md` (mark `parity-media-text` done, noting that rich text became the `RichText` tile); verify the script reports no missing entry and the version appears once.
 
 ## Workflow follow-up
 

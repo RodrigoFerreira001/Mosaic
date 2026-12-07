@@ -36,7 +36,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * only that color.
  *
  * **Thumb icon:** [thumbIcon] is drawn inside the thumb, in both the checked and the unchecked state. When `null`
- * the thumb has no content, as before.
+ * the thumb has no content, as before. The thumb is sized for a 16dp icon (`SwitchDefaults.IconSize`): give
+ * the icon `size = 16`.
  */
 @Immutable
 @Triggers(

@@ -27,12 +27,12 @@ Run through OpenSpec, one change per line, in this order. The Compose/Material 3
   anchor, menu and item fields of the dropdown with option icons; the anchor, dialog, picker and state fields of the
   date and time pickers (`yearRange`, `displayMode`, `is24Hour`, `pickerLayoutType`). `selectableDates`,
   `dateFormatter` and the dialog mode toggle button are not carried. Part of 2.0.0.
-- [ ] **`parity-media-text`** — Icon, Image, AsyncImage, Badge and the new RichText: **make leaf tiles clickable** (`Image`,
-  `AsyncImage`, `Icon` and `Badge` render no interaction today; pass `onClick(events)` /
-  `onLongPress(events)` from `TileRenderingScopeExtensions.kt` into `styledWith` and add `OnClick` / `OnLongPress`
-  to each `@Triggers`), **a new `RichText` tile** (a string plus a list of `TextSpan`, folded into an `AnnotatedString`:
-  style, paragraph, link and inline icon spans, and the `OnTextLinkClick` trigger; the largest schema surface of the
-  group), `Icon.contentDescription`, color filter, filter quality and the Coil placeholder, error and fallback. Size: L.
+- [x] **`parity-media-text`** — Icon, Image, AsyncImage, Badge and the new RichText: the four existing leaf tiles fire
+  `OnClick` and `OnLongPress` when an event is declared (`SimpleText` stays closed, with no interaction), `Icon` gets
+  `contentDescription`, `Image` and `AsyncImage` get `colorFilter` (tint, color matrix, lighting) and `AsyncImage` also
+  `filterQuality` and the `placeholder`, `error` and `fallback` painters (a drawable or a solid color). Rich text is a
+  new **`RichText` tile**: a string plus `TextSpan`s (style, paragraph, URL and clickable links, inline icons), the
+  builder form that computes the ranges, and the `OnTextLinkClick(tag)` trigger. Part of 2.0.0.
 - [ ] **`parity-containers`** — Box, Column, Row, FlowRow, LazyColumn, LazyRow, Grid, FlexBox, Card, Carousel, Pager,
   PullToRefresh, SelectionContainer: content padding, reverse layout, scroll options, Card colors, elevation, border
   and enabled; **long press on the remaining containers** (`FlowRow`, `FlexBox`, `LazyColumn`, `LazyRow`, `Card`,

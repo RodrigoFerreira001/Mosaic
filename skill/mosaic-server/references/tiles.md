@@ -407,7 +407,7 @@ Renders a bare Material 3 `Switch` reflecting `checked` — no label is drawn, p
 | `checked` | `Boolean` | `false` | Current on/off state. |
 | `enabled` | `Boolean` | `true` | Forwarded directly to the underlying composable. |
 | `colors` | `SwitchColorsSchema?` | `null` | Thumb, track, border and icon colors per state — `switchColors(...)`. Each color set replaces the matching color of `SwitchDefaults.colors()`; the rest keep the default. |
-| `thumbIcon` | `IconSchema?` | `null` | Icon drawn inside the thumb in both the checked and the unchecked state (Compose's `thumbContent`). `null` keeps a plain thumb. Its color comes from `colors` (`checkedIconColor`, `uncheckedIconColor`). |
+| `thumbIcon` | `IconSchema?` | `null` | Icon drawn inside the thumb in both the checked and the unchecked state (Compose's `thumbContent`). `null` keeps a plain thumb. The thumb is sized for a 16dp icon (`SwitchDefaults.IconSize`), so give the icon `size = 16`. Its color comes from `colors` (`checkedIconColor`, `uncheckedIconColor`). |
 
 **DSL example:**
 ```kotlin
@@ -415,7 +415,7 @@ Switch(
     id = "notifications",
     checked = true,
     colors = switchColors(checkedTrackColor = color(themeColorTertiary())),
-    thumbIcon = IconSchema(name = "check"),
+    thumbIcon = icon("check", size = 16),
     events = {
         UpdateData(trigger = EventTriggers.onCheckChanged(), updates = { /* ... */ })
     }

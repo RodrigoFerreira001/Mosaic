@@ -107,19 +107,19 @@ object SwitchTileDetailBuilder : TileDetailBuilder {
             ShowroomDemoCard(title = "A check icon in the thumb, with and without icon colors") {
                 Row(arrangement = arrangeHorizontallySpacedBy(24), alignment = alignVerticallyToCenter()) {
                     Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
-                        Switch(checked = true, thumbIcon = icon("check"))
+                        Switch(checked = true, thumbIcon = icon("check", size = 16))
                         SimpleText(text = "Default icon color")
                     }
                     Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
                         Switch(
                             checked = true,
-                            thumbIcon = icon("check"),
+                            thumbIcon = icon("check", size = 16),
                             colors = switchColors(checkedIconColor = color(themeColorError()))
                         )
                         SimpleText(text = "checkedIconColor")
                     }
                     Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
-                        Switch(checked = false, thumbIcon = icon("close"))
+                        Switch(checked = false, thumbIcon = icon("close", size = 16))
                         SimpleText(text = "Unchecked")
                     }
                 }
