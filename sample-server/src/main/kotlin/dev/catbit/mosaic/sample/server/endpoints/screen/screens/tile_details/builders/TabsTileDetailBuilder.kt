@@ -1,5 +1,16 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.tile.builders.navigation.tabIndicator
+import dev.catbit.mosaic.server.builder.tile.builders.navigation.tabDivider
+import dev.catbit.mosaic.server.builder.tile.builders.navigation.secondaryTabs
+import dev.catbit.mosaic.server.builder.tile.builders.navigation.iconBeforeLabel
+import dev.catbit.mosaic.server.builder.tile.builders.navigation.iconAboveLabel
+import dev.catbit.mosaic.server.builder.style.roundedCornerShape
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
+import dev.catbit.mosaic.server.builder.color.themeColorPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorPrimary
+import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.TabsTileSchema
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
@@ -78,6 +89,79 @@ object TabsTileDetailBuilder : TileDetailBuilder {
                     scrollable = true,
                     tabItems = {
                         repeat(6) { i -> addTab(id = "tab_$i", label = "Category ${i + 1}") }
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("containerColor, contentColor, selectedContentColor, unselectedContentColor")
+            ShowroomDemoCard(title = "A tinted row with its own selected and unselected content colors") {
+                Tabs(
+                    selectedTabId = "one",
+                    containerColor = color(themeColorPrimaryContainer()),
+                    contentColor = color(themeColorOnPrimaryContainer()),
+                    selectedContentColor = color(themeColorPrimary()),
+                    unselectedContentColor = color(themeColorOnPrimaryContainer()),
+                    tabItems = {
+                        addTab(id = "one", label = "One")
+                        addTab(id = "two", label = "Two")
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("indicator and divider")
+            ShowroomDemoCard(title = "A thick tertiary indicator and a colored 3dp divider; a secondary row takes the indicator's color and height only") {
+                Tabs(
+                    selectedTabId = "one",
+                    indicator = tabIndicator(color = color(themeColorTertiary()), height = 6, shape = roundedCornerShape(all = 3)),
+                    divider = tabDivider(color = color(themeColorTertiary()), thickness = 3),
+                    tabItems = {
+                        addTab(id = "one", label = "One")
+                        addTab(id = "two", label = "Two")
+                    }
+                )
+                Tabs(
+                    selectedTabId = "one",
+                    tabType = secondaryTabs(),
+                    indicator = tabIndicator(color = color(themeColorTertiary()), height = 4),
+                    divider = tabDivider(visible = false),
+                    tabItems = {
+                        addTab(id = "one", label = "One")
+                        addTab(id = "two", label = "Two")
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("iconPosition")
+            ShowroomDemoCard(title = "iconAboveLabel() (default) stacks the icon over the label; iconBeforeLabel() puts them on one line") {
+                Tabs(
+                    selectedTabId = "home",
+                    iconPosition = iconAboveLabel(),
+                    tabItems = {
+                        addTab(id = "home", label = "Home", icon = icon("home"))
+                        addTab(id = "search", label = "Search", icon = icon("search"))
+                    }
+                )
+                Tabs(
+                    selectedTabId = "home",
+                    iconPosition = iconBeforeLabel(),
+                    tabItems = {
+                        addTab(id = "home", label = "Home", icon = icon("home"))
+                        addTab(id = "search", label = "Search", icon = icon("search"))
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("edgePadding, minTabWidth, enabled")
+            ShowroomDemoCard(title = "A scrollable row with 8dp before the first tab and a 120dp minimum tab width; the last tab is disabled") {
+                Tabs(
+                    selectedTabId = "one",
+                    scrollable = true,
+                    edgePadding = 8,
+                    minTabWidth = 120,
+                    tabItems = {
+                        addTab(id = "one", label = "One")
+                        addTab(id = "two", label = "Two")
+                        addTab(id = "three", label = "Three", enabled = false)
                     }
                 )
             }

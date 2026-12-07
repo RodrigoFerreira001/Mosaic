@@ -1341,9 +1341,18 @@ Renders a Material 3 tab row with one `Tab` per entry in `tabItems`. `tabType` p
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
 | `selectedTabId` | `String` | required | Id of the currently selected tab. |
-| `tabItems` | `List<TabItem>` (`id`, `label?`, `icon?`, `badgeText?`) — built via `addTab(id, label?, icon?, badgeText?)` | required | Entries, one per tab. |
+| `tabItems` | `List<TabItem>` (`id`, `label?`, `icon?`, `badgeText?`, `enabled?`) — built via `addTab(id, label?, icon?, badgeText?, enabled?)` | required | Entries, one per tab. A tab with `enabled = false` fires no `OnTabItemClick`, does not change the selection and takes the disabled content color. |
 | `tabType` | `Type` (`PRIMARY`/`SECONDARY`) | `primaryTabs()` | Visual emphasis — `primaryTabs()`/`secondaryTabs()`. |
 | `scrollable` | `Boolean` | required (no default) | `false` for a fixed row, `true` for a horizontally scrollable one. |
+| `containerColor` | `ColorSchema?` | `null` | Color of the row. |
+| `contentColor` | `ColorSchema?` | `null` | Color of the row's content. |
+| `selectedContentColor` | `ColorSchema?` | `null` | Content color of the selected tab. |
+| `unselectedContentColor` | `ColorSchema?` | `null` (follows `selectedContentColor`) | Content color of the other tabs. |
+| `indicator` | `TabIndicatorSchema?` | `null` | `tabIndicator(color, width, height, shape)`: the indicator under the selected tab. A secondary row takes `color` and `height` only. Defaults (Material 3 `1.12.0-alpha03`): the tab's content width, 3dp, the primary color, a 3dp rounded rectangle. |
+| `divider` | `TabDividerSchema?` | `null` | `tabDivider(visible, color, thickness)`: the line under the row; `tabDivider(visible = false)` hides it. |
+| `iconPosition` | `IconPosition?` (`TOP`/`START`) | `null` (`TOP`) | `iconAboveLabel()` (the Compose `Tab`) or `iconBeforeLabel()` (the `LeadingIconTab`), for tabs that have both an icon and a label. |
+| `edgePadding` | `Int?` | `null` | Padding before the first tab, dp; scrollable rows only. |
+| `minTabWidth` | `Int?` | `null` | Minimum width of a tab, dp; scrollable rows only. |
 
 **DSL example:**
 ```kotlin

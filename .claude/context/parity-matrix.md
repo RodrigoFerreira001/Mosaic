@@ -49,7 +49,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | BottomAppBar | navigation-bars | 8 | 0 | 0 | parity-navigation-bars |
 | NavigationBar | navigation-bars | 14 | 0 | 1 | parity-navigation-bars |
 | NavigationRail | navigation-bars | 17 | 10 | 1 | parity-navigation-bars |
-| Tabs | navigation-bars | 11 | 13 | 2 | parity-navigation-bars |
+| Tabs | navigation-bars | 24 | 0 | 2 | parity-navigation-bars |
 | Badge | feedback | 2 | 2 | 0 | parity-feedback |
 | Menu | feedback | 9 | 10 | 2 | parity-feedback |
 | Popup | feedback | 5 | 0 | 0 | parity-feedback |
@@ -60,7 +60,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (49 tiles)** | | 441 | 76 | 44 | |
+| **Total (49 tiles)** | | 454 | 63 | 44 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -1049,9 +1049,9 @@ Item `badgeText` wraps the icon in a `BadgedBox` (see the Badge entry); `selecte
 
 ## Tabs
 
-Schema `TabsTileSchema`, serial name `Tabs`, package `navigation`. Fields: `selectedTabId`, `tabItems`, `tabType`, `scrollable`.
+Schema `TabsTileSchema`, serial name `Tabs`, package `navigation`. Fields: `selectedTabId`, `tabItems` (`id`, `label`, `icon`, `badgeText`, `enabled`), `tabType`, `scrollable`, `containerColor`, `contentColor`, `selectedContentColor`, `unselectedContentColor`, `indicator`, `divider`, `iconPosition`, `edgePadding`, `minTabWidth`.
 
-Tab badges use `BadgedBox`; see the Badge entry.
+Tab badges use `BadgedBox`; see the Badge entry. `iconPosition` `START` renders the tabs that have an icon and a label as `LeadingIconTab` (same parameters as `Tab`).
 
 ### `PrimaryTabRow`, `SecondaryTabRow`  ·  source: TabRow.kt:149 (and siblings)
 
@@ -1059,10 +1059,10 @@ Tab badges use `BadgedBox`; see the Badge entry.
 |---|---|---|---|
 | `selectedTabIndex` | `Int` | mapped | selectedTabId |
 | `modifier` | `Modifier` | mapped | style |
-| `containerColor` | `Color` | missing | parity-navigation-bars |
-| `contentColor` | `Color` | missing | parity-navigation-bars |
-| `indicator` | `@Composable TabIndicatorScope.() -> Unit` | missing | parity-navigation-bars |
-| `divider` | `@Composable () -> Unit` | missing | parity-navigation-bars |
+| `containerColor` | `Color` | mapped | containerColor |
+| `contentColor` | `Color` | mapped | contentColor |
+| `indicator` | `@Composable TabIndicatorScope.() -> Unit` | mapped | indicator (`TabIndicatorSchema`) |
+| `divider` | `@Composable () -> Unit` | mapped | divider (`TabDividerSchema`) |
 | `tabs` | `@Composable () -> Unit` | mapped | tabItems |
 
 ### `PrimaryScrollableTabRow`, `SecondaryScrollableTabRow`  ·  source: TabRow.kt:252 (and siblings)
@@ -1072,12 +1072,12 @@ Tab badges use `BadgedBox`; see the Badge entry.
 | `selectedTabIndex` | `Int` | mapped | selectedTabId |
 | `modifier` | `Modifier` | mapped | style |
 | `scrollState` | `ScrollState` | not-serializable | hoisted state |
-| `containerColor` | `Color` | missing | parity-navigation-bars |
-| `contentColor` | `Color` | missing | parity-navigation-bars |
-| `edgePadding` | `Dp` | missing | parity-navigation-bars |
-| `indicator` | `@Composable TabIndicatorScope.() -> Unit` | missing | parity-navigation-bars |
-| `divider` | `@Composable () -> Unit` | missing | parity-navigation-bars |
-| `minTabWidth` | `Dp` | missing | parity-navigation-bars |
+| `containerColor` | `Color` | mapped | containerColor |
+| `contentColor` | `Color` | mapped | contentColor |
+| `edgePadding` | `Dp` | mapped | edgePadding |
+| `indicator` | `@Composable TabIndicatorScope.() -> Unit` | mapped | indicator (`TabIndicatorSchema`) |
+| `divider` | `@Composable () -> Unit` | mapped | divider (`TabDividerSchema`) |
+| `minTabWidth` | `Dp` | mapped | minTabWidth |
 | `tabs` | `@Composable () -> Unit` | mapped | tabItems |
 
 ### `Tab`  ·  source: Tab.kt:90
@@ -1087,11 +1087,11 @@ Tab badges use `BadgedBox`; see the Badge entry.
 | `selected` | `Boolean` | mapped | selectedTabId |
 | `onClick` | `() -> Unit` | mapped | events |
 | `modifier` | `Modifier` | mapped | style |
-| `enabled` | `Boolean` | missing | parity-navigation-bars |
+| `enabled` | `Boolean` | mapped | tabItems[].enabled |
 | `text` | `@Composable (() -> Unit)?` | mapped | tabItems[].label |
 | `icon` | `@Composable (() -> Unit)?` | mapped | tabItems[].icon |
-| `selectedContentColor` | `Color` | missing | parity-navigation-bars |
-| `unselectedContentColor` | `Color` | missing | parity-navigation-bars |
+| `selectedContentColor` | `Color` | mapped | selectedContentColor |
+| `unselectedContentColor` | `Color` | mapped | unselectedContentColor |
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 
 ## Badge

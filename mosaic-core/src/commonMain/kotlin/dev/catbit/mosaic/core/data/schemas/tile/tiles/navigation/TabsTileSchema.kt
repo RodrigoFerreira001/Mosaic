@@ -1,5 +1,8 @@
 package dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.TabIndicatorSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.TabDividerSchema
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.ItemTrigger
 import dev.catbit.mosaic.core.annotations.Triggers
@@ -22,6 +25,19 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * **Badges:** when [TabItem.badgeText] is non-null the tab gets a `BadgedBox` — attached to the
  * icon when the tab has one, otherwise to the label. An empty string renders the small dot
  * badge; any other value renders as the badge's text. A `null` value renders no badge.
+ *
+ * **Appearance:** every field below is optional and, when `null`, keeps the Compose default. [containerColor] and
+ * [contentColor] color the row; [selectedContentColor] and [unselectedContentColor] the content of the selected and
+ * of the other tabs (the unselected color follows the selected one when `null`). [indicator] styles the indicator
+ * under the selected tab and [divider] the line under the row (see [TabIndicatorSchema] and [TabDividerSchema]).
+ * [edgePadding] (the padding before the first tab) and [minTabWidth] are dp and apply to a [scrollable] row only.
+ *
+ * **Icon position:** [iconPosition] [IconPosition.TOP] draws a tab's icon above its label (the Compose `Tab`),
+ * [IconPosition.START] before it on the same line (the `LeadingIconTab`); `null` is [IconPosition.TOP]. It applies to
+ * the tabs that have both an icon and a label.
+ *
+ * **Enabled tabs:** a tab whose [TabItem.enabled] is `false` fires no click trigger, does not change the selection
+ * and takes the disabled content color (`true` when `null`).
  *
  * **Selection:** tapping a tab dispatches a local `TabsTileEvents.OnTabClicked` and the holder
  * stores the new [selectedTabId], so the indicator moves immediately without a server round
@@ -51,7 +67,16 @@ data class TabsTileSchema(
     @SerialName("selectedTabId") val selectedTabId: String,
     @SerialName("tabItems") val tabItems: SerializableImmutableList<TabItem>,
     @SerialName("tabType") val tabType: Type,
-    @SerialName("scrollable") val scrollable: Boolean
+    @SerialName("scrollable") val scrollable: Boolean,
+    @SerialName("containerColor") val containerColor: ColorSchema? = null,
+    @SerialName("contentColor") val contentColor: ColorSchema? = null,
+    @SerialName("selectedContentColor") val selectedContentColor: ColorSchema? = null,
+    @SerialName("unselectedContentColor") val unselectedContentColor: ColorSchema? = null,
+    @SerialName("indicator") val indicator: TabIndicatorSchema? = null,
+    @SerialName("divider") val divider: TabDividerSchema? = null,
+    @SerialName("iconPosition") val iconPosition: IconPosition? = null,
+    @SerialName("edgePadding") val edgePadding: Int? = null,
+    @SerialName("minTabWidth") val minTabWidth: Int? = null
 ) : TileSchema {
 
     enum class Type {
@@ -59,10 +84,17 @@ data class TabsTileSchema(
     }
 
     @Serializable
+    enum class IconPosition {
+        @SerialName("top") TOP,
+        @SerialName("start") START
+    }
+
+    @Serializable
     data class TabItem(
         @SerialName("id") val id: String,
         @SerialName("label") val label: String?,
         @SerialName("icon") val icon: IconSchema?,
-        @SerialName("badgeText") val badgeText: String?
+        @SerialName("badgeText") val badgeText: String?,
+        @SerialName("enabled") val enabled: Boolean? = null
     )
 }
