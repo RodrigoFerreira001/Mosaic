@@ -1298,6 +1298,17 @@ Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss
 | `modifier` | `Modifier` | mapped | style |
 | `snackbar` | `@Composable (SnackbarData) -> Unit` | missing | parity-feedback |
 
+## Child modifiers
+
+Modifiers a tile's `style` applies to itself that exist only in the scope of its direct parent. They are resolved in `Modifier.position()` from the scope the parent provides (`LocalBoxScope`, `LocalColumnScope`, `LocalRowScope`), and ignored silently when the parent does not provide it.
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `Modifier.align` (`BoxScope`) | `Alignment` | mapped | `style.align` with `AlignmentSchema.TwoDimensional` |
+| `Modifier.align` (`ColumnScope`) | `Alignment.Horizontal` | mapped | `style.align` with `AlignmentSchema.Horizontal` |
+| `Modifier.align` (`RowScope`) | `Alignment.Vertical` | mapped | `style.align` with `AlignmentSchema.Vertical` |
+| `Modifier.matchParentSize` (`BoxScope`) | none | mapped | `style.matchParentSize` (a flag: both axes at once, replaces `size`) |
+
 ## Non-serializable parameter catalog
 
 | Category | Decision |

@@ -127,6 +127,22 @@ object RowTileDetailBuilder : TileDetailBuilder {
                 }
             }
 
+            ShowroomSectionTitle("style.align — one child out of line")
+            ShowroomDemoCard(title = "The Row aligns to the top; the last item sets align(alignVerticallyToBottom()) for itself") {
+                Row(
+                    alignment = alignVerticallyToTop(),
+                    arrangement = arrangeHorizontallySpacedBy(12),
+                    style = { size(width = fillHorizontally(), height = fixedVertically(72)) }
+                ) {
+                    SimpleText(text = "Top")
+                    SimpleText(text = "Top")
+                    SimpleText(
+                        text = "Bottom",
+                        style = { align(alignVerticallyToBottom()) }
+                    )
+                }
+            }
+
             ShowroomSectionTitle("Weighted children — weightHorizontally on size()")
             ShowroomDemoCard(title = "1 : 2 : 1 width split, only available inside a Row") {
                 Row(arrangement = arrangeHorizontallySpacedBy(8), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {

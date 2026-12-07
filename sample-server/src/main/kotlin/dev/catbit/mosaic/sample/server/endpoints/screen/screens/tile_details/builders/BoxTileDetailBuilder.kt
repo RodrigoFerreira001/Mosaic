@@ -12,6 +12,7 @@ import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorPrimary
 import dev.catbit.mosaic.server.builder.color.themeColorPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorScrim
 import dev.catbit.mosaic.server.builder.color.themeColorSecondaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainerHigh
 import dev.catbit.mosaic.server.builder.color.themeColorTertiary
@@ -48,8 +49,9 @@ object BoxTileDetailBuilder : TileDetailBuilder {
             ShowroomHero(
                 description = "Stacks child tiles on top of each other — a badge over an icon, buttons " +
                     "floating over an image, a centered indicator. alignment sets the default alignment of " +
-                    "children within the Box (2D: horizontal + vertical, 9 positions). It doesn't support " +
-                    "scrolling and doesn't expose a scope CompositionLocal, unlike Column/Row."
+                    "children within the Box (2D: horizontal + vertical, 9 positions); a child's own style.align overrides " +
+                    "it for that child, and style.matchParentSize makes a child take the Box's size without enlarging " +
+                    "it. It doesn't support scrolling."
             )
 
             ShowroomSectionTitle("Real usage: a gradient hero card")
@@ -76,8 +78,8 @@ object BoxTileDetailBuilder : TileDetailBuilder {
                 }
             }
 
-            ShowroomSectionTitle("Real usage: a badge positioned over an icon")
-            ShowroomDemoCard(title = "Two nested Boxes — one for the icon chip, one purely for badge placement") {
+            ShowroomSectionTitle("Real usage: a badge in a corner — style.align")
+            ShowroomDemoCard(title = "The badge aligns itself to the top end of the Box; the icon chip keeps the Box's center") {
                 Box(
                     style = { size(width = fixedHorizontally(64), height = fixedVertically(64)) },
                     alignment = alignToCenter()
@@ -92,12 +94,33 @@ object BoxTileDetailBuilder : TileDetailBuilder {
                     ) {
                         Icon(icon = icon("notifications", size = 28))
                     }
+                    Badge(
+                        content = "3",
+                        style = { align(alignToTopEnd()) }
+                    )
+                }
+            }
+
+            ShowroomSectionTitle("Real usage: a scrim — style.matchParentSize")
+            ShowroomDemoCard(title = "The Box is as big as its title; the translucent scrim takes that size without enlarging it") {
+                Box(
+                    style = { clip(roundedCornerShape(all = 12)) },
+                    alignment = alignToCenter()
+                ) {
+                    SimpleText(
+                        text = "Sold out",
+                        typography = typographyTitleLarge(),
+                        style = {
+                            size(width = wrapHorizontally(), height = wrapVertically())
+                            padding(horizontal = 24, vertical = 24)
+                        }
+                    )
                     Box(
-                        style = { size(width = fixedHorizontally(64), height = fixedVertically(64)) },
-                        alignment = alignToBottomEnd()
-                    ) {
-                        Badge(content = "3")
-                    }
+                        style = {
+                            matchParentSize()
+                            background(color(themeColorPrimaryContainer()), alpha = 0.6f)
+                        }
+                    ) {}
                 }
             }
 
@@ -123,7 +146,8 @@ object BoxTileDetailBuilder : TileDetailBuilder {
                 """
                 Box(id = "avatarBox", alignment = alignToCenter()) {
                     AsyncImage(id = "avatar", model = AsyncImageTileSchema.Model.Url(user.avatarUrl))
-                    Badge(id = "onlineBadge", content = null)
+                    Badge(id = "onlineBadge", content = null, style = { align(alignToBottomEnd()) })
+                    Box(style = { matchParentSize(); background(color(themeColorScrim())) }) {}
                 }
                 """
             )

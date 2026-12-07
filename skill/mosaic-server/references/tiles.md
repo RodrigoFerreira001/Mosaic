@@ -8,7 +8,7 @@ Every tile shares 5 base fields, always available and not repeated per entry bel
 |---|---|---|---|
 | `id` | `String` | random id | Unique identifier — how events, updates and lookups address this tile. |
 | `events` | `List<EventSchema>?` | `null` | The events this tile can fire, each declaring which `EventTrigger` runs it. See "Event Chaining" below for how trigger matching works. |
-| `style` | `StyleSchema` | varies per tile | Size, margin, padding, background, border, clip, window insets — the fixed application order is windowInsets → margin → size → clip → background → onClick → border → padding (see §11 Style Utilities). |
+| `style` | `StyleSchema` | varies per tile | Size, margin, padding, background, border, clip, window insets, and the position in the parent: `align` (an alignment of the kind the direct parent takes: `alignToTopEnd()` in a `Box`, `alignHorizontallyToEnd()` in a `Column`, `alignVerticallyToBottom()` in a `Row`; a kind that does not fit the parent is ignored) and `matchParentSize` (inside a `Box` only, the tile takes the box's size without enlarging it and `size` is not applied) — the fixed application order is windowInsets → margin → size → align/matchParentSize → clip → background → onClick → border → padding (see §11 Style Utilities). |
 | `visibility` | `TileSchema.Visibility` | `visible()` | `visible()` shows the tile; `invisible()` hides it but keeps its layout space; `gone()` removes it from layout entirely. |
 | `searchableTerms` | `List<String>?` | `null` | Terms an ancestor container's `filterChildrenByTerm` matches against (case-insensitive substring) to decide whether this tile survives a filter. |
 

@@ -8,6 +8,8 @@ import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
+import dev.catbit.mosaic.server.builder.color.color
+import dev.catbit.mosaic.server.builder.color.themeColorPrimaryContainer
 import dev.catbit.mosaic.server.builder.event.builders.data.TransformData
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
 import dev.catbit.mosaic.server.builder.event.builders.tiles.incomingTileUpdateData
@@ -85,6 +87,28 @@ object ColumnTileDetailBuilder : TileDetailBuilder {
                 }
             }
 
+            ShowroomSectionTitle("style.align — one child out of line")
+            ShowroomDemoCard(title = "The Column aligns to the start; the last item sets align(alignHorizontallyToEnd()) for itself") {
+                Column(
+                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
+                    alignment = alignHorizontallyToStart(),
+                    arrangement = arrangeVerticallySpacedBy(8)
+                ) {
+                    SimpleText(text = "Total: \$ 128.00")
+                    SimpleText(text = "Delivery in 3 days")
+                    SimpleText(
+                        text = "Paid",
+                        style = {
+                            size(width = wrapHorizontally(), height = wrapVertically())
+                            align(alignHorizontallyToEnd())
+                            background(color(themeColorPrimaryContainer()))
+                            clip(roundedCornerShape(all = 8))
+                            padding(horizontal = 12, vertical = 4)
+                        }
+                    )
+                }
+            }
+
             ShowroomSectionTitle("scrollable = true")
             ShowroomDemoCard(title = "20 items in a fixed 150dp-tall box — scrolls vertically") {
                 Column(
@@ -105,6 +129,7 @@ object ColumnTileDetailBuilder : TileDetailBuilder {
                     style = { size(width = fillHorizontally(), height = fillVertically()) }
                 ) {
                     environments.forEach { env -> EnvironmentTile(env) }
+                    SimpleText(text = "Paid", style = { align(alignHorizontallyToEnd()) })
                 }
                 """
             )

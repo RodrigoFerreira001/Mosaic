@@ -257,6 +257,13 @@ style = {
 
     // Window insets — only one kind per style block
     windowInsets(windowInsetsSystemBars())  // or: windowInsetsStatusBar(), windowInsetsNavigationBar(), windowInsetsIme()
+
+    // Position in the parent — depends on the direct parent, like weight/span
+    align(alignToTopEnd())                  // inside a Box (any alignTo…()); a badge in the corner
+    align(alignHorizontallyToEnd())         // inside a Column (alignHorizontallyTo…())
+    align(alignVerticallyToBottom())        // inside a Row (alignVerticallyTo…())
+    matchParentSize()                       // inside a Box: takes the box's size without enlarging it (a scrim); size() is not applied
+    // An alignment of the kind the parent does not take, or outside its parent, is ignored silently.
 }
 ```
 
@@ -1123,6 +1130,12 @@ themeShapeLargeIncreased()  themeShapeExtraLargeIncreased()  themeShapeExtraExtr
 windowInsets(windowInsetsSystemBars())
 windowInsets(windowInsetsIme())
 windowInsets(windowInsetsNavigationBar())
+
+// Position in the parent (Box / Column / Row — the alignment kind says which)
+align(alignToTopEnd())
+align(alignHorizontallyToEnd())
+align(alignVerticallyToBottom())
+matchParentSize()
 ```
 
 > The cut-corner, percent and theme shape variants arrived in 2.0.0. A client older than 2.0.0 fails to decode a screen that uses one. Negative dp sizes resolve as `0` and percents are clamped to `0..100` on the client, so a wrong value never crashes rendering.
