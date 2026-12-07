@@ -1,5 +1,9 @@
 package dev.catbit.mosaic.server.builder.tile.builders.app_bars
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.WindowInsetsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.PaddingSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.BottomAppBarTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
@@ -17,7 +21,12 @@ internal class BottomAppBarTileSchemaBuilder(
     private val searchableTerms: List<String>?,
     private val visibility: TileSchema.Visibility,
     private val actions: TileSchemaBuilderScope.() -> Unit,
-    private val floatingActionButton: (TileSchemaBuilderScope.() -> Unit)?
+    private val floatingActionButton: (TileSchemaBuilderScope.() -> Unit)?,
+    private val containerColor: ColorSchema?,
+    private val contentColor: ColorSchema?,
+    private val tonalElevation: ElevationSchema?,
+    private val contentPadding: PaddingSchema?,
+    private val containerInsets: WindowInsetsSchema?
 ) : TileSchemaBuilder<BottomAppBarTileSchema>() {
 
     override fun build() = BottomAppBarTileSchema(
@@ -29,7 +38,12 @@ internal class BottomAppBarTileSchemaBuilder(
         actions = TileSchemaBuilderScope().apply(actions).build(),
         floatingActionButton = floatingActionButton?.let {
             TileSchemaBuilderScope().apply(it).build().lastOrNull()
-        }
+        },
+        containerColor = containerColor,
+        contentColor = contentColor,
+        tonalElevation = tonalElevation,
+        contentPadding = contentPadding,
+        containerInsets = containerInsets
     )
 }
 
@@ -44,6 +58,11 @@ internal class BottomAppBarTileSchemaBuilder(
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.
  * @param floatingActionButton Tile (typically a `FloatingActionButton`) docked at the trailing edge. Defaults to none.
+ * @param containerColor Color of the bar. Defaults to `null`, which keeps the Material 3 default.
+ * @param contentColor Color of the bar's content. Defaults to `null`, which follows [containerColor].
+ * @param tonalElevation Elevation of the bar built with `elevation(...)`. Defaults to the Material 3 default.
+ * @param contentPadding Padding around the bar's content built with `paddingValues(...)`. Defaults to the Material 3 default.
+ * @param containerInsets The bar's own window insets, built with `containerInsetsNavigationBar()` and the like: the background extends under the system area. Not `style { windowInsets(...) }`, which pads outside the tile. Defaults to the bar's default insets.
  * @param actions Tiles laid out on the leading side of the bar. Defaults to none.
  */
 fun TileSchemaBuilderScope.BottomAppBar(
@@ -53,6 +72,11 @@ fun TileSchemaBuilderScope.BottomAppBar(
     visibility: TileSchema.Visibility = visible(),
     searchableTerms: List<String>? = null,
     floatingActionButton: (TileSchemaBuilderScope.() -> Unit)? = null,
+    containerColor: ColorSchema? = null,
+    contentColor: ColorSchema? = null,
+    tonalElevation: ElevationSchema? = null,
+    contentPadding: PaddingSchema? = null,
+    containerInsets: WindowInsetsSchema? = null,
     actions: TileSchemaBuilderScope.() -> Unit = {}
 ) {
     addBuilder(
@@ -63,7 +87,12 @@ fun TileSchemaBuilderScope.BottomAppBar(
             searchableTerms = searchableTerms,
             visibility = visibility,
             actions = actions,
-            floatingActionButton = floatingActionButton
+            floatingActionButton = floatingActionButton,
+            containerColor = containerColor,
+            contentColor = contentColor,
+            tonalElevation = tonalElevation,
+            contentPadding = contentPadding,
+            containerInsets = containerInsets
         )
     )
 }

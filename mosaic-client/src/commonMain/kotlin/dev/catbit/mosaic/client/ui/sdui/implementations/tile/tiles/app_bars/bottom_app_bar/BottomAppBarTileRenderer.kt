@@ -1,5 +1,12 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.bottom_app_bar
 
+import dev.catbit.mosaic.client.extensions.toPaddingValues
+import dev.catbit.mosaic.client.extensions.toDp
+import dev.catbit.mosaic.client.extensions.toComposeWindowInsets
+import dev.catbit.mosaic.client.extensions.toComposeColor
+import androidx.compose.material3.contentColorFor
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.runtime.Composable
@@ -11,12 +18,18 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.BottomAppBarTileS
 
 object BottomAppBarTileRenderer : TileRenderer<BottomAppBarTileSchema> {
 
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun TileRenderingScope.Render(
         tileSchema: BottomAppBarTileSchema,
     ) {
         with(tileSchema) {
             BottomAppBar(
+                containerColor = containerColor?.toComposeColor() ?: BottomAppBarDefaults.containerColor,
+                contentColor = contentColor?.toComposeColor() ?: contentColorFor(containerColor?.toComposeColor() ?: BottomAppBarDefaults.containerColor),
+                tonalElevation = tonalElevation?.toDp() ?: BottomAppBarDefaults.ContainerElevation,
+                contentPadding = contentPadding?.toPaddingValues() ?: BottomAppBarDefaults.ContentPadding,
+                windowInsets = containerInsets?.toComposeWindowInsets() ?: BottomAppBarDefaults.windowInsets,
                 modifier = Modifier
                     .visible(isVisible())
                     .styledWith(tileSchema.style),

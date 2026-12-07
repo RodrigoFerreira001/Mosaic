@@ -45,8 +45,8 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | SelectionContainer | containers | 2 | 0 | 0 | parity-containers |
 | Shimmer | containers | 2 | 2 | 0 | parity-containers |
 | AdaptiveVisibility | containers | 2 | 2 | 0 | parity-containers |
-| TopAppBar | navigation-bars | 8 | 12 | 0 | parity-navigation-bars |
-| BottomAppBar | navigation-bars | 3 | 5 | 0 | parity-navigation-bars |
+| TopAppBar | navigation-bars | 18 | 2 | 0 | parity-navigation-bars |
+| BottomAppBar | navigation-bars | 8 | 0 | 0 | parity-navigation-bars |
 | NavigationBar | navigation-bars | 7 | 7 | 1 | parity-navigation-bars |
 | NavigationRail | navigation-bars | 11 | 16 | 1 | parity-navigation-bars |
 | Tabs | navigation-bars | 11 | 13 | 2 | parity-navigation-bars |
@@ -60,7 +60,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (49 tiles)** | | 411 | 106 | 44 | |
+| **Total (49 tiles)** | | 426 | 91 | 44 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -914,7 +914,7 @@ Uses `Box`, plus `currentWindowAdaptiveInfo` from material3-adaptive to read the
 
 ## TopAppBar
 
-Schema `TopAppBarTileSchema`, serial name `TopAppBar`, package `app_bars`. Fields: `title`, `navigationIcon`, `actions`, `barStyle`.
+Schema `TopAppBarTileSchema`, serial name `TopAppBar`, package `app_bars`. Fields: `title`, `navigationIcon`, `actions`, `barStyle`, `colors`, `containerInsets`, `expandedHeight`, `collapsedHeight`, `contentPadding`, `subtitle`, `titleHorizontalAlignment`, `scrollBehavior`.
 
 ### `TopAppBar`, `CenterAlignedTopAppBar`  ·  source: AppBar.kt:431 (and siblings)
 
@@ -923,16 +923,16 @@ Expressive overload (experimental): `TopAppBar` also exists with other parameter
 | Parameter | Type | Status | Carried by / planned change |
 |---|---|---|---|
 | `title` | `@Composable () -> Unit` | mapped | title |
-| `subtitle` | `@Composable () -> Unit` | missing | parity-navigation-bars (not on CenterAlignedTopAppBar) |
+| `subtitle` | `@Composable () -> Unit` | mapped | subtitle (Expressive overload) |
 | `modifier` | `Modifier` | mapped | style |
 | `navigationIcon` | `@Composable () -> Unit` | mapped | navigationIcon |
 | `actions` | `@Composable RowScope.() -> Unit` | mapped | actions |
-| `titleHorizontalAlignment` | `Alignment.Horizontal` | missing | parity-navigation-bars (not on CenterAlignedTopAppBar) |
-| `expandedHeight` | `Dp` | missing | parity-navigation-bars |
-| `windowInsets` | `WindowInsets` | missing | parity-navigation-bars |
-| `colors` | `TopAppBarColors` | missing | parity-navigation-bars |
+| `titleHorizontalAlignment` | `Alignment.Horizontal` | mapped | titleHorizontalAlignment (Expressive overload) |
+| `expandedHeight` | `Dp` | mapped | expandedHeight |
+| `windowInsets` | `WindowInsets` | mapped | containerInsets |
+| `colors` | `TopAppBarColors` | mapped | colors |
 | `scrollBehavior` | `TopAppBarScrollBehavior?` | missing | parity-navigation-bars |
-| `contentPadding` | `PaddingValues` | missing | parity-navigation-bars |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
 
 ### `MediumTopAppBar`, `LargeTopAppBar`  ·  source: AppBar.kt:508 (and siblings)
 
@@ -944,15 +944,15 @@ Expressive overload (experimental): `MediumTopAppBar` also exists with other par
 | `modifier` | `Modifier` | mapped | style |
 | `navigationIcon` | `@Composable () -> Unit` | mapped | navigationIcon |
 | `actions` | `@Composable RowScope.() -> Unit` | mapped | actions |
-| `collapsedHeight` | `Dp` | missing | parity-navigation-bars |
-| `expandedHeight` | `Dp` | missing | parity-navigation-bars |
-| `windowInsets` | `WindowInsets` | missing | parity-navigation-bars |
-| `colors` | `TopAppBarColors` | missing | parity-navigation-bars |
+| `collapsedHeight` | `Dp` | mapped | collapsedHeight |
+| `expandedHeight` | `Dp` | mapped | expandedHeight |
+| `windowInsets` | `WindowInsets` | mapped | containerInsets |
+| `colors` | `TopAppBarColors` | mapped | colors |
 | `scrollBehavior` | `TopAppBarScrollBehavior?` | missing | parity-navigation-bars |
 
 ## BottomAppBar
 
-Schema `BottomAppBarTileSchema`, serial name `BottomAppBar`, package `app_bars`. Fields: `actions`, `floatingActionButton`.
+Schema `BottomAppBarTileSchema`, serial name `BottomAppBar`, package `app_bars`. Fields: `actions`, `floatingActionButton`, `containerColor`, `contentColor`, `tonalElevation`, `contentPadding`, `containerInsets`.
 
 ### `BottomAppBar`  ·  source: AppBar.kt:987
 
@@ -961,11 +961,11 @@ Schema `BottomAppBarTileSchema`, serial name `BottomAppBar`, package `app_bars`.
 | `actions` | `@Composable RowScope.() -> Unit` | mapped | actions |
 | `modifier` | `Modifier` | mapped | style |
 | `floatingActionButton` | `@Composable (() -> Unit)?` | mapped | floatingActionButton |
-| `containerColor` | `Color` | missing | parity-navigation-bars |
-| `contentColor` | `Color` | missing | parity-navigation-bars |
-| `tonalElevation` | `Dp` | missing | parity-navigation-bars |
-| `contentPadding` | `PaddingValues` | missing | parity-navigation-bars |
-| `windowInsets` | `WindowInsets` | missing | parity-navigation-bars |
+| `containerColor` | `Color` | mapped | containerColor |
+| `contentColor` | `Color` | mapped | contentColor |
+| `tonalElevation` | `Dp` | mapped | tonalElevation |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `windowInsets` | `WindowInsets` | mapped | containerInsets |
 
 ## NavigationBar
 

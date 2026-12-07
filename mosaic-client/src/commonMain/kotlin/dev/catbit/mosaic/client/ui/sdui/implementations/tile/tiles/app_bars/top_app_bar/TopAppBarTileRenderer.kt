@@ -1,5 +1,13 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.top_app_bar
 
+import dev.catbit.mosaic.client.extensions.toPaddingValues
+import dev.catbit.mosaic.client.extensions.toComposeWindowInsets
+import dev.catbit.mosaic.client.extensions.toAlignment
+import dev.catbit.mosaic.client.extensions.resolve
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -16,7 +24,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.TopAppBarTileSche
 
 object TopAppBarTileRenderer : TileRenderer<TopAppBarTileSchema> {
 
-    @OptIn(ExperimentalMaterial3Api::class)
+    @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
     @Composable
     override fun TileRenderingScope.Render(
         tileSchema: TopAppBarTileSchema,
@@ -35,33 +43,67 @@ object TopAppBarTileRenderer : TileRenderer<TopAppBarTileSchema> {
             val actionsComposition: @Composable RowScope.() -> Unit =
                 actions?.let { { RenderChildren(it) } } ?: {}
 
+            val barColors = colors.resolve(TopAppBarDefaults.topAppBarColors())
+            val barInsets = containerInsets?.toComposeWindowInsets() ?: TopAppBarDefaults.windowInsets
+            val expanded = expandedHeight?.dp
+            val collapsed = collapsedHeight?.dp
+            val padding = contentPadding?.toPaddingValues() ?: TopAppBarDefaults.ContentPadding
+
             when (barStyle) {
-                TopAppBarTileSchema.TopAppBarStyle.DEFAULT -> TopAppBar(
-                    modifier = modifier,
-                    title = titleComposition,
-                    navigationIcon = navigateIconComposition,
-                    actions = actionsComposition
-                )
+                TopAppBarTileSchema.TopAppBarStyle.DEFAULT ->
+                    if (subtitle != null || titleHorizontalAlignment != null) TopAppBar(
+                        modifier = modifier,
+                        title = titleComposition,
+                        subtitle = subtitle?.let { { RenderChild(it) } } ?: {},
+                        navigationIcon = navigateIconComposition,
+                        actions = actionsComposition,
+                        titleHorizontalAlignment = titleHorizontalAlignment?.toAlignment() ?: Alignment.Start,
+                        expandedHeight = expanded ?: TopAppBarDefaults.TopAppBarExpandedHeight,
+                        windowInsets = barInsets,
+                        colors = barColors,
+                        contentPadding = padding
+                    ) else TopAppBar(
+                        modifier = modifier,
+                        title = titleComposition,
+                        navigationIcon = navigateIconComposition,
+                        actions = actionsComposition,
+                        expandedHeight = expanded ?: TopAppBarDefaults.TopAppBarExpandedHeight,
+                        windowInsets = barInsets,
+                        colors = barColors,
+                        contentPadding = padding
+                    )
 
                 TopAppBarTileSchema.TopAppBarStyle.CENTER_ALIGNED -> CenterAlignedTopAppBar(
                     modifier = modifier,
                     title = titleComposition,
                     navigationIcon = navigateIconComposition,
-                    actions = actionsComposition
+                    actions = actionsComposition,
+                    expandedHeight = expanded ?: TopAppBarDefaults.TopAppBarExpandedHeight,
+                    windowInsets = barInsets,
+                    colors = barColors,
+                    contentPadding = padding
                 )
 
                 TopAppBarTileSchema.TopAppBarStyle.MEDIUM -> MediumTopAppBar(
                     modifier = modifier,
                     title = titleComposition,
                     navigationIcon = navigateIconComposition,
-                    actions = actionsComposition
+                    actions = actionsComposition,
+                    collapsedHeight = collapsed ?: TopAppBarDefaults.MediumAppBarCollapsedHeight,
+                    expandedHeight = expanded ?: TopAppBarDefaults.MediumAppBarExpandedHeight,
+                    windowInsets = barInsets,
+                    colors = barColors
                 )
 
                 TopAppBarTileSchema.TopAppBarStyle.LARGE -> LargeTopAppBar(
                     modifier = modifier,
                     title = titleComposition,
                     navigationIcon = navigateIconComposition,
-                    actions = actionsComposition
+                    actions = actionsComposition,
+                    collapsedHeight = collapsed ?: TopAppBarDefaults.LargeAppBarCollapsedHeight,
+                    expandedHeight = expanded ?: TopAppBarDefaults.LargeAppBarExpandedHeight,
+                    windowInsets = barInsets,
+                    colors = barColors
                 )
             }
         }

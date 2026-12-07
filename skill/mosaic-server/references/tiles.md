@@ -1208,6 +1208,13 @@ Renders a Material 3 top app bar. `barStyle` picks the composable: `DEFAULT` →
 | `navigationIcon` | tile block? | `null` | Fills the leading slot — typically an `IconButton`. Empty slot when omitted. |
 | `actions` | tile block? | `null` | Fills the trailing slot (`RowScope`). Empty slot when omitted. |
 | `barStyle` | `TopAppBarStyle` (`DEFAULT`/`CENTER_ALIGNED`/`MEDIUM`/`LARGE`) | `defaultTopAppBar()` | Visual variant — `defaultTopAppBar()`, `centerAlignedTopAppBar()`, `mediumTopAppBar()`, `largeTopAppBar()`. |
+| `colors` | `TopAppBarColorsSchema?` | `null` | `topAppBarColors(containerColor, scrolledContainerColor, navigationIconContentColor, titleContentColor, actionIconContentColor, subtitleContentColor)`, applied over the defaults of the bar; a color left out keeps its default. |
+| `containerInsets` | `WindowInsetsSchema?` | `null` (the bar's default) | The bar's own window insets, `containerInsetsStatusBar()` and the like: the background extends under the system area and the content sits below it. Not `style { windowInsets(...) }`, which pads outside the tile. |
+| `expandedHeight` | `Int?` | `null` | Height of the expanded bar, dp. |
+| `collapsedHeight` | `Int?` | `null` | Height of the collapsed bar, dp. `MEDIUM` and `LARGE` only. |
+| `contentPadding` | `PaddingSchema?` | `null` | Padding around the content, `paddingValues(...)`. `DEFAULT` and `CENTER_ALIGNED` only. |
+| `subtitle` | tile block? | `null` | Tile drawn under the title. `DEFAULT` only; uses the Material 3 Expressive overload, experimental. |
+| `titleHorizontalAlignment` | `AlignmentSchema.Horizontal?` | `null` (start) | Alignment of the title, `alignHorizontallyTo…()`. `DEFAULT` only; Expressive overload, experimental. |
 
 **DSL example:**
 ```kotlin
@@ -1232,6 +1239,11 @@ Renders a Material 3 `BottomAppBar` with `actions` laid out on the leading side 
 |---|---|---|---|
 | `actions` | `List<TileSchema>` | required | Tiles laid out in a `RowScope` on the leading side. |
 | `floatingActionButton` | tile block? | `null` | Any tile docked at the trailing edge, typically a `FloatingActionButton`. |
+| `containerColor` | `ColorSchema?` | `null` | Color of the bar. |
+| `contentColor` | `ColorSchema?` | `null` (follows `containerColor`) | Color of the bar's content. |
+| `tonalElevation` | `ElevationSchema?` | `null` | Elevation of the bar, `elevation(...)`. |
+| `contentPadding` | `PaddingSchema?` | `null` | Padding around the content, `paddingValues(...)`. |
+| `containerInsets` | `WindowInsetsSchema?` | `null` (the bar's default) | The bar's own window insets, `containerInsetsNavigationBar()` and the like: the background extends under the system area. Not `style { windowInsets(...) }`. |
 
 **DSL example:**
 ```kotlin

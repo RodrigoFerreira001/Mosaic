@@ -1,5 +1,11 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.style.paddingValues
+import dev.catbit.mosaic.server.builder.style.elevation
+import dev.catbit.mosaic.server.builder.style.containerInsetsNavigationBar
+import dev.catbit.mosaic.server.builder.color.themeColorPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
@@ -47,6 +53,22 @@ object BottomAppBarTileDetailBuilder : TileDetailBuilder {
                             icon = icon("add"),
                             events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "FAB clicked") }
                         )
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("containerColor, contentColor, tonalElevation, contentPadding, containerInsets")
+            ShowroomDemoCard(title = "A tinted bar, a 12dp elevation and 24dp padding; containerInsets = containerInsetsNavigationBar() puts the background under the gesture bar") {
+                BottomAppBar(
+                    style = { size(width = fillHorizontally()) },
+                    containerColor = color(themeColorPrimaryContainer()),
+                    contentColor = color(themeColorOnPrimaryContainer()),
+                    tonalElevation = elevation(12),
+                    contentPadding = paddingValues(horizontal = 24, vertical = 0),
+                    containerInsets = containerInsetsNavigationBar(),
+                    actions = {
+                        IconButton(icon = icon("search"))
+                        IconButton(icon = icon("favorite"))
                     }
                 )
             }

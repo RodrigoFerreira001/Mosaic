@@ -16,6 +16,7 @@ object TopAppBarTileHolderBuilder : TileHolderBuilder<TopAppBarTileSchema, TopAp
             title = buildTileHolder(title),
             navigationIcon = navigationIcon?.let { buildTileHolder(it)},
             actions = actions?.buildTileHolders(),
+            subtitle = subtitle?.let { buildTileHolder(it) }
         )
     }
 }

@@ -11,13 +11,15 @@ class TopAppBarTileHolder(
     override val events: MutableList<EventHolder<*>>,
     private val title: TileHolder<*>,
     private val navigationIcon: TileHolder<*>?,
-    private val actions: List<TileHolder<*>>?
+    private val actions: List<TileHolder<*>>?,
+    private val subtitle: TileHolder<*>? = null
 ) : TileHolder<TopAppBarTileSchema>() {
 
     override val tiles: MutableList<TileHolder<*>> =
         actions.orEmpty().toMutableList().apply {
             add(title)
             navigationIcon?.let(::add)
+            subtitle?.let(::add)
         }
 
     override fun getTileSchema() = tile.copy(
@@ -25,5 +27,6 @@ class TopAppBarTileHolder(
         title = title.get(),
         navigationIcon = navigationIcon?.get(),
         actions = actions?.immutableMapTo { it.get() },
+        subtitle = subtitle?.get()
     )
 }

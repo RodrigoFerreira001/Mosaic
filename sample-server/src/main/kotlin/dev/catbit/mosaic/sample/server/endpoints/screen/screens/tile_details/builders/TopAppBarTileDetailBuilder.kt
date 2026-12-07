@@ -1,5 +1,12 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.style.topAppBarColors
+import dev.catbit.mosaic.server.builder.style.paddingValues
+import dev.catbit.mosaic.server.builder.style.containerInsetsStatusBar
+import dev.catbit.mosaic.server.builder.placement.alignHorizontallyToCenter
+import dev.catbit.mosaic.server.builder.color.themeColorPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.TopAppBarTileSchema
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
@@ -72,6 +79,40 @@ object TopAppBarTileDetailBuilder : TileDetailBuilder {
                         navigationIcon = { IconButton(icon = icon("menu")) }
                     ) { SimpleText(text = "LARGE") }
                 }
+            }
+
+            ShowroomSectionTitle("colors, expandedHeight, contentPadding")
+            ShowroomDemoCard(title = "colors = topAppBarColors(containerColor, titleContentColor), expandedHeight = 96, contentPadding = 24dp") {
+                TopAppBar(
+                    style = { size(width = fillHorizontally()) },
+                    colors = topAppBarColors(
+                        containerColor = color(themeColorPrimaryContainer()),
+                        titleContentColor = color(themeColorOnPrimaryContainer())
+                    ),
+                    expandedHeight = 96,
+                    contentPadding = paddingValues(horizontal = 24, vertical = 0),
+                    navigationIcon = { IconButton(icon = icon("menu")) }
+                ) { SimpleText(text = "Custom colors and height") }
+            }
+
+            ShowroomSectionTitle("subtitle, titleHorizontalAlignment (Expressive overload)")
+            ShowroomDemoCard(title = "A subtitle tile under the title and a centered title; experimental in the Material 3 version in use") {
+                TopAppBar(
+                    style = { size(width = fillHorizontally()) },
+                    expandedHeight = 88,
+                    titleHorizontalAlignment = alignHorizontallyToCenter(),
+                    subtitle = { SimpleText(text = "3 new messages") }
+                ) { SimpleText(text = "Inbox") }
+            }
+
+            ShowroomSectionTitle("collapsedHeight, containerInsets")
+            ShowroomDemoCard(title = "collapsedHeight applies to MEDIUM and LARGE only; containerInsets = containerInsetsStatusBar() puts the background under the status bar") {
+                TopAppBar(
+                    barStyle = TopAppBarTileSchema.TopAppBarStyle.MEDIUM,
+                    style = { size(width = fillHorizontally()) },
+                    collapsedHeight = 48,
+                    containerInsets = containerInsetsStatusBar()
+                ) { SimpleText(text = "MEDIUM, collapsed at 48dp") }
             }
 
             ShowroomSectionTitle("Code sample")
