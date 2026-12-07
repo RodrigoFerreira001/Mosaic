@@ -47,6 +47,7 @@ import io.ktor.server.routing.RoutingCall
 
 private val tileCatalogEntries = listOf(
     CatalogEntry("SimpleText", "text_fields", "Text", "Displays a non-interactive text label, with typography and color fully configurable by the server."),
+    CatalogEntry("RichText", "format_color_text", "Text", "Text with mixed styling: per-range styles, paragraph formats, superscripts, links that fire events, and inline icons."),
     CatalogEntry("Button", "smart_button", "Buttons", "Material 3 button in five visual styles — filled, elevated, tonal, outlined, or text."),
     CatalogEntry("IconButton", "touch_app", "Buttons", "Compact button with a single icon, in four Material 3 style variations."),
     CatalogEntry("FloatingActionButton", "add_circle", "Buttons", "Circular FAB with a single icon, in standard, medium, or large size, for the screen's primary action."),

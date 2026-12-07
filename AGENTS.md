@@ -684,8 +684,8 @@ Documentação detalhada em `.claude/context/`:
 | File | Content |
 |---|---|
 | `architecture.md` | O que é o Mosaic, pipelines de Tile/Event, mecanismos explícitos e implícitos do runtime, camada de dados, plataformas. |
-| `tiles-catalog.md` | Catálogo completo dos 48 `TileSchema`s: parâmetros, snippet de DSL, triggers disparados, notas de comportamento. |
+| `tiles-catalog.md` | Catálogo completo dos 49 `TileSchema`s: parâmetros, snippet de DSL, triggers disparados, notas de comportamento. |
 | `events-catalog.md` | Catálogo completo dos 69 `EventSchema`s: parâmetros, snippet de DSL, triggers disparados, notas de comportamento. |
-| `parity-matrix.md` | Matriz de paridade dos 48 Tiles com Compose/Material 3: composables usados, status de cada parâmetro, catálogo dos não serializáveis, componentes M3 sem tile e schemas de aparência prontos para uso. |
+| `parity-matrix.md` | Matriz de paridade dos 49 Tiles com Compose/Material 3: composables usados, status de cada parâmetro, catálogo dos não serializáveis, componentes M3 sem tile e schemas de aparência prontos para uso. |
 
 E as 3 skills (`skill/mosaic/`, `skill/mosaic-client/`, `skill/mosaic-server/`) — ver "Extensão por Bibliotecas Externas" acima para quando usar cada uma.

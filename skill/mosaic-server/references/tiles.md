@@ -56,6 +56,61 @@ SimpleText(
 
 **Notes:** `style` defaults to wrap-content on both axes (not the framework-wide fill/wrap default) so a bare `SimpleText("Hello")` doesn't stretch to its parent's width. `text` is the DSL function's first parameter (ahead of `id`/`events`/`style`), so the minimal call is just `SimpleText("Hello")`.
 
+### `RichText`
+
+Renders a Compose `Text` of an `AnnotatedString`: `text` plus a list of `spans`, each over a range of its characters (`start` inclusive, `end` exclusive, `0 <= start < end <= text.length`). With no spans it renders like a `SimpleText` with the same text and whole-text fields. Use it for a sentence with a bold word, an exponent, a link or an inline icon; `SimpleText` stays the tile for text with one style.
+
+**Parameters** (beyond the 5 base fields):
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `text` | `String` | required | The characters the spans refer to. |
+| `spans` | `List<TextSpan>?` | `null` | Style, paragraph, link and inline icon spans over `text`, in the order they are listed (an inner span listed after an outer one wins where they overlap). |
+| `color`, `typography`, `autoSize`, `fontSize`, `fontStyle`, `fontWeight`, `fontFamily`, `letterSpacing`, `textDecoration`, `textAlign`, `lineHeight`, `overflow`, `softWrap`, `maxLines`, `minLines` | as on `SimpleText` | `null` | The whole-text fields, with the same names, types and meaning as on `SimpleText`. `typography` is the base style and each other field replaces one property of it; a span overrides them over its range. |
+
+**`TextSpan` variants** (each has `start` and `end`):
+
+| Variant | Extra fields | What it does |
+|---|---|---|
+| `Style` | `style: SpanStyleSchema` | `typography` (the base of the span), `color`, `background`, `fontSize` (sp), `fontStyle`, `fontWeight`, `fontFamily`, `letterSpacing` (sp), `textDecoration` and `baselineShift` (`superscriptBaselineShift()`, `subscriptBaselineShift()`, `customBaselineShift(multiplier)`) over the range. A property left `null` keeps the whole-text value. |
+| `Paragraph` | `style: ParagraphStyleSchema` | `textAlign`, `lineHeight` (sp) and `textIndent(firstLine, restLine)` over the paragraphs the range touches; paragraphs end at a `\n`. |
+| `Url` | `url`, `styles: TextLinkStylesSchema?` | A link that opens `url` in the platform. |
+| `Clickable` | `tag`, `styles: TextLinkStylesSchema?` | A link that fires `OnTextLinkClick` with `tag`. |
+| `InlineIcon` | `icon`, `width?`, `height?`, `verticalAlign?` | An icon drawn inline in place of the characters of the range (the text a screen reader reads). `width` and `height` are in sp and default to the icon's own size, or 24; `verticalAlign` defaults to above the baseline (`aboveBaselineInlineIconAlign()` and the other `…InlineIconAlign()` helpers). Two icon spans must not overlap. |
+
+`textLinkStyles(style, focusedStyle, hoveredStyle, pressedStyle)` styles a link in each state; a state left `null` keeps the normal style.
+
+**DSL example:**
+```kotlin
+// builder form: the ranges are computed
+RichText(
+    typography = typographyBodyLarge(),
+    events = { /* wire OnTextLinkClick("terms") to what should happen */ }
+) {
+    append("Read the ")
+    clickableLink("terms of use", tag = "terms")
+    append(" and the ")
+    urlLink("privacy policy", url = "https://example.com/privacy")
+    append(". H")
+    subscript("2")
+    append("O and x")
+    superscript("2")
+    append(" ")
+    icon(icon("star"), alternateText = "star", width = 18f, height = 18f)
+    newLine()
+    paragraph(paragraphStyle(textAlign = centerTextAlign())) { append("Centered line") }
+}
+
+// raw form
+RichText(text = "Read the terms", spans = listOf(TextSpan.Clickable(start = 9, end = 14, tag = "terms")))
+```
+
+**Builder scope** (`RichTextBuilderScope`): `append`, `newLine`, `styled` (text or block, blocks nest), the shortcuts `bold`, `italic`, `underline`, `strikethrough`, `superscript`, `subscript`, `colored`, `highlighted`, `sized` and `typographic`, `paragraph` (text or block), `urlLink` and `clickableLink` (text or block), and `icon(icon, alternateText, width, height, verticalAlign)`. Helpers: `spanStyle`, `paragraphStyle`, `textIndent`, `textLinkStyles`.
+
+**Triggers fired:** `OnClick` (tapped) and `OnLongPress` (long pressed), each only when the tile declares an event for it, and `OnTextLinkClick(tag)` when a clickable link is activated, so an event is wired to one tag; two links with one tag run the same events. A tile with neither `OnClick` nor `OnLongPress` has no click target of its own, but its links are always active.
+
+**Notes:** a span that breaks `0 <= start < end <= text.length`, or a second icon that overlaps an earlier one, fails when the server DSL builds the tile and is ignored by a client. The text of an inline icon span is kept in the string (the span replaces it visually), so every other index stays where the server put it. `SpanStyle` and `ParagraphStyle` properties not listed above (`brush`, `shadow`, `fontFeatureSettings`, `fontSynthesis`, `textGeometricTransform`, `localeList`, `drawStyle`, `textDirection`, `lineBreak`, `hyphens`) and `onTextLayout` are not carried. `style` defaults to wrap-content on both axes.
+
 ## Buttons
 
 ### `Button`

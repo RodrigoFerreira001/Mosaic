@@ -17,7 +17,7 @@ Mosaic is a Server-Driven UI (SDUI) framework for Kotlin Multiplatform. The **se
 
 The server DSL is the only thing you write as a backend developer. Never import client-side types.
 
-For the conceptual "why" behind the framework (module split, mechanisms that make it work), see the `mosaic` skill. For the exhaustive field-by-field reference of every tile/event — full parameter tables, DSL snippets, triggers fired, behavioral notes, for all 48 tiles and 67 events — see `references/tiles.md` and `references/events.md`, bundled alongside this file. This skill teaches the *patterns*; those two files are the *dictionary*.
+For the conceptual "why" behind the framework (module split, mechanisms that make it work), see the `mosaic` skill. For the exhaustive field-by-field reference of every tile/event — full parameter tables, DSL snippets, triggers fired, behavioral notes, for all 49 tiles and 67 events — see `references/tiles.md` and `references/events.md`, bundled alongside this file. This skill teaches the *patterns*; those two files are the *dictionary*.
 
 ---
 
@@ -64,6 +64,7 @@ import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Row
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Box
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
+import dev.catbit.mosaic.server.builder.tile.builders.text.RichText
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
 import dev.catbit.mosaic.server.builder.tile.builders.inputs.TextField
 
@@ -416,6 +417,25 @@ urlImageModel(url)        arrayOfBytesImageModel(bytes)   base64ImageModel(base6
 // Image — separate, "image"-prefixed helpers, not shared with AsyncImage despite identical shape
 imageCropContentScale()   imageFitContentScale()    imageFillWidthContentScale()
 imageFillHeightContentScale()  imageFillBoundsContentScale()  imageInsideContentScale()
+
+// Color filter (Image, AsyncImage) and painters / quality (AsyncImage) — dev.catbit.mosaic.server.builder.style
+tintColorFilter(color, blendMode?)   colorMatrixFilter(20 floats)   lightingColorFilter(multiply, add)
+blendModeMultiply()  blendModeSrcIn()  ...                    // one helper per BlendMode (29)
+filterQualityNone()  filterQualityLow()  filterQualityMedium()  filterQualityHigh()
+resourcePainter("drawable_name")   colorPainter(color(...))    // placeholder / error / fallback; fallback absent = error
+```
+
+### RichText helpers (`dev.catbit.mosaic.server.builder.tile.builders.text`)
+
+```kotlin
+// Builder form — ranges are computed; blocks nest
+RichText { append("Read the "); bold("terms"); append(" first"); clickableLink("link", tag = "t"); icon(icon("star"), alternateText = "star") }
+// Schema helpers
+spanStyle(typography, color, background, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, baselineShift)
+paragraphStyle(textAlign = centerTextAlign(), lineHeight, textIndent = textIndent(8f, 4f))
+textLinkStyles(style, focusedStyle, hoveredStyle, pressedStyle)
+superscriptBaselineShift()  subscriptBaselineShift()  customBaselineShift(0.4f)
+aboveBaselineInlineIconAlign()  centerInlineIconAlign()  textCenterInlineIconAlign()  // + top / bottom / textTop / textBottom
 ```
 
 ### Event helpers (`dev.catbit.mosaic.server.builder.event`)
@@ -1136,7 +1156,7 @@ windowInsets(windowInsetsNavigationBar())
 
 For exhaustive field lists, DSL snippets and full trigger tables — the source of truth this skill's examples are drawn from:
 
-- **`references/tiles.md`** (bundled with this skill) — every one of the 48 tile schemas: parameters, defaults, DSL snippet, triggers fired, behavioral notes.
+- **`references/tiles.md`** (bundled with this skill) — every one of the 49 tile schemas: parameters, defaults, DSL snippet, triggers fired, behavioral notes.
 - **`references/events.md`** (bundled with this skill) — every one of the 67 event schemas: parameters, defaults, DSL snippet, triggers fired, behavioral notes.
 - **`mosaic` skill** — the mechanics behind everything in this skill (trigger matching, the data/cache layer, explicit/implicit mechanisms) — read this when you need to know *why*, not just *how*.
 - **`mosaic-client` skill** — the client side of the framework: custom `TileRenderer`/`EventRunner`, and which of the mechanisms referenced above are actually reachable from third-party client code.

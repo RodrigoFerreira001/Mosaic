@@ -80,6 +80,7 @@ private val TILE_PACKAGES: Map<String, String> = mapOf(
     "SystemBroadcastListener" to TILE_SYSTEM,
     "Menu" to TILE_MENU,
     "SimpleText" to TILE_TEXT,
+    "RichText" to TILE_TEXT,
     "Badge" to TILE_BADGES,
     "RadioButton" to TILE_INPUTS,
     "TextField" to TILE_INPUTS,

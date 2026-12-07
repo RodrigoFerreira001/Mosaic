@@ -1,13 +1,13 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorError
 import dev.catbit.mosaic.server.builder.color.themeColorOnTertiary
 import dev.catbit.mosaic.server.builder.color.themeColorTertiary
 import dev.catbit.mosaic.server.builder.style.switchColors
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
+import dev.catbit.mosaic.server.builder.icon.icon
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
@@ -107,19 +107,19 @@ object SwitchTileDetailBuilder : TileDetailBuilder {
             ShowroomDemoCard(title = "A check icon in the thumb, with and without icon colors") {
                 Row(arrangement = arrangeHorizontallySpacedBy(24), alignment = alignVerticallyToCenter()) {
                     Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
-                        Switch(checked = true, thumbIcon = IconSchema(name = "check"))
+                        Switch(checked = true, thumbIcon = icon("check"))
                         SimpleText(text = "Default icon color")
                     }
                     Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
                         Switch(
                             checked = true,
-                            thumbIcon = IconSchema(name = "check"),
+                            thumbIcon = icon("check"),
                             colors = switchColors(checkedIconColor = color(themeColorError()))
                         )
                         SimpleText(text = "checkedIconColor")
                     }
                     Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
-                        Switch(checked = false, thumbIcon = IconSchema(name = "close"))
+                        Switch(checked = false, thumbIcon = icon("close"))
                         SimpleText(text = "Unchecked")
                     }
                 }

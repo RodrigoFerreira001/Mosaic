@@ -42,6 +42,7 @@ import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.bui
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.SearchBarTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.SelectionContainerTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.ShimmerTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.RichTextTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.SimpleTextTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.SuggestionChipTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.SwitchTileDetailBuilder
@@ -107,6 +108,7 @@ private val tileDetailBuilderManager = TileDetailBuilderManager(
                 PopupTileDetailBuilder,
                 PullToRefreshTileDetailBuilder,
                 RadioButtonTileDetailBuilder,
+                RichTextTileDetailBuilder,
                 RowTileDetailBuilder,
                 SearchBarTileDetailBuilder,
                 SelectionContainerTileDetailBuilder,

@@ -1,12 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.core.data.schemas.text.FontFamilySchema
-import dev.catbit.mosaic.core.data.schemas.text.FontStyleSchema
-import dev.catbit.mosaic.core.data.schemas.text.FontWeightSchema
-import dev.catbit.mosaic.core.data.schemas.text.TextAlignSchema
-import dev.catbit.mosaic.core.data.schemas.text.TextDecorationSchema
-import dev.catbit.mosaic.core.data.schemas.typography.TypographySchema
 import dev.catbit.mosaic.server.builder.color.themeColorError
 import dev.catbit.mosaic.server.builder.color.themeColorSecondaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorTertiary
@@ -14,6 +8,13 @@ import dev.catbit.mosaic.server.builder.style.rectangleShape
 import dev.catbit.mosaic.server.builder.style.textFieldColors
 import dev.catbit.mosaic.server.builder.style.themeShape
 import dev.catbit.mosaic.server.builder.style.themeShapeExtraLarge
+import dev.catbit.mosaic.server.builder.text.boldFontWeight
+import dev.catbit.mosaic.server.builder.text.italicFontStyle
+import dev.catbit.mosaic.server.builder.text.monospaceFontFamily
+import dev.catbit.mosaic.server.builder.text.underlineTextDecoration
+import dev.catbit.mosaic.server.builder.text.centerTextAlign
+import dev.catbit.mosaic.server.builder.typography.typographyDisplaySmall
+import dev.catbit.mosaic.server.builder.typography.typographyBodyLarge
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
@@ -345,15 +346,15 @@ object TextFieldTileDetailBuilder : TileDetailBuilder {
             ShowroomDemoCard(title = "A typography token, then overrides on top of it") {
                 Column(arrangement = arrangeVerticallySpacedBy(12)) {
                     LabeledField("typography = DISPLAY_SMALL") {
-                        TextField(label = "Display", value = "Display small", typography = TypographySchema.DISPLAY_SMALL)
+                        TextField(label = "Display", value = "Display small", typography = typographyDisplaySmall())
                     }
                     LabeledField("typography = BODY_LARGE + fontWeight = BOLD + fontStyle = ITALIC") {
                         TextField(
                             label = "Bold italic",
                             value = "Bold italic body",
-                            typography = TypographySchema.BODY_LARGE,
-                            fontWeight = FontWeightSchema.BOLD,
-                            fontStyle = FontStyleSchema.ITALIC
+                            typography = typographyBodyLarge(),
+                            fontWeight = boldFontWeight(),
+                            fontStyle = italicFontStyle()
                         )
                     }
                     LabeledField("color, textDecoration, textAlign and letterSpacing") {
@@ -361,8 +362,8 @@ object TextFieldTileDetailBuilder : TileDetailBuilder {
                             label = "Styled",
                             value = "Centered and underlined",
                             color = color(themeColorTertiary()),
-                            textDecoration = TextDecorationSchema.UNDERLINE,
-                            textAlign = TextAlignSchema.CENTER,
+                            textDecoration = underlineTextDecoration(),
+                            textAlign = centerTextAlign(),
                             letterSpacing = 2f
                         )
                     }
@@ -370,7 +371,7 @@ object TextFieldTileDetailBuilder : TileDetailBuilder {
                         TextField(
                             label = "Code",
                             value = "val answer = 42",
-                            fontFamily = FontFamilySchema.MONOSPACE
+                            fontFamily = monospaceFontFamily()
                         )
                     }
                     LabeledField("fontSize = 22 and lineHeight = 32") {

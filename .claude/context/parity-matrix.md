@@ -25,6 +25,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | DatePicker | inputs | 22 | 1 | 3 | parity-inputs |
 | TimePicker | inputs | 19 | 1 | 1 | parity-inputs |
 | SimpleText | media-text | 17 | 0 | 1 | parity-media-text |
+| RichText | media-text | 40 | 10 | 1 | parity-media-text |
 | Icon | media-text | 4 | 0 | 0 | parity-media-text |
 | Image | media-text | 7 | 0 | 0 | parity-media-text |
 | AsyncImage | media-text | 13 | 0 | 2 | parity-media-text |
@@ -59,7 +60,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (48 tiles)** | | 346 | 119 | 43 | |
+| **Total (49 tiles)** | | 386 | 129 | 44 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -491,6 +492,97 @@ SimpleText is the single tile behind every `Text` the renderers use for labels.
 | `minLines` | `Int` | mapped | minLines |
 | `onTextLayout` | `((TextLayoutResult) -> Unit)?` | not-serializable | lambda with non-serializable argument |
 | `style` | `TextStyle` | mapped | typography (base text style; the per-property fields override it) |
+
+## RichText
+
+Schema `RichTextTileSchema`, serial name `RichText`, package `text`. Fields: `text`, `spans`, `color`, `typography`, `autoSize`, `fontSize`, `fontStyle`, `fontWeight`, `fontFamily`, `letterSpacing`, `textDecoration`, `textAlign`, `lineHeight`, `overflow`, `softWrap`, `maxLines`, `minLines`.
+
+Interaction: the tile fires `OnClick` and `OnLongPress` through `Modifier.styledWith`, each only when the tile declares an event for it, and `OnTextLinkClick(tag)` from a clickable link; the composable has no click parameter of its own, so this is not a row of the table.
+
+The `ui-text` sources (`SpanStyle`, `ParagraphStyle`, `TextLinkStyles`, `LinkAnnotation`, `Placeholder`) were not read: their parameter lists come from the public API as known and must be re-checked before a change adds the `missing` rows.
+
+### `Text` (the `AnnotatedString` overload)  ·  source: Text.kt:307
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `text` | `AnnotatedString` | mapped | text + spans |
+| `modifier` | `Modifier` | mapped | style |
+| `color` | `Color` | mapped | color |
+| `autoSize` | `TextAutoSize?` | mapped | autoSize |
+| `fontSize` | `TextUnit` | mapped | fontSize |
+| `fontStyle` | `FontStyle?` | mapped | fontStyle |
+| `fontWeight` | `FontWeight?` | mapped | fontWeight |
+| `fontFamily` | `FontFamily?` | mapped | fontFamily |
+| `letterSpacing` | `TextUnit` | mapped | letterSpacing |
+| `textDecoration` | `TextDecoration?` | mapped | textDecoration |
+| `textAlign` | `TextAlign?` | mapped | textAlign |
+| `lineHeight` | `TextUnit` | mapped | lineHeight |
+| `overflow` | `TextOverflow` | mapped | overflow |
+| `softWrap` | `Boolean` | mapped | softWrap |
+| `maxLines` | `Int` | mapped | maxLines |
+| `minLines` | `Int` | mapped | minLines |
+| `inlineContent` | `Map<String, InlineTextContent>` | mapped | spans (`InlineIcon`) |
+| `onTextLayout` | `(TextLayoutResult) -> Unit` | not-serializable | lambda with non-serializable argument |
+| `style` | `TextStyle` | mapped | typography (base text style; the per-property fields override it) |
+
+### `SpanStyle`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `color` | `Color` | mapped | spans[Style].style.color |
+| `fontSize` | `TextUnit` | mapped | spans[Style].style.fontSize |
+| `fontWeight` | `FontWeight?` | mapped | spans[Style].style.fontWeight |
+| `fontStyle` | `FontStyle?` | mapped | spans[Style].style.fontStyle |
+| `fontFamily` | `FontFamily?` | mapped | spans[Style].style.fontFamily |
+| `letterSpacing` | `TextUnit` | mapped | spans[Style].style.letterSpacing |
+| `baselineShift` | `BaselineShift?` | mapped | spans[Style].style.baselineShift |
+| `background` | `Color` | mapped | spans[Style].style.background |
+| `textDecoration` | `TextDecoration?` | mapped | spans[Style].style.textDecoration |
+| `fontSynthesis` | `FontSynthesis?` | missing | later change (rich text extras) |
+| `fontFeatureSettings` | `String?` | missing | later change (rich text extras) |
+| `textGeometricTransform` | `TextGeometricTransform?` | missing | later change (rich text extras) |
+| `localeList` | `LocaleList?` | missing | later change (rich text extras) |
+| `shadow` | `Shadow?` | missing | later change (rich text extras) |
+| `brush` | `Brush?` | missing | later change (rich text extras) |
+| `drawStyle` | `DrawStyle?` | missing | later change (rich text extras) |
+
+### `ParagraphStyle`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `textAlign` | `TextAlign` | mapped | spans[Paragraph].style.textAlign |
+| `lineHeight` | `TextUnit` | mapped | spans[Paragraph].style.lineHeight |
+| `textIndent` | `TextIndent?` | mapped | spans[Paragraph].style.textIndent |
+| `textDirection` | `TextDirection` | missing | later change (rich text extras) |
+| `lineBreak` | `LineBreak` | missing | later change (rich text extras) |
+| `hyphens` | `Hyphens` | missing | later change (rich text extras) |
+
+### `TextLinkStyles`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `style` | `SpanStyle?` | mapped | styles.style |
+| `focusedStyle` | `SpanStyle?` | mapped | styles.focusedStyle |
+| `hoveredStyle` | `SpanStyle?` | mapped | styles.hoveredStyle |
+| `pressedStyle` | `SpanStyle?` | mapped | styles.pressedStyle |
+
+### `LinkAnnotation`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `url` (`LinkAnnotation.Url`) | `String` | mapped | spans[Url].url |
+| `tag` (`LinkAnnotation.Clickable`) | `String` | mapped | spans[Clickable].tag |
+| `styles` | `TextLinkStyles?` | mapped | styles |
+| `linkInteractionListener` | `LinkInteractionListener?` | mapped | events (OnTextLinkClick for a clickable link; a URL link keeps the platform default) |
+
+### `Placeholder` and `InlineTextContent`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `width` | `TextUnit` | mapped | spans[InlineIcon].width |
+| `height` | `TextUnit` | mapped | spans[InlineIcon].height |
+| `placeholderVerticalAlign` | `PlaceholderVerticalAlign` | mapped | spans[InlineIcon].verticalAlign |
+| `children` | `@Composable (String) -> Unit` | mapped | spans[InlineIcon].icon |
 
 ## Icon
 
@@ -1157,7 +1249,7 @@ Mosaic-only: listens to system broadcasts; renders a `Box` for its `tiles`.
 
 Renderer `ScreenTileRenderer` (internal).
 
-Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss* events drive them. Counts below are not part of the 48 tiles.
+Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss* events drive them. Counts below are not part of the 49 tiles.
 
 ### `BasicAlertDialog`  ·  source: AlertDialog.kt:139
 
