@@ -33,13 +33,18 @@ Run through OpenSpec, one change per line, in this order. The Compose/Material 3
   `filterQuality` and the `placeholder`, `error` and `fallback` painters (a drawable or a solid color). Rich text is a
   new **`RichText` tile**: a string plus `TextSpan`s (style, paragraph, URL and clickable links, inline icons), the
   builder form that computes the ranges, and the `OnTextLinkClick(tag)` trigger. Part of 2.0.0.
-- [ ] **`parity-containers`** — Box, Column, Row, FlowRow, LazyColumn, LazyRow, Grid, FlexBox, Card, Carousel, Pager,
-  PullToRefresh, SelectionContainer (**breaking**, part of 2.0.0: the wire names of the centered `Row` and `Column`
-  alignments become `center_vertically` and `center_horizontally`, so a child's `align` can be any alignment): content padding, reverse layout, scroll options, Card colors, elevation, border
-  and enabled; **long press on the remaining containers** (`FlowRow`, `FlexBox`, `LazyColumn`, `LazyRow`, `Card`,
-  `Carousel`, `Pager`; `Modifier.styledWith` already takes `onLongClick`); **`LocalBoxScope`** (eight tiles are a
-  `Box` under the hood and none publishes a scope, so children cannot reach `BoxScope.align` or `matchParentSize`;
-  likely needs a new `SizeSchema.Behavior.MatchParent`) and **per-child alignment inside `Box`**, which depends on it.
+- [x] **`parity-containers`** — Box, Column, Row, FlowRow, LazyColumn, LazyRow, Grid, FlexBox, Card, Carousel, Pager,
+  PullToRefresh (**breaking**, part of 2.0.0: the wire names of the centered `Row` and `Column` alignments become
+  `center_vertically` and `center_horizontally`, so a child's `align` can be any alignment): per-child **`style.align`**
+  and **`style.matchParentSize`** through a new `LocalBoxScope` (a flag, not `SizeSchema.Behavior.MatchParent`, because
+  Compose's `matchParentSize` has no per-axis form); **`OnLongPress`** on `FlowRow`, `FlexBox`, `LazyColumn`,
+  `LazyRow`, `Card`, `Carousel` and `Pager` (the last two fire no `OnClick`); `Card` `shape`, `colors`, `elevation`,
+  `border` and `enabled`, clickable only when it declares an event; `contentPadding`, `reverseLayout` and
+  `userScrollEnabled` on the lazy lists; `verticalAlignment`, `userScrollEnabled` and `reverseLayout` on `Pager`;
+  `itemVerticalAlignment`, `maxLines` and `overflow` on `FlowRow`; `PullToRefresh` `enabled`, `threshold`,
+  `contentAlignment` and an `indicator` tile slot. `Box.propagateMinConstraints` is not carried (every tile's `size`
+  resets minimum constraints, so no tile could observe it) and the `FlowRow` expand indicators need a run-time item
+  count. Part of 2.0.0.
 - [ ] **`parity-navigation-bars`** — TopAppBar, BottomAppBar, NavigationBar, NavigationRail, Tabs: colors, window
   insets, `alwaysShowLabel`, badges and indicators; **`TopAppBar` scroll behavior** (the `MEDIUM` and `LARGE`
   variants never collapse because no `scrollBehavior` is passed; the bar and the scrollable content are sibling
