@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.server.builder.tile.builders.progress
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.StrokeCapSchema
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.LinearProgressIndicatorTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
@@ -16,7 +18,10 @@ internal class LinearProgressIndicatorTileSchemaBuilder(
     private val style: StyleSchemaBuilderScope.() -> Unit,
     private val searchableTerms: List<String>?,
     private val visibility: TileSchema.Visibility,
-    private val progress: Float?
+    private val progress: Float?,
+    private val color: ColorSchema?,
+    private val trackColor: ColorSchema?,
+    private val strokeCap: StrokeCapSchema?
 ) : TileSchemaBuilder<LinearProgressIndicatorTileSchema>() {
 
     override fun build() = LinearProgressIndicatorTileSchema(
@@ -25,15 +30,18 @@ internal class LinearProgressIndicatorTileSchemaBuilder(
         style = StyleSchemaBuilderScope().apply(style).buildStyle(),
         searchableTerms = searchableTerms?.toImmutableList(),
         visibility = visibility,
-        progress = progress
+        progress = progress,
+        color = color,
+        trackColor = trackColor,
+        strokeCap = strokeCap
     )
 }
 
 /**
  * Renders a Material 3 linear progress indicator. When [progress] is `null` the indicator is
  * indeterminate (endless sweep); when set, it is determinate and shows that fraction, where `0f`
- * is empty and `1f` is complete. Colors, track and stroke cap are Material defaults — only
- * [style] is applied. Dispatches no triggers and is not clickable. Drive a determinate indicator
+ * is empty and `1f` is complete. [color], [trackColor] and [strokeCap] override the Material
+ * defaults of the form in use. Dispatches no triggers and is not clickable. Drive a determinate indicator
  * by pushing new [progress] values with `UpdateTiles`.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.
@@ -42,6 +50,9 @@ internal class LinearProgressIndicatorTileSchemaBuilder(
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.
  * @param progress Determinate progress fraction, from 0f to 1f. Defaults to none (indeterminate).
+ * @param color Color of the moving part. Defaults to `null`, which keeps the Material 3 default.
+ * @param trackColor Color of the track behind it. Defaults to `null`, which keeps the Material 3 default.
+ * @param strokeCap How the ends of the bar are drawn, [strokeCapButt], [strokeCapRound] or [strokeCapSquare]. Defaults to `null`, which keeps the Material 3 default.
  */
 fun TileSchemaBuilderScope.LinearProgressIndicator(
     id: String = randomId(),
@@ -49,7 +60,10 @@ fun TileSchemaBuilderScope.LinearProgressIndicator(
     style: StyleSchemaBuilderScope.() -> Unit = {},
     visibility: TileSchema.Visibility = visible(),
     searchableTerms: List<String>? = null,
-    progress: Float? = null
+    progress: Float? = null,
+    color: ColorSchema? = null,
+    trackColor: ColorSchema? = null,
+    strokeCap: StrokeCapSchema? = null
 ) {
     addBuilder(
         LinearProgressIndicatorTileSchemaBuilder(
@@ -58,7 +72,10 @@ fun TileSchemaBuilderScope.LinearProgressIndicator(
             style = style,
             searchableTerms = searchableTerms,
             visibility = visibility,
-            progress = progress
+            progress = progress,
+            color = color,
+            trackColor = trackColor,
+            strokeCap = strokeCap
         )
     )
 }

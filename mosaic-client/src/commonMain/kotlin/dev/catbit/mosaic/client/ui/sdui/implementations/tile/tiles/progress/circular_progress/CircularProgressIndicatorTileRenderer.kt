@@ -1,5 +1,9 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.progress.circular_progress
 
+import dev.catbit.mosaic.client.extensions.toStrokeCap
+import dev.catbit.mosaic.client.extensions.toComposeColor
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -20,14 +24,25 @@ object CircularProgressIndicatorTileRenderer : TileRenderer<CircularProgressIndi
                 .visible(isVisible())
                 .styledWith(style)
 
+            val indicatorColor = color?.toComposeColor() ?: ProgressIndicatorDefaults.circularColor
+            val width = strokeWidth?.dp ?: ProgressIndicatorDefaults.CircularStrokeWidth
+
             progress?.let {
                 CircularProgressIndicator(
                     modifier = modifier,
-                    progress = { it }
+                    progress = { it },
+                    color = indicatorColor,
+                    strokeWidth = width,
+                    trackColor = trackColor?.toComposeColor() ?: ProgressIndicatorDefaults.circularDeterminateTrackColor,
+                    strokeCap = strokeCap?.toStrokeCap() ?: ProgressIndicatorDefaults.CircularDeterminateStrokeCap
                 )
             } ?: run {
                 CircularProgressIndicator(
-                    modifier = modifier
+                    modifier = modifier,
+                    color = indicatorColor,
+                    strokeWidth = width,
+                    trackColor = trackColor?.toComposeColor() ?: ProgressIndicatorDefaults.circularIndeterminateTrackColor,
+                    strokeCap = strokeCap?.toStrokeCap() ?: ProgressIndicatorDefaults.CircularIndeterminateStrokeCap
                 )
             }
         }

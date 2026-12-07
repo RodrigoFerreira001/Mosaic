@@ -10,11 +10,11 @@
 
 ## 2. Progress indicators
 
-- [ ] 2.1 In `mosaic-core` add `StrokeCapSchema` (`BUTT`, `ROUND`, `SQUARE`) and `color`, `trackColor` and `strokeCap` to both progress schemas and `strokeWidth` to the circular one, all `= null`, with KDoc (the defaults depend on the determinate or indeterminate form); verify with core tests that both tiles round-trip with and without the fields, untouched tiles encode none and older payloads decode.
-- [ ] 2.2 Add the parameters to the two builders and DSL with a helper per `StrokeCapSchema` value and KDoc; verify with `mosaic-server` tests that each reaches the schema and untouched tiles have none.
-- [ ] 2.3 Wire the parameters in the two renderers, determinate and indeterminate, falling back to the `ProgressIndicatorDefaults` of the form in use for a value left out; verify the client compiles and the existing client tests pass.
-- [ ] 2.4 Add `jvmTest` tests: the color and the track color of each indicator determinate by pixel, the color indeterminate, the circular stroke width by bounds, the stroke cap changing the ends, and an untouched indicator rendering as before in both forms; verify they pass.
-- [ ] 2.5 Sync the docs of the two tiles: catalog entries and skill reference, the matrix rows flipped to `mapped`, and the showroom pages with a demo per parameter; verify every new field appears in each of them.
+- [x] 2.1 In `mosaic-core` add `StrokeCapSchema` (`BUTT`, `ROUND`, `SQUARE`) and `color`, `trackColor` and `strokeCap` to both progress schemas and `strokeWidth` to the circular one, all `= null`, with KDoc (the defaults depend on the determinate or indeterminate form); verify with core tests that both tiles round-trip with and without the fields, untouched tiles encode none and older payloads decode.
+- [x] 2.2 Add the parameters to the two builders and DSL with a helper per `StrokeCapSchema` value and KDoc; verify with `mosaic-server` tests that each reaches the schema and untouched tiles have none.
+- [x] 2.3 Wire the parameters in the two renderers, determinate and indeterminate, falling back to the `ProgressIndicatorDefaults` of the form in use for a value left out; verify the client compiles and the existing client tests pass.
+- [x] 2.4 Add `jvmTest` tests: the color and the track color of each indicator determinate by pixel, the color indeterminate, the circular stroke width by bounds, the stroke cap changing the ends, and an untouched indicator rendering as before in both forms; verify they pass.
+- [x] 2.5 Sync the docs of the two tiles: catalog entries and skill reference, the matrix rows flipped to `mapped`, and the showroom pages with a demo per parameter; verify every new field appears in each of them.
 
 ## 3. Menu
 

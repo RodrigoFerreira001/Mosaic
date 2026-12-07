@@ -1,5 +1,11 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.tile.builders.progress.strokeCapSquare
+import dev.catbit.mosaic.server.builder.tile.builders.progress.strokeCapButt
+import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
+import dev.catbit.mosaic.server.builder.color.themeColorError
+import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
@@ -80,6 +86,20 @@ object CircularProgressIndicatorTileDetailBuilder : TileDetailBuilder {
                             )
                         }
                     )
+                }
+            }
+
+            ShowroomSectionTitle("color, trackColor, strokeWidth, strokeCap")
+            ShowroomDemoCard(title = "Determinate and indeterminate with their own colors, a 10dp ring and a square cap") {
+                Row(arrangement = arrangeHorizontallySpacedBy(24)) {
+                    CircularProgressIndicator(
+                        progress = 0.65f,
+                        color = color(themeColorTertiary()),
+                        trackColor = color(themeColorTertiaryContainer()),
+                        strokeWidth = 10,
+                        strokeCap = strokeCapSquare()
+                    )
+                    CircularProgressIndicator(color = color(themeColorError()), strokeWidth = 6, strokeCap = strokeCapButt())
                 }
             }
 

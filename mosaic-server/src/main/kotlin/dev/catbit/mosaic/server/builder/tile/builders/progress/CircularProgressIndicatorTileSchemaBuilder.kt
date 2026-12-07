@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.server.builder.tile.builders.progress
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.StrokeCapSchema
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.CircularProgressIndicatorTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
@@ -16,7 +18,11 @@ internal class CircularProgressIndicatorTileSchemaBuilder(
     private val style: StyleSchemaBuilderScope.() -> Unit,
     private val searchableTerms: List<String>?,
     private val visibility: TileSchema.Visibility,
-    private val progress: Float?
+    private val progress: Float?,
+    private val color: ColorSchema?,
+    private val trackColor: ColorSchema?,
+    private val strokeWidth: Int?,
+    private val strokeCap: StrokeCapSchema?
 ) : TileSchemaBuilder<CircularProgressIndicatorTileSchema>() {
 
     override fun build() = CircularProgressIndicatorTileSchema(
@@ -25,15 +31,19 @@ internal class CircularProgressIndicatorTileSchemaBuilder(
         style = StyleSchemaBuilderScope().apply(style).buildStyle(),
         searchableTerms = searchableTerms?.toImmutableList(),
         visibility = visibility,
-        progress = progress
+        progress = progress,
+        color = color,
+        trackColor = trackColor,
+        strokeWidth = strokeWidth,
+        strokeCap = strokeCap
     )
 }
 
 /**
  * Renders a Material 3 circular progress indicator. When [progress] is `null` the indicator is
  * indeterminate (endless spinner); when set, it is determinate and shows that fraction, where
- * `0f` is empty and `1f` is complete. Colors and stroke are Material defaults — only [style] is
- * applied. Dispatches no triggers and is not clickable. Drive a determinate indicator by pushing
+ * `0f` is empty and `1f` is complete. [color], [trackColor], [strokeWidth] and [strokeCap] override
+ * the Material defaults of the form in use. Dispatches no triggers and is not clickable. Drive a determinate indicator by pushing
  * new [progress] values with `UpdateTiles`.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.
@@ -42,6 +52,10 @@ internal class CircularProgressIndicatorTileSchemaBuilder(
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.
  * @param progress Determinate progress fraction, from 0f to 1f. Defaults to none (indeterminate).
+ * @param color Color of the moving part. Defaults to `null`, which keeps the Material 3 default.
+ * @param trackColor Color of the track behind it. Defaults to `null`, which keeps the Material 3 default of the determinate or indeterminate form.
+ * @param strokeWidth Thickness of the ring in dp. Defaults to `null`, which keeps the Material 3 default.
+ * @param strokeCap How the ends of the stroke are drawn, [strokeCapButt], [strokeCapRound] or [strokeCapSquare]. Defaults to `null`, which keeps the default of the form.
  */
 fun TileSchemaBuilderScope.CircularProgressIndicator(
     id: String = randomId(),
@@ -54,7 +68,11 @@ fun TileSchemaBuilderScope.CircularProgressIndicator(
     },
     visibility: TileSchema.Visibility = visible(),
     searchableTerms: List<String>? = null,
-    progress: Float? = null
+    progress: Float? = null,
+    color: ColorSchema? = null,
+    trackColor: ColorSchema? = null,
+    strokeWidth: Int? = null,
+    strokeCap: StrokeCapSchema? = null
 ) {
     addBuilder(
         CircularProgressIndicatorTileSchemaBuilder(
@@ -63,7 +81,20 @@ fun TileSchemaBuilderScope.CircularProgressIndicator(
             style = style,
             searchableTerms = searchableTerms,
             visibility = visibility,
-            progress = progress
+            progress = progress,
+            color = color,
+            trackColor = trackColor,
+            strokeWidth = strokeWidth,
+            strokeCap = strokeCap
         )
     )
 }
+
+/** Stroke ends drawn flat at the end point. */
+fun strokeCapButt() = StrokeCapSchema.BUTT
+
+/** Stroke ends drawn with a semicircle past the end point. */
+fun strokeCapRound() = StrokeCapSchema.ROUND
+
+/** Stroke ends drawn with a square past the end point. */
+fun strokeCapSquare() = StrokeCapSchema.SQUARE

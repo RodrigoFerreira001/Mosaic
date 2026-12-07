@@ -55,12 +55,12 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | Popup | feedback | 5 | 0 | 0 | parity-feedback |
 | Tooltip | feedback | 10 | 7 | 1 | parity-feedback |
 | SearchBar | feedback | 2 | 6 | 0 | parity-feedback |
-| CircularProgressIndicator | feedback | 2 | 4 | 0 | parity-feedback |
-| LinearProgressIndicator | feedback | 2 | 3 | 0 | parity-feedback |
+| CircularProgressIndicator | feedback | 6 | 0 | 0 | parity-feedback |
+| LinearProgressIndicator | feedback | 5 | 0 | 0 | parity-feedback |
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (49 tiles)** | | 456 | 61 | 44 | |
+| **Total (49 tiles)** | | 463 | 54 | 44 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -1217,7 +1217,9 @@ Custom composition: `Surface` + `BasicTextField` + `IconButton` + `SearchBarDefa
 
 ## CircularProgressIndicator
 
-Schema `CircularProgressIndicatorTileSchema`, serial name `CircularProgressIndicator`, package `progress`. Fields: `progress`.
+Schema `CircularProgressIndicatorTileSchema`, serial name `CircularProgressIndicator`, package `progress`. Fields: `progress`, `color`, `trackColor`, `strokeWidth`, `strokeCap`.
+
+Only the determinate and indeterminate overloads without `gapSize` are carried; the track gap, the stop indicator and the wavy Expressive forms are not.
 
 ### `CircularProgressIndicator`  ·  source: ProgressIndicator.kt:475
 
@@ -1225,14 +1227,16 @@ Schema `CircularProgressIndicatorTileSchema`, serial name `CircularProgressIndic
 |---|---|---|---|
 | `progress` | `() -> Float` | mapped | progress |
 | `modifier` | `Modifier` | mapped | style |
-| `color` | `Color` | missing | parity-feedback |
-| `strokeWidth` | `Dp` | missing | parity-feedback |
-| `trackColor` | `Color` | missing | parity-feedback |
-| `strokeCap` | `StrokeCap` | missing | parity-feedback |
+| `color` | `Color` | mapped | color |
+| `strokeWidth` | `Dp` | mapped | strokeWidth |
+| `trackColor` | `Color` | mapped | trackColor |
+| `strokeCap` | `StrokeCap` | mapped | strokeCap (`StrokeCapSchema`) |
 
 ## LinearProgressIndicator
 
-Schema `LinearProgressIndicatorTileSchema`, serial name `LinearProgressIndicator`, package `progress`. Fields: `progress`.
+Schema `LinearProgressIndicatorTileSchema`, serial name `LinearProgressIndicator`, package `progress`. Fields: `progress`, `color`, `trackColor`, `strokeCap`.
+
+Only the determinate and indeterminate overloads without `gapSize` are carried; the track gap, the stop indicator and the wavy Expressive forms are not.
 
 ### `LinearProgressIndicator`  ·  source: ProgressIndicator.kt:94
 
@@ -1240,9 +1244,9 @@ Schema `LinearProgressIndicatorTileSchema`, serial name `LinearProgressIndicator
 |---|---|---|---|
 | `progress` | `() -> Float` | mapped | progress |
 | `modifier` | `Modifier` | mapped | style |
-| `color` | `Color` | missing | parity-feedback |
-| `trackColor` | `Color` | missing | parity-feedback |
-| `strokeCap` | `StrokeCap` | missing | parity-feedback |
+| `color` | `Color` | mapped | color |
+| `trackColor` | `Color` | mapped | trackColor |
+| `strokeCap` | `StrokeCap` | mapped | strokeCap (`StrokeCapSchema`) |
 
 ## NestedNavigationGraph
 

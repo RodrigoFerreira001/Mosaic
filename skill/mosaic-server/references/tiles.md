@@ -1419,6 +1419,10 @@ Renders a Material 3 `CircularProgressIndicator`. `null` progress → indetermin
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
 | `progress` | `Float?` | `null` (indeterminate) | Determinate fraction, `0f`–`1f`. |
+| `color` | `ColorSchema?` | `null` | Color of the moving part. |
+| `trackColor` | `ColorSchema?` | `null` | Color of the track behind it; its default differs for the determinate and indeterminate forms. |
+| `strokeWidth` | `Int?` | `null` | Thickness of the ring, dp. |
+| `strokeCap` | `StrokeCapSchema?` | `null` | `strokeCapButt()`, `strokeCapRound()` or `strokeCapSquare()`: how the ends of the stroke are drawn; the default differs by form. |
 
 **DSL example:**
 ```kotlin
@@ -1438,6 +1442,9 @@ Renders a Material 3 `LinearProgressIndicator`. Same `progress` semantics as `Ci
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
 | `progress` | `Float?` | `null` (indeterminate) | Determinate fraction, `0f`–`1f`. |
+| `color` | `ColorSchema?` | `null` | Color of the moving part. |
+| `trackColor` | `ColorSchema?` | `null` | Color of the track behind it; its default differs for the determinate and indeterminate forms. |
+| `strokeCap` | `StrokeCapSchema?` | `null` | `strokeCapButt()`, `strokeCapRound()` or `strokeCapSquare()`: how the ends of the stroke are drawn; the default differs by form. |
 
 **DSL example:**
 ```kotlin

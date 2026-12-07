@@ -1,5 +1,13 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.tile.builders.progress.strokeCapSquare
+import dev.catbit.mosaic.server.builder.tile.builders.progress.strokeCapButt
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
+import dev.catbit.mosaic.server.builder.placement.arrangeVerticallySpacedBy
+import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
+import dev.catbit.mosaic.server.builder.color.themeColorError
+import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
@@ -63,6 +71,19 @@ object LinearProgressIndicatorTileDetailBuilder : TileDetailBuilder {
                             )
                         }
                     )
+                }
+            }
+
+            ShowroomSectionTitle("color, trackColor, strokeCap")
+            ShowroomDemoCard(title = "A determinate bar with its own colors and a square cap, and an indeterminate one with a butt cap") {
+                Column(arrangement = arrangeVerticallySpacedBy(16)) {
+                    LinearProgressIndicator(
+                        progress = 0.4f,
+                        color = color(themeColorTertiary()),
+                        trackColor = color(themeColorTertiaryContainer()),
+                        strokeCap = strokeCapSquare()
+                    )
+                    LinearProgressIndicator(color = color(themeColorError()), strokeCap = strokeCapButt())
                 }
             }
 
