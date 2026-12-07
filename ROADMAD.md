@@ -45,11 +45,15 @@ Run through OpenSpec, one change per line, in this order. The Compose/Material 3
   `contentAlignment` and an `indicator` tile slot. `Box.propagateMinConstraints` is not carried (every tile's `size`
   resets minimum constraints, so no tile could observe it) and the `FlowRow` expand indicators need a run-time item
   count. Part of 2.0.0.
-- [ ] **`parity-navigation-bars`** — TopAppBar, BottomAppBar, NavigationBar, NavigationRail, Tabs: colors, window
-  insets, `alwaysShowLabel`, badges and indicators; **`TopAppBar` scroll behavior** (the `MEDIUM` and `LARGE`
-  variants never collapse because no `scrollBehavior` is passed; the bar and the scrollable content are sibling
-  tiles, so the behavior has to reach the scrollable tile's `nestedScroll`, probably through a CompositionLocal owned
-  by the Screen). Size: L.
+- [x] **`parity-navigation-bars`** — TopAppBar, BottomAppBar, NavigationBar, NavigationRail, Tabs: `colors` and
+  container and content colors, `containerInsets` (the bar's own window insets, not `style.windowInsets`), heights,
+  `contentPadding`, a `subtitle` slot and `titleHorizontalAlignment` (Material 3 Expressive overload) on the top bar;
+  **`TopAppBar` `scrollBehavior`** (`pinned`, `enterAlways`, `exitUntilCollapsed`), driven by the screen: it applies the
+  bar's nested scroll connection to its content area through `LocalTopAppBarScrollBehaviorHolder`, so no scrollable
+  tile needs a field and the last bar wins; bar and rail `alwaysShowLabel`, item `enabled`, `badgeText` and
+  `selectedIcon`; Tabs `indicator`, `divider`, `iconPosition` (`Tab` or `LeadingIconTab`), `edgePadding`, `minTabWidth`
+  and tab `enabled`. Fixes the `NavigationRail` footer, which was built from the header. The wide modal rail is left
+  to its own tile in front B (`WideNavigationRail`). Part of 2.0.0.
 - [ ] **`parity-feedback`** — Menu, Popup, Tooltip, SearchBar, Circular and Linear progress indicators, and the screen
   overlays: colors and shape of the overlays; **progress indicator colors** (`color` and `trackColor`, mirroring
   `TooltipTileSchema`); **`SearchBar` expanded state and suggestions** (today only the input field; the workaround
@@ -69,7 +73,7 @@ with the full Compose API from the first day.
   (`IconToggleButton` and its filled, tonal and outlined variants), toggle buttons and ButtonGroup, DateRangePicker, SecureTextField, LoadingIndicator.
 - [ ] Dialogs, sheets and drawers as tiles, Surface, Scaffold, SplitButton, TriStateCheckbox, vertical pagers and
   lazy grids, extra carousels, TimeInput, native SearchBar.
-- [ ] Expressive: ShortNavigationBar, WideNavigationRail, FlexibleBottomAppBar, wavy progress, FloatingActionButtonMenu.
+- [ ] Expressive: ShortNavigationBar, WideNavigationRail (the `ModalWideNavigationRail` rows of the `NavigationRail` matrix entry), FlexibleBottomAppBar, wavy progress, FloatingActionButtonMenu.
 
 ### C. Observability of the logger
 

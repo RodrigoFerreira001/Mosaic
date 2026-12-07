@@ -32,9 +32,9 @@
 
 ## 5. Integration
 
-- [ ] 5.1 Build and test: run the `mosaic-core`, `mosaic-server`, `mosaic-client` and `sample-server` builds and tests on every target; verify all pass and report any failure with its output (the iOS simulator test tasks and the `sample-client` Android manifest and Wasm configuration tasks fail before this change too and are reported as such).
-- [ ] 5.2 Compare the screens of the sample server before and after this change with random ids normalized; verify the only differences are the new fields and demo sections on the five detail pages and none elsewhere.
-- [ ] 5.3 Confirm the Rule 8 sync for the five tiles with a script (KDoc, catalog, skill, showroom, matrix), confirm `gradle/libs.versions.toml` still reads `2.0.0`, and update `ROADMAD.md` (mark `parity-navigation-bars` done and add the wide rail to front B's list); verify the script reports no missing entry.
+- [x] 5.1 Build and test: run the `mosaic-core`, `mosaic-server`, `mosaic-client` and `sample-server` builds and tests on every target; verify all pass and report any failure with its output (the iOS simulator test tasks and the `sample-client` Android manifest and Wasm configuration tasks fail before this change too and are reported as such).
+- [x] 5.2 Compare the screens of the sample server before and after this change with random ids normalized; verify the only differences are the new fields and demo sections on the five detail pages and none elsewhere.
+- [x] 5.3 Confirm the Rule 8 sync for the five tiles with a script (KDoc, catalog, skill, showroom, matrix), confirm `gradle/libs.versions.toml` still reads `2.0.0`, and update `ROADMAD.md` (mark `parity-navigation-bars` done and add the wide rail to front B's list); verify the script reports no missing entry.
 
 ## Workflow follow-up
 
