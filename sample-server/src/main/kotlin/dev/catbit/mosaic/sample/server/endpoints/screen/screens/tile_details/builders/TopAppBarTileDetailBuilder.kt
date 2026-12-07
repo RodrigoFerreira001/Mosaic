@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.tile.builders.app_bars.exitUntilCollapsedScrollBehavior
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.LazyColumn
 import dev.catbit.mosaic.server.builder.style.topAppBarColors
 import dev.catbit.mosaic.server.builder.style.paddingValues
 import dev.catbit.mosaic.server.builder.style.containerInsetsStatusBar
@@ -61,7 +63,7 @@ object TopAppBarTileDetailBuilder : TileDetailBuilder {
             }
 
             ShowroomSectionTitle("barStyle — the other 3 values")
-            ShowroomDemoCard(title = "DEFAULT, MEDIUM, LARGE — no scroll-collapse behavior in any of them yet") {
+            ShowroomDemoCard(title = "DEFAULT, MEDIUM, LARGE — without scrollBehavior none of them reacts to scrolling") {
                 Column(arrangement = arrangeVerticallySpacedBy(8)) {
                     TopAppBar(
                         barStyle = TopAppBarTileSchema.TopAppBarStyle.DEFAULT,
@@ -78,6 +80,21 @@ object TopAppBarTileDetailBuilder : TileDetailBuilder {
                         style = { size(width = fillHorizontally()) },
                         navigationIcon = { IconButton(icon = icon("menu")) }
                     ) { SimpleText(text = "LARGE") }
+                }
+            }
+
+            ShowroomSectionTitle("scrollBehavior — the screen drives the bar")
+            ShowroomDemoCard(title = "A LARGE bar with exitUntilCollapsedScrollBehavior(): scroll the list and the bar collapses; scrolling this page also drives it, since the screen is what applies the behavior") {
+                Column(style = { size(width = fillHorizontally(), height = fixedVertically(360)) }) {
+                    TopAppBar(
+                        barStyle = TopAppBarTileSchema.TopAppBarStyle.LARGE,
+                        style = { size(width = fillHorizontally()) },
+                        scrollBehavior = exitUntilCollapsedScrollBehavior(),
+                        navigationIcon = { IconButton(icon = icon("menu")) }
+                    ) { SimpleText(text = "Collapses on scroll") }
+                    LazyColumn(style = { size(width = fillHorizontally(), height = weightVertically(1f)) }) {
+                        repeat(20) { i -> SimpleText(text = "Row $i", style = { padding(horizontal = 16, vertical = 12) }) }
+                    }
                 }
             }
 

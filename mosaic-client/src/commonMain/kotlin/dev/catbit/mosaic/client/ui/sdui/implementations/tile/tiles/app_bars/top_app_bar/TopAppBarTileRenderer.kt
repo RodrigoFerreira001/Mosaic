@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.top_app_bar
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalTopAppBarScrollBehaviorHolder
+import androidx.compose.runtime.DisposableEffect
 import dev.catbit.mosaic.client.extensions.toPaddingValues
 import dev.catbit.mosaic.client.extensions.toComposeWindowInsets
 import dev.catbit.mosaic.client.extensions.toAlignment
@@ -43,6 +45,21 @@ object TopAppBarTileRenderer : TileRenderer<TopAppBarTileSchema> {
             val actionsComposition: @Composable RowScope.() -> Unit =
                 actions?.let { { RenderChildren(it) } } ?: {}
 
+            val behavior = when (scrollBehavior) {
+                TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.PINNED -> TopAppBarDefaults.pinnedScrollBehavior()
+                TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.ENTER_ALWAYS -> TopAppBarDefaults.enterAlwaysScrollBehavior()
+                TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED -> TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+                null -> null
+            }
+            val holder = LocalTopAppBarScrollBehaviorHolder.current
+
+            DisposableEffect(holder, behavior) {
+                if (behavior != null) holder?.behavior = behavior
+                onDispose {
+                    if (holder?.behavior === behavior) holder?.behavior = null
+                }
+            }
+
             val barColors = colors.resolve(TopAppBarDefaults.topAppBarColors())
             val barInsets = containerInsets?.toComposeWindowInsets() ?: TopAppBarDefaults.windowInsets
             val expanded = expandedHeight?.dp
@@ -61,6 +78,7 @@ object TopAppBarTileRenderer : TileRenderer<TopAppBarTileSchema> {
                         expandedHeight = expanded ?: TopAppBarDefaults.TopAppBarExpandedHeight,
                         windowInsets = barInsets,
                         colors = barColors,
+                        scrollBehavior = behavior,
                         contentPadding = padding
                     ) else TopAppBar(
                         modifier = modifier,
@@ -70,6 +88,7 @@ object TopAppBarTileRenderer : TileRenderer<TopAppBarTileSchema> {
                         expandedHeight = expanded ?: TopAppBarDefaults.TopAppBarExpandedHeight,
                         windowInsets = barInsets,
                         colors = barColors,
+                        scrollBehavior = behavior,
                         contentPadding = padding
                     )
 
@@ -81,6 +100,7 @@ object TopAppBarTileRenderer : TileRenderer<TopAppBarTileSchema> {
                     expandedHeight = expanded ?: TopAppBarDefaults.TopAppBarExpandedHeight,
                     windowInsets = barInsets,
                     colors = barColors,
+                    scrollBehavior = behavior,
                     contentPadding = padding
                 )
 
@@ -92,7 +112,8 @@ object TopAppBarTileRenderer : TileRenderer<TopAppBarTileSchema> {
                     collapsedHeight = collapsed ?: TopAppBarDefaults.MediumAppBarCollapsedHeight,
                     expandedHeight = expanded ?: TopAppBarDefaults.MediumAppBarExpandedHeight,
                     windowInsets = barInsets,
-                    colors = barColors
+                    colors = barColors,
+                    scrollBehavior = behavior
                 )
 
                 TopAppBarTileSchema.TopAppBarStyle.LARGE -> LargeTopAppBar(
@@ -103,7 +124,8 @@ object TopAppBarTileRenderer : TileRenderer<TopAppBarTileSchema> {
                     collapsedHeight = collapsed ?: TopAppBarDefaults.LargeAppBarCollapsedHeight,
                     expandedHeight = expanded ?: TopAppBarDefaults.LargeAppBarExpandedHeight,
                     windowInsets = barInsets,
-                    colors = barColors
+                    colors = barColors,
+                    scrollBehavior = behavior
                 )
             }
         }

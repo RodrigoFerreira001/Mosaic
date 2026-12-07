@@ -1215,6 +1215,7 @@ Renders a Material 3 top app bar. `barStyle` picks the composable: `DEFAULT` →
 | `contentPadding` | `PaddingSchema?` | `null` | Padding around the content, `paddingValues(...)`. `DEFAULT` and `CENTER_ALIGNED` only. |
 | `subtitle` | tile block? | `null` | Tile drawn under the title. `DEFAULT` only; uses the Material 3 Expressive overload, experimental. |
 | `titleHorizontalAlignment` | `AlignmentSchema.Horizontal?` | `null` (start) | Alignment of the title, `alignHorizontallyTo…()`. `DEFAULT` only; Expressive overload, experimental. |
+| `scrollBehavior` | `TopAppBarScrollBehaviorSchema?` | `null` (the bar does not react) | `pinnedScrollBehavior()`, `enterAlwaysScrollBehavior()` or `exitUntilCollapsedScrollBehavior()`: how the bar reacts to the **vertical** scrolling of the screen's content. `PINNED` keeps it in place and applies its scrolled container color, `ENTER_ALWAYS` hides it on scroll down and shows it on scroll up, `EXIT_UNTIL_COLLAPSED` collapses `MEDIUM`/`LARGE` bars. |
 
 **DSL example:**
 ```kotlin
@@ -1227,7 +1228,7 @@ TopAppBar(
 
 **Triggers fired:** none — not clickable. Wire events on the slot tiles (typically `IconButton`s inside `navigationIcon`/`actions`) instead.
 
-**Notes:** `title` is required — omitting it throws at grid-build time on the server. `title` and `navigationIcon` only keep the **last** tile declared inside their block if more than one is added; declare exactly one. The bar has no scroll behavior, so `MEDIUM`/`LARGE` don't collapse as content scrolls.
+**Notes:** `title` is required — omitting it throws at grid-build time on the server. `title` and `navigationIcon` only keep the **last** tile declared inside their block if more than one is added; declare exactly one. **Scrolling:** with `scrollBehavior` set, the screen applies the bar's scroll connection to its whole content area, so a vertical scroll of any scrollable tile of the screen (a `LazyColumn`, a scrollable `Column`, a `Pager`'s vertical content) moves the bar and a horizontal scroll does not; no scrollable tile needs a field. With several bars that set it, the last one composed wins, and a bar that leaves the screen releases it. Without `scrollBehavior` the bar never moves.
 
 ### `BottomAppBar`
 

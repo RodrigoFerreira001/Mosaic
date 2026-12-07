@@ -10,9 +10,9 @@
 
 ## 2. TopAppBar scroll behavior
 
-- [ ] 2.1 In `mosaic-client` add `LocalTopAppBarScrollBehaviorHolder`, provide it from `ScreenTileRenderer` and apply `Modifier.nestedScroll` with the held connection to the screen's content `Box`; make `TopAppBarTileRenderer` create the behavior from `scrollBehavior`, pass it to its composable and set and clear the holder in a `DisposableEffect`; verify the client compiles and the existing client tests pass.
-- [ ] 2.2 Add `jvmTest` tests that render a screen with a bar and a vertical list: a large bar with exit until collapsed collapses when the list is dragged up, a small bar with enter always hides and returns, a pinned bar keeps its height and takes its scrolled container color, a bar with no behavior does not move, a horizontal list does not move the bar, the last of two bars wins, and a bar leaving the screen releases the holder; verify they pass.
-- [ ] 2.3 Sync the docs: the `TopAppBar` catalog entry and skill reference (the field, the three values, how the screen drives the bar, the last-wins rule), the composition locals list in `architecture.md` and `skill/mosaic`, the matrix rows of `scrollBehavior`, and the `TopAppBar` showroom page with a large bar over a long list; verify the mechanism appears in each place.
+- [x] 2.1 In `mosaic-client` add `LocalTopAppBarScrollBehaviorHolder`, provide it from `ScreenTileRenderer` and apply `Modifier.nestedScroll` with the held connection to the screen's content `Box`; make `TopAppBarTileRenderer` create the behavior from `scrollBehavior`, pass it to its composable and set and clear the holder in a `DisposableEffect`; verify the client compiles and the existing client tests pass.
+- [x] 2.2 Add `jvmTest` tests that render a screen with a bar and a vertical list: a large bar with exit until collapsed collapses when the list is dragged up, a small bar with enter always hides and returns, a pinned bar keeps its height and takes its scrolled container color, a bar with no behavior does not move, a horizontal list does not move the bar, the last of two bars wins, and a bar leaving the screen releases the holder; verify they pass.
+- [x] 2.3 Sync the docs: the `TopAppBar` catalog entry and skill reference (the field, the three values, how the screen drives the bar, the last-wins rule), the composition locals list in `architecture.md` and `skill/mosaic`, the matrix rows of `scrollBehavior`, and the `TopAppBar` showroom page with a large bar over a long list; verify the mechanism appears in each place.
 
 ## 3. NavigationBar and NavigationRail
 

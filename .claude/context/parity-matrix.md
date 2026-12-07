@@ -45,7 +45,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | SelectionContainer | containers | 2 | 0 | 0 | parity-containers |
 | Shimmer | containers | 2 | 2 | 0 | parity-containers |
 | AdaptiveVisibility | containers | 2 | 2 | 0 | parity-containers |
-| TopAppBar | navigation-bars | 18 | 2 | 0 | parity-navigation-bars |
+| TopAppBar | navigation-bars | 20 | 0 | 0 | parity-navigation-bars |
 | BottomAppBar | navigation-bars | 8 | 0 | 0 | parity-navigation-bars |
 | NavigationBar | navigation-bars | 7 | 7 | 1 | parity-navigation-bars |
 | NavigationRail | navigation-bars | 11 | 16 | 1 | parity-navigation-bars |
@@ -60,7 +60,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (49 tiles)** | | 426 | 91 | 44 | |
+| **Total (49 tiles)** | | 428 | 89 | 44 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -931,7 +931,7 @@ Expressive overload (experimental): `TopAppBar` also exists with other parameter
 | `expandedHeight` | `Dp` | mapped | expandedHeight |
 | `windowInsets` | `WindowInsets` | mapped | containerInsets |
 | `colors` | `TopAppBarColors` | mapped | colors |
-| `scrollBehavior` | `TopAppBarScrollBehavior?` | missing | parity-navigation-bars |
+| `scrollBehavior` | `TopAppBarScrollBehavior?` | mapped | scrollBehavior (applied to the screen content through `LocalTopAppBarScrollBehaviorHolder`) |
 | `contentPadding` | `PaddingValues` | mapped | contentPadding |
 
 ### `MediumTopAppBar`, `LargeTopAppBar`  ·  source: AppBar.kt:508 (and siblings)
@@ -948,7 +948,7 @@ Expressive overload (experimental): `MediumTopAppBar` also exists with other par
 | `expandedHeight` | `Dp` | mapped | expandedHeight |
 | `windowInsets` | `WindowInsets` | mapped | containerInsets |
 | `colors` | `TopAppBarColors` | mapped | colors |
-| `scrollBehavior` | `TopAppBarScrollBehavior?` | missing | parity-navigation-bars |
+| `scrollBehavior` | `TopAppBarScrollBehavior?` | mapped | scrollBehavior (applied to the screen content through `LocalTopAppBarScrollBehaviorHolder`) |
 
 ## BottomAppBar
 

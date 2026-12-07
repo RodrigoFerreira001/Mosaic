@@ -1,5 +1,10 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen
 
+import androidx.compose.runtime.CompositionLocalProvider
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.TopAppBarScrollBehaviorHolder
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalTopAppBarScrollBehaviorHolder
+import dev.catbit.mosaic.client.ui.modifiers.thenIfNotNull
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -100,6 +105,7 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
             val coroutineScope = rememberCoroutineScope()
             val navigationDrawerState = rememberDrawerState(DrawerValue.Closed)
             val snackbarHostState = remember { SnackbarHostState() }
+            val scrollBehaviorHolder = remember { TopAppBarScrollBehaviorHolder() }
 
             observeScreenTileBroadcastChannel<ScreenTileScreenTilesBroadcastData>(
                 filterByTileId = false
@@ -154,9 +160,13 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
                     modifier = Modifier.fillMaxSize()
                 ) {
                     Box(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .thenIfNotNull(scrollBehaviorHolder.behavior) { Modifier.nestedScroll(it.nestedScrollConnection) },
                     ) {
-                        RenderChildren(tiles)
+                        CompositionLocalProvider(LocalTopAppBarScrollBehaviorHolder provides scrollBehaviorHolder) {
+                            RenderChildren(tiles)
+                        }
                         StackableOverlays(stackableOverlays)
                         SnackbarOverlay(snackbarHostState)
                     }

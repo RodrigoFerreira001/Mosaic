@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,6 +36,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import org.jetbrains.compose.resources.DrawableResource
 import org.koin.compose.KoinIsolatedContext
+import org.koin.core.module.Module
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import kotlin.reflect.KClass
@@ -57,7 +59,9 @@ internal fun <T : TileSchema> ComposeUiTest.renderTile(
     childRenderers: Map<KClass<out TileSchema>, TileRenderer<*>> = emptyMap(),
     drawables: Map<String, DrawableResource>? = null,
     density: Float? = null,
-    broadcastChannel: ScreenTilesBroadcastChannel = ScreenTilesBroadcastChannel()
+    broadcastChannel: ScreenTilesBroadcastChannel = ScreenTilesBroadcastChannel(),
+    koinModule: Module? = null,
+    providers: Array<ProvidedValue<*>> = emptyArray()
 ) {
     setContent {
         val content: @Composable () -> Unit = {
@@ -66,7 +70,8 @@ internal fun <T : TileSchema> ComposeUiTest.renderTile(
                     MaterialSymbolsRenderingScope(MaterialSymbolFontsConfig()) {
                         CompositionLocalProvider(
                             LocalTileRendererManager provides TileRendererManager(childRenderers),
-                            LocalScreenTilesBroadcastChannel provides broadcastChannel
+                            LocalScreenTilesBroadcastChannel provides broadcastChannel,
+                            *providers
                         ) {
                             Box(Modifier.background(Color.White).padding(8.dp)) {
                                 val scope = TileRenderingScope(tile.id, tile.events, onEvent)
@@ -78,10 +83,11 @@ internal fun <T : TileSchema> ComposeUiTest.renderTile(
             }
             if (density == null) base() else CompositionLocalProvider(LocalDensity provides Density(density)) { base() }
         }
-        if (drawables == null) {
+        if (drawables == null && koinModule == null) {
             content()
         } else {
-            KoinIsolatedContext(context = koinApplication { modules(module { single { DrawableResourcesHolder(drawables) } }) }) {
+            val modules = listOfNotNull(drawables?.let { map -> module { single { DrawableResourcesHolder(map) } } }, koinModule)
+            KoinIsolatedContext(context = koinApplication { modules(modules) }) {
                 content()
             }
         }
