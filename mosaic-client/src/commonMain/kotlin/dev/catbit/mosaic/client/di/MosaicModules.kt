@@ -180,6 +180,7 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.progress.circ
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.progress.linear_progress.LinearProgressIndicatorTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.search.search_bar.SearchBarTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.system.system_broadcast_listener.SystemBroadcastListenerTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.text.rich_text.RichTextTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.text.simple_text.SimpleTextTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.tooltip.TooltipTileDefinition
 import dev.catbit.mosaic.client.ui.theme.MosaicColorMode
@@ -460,6 +461,7 @@ internal class MosaicModules(
         ShimmerTileDefinition,
         TextFieldTileDefinition,
         SimpleTextTileDefinition,
+        RichTextTileDefinition,
         SystemBroadcastListenerTileDefinition,
         MenuTileDefinition,
         PopupTileDefinition,
