@@ -38,7 +38,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | LazyColumn | containers | 4 | 3 | 3 | parity-containers |
 | LazyRow | containers | 4 | 3 | 3 | parity-containers |
 | LazyTiles | containers | 2 | 2 | 0 | parity-containers |
-| Card | containers | 3 | 5 | 1 | parity-containers |
+| Card | containers | 8 | 0 | 1 | parity-containers |
 | Carousel | containers | 5 | 4 | 2 | parity-containers |
 | Pager | containers | 6 | 3 | 6 | parity-containers |
 | PullToRefresh | containers | 4 | 4 | 1 | parity-containers |
@@ -60,7 +60,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (49 tiles)** | | 386 | 129 | 44 | |
+| **Total (49 tiles)** | | 391 | 124 | 44 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -784,9 +784,9 @@ Mosaic tile: fetches its children from `url`; `Column` is only the layout.
 
 ## Card
 
-Schema `CardTileSchema`, serial name `Card`, package `grouping`. Fields: `tiles`, `kind`.
+Schema `CardTileSchema`, serial name `Card`, package `grouping`. Fields: `tiles`, `kind`, `shape`, `colors`, `elevation`, `border`, `enabled`.
 
-The renderer always uses the overload with `onClick`.
+The renderer picks the composable by the events the card declares: none, the non-clickable overload; `OnClick` only, the overload with `onClick`; `OnLongPress`, the non-clickable overload with `combinedClickable` on the modifier. `colors`, `elevation` and `border` resolve over the defaults of the kind.
 
 ### `Card`, `ElevatedCard`, `OutlinedCard`  ·  source: Card.kt:135 (and siblings)
 
@@ -794,11 +794,11 @@ The renderer always uses the overload with `onClick`.
 |---|---|---|---|
 | `onClick` | `() -> Unit` | mapped | events (OnClick) |
 | `modifier` | `Modifier` | mapped | style |
-| `enabled` | `Boolean` | missing | parity-containers |
-| `shape` | `Shape` | missing | parity-containers |
-| `colors` | `CardColors` | missing | parity-containers |
-| `elevation` | `CardElevation` | missing | parity-containers |
-| `border` | `BorderStroke?` | missing | parity-containers (not on ElevatedCard) |
+| `enabled` | `Boolean` | mapped | enabled |
+| `shape` | `Shape` | mapped | shape |
+| `colors` | `CardColors` | mapped | colors |
+| `elevation` | `CardElevation` | mapped | elevation |
+| `border` | `BorderStroke?` | mapped | border (ignored by ElevatedCard) |
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 | `content` | `@Composable ColumnScope.() -> Unit` | mapped | tiles |
 

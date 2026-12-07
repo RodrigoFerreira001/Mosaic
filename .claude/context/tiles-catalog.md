@@ -818,6 +818,11 @@ Renders a Material 3 card hosting `tiles` in a `ColumnScope`. `kind` picks the c
 |---|---|---|---|
 | `tiles` | `List<TileSchema>` | required | Children, stacked vertically. |
 | `kind` | `Kind` (`DEFAULT`/`ELEVATED`/`OUTLINED`) | `defaultCard()` | Visual variant — `defaultCard()`/`elevatedCard()`/`outlinedCard()`. |
+| `shape` | `ShapeSchema?` | `null` | Shape of the card, any shape helper (`roundedCornerShape(...)`, `cutCornerShape(...)`, `themeShape(...)`). `null` keeps the shape of the kind. |
+| `colors` | `CardColorsSchema?` | `null` | `cardColors(containerColor, contentColor, disabledContainerColor, disabledContentColor)`, applied over the defaults of the kind; a color left out keeps its default. |
+| `elevation` | `CardElevationSchema?` | `null` | `cardElevation(defaultElevation, pressedElevation, focusedElevation, hoveredElevation, draggedElevation, disabledElevation)`, applied over the defaults of the kind; a state left out keeps its default. |
+| `border` | `BorderStrokeSchema?` | `null` | `borderStroke(color, thickness)` along the card's shape. The outlined kind draws it instead of its default outline, the default kind draws it when set, the elevated kind ignores it. Not `style { border(...) }`, which wraps the whole tile box. |
+| `enabled` | `Boolean?` | `null` (`true`) | `false` turns the click of a card that declares `OnClick` or `OnLongPress` off and applies the disabled colors and elevation; no effect on a card with no event. |
 
 **DSL example:**
 ```kotlin
@@ -827,9 +832,9 @@ Card(kind = elevatedCard()) {
 }
 ```
 
-**Triggers fired:** `OnDisplay` (always), `OnClick` (always — unlike `Box`, the Material `Card` composable always has an `onClick` slot, so this fires on tap regardless of whether an `OnClick` event is declared).
+**Triggers fired:** `OnDisplay` (always), `OnClick` and `OnLongPress` (each only if declared).
 
-**Notes:** publishes `ColumnScope` (children can use `weight`) and clears the lazy-item scope.
+**Notes:** the card is clickable only when it declares an event. With no event it is a plain card (no ripple, click action or button role); with `OnClick` it is the clickable `Card`; with `OnLongPress` it is a plain card whose surface also reacts to a long press, clipped to its shape (so the shadow of an elevated card is clipped too), and a tap does nothing unless `OnClick` is declared as well. **Changed in 2.0.0:** every card used to be clickable even with no event. Publishes `ColumnScope` (children can use `weight`) and clears the lazy-item and box scopes.
 
 ### `Column`
 

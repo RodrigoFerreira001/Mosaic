@@ -21,7 +21,7 @@
 - [x] 3.2 Add the parameters to the `Card` builder and DSL with KDoc; verify with a `mosaic-server` test that each reaches the schema and an untouched card has none.
 - [x] 3.3 Rewrite `CardTileRenderer` as in design D5: the non-clickable overload with no event, the clickable overload with `OnClick`, the non-clickable overload with `combinedClickable` when `OnLongPress` is declared, the three kinds, and the resolved shape, colors, elevation and border; verify the client compiles and the existing client tests pass.
 - [x] 3.4 Add `jvmTest` renderer tests: a card without events has no click action, with `OnClick` it fires the event on a tap, with only `OnLongPress` a long press fires and a tap does not, a disabled card fires neither, the container color of each kind, the rectangle shape at the corner pixel, the outlined border color, the elevated kind ignoring a border, and the card still passing a `ColumnScope` to its children; verify they pass.
-- [ ] 3.5 Sync the Card docs: catalog entry and skill reference (parameters, the clickability rule and the change it makes), the Card rows of the parity matrix flipped to `mapped`, and the showroom page with a demo per parameter and the three clickability cases; verify every new field appears in each of them.
+- [x] 3.5 Sync the Card docs: catalog entry and skill reference (parameters, the clickability rule and the change it makes), the Card rows of the parity matrix flipped to `mapped`, and the showroom page with a demo per parameter and the three clickability cases; verify every new field appears in each of them.
 
 ## 4. Lazy lists, Pager, FlowRow and Box parameters
 
