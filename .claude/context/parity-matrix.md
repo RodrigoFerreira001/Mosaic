@@ -26,8 +26,8 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | TimePicker | inputs | 19 | 1 | 1 | parity-inputs |
 | SimpleText | media-text | 17 | 0 | 1 | parity-media-text |
 | Icon | media-text | 4 | 0 | 0 | parity-media-text |
-| Image | media-text | 6 | 1 | 0 | parity-media-text |
-| AsyncImage | media-text | 8 | 4 | 0 | parity-media-text |
+| Image | media-text | 7 | 0 | 0 | parity-media-text |
+| AsyncImage | media-text | 13 | 0 | 2 | parity-media-text |
 | Box | containers | 3 | 1 | 0 | parity-containers |
 | Column | containers | 4 | 0 | 0 | parity-containers |
 | Row | containers | 4 | 0 | 0 | parity-containers |
@@ -59,7 +59,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (48 tiles)** | | 340 | 124 | 41 | |
+| **Total (48 tiles)** | | 346 | 119 | 43 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -511,7 +511,7 @@ The renderer calls Mosaic's own icon composable (`ui/composables/icon`, material
 
 ## Image
 
-Schema `ImageTileSchema`, serial name `Image`, package `image`. Fields: `resourceName`, `contentDescription`, `contentScale`, `alpha`, `alignment`.
+Schema `ImageTileSchema`, serial name `Image`, package `image`. Fields: `resourceName`, `contentDescription`, `contentScale`, `alpha`, `alignment`, `colorFilter`.
 
 Interaction: the tile fires `OnClick` and `OnLongPress` through `Modifier.styledWith`, each only when the tile declares an event for it; the composable has no click parameter of its own, so this is not a row of the table.
 
@@ -525,29 +525,32 @@ Interaction: the tile fires `OnClick` and `OnLongPress` through `Modifier.styled
 | `alignment` | `Alignment` | mapped | alignment |
 | `contentScale` | `ContentScale` | mapped | contentScale |
 | `alpha` | `Float` | mapped | alpha |
-| `colorFilter` | `ColorFilter?` | missing | parity-media-text |
+| `colorFilter` | `ColorFilter?` | mapped | colorFilter |
 
 ## AsyncImage
 
-Schema `AsyncImageTileSchema`, serial name `AsyncImage`, package `image`. Fields: `model`, `contentDescription`, `contentScale`, `alpha`, `clipToBounds`, `alignment`.
+Schema `AsyncImageTileSchema`, serial name `AsyncImage`, package `image`. Fields: `model`, `contentDescription`, `contentScale`, `alpha`, `clipToBounds`, `alignment`, `colorFilter`, `filterQuality`, `placeholder`, `error`, `fallback`.
 
 Interaction: the tile fires `OnClick` and `OnLongPress` through `Modifier.styledWith`, each only when the tile declares an event for it; the composable has no click parameter of its own, so this is not a row of the table.
 
-### `AsyncImage`  ·  source: unverified
+### `AsyncImage`  ·  source: Coil 3 `AsyncImage`, the overload with painters and load callbacks (confirmed by the renderer compiling against it; the Coil sources were not read)
 
 | Parameter | Type | Status | Carried by / planned change |
 |---|---|---|---|
 | `model` | `Any?` | mapped | model |
 | `contentDescription` | `String?` | mapped | contentDescription |
-| `imageLoader` | `ImageLoader` | missing | parity-media-text |
+| `imageLoader` | `ImageLoader` | not-serializable | runtime object |
 | `modifier` | `Modifier` | mapped | style |
-| `transform` | `(State) -> State` | missing | parity-media-text |
-| `onState` | `((State) -> Unit)?` | mapped | events (OnAsyncImageLoadFailure only) |
+| `transform` | `(State) -> State` | not-serializable | lambda with non-serializable argument |
+| `onState` | `((State) -> Unit)?` | mapped | events (OnAsyncImageLoadStart, OnAsyncImageLoadSuccess, OnAsyncImageLoadFailure) |
 | `alignment` | `Alignment` | mapped | alignment |
 | `contentScale` | `ContentScale` | mapped | contentScale |
 | `alpha` | `Float` | mapped | alpha |
-| `colorFilter` | `ColorFilter?` | missing | parity-media-text |
-| `filterQuality` | `FilterQuality` | missing | parity-media-text |
+| `colorFilter` | `ColorFilter?` | mapped | colorFilter |
+| `filterQuality` | `FilterQuality` | mapped | filterQuality (absent keeps `FilterQuality.Low`, the Coil default) |
+| `placeholder` | `Painter?` | mapped | placeholder (`PainterSchema`) |
+| `error` | `Painter?` | mapped | error (`PainterSchema`) |
+| `fallback` | `Painter?` | mapped | fallback (`PainterSchema`; absent uses `error`, as Coil does) |
 | `clipToBounds` | `Boolean` | mapped | clipToBounds |
 
 ## Box
@@ -1211,7 +1214,7 @@ Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss
 | hoisted state | Not mapped. `*State` objects (`LazyListState`, `PagerState`, `CarouselState`, `DatePickerState`, `TimePickerState`, `DrawerState`, `SheetState`, `TooltipState`, `ScrollState`) are created and remembered by the renderer or holder. Where a screen needs a value from one (a selected date, a refreshing flag), the tile exposes it through a schema field, a trigger or a data event. |
 | custom behavior object | Not mapped. `FlingBehavior`, `OverscrollEffect`, `NestedScrollConnection` and `SnapPosition` are behavior objects, not data. Where Compose offers a finite set (for example snap positions), the owning `parity-*` change may add an enum, decided per tile. |
 | lambda with non-serializable argument | Not mapped. Callbacks such as `onTextLayout` receive objects that cannot be encoded (`TextLayoutResult`). |
-| runtime object | Not mapped. `FocusRequester` is a handle to a focus target created and owned by the renderer; a server cannot hold it. |
+| runtime object | Not mapped. `FocusRequester` is a handle to a focus target and `ImageLoader` is the image loading engine, both created and owned by the client; a server cannot hold them. |
 | predicate object | Not mapped. `SelectableDates` (`isSelectableDate`, `isSelectableYear`) is a pair of functions, not data. A serializable restriction such as `yearRange` is carried instead; a minimum and maximum date is not. |
 | key lambda | Not mapped. `key` and `contentType` lambdas are replaced by the tile `id` Mosaic already requires on every child. |
 

@@ -2,6 +2,7 @@ package dev.catbit.mosaic.server.builder.tile.builders.image
 
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ColorFilterSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.ImageTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
 import kotlinx.collections.immutable.toImmutableList
@@ -22,7 +23,8 @@ internal class ImageTileSchemaBuilder(
     private val contentDescription: String?,
     private val contentScale: ImageTileSchema.ContentScale,
     private val alpha: Float,
-    private val alignment: AlignmentSchema.TwoDimensional
+    private val alignment: AlignmentSchema.TwoDimensional,
+    private val colorFilter: ColorFilterSchema?
 ) : TileSchemaBuilder<ImageTileSchema>() {
 
     override fun build() = ImageTileSchema(
@@ -35,7 +37,8 @@ internal class ImageTileSchemaBuilder(
         contentDescription = contentDescription,
         contentScale = contentScale,
         alpha = alpha,
-        alignment = alignment
+        alignment = alignment,
+        colorFilter = colorFilter
     )
 }
 
@@ -58,6 +61,7 @@ internal class ImageTileSchemaBuilder(
  * @param contentScale How the image is scaled to fit its bounds — [imageCropContentScale], [imageFitContentScale], [imageFillHeightContentScale], [imageFillWidthContentScale], [imageInsideContentScale] or [imageFillBoundsContentScale]. Defaults to fit.
  * @param alpha Opacity applied to the image, from 0f to 1f. Defaults to 1f.
  * @param alignment Alignment of the image within its bounds. Defaults to center.
+ * @param colorFilter Filter applied to the pixels the image draws, built with [tintColorFilter], [colorMatrixFilter] or [lightingColorFilter]. Defaults to none (the image is drawn unchanged).
  */
 fun TileSchemaBuilderScope.Image(
     id: String = randomId(),
@@ -69,7 +73,8 @@ fun TileSchemaBuilderScope.Image(
     contentDescription: String? = null,
     contentScale: ImageTileSchema.ContentScale = imageFitContentScale(),
     alpha: Float = 1.0f,
-    alignment: AlignmentSchema.TwoDimensional = alignToCenter()
+    alignment: AlignmentSchema.TwoDimensional = alignToCenter(),
+    colorFilter: ColorFilterSchema? = null
 ) {
     addBuilder(
         ImageTileSchemaBuilder(
@@ -82,7 +87,8 @@ fun TileSchemaBuilderScope.Image(
             contentDescription = contentDescription,
             contentScale = contentScale,
             alpha = alpha,
-            alignment = alignment
+            alignment = alignment,
+            colorFilter = colorFilter
         )
     )
 }

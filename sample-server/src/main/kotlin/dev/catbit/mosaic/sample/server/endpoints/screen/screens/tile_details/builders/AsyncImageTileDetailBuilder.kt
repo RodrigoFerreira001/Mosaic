@@ -3,6 +3,19 @@ package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.bu
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.AsyncImageTileSchema
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
+import dev.catbit.mosaic.server.builder.color.themeColorError
+import dev.catbit.mosaic.server.builder.color.themeColorPrimary
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
+import dev.catbit.mosaic.server.builder.color.themeColorSurfaceVariant
+import dev.catbit.mosaic.server.builder.style.blendModeMultiply
+import dev.catbit.mosaic.server.builder.style.colorMatrixFilter
+import dev.catbit.mosaic.server.builder.style.colorPainter
+import dev.catbit.mosaic.server.builder.style.filterQualityHigh
+import dev.catbit.mosaic.server.builder.style.filterQualityNone
+import dev.catbit.mosaic.server.builder.style.lightingColorFilter
+import dev.catbit.mosaic.server.builder.style.resourcePainter
+import dev.catbit.mosaic.server.builder.style.tintColorFilter
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.Row
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
@@ -147,6 +160,109 @@ object AsyncImageTileDetailBuilder : TileDetailBuilder {
                         }
                     )
                     SimpleText(id = "async_image_tap_status", text = "Nothing yet")
+                }
+            }
+
+            ShowroomSectionTitle("colorFilter — tint, color matrix and lighting")
+            ShowroomNote("A filter applied to the pixels the image draws. A tint with no blend mode is SRC_IN: the opaque pixels take the color. A color matrix has exactly 20 values. Left out, the image is drawn unchanged.")
+            ShowroomDemoCard(title = "The same image through every kind of filter") {
+                Row(arrangement = arrangeHorizontallySpacedBy(16)) {
+                    Column(arrangement = arrangeVerticallySpacedBy(6)) {
+                        SimpleText(text = "no filter", typography = typographyLabelMedium())
+                        AsyncImage(model = urlImageModel("https://picsum.photos/id/237/200/200"), style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) })
+                    }
+                    Column(arrangement = arrangeVerticallySpacedBy(6)) {
+                        SimpleText(text = "tintColorFilter(primary)", typography = typographyLabelMedium())
+                        AsyncImage(
+                            model = urlImageModel("https://picsum.photos/id/237/200/200"),
+                            style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) },
+                            colorFilter = tintColorFilter(color(themeColorPrimary()))
+                        )
+                    }
+                    Column(arrangement = arrangeVerticallySpacedBy(6)) {
+                        SimpleText(text = "tint + blendModeMultiply()", typography = typographyLabelMedium())
+                        AsyncImage(
+                            model = urlImageModel("https://picsum.photos/id/237/200/200"),
+                            style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) },
+                            colorFilter = tintColorFilter(color(themeColorTertiary()), blendModeMultiply())
+                        )
+                    }
+                    Column(arrangement = arrangeVerticallySpacedBy(6)) {
+                        SimpleText(text = "colorMatrixFilter(grayscale)", typography = typographyLabelMedium())
+                        AsyncImage(
+                            model = urlImageModel("https://picsum.photos/id/237/200/200"),
+                            style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) },
+                            colorFilter = colorMatrixFilter(listOf(
+                                0.33f, 0.33f, 0.33f, 0f, 0f,
+                                0.33f, 0.33f, 0.33f, 0f, 0f,
+                                0.33f, 0.33f, 0.33f, 0f, 0f,
+                                0f, 0f, 0f, 1f, 0f
+                            ))
+                        )
+                    }
+                    Column(arrangement = arrangeVerticallySpacedBy(6)) {
+                        SimpleText(text = "lightingColorFilter(black, error)", typography = typographyLabelMedium())
+                        AsyncImage(
+                            model = urlImageModel("https://picsum.photos/id/237/200/200"),
+                            style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) },
+                            colorFilter = lightingColorFilter(multiply = color("#000000"), add = color(themeColorError()))
+                        )
+                    }
+                }
+            }
+
+            ShowroomSectionTitle("placeholder, error and fallback")
+            ShowroomNote("Each is a drawable of the client (resourcePainter) or a solid color (colorPainter). The placeholder shows while loading, the error when loading fails (the failure trigger still fires), and the fallback when the model is empty; a fallback left out uses the error painter.")
+            ShowroomDemoCard(title = "A color placeholder, an error image, and an empty model with a fallback") {
+                Row(arrangement = arrangeHorizontallySpacedBy(16)) {
+                    Column(arrangement = arrangeVerticallySpacedBy(6)) {
+                        SimpleText(text = "placeholder (colorPainter)", typography = typographyLabelMedium())
+                        AsyncImage(
+                            model = urlImageModel("https://picsum.photos/id/10/400/400?delay=3000"),
+                            style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) },
+                            placeholder = colorPainter(color(themeColorSurfaceVariant()))
+                        )
+                    }
+                    Column(arrangement = arrangeVerticallySpacedBy(6)) {
+                        SimpleText(text = "error (resourcePainter)", typography = typographyLabelMedium())
+                        AsyncImage(
+                            model = urlImageModel("https://invalid.invalid/none.png"),
+                            style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) },
+                            error = resourcePainter("mosaic_logo")
+                        )
+                    }
+                    Column(arrangement = arrangeVerticallySpacedBy(6)) {
+                        SimpleText(text = "fallback for an empty model", typography = typographyLabelMedium())
+                        AsyncImage(
+                            model = urlImageModel(""),
+                            style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) },
+                            error = colorPainter(color(themeColorError())),
+                            fallback = resourcePainter("mosaic_logo")
+                        )
+                    }
+                }
+            }
+
+            ShowroomSectionTitle("filterQuality")
+            ShowroomNote("The resampling quality when the image is drawn at another size. Left out, it is low, the Coil default.")
+            ShowroomDemoCard(title = "A small image scaled up, with the lowest and the highest quality") {
+                Row(arrangement = arrangeHorizontallySpacedBy(16)) {
+                    Column(arrangement = arrangeVerticallySpacedBy(6)) {
+                        SimpleText(text = "filterQualityNone()", typography = typographyLabelMedium())
+                        AsyncImage(
+                            model = urlImageModel("https://picsum.photos/id/237/24/24"),
+                            style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) },
+                            filterQuality = filterQualityNone()
+                        )
+                    }
+                    Column(arrangement = arrangeVerticallySpacedBy(6)) {
+                        SimpleText(text = "filterQualityHigh()", typography = typographyLabelMedium())
+                        AsyncImage(
+                            model = urlImageModel("https://picsum.photos/id/237/24/24"),
+                            style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) },
+                            filterQuality = filterQualityHigh()
+                        )
+                    }
                 }
             }
 

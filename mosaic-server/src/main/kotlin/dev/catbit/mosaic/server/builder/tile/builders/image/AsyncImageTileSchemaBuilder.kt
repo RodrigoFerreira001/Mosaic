@@ -2,6 +2,9 @@ package dev.catbit.mosaic.server.builder.tile.builders.image
 
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ColorFilterSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.FilterQualitySchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.PainterSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.AsyncImageTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
 import kotlinx.collections.immutable.toImmutableList
@@ -23,7 +26,12 @@ internal class AsyncImageTileSchemaBuilder(
     private val contentScale: AsyncImageTileSchema.ContentScale,
     private val alpha: Float,
     private val clipToBounds: Boolean,
-    private val alignment: AlignmentSchema.TwoDimensional
+    private val alignment: AlignmentSchema.TwoDimensional,
+    private val colorFilter: ColorFilterSchema?,
+    private val filterQuality: FilterQualitySchema?,
+    private val placeholder: PainterSchema?,
+    private val error: PainterSchema?,
+    private val fallback: PainterSchema?
 ) : TileSchemaBuilder<AsyncImageTileSchema>() {
 
     override fun build() = AsyncImageTileSchema(
@@ -37,7 +45,12 @@ internal class AsyncImageTileSchemaBuilder(
         contentScale = contentScale,
         alpha = alpha,
         clipToBounds = clipToBounds,
-        alignment = alignment
+        alignment = alignment,
+        colorFilter = colorFilter,
+        filterQuality = filterQuality,
+        placeholder = placeholder,
+        error = error,
+        fallback = fallback
     )
 }
 
@@ -62,6 +75,11 @@ internal class AsyncImageTileSchemaBuilder(
  * @param alpha Opacity applied to the image, from 0f to 1f. Defaults to 1f.
  * @param clipToBounds Whether the image is clipped to its layout bounds. Defaults to true.
  * @param alignment Alignment of the image within its bounds. Defaults to center.
+ * @param colorFilter Filter applied to the pixels the image draws, built with [tintColorFilter], [colorMatrixFilter] or [lightingColorFilter]. Defaults to none (the image is drawn unchanged).
+ * @param filterQuality Resampling quality when the image is drawn at another size — [filterQualityNone], [filterQualityLow], [filterQualityMedium] or [filterQualityHigh]. Defaults to none (the Coil default, low).
+ * @param placeholder Painter drawn while the image loads, built with [resourcePainter] or [colorPainter]. Defaults to none (nothing is drawn).
+ * @param error Painter drawn when loading fails, built with [resourcePainter] or [colorPainter]. The load failure trigger still fires. Defaults to none (nothing is drawn).
+ * @param fallback Painter drawn when the model is empty. Defaults to none, which uses [error], as Coil does.
  */
 fun TileSchemaBuilderScope.AsyncImage(
     id: String = randomId(),
@@ -74,7 +92,12 @@ fun TileSchemaBuilderScope.AsyncImage(
     contentScale: AsyncImageTileSchema.ContentScale = fitContentScale(),
     alpha: Float = 1.0f,
     clipToBounds: Boolean = true,
-    alignment: AlignmentSchema.TwoDimensional = alignToCenter()
+    alignment: AlignmentSchema.TwoDimensional = alignToCenter(),
+    colorFilter: ColorFilterSchema? = null,
+    filterQuality: FilterQualitySchema? = null,
+    placeholder: PainterSchema? = null,
+    error: PainterSchema? = null,
+    fallback: PainterSchema? = null
 ) {
     addBuilder(
         AsyncImageTileSchemaBuilder(
@@ -88,7 +111,12 @@ fun TileSchemaBuilderScope.AsyncImage(
             contentScale = contentScale,
             alpha = alpha,
             clipToBounds = clipToBounds,
-            alignment = alignment
+            alignment = alignment,
+            colorFilter = colorFilter,
+            filterQuality = filterQuality,
+            placeholder = placeholder,
+            error = error,
+            fallback = fallback
         )
     )
 }

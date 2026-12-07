@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.toAlignment
 import dev.catbit.mosaic.client.extensions.toContentScale
 import dev.catbit.mosaic.client.extensions.onClick
+import dev.catbit.mosaic.client.extensions.toColorFilter
 import dev.catbit.mosaic.client.extensions.onLongPress
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.resources.DrawableResourcesHolder
@@ -36,7 +37,8 @@ object ImageTileRenderer : TileRenderer<ImageTileSchema> {
                     contentDescription = contentDescription,
                     contentScale = contentScale.toContentScale(),
                     alpha = alpha,
-                    alignment = alignment.toAlignment()
+                    alignment = alignment.toAlignment(),
+                    colorFilter = colorFilter?.toColorFilter()
                 )
             }
         }

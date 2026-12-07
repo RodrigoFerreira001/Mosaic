@@ -7,6 +7,7 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnLongPressEve
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ColorFilterSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -17,7 +18,9 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * is looked up in the app's `DrawableResourcesHolder`; when no resource is registered under that
  * name **nothing is rendered at all** — there is no fallback and no error trigger.
  * [contentScale] maps onto the Compose `ContentScale` of the same name, and
- * [contentDescription], [alpha] and [alignment] are forwarded as-is.
+ * [contentDescription], [alpha] and [alignment] are forwarded as-is. [colorFilter] tints or recolors the
+ * pixels the image draws (a [ColorFilterSchema.Tint], a color matrix or a lighting filter); `null` draws the
+ * image unchanged.
  *
  * **Triggers dispatched:**
  * - `OnClickEventTrigger` — when tapped, only if an event for it is declared.
@@ -44,7 +47,8 @@ data class ImageTileSchema(
     @SerialName("contentDescription") val contentDescription: String?,
     @SerialName("contentScale") val contentScale: ContentScale,
     @SerialName("alpha") val alpha: Float,
-    @SerialName("alignment") val alignment: AlignmentSchema.TwoDimensional
+    @SerialName("alignment") val alignment: AlignmentSchema.TwoDimensional,
+    @SerialName("colorFilter") val colorFilter: ColorFilterSchema? = null
 ) : TileSchema {
 
     enum class ContentScale {

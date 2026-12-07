@@ -10,6 +10,9 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAsyncImageLo
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAsyncImageLoadSuccessEventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ColorFilterSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.FilterQualitySchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.PainterSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -20,6 +23,16 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * [Model.Url], raw [Model.ArrayOfBytes], or a [Model.Base64] string (decoded on the client
  * before being handed to Coil). [contentScale] maps onto the Compose `ContentScale` of the same
  * name, and [contentDescription], [alpha], [clipToBounds] and [alignment] are forwarded as-is.
+ *
+ * **Appearance:** [colorFilter] tints or recolors the pixels the image draws; `null` draws the image
+ * unchanged. [filterQuality] is the resampling quality when the image is drawn at another size; `null` keeps
+ * the Coil default, [FilterQualitySchema.LOW].
+ *
+ * **Painters:** [placeholder] is drawn while the image loads, [error] when loading fails and [fallback] when
+ * the [model] is empty (a blank URL, no bytes or a blank base64 string, which the client hands to Coil as no
+ * data). An absent [fallback] uses [error], as Coil does; an absent [placeholder] or [error]
+ * draws nothing in its place. A [PainterSchema.Resource] naming a drawable the client does not have draws
+ * nothing and does not fail. The load triggers below still fire whatever the painters.
  *
  * **Triggers dispatched:**
  * - `OnAsyncImageLoadStartEventTrigger` — when Coil enters its loading state.
@@ -60,7 +73,12 @@ data class AsyncImageTileSchema(
     @SerialName("contentScale") val contentScale: ContentScale,
     @SerialName("alpha") val alpha: Float,
     @SerialName("clipToBounds") val clipToBounds: Boolean,
-    @SerialName("alignment") val alignment: AlignmentSchema.TwoDimensional
+    @SerialName("alignment") val alignment: AlignmentSchema.TwoDimensional,
+    @SerialName("colorFilter") val colorFilter: ColorFilterSchema? = null,
+    @SerialName("filterQuality") val filterQuality: FilterQualitySchema? = null,
+    @SerialName("placeholder") val placeholder: PainterSchema? = null,
+    @SerialName("error") val error: PainterSchema? = null,
+    @SerialName("fallback") val fallback: PainterSchema? = null
 ) : TileSchema {
 
     enum class ContentScale {

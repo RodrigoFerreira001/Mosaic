@@ -29,7 +29,8 @@ import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import org.jetbrains.compose.resources.DrawableResource
-import org.koin.compose.KoinApplication
+import org.koin.compose.KoinIsolatedContext
+import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import kotlin.reflect.KClass
 
@@ -67,7 +68,7 @@ internal fun <T : TileSchema> ComposeUiTest.renderTile(
         if (drawables == null) {
             content()
         } else {
-            KoinApplication(application = { modules(module { single { DrawableResourcesHolder(drawables) } }) }) {
+            KoinIsolatedContext(context = koinApplication { modules(module { single { DrawableResourcesHolder(drawables) } }) }) {
                 content()
             }
         }

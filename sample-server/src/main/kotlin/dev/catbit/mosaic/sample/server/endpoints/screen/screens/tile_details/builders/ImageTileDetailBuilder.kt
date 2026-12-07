@@ -3,6 +3,19 @@ package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.bu
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
 import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
+import dev.catbit.mosaic.server.builder.color.themeColorError
+import dev.catbit.mosaic.server.builder.color.themeColorPrimary
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
+import dev.catbit.mosaic.server.builder.color.themeColorSurfaceVariant
+import dev.catbit.mosaic.server.builder.style.blendModeMultiply
+import dev.catbit.mosaic.server.builder.style.colorMatrixFilter
+import dev.catbit.mosaic.server.builder.style.colorPainter
+import dev.catbit.mosaic.server.builder.style.filterQualityHigh
+import dev.catbit.mosaic.server.builder.style.filterQualityNone
+import dev.catbit.mosaic.server.builder.style.lightingColorFilter
+import dev.catbit.mosaic.server.builder.style.resourcePainter
+import dev.catbit.mosaic.server.builder.style.tintColorFilter
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.Row
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
@@ -166,6 +179,54 @@ object ImageTileDetailBuilder : TileDetailBuilder {
                         }
                     )
                     SimpleText(id = "image_tap_status", text = "Nothing yet")
+                }
+            }
+
+            ShowroomSectionTitle("colorFilter — tint, color matrix and lighting")
+            ShowroomNote("A filter applied to the pixels the image draws. A tint with no blend mode is SRC_IN: the opaque pixels take the color. A color matrix has exactly 20 values. Left out, the image is drawn unchanged.")
+            ShowroomDemoCard(title = "The same image through every kind of filter") {
+                Row(arrangement = arrangeHorizontallySpacedBy(16)) {
+                    Column(arrangement = arrangeVerticallySpacedBy(6)) {
+                        SimpleText(text = "no filter", typography = typographyLabelMedium())
+                        Image(resourceName = "mosaic_logo", style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) })
+                    }
+                    Column(arrangement = arrangeVerticallySpacedBy(6)) {
+                        SimpleText(text = "tintColorFilter(primary)", typography = typographyLabelMedium())
+                        Image(
+                            resourceName = "mosaic_logo",
+                            style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) },
+                            colorFilter = tintColorFilter(color(themeColorPrimary()))
+                        )
+                    }
+                    Column(arrangement = arrangeVerticallySpacedBy(6)) {
+                        SimpleText(text = "tint + blendModeMultiply()", typography = typographyLabelMedium())
+                        Image(
+                            resourceName = "mosaic_logo",
+                            style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) },
+                            colorFilter = tintColorFilter(color(themeColorTertiary()), blendModeMultiply())
+                        )
+                    }
+                    Column(arrangement = arrangeVerticallySpacedBy(6)) {
+                        SimpleText(text = "colorMatrixFilter(grayscale)", typography = typographyLabelMedium())
+                        Image(
+                            resourceName = "mosaic_logo",
+                            style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) },
+                            colorFilter = colorMatrixFilter(listOf(
+                                0.33f, 0.33f, 0.33f, 0f, 0f,
+                                0.33f, 0.33f, 0.33f, 0f, 0f,
+                                0.33f, 0.33f, 0.33f, 0f, 0f,
+                                0f, 0f, 0f, 1f, 0f
+                            ))
+                        )
+                    }
+                    Column(arrangement = arrangeVerticallySpacedBy(6)) {
+                        SimpleText(text = "lightingColorFilter(black, error)", typography = typographyLabelMedium())
+                        Image(
+                            resourceName = "mosaic_logo",
+                            style = { size(width = fixedHorizontally(96), height = fixedVertically(96)) },
+                            colorFilter = lightingColorFilter(multiply = color("#000000"), add = color(themeColorError()))
+                        )
+                    }
                 }
             }
 

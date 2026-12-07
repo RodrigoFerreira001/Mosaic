@@ -628,7 +628,7 @@ Icon(
 )
 ```
 
-**Triggers fired:** `OnClick` (tapped) and `OnLongPress` (long pressed), each only when the tile declares an event for it — a tile is interactive only when it declares an event for the matching trigger, so a tile with neither renders with no click target; set a content description when a tile is made tappable. No `OnDisplay`. Use `IconButton` for a tappable icon with the Material button styling.
+**Triggers fired:** `OnClick` (tapped) and `OnLongPress` (long pressed), each only when the tile declares an event for it. A tile with neither renders with no click target; set a content description when a tile is made tappable. No `OnDisplay`. Use `IconButton` for a tappable icon with the Material button styling.
 
 **Notes:** `style` defaults to wrap-content on both axes.
 
@@ -645,17 +645,19 @@ Renders a Compose `Image` from a drawable bundled with the client application. `
 | `contentScale` | `ContentScale` (`CROP`/`FIT`/`FILL_HEIGHT`/`FILL_WIDTH`/`INSIDE`/`FILL_BOUNDS`) | `imageFitContentScale()` | How the image scales to its bounds. |
 | `alpha` | `Float` | `1.0f` | Opacity. |
 | `alignment` | `AlignmentSchema.TwoDimensional` | `alignToCenter()` | Placement of the image within its bounds when the aspect ratio doesn't fill them. |
+| `colorFilter` | `ColorFilterSchema?` | `null` | Filter applied to the pixels the image draws — `tintColorFilter(color, blendMode)` (`null` mode is `SRC_IN`: opaque pixels take the color), `colorMatrixFilter(values)` (exactly 20 values, a 4×5 matrix in row-major order) or `lightingColorFilter(multiply, add)`. `null` draws the image unchanged. |
 
 **DSL example:**
 ```kotlin
 Image(
     id = "logo",
     resourceName = "app_logo",
-    contentScale = imageFitContentScale()
+    contentScale = imageFitContentScale(),
+    colorFilter = tintColorFilter(color(themeColorPrimary()))
 )
 ```
 
-**Triggers fired:** `OnClick` (tapped) and `OnLongPress` (long pressed), each only when the tile declares an event for it — a tile is interactive only when it declares an event for the matching trigger, so a tile with neither renders with no click target; set a content description when a tile is made tappable.
+**Triggers fired:** `OnClick` (tapped) and `OnLongPress` (long pressed), each only when the tile declares an event for it. A tile with neither renders with no click target; set a content description when a tile is made tappable.
 
 **Notes:** use `AsyncImage` for images from the network or raw bytes — this tile can only show assets bundled with the client app.
 
@@ -673,6 +675,11 @@ Renders a Coil `AsyncImage` loading its content from `model` — a remote URL, r
 | `alpha` | `Float` | `1.0f` | Opacity. |
 | `clipToBounds` | `Boolean` | `true` | Whether the image is clipped to its layout bounds. |
 | `alignment` | `AlignmentSchema.TwoDimensional` | `alignToCenter()` | Placement within its bounds. |
+| `colorFilter` | `ColorFilterSchema?` | `null` | Filter applied to the pixels the image draws — `tintColorFilter(...)`, `colorMatrixFilter(...)` or `lightingColorFilter(...)`, as on `Image`. `null` draws the image unchanged. |
+| `filterQuality` | `FilterQualitySchema?` | `null` | Resampling quality when the image is drawn at another size — `filterQualityNone()`/`filterQualityLow()`/`filterQualityMedium()`/`filterQualityHigh()`. `null` keeps the Coil default, low. |
+| `placeholder` | `PainterSchema?` | `null` | Drawn while the image loads — `resourcePainter(name)` (a drawable of the client, as `Image` looks it up) or `colorPainter(color)`. `null` draws nothing. |
+| `error` | `PainterSchema?` | `null` | Drawn when loading fails; `OnAsyncImageLoadFailure` still fires. `null` draws nothing. |
+| `fallback` | `PainterSchema?` | `null` | Drawn when the model is empty (a blank URL, no bytes, a blank base64 string). `null` uses `error`, as Coil does. |
 
 **DSL example:**
 ```kotlin
@@ -680,6 +687,8 @@ AsyncImage(
     id = "avatar",
     model = urlImageModel("https://example.com/avatar.png"),
     contentScale = cropContentScale(),
+    placeholder = colorPainter(color(themeColorSurfaceVariant())),
+    error = resourcePainter("avatar_broken"),
     events = {
         AddTiles(
             trigger = EventTriggers.onAsyncImageLoadFailure(),
@@ -692,7 +701,7 @@ AsyncImage(
 
 **Triggers fired:** `OnAsyncImageLoadStart` (Coil enters loading state), `OnAsyncImageLoadSuccess` (decoded and drawn), `OnAsyncImageLoadFailure` (load failed) — all three can fire more than once over the tile's lifetime, including on every reload triggered by `model` changing. Also `OnClick` (tapped) and `OnLongPress` (long pressed).
 
-**Notes:** fires no `OnDisplay`. `OnClick` and `OnLongPress` are fired only when the tile declares an event for them — a tile is interactive only when it declares an event for the matching trigger, so a tile with neither renders with no click target; set a content description when a tile is made tappable. There's no built-in placeholder or error image — render one yourself by reacting to the load triggers.
+**Notes:** fires no `OnDisplay`. `OnClick` and `OnLongPress` are fired only when the tile declares an event for them. A tile with neither renders with no click target; set a content description when a tile is made tappable. A resource painter naming a drawable the client does not have draws nothing and does not fail. An empty model reaches Coil as no data, so `fallback` (or `error`) is drawn and the failure trigger fires.
 
 ## Containers & layout
 
@@ -1348,7 +1357,7 @@ Box(alignment = alignToTopEnd()) {
 }
 ```
 
-**Triggers fired:** `OnClick` (tapped) and `OnLongPress` (long pressed), each only when the tile declares an event for it — a tile is interactive only when it declares an event for the matching trigger, so a tile with neither renders with no click target; set a content description when a tile is made tappable.
+**Triggers fired:** `OnClick` (tapped) and `OnLongPress` (long pressed), each only when the tile declares an event for it. A tile with neither renders with no click target; set a content description when a tile is made tappable.
 
 **Notes:** a standalone badge, **not** a `BadgedBox` — it doesn't attach itself to a sibling automatically. Position it yourself, typically inside a `Box` aligned over the tile it decorates (as in the example above).
 
