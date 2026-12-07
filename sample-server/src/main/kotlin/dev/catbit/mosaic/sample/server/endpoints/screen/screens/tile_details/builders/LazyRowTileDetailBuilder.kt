@@ -1,5 +1,8 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
+import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
@@ -46,6 +49,24 @@ object LazyRowTileDetailBuilder : TileDetailBuilder {
                         }
                     }
                 }
+            }
+
+            ShowroomSectionTitle("OnLongPress — only when declared")
+            ShowroomDemoCard(title = "Long press the list itself — an item without its own long press falls through to the list") {
+                LazyRow(
+                    events = {
+                        UpdateTiles(
+                            trigger = EventTriggers.onLongPress(),
+                            updates = {
+                                update(tileId = "lazy_row_long_press_status", updateData = inlineTileUpdateData("text" to "Long pressed"))
+                            }
+                        )
+                    },
+                    style = { size(width = fillHorizontally(), height = fixedVertically(72)) }
+                ) {
+                    repeat(8) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
+                }
+                SimpleText(id = "lazy_row_long_press_status", text = "Nothing yet")
             }
 
             ShowroomSectionTitle("Code sample")

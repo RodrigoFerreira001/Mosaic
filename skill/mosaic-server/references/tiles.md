@@ -880,7 +880,7 @@ LazyColumn(scrollThreshold = 5, displayScrollbar = true) {
 }
 ```
 
-**Triggers fired:** `OnDisplay` (always), `OnClick` (only if declared), `OnScrolled` (`ScrollDirection.Bottom`/`Top`), `OnScrollThresholdReached` (only when `scrollThreshold` is set — fires at most once per item count, not again until the list actually grows).
+**Triggers fired:** `OnDisplay` (always), `OnClick` and `OnLongPress` (each only if declared), `OnScrolled` (`ScrollDirection.Bottom`/`Top`), `OnScrollThresholdReached` (only when `scrollThreshold` is set — fires at most once per item count, not again until the list actually grows).
 
 **Notes:** publishes `LazyItemScope` per item (children get `animateItem`/`fillParentMaxSize`, but **not** `ColumnScope.weight`) and clears the column scope. Programmatic scroll-to-item commands take a **child index**, not a pixel offset (contrast with the non-lazy `Column`). For pagination via `scrollThreshold`, give this tile a genuinely bounded/scrollable height by putting `weightVertically(1f)` on a *wrapping* container (a `Box`, typically) and sizing this tile with `height = fillVertically()` inside that box — `weightVertically(1f)` directly on the `LazyColumn` itself doesn't reliably produce a bounded viewport, so it renders fine but never scrolls internally, and `scrollThreshold` silently never re-fires. See this skill's §9 for the full pagination recipe.
 
@@ -907,7 +907,7 @@ LazyRow(arrangement = arrangeHorizontallySpacedBy(8)) {
 }
 ```
 
-**Triggers fired:** `OnDisplay`, `OnClick` (only if declared), `OnScrolled` (`ScrollDirection.End`/`Start`), `OnScrollThresholdReached` (same semantics as `LazyColumn`).
+**Triggers fired:** `OnDisplay`, `OnClick` and `OnLongPress` (each only if declared), `OnScrolled` (`ScrollDirection.End`/`Start`), `OnScrollThresholdReached` (same semantics as `LazyColumn`).
 
 **Notes:** publishes `LazyItemScope` per item (not `RowScope.weight`), clears the row and flow-row scopes. Scroll-to-item commands take a child index. Same `scrollThreshold` layout gotcha as `LazyColumn` — put `weightHorizontally(1f)` on a *wrapping* container, size this tile with `width = fillHorizontally()` inside it. See this skill's §9 for the full pagination recipe.
 
@@ -1002,7 +1002,7 @@ Carousel(type = multiBrowse(preferredItemWidth = 280)) {
 }
 ```
 
-**Triggers fired:** `OnDisplay` (always), `OnPageChanged` (fires once per matching direction when the current item changes — `Direction.Any` always, `Direction.Start`/`Direction.End` when landing on the first/last item, `Direction.Index(item)` for the new index; the initial item doesn't fire; carries the new item index as `incomingData`).
+**Triggers fired:** `OnDisplay` (always), `OnPageChanged` (fires once per matching direction when the current item changes — `Direction.Any` always, `Direction.Start`/`Direction.End` when landing on the first/last item, `Direction.Index(item)` for the new index; the initial item doesn't fire; carries the new item index as `incomingData`), and `OnLongPress` (long pressed, only if declared; the tile fires no `OnClick`).
 
 **Notes:** shares its scroll-control broadcast channel with `Pager` — the same `ScrollColumnTile`/`ScrollPagerTile`-style commands addressed to this tile's `id` drive it (begin/end/next/previous, clamped to the valid range, so requesting past the ends is a no-op). Children are rendered by index, no scope `CompositionLocal`.
 
@@ -1031,7 +1031,7 @@ FlexBox(wrap = flexWrap(), justifyContent = flexJustifySpaceBetween()) {
 }
 ```
 
-**Triggers fired:** `OnDisplay` (always), `OnClick` (only if declared).
+**Triggers fired:** `OnDisplay` (always), `OnClick` and `OnLongPress` (each only if declared).
 
 **Notes:** publishes `FlexBoxScope` (children get grow/shrink/basis/align-self modifiers). Never scrollable, every child composed eagerly.
 
@@ -1056,7 +1056,7 @@ FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(8)) {
 }
 ```
 
-**Triggers fired:** `OnDisplay` (always), `OnClick` (only if declared).
+**Triggers fired:** `OnDisplay` (always), `OnClick` and `OnLongPress` (each only if declared).
 
 **Notes:** publishes `FlowRowScope` (children get `weight` and `fillMaxRowHeight`), clears the row and lazy-item scopes. Never scrollable, every child composed eagerly. Stable (not experimental), unlike `FlexBox`/`Grid`.
 
@@ -1140,7 +1140,7 @@ Pager(pageSize = pageFill()) {
 }
 ```
 
-**Triggers fired:** `OnDisplay` (always), `OnPageChanged` (fires once per matching direction on every settled page change — `Direction.Any` always, `Direction.Start`/`End` on first/last page, `Direction.Index(page)` for the new index; the initial page doesn't fire; carries the new page index as `incomingData`. Wiring several directions means several chains run for the same page change).
+**Triggers fired:** `OnDisplay` (always), `OnPageChanged` (fires once per matching direction on every settled page change — `Direction.Any` always, `Direction.Start`/`End` on first/last page, `Direction.Index(page)` for the new index; the initial page doesn't fire; carries the new page index as `incomingData`. Wiring several directions means several chains run for the same page change), and `OnLongPress` (long pressed, only if declared; the tile fires no `OnClick`).
 
 **Notes:** horizontal only. Same scroll-control broadcast mechanism as `Carousel` (begin/end/next/previous, clamped to valid range). Children rendered by index, no scope `CompositionLocal`.
 

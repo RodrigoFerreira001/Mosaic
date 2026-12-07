@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPageChangedEventTrigger
@@ -115,6 +116,26 @@ object CarouselTileDetailBuilder : TileDetailBuilder {
                         events = { ScrollPager(trigger = EventTriggers.onClick(), tileId = "carousel_controlled_demo", where = scrollPageToNextPage()) }
                     )
                 }
+            }
+
+            ShowroomSectionTitle("OnLongPress — only when declared")
+            ShowroomDemoCard(title = "Long press the carousel — it fires OnLongPress only, never OnClick") {
+                Carousel(
+                    events = {
+                        UpdateTiles(
+                            trigger = EventTriggers.onLongPress(),
+                            updates = {
+                                update(tileId = "carousel_long_press_status", updateData = inlineTileUpdateData("text" to "Long pressed"))
+                            }
+                        )
+                    },
+                    style = { size(width = fillHorizontally(), height = fixedVertically(80)) },
+                    type = uncontained(itemWidth = 160),
+                    itemSpacing = 8
+                ) {
+                    repeat(4) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
+                }
+                SimpleText(id = "carousel_long_press_status", text = "Nothing yet")
             }
 
             ShowroomSectionTitle("Code sample")

@@ -13,7 +13,7 @@
 - [x] 2.2 Update the KDoc of the six DSL functions in `mosaic-server` to say the container dispatches `onLongPress` only when an event for it is declared; verify the server compiles and its tests pass.
 - [x] 2.3 Add `onLongClick = onLongPress(events)` to the `styledWith` call of the six renderers (the `Carousel` and `Pager` pass the long press only); verify the client compiles and its tests pass.
 - [x] 2.4 Add `jvmTest` renderer tests: a long press on each of the six fires its `OnLongPress` event and a plain tap does not, a container with no event has no long click action, and `OnClick` on `FlowRow`, `FlexBox`, `LazyColumn` and `LazyRow` still fires; verify they pass.
-- [ ] 2.5 Sync the docs of the six tiles: catalog entries and skill reference (triggers fired), their matrix interaction notes, and the showroom pages with a long press demo that updates a status text; verify every trigger appears in the catalog, the skill reference and the showroom page.
+- [x] 2.5 Sync the docs of the six tiles: catalog entries and skill reference (triggers fired), their matrix interaction notes, and the showroom pages with a long press demo that updates a status text; verify every trigger appears in the catalog, the skill reference and the showroom page.
 
 ## 3. Card
 

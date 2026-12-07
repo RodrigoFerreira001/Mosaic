@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPageChangedEventTrigger
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
@@ -63,6 +64,25 @@ object PagerTileDetailBuilder : TileDetailBuilder {
                     }
                 }
                 SimpleText(id = "pager_demo_indicator", text = "Current page index: 0", color = color(themeColorOnSurfaceVariant()))
+            }
+
+            ShowroomSectionTitle("OnLongPress — only when declared")
+            ShowroomDemoCard(title = "Long press the pager — it fires OnLongPress only, never OnClick") {
+                Pager(
+                    events = {
+                        UpdateTiles(
+                            trigger = EventTriggers.onLongPress(),
+                            updates = {
+                                update(tileId = "pager_long_press_status", updateData = inlineTileUpdateData("text" to "Long pressed"))
+                            }
+                        )
+                    },
+                    pageSize = pageFill(),
+                    style = { size(width = fillHorizontally(), height = fixedVertically(80)) }
+                ) {
+                    repeat(3) { i -> SimpleText(text = "Page $i", style = { padding(horizontal = 12, vertical = 12) }) }
+                }
+                SimpleText(id = "pager_long_press_status", text = "Nothing yet")
             }
 
             ShowroomSectionTitle("Code sample")

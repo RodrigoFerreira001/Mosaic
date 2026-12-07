@@ -1,5 +1,8 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
+import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.FlexBoxTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
@@ -115,6 +118,24 @@ object FlexBoxTileDetailBuilder : TileDetailBuilder {
                         }
                     ) { SimpleText(text = "Fixed", style = { padding(horizontal = 12, vertical = 10) }, color = color(themeColorOnSecondaryContainer())) }
                 }
+            }
+
+            ShowroomSectionTitle("OnLongPress — only when declared")
+            ShowroomDemoCard(title = "Long press the flex box — it fires nothing unless the event is declared") {
+                FlexBox(
+                    events = {
+                        UpdateTiles(
+                            trigger = EventTriggers.onLongPress(),
+                            updates = {
+                                update(tileId = "flex_box_long_press_status", updateData = inlineTileUpdateData("text" to "Long pressed"))
+                            }
+                        )
+                    },
+                    style = { size(width = fillHorizontally(), height = wrapVertically()) }
+                ) {
+                    listOf("Kotlin", "Compose", "Mosaic").forEach { SimpleText(text = it, style = { padding(horizontal = 12, vertical = 12) }) }
+                }
+                SimpleText(id = "flex_box_long_press_status", text = "Nothing yet")
             }
 
             ShowroomSectionTitle("Code sample")

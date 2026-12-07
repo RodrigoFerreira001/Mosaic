@@ -690,7 +690,7 @@ Scrolling is `horizontalScroll(rememberScrollState())` applied when `scrollable`
 
 ## FlowRow
 
-Schema `FlowRowTileSchema`, serial name `FlowRow`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `horizontalArrangement`, `verticalArrangement`, `maxItemsInEachRow`.
+Schema `FlowRowTileSchema`, serial name `FlowRow`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `horizontalArrangement`, `verticalArrangement`, `maxItemsInEachRow`. Interaction: `OnLongPress` through `Modifier.combinedClickable(onLongClick)` on the tile's `modifier`, only when an event is declared; `OnClick` through the same modifier.
 
 ### `FlowRow`  ·  source: unverified
 
@@ -719,7 +719,7 @@ Schema `GridTileSchema`, serial name `Grid`, package `grouping`. Fields: `tiles`
 
 ## FlexBox
 
-Schema `FlexBoxTileSchema`, serial name `FlexBox`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `direction`, `justifyContent`, `alignItems`, `alignContent`, `wrap`, `columnGap`, `rowGap`.
+Schema `FlexBoxTileSchema`, serial name `FlexBox`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `direction`, `justifyContent`, `alignItems`, `alignContent`, `wrap`, `columnGap`, `rowGap`. Interaction: `OnLongPress` through `Modifier.combinedClickable(onLongClick)` on the tile's `modifier`, only when an event is declared; `OnClick` through the same modifier.
 
 ### `FlexBox`  ·  source: unverified
 
@@ -731,7 +731,7 @@ Schema `FlexBoxTileSchema`, serial name `FlexBox`, package `grouping`. Fields: `
 
 ## LazyColumn
 
-Schema `LazyColumnTileSchema`, serial name `LazyColumn`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `arrangement`, `alignment`, `scrollThreshold`, `considerLoadingItemAtEndOnThresholdReached`, `displayScrollbar`.
+Schema `LazyColumnTileSchema`, serial name `LazyColumn`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `arrangement`, `alignment`, `scrollThreshold`, `considerLoadingItemAtEndOnThresholdReached`, `displayScrollbar`. Interaction: `OnLongPress` through `Modifier.combinedClickable(onLongClick)` on the tile's `modifier`, only when an event is declared; `OnClick` through the same modifier.
 
 ### `LazyColumn`  ·  source: unverified
 
@@ -750,7 +750,7 @@ Schema `LazyColumnTileSchema`, serial name `LazyColumn`, package `grouping`. Fie
 
 ## LazyRow
 
-Schema `LazyRowTileSchema`, serial name `LazyRow`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `arrangement`, `alignment`, `scrollThreshold`, `considerLoadingItemAtEndOnThresholdReached`, `displayScrollbar`.
+Schema `LazyRowTileSchema`, serial name `LazyRow`, package `grouping`. Fields: `tiles`, `filterChildrenByTerm`, `arrangement`, `alignment`, `scrollThreshold`, `considerLoadingItemAtEndOnThresholdReached`, `displayScrollbar`. Interaction: `OnLongPress` through `Modifier.combinedClickable(onLongClick)` on the tile's `modifier`, only when an event is declared; `OnClick` through the same modifier.
 
 ### `LazyRow`  ·  source: unverified
 
@@ -804,7 +804,7 @@ The renderer always uses the overload with `onClick`.
 
 ## Carousel
 
-Schema `CarouselTileSchema`, serial name `Carousel`, package `grouping`. Fields: `tiles`, `type`, `itemSpacing`, `contentPadding`, `userScrollEnabled`.
+Schema `CarouselTileSchema`, serial name `Carousel`, package `grouping`. Fields: `tiles`, `type`, `itemSpacing`, `contentPadding`, `userScrollEnabled`. Interaction: `OnLongPress` through `Modifier.combinedClickable(onLongClick)` on the tile's `modifier`, only when an event is declared; no `OnClick`.
 
 ### `HorizontalMultiBrowseCarousel`, `HorizontalUncontainedCarousel`  ·  source: Carousel.kt:108 (and siblings)
 
@@ -824,7 +824,7 @@ Schema `CarouselTileSchema`, serial name `Carousel`, package `grouping`. Fields:
 
 ## Pager
 
-Schema `PagerTileSchema`, serial name `Pager`, package `grouping`. Fields: `tiles`, `pageSize`, `pageSpacing`, `contentPadding`, `beyondViewportPageCount`.
+Schema `PagerTileSchema`, serial name `Pager`, package `grouping`. Fields: `tiles`, `pageSize`, `pageSpacing`, `contentPadding`, `beyondViewportPageCount`. Interaction: `OnLongPress` through `Modifier.combinedClickable(onLongClick)` on the tile's `modifier`, only when an event is declared; no `OnClick`.
 
 ### `HorizontalPager`  ·  source: unverified
 

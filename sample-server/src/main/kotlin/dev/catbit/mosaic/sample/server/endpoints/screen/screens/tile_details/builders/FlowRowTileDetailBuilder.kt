@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
@@ -72,6 +73,24 @@ object FlowRowTileDetailBuilder : TileDetailBuilder {
                         FilterChip(id = "flow_row_maxitems_demo_$label", text = label, selected = false)
                     }
                 }
+            }
+
+            ShowroomSectionTitle("OnLongPress — only when declared")
+            ShowroomDemoCard(title = "Long press the flow row — it fires nothing unless the event is declared") {
+                FlowRow(
+                    events = {
+                        UpdateTiles(
+                            trigger = EventTriggers.onLongPress(),
+                            updates = {
+                                update(tileId = "flow_row_long_press_status", updateData = inlineTileUpdateData("text" to "Long pressed"))
+                            }
+                        )
+                    },
+                    style = { size(width = fillHorizontally(), height = wrapVertically()) }
+                ) {
+                    listOf("Kotlin", "Compose", "Mosaic").forEach { SimpleText(text = it, style = { padding(horizontal = 12, vertical = 12) }) }
+                }
+                SimpleText(id = "flow_row_long_press_status", text = "Nothing yet")
             }
 
             ShowroomSectionTitle("Code sample")

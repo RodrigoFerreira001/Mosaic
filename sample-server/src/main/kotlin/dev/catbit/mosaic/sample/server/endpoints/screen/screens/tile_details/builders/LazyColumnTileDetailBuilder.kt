@@ -75,6 +75,24 @@ object LazyColumnTileDetailBuilder : TileDetailBuilder {
                     "should generate fresh ids per page instead of relying on a single static AddTiles."
             )
 
+            ShowroomSectionTitle("OnLongPress — only when declared")
+            ShowroomDemoCard(title = "Long press the list itself — an item without its own long press falls through to the list") {
+                LazyColumn(
+                    events = {
+                        UpdateTiles(
+                            trigger = EventTriggers.onLongPress(),
+                            updates = {
+                                update(tileId = "lazy_column_long_press_status", updateData = inlineTileUpdateData("text" to "Long pressed"))
+                            }
+                        )
+                    },
+                    style = { size(width = fillHorizontally(), height = fixedVertically(96)) }
+                ) {
+                    repeat(5) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
+                }
+                SimpleText(id = "lazy_column_long_press_status", text = "Nothing yet")
+            }
+
             ShowroomSectionTitle("Code sample")
             ShowroomCode(
                 """
