@@ -2,15 +2,15 @@
 
 ## Purpose
 
-Defines when the leaf tiles `SimpleText`, `Icon`, `Image`, `AsyncImage`, `Badge` and `RichText` react to taps and long presses, so a screen can make any of them tappable by declaring an event, and the accessibility description of the `Icon` tile.
+Defines when the leaf tiles `Icon`, `Image`, `AsyncImage`, `Badge` and `RichText` react to taps and long presses, so a screen can make any of them tappable by declaring an event, and the accessibility description of the `Icon` tile.
 
 ## ADDED Requirements
 
 ### Requirement: Leaf tiles fire OnClick and OnLongPress
-`SimpleText`, `Icon`, `Image`, `AsyncImage`, `Badge` and `RichText` SHALL each declare the `OnClick` and `OnLongPress` triggers among the triggers they can fire, and SHALL fire `OnClick` when tapped and `OnLongPress` when long pressed.
+`Icon`, `Image`, `AsyncImage`, `Badge` and `RichText` SHALL each declare the `OnClick` and `OnLongPress` triggers among the triggers they can fire, and SHALL fire `OnClick` when tapped and `OnLongPress` when long pressed.
 
-#### Scenario: Tapping a text
-- **WHEN** a `SimpleText` declares an event for `OnClick` and is tapped
+#### Scenario: Tapping a badge
+- **WHEN** a `Badge` declares an event for `OnClick` and is tapped
 - **THEN** that event runs
 
 #### Scenario: Long pressing an image
@@ -18,7 +18,7 @@ Defines when the leaf tiles `SimpleText`, `Icon`, `Image`, `AsyncImage`, `Badge`
 - **THEN** that event runs
 
 #### Scenario: The trigger registry lists them
-- **WHEN** the built-in trigger registry is read for each of the six tiles
+- **WHEN** the built-in trigger registry is read for each of the five tiles
 - **THEN** it lists `OnClick` and `OnLongPress` among the triggers the tile can fire
 
 ### Requirement: A leaf is interactive only when something listens
@@ -48,8 +48,8 @@ The `Icon` tile SHALL accept an optional content description, and SHALL pass it 
 - **THEN** the icon exposes no description
 
 ### Requirement: Older payloads decode as before
-A payload written before this change for any of the five existing leaf tiles SHALL decode and render the same as before.
+A payload written before this change for any of the four existing leaf tiles SHALL decode and render the same as before.
 
 #### Scenario: Pre-existing leaf payloads
-- **WHEN** a payload that omits the new fields describes a `SimpleText`, `Icon`, `Image`, `AsyncImage` or `Badge`
+- **WHEN** a payload that omits the new fields describes an `Icon`, `Image`, `AsyncImage` or `Badge`
 - **THEN** it decodes without error and renders identically

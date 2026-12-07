@@ -4,7 +4,7 @@
 
 See `proposal.md` for motivation and scope, and the archived `parity-foundations`, `parity-buttons` and `parity-chips` changes (and the active `parity-inputs`) for the schemas, resolvers and conventions this one reuses. Facts from the code:
 
-- **Leaf tiles are not interactive.** `SimpleTextTileSchema`, `IconTileSchema`, `ImageTileSchema` and `BadgeTileSchema` declare `@Triggers([])`; `AsyncImageTileSchema` declares only its three load triggers. Their renderers call `Modifier.visible(isVisible()).styledWith(style)` and pass neither `onClick` nor `onLongClick`. `Modifier.styledWith(style, onClick, onLongClick)` already supports both, and `TileRenderingScope.onClick(events)` / `onLongPress(events)` (`TileRenderingScopeExtensions.kt`) return a callback only when the tile declares an event for the trigger, which is how every interactive tile avoids a click target nobody listens to.
+- **Leaf tiles are not interactive.** `IconTileSchema`, `ImageTileSchema` and `BadgeTileSchema` declare `@Triggers([])`; `AsyncImageTileSchema` declares only its three load triggers. Their renderers call `Modifier.visible(isVisible()).styledWith(style)` and pass neither `onClick` nor `onLongClick`. `Modifier.styledWith(style, onClick, onLongClick)` already supports both, and `TileRenderingScope.onClick(events)` / `onLongPress(events)` (`TileRenderingScopeExtensions.kt`) return a callback only when the tile declares an event for the trigger, which is how every interactive tile avoids a click target nobody listens to.
 - **`Icon`.** `IconTileRenderer` calls Mosaic's own `Icon(schema, modifier)`, which delegates to an `Icon(name, ..., contentDescription: String? = null)` overload that already takes the description; the schema variant does not forward one. `IconSchema` (name, color, size, style) is shared by buttons, chips and inputs and carries no description.
 - **`Image`.** `ImageTileRenderer` resolves `resourceName` in `DrawableResourcesHolder` and renders nothing when it is unknown.
 - **`AsyncImage`.** `AsyncImageTileRenderer` calls Coil's `AsyncImage` overload with `onLoading`, `onSuccess` and `onError` and fires the three load triggers. The Coil sources were not read, so the overload that also takes `placeholder: Painter?`, `error: Painter?`, `fallback: Painter?` (defaulting to `error`), `colorFilter` and `filterQuality` (default `DefaultFilterQuality`, low) is taken from the public Coil 3 API and checked by compiling.
@@ -36,7 +36,7 @@ No new package: `ColorFilterSchema`, `BlendModeSchema`, `FilterQualitySchema` an
 
 `ColorMatrix.values` is a `List<Float>` and not a `FloatArray` so the data class has structural equality.
 
-### D2. Leaf interaction is the existing pattern, applied to six renderers
+### D2. Leaf interaction is the existing pattern, applied to four renderers and the new one
 Each leaf schema adds `OnClickEventTrigger` and `OnLongPressEventTrigger` to `@Triggers`, with the KDoc updated, and each renderer changes `.styledWith(style)` to `.styledWith(style, onClick = onClick(events), onLongClick = onLongPress(events))`. Nothing changes for a tile with no events: both callbacks are `null`. The `Icon` renderer applies the modifier to the icon; `Badge` to the `Badge`. `AsyncImage` keeps its three load triggers. `IconTileSchema` gains `contentDescription: String? = null`, forwarded to the existing icon overload (`IconSchema` is not touched, so buttons and chips are unaffected; the `Icon(schema)` composable gains an optional `contentDescription` parameter).
 
 ### D3. Image and AsyncImage

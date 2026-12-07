@@ -27,8 +27,8 @@ Run through OpenSpec, one change per line, in this order. The Compose/Material 3
   anchor, menu and item fields of the dropdown with option icons; the anchor, dialog, picker and state fields of the
   date and time pickers (`yearRange`, `displayMode`, `is24Hour`, `pickerLayoutType`). `selectableDates`,
   `dateFormatter` and the dialog mode toggle button are not carried. Part of 2.0.0.
-- [ ] **`parity-media-text`** — SimpleText, Icon, Image, AsyncImage, Badge: **make leaf tiles clickable** (`SimpleText`,
-  `Image`, `AsyncImage`, `Icon` and `Badge` render no interaction today; pass `onClick(events)` /
+- [ ] **`parity-media-text`** — Icon, Image, AsyncImage, Badge and the new RichText: **make leaf tiles clickable** (`Image`,
+  `AsyncImage`, `Icon` and `Badge` render no interaction today; pass `onClick(events)` /
   `onLongPress(events)` from `TileRenderingScopeExtensions.kt` into `styledWith` and add `OnClick` / `OnLongPress`
   to each `@Triggers`), **a new `RichText` tile** (a string plus a list of `TextSpan`, folded into an `AnnotatedString`:
   style, paragraph, link and inline icon spans, and the `OnTextLinkClick` trigger; the largest schema surface of the
