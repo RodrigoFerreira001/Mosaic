@@ -655,7 +655,7 @@ Schema `BoxTileSchema`, serial name `Box`, package `grouping`. Fields: `tiles`, 
 |---|---|---|---|
 | `modifier` | `Modifier` | mapped | style |
 | `contentAlignment` | `Alignment` | mapped | alignment |
-| `propagateMinConstraints` | `Boolean` | missing | parity-containers |
+| `propagateMinConstraints` | `Boolean` | missing | not carried: every tile's `size` resets the minimum constraints (`Wrap` is `wrapContent`), so a child could never observe it |
 | `content` | `@Composable BoxScope.() -> Unit` | mapped | tiles |
 
 ## Column
@@ -887,7 +887,7 @@ Uses `Box` plus the third-party `shimmer` modifier; the shimmer parameters are n
 |---|---|---|---|
 | `modifier` | `Modifier` | mapped | style |
 | `contentAlignment` | `Alignment` | missing | parity-containers |
-| `propagateMinConstraints` | `Boolean` | missing | parity-containers |
+| `propagateMinConstraints` | `Boolean` | missing | not carried: every tile's `size` resets the minimum constraints (`Wrap` is `wrapContent`), so a child could never observe it |
 | `content` | `@Composable BoxScope.() -> Unit` | mapped | tiles |
 
 ## AdaptiveVisibility
@@ -902,7 +902,7 @@ Uses `Box`, plus `currentWindowAdaptiveInfo` from material3-adaptive to read the
 |---|---|---|---|
 | `modifier` | `Modifier` | mapped | style |
 | `contentAlignment` | `Alignment` | missing | parity-containers |
-| `propagateMinConstraints` | `Boolean` | missing | parity-containers |
+| `propagateMinConstraints` | `Boolean` | missing | not carried: every tile's `size` resets the minimum constraints (`Wrap` is `wrapContent`), so a child could never observe it |
 | `content` | `@Composable BoxScope.() -> Unit` | mapped | tiles |
 
 ## TopAppBar

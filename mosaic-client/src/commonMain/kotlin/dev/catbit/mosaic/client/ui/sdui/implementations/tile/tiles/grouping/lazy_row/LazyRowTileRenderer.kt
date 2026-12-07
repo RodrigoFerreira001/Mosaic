@@ -1,5 +1,8 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.lazy_row
 
+import dev.catbit.mosaic.client.extensions.toPaddingValues
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.visible
@@ -91,6 +94,9 @@ object LazyRowTileRenderer : TileRenderer<LazyRowTileSchema> {
                             onLongClick = onLongPress(events)
                         ),
                     state = lazyListState,
+                    contentPadding = contentPadding?.toPaddingValues() ?: PaddingValues(0.dp),
+                    reverseLayout = reverseLayout ?: false,
+                    userScrollEnabled = userScrollEnabled ?: true,
                     verticalAlignment = alignment.toAlignment(),
                     horizontalArrangement = arrangement.toArrangement(),
                 ) {

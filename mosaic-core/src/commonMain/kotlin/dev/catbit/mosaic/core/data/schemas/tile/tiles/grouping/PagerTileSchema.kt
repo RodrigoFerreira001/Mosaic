@@ -7,6 +7,7 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDisplayEvent
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnLongPressEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPageChangedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -18,6 +19,11 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * ([PageSizeSchema.Fixed], in dp); [pageSpacing] and [contentPadding] are dp values (the padding
  * is horizontal only), and [beyondViewportPageCount] controls how many off-screen pages stay
  * composed.
+ *
+ * **Alignment and scrolling:** [verticalAlignment] aligns pages shorter than the pager along its cross axis
+ * (`Alignment.CenterVertically` when `null`). [userScrollEnabled] `false` stops the user from swiping it while the
+ * page commands addressed to its [id] still work (`true` when `null`). [reverseLayout] lays the pages out from the
+ * end and starts at the last one (`false` when `null`).
  *
  * **Page control:** the tile listens to the screen broadcast channel and reacts to
  * scroll-to-begin, scroll-to-end, next-page and previous-page commands addressed to its [id],
@@ -58,7 +64,10 @@ data class PagerTileSchema(
     @SerialName("pageSize") val pageSize: PageSizeSchema = PageSizeSchema.Fill,
     @SerialName("pageSpacing") val pageSpacing: Int = 0,
     @SerialName("contentPadding") val contentPadding: Int = 0,
-    @SerialName("beyondViewportPageCount") val beyondViewportPageCount: Int = 0
+    @SerialName("beyondViewportPageCount") val beyondViewportPageCount: Int = 0,
+    @SerialName("verticalAlignment") val verticalAlignment: AlignmentSchema.Vertical? = null,
+    @SerialName("userScrollEnabled") val userScrollEnabled: Boolean? = null,
+    @SerialName("reverseLayout") val reverseLayout: Boolean? = null
 ) : TileSchema {
 
     @Serializable

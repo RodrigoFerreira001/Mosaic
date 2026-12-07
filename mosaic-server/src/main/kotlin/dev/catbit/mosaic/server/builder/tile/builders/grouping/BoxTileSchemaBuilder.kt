@@ -35,9 +35,9 @@ internal class BoxTileSchemaBuilder(
 
 /**
  * Renders a Compose `Box` that stacks [tiles] on top of each other in declaration order (later
- * children paint above earlier ones), all positioned by [alignment]. Never scrollable, and
- * publishes no scope CompositionLocal, so children cannot use column/row scope modifiers such as
- * `weight`. Dispatches `onDisplay` once when composed; `onClick`/`onLongPress` are wired only
+ * children paint above earlier ones), all positioned by [alignment] unless a child sets its own
+ * `style { align(...) }` or `style { matchParentSize() }`. Never scrollable, and children cannot use
+ * column/row scope modifiers such as `weight`. Dispatches `onDisplay` once when composed; `onClick`/`onLongPress` are wired only
  * when the matching event is declared on this tile — with neither declared, the box is not made
  * interactive.
  *

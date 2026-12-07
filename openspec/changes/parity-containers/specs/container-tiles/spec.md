@@ -50,13 +50,6 @@ Every parameter this capability adds SHALL be optional, and a container that omi
 - **WHEN** a `FlowRow` sets the visible overflow and a line limit
 - **THEN** the items beyond the limit are still laid out but not clipped, and without the setting they are clipped
 
-### Requirement: Box can propagate minimum constraints
-`Box` SHALL accept a flag that passes its minimum constraints to its children, `false` when absent.
-
-#### Scenario: Propagated
-- **WHEN** a `Box` of a fixed size sets the flag and holds one wrap-sized child
-- **THEN** the child is at least as large as the box
-
 ### Requirement: Card accepts appearance parameters
 `Card` SHALL accept a shape, a colors schema, an elevation schema, a border stroke and an enabled flag, where each color set replaces the matching color of the default colors of the kind and each absent value keeps the Compose default of the kind. The border SHALL apply to the default and outlined kinds and be ignored by the elevated kind, which has none.
 

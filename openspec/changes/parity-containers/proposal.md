@@ -12,7 +12,7 @@ The container tiles (`Box`, `Column`, `Row`, `FlowRow`, `LazyColumn`, `LazyRow`,
 - **`LazyColumn` and `LazyRow`**: `contentPadding` (`PaddingSchema`), `reverseLayout`, `userScrollEnabled`.
 - **`Pager`**: `verticalAlignment`, `userScrollEnabled`, `reverseLayout`.
 - **`FlowRow`**: `itemVerticalAlignment`, `maxLines`, `overflow` (`CLIP`, `VISIBLE`).
-- **`Box`**: `propagateMinConstraints`.
+- **`Box`**: `propagateMinConstraints` is not added: every tile's `size` resets minimum constraints (`Wrap` is `wrapContent`), so no tile could observe it. The matrix row stays `missing` with that reason.
 - **`PullToRefresh`**: `enabled`, `threshold`, `contentAlignment` and an `indicator` child tile.
 - **Matrix correction**: the four width parameters of the carousels (`preferredItemWidth`, `minSmallItemWidth`, `maxSmallItemWidth`, `itemWidth`) are already carried by `Carousel.type`; the matrix lists them as `missing` and is corrected.
 - **Breaking: two wire names change.** `AlignmentSchema.Vertical.Center` and `AlignmentSchema.Horizontal.Center` were both `"center"`, the same as `TwoDimensional.Center`, so the root `AlignmentSchema` could not be serialized and `StyleSchema.align` could not use it. They become `"center_vertically"` and `"center_horizontally"`; `"center"` stays the box center. A `Row`, `Column`, `LazyRow` or `LazyColumn` that centers its cross axis, written by an older server, no longer decodes in a 2.0.0 client, and a client's cached screens written before it must be refreshed. Accepted for 2.0.0, which reads only what a 2.0.0 server writes.

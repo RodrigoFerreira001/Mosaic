@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.lazy_column
 
+import dev.catbit.mosaic.client.extensions.toPaddingValues
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -94,6 +96,9 @@ object LazyColumnTileRenderer : TileRenderer<LazyColumnTileSchema> {
                             onLongClick = onLongPress(events)
                         ),
                     state = lazyListState,
+                    contentPadding = contentPadding?.toPaddingValues() ?: PaddingValues(0.dp),
+                    reverseLayout = reverseLayout ?: false,
+                    userScrollEnabled = userScrollEnabled ?: true,
                     verticalArrangement = arrangement.toArrangement(),
                     horizontalAlignment = alignment.toAlignment(),
                 ) {

@@ -68,7 +68,9 @@ Plain nullable fields with the Compose default when absent:
 | `LazyColumn`, `LazyRow` | `contentPadding: PaddingSchema?`, `reverseLayout: Boolean?`, `userScrollEnabled: Boolean?` | `PaddingValues(0.dp)`, `false`, `true` |
 | `Pager` | `verticalAlignment: AlignmentSchema.Vertical?`, `userScrollEnabled`, `reverseLayout` | `Alignment.CenterVertically`, `true`, `false` |
 | `FlowRow` | `itemVerticalAlignment: AlignmentSchema.Vertical?`, `maxLines: Int?`, `overflow: FlowOverflowSchema?` (`CLIP`, `VISIBLE`) | `Alignment.Top`, `Int.MAX_VALUE`, `FlowRowOverflow.Clip` |
-| `Box` | `propagateMinConstraints: Boolean?` | `false` |
+| `Box` | none: `propagateMinConstraints` is not carried (see below) | |
+
+`Box.propagateMinConstraints` is dropped: every tile applies `size` through `styledWith`, and `Wrap` becomes `wrapContentWidth()`/`wrapContentHeight()`, which reset the minimum constraints, while `Fixed`, `Fill` and `Weight` ignore them, so a Mosaic child can never observe the flag. Changing `Wrap` would alter the sizing of every tile, so the row stays `missing` with this reason (decided with the developer).
 
 `FlowRowOverflow.expandIndicator` and `expandOrCollapseIndicator` stay `missing` in the matrix: they take lambdas that receive an item count only known at run time.
 
@@ -76,7 +78,7 @@ Plain nullable fields with the Compose default when absent:
 `PullToRefreshTileSchema` gains `enabled: Boolean?`, `threshold: Int?` (dp), `contentAlignment: AlignmentSchema.TwoDimensional?` and `indicator: TileSchema?`. Defaults: enabled, `PullToRefreshDefaults.PositionalThreshold`, `Alignment.TopStart`, the default indicator. An indicator tile is rendered as `indicator = { Box(Modifier.align(Alignment.TopCenter)) { RenderChild(it) } }`. It does not receive the pull progress, so it fits a static or self-animated tile; this is written in the KDoc. The holder keeps the indicator `TileHolder` as the other slots do, and `getTileSchema()` copies it back.
 
 ### D8. Matrix corrections
-The four carousel width rows flip to `mapped` (carried by `type`), `Box.propagateMinConstraints`, the lazy, pager, flow, card and pull-to-refresh rows flip to `mapped`, `FlowRowOverflow.expandIndicator` rows are added as `missing` with their reason, and the matrix gains rows for `Modifier.align` and `Modifier.matchParentSize` under a "Child modifiers" table.
+The four carousel width rows flip to `mapped` (carried by `type`), the lazy, pager, flow, card and pull-to-refresh rows flip to `mapped`, `FlowRowOverflow.expandIndicator` rows are added as `missing` with their reason, and the matrix gains rows for `Modifier.align` and `Modifier.matchParentSize` under a "Child modifiers" table.
 
 ### D9. Test strategy
 Core: round trip of the new fields, untouched tiles encode none, older payloads decode, the trigger registry lists `OnLongPress` for the seven tiles. Server: builders and the style DSL. Client `jvmTest` with the existing harness: `align` in a `Box`, `Column` and `Row` by the position of the child (pixel sampling or the semantics bounds), a mismatched alignment ignored, `matchParentSize` leaving the box size unchanged, long press on each container, the card in each of its three composable shapes (clickable semantics, `enabled`), lazy `contentPadding`, `reverseLayout` and `userScrollEnabled` through semantics scroll actions, pager and flow-row parameters by layout, pull-to-refresh `enabled`, `threshold` and the indicator tile.

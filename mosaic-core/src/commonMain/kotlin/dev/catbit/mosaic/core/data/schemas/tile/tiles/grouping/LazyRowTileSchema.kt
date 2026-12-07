@@ -11,6 +11,7 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnScrolledEven
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.ArrangementSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.PaddingSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -20,6 +21,12 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * Renders a Compose `LazyRow` over [tiles] — one lazy item per child, keyed by the child's
  * `id` — spaced by [arrangement] and aligned vertically by [alignment]. Only visible children
  * are composed, which makes this the tile to use for long or paginated horizontal lists.
+ *
+ * **Appearance and scrolling:** [contentPadding] is the padding around the items inside the list, on its four
+ * sides in dp (the Compose `contentPadding`, so the first and last item can scroll clear of it), `PaddingValues(0.dp)` when `null`.
+ * [reverseLayout] lays the items out from the end and starts at the last one (`false` when `null`).
+ * [userScrollEnabled] `false` stops the user from scrolling it by touch or wheel while the scroll commands
+ * addressed to its [id] still work (`true` when `null`).
  *
  * **Child scope:** each item publishes its `LazyItemScope` as a CompositionLocal (and clears the
  * row and flow-row scopes), so children can use lazy-item modifiers such as `animateItem` and
@@ -81,4 +88,7 @@ data class LazyRowTileSchema(
     @SerialName("scrollThreshold") val scrollThreshold: Int? = null,
     @SerialName("considerLoadingItemAtEndOnThresholdReached") val considerLoadingItemAtEndOnThresholdReached: Boolean = true,
     @SerialName("displayScrollbar") val displayScrollbar: Boolean = false,
+    @SerialName("contentPadding") val contentPadding: PaddingSchema? = null,
+    @SerialName("reverseLayout") val reverseLayout: Boolean? = null,
+    @SerialName("userScrollEnabled") val userScrollEnabled: Boolean? = null,
 ) : TileSchema

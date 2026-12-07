@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.server.builder.tile.builders.grouping
 
+import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.PagerTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.PagerTileSchema.PageSizeSchema
@@ -21,7 +22,10 @@ internal class PagerTileSchemaBuilder(
     private val pageSize: PageSizeSchema,
     private val pageSpacing: Int,
     private val contentPadding: Int,
-    private val beyondViewportPageCount: Int
+    private val beyondViewportPageCount: Int,
+    private val verticalAlignment: AlignmentSchema.Vertical?,
+    private val userScrollEnabled: Boolean?,
+    private val reverseLayout: Boolean?
 ) : TileSchemaBuilder<PagerTileSchema>() {
 
     override fun build() = PagerTileSchema(
@@ -34,7 +38,10 @@ internal class PagerTileSchemaBuilder(
         pageSize = pageSize,
         pageSpacing = pageSpacing,
         contentPadding = contentPadding,
-        beyondViewportPageCount = beyondViewportPageCount
+        beyondViewportPageCount = beyondViewportPageCount,
+        verticalAlignment = verticalAlignment,
+        userScrollEnabled = userScrollEnabled,
+        reverseLayout = reverseLayout
     )
 }
 
@@ -59,6 +66,9 @@ internal class PagerTileSchemaBuilder(
  * @param pageSpacing Spacing between pages, in dp. Defaults to 0.
  * @param contentPadding Horizontal padding applied to the pager's content, in dp. Defaults to 0.
  * @param beyondViewportPageCount Number of off-screen pages kept composed on each side. Defaults to 0.
+ * @param verticalAlignment Vertical alignment of a page shorter than the pager, built with `alignVerticallyTo…()`. Defaults to `null`, which is centered.
+ * @param userScrollEnabled Whether the user can swipe; the page commands addressed to this tile's [id] work either way. Defaults to `null`, which is `true`.
+ * @param reverseLayout Whether the pages are laid out from the end and the pager starts at the last one. Defaults to `null`, which is `false`.
  * @param tiles Child tiles rendered one per page.
  */
 fun TileSchemaBuilderScope.Pager(
@@ -71,6 +81,9 @@ fun TileSchemaBuilderScope.Pager(
     pageSpacing: Int = 0,
     contentPadding: Int = 0,
     beyondViewportPageCount: Int = 0,
+    verticalAlignment: AlignmentSchema.Vertical? = null,
+    userScrollEnabled: Boolean? = null,
+    reverseLayout: Boolean? = null,
     tiles: TileSchemaBuilderScope.() -> Unit
 ) {
     addBuilder(
@@ -84,7 +97,10 @@ fun TileSchemaBuilderScope.Pager(
             pageSize = pageSize,
             pageSpacing = pageSpacing,
             contentPadding = contentPadding,
-            beyondViewportPageCount = beyondViewportPageCount
+            beyondViewportPageCount = beyondViewportPageCount,
+            verticalAlignment = verticalAlignment,
+            userScrollEnabled = userScrollEnabled,
+            reverseLayout = reverseLayout
         )
     )
 }

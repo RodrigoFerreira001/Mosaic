@@ -1,5 +1,9 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.flow_row
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import dev.catbit.mosaic.client.extensions.toAlignment
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.FlowRowOverflow
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.visible
 import androidx.compose.runtime.Composable
@@ -21,6 +25,7 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
 
 object FlowRowTileRenderer : TileRenderer<FlowRowTileSchema> {
 
+    @OptIn(ExperimentalLayoutApi::class)
     @Composable
     override fun TileRenderingScope.Render(tileSchema: FlowRowTileSchema) {
 
@@ -40,7 +45,13 @@ object FlowRowTileRenderer : TileRenderer<FlowRowTileSchema> {
                     ),
                 horizontalArrangement = horizontalArrangement.toArrangement(),
                 verticalArrangement = verticalArrangement.toArrangement(),
-                maxItemsInEachRow = maxItemsInEachRow
+                itemVerticalAlignment = itemVerticalAlignment?.toAlignment() ?: Alignment.Top,
+                maxItemsInEachRow = maxItemsInEachRow,
+                maxLines = maxLines ?: Int.MAX_VALUE,
+                overflow = when (overflow) {
+                    FlowRowTileSchema.FlowOverflowSchema.Visible -> FlowRowOverflow.Visible
+                    FlowRowTileSchema.FlowOverflowSchema.Clip, null -> FlowRowOverflow.Clip
+                }
             ) {
                 CompositionLocalProvider(
                     LocalFlowRowScope provides this,

@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.pager
 
+import dev.catbit.mosaic.client.extensions.toAlignment
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.pager.HorizontalPager
@@ -66,7 +68,10 @@ object PagerTileRenderer : TileRenderer<PagerTileSchema> {
                 pageSize = pageSize.toPageSize(),
                 pageSpacing = pageSpacing.dp,
                 contentPadding = PaddingValues(horizontal = contentPadding.dp),
-                beyondViewportPageCount = beyondViewportPageCount
+                beyondViewportPageCount = beyondViewportPageCount,
+                verticalAlignment = verticalAlignment?.toAlignment() ?: Alignment.CenterVertically,
+                userScrollEnabled = userScrollEnabled ?: true,
+                reverseLayout = reverseLayout ?: false
             ) { page ->
                 RenderChild(tiles[page])
             }

@@ -56,7 +56,8 @@ internal fun <T : TileSchema> ComposeUiTest.renderTile(
     onEvent: (UIEvent) -> Unit = {},
     childRenderers: Map<KClass<out TileSchema>, TileRenderer<*>> = emptyMap(),
     drawables: Map<String, DrawableResource>? = null,
-    density: Float? = null
+    density: Float? = null,
+    broadcastChannel: ScreenTilesBroadcastChannel = ScreenTilesBroadcastChannel()
 ) {
     setContent {
         val content: @Composable () -> Unit = {
@@ -65,7 +66,7 @@ internal fun <T : TileSchema> ComposeUiTest.renderTile(
                     MaterialSymbolsRenderingScope(MaterialSymbolFontsConfig()) {
                         CompositionLocalProvider(
                             LocalTileRendererManager provides TileRendererManager(childRenderers),
-                            LocalScreenTilesBroadcastChannel provides remember { ScreenTilesBroadcastChannel() }
+                            LocalScreenTilesBroadcastChannel provides broadcastChannel
                         ) {
                             Box(Modifier.background(Color.White).padding(8.dp)) {
                                 val scope = TileRenderingScope(tile.id, tile.events, onEvent)

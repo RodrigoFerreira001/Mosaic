@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.server.builder.tile.builders.grouping
 
+import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.ArrangementSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.FlowRowTileSchema
@@ -23,7 +24,10 @@ internal class FlowRowTileSchemaBuilder(
     private val visibility: TileSchema.Visibility,
     private val horizontalArrangement: ArrangementSchema.Horizontal,
     private val verticalArrangement: ArrangementSchema.Vertical,
-    private val maxItemsInEachRow: Int
+    private val maxItemsInEachRow: Int,
+    private val itemVerticalAlignment: AlignmentSchema.Vertical?,
+    private val maxLines: Int?,
+    private val overflow: FlowRowTileSchema.FlowOverflowSchema?
 ) : TileSchemaBuilder<FlowRowTileSchema>() {
 
     override fun build() = FlowRowTileSchema(
@@ -36,7 +40,10 @@ internal class FlowRowTileSchemaBuilder(
         visibility = visibility,
         horizontalArrangement = horizontalArrangement,
         verticalArrangement = verticalArrangement,
-        maxItemsInEachRow = maxItemsInEachRow
+        maxItemsInEachRow = maxItemsInEachRow,
+        itemVerticalAlignment = itemVerticalAlignment,
+        maxLines = maxLines,
+        overflow = overflow
     )
 }
 
@@ -59,6 +66,9 @@ internal class FlowRowTileSchemaBuilder(
  * @param horizontalArrangement Spacing of items within a line. Defaults to arranged to the start.
  * @param verticalArrangement Spacing between wrapped lines. Defaults to arranged to the top.
  * @param maxItemsInEachRow Maximum number of children allowed on a single line. Defaults to unlimited.
+ * @param itemVerticalAlignment Vertical alignment of each item within its line, built with `alignVerticallyTo…()`. Defaults to `null`, which is the top.
+ * @param maxLines Maximum number of lines laid out. Defaults to `null`, which is unbounded.
+ * @param overflow What happens to the items that do not fit within [maxLines], [flowOverflowClip] or [flowOverflowVisible]. Defaults to `null`, which is clip.
  * @param tiles Child tiles laid out horizontally, wrapping onto new lines as needed.
  */
 fun TileSchemaBuilderScope.FlowRow(
@@ -71,6 +81,9 @@ fun TileSchemaBuilderScope.FlowRow(
     horizontalArrangement: ArrangementSchema.Horizontal = arrangeHorizontallyToStart(),
     verticalArrangement: ArrangementSchema.Vertical = arrangeVerticallyToTop(),
     maxItemsInEachRow: Int = Int.MAX_VALUE,
+    itemVerticalAlignment: AlignmentSchema.Vertical? = null,
+    maxLines: Int? = null,
+    overflow: FlowRowTileSchema.FlowOverflowSchema? = null,
     tiles: TileSchemaBuilderScope.() -> Unit,
 ) {
     addBuilder(
@@ -84,7 +97,16 @@ fun TileSchemaBuilderScope.FlowRow(
             visibility = visibility,
             horizontalArrangement = horizontalArrangement,
             verticalArrangement = verticalArrangement,
-            maxItemsInEachRow = maxItemsInEachRow
+            maxItemsInEachRow = maxItemsInEachRow,
+            itemVerticalAlignment = itemVerticalAlignment,
+            maxLines = maxLines,
+            overflow = overflow
         )
     )
 }
+
+/** Items beyond the line limit are clipped. */
+fun flowOverflowClip() = FlowRowTileSchema.FlowOverflowSchema.Clip
+
+/** Items beyond the line limit are not clipped away. */
+fun flowOverflowVisible() = FlowRowTileSchema.FlowOverflowSchema.Visible

@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.server.builder.tile.builders.grouping
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.PaddingSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.ArrangementSchema
@@ -27,6 +28,9 @@ internal class LazyRowTileSchemaBuilder(
     private val scrollThreshold: Int?,
     private val displayScrollbar: Boolean,
     private val considerLoadingItemAtEndOnThresholdReached: Boolean,
+    private val contentPadding: PaddingSchema?,
+    private val reverseLayout: Boolean?,
+    private val userScrollEnabled: Boolean?
 ) : TileSchemaBuilder<LazyRowTileSchema>() {
 
     override fun build() = LazyRowTileSchema(
@@ -41,7 +45,10 @@ internal class LazyRowTileSchemaBuilder(
         alignment = alignment,
         scrollThreshold = scrollThreshold,
         considerLoadingItemAtEndOnThresholdReached = considerLoadingItemAtEndOnThresholdReached,
-        displayScrollbar = displayScrollbar
+        displayScrollbar = displayScrollbar,
+        contentPadding = contentPadding,
+        reverseLayout = reverseLayout,
+        userScrollEnabled = userScrollEnabled
     )
 }
 
@@ -72,6 +79,9 @@ internal class LazyRowTileSchemaBuilder(
  * @param scrollThreshold Item count remaining past the last visible one that fires the scroll-threshold trigger. Defaults to none (pagination disabled).
  * @param considerLoadingItemAtEndOnThresholdReached Whether the list must grow by more than one item (to account for a trailing loading placeholder) before re-firing the threshold trigger. Defaults to true.
  * @param displayScrollbar Whether to draw a horizontal scrollbar along the bottom edge. Defaults to false.
+ * @param contentPadding Padding around the items inside the list, on its four sides in dp, built with `padding`-style values (a [PaddingSchema]); the first and last item can scroll clear of it. Defaults to none.
+ * @param reverseLayout Whether the items are laid out from the end and the list starts at the last one. Defaults to `null`, which is `false`.
+ * @param userScrollEnabled Whether the user can scroll by touch or wheel; the scroll commands addressed to this tile's [id] work either way. Defaults to `null`, which is `true`.
  * @param tiles Child tiles rendered lazily, one per list item.
  */
 fun TileSchemaBuilderScope.LazyRow(
@@ -86,6 +96,9 @@ fun TileSchemaBuilderScope.LazyRow(
     scrollThreshold: Int? = null,
     considerLoadingItemAtEndOnThresholdReached: Boolean = true,
     displayScrollbar: Boolean = false,
+    contentPadding: PaddingSchema? = null,
+    reverseLayout: Boolean? = null,
+    userScrollEnabled: Boolean? = null,
     tiles: TileSchemaBuilderScope.() -> Unit,
 ) {
     addBuilder(
@@ -101,7 +114,10 @@ fun TileSchemaBuilderScope.LazyRow(
             alignment = alignment,
             scrollThreshold = scrollThreshold,
             considerLoadingItemAtEndOnThresholdReached = considerLoadingItemAtEndOnThresholdReached,
-            displayScrollbar = displayScrollbar
+            displayScrollbar = displayScrollbar,
+            contentPadding = contentPadding,
+            reverseLayout = reverseLayout,
+            userScrollEnabled = userScrollEnabled
         )
     )
 }
