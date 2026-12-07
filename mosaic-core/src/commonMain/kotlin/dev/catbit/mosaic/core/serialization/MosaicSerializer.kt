@@ -138,6 +138,7 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSuccessEvent
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSystemBroadcastEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTabItemClickEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTextChangedEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTextLinkClickEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTimeFinishEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTimeLoopEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTimePickerCloseEventTrigger
@@ -197,6 +198,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.CircularProgressI
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.LinearProgressIndicatorTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.search.SearchBarTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.system.SystemBroadcastListenerTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.SimpleTextTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.tooltip.TooltipTileSchema
 import dev.catbit.mosaic.core.serialization.serializers.ImmutableListSerializer
@@ -1171,6 +1173,7 @@ class MosaicSerializer(
                 OnSystemBroadcastEventTrigger::class to OnSystemBroadcastEventTrigger.serializer(),
                 OnTabItemClickEventTrigger::class to OnTabItemClickEventTrigger.serializer(),
                 OnTextChangedEventTrigger::class to OnTextChangedEventTrigger.serializer(),
+                OnTextLinkClickEventTrigger::class to OnTextLinkClickEventTrigger.serializer(),
                 OnTimeFinishEventTrigger::class to OnTimeFinishEventTrigger.serializer(),
                 OnTimeLoopEventTrigger::class to OnTimeLoopEventTrigger.serializer(),
                 OnTimePickerOpenEventTrigger::class to OnTimePickerOpenEventTrigger.serializer(),
@@ -1206,6 +1209,7 @@ class MosaicSerializer(
                 PopupTileSchema::class to PopupTileSchema.serializer(),
                 TooltipTileSchema::class to TooltipTileSchema.serializer(),
                 SimpleTextTileSchema::class to SimpleTextTileSchema.serializer(),
+                RichTextTileSchema::class to RichTextTileSchema.serializer(),
                 SystemBroadcastListenerTileSchema::class to SystemBroadcastListenerTileSchema.serializer(),
                 TopAppBarTileSchema::class to TopAppBarTileSchema.serializer(),
                 BottomAppBarTileSchema::class to BottomAppBarTileSchema.serializer(),

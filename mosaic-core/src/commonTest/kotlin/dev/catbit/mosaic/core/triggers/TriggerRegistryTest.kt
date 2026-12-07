@@ -47,7 +47,7 @@ class TriggerRegistryTest {
     }
 
     @Test
-    fun theItemTriggersAreTheFiveTilesWithItems() {
+    fun theItemTriggersAreTheSixTilesWithItems() {
         val itemTriggers = BuiltInTriggerRegistry.nodes.mapValues { (_, node) -> node.fired.filter { it.itemList != null } }.filterValues { it.isNotEmpty() }
         assertEquals(
             mapOf(
@@ -55,6 +55,7 @@ class TriggerRegistryTest {
                 "Menu" to listOf(FiredTrigger("OnMenuItemClick", "items")),
                 "NavigationBar" to listOf(FiredTrigger("OnNavigationBarItemClick", "items")),
                 "NavigationRail" to listOf(FiredTrigger("OnNavigationRailItemClick", "items")),
+                "RichText" to listOf(FiredTrigger("OnTextLinkClick", "spans")),
                 "Tabs" to listOf(FiredTrigger("OnTabItemClick", "tabItems")),
             ),
             itemTriggers,

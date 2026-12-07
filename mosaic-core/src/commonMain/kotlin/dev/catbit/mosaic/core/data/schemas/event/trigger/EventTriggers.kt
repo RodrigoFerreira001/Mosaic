@@ -64,6 +64,7 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSuccessEvent
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSystemBroadcastEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTabItemClickEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTextChangedEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTextLinkClickEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTimeFinishEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTimeLoopEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTimePickerCloseEventTrigger
@@ -87,7 +88,7 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnWidthBreakpo
  * `onDisplay()`, ...). A handful carry data and take a matching parameter: [onDropdownListItemSelected],
  * [onMenuItemClick], [onNavigationBarItemClick], [onNavigationEntrySet], [onNavigationRailItemClick],
  * [onNetworkFailure], [onNetworkResponse], [onPageChanged], [onScrolled], [onSystemBroadcast],
- * [onTabItemClick] — for these, matching requires the parameter value itself to be structurally equal
+ * [onTabItemClick], [onTextLinkClick] — for these, matching requires the parameter value itself to be structurally equal
  * too, not just the trigger type (e.g. `onNetworkResponse(200)` never matches a child listening for
  * `onNetworkResponse(201)`).
  */
@@ -158,6 +159,7 @@ object EventTriggers {
     fun onSystemBroadcast(broadcastId: String) = OnSystemBroadcastEventTrigger(broadcastId)
     fun onTabItemClick(itemId: String) = OnTabItemClickEventTrigger(itemId)
     fun onTextChanged() = OnTextChangedEventTrigger
+    fun onTextLinkClick(tag: String) = OnTextLinkClickEventTrigger(tag)
     fun onTimeLoop() = OnTimeLoopEventTrigger
     fun onTimePickerOpen() = OnTimePickerOpenEventTrigger
     fun onTimePickerClose() = OnTimePickerCloseEventTrigger
