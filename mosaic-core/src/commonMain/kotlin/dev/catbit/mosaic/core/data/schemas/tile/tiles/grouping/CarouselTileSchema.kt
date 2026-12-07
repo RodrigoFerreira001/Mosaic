@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDisplayEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnLongPressEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPageChangedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
@@ -37,6 +38,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  *   dispatch only reaches the events wired to that exact direction: `Direction.Any` always,
  *   `Direction.Start` when landing on the first item, `Direction.End` when landing on the last
  *   item, and `Direction.Index(item)` for the new index.
+ * - `OnLongPressEventTrigger` — fired when the carousel is long-pressed, but **only if** an `OnLongPress`
+ *   event is declared on this tile. The tile fires no `OnClick`: a plain tap passes through.
  *
  * **Notes:** children are rendered by index without a scope CompositionLocal.
  */
@@ -45,6 +48,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
     [
         OnDisplayEventTrigger::class,
         OnPageChangedEventTrigger::class,
+        OnLongPressEventTrigger::class,
     ]
 )
 @Serializable

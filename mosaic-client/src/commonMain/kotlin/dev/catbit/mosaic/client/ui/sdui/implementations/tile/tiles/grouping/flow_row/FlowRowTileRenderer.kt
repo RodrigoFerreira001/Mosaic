@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.filteredBy
 import dev.catbit.mosaic.client.extensions.onClick
+import dev.catbit.mosaic.client.extensions.onLongPress
 import dev.catbit.mosaic.client.extensions.toArrangement
 import dev.catbit.mosaic.client.extensions.OnDisplayEffect
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
@@ -32,7 +33,11 @@ object FlowRowTileRenderer : TileRenderer<FlowRowTileSchema> {
             FlowRow(
                 modifier = Modifier
                     .visible(isVisible())
-                    .styledWith(style = style, onClick = onClick(events)),
+                    .styledWith(
+                        style = style,
+                        onClick = onClick(events),
+                        onLongClick = onLongPress(events)
+                    ),
                 horizontalArrangement = horizontalArrangement.toArrangement(),
                 verticalArrangement = verticalArrangement.toArrangement(),
                 maxItemsInEachRow = maxItemsInEachRow

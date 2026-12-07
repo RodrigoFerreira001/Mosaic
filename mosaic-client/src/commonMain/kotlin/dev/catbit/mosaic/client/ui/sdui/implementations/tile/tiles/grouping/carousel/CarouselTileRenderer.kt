@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.client.extensions.OnDisplayEffect
 import dev.catbit.mosaic.client.extensions.observeScreenTileBroadcastChannel
+import dev.catbit.mosaic.client.extensions.onLongPress
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
@@ -34,7 +35,7 @@ object CarouselTileRenderer : TileRenderer<CarouselTileSchema> {
         with(tileSchema) {
             val modifier = Modifier
                 .visible(isVisible())
-                .styledWith(style)
+                .styledWith(style = style, onLongClick = onLongPress(events))
 
             val padding = remember { PaddingValues(horizontal = contentPadding.dp) }
 

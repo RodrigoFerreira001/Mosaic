@@ -21,6 +21,7 @@ import dev.catbit.mosaic.client.extensions.ThresholdReachedEffect
 import dev.catbit.mosaic.client.extensions.filteredBy
 import dev.catbit.mosaic.client.extensions.observeScreenTileBroadcastChannel
 import dev.catbit.mosaic.client.extensions.onClick
+import dev.catbit.mosaic.client.extensions.onLongPress
 import dev.catbit.mosaic.client.extensions.toAlignment
 import dev.catbit.mosaic.client.extensions.toArrangement
 import dev.catbit.mosaic.client.ui.composables.scrollbar.VerticalScrollbar
@@ -89,7 +90,8 @@ object LazyColumnTileRenderer : TileRenderer<LazyColumnTileSchema> {
                         .visible(isVisible())
                         .styledWith(
                             style = style,
-                            onClick = onClick(events)
+                            onClick = onClick(events),
+                            onLongClick = onLongPress(events)
                         ),
                     state = lazyListState,
                     verticalArrangement = arrangement.toArrangement(),

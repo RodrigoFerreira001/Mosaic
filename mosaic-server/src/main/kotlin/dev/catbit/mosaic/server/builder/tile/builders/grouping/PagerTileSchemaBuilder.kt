@@ -47,11 +47,11 @@ internal class PagerTileSchemaBuilder(
  * next page past the last one (or the previous one before the first) is a no-op. Children are
  * rendered by index with no scope CompositionLocal. Dispatches `onDisplay` once when composed,
  * and `onPageChanged` whenever the settled current page changes (skipping the initial page) —
- * once per matching direction (any / start / end / that exact index); wiring several directions
+ * once per matching direction (any / start / end / that exact index) and `onLongPress` only when declared (no `onClick`); wiring several directions
  * runs several chains for the same page change.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.
- * @param events Events owned by this tile, wired to its triggers (`onDisplay`, `onPageChanged`).
+ * @param events Events owned by this tile, wired to its triggers (`onDisplay`, `onPageChanged`, `onLongPress`).
  * @param style Layout/appearance modifiers (size, padding, background, etc).
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.

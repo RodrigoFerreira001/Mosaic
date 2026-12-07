@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnClickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnLongPressEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDisplayEventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
@@ -30,6 +31,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * - `OnDisplayEventTrigger` — fired once when the tile enters composition (keyed by tile id).
  * - `OnClickEventTrigger` — fired when the flex box is tapped, but **only if** an `OnClick`
  *   event is declared on this tile.
+ * - `OnLongPressEventTrigger` — fired when the flex box is long-pressed, but **only if** an
+ *   `OnLongPress` event is declared on this tile.
  *
  * **Notes:** [alignContent] only takes effect when [wrap] allows multiple lines. The tile is
  * never scrollable and composes every child eagerly.
@@ -39,6 +42,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
     [
         OnDisplayEventTrigger::class,
         OnClickEventTrigger::class,
+        OnLongPressEventTrigger::class,
     ]
 )
 @Serializable

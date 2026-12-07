@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDisplayEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnLongPressEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPageChangedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
@@ -31,6 +32,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  *   `Direction.Start` when landing on the first page, `Direction.End` when landing on the last
  *   page, and `Direction.Index(page)` for the new index. Wire events against whichever direction
  *   you care about — wiring several means several chains run for the same page change.
+ * - `OnLongPressEventTrigger` — fired when the pager is long-pressed, but **only if** an `OnLongPress`
+ *   event is declared on this tile. The tile fires no `OnClick`: a plain tap passes through.
  *
  * **Notes:** the pager is horizontal only, and children are rendered by index without a scope
  * CompositionLocal.
@@ -40,6 +43,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
     [
         OnDisplayEventTrigger::class,
         OnPageChangedEventTrigger::class,
+        OnLongPressEventTrigger::class,
     ]
 )
 @Serializable

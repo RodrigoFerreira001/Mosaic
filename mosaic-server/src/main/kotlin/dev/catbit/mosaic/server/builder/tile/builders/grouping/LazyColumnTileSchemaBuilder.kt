@@ -58,11 +58,11 @@ internal class LazyColumnTileSchemaBuilder(
  * additionally requires it to grow by more than one item (accounting for a trailing loading
  * placeholder). Listens for scroll-to-top/bottom/item broadcasts addressed to its [id]. When
  * [displayScrollbar] is true, draws a vertical scrollbar on the trailing edge (useful on
- * desktop/web). Dispatches `onDisplay` once when composed, `onClick` only when declared,
- * `onScrolled` on scroll direction changes, and the scroll-threshold trigger as described above.
+ * desktop/web). Dispatches `onDisplay` once when composed, `onClick` and `onLongPress` only when
+ * declared, `onScrolled` on scroll direction changes, and the scroll-threshold trigger as described above.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.
- * @param events Events owned by this tile, wired to its triggers (`onDisplay`, `onClick`, `onScrolled`, scroll-threshold).
+ * @param events Events owned by this tile, wired to its triggers (`onDisplay`, `onClick`, `onLongPress`, `onScrolled`, scroll-threshold).
  * @param style Layout/appearance modifiers (size, padding, background, etc).
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.

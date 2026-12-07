@@ -59,10 +59,10 @@ internal class FlexBoxTileSchemaBuilder(
  * modifiers (grow, shrink, basis, align-self). When [filterChildrenByTerm] is set, only children
  * whose `searchableTerms` contain that term (case-insensitive substring match) are rendered —
  * children without `searchableTerms` are filtered out. Never scrollable — every child is
- * composed eagerly. Dispatches `onDisplay` once when composed, `onClick` only when declared.
+ * composed eagerly. Dispatches `onDisplay` once when composed, `onClick` and `onLongPress` only when declared.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.
- * @param events Events owned by this tile, wired to its triggers (`onDisplay`, `onClick`).
+ * @param events Events owned by this tile, wired to its triggers (`onDisplay`, `onClick`, `onLongPress`).
  * @param style Layout/appearance modifiers (size, padding, background, etc).
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.

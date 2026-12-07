@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnClickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnLongPressEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDisplayEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnScrollThresholdReachedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnScrolledEventTrigger
@@ -43,6 +44,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * - `OnDisplayEventTrigger` — fired once when the tile enters composition (keyed by tile id).
  * - `OnClickEventTrigger` — fired when the list itself is tapped, but **only if** an `OnClick`
  *   event is declared on this tile.
+ * - `OnLongPressEventTrigger` — fired when the list is long-pressed, but **only if** an
+ *   `OnLongPress` event is declared on this tile.
  * - `OnScrolledEventTrigger` — fired when the scroll direction changes, carrying
  *   `ScrollDirection.End` when scrolling forward and `ScrollDirection.Start` when scrolling
  *   backward.
@@ -58,6 +61,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
     [
         OnDisplayEventTrigger::class,
         OnClickEventTrigger::class,
+        OnLongPressEventTrigger::class,
         OnScrolledEventTrigger::class,
         OnScrollThresholdReachedEventTrigger::class,
     ]

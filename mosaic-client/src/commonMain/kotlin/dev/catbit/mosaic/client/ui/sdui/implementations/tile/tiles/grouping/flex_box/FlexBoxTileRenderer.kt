@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.client.extensions.filteredBy
 import dev.catbit.mosaic.client.extensions.onClick
+import dev.catbit.mosaic.client.extensions.onLongPress
 import dev.catbit.mosaic.client.extensions.OnDisplayEffect
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalFlexBoxScope
@@ -37,7 +38,11 @@ object FlexBoxTileRenderer : TileRenderer<FlexBoxTileSchema> {
             FlexBox(
                 modifier = Modifier
                     .visible(isVisible())
-                    .styledWith(style = style, onClick = onClick(events)),
+                    .styledWith(
+                        style = style,
+                        onClick = onClick(events),
+                        onLongClick = onLongPress(events)
+                    ),
                 config = {
                     direction(direction.toFlexDirection())
                     justifyContent(justifyContent.toFlexJustifyContent())
