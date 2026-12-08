@@ -60,7 +60,7 @@ Run through OpenSpec, one change per line, in this order. The Compose/Material 3
   is a `LazyColumn` driven by `filterChildrenByTerm`); **`Badge` as a slot** (not a `BadgedBox`; generalise
   `TabsTileRenderer.badgedWith` so any host tile can carry a badge). Size: L. Done: the navigation drawer's scrim
   and gestures rows stay `missing` in the parity matrix and wait for front B's `NavigationDrawer` tile.
-- [ ] **`parity-style`** — `StyleSchema`: `alpha`, `rotate`, `scale`, `offset`, `shadow`, `aspectRatio`, `zIndex`, all
+- [x] **`parity-style`** — `StyleSchema`: `alpha`, `rotate`, `scale`, `offset`, `shadow`, `aspectRatio`, `zIndex`, all
   optional; and the **hand pointer** on clickable tiles (`Modifier.handPointer()` exists in `HandPointer.kt` but
   only the SearchBar uses it; `styledWith` owns the single `combinedClickable`, so applying it there covers every
   tile). Size: S.

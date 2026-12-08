@@ -21,5 +21,5 @@
 
 ## 5. Integration
 
-- [ ] 5.1 Run the full build in one limited JVM and release every process started, then compare the screens served by the old and the new `sample-server` for every screen and detail page; verify only the style page and any page with clickable tiles differ in ways the change explains.
-- [ ] 5.2 Confirm the Rule 8 and Rule 10 sync with a script (KDoc, catalog, skills, showroom, matrix note), confirm `gradle/libs.versions.toml` still reads `2.0.0`, and update `ROADMAD.md` (mark `parity-style` done); verify the script reports no missing entry.
+- [x] 5.1 Run the full build in one limited JVM and release every process started, then compare the screens served by the old and the new `sample-server` for every screen and detail page; verify only the style page and any page with clickable tiles differ in ways the change explains.
+- [x] 5.2 Confirm the Rule 8 and Rule 10 sync with a script (KDoc, catalog, skills, showroom, matrix note), confirm `gradle/libs.versions.toml` still reads `2.0.0`, and update `ROADMAD.md` (mark `parity-style` done); verify the script reports no missing entry.
