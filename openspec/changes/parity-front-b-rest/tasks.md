@@ -2,7 +2,7 @@
 
 ## 1. Checkpoint (Rule 6)
 
-- [ ] 1.1 Present to the developer the item schemas and the `items`-inside-the-tile choice for `ButtonGroup` and the two segmented rows, the overflow behavior of `ButtonGroup`, the three new triggers with their data, and the DSL helper names, and wait for approval before writing any code; record the approval in this file.
+- [x] 1.1 Present to the developer the item schemas and the `items`-inside-the-tile choice for `ButtonGroup` and the two segmented rows, the overflow behavior of `ButtonGroup`, the three new triggers with their data, and the DSL helper names, and wait for approval before writing any code; record the approval in this file. Approved by the developer: items inside the tile, drawers as tiles, no Scaffold, unattended decisions logged in `decisions.md`.
 
 ## 2. Core
 
@@ -34,9 +34,10 @@
 
 - [ ] 6.1 Sync the docs for the nine tiles: KDoc, catalog entries, skill entries, matrix entries (with the experimental marks and the non-serializable parameters), and the nine showroom detail pages with their catalog cards and a demo per parameter; verify every field appears in each.
 
+- [ ] 6.2 Sync the docs and showroom for the B.4 and B.5 tiles like 6.1: KDoc, catalog, skill entries, matrix entries (with `AlertDialog`, `ModalBottomSheet`, `BottomSheetScaffold` and `Scaffold` recorded as covered or not built), showroom pages and cards; verify every field appears in each.
+
 ## 7. Integration
 
-- [ ] 6.2 Sync the docs and showroom for the B.4 and B.5 tiles like 6.1: KDoc, catalog, skill entries, matrix entries (with `AlertDialog`, `ModalBottomSheet`, `BottomSheetScaffold` and `Scaffold` recorded as covered or not built), showroom pages and cards; verify every field appears in each.
 - [ ] 7.1 Raise the tile count from `57` to `91` wherever it is stated, then grep the old number and verify none is left.
 - [ ] 7.2 Run the full build in one limited JVM and release every process, then compare the screens served by the old and the new `sample-server`; verify only the tile catalog page and the nine new detail pages differ.
 - [ ] 7.3 Confirm the Rule 8 and Rule 10 sync with a script, confirm `gradle/libs.versions.toml` still reads `2.0.0`, and update `ROADMAD.md`; verify the script reports no missing entry.
