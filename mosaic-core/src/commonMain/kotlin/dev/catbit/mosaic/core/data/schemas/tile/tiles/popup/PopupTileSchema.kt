@@ -28,6 +28,9 @@ import kotlinx.serialization.Serializable
  * `PopupTileEvents.OnTogglePopup` and the holder flips [expanded], so closing by gesture needs
  * no server round trip. Opening and closing from the server side is done with
  * `TogglePopupEventSchema` pointing at this tile's [id] — typically wired to the anchor's click.
+ * With [focusable] `false` a tap on the anchor while the popup is open dismisses it and also
+ * reaches the anchor, so that `TogglePopupEventSchema` reopens it; with [focusable] `true` the
+ * popup captures the dismissing tap and the anchor only closes it.
  *
  * **Triggers dispatched:** none. The tile emits no trigger of its own, so any `events` declared
  * on it are never fired — wire events on the anchor and popup tiles instead.

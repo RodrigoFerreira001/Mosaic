@@ -2660,25 +2660,26 @@ Renders an anchor (`tiles`) with a Compose `Popup` containing `popupTiles` float
 | `alignment` | `AlignmentSchema.TwoDimensional` | `alignToTopStart()` | Placement relative to the anchor's bounds — see behavior notes below. |
 | `offsetX` | `Int` | `0` | Horizontal dp offset — meaning depends on `alignment` (see Notes). |
 | `offsetY` | `Int` | `0` | Vertical dp offset — meaning depends on `alignment`. |
-| `focusable` | `Boolean` | `false` | Whether the popup can take focus. |
+| `focusable` | `Boolean` | `false` | Whether the popup can take focus. With `true` the popup captures the tap that dismisses it, so a tap on the anchor only closes the popup; with `false` that tap also reaches the anchor, and a `TogglePopup` wired to it reopens the popup right after the dismissal closed it. |
 | `dismissOnBackPress` | `Boolean` | `true` | Whether the back gesture dismisses it. |
 | `dismissOnClickOutside` | `Boolean` | `true` | Whether tapping outside dismisses it. |
 
 **DSL example:**
 ```kotlin
 Popup(
+    id = "info_popup",
     expanded = false,
     alignment = alignToBottomStart(),
     offsetY = 8,
-    events = { TogglePopup(trigger = EventTriggers.onClick(), popupId = "info_popup") },
-    tiles = { IconButton(icon = icon("info")) },
+    focusable = true,
+    tiles = { IconButton(icon = icon("info"), events = { TogglePopup(trigger = EventTriggers.onClick(), popupId = "info_popup") }) },
     popupTiles = { Card { SimpleText(text = "More information here") } }
 )
 ```
 
 **Triggers fired:** none. `events` declared on this tile are never fired — wire events on the anchor and popup tiles instead.
 
-**Notes:** the meaning of `offsetX`/`offsetY` is not uniform across `alignment` values: `Top*`/`Bottom*` alignments put the popup fully above/below the anchor with `offsetY` as the gap; `CenterStart`/`CenterEnd` put it fully to the side with `offsetX` as the gap (mirrored in RTL); corner alignments flush-align the matching edges, with `offsetX` as a plain translation. The final position is always clamped to the window — a popup can never be pushed off screen. Dismissal by gesture flips `expanded` locally, no round trip; programmatic open/close is via `TogglePopup` pointed at this tile's `id`. `popupTiles` renders completely unstyled — add a `Card` or a styled `Box` inside if you want a visible surface behind the content.
+**Notes:** the meaning of `offsetX`/`offsetY` is not uniform across `alignment` values: `Top*`/`Bottom*` alignments put the popup fully above/below the anchor with `offsetY` as the gap; `CenterStart`/`CenterEnd` put it fully to the side with `offsetX` as the gap (mirrored in RTL); corner alignments flush-align the matching edges, with `offsetX` as a plain translation. The final position is always clamped to the window — a popup can never be pushed off screen. Dismissal by gesture flips `expanded` locally, no round trip; programmatic open/close is via `TogglePopup` pointed at this tile's `id`, typically wired to the anchor's click — set `focusable = true` so that a tap on the anchor while the popup is open closes it instead of reopening it. `popupTiles` renders completely unstyled — add a `Card` or a styled `Box` inside if you want a visible surface behind the content.
 
 ### `SearchBar`
 

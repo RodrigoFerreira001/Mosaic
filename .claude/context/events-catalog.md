@@ -528,7 +528,7 @@ TogglePopup(trigger = EventTriggers.onClick(), popupId = "info_popup")
 
 **Triggers fired:** `OnSuccess` (signal reached the tile, no data forwarded), `OnFailure` (no tile with `popupId` currently mounted — `Throwable` as incoming data, logged).
 
-**Notes:** `incomingData` not consumed.
+**Notes:** `incomingData` not consumed. Wired to the anchor's click, it needs the `Popup` to be `focusable = true`: with the default `false`, the tap that dismisses an open popup also reaches the anchor and this event reopens it.
 
 ## Navigation
 
