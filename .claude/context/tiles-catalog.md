@@ -222,6 +222,289 @@ IconButton(
 
 **Notes:** unlike the FAB, `IconButton`'s underlying Material composables do accept `enabled` natively, so it's forwarded directly rather than simulated. `style` defaults to wrap-content on both axes. `enabled` has no default — must always be passed explicitly.
 
+### `ExtendedFloatingActionButton`
+
+Renders a Material 3 extended floating action button: a floating action button with a text label, sized by `size`:
+`Size.DEFAULT` → `ExtendedFloatingActionButton`, `Size.SMALL` → `SmallExtendedFloatingActionButton`,
+`Size.MEDIUM` → `MediumExtendedFloatingActionButton`, `Size.LARGE` → `LargeExtendedFloatingActionButton`.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `text` | `String` | `required` | Label of the button. |
+| `icon` | `IconSchema?` | `null` | Icon drawn before the label. Defaults to none. |
+| `expanded` | `Boolean?` | `null` | `false` collapses the button to its icon (needs an `icon`). Defaults to `null`, which is `true`. |
+| `size` | `Size` | `Size.DEFAULT` | Size of the button; use `defaultExtendedFloatingActionButton`, `smallExtendedFloatingActionButton`, `mediumExtendedFloatingActionButton` or `largeExtendedFloatingActionButton`. Defaults to the default size. |
+| `shape` | `ShapeSchema?` | `null` | Shape of the container. Defaults to the shape of the chosen size. |
+| `containerColor` | `ColorSchema?` | `null` | Container color. Defaults to the Compose default. |
+| `contentColor` | `ColorSchema?` | `null` | Content color. Defaults to the color that contrasts with the container. |
+| `elevation` | `FloatingActionButtonElevationSchema?` | `null` | Elevation per state; each state left out keeps its default. |
+
+**DSL example:**
+```kotlin
+ExtendedFloatingActionButton(text = "Compose", icon = icon("edit"))
+```
+
+**Triggers fired:** `OnClickEventTrigger` — fired when the button is tapped.
+
+**Notes:** `text` is the label and `icon`, when set, is drawn before it. When `expanded` is `false` the button collapses to the icon only; without an `icon` there is nothing to collapse to, so the label stays. `expanded` `null` keeps the Compose default (`true`). `shape`, `containerColor`, `contentColor` and `elevation` mean what they mean on `FloatingActionButton`: each left `null` keeps the Compose default of the chosen `size`, and when only `containerColor` is set the content color becomes the one that contrasts with it. like the other floating action buttons, the composable has no `enabled` parameter; use the inherited `visibility` to hide the button when its action is not available.
+
+### `IconToggleButton`
+
+Renders a Material 3 icon button that keeps an on/off state, in the variant picked by `buttonType`:
+`Type.DEFAULT` → `IconToggleButton`, `Type.FILLED` → `FilledIconToggleButton`, `Type.FILLED_TONAL` →
+`FilledTonalIconToggleButton`, `Type.OUTLINED` → `OutlinedIconToggleButton`.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `icon` | `IconSchema` | `required` | Icon drawn unchecked, and checked too when `checkedIcon` is `null`. |
+| `checked` | `Boolean` | `required` | Current state; a tap flips it in the client. Fires `onCheck`/`onUncheck` and `onCheckChanged`. |
+| `checkedIcon` | `IconSchema?` | `null` | Icon drawn while checked. Defaults to `null`, which draws `icon`. |
+| `enabled` | `Boolean?` | `null` | `false` makes the button ignore taps. Defaults to `null`, which is `true`. |
+| `buttonType` | `Type` | `Type.DEFAULT` | Variant; use `defaultIconToggleButton`, `filledIconToggleButton`, `filledTonalIconToggleButton` or `outlinedIconToggleButton`. Defaults to the default one. |
+| `colors` | `IconToggleButtonColorsSchema?` | `null` | Color overrides; see `iconToggleButtonColors`. Defaults to the colors of the variant. |
+| `shape` | `ShapeSchema?` | `null` | Shape of the container. Defaults to the shape of the variant. |
+| `border` | `BorderStrokeSchema?` | `null` | Outline of the outlined variant. Defaults to the outline Compose draws. |
+
+**DSL example:**
+```kotlin
+IconToggleButton(icon = icon("bookmark_border"), checked = false, checkedIcon = icon("bookmark"))
+```
+
+**Triggers fired:** `OnCheckEventTrigger` — when the button becomes checked. `OnUncheckEventTrigger` — when the button becomes unchecked. `OnCheckChangedEventTrigger` — always, right after one of the two above.
+
+**Notes:** `checked` is the current state. A tap flips it in the client without waiting for the server (a local `IconToggleButtonTileEvents.OnCheckChanged` updates the holder) and fires the triggers below; a server update replaces it. The tile exposes `checked` under the key a data read asks for. `icon` is drawn unchecked and `checkedIcon` while checked; when `checkedIcon` is `null` `icon` is drawn in both states. `enabled` `false` makes the button ignore taps and fire nothing; `null` keeps the Compose default (`true`). `colors` overrides any of the container, content, disabled and checked colors of the chosen variant; `shape` is any `ShapeSchema`, defaulting to the shape of the variant; `border` only applies to `Type.OUTLINED` and replaces the outline Compose draws. Every property left `null` keeps the Compose default.
+
+### `ToggleButton`
+
+Renders a Material 3 (expressive, experimental) toggle button with a label, in the variant picked by
+`buttonType`: `Type.DEFAULT` → `ToggleButton`, `Type.ELEVATED` → `ElevatedToggleButton`, `Type.TONAL` →
+`TonalToggleButton`, `Type.OUTLINED` → `OutlinedToggleButton`.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `checked` | `Boolean` | `required` | Current state; a tap flips it in the client. Fires `onCheck`/`onUncheck` and `onCheckChanged`. |
+| `text` | `String?` | `null` | Label. Defaults to none. |
+| `icon` | `IconSchema?` | `null` | Icon drawn before the label. Defaults to none. |
+| `enabled` | `Boolean?` | `null` | `false` makes the button ignore taps. Defaults to `null`, which is `true`. |
+| `buttonType` | `Type` | `Type.DEFAULT` | Variant; use `defaultToggleButton`, `elevatedToggleButton`, `tonalToggleButton` or `outlinedToggleButton`. Defaults to the default one. |
+| `shapes` | `ToggleButtonShapesSchema?` | `null` | Resting, pressed and checked shapes; see `toggleButtonShapes`. Defaults to the Compose shapes. |
+| `colors` | `ToggleButtonColorsSchema?` | `null` | Color overrides; see `toggleButtonColors`. Defaults to the colors of the variant. |
+| `elevation` | `ButtonElevationSchema?` | `null` | Elevation per state, as on `Button`. Defaults to the elevation of the variant. |
+| `border` | `BorderStrokeSchema?` | `null` | Outline. Defaults to the outline of the variant. |
+| `contentPadding` | `PaddingSchema?` | `null` | Inner padding. Defaults to the Compose padding. |
+
+**DSL example:**
+```kotlin
+ToggleButton(checked = false, text = "Favorite", icon = icon("favorite"))
+```
+
+**Triggers fired:** `OnCheckEventTrigger` — when the button becomes checked. `OnUncheckEventTrigger` — when the button becomes unchecked. `OnCheckChangedEventTrigger` — always, right after one of the two above.
+
+**Notes:** `text` is the label and `icon`, when set, is drawn before it; at least one of them should be set. `checked` is the current state. A tap flips it in the client without waiting for the server (a local `ToggleButtonTileEvents.OnCheckChanged` updates the holder) and fires the triggers below; a server update replaces it. The tile exposes `checked` under the key a data read asks for. `enabled` `false` makes the button ignore taps and fire nothing; `null` keeps the Compose default (`true`). `shapes` sets the resting, pressed and checked shapes, `colors` the container and content colors normal, disabled and checked, `elevation` the elevation per state (as on `Button`), `border` the outline and `contentPadding` the inner padding. Every property left `null` keeps the Compose default of the chosen variant.
+
+### `ButtonGroup`
+
+Renders a Material 3 (expressive, experimental) `ButtonGroup`: a row of `items` where the pressed item grows and
+its neighbours shrink. Items that do not fit move into an overflow menu opened by a "more" icon button at the end
+of the row.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `items` | `List<ButtonGroupItem>` | `required` | Declares the items with `clickableItem` and `toggleableItem`; the ones that do not fit go to the overflow menu. |
+| `expandedRatio` | `Float?` | `null` | How much the pressed item grows; `0f` disables the animation. Defaults to `null`, the Compose default (`0.15f`). |
+| `arrangement` | `ArrangementSchema.Horizontal?` | `null` | Horizontal placement of the items. Defaults to the Compose default. |
+| `verticalAlignment` | `AlignmentSchema.Vertical?` | `null` | Vertical alignment of the items. Defaults to the Compose default (top). |
+
+**Item parameters** (declared inside `items`):
+
+| Parameter | What it's for |
+|---|---|
+| `id` | Identifier carried by `onButtonGroupItemClick` when this item is tapped. |
+| `label` | Text of the button. |
+| `icon` | Icon drawn before the label. Defaults to none. |
+| `weight` | Relative width of the item. Defaults to `null`, which sizes it by its content. |
+| `enabled` | `false` turns the item off: it fires nothing. Defaults to `null`, which is `true`. |
+| `checked` | Current state; a tap flips it. Fires `onCheck`/`onUncheck` and `onCheckChanged` with the id as data. |
+
+**DSL example:**
+```kotlin
+ButtonGroup {
+    clickableItem(id = "cut", label = "Cut")
+    clickableItem(id = "copy", label = "Copy", icon = icon("content_copy"))
+    clickableItem(id = "paste", label = "Paste")
+}
+```
+
+**Triggers fired:** `OnButtonGroupItemClickEventTrigger` — when an item is tapped, carrying that item's `ButtonGroupItem.id`; a disabled item fires nothing. `OnCheckEventTrigger` and `OnUncheckEventTrigger` — when a toggleable item becomes checked or unchecked, carrying the item id as incoming data. `OnCheckChangedEventTrigger` — right after one of the two above, carrying the item id as incoming data.
+
+**Notes:** each `ButtonGroupItem` is a button with a `ButtonGroupItem.label` and an optional icon. An item with `ButtonGroupItem.checked` `null` is clickable (`clickableItem`); one with a `ButtonGroupItem.checked` value is toggleable (`toggleableItem`) and keeps that state in the client, flipping on each tap without a server round trip. `expandedRatio` is how much the pressed item grows (the Compose default `0.15f` when `null`; `0f` disables the animation), `arrangement` places the items horizontally and `verticalAlignment` aligns them vertically (the Compose defaults when `null`).
+
+### `SingleChoiceSegmentedButtonRow`
+
+Renders a Material 3 `SingleChoiceSegmentedButtonRow`: its `items` as joined `SegmentedButton`s, spaced by `space`, each
+with the shape of its position (rounded start, square middles, rounded end).
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `items` | `List<SegmentedButtonItemSchema>` | `required` | Declares the segments with `item`; each gets the shape of its position. |
+| `selectedItemId` | `String?` | `null` | Id of the selected segment. Defaults to none selected. |
+| `space` | `Int?` | `null` | Overlap between neighbouring borders in dp. Defaults to `null`, the Compose default. |
+
+**Item parameters** (declared inside `items`):
+
+| Parameter | What it's for |
+|---|---|
+| `id` | Identifier matched against the row's selection and carried by `onSegmentedButtonItemClick` when tapped. |
+| `label` | Text of the segment. Defaults to none. |
+| `icon` | Icon drawn while the segment is not selected; a check mark replaces it when selected. Defaults to the check mark alone. |
+| `enabled` | `false` turns the segment off: it fires nothing. Defaults to `null`, which is `true`. |
+| `colors` | Color overrides; see `segmentedButtonColors`. Defaults to the Compose colors. |
+| `border` | Outline. Defaults to the Compose border. |
+| `contentPadding` | Inner padding. Defaults to the Compose padding. |
+
+**DSL example:**
+```kotlin
+SingleChoiceSegmentedButtonRow(selectedItemId = "week") {
+    item(id = "day", label = "Day")
+    item(id = "week", label = "Week")
+    item(id = "month", label = "Month")
+}
+```
+
+**Triggers fired:** `OnSegmentedButtonItemClickEventTrigger` — when a segment is tapped, carrying that segment's id; a disabled segment fires nothing.
+
+**Notes:** the item whose id is `selectedItemId` is drawn selected and a tap selects the tapped one, clearing the previous. The change is kept in the client without a server round trip; a server update replaces it. `space` is the overlap between neighbouring borders in dp, the Compose default (`SegmentedButtonDefaults.BorderWidth`) when `null`.
+
+### `MultiChoiceSegmentedButtonRow`
+
+Renders a Material 3 `MultiChoiceSegmentedButtonRow`: its `items` as joined `SegmentedButton`s, spaced by `space`, each
+with the shape of its position (rounded start, square middles, rounded end).
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `items` | `List<SegmentedButtonItemSchema>` | `required` | Declares the segments with `item`; each gets the shape of its position. |
+| `checkedItemIds` | `List<String>?` | `null` | Ids of the checked segments. Defaults to none checked. |
+| `space` | `Int?` | `null` | Overlap between neighbouring borders in dp. Defaults to `null`, the Compose default. |
+
+**Item parameters** (declared inside `items`):
+
+| Parameter | What it's for |
+|---|---|
+| `id` | Identifier matched against the row's selection and carried by `onSegmentedButtonItemClick` when tapped. |
+| `label` | Text of the segment. Defaults to none. |
+| `icon` | Icon drawn while the segment is not selected; a check mark replaces it when selected. Defaults to the check mark alone. |
+| `enabled` | `false` turns the segment off: it fires nothing. Defaults to `null`, which is `true`. |
+| `colors` | Color overrides; see `segmentedButtonColors`. Defaults to the Compose colors. |
+| `border` | Outline. Defaults to the Compose border. |
+| `contentPadding` | Inner padding. Defaults to the Compose padding. |
+
+**DSL example:**
+```kotlin
+MultiChoiceSegmentedButtonRow(checkedItemIds = listOf("a", "c")) {
+    item(id = "a", label = "Wi-Fi")
+    item(id = "b", label = "Bluetooth")
+    item(id = "c", label = "GPS")
+}
+```
+
+**Triggers fired:** `OnSegmentedButtonItemClickEventTrigger` — when a segment is tapped, carrying that segment's id; a disabled segment fires nothing. `OnCheckEventTrigger` and `OnUncheckEventTrigger` — right after it, when the segment becomes checked or unchecked, carrying the segment id as incoming data. `OnCheckChangedEventTrigger` — right after one of the two above, carrying the segment id as incoming data.
+
+**Notes:** every item whose id is in `checkedItemIds` is drawn checked and a tap flips the tapped one. The change is kept in the client without a server round trip; a server update replaces it. `space` is the overlap between neighbouring borders in dp, the Compose default (`SegmentedButtonDefaults.BorderWidth`) when `null`.
+
+### `SplitButton`
+
+Renders a Material 3 (expressive, experimental) split button: a leading button with the primary action and a
+trailing button that opens a menu of related actions, joined by `SplitButtonLayout`.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `text` | `String` | `required` | Label of the leading button. Fires `onClick` when tapped. |
+| `items` | `List<SplitButtonItem>` | `required` | Declares the menu entries with `item`; a tap fires `onSplitButtonItemClick` with the id. |
+| `icon` | `IconSchema?` | `null` | Icon drawn before the label. Defaults to none. |
+| `buttonType` | `Type` | `Type.FILLED` | Variant; use `filledSplitButton`, `tonalSplitButton`, `elevatedSplitButton` or `outlinedSplitButton`. Defaults to filled. |
+| `size` | `Size` | `Size.SMALL` | Size; use `extraSmallSplitButton`, `smallSplitButton`, `mediumSplitButton`, `largeSplitButton` or `extraLargeSplitButton`. Defaults to small. |
+| `enabled` | `Boolean?` | `null` | `false` disables both buttons. Defaults to `null`, which is `true`. |
+
+**Item parameters** (declared inside `items`):
+
+| Parameter | What it's for |
+|---|---|
+| `id` | Identifier carried by `onSplitButtonItemClick` when this entry is tapped. |
+| `label` | Text of the entry. |
+| `icon` | Icon drawn before the label. Defaults to none. |
+| `enabled` | `false` turns the entry off: it fires nothing. Defaults to `null`, which is `true`. |
+
+**DSL example:**
+```kotlin
+SplitButton(text = "Save") {
+    item(id = "save_as", label = "Save as")
+    item(id = "export", label = "Export", icon = icon("download"))
+}
+```
+
+**Triggers fired:** `OnClickEventTrigger` — when the leading button is tapped. `OnSplitButtonItemClickEventTrigger` — when a menu item is tapped, carrying that item's `SplitButtonItem.id`; the menu closes. A disabled item fires nothing.
+
+**Notes:** `text` is the label of the leading button and `icon`, when set, is drawn before it. The trailing button shows an arrow that flips while the menu is open; the menu lists `items`, each with a label and an optional icon. The menu state is kept in the client. `buttonType` picks the variant — `Type.FILLED` (the default), `Type.TONAL`, `Type.ELEVATED` or `Type.OUTLINED` — and `size` the height, shapes and padding set Compose defines for each size (`Size.SMALL` by default). `enabled` `false` disables both buttons (`true` when `null`).
+
+### `FloatingActionButtonMenu`
+
+Renders a Material 3 (expressive, experimental) `FloatingActionButtonMenu`: a `ToggleFloatingActionButton` that
+opens a column of labeled action items.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `icon` | `IconSchema` | `required` | Icon of the toggle button while the menu is closed. |
+| `items` | `List<FabMenuItem>` | `required` | Declares the menu entries with `item`; a tap fires `onFabMenuItemClick` with the id. |
+| `checkedIcon` | `IconSchema?` | `null` | Icon of the toggle button while open. Defaults to `null`, which is the `close` icon. |
+| `expanded` | `Boolean?` | `null` | `true` opens the menu. A tap on the toggle changes it in the client. Defaults to `null`, which is closed. |
+| `itemsAlignment` | `AlignmentSchema.Horizontal?` | `null` | Horizontal alignment of the items. Defaults to `null`, which is the end. |
+| `buttonContainerColor` | `ColorSchema?` | `null` | Toggle button color while closed. Defaults to the Compose color. |
+| `buttonCheckedContainerColor` | `ColorSchema?` | `null` | Toggle button color while open. Defaults to the Compose color. |
+| `size` | `Size?` | `null` | Toggle button size; use `defaultFabMenuSize()`, `mediumFabMenuSize()` or `largeFabMenuSize()`. Defaults to the default size. |
+
+**Item parameters** (declared inside `items`):
+
+| Parameter | What it's for |
+|---|---|
+| `id` | Identifier carried by `onFabMenuItemClick` when tapped. |
+| `label` | Text of the entry. |
+| `icon` | Icon of the entry. |
+| `containerColor` | Color of the entry. Defaults to the Compose color. |
+| `contentColor` | Color of the entry content. Defaults to the color that contrasts with the container. |
+
+**DSL example:**
+```kotlin
+FloatingActionButtonMenu(
+    icon = icon("add"),
+    checkedIcon = icon("close"),
+    style = { size(width = fillHorizontally(), height = fixedVertically(280)) }
+) {
+    item(id = "photo", label = "Photo", icon = icon("photo_camera"))
+    item(id = "video", label = "Video", icon = icon("videocam"))
+    item(id = "file", label = "File", icon = icon("attach_file"))
+}
+```
+
+**Triggers fired:** `OnCheckEventTrigger` — when the menu opens. `OnUncheckEventTrigger` — when the menu closes. `OnFabMenuItemClickEventTrigger` — when an item is tapped, carrying that item's `FabMenuItem.id`.
+
+**Notes:** `expanded` `true` opens the menu (closed when `null`). A tap on the toggle button changes it in the client without a server round trip, and a server update of `expanded` replaces it. `icon` is the toggle button icon while closed and `checkedIcon` while open (the Compose `close` icon when `null`). each `FabMenuItem` has a `FabMenuItem.label`, an `FabMenuItem.icon` and optional container and content colors; a tap closes the menu. `itemsAlignment` aligns the items horizontally (end when `null`) and `buttonContainerColor` and `buttonCheckedContainerColor` are the toggle button colors while closed and open (the Compose colors when `null`). `size` is the toggle button size, `Size.DEFAULT` when `null`.
+
 ## Chips
 
 ### `AssistChip`
@@ -750,6 +1033,55 @@ TextField(
 **Triggers fired:** `OnTextChanged` (every keystroke where the text actually changes vs. `value`, new text as incoming data) — plus, depending on `keyboardOptions.imeAction`, exactly one of `OnKeyboardDone`/`OnKeyboardGo`/`OnKeyboardNext`/`OnKeyboardPrevious`/`OnKeyboardSearch`/`OnKeyboardSend` — plus `OnLeadingIconClick`/`OnTrailingIconClick`, only when the matching `clickable*Icon` flag is `true`.
 
 **Notes:** the ten text style fields are the same fields, types and meaning as on `SimpleText`: `typography` is the base style and each other field replaces one property of it. There is no `singleLine` field — `maxLines = 1` is the equivalent, and unlike Compose's `singleLine` the field limits the line count but does not scroll horizontally. The Compose `keyboardActions` are the `OnKeyboard*` triggers above. `clickableTrailingIcon` defaults to `true` while `clickableLeadingIcon` defaults to `false` — a real asymmetry, not an oversight (matches the common "clear button on the right" pattern). The renderer re-syncs its local cursor state whenever the server pushes a new `value` (e.g. via `UpdateTiles`), placing the caret at the end of the new text — editing a field the user is actively focused on can move their cursor. `GetData`/`EvaluateData` see no entry at all when `value` is empty, not an empty string.
+
+### `DateRangePicker`
+
+Renders an inline Material 3 `DateRangePicker`: a calendar where the user picks a start and an end date. Unlike
+the `DatePicker` tile it has no text field and no dialog; the picker is part of the layout.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `startDate` | `String?` | `null` | Selected start, as an ISO `yyyy-MM-dd` date. Defaults to none. |
+| `endDate` | `String?` | `null` | Selected end, as an ISO `yyyy-MM-dd` date. Defaults to none. |
+| `displayMode` | `DisplayMode?` | `null` | Initial mode, `pickerDateRangePickerMode` or `inputDateRangePickerMode`. Defaults to the calendar. |
+| `yearRange` | `YearRange?` | `null` | Years that can be chosen, built with `dateRangePickerYearRange`. Defaults to the Compose range. |
+| `colors` | `DatePickerColorsSchema?` | `null` | Picker colors, built with `datePickerColors`. Defaults to the Compose colors. |
+| `title` | `String?` | `null` | Replaces the default title. Defaults to the Compose title. |
+| `headline` | `String?` | `null` | Replaces the default headline. Defaults to the Compose headline. |
+| `showModeToggle` | `Boolean?` | `null` | `false` hides the calendar/fields toggle. Defaults to `null`, which shows it. |
+
+**DSL example:**
+```kotlin
+DateRangePicker(startDate = "2026-03-02", endDate = "2026-03-08", style = { size(width = fillHorizontally(), height = fixedVertically(520)) })
+```
+
+**Triggers fired:** `OnDateRangeSelectedEventTrigger` — fired every time the selection changes, carrying the list of start and end ISO dates as incoming data (the end `null` while it is not chosen).
+
+**Notes:** `startDate` and `endDate` are ISO `yyyy-MM-dd` dates and both optional; a date that does not parse is ignored. The user's picks are kept in the client without a server round trip, and a server update of the dates replaces the selection. The tile exposes the selection under the key a data read asks for, as a list of the two dates (the end `null` while it is not chosen), and produces nothing while no start date is chosen. `displayMode` picks the calendar (`DisplayMode.PICKER`, the default) or the text fields (`DisplayMode.INPUT`) as the initial mode; `yearRange` limits the selectable years (the Compose default when `null`); `colors` is the same schema `DatePicker.pickerColors` uses; `title` and `headline` replace the default title and headline text; `showModeToggle` `false` hides the button that switches between calendar and fields (shown when `null`).
+
+### `TimeInput`
+
+Renders an inline Material 3 `TimeInput`: hour and minute text fields to type a time. Unlike the `TimePicker` tile
+it has no text field anchor and no dialog, and no clock face; the input is part of the layout.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `time` | `String?` | `null` | Time shown, as an ISO `HH:mm` string. Defaults to none (midnight). |
+| `is24Hour` | `Boolean?` | `null` | `false` shows the 12-hour form with AM/PM. Defaults to `null`, which is 24-hour. |
+| `colors` | `TimePickerColorsSchema?` | `null` | Colors, built with `timePickerColors`. Defaults to the Compose colors. |
+
+**DSL example:**
+```kotlin
+TimeInput(time = "14:30")
+```
+
+**Triggers fired:** `OnTimeSelectedEventTrigger` — fired every time the entered time changes, carrying the time as an ISO `HH:mm` string as incoming data.
+
+**Notes:** `time` is an ISO `HH:mm` time, optional (midnight when `null` or when it does not parse). The user's input is kept in the client without a server round trip, and a server update of `time` replaces it. The tile exposes the time under the key a data read asks for. `is24Hour` `false` shows the 12-hour form with an AM/PM selector (24-hour when `null`) and `colors` is the same schema `TimePicker.pickerColors` uses; left `null` it keeps the Compose default.
 
 ## Images & icons
 
@@ -1323,6 +1655,198 @@ PullToRefresh(isRefreshing = false, events = {
 
 **Notes:** pulling sets `isRefreshing = true` locally, immediately, with no server round trip — but nothing turns it back off automatically. The server must chain a `StopRefreshing` event pointing at this tile's `id` onto **both** the success and the failure branch of the refresh flow, or the indicator spins forever. Children laid out with `Box` semantics, no scope `CompositionLocal`.
 
+### `VerticalPager`
+
+Renders a Compose `VerticalPager` over `tiles`, one page per child, scrolling vertically. It is the vertical
+counterpart of the `Pager` tile and takes the same parameters, with the axes swapped: `pageSize` chooses between
+full-height pages (`PagerTileSchema.PageSizeSchema.Fill`) and fixed-height pages
+(`PagerTileSchema.PageSizeSchema.Fixed`, in dp); `pageSpacing` and `contentPadding` are dp values (the padding is
+vertical only), and `beyondViewportPageCount` controls how many off-screen pages stay composed.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `tiles` | `List<TileSchema>` | `required` | Declares the pages, one child tile each. |
+| `pageSize` | `PagerTileSchema.PageSizeSchema` | `PagerTileSchema.PageSizeSchema.Fill` | Page extent along the scroll axis, `pageFill` (default) or `pageFixed` in dp. |
+| `pageSpacing` | `Int` | `0` | Gap between pages in dp. Defaults to `0`. |
+| `contentPadding` | `Int` | `0` | Vertical padding around the pages in dp. Defaults to `0`. |
+| `beyondViewportPageCount` | `Int` | `0` | Off-screen pages kept composed. Defaults to `0`. |
+| `horizontalAlignment` | `AlignmentSchema.Horizontal?` | `null` | Aligns narrower pages along the cross axis. Defaults to `null`, which centers them. |
+| `userScrollEnabled` | `Boolean?` | `null` | `false` stops swiping. Defaults to `null`, which is `true`. |
+| `reverseLayout` | `Boolean?` | `null` | `true` lays pages out from the end. Defaults to `null`, which is `false`. |
+
+**DSL example:**
+```kotlin
+VerticalPager(style = { size(width = fillHorizontally(), height = fixedVertically(160)) }) {
+    repeat(3) { i -> SimpleText(text = "Page $i", style = { padding(horizontal = 12, vertical = 12) }) }
+}
+```
+
+**Triggers fired:** `OnDisplayEventTrigger` — fired once when the tile enters composition (keyed by tile id). `OnPageChangedEventTrigger` — fired whenever the settled current page changes (the initial page is skipped), once per direction the new page matches, exactly as `Pager` does: `Direction.Any` always, `Direction.Start` on the first page, `Direction.End` on the last page and `Direction.Index(page)` for the new index. `OnLongPressEventTrigger` — fired when the pager is long-pressed, but **only if** an `OnLongPress` event is declared on this tile. The tile fires no `OnClick`: a plain tap passes through.
+
+**Notes:** `horizontalAlignment` aligns pages narrower than the pager along its cross axis (`Alignment.CenterHorizontally` when `null`). `userScrollEnabled` `false` stops the user from swiping it while the page commands addressed to its `id` still work (`true` when `null`). `reverseLayout` lays the pages out from the end and starts at the last one (`false` when `null`). the tile reacts to the same scroll-to-begin, scroll-to-end, next-page and previous-page commands addressed to its `id` as `Pager`, each optionally animated, with the page clamped to the valid range.
+
+### `LazyVerticalGrid`
+
+Renders a Compose `LazyVerticalGrid`; the grid scrolls vertically and `columns` divides its width. Only the visible children of `tiles` are composed, and each child is laid out in a cell of
+`columns` (`GridCellsSchema.Fixed`, `GridCellsSchema.Adaptive` or `GridCellsSchema.FixedSize`).
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `tiles` | `List<TileSchema>` | `required` | Declares the children, one cell each. |
+| `columns` | `GridCellsSchema` | `required` | How the cross axis is divided; use `fixedGridCells`, `adaptiveGridCells` or `fixedSizeGridCells`. |
+| `filterChildrenByTerm` | `String?` | `null` | Term used to filter `tiles` by their own `searchableTerms`. Defaults to none (no filtering). |
+| `contentPadding` | `PaddingSchema?` | `null` | Padding around the content. Defaults to none. |
+| `verticalSpacing` | `Int?` | `null` | Vertical gap between cells in dp. Defaults to none. |
+| `horizontalSpacing` | `Int?` | `null` | Horizontal gap between cells in dp. Defaults to none. |
+| `reverseLayout` | `Boolean?` | `null` | `true` lays items out from the end. Defaults to `null`, which is `false`. |
+| `userScrollEnabled` | `Boolean?` | `null` | `false` stops scrolling. Defaults to `null`, which is `true`. |
+
+**DSL example:**
+```kotlin
+LazyVerticalGrid(
+    columns = fixedGridCells(2),
+    style = { size(width = fillHorizontally(), height = fixedVertically(200)) }
+) {
+    repeat(8) { i -> SimpleText(text = "Cell $i", style = { padding(horizontal = 12, vertical = 12) }) }
+}
+```
+
+**Triggers fired:** `OnDisplayEventTrigger` — fired once when the tile enters composition (keyed by tile id). `OnClickEventTrigger` — fired when the grid itself is tapped, but **only if** an `OnClick` event is declared on this tile. `OnLongPressEventTrigger` — fired when the grid is long-pressed, but **only if** an `OnLongPress` event is declared on this tile.
+
+**Notes:** `contentPadding` pads the content, `verticalSpacing` and `horizontalSpacing` are the gaps between cells in dp (none when `null`), `reverseLayout` lays the items out from the end (`false` when `null`) and `userScrollEnabled` `false` stops the user from scrolling it (`true` when `null`). when `filterChildrenByTerm` is set, only children whose own `searchableTerms` contain it (case-insensitive) are shown; a child without `searchableTerms` is hidden while the filter is active. unlike `LazyColumn` and `LazyRow`, the grids have no scroll threshold, scroll direction triggers or scroll commands: Mosaic's pagination helpers observe a `LazyListState`, which grids do not have.
+
+### `LazyHorizontalGrid`
+
+Renders a Compose `LazyHorizontalGrid`; the grid scrolls horizontally and `rows` divides its height. Only the visible children of `tiles` are composed, and each child is laid out in a cell of
+`rows` (`GridCellsSchema.Fixed`, `GridCellsSchema.Adaptive` or `GridCellsSchema.FixedSize`).
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `tiles` | `List<TileSchema>` | `required` | Declares the children, one cell each. |
+| `rows` | `GridCellsSchema` | `required` | How the cross axis is divided; use `fixedGridCells`, `adaptiveGridCells` or `fixedSizeGridCells`. |
+| `filterChildrenByTerm` | `String?` | `null` | Term used to filter `tiles` by their own `searchableTerms`. Defaults to none (no filtering). |
+| `contentPadding` | `PaddingSchema?` | `null` | Padding around the content. Defaults to none. |
+| `verticalSpacing` | `Int?` | `null` | Vertical gap between cells in dp. Defaults to none. |
+| `horizontalSpacing` | `Int?` | `null` | Horizontal gap between cells in dp. Defaults to none. |
+| `reverseLayout` | `Boolean?` | `null` | `true` lays items out from the end. Defaults to `null`, which is `false`. |
+| `userScrollEnabled` | `Boolean?` | `null` | `false` stops scrolling. Defaults to `null`, which is `true`. |
+
+**DSL example:**
+```kotlin
+LazyHorizontalGrid(
+    rows = fixedGridCells(2),
+    style = { size(width = fillHorizontally(), height = fixedVertically(200)) }
+) {
+    repeat(8) { i -> SimpleText(text = "Cell $i", style = { padding(horizontal = 12, vertical = 12) }) }
+}
+```
+
+**Triggers fired:** `OnDisplayEventTrigger` — fired once when the tile enters composition (keyed by tile id). `OnClickEventTrigger` — fired when the grid itself is tapped, but **only if** an `OnClick` event is declared on this tile. `OnLongPressEventTrigger` — fired when the grid is long-pressed, but **only if** an `OnLongPress` event is declared on this tile.
+
+**Notes:** `contentPadding` pads the content, `verticalSpacing` and `horizontalSpacing` are the gaps between cells in dp (none when `null`), `reverseLayout` lays the items out from the end (`false` when `null`) and `userScrollEnabled` `false` stops the user from scrolling it (`true` when `null`). when `filterChildrenByTerm` is set, only children whose own `searchableTerms` contain it (case-insensitive) are shown; a child without `searchableTerms` is hidden while the filter is active. unlike `LazyColumn` and `LazyRow`, the grids have no scroll threshold, scroll direction triggers or scroll commands: Mosaic's pagination helpers observe a `LazyListState`, which grids do not have.
+
+### `LazyVerticalStaggeredGrid`
+
+Renders a Compose `LazyVerticalStaggeredGrid`; items keep their own height, so columns are not aligned in rows, and `columns` divides its width. Only the visible children of `tiles` are composed, and each child is laid out in a cell of
+`columns` (`GridCellsSchema.Fixed`, `GridCellsSchema.Adaptive` or `GridCellsSchema.FixedSize`).
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `tiles` | `List<TileSchema>` | `required` | Declares the children, one cell each. |
+| `columns` | `GridCellsSchema` | `required` | How the cross axis is divided; use `fixedGridCells`, `adaptiveGridCells` or `fixedSizeGridCells`. |
+| `filterChildrenByTerm` | `String?` | `null` | Term used to filter `tiles` by their own `searchableTerms`. Defaults to none (no filtering). |
+| `contentPadding` | `PaddingSchema?` | `null` | Padding around the content. Defaults to none. |
+| `verticalSpacing` | `Int?` | `null` | Vertical gap between cells in dp. Defaults to none. |
+| `horizontalSpacing` | `Int?` | `null` | Horizontal gap between cells in dp. Defaults to none. |
+| `reverseLayout` | `Boolean?` | `null` | `true` lays items out from the end. Defaults to `null`, which is `false`. |
+| `userScrollEnabled` | `Boolean?` | `null` | `false` stops scrolling. Defaults to `null`, which is `true`. |
+
+**DSL example:**
+```kotlin
+LazyVerticalStaggeredGrid(
+    columns = fixedGridCells(2),
+    style = { size(width = fillHorizontally(), height = fixedVertically(200)) }
+) {
+    repeat(8) { i -> SimpleText(text = "Cell $i", style = { padding(horizontal = 12, vertical = 12) }) }
+}
+```
+
+**Triggers fired:** `OnDisplayEventTrigger` — fired once when the tile enters composition (keyed by tile id). `OnClickEventTrigger` — fired when the grid itself is tapped, but **only if** an `OnClick` event is declared on this tile. `OnLongPressEventTrigger` — fired when the grid is long-pressed, but **only if** an `OnLongPress` event is declared on this tile.
+
+**Notes:** `contentPadding` pads the content, `verticalSpacing` and `horizontalSpacing` are the gaps between cells in dp (none when `null`), `reverseLayout` lays the items out from the end (`false` when `null`) and `userScrollEnabled` `false` stops the user from scrolling it (`true` when `null`). when `filterChildrenByTerm` is set, only children whose own `searchableTerms` contain it (case-insensitive) are shown; a child without `searchableTerms` is hidden while the filter is active. unlike `LazyColumn` and `LazyRow`, the grids have no scroll threshold, scroll direction triggers or scroll commands: Mosaic's pagination helpers observe a `LazyListState`, which grids do not have.
+
+### `LazyHorizontalStaggeredGrid`
+
+Renders a Compose `LazyHorizontalStaggeredGrid`; items keep their own width, so rows are not aligned in columns, and `rows` divides its height. Only the visible children of `tiles` are composed, and each child is laid out in a cell of
+`rows` (`GridCellsSchema.Fixed`, `GridCellsSchema.Adaptive` or `GridCellsSchema.FixedSize`).
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `tiles` | `List<TileSchema>` | `required` | Declares the children, one cell each. |
+| `rows` | `GridCellsSchema` | `required` | How the cross axis is divided; use `fixedGridCells`, `adaptiveGridCells` or `fixedSizeGridCells`. |
+| `filterChildrenByTerm` | `String?` | `null` | Term used to filter `tiles` by their own `searchableTerms`. Defaults to none (no filtering). |
+| `contentPadding` | `PaddingSchema?` | `null` | Padding around the content. Defaults to none. |
+| `verticalSpacing` | `Int?` | `null` | Vertical gap between cells in dp. Defaults to none. |
+| `horizontalSpacing` | `Int?` | `null` | Horizontal gap between cells in dp. Defaults to none. |
+| `reverseLayout` | `Boolean?` | `null` | `true` lays items out from the end. Defaults to `null`, which is `false`. |
+| `userScrollEnabled` | `Boolean?` | `null` | `false` stops scrolling. Defaults to `null`, which is `true`. |
+
+**DSL example:**
+```kotlin
+LazyHorizontalStaggeredGrid(
+    rows = fixedGridCells(2),
+    style = { size(width = fillHorizontally(), height = fixedVertically(200)) }
+) {
+    repeat(8) { i -> SimpleText(text = "Cell $i", style = { padding(horizontal = 12, vertical = 12) }) }
+}
+```
+
+**Triggers fired:** `OnDisplayEventTrigger` — fired once when the tile enters composition (keyed by tile id). `OnClickEventTrigger` — fired when the grid itself is tapped, but **only if** an `OnClick` event is declared on this tile. `OnLongPressEventTrigger` — fired when the grid is long-pressed, but **only if** an `OnLongPress` event is declared on this tile.
+
+**Notes:** `contentPadding` pads the content, `verticalSpacing` and `horizontalSpacing` are the gaps between cells in dp (none when `null`), `reverseLayout` lays the items out from the end (`false` when `null`) and `userScrollEnabled` `false` stops the user from scrolling it (`true` when `null`). when `filterChildrenByTerm` is set, only children whose own `searchableTerms` contain it (case-insensitive) are shown; a child without `searchableTerms` is hidden while the filter is active. unlike `LazyColumn` and `LazyRow`, the grids have no scroll threshold, scroll direction triggers or scroll commands: Mosaic's pagination helpers observe a `LazyListState`, which grids do not have.
+
+### `HorizontalCenteredHeroCarousel`
+
+Renders a Compose `HorizontalCenteredHeroCarousel` over `tiles`, one item per child: a carousel whose focused item
+is centered and large, flanked by a smaller item on each side. It is a separate tile from `Carousel`, which covers
+the multi-browse and uncontained layouts.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `tiles` | `List<TileSchema>` | `required` | Declares the items, one child tile each. |
+| `maxItemWidth` | `Int?` | `null` | Cap on the width of the focused item in dp. Defaults to none. |
+| `itemSpacing` | `Int` | `0` | Gap between items in dp. Defaults to `0`. |
+| `contentPadding` | `Int` | `0` | Horizontal padding around the items in dp. Defaults to `0`. |
+| `userScrollEnabled` | `Boolean` | `true` | `false` stops manual swiping. Defaults to `true`. |
+| `minSmallItemWidth` | `Int?` | `null` | Lower bound of the side items' width in dp. Defaults to the Compose default. |
+| `maxSmallItemWidth` | `Int?` | `null` | Upper bound of the side items' width in dp. Defaults to the Compose default. |
+
+**DSL example:**
+```kotlin
+HorizontalCenteredHeroCarousel(
+    maxItemWidth = 220,
+    style = { size(width = fillHorizontally(), height = fixedVertically(160)) }
+) {
+    repeat(4) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
+}
+```
+
+**Triggers fired:** `OnDisplayEventTrigger` — fired once when the tile enters composition (keyed by tile id). `OnPageChangedEventTrigger` — fired whenever the current item changes (the initial item is skipped), once per direction the new item matches: `Direction.Any` always, `Direction.Start` on the first item, `Direction.End` on the last item and `Direction.Index(item)` for the new index. `OnLongPressEventTrigger` — fired when the carousel is long-pressed, but **only if** an `OnLongPress` event is declared on this tile. The tile fires no `OnClick`: a plain tap passes through.
+
+**Notes:** `maxItemWidth` caps the width of the focused item in dp (unbounded when `null`) and `minSmallItemWidth` and `maxSmallItemWidth` bound the shrunken side items in dp (the `CarouselDefaults` values when `null`). `itemSpacing` and `contentPadding` are dp values (the padding is horizontal only) and `userScrollEnabled` toggles manual swiping. like `Carousel`, the tile reacts to the pager scroll commands (to begin, to end, next, previous, each optionally animated) addressed to its `id`, with the item clamped to the valid range.
+
 ## App bars
 
 ### `TopAppBar`
@@ -1386,6 +1910,37 @@ BottomAppBar(
 **Triggers fired:** none — not clickable. Wire events on the action tiles instead.
 
 **Notes:** `floatingActionButton` also keeps only the last declared tile if more than one is added.
+
+### `FlexibleBottomAppBar`
+
+Renders a Material 3 (expressive, experimental) `FlexibleBottomAppBar`: a bottom bar whose `content` tiles are laid
+out freely in a row, unlike `BottomAppBar`, which has a fixed actions area and a docked floating action button.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `content` | `List<TileSchema>` | `required` | Declares the tiles laid out in the bar. |
+| `containerColor` | `ColorSchema?` | `null` | Color of the bar. Defaults to the Compose default. |
+| `contentColor` | `ColorSchema?` | `null` | Color of the bar content. Defaults to the color that contrasts with the container. |
+| `contentPadding` | `PaddingSchema?` | `null` | Padding around the content. Defaults to the Compose default. |
+| `horizontalArrangement` | `ArrangementSchema.Horizontal?` | `null` | Placement of the content tiles along the row. Defaults to the Compose default. |
+| `expandedHeight` | `Int?` | `null` | Height of the bar in dp. Defaults to the Compose default. |
+| `containerInsets` | `WindowInsetsSchema?` | `null` | The bar's own window insets. Defaults to the Compose default. |
+
+**DSL example:**
+```kotlin
+FlexibleBottomAppBar {
+    IconButton(icon = icon("menu"))
+    IconButton(icon = icon("search"))
+    IconButton(icon = icon("more_vert"))
+}
+```
+
+**Triggers fired:** none.. The bar itself emits no trigger and is not clickable; wire events on the content
+tiles instead.
+
+**Notes:** every field below is optional and, when `null`, keeps the Compose default. `containerColor` and `contentColor` color the bar, `contentPadding` pads the content, `horizontalArrangement` places the content tiles along the row, `expandedHeight` is the bar height in dp and `containerInsets` its own window insets.
 
 ## Navigation
 
@@ -1535,6 +2090,226 @@ NestedNavigationGraph(
 
 **Notes:** registration of the `navigatorId` and every `entry` is tied to this tile's own composition — both are undone the moment the tile leaves the screen, so events targeting this graph's `navigatorId` only work while it's actually on screen. Each entry's `initialEvents` defaults to the framework-wide `GetScreen(onDisplay()) { ChangeScreenState(onSuccess(), successState()) }` pair (see `architecture.md` §5) unless overridden. Each entry keeps its own saveable state and `ViewModelStore`, so navigating back and forth within the graph preserves screen state. The system back gesture pops this graph's own stack, not the screen's.
 
+### `NavigationDrawerItem`
+
+Renders a Material 3 `NavigationDrawerItem`: a destination of a navigation drawer, with a `label`, an optional
+`icon` and an optional `badge` tile.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `label` | `String` | `required` | Text of the item. |
+| `selected` | `Boolean` | `required` | Whether the item is drawn selected. The server drives it; a tap fires `onClick`. |
+| `icon` | `IconSchema?` | `null` | Icon drawn before the label. Defaults to none. |
+| `badge` | `TileSchema?` | `null` | Declares the tile drawn as the badge at the end. Defaults to none. |
+| `shape` | `ShapeSchema?` | `null` | Shape of the item and its selection indicator. Defaults to the Compose indicator shape. |
+| `colors` | `NavigationDrawerItemColorsSchema?` | `null` | Color overrides; see `navigationDrawerItemColors`. Defaults to the Compose colors. |
+
+**DSL example:**
+```kotlin
+Column(arrangement = arrangeVerticallySpacedBy(4), style = { size(width = fixedHorizontally(280), height = wrapVertically()) }) {
+    NavigationDrawerItem(label = "Inbox", selected = true, icon = icon("inbox"))
+    NavigationDrawerItem(label = "Sent", selected = false, icon = icon("send"))
+}
+```
+
+**Triggers fired:** `OnClickEventTrigger` — fired when the item is tapped.
+
+**Notes:** `selected` draws the item with the selected container, icon, text and badge colors. The selection is driven by the server (for example by `UpdateTiles` on a tap); the tile keeps no selection state of its own. `shape` is any `ShapeSchema` (the Compose indicator shape when `null`) and `colors` overrides any of the eight colors; each left `null` keeps the Compose default.
+
+### `ModalNavigationDrawer`
+
+Renders a Material 3 `ModalNavigationDrawer`: a drawer that slides over the content with a scrim, closed by a tap on the scrim or a swipe.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `drawerContent` | `List<TileSchema>` | `required` | Declares the tiles inside the drawer sheet, typically `NavigationDrawerItem`s. |
+| `content` | `List<TileSchema>` | `required` | Declares the tiles of the screen content. |
+| `opened` | `Boolean?` | `null` | Whether the drawer is open. Defaults to `null`, which is closed. |
+| `gesturesEnabled` | `Boolean?` | `null` | `false` turns the swipe gestures off. Defaults to `null`, which is `true`. |
+| `scrimColor` | `ColorSchema?` | `null` | Color over the content while open. Defaults to the Compose scrim. |
+| `drawerShape` | `ShapeSchema?` | `null` | Shape of the drawer sheet. Defaults to the Compose default of this drawer. |
+| `drawerContainerColor` | `ColorSchema?` | `null` | Container color of the sheet. Defaults to the Compose default. |
+| `drawerContentColor` | `ColorSchema?` | `null` | Content color of the sheet. Defaults to the color that contrasts with the container. |
+| `drawerTonalElevation` | `ElevationSchema?` | `null` | Tonal elevation of the sheet. Defaults to the Compose default. |
+
+**DSL example:**
+```kotlin
+ModalNavigationDrawer(
+    opened = true,
+    style = { size(width = fillHorizontally(), height = fixedVertically(320)) },
+    drawerContent = {
+        NavigationDrawerItem(label = "Inbox", selected = true, icon = icon("inbox"))
+        NavigationDrawerItem(label = "Sent", selected = false, icon = icon("send"))
+        NavigationDrawerItem(label = "Trash", selected = false, icon = icon("delete"))
+    },
+    content = { SimpleText(text = "Screen content", style = { padding(horizontal = 16, vertical = 16) }) }
+)
+```
+
+**Triggers fired:** `OnDrawerOpenEventTrigger` — when the drawer opens. `OnDrawerCloseEventTrigger` — when the drawer closes.
+
+**Notes:** `drawerContent` are the tiles drawn inside the drawer sheet, in a column (typically `NavigationDrawerItem` tiles), and `content` the tiles of the screen content next to the drawer, in a column. `opened` tells whether the drawer is open (closed when `null`). A swipe, a tap outside or a server update of `opened` moves the drawer, the client keeps the state without a round trip, and every change after the first composition fires the triggers below. `gesturesEnabled` `false` turns the swipe gestures off (`true` when `null`). `drawerShape`, `drawerContainerColor`, `drawerContentColor` and `drawerTonalElevation` style the `ModalDrawerSheet`; `scrimColor` is the color over the content while the drawer is open (the Compose scrim when `null`). each left `null` keeps the Compose default of this drawer. 
+
+### `DismissibleNavigationDrawer`
+
+Renders a Material 3 `DismissibleNavigationDrawer`: a drawer that pushes the content aside when open and that the user can dismiss.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `drawerContent` | `List<TileSchema>` | `required` | Declares the tiles inside the drawer sheet, typically `NavigationDrawerItem`s. |
+| `content` | `List<TileSchema>` | `required` | Declares the tiles of the screen content. |
+| `opened` | `Boolean?` | `null` | Whether the drawer is open. Defaults to `null`, which is closed. |
+| `gesturesEnabled` | `Boolean?` | `null` | `false` turns the swipe gestures off. Defaults to `null`, which is `true`. |
+| `drawerShape` | `ShapeSchema?` | `null` | Shape of the drawer sheet. Defaults to the Compose default of this drawer. |
+| `drawerContainerColor` | `ColorSchema?` | `null` | Container color of the sheet. Defaults to the Compose default. |
+| `drawerContentColor` | `ColorSchema?` | `null` | Content color of the sheet. Defaults to the color that contrasts with the container. |
+| `drawerTonalElevation` | `ElevationSchema?` | `null` | Tonal elevation of the sheet. Defaults to the Compose default. |
+
+**DSL example:**
+```kotlin
+DismissibleNavigationDrawer(
+    opened = true,
+    style = { size(width = fillHorizontally(), height = fixedVertically(320)) },
+    drawerContent = {
+        NavigationDrawerItem(label = "Inbox", selected = true, icon = icon("inbox"))
+        NavigationDrawerItem(label = "Sent", selected = false, icon = icon("send"))
+        NavigationDrawerItem(label = "Trash", selected = false, icon = icon("delete"))
+    },
+    content = { SimpleText(text = "Screen content", style = { padding(horizontal = 16, vertical = 16) }) }
+)
+```
+
+**Triggers fired:** `OnDrawerOpenEventTrigger` — when the drawer opens. `OnDrawerCloseEventTrigger` — when the drawer closes.
+
+**Notes:** `drawerContent` are the tiles drawn inside the drawer sheet, in a column (typically `NavigationDrawerItem` tiles), and `content` the tiles of the screen content next to the drawer, in a column. `opened` tells whether the drawer is open (closed when `null`). A swipe, a tap outside or a server update of `opened` moves the drawer, the client keeps the state without a round trip, and every change after the first composition fires the triggers below. `gesturesEnabled` `false` turns the swipe gestures off (`true` when `null`). `drawerShape`, `drawerContainerColor`, `drawerContentColor` and `drawerTonalElevation` style the `DismissibleDrawerSheet`; each left `null` keeps the Compose default of this drawer. 
+
+### `PermanentNavigationDrawer`
+
+Renders a Material 3 `PermanentNavigationDrawer`: a drawer that is always visible beside the content.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `drawerContent` | `List<TileSchema>` | `required` | Declares the tiles inside the drawer sheet, typically `NavigationDrawerItem`s. |
+| `content` | `List<TileSchema>` | `required` | Declares the tiles of the screen content. |
+| `drawerShape` | `ShapeSchema?` | `null` | Shape of the drawer sheet. Defaults to the Compose default of this drawer. |
+| `drawerContainerColor` | `ColorSchema?` | `null` | Container color of the sheet. Defaults to the Compose default. |
+| `drawerContentColor` | `ColorSchema?` | `null` | Content color of the sheet. Defaults to the color that contrasts with the container. |
+| `drawerTonalElevation` | `ElevationSchema?` | `null` | Tonal elevation of the sheet. Defaults to the Compose default. |
+
+**DSL example:**
+```kotlin
+PermanentNavigationDrawer(
+    style = { size(width = fillHorizontally(), height = fixedVertically(320)) },
+    drawerContent = {
+        NavigationDrawerItem(label = "Inbox", selected = true, icon = icon("inbox"))
+        NavigationDrawerItem(label = "Sent", selected = false, icon = icon("send"))
+        NavigationDrawerItem(label = "Trash", selected = false, icon = icon("delete"))
+    },
+    content = { SimpleText(text = "Screen content", style = { padding(horizontal = 16, vertical = 16) }) }
+)
+```
+
+**Triggers fired:** none..
+
+**Notes:** `drawerContent` are the tiles drawn inside the drawer sheet, in a column (typically `NavigationDrawerItem` tiles), and `content` the tiles of the screen content next to the drawer, in a column. the drawer is always visible; it has no open state and fires no trigger. `drawerShape`, `drawerContainerColor`, `drawerContentColor` and `drawerTonalElevation` style the `PermanentDrawerSheet`; each left `null` keeps the Compose default of this drawer. 
+
+### `ShortNavigationBar`
+
+Renders a Material 3 (expressive, experimental) `ShortNavigationBar` with one `ShortNavigationBarItem` per entry in
+`items`. An item is selected when its `ShortNavigationBarItem.id` equals `selectedItemId`; the selected item's icon
+is drawn in its filled variant, the others outlined.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `items` | `List<ShortNavigationBarItem>` | `required` | Declares the entries with `addItem`. |
+| `selectedItemId` | `String` | `required` | Id of the selected item. A tap on an item moves it in the client and fires `onNavigationBarItemClick`. |
+| `containerColor` | `ColorSchema?` | `null` | Color of the bar. Defaults to the Compose default. |
+| `contentColor` | `ColorSchema?` | `null` | Color of the bar content. Defaults to the Compose default. |
+| `containerInsets` | `WindowInsetsSchema?` | `null` | The component's own window insets. Defaults to the Compose default. |
+| `arrangement` | `Arrangement?` | `null` | Item placement; use `shortNavigationBarEqualWeight()` or `shortNavigationBarCentered()`. Defaults to the Compose default. |
+| `iconPosition` | `NavigationItemIconPositionSchema?` | `null` | Icon above or before the label; use `navigationItemIconPositionTop()` or `navigationItemIconPositionStart()`. Defaults to the Compose default. |
+| `itemColors` | `NavigationItemColorsSchema?` | `null` | Color overrides for every item, built with `navigationItemColors`. Defaults to none. |
+
+**Item parameters** (declared inside `items`):
+
+| Parameter | What it's for |
+|---|---|
+| `id` | Identifier matched against `selectedItemId` and carried by `onNavigationBarItemClick` when tapped. |
+| `icon` | Icon of the item, drawn filled when selected and outlined otherwise. |
+| `label` | Text next to the icon. Defaults to none (icon only). |
+| `enabled` | `false` turns the item off. Defaults to `null`, which is `true`. |
+| `badgeText` | Badge on the icon: `null` none, an empty string the small dot, any other value as the badge's text. |
+| `selectedIcon` | Icon drawn instead of `icon` while selected. Defaults to `null`, which draws `icon` filled. |
+
+**DSL example:**
+```kotlin
+ShortNavigationBar(selectedItemId = "home") {
+    addItem(id = "home", icon = icon("home"), label = "Home")
+    addItem(id = "search", icon = icon("search"), label = "Search", badgeText = "")
+    addItem(id = "library", icon = icon("video_library"), label = "Library", badgeText = "3")
+}
+```
+
+**Triggers fired:** `OnNavigationBarItemClickEventTrigger` — when an item is tapped, carrying that item's `ShortNavigationBarItem.id`.
+
+**Notes:** every field below is optional and, when `null`, keeps the Compose default. `containerColor` and `contentColor` color the bar, `containerInsets` are its own window insets, `arrangement` places the items (`Arrangement.EQUAL_WEIGHT` or `Arrangement.CENTERED`), `iconPosition` puts every icon above or before its label and `itemColors` is applied over the defaults of every item. an item's `enabled` `false` turns it off (it fires nothing and takes the disabled colors). Its `badgeText` draws a badge on the icon: `null` no badge, an empty string the small dot, any other value as the badge's text. Its `selectedIcon`, when set, is drawn instead of `icon` while the item is selected. tapping an item stores the new `selectedItemId` in the client, so the highlight moves without a server round trip.
+
+### `WideNavigationRail`
+
+Renders a Material 3 (expressive, experimental) `WideNavigationRail` that is either collapsed to a narrow rail or
+expanded to a wide one, with one `WideNavigationRailItem` per entry in `items`. An item is selected when its
+`WideNavigationRailItem.id` equals `selectedItemId`; the selected item's icon is drawn filled.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `items` | `List<WideNavigationRailItem>` | `required` | Declares the entries with `addItem`. |
+| `selectedItemId` | `String` | `required` | Id of the selected item. A tap on an item moves it in the client and fires `onNavigationRailItemClick`. |
+| `expanded` | `Boolean?` | `null` | `true` shows the wide rail, `false` or `null` the collapsed one. |
+| `header` | `TileSchema?` | `null` | Declares the tile drawn above the items. Defaults to none. |
+| `shape` | `ShapeSchema?` | `null` | Shape of the rail. Defaults to the Compose default. |
+| `colors` | `WideNavigationRailColorsSchema?` | `null` | Rail colors, built with `wideNavigationRailColors`. Defaults to the Compose colors. |
+| `itemColors` | `NavigationItemColorsSchema?` | `null` | Color overrides for every item, built with `navigationItemColors`. Defaults to none. |
+| `containerInsets` | `WindowInsetsSchema?` | `null` | The component's own window insets. Defaults to the Compose default. |
+| `arrangement` | `ArrangementSchema.Vertical?` | `null` | Vertical placement of the items. Defaults to the Compose default. |
+| `contentPadding` | `PaddingSchema?` | `null` | Padding around the items. Defaults to the Compose default. |
+| `iconPosition` | `NavigationItemIconPositionSchema?` | `null` | Icon above or before the label; use `navigationItemIconPositionTop()` or `navigationItemIconPositionStart()`. Defaults to the Compose default. |
+
+**Item parameters** (declared inside `items`):
+
+| Parameter | What it's for |
+|---|---|
+| `id` | Identifier matched against `selectedItemId` and carried by `onNavigationRailItemClick` when tapped. |
+| `icon` | Icon of the item, drawn filled when selected and outlined otherwise. |
+| `label` | Text next to the icon. Defaults to none (icon only). |
+| `enabled` | `false` turns the item off. Defaults to `null`, which is `true`. |
+| `badgeText` | Badge on the icon: `null` none, an empty string the small dot, any other value as the badge's text. |
+| `selectedIcon` | Icon drawn instead of `icon` while selected. Defaults to `null`, which draws `icon` filled. |
+
+**DSL example:**
+```kotlin
+WideNavigationRail(selectedItemId = "home", style = { size(width = wrapHorizontally(), height = fixedVertically(320)) }) {
+    addItem(id = "home", icon = icon("home"), label = "Home")
+    addItem(id = "search", icon = icon("search"), label = "Search", badgeText = "")
+    addItem(id = "library", icon = icon("video_library"), label = "Library", badgeText = "3")
+}
+```
+
+**Triggers fired:** `OnNavigationRailItemClickEventTrigger` — when an item is tapped, carrying that item's `WideNavigationRailItem.id`.
+
+**Notes:** `expanded` `true` shows the wide rail with labels beside the icons, `false` or `null` the collapsed one. The rail does not expand by itself: the server (or an event) changes `expanded`. `iconPosition`, when `null`, is the Compose default for the current expansion. `header` is an optional tile drawn above the items, `shape`, `colors` (the rail), `itemColors` (every item), `containerInsets`, `arrangement` (vertical placement of the items) and `contentPadding` each keep the Compose default when `null`. same fields and rules as the items of `ShortNavigationBar`.
+
 ## Progress
 
 ### `CircularProgressIndicator`
@@ -1581,6 +2356,108 @@ LinearProgressIndicator(progress = null, style = { size(width = fillHorizontally
 **Triggers fired:** none — not clickable.
 
 **Notes:** unlike `CircularProgressIndicator`, `style` uses the plain framework default (fill/wrap) — it can stretch horizontally on its own since it's a bar, not a circle. Colors/track/cap are Material defaults.
+
+### `LoadingIndicator`
+
+Renders a Material 3 (expressive, experimental) `LoadingIndicator`: a shape that morphs while it loads. When
+`progress` is `null` it is indeterminate (keeps morphing); when set, it is determinate and shows that fraction,
+where `0f` is empty and `1f` is complete.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `progress` | `Float?` | `null` | Fraction from `0f` to `1f` for the determinate form. Defaults to `null`, which is indeterminate. |
+| `color` | `ColorSchema?` | `null` | Indicator color. Defaults to the Compose default. |
+
+**DSL example:**
+```kotlin
+LoadingIndicator()
+```
+
+**Triggers fired:** none.. The tile emits no trigger and is not clickable.
+
+**Notes:** `color` is the indicator color; left `null` it keeps the Compose default. The morphing polygons are not serializable and keep the Compose defaults of the form in use. drive a determinate indicator by pushing new `progress` values with `UpdateTiles`.
+
+### `ContainedLoadingIndicator`
+
+Renders a Material 3 (expressive, experimental) `ContainedLoadingIndicator`: the `LoadingIndicator` drawn on a
+container. When `progress` is `null` it is indeterminate; when set, it is determinate and shows that fraction.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `progress` | `Float?` | `null` | Fraction from `0f` to `1f` for the determinate form. Defaults to `null`, which is indeterminate. |
+| `containerColor` | `ColorSchema?` | `null` | Container color. Defaults to the Compose default. |
+| `indicatorColor` | `ColorSchema?` | `null` | Indicator color. Defaults to the Compose default. |
+| `containerShape` | `ShapeSchema?` | `null` | Container shape. Defaults to the Compose default. |
+
+**DSL example:**
+```kotlin
+ContainedLoadingIndicator()
+```
+
+**Triggers fired:** none.. The tile emits no trigger and is not clickable.
+
+**Notes:** `containerColor` and `indicatorColor` are the container and the indicator colors and `containerShape` the shape of the container; each left `null` keeps the Compose default. The morphing polygons are not serializable and keep the Compose defaults of the form in use.
+
+### `CircularWavyProgressIndicator`
+
+Renders a Material 3 (expressive, experimental) `CircularWavyProgressIndicator`. When `progress` is `null` the
+indicator is indeterminate; when set, it is determinate and shows that fraction.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `progress` | `Float?` | `null` | Fraction from `0f` to `1f` for the determinate form. Defaults to `null`, which is indeterminate. |
+| `color` | `ColorSchema?` | `null` | Wave color. @param trackColor Track color. @param strokeWidth Wave thickness in dp. @param trackStrokeWidth Track thickness in dp. |
+| `trackColor` | `ColorSchema?` | `null` |  |
+| `strokeWidth` | `Int?` | `null` |  |
+| `trackStrokeWidth` | `Int?` | `null` |  |
+| `gapSize` | `Int?` | `null` | Gap between wave and track in dp. @param amplitude Wave height from `0f` to `1f`. @param wavelength Wavelength in dp. @param waveSpeed Wave speed in dp per second. Each left `null` keeps the Compose default. |
+| `amplitude` | `Float?` | `null` |  |
+| `wavelength` | `Int?` | `null` |  |
+| `waveSpeed` | `Int?` | `null` |  |
+
+**DSL example:**
+```kotlin
+CircularWavyProgressIndicator()
+```
+
+**Triggers fired:** none.. The tile emits no trigger and is not clickable.
+
+**Notes:** `color` is the wave and `trackColor` the track; `strokeWidth` and `trackStrokeWidth` are the thickness of each. Widths, `gapSize`, `wavelength` and `waveSpeed` are in dp. `amplitude` is the wave height from `0f` to `1f`, constant over the progress; left `null` it keeps the Compose default, which fades the wave near the ends of a determinate indicator. `waveSpeed` defaults to `wavelength`, one wavelength per second. Every value left `null` keeps the Compose default.
+
+### `LinearWavyProgressIndicator`
+
+Renders a Material 3 (expressive, experimental) `LinearWavyProgressIndicator`. When `progress` is `null` the
+indicator is indeterminate; when set, it is determinate and shows that fraction.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `progress` | `Float?` | `null` | Fraction from `0f` to `1f` for the determinate form. Defaults to `null`, which is indeterminate. |
+| `color` | `ColorSchema?` | `null` | Wave color. @param trackColor Track color. @param strokeWidth Wave thickness in dp. @param trackStrokeWidth Track thickness in dp. |
+| `trackColor` | `ColorSchema?` | `null` |  |
+| `strokeWidth` | `Int?` | `null` |  |
+| `trackStrokeWidth` | `Int?` | `null` |  |
+| `gapSize` | `Int?` | `null` | Gap between wave and track in dp. @param amplitude Wave height from `0f` to `1f`. @param wavelength Wavelength in dp. @param waveSpeed Wave speed in dp per second. |
+| `amplitude` | `Float?` | `null` |  |
+| `wavelength` | `Int?` | `null` |  |
+| `waveSpeed` | `Int?` | `null` |  |
+| `stopSize` | `Int?` | `null` | Size in dp of the dot at the end of the determinate track. Each left `null` keeps the Compose default. |
+
+**DSL example:**
+```kotlin
+LinearWavyProgressIndicator(style = { size(width = fillHorizontally(), height = wrapVertically()) })
+```
+
+**Triggers fired:** none.. The tile emits no trigger and is not clickable.
+
+**Notes:** `color` is the wave and `trackColor` the track; `strokeWidth` and `trackStrokeWidth` are the thickness of each; `stopSize` is the size of the dot at the end of the track and only applies to the determinate form. Widths, `gapSize`, `wavelength` and `waveSpeed` are in dp. `amplitude` is the wave height from `0f` to `1f`, constant over the progress; left `null` it keeps the Compose default, which fades the wave near the ends of a determinate indicator. `waveSpeed` defaults to `wavelength`, one wavelength per second. Every value left `null` keeps the Compose default.
 
 ## Dividers
 
@@ -1843,6 +2720,88 @@ SearchBar(
 **Triggers fired:** `OnQueryChanged` (every keystroke, new text as incoming data — clearing also fires it, with an empty string), `OnQueryCleared` (clear button pressed, fires right before `OnQueryChanged` above), `OnSearch` (IME "Search" pressed, current `query` as incoming data)., `OnSearchBarExpand` and `OnSearchBarCollapse` (once each time the dropdown opens or closes, each only if an event for it is declared).
 
 **Notes:** without `suggestions` the tile is only the input field; a full-screen expanded search bar is not supported. `leadingIcon`/`trailingIcon` accept **any tile**, not just an icon — the one exception among all icon-bearing fields across the tile catalog. The trailing slot is shared with a built-in clear button: while `query` is empty it shows `trailingIcon` (if set); as soon as there's text it cross-fades to `clear`, so a custom trailing icon and the clear button are never visible together. This is only the input field — no suggestion list, no expanded state; pair it with a `LazyColumn`/`Column`'s `filterChildrenByTerm` to show results, as in the example.
+
+### `DockedSearchBar`
+
+Renders a native Material 3 `DockedSearchBar`: a search input that, when `expanded`, drops its `suggestions` in a panel docked right under it. It is a separate tile from `SearchBar`, which is Mosaic's own search field; this one is Compose's component with its input field, divider and expand animation.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `query` | `String` | `""` | Text in the input. Defaults to empty; typing keeps it in the client. |
+| `placeholder` | `String?` | `null` | Text shown while the query is empty. Defaults to none. |
+| `leadingIcon` | `TileSchema?` | `null` | Declares the tile drawn in the leading slot. Defaults to none. |
+| `trailingIcon` | `TileSchema?` | `null` | Declares the tile drawn in the trailing slot while the query is empty. Defaults to none. |
+| `clearIconStyle` | `SearchBarTileSchema.Style` | `SearchBarTileSchema.Style.OUTLINED` | Glyph style of the clear button; see `outlinedSearchBarClearIcon`. Defaults to outlined. |
+| `containerColor` | `ColorSchema?` | `null` | Container color. Defaults to the Compose default. |
+| `dividerColor` | `ColorSchema?` | `null` | Divider color between input and panel. Defaults to the Compose default. |
+| `tonalElevation` | `ElevationSchema?` | `null` | Tonal elevation. Defaults to the Compose default. |
+| `shadowElevation` | `ElevationSchema?` | `null` | Shadow elevation. Defaults to the Compose default. |
+| `suggestions` | `List<TileSchema>?` | `null` | Declares the tiles shown in the expanded panel. Defaults to none. |
+| `expanded` | `Boolean?` | `null` | Whether the panel is open. Defaults to `null`, which is `false`. |
+| `enabled` | `Boolean?` | `null` | `false` disables the input. Defaults to `null`, which is `true`. |
+| `shape` | `ShapeSchema?` | `null` | Shape of the bar and its panel. Defaults to `SearchBarDefaults.dockedShape`. |
+
+**DSL example:**
+```kotlin
+DockedSearchBar(
+    query = "",
+    placeholder = "Search fruit",
+    leadingIcon = { Icon(icon = icon("search")) },
+    style = { size(width = fillHorizontally(), height = fixedVertically(300)) },
+    suggestions = {
+        SimpleText(text = "Apple")
+        SimpleText(text = "Banana")
+    }
+)
+```
+
+**Triggers fired:** `OnQueryChangedEventTrigger` — on every keystroke, with the new text as the incoming data; pressing clear also fires it, with an empty string. `OnQueryClearedEventTrigger` — when the clear button is pressed, right before the query-changed trigger above. `OnSearchEventTrigger` — when the IME "Search" action is pressed, with the current `query` as the incoming data. `OnSearchBarExpandEventTrigger` and `OnSearchBarCollapseEventTrigger` — once each time the search bar expands or collapses, only if an event for it is declared.
+
+**Notes:** typing dispatches a local event that updates the holder, so the text survives without a round trip to the server; the clear button (shown once `query` has text, drawn in the `clearIconStyle` glyph style) empties it. `leadingIcon` is an arbitrary tile in the leading slot; the trailing slot shows `trailingIcon` while `query` is empty and the clear button once it has text. `containerColor` and `dividerColor` are the two colors of Compose's `SearchBarColors`, `tonalElevation` and `shadowElevation` its elevations, and `enabled` `false` disables the input (`true` when `null`); each left `null` keeps the Compose default. `suggestions` is the block of child tiles shown in the expanded panel; the server sets `expanded` with `UpdateTiles` and the holder keeps the state, so expanding and collapsing by gesture needs no round trip. The suggestion tiles can be found by their ids and updated with `UpdateTiles`. `shape` is the shape of the docked bar and its panel; `null` keeps `SearchBarDefaults.dockedShape`.
+
+### `ExpandedFullScreenSearchBar`
+
+Renders a native Material 3 search bar that takes over the screen when expanded: a collapsed `SearchBar` with its input and, when `expanded`, an `ExpandedFullScreenSearchBar` surface showing the `suggestions` over the whole screen. It is a separate tile from `SearchBar` (Mosaic's own field) and from `DockedSearchBar`.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `query` | `String` | `""` | Text in the input. Defaults to empty; typing keeps it in the client. |
+| `placeholder` | `String?` | `null` | Text shown while the query is empty. Defaults to none. |
+| `leadingIcon` | `TileSchema?` | `null` | Declares the tile drawn in the leading slot. Defaults to none. |
+| `trailingIcon` | `TileSchema?` | `null` | Declares the tile drawn in the trailing slot while the query is empty. Defaults to none. |
+| `clearIconStyle` | `SearchBarTileSchema.Style` | `SearchBarTileSchema.Style.OUTLINED` | Glyph style of the clear button; see `outlinedSearchBarClearIcon`. Defaults to outlined. |
+| `containerColor` | `ColorSchema?` | `null` | Container color. Defaults to the Compose default. |
+| `dividerColor` | `ColorSchema?` | `null` | Divider color between input and panel. Defaults to the Compose default. |
+| `tonalElevation` | `ElevationSchema?` | `null` | Tonal elevation. Defaults to the Compose default. |
+| `shadowElevation` | `ElevationSchema?` | `null` | Shadow elevation. Defaults to the Compose default. |
+| `suggestions` | `List<TileSchema>?` | `null` | Declares the tiles shown in the expanded panel. Defaults to none. |
+| `expanded` | `Boolean?` | `null` | Whether the panel is open. Defaults to `null`, which is `false`. |
+| `enabled` | `Boolean?` | `null` | `false` disables the input. Defaults to `null`, which is `true`. |
+| `collapsedShape` | `ShapeSchema?` | `null` | Shape of the collapsed bar. Defaults to `SearchBarDefaults.inputFieldShape`. |
+| `dismissOnBackPress` | `Boolean?` | `null` | `false` keeps the expanded surface on Back. Defaults to `null`, which is `true`. |
+| `dismissOnClickOutside` | `Boolean?` | `null` | `false` keeps it on outside taps. Defaults to `null`, which is `true`. |
+
+**DSL example:**
+```kotlin
+ExpandedFullScreenSearchBar(
+    query = "",
+    placeholder = "Search fruit",
+    leadingIcon = { Icon(icon = icon("search")) },
+    style = { size(width = fillHorizontally(), height = fixedVertically(300)) },
+    suggestions = {
+        SimpleText(text = "Apple")
+        SimpleText(text = "Banana")
+    }
+)
+```
+
+**Triggers fired:** `OnQueryChangedEventTrigger` — on every keystroke, with the new text as the incoming data; pressing clear also fires it, with an empty string. `OnQueryClearedEventTrigger` — when the clear button is pressed, right before the query-changed trigger above. `OnSearchEventTrigger` — when the IME "Search" action is pressed, with the current `query` as the incoming data. `OnSearchBarExpandEventTrigger` and `OnSearchBarCollapseEventTrigger` — once each time the search bar expands or collapses, only if an event for it is declared.
+
+**Notes:** typing dispatches a local event that updates the holder, so the text survives without a round trip to the server; the clear button (shown once `query` has text, drawn in the `clearIconStyle` glyph style) empties it. `leadingIcon` is an arbitrary tile in the leading slot; the trailing slot shows `trailingIcon` while `query` is empty and the clear button once it has text. `containerColor` and `dividerColor` are the two colors of Compose's `SearchBarColors`, `tonalElevation` and `shadowElevation` its elevations, and `enabled` `false` disables the input (`true` when `null`); each left `null` keeps the Compose default. `suggestions` is the block of child tiles shown in the expanded panel; the server sets `expanded` with `UpdateTiles` and the holder keeps the state, so expanding and collapsing by gesture needs no round trip. The suggestion tiles can be found by their ids and updated with `UpdateTiles`. `collapsedShape` is the shape of the bar while collapsed (`SearchBarDefaults.inputFieldShape` when `null`); `dismissOnBackPress` and `dismissOnClickOutside` are the matching `DialogProperties` of the expanded surface (`true` when `null`).
 
 ### `SystemBroadcastListener`
 

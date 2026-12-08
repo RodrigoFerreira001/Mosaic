@@ -38,6 +38,6 @@
 
 ## 7. Integration
 
-- [ ] 7.1 Raise the tile count from `57` to `91` wherever it is stated, then grep the old number and verify none is left.
+- [ ] 7.1 Raise the tile count from `57` to `86` wherever it is stated, then grep the old number and verify none is left.
 - [ ] 7.2 Run the full build in one limited JVM and release every process, then compare the screens served by the old and the new `sample-server`; verify only the tile catalog page and the nine new detail pages differ.
 - [ ] 7.3 Confirm the Rule 8 and Rule 10 sync with a script, confirm `gradle/libs.versions.toml` still reads `2.0.0`, and update `ROADMAD.md`; verify the script reports no missing entry.

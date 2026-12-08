@@ -205,7 +205,7 @@ MosaicApplication(
 
 ## What can I display with Mosaic?
 
-Everything you'd expect from a Material 3 app: text, buttons, chips, inputs, images, cards, grids, tabs, navigation bars, dialogs, snackbars, progress indicators, and more — 57 components in total, all driven entirely by the server. Browse the full catalog live in the [showcase](https://rodrigoferreira001.github.io/Mosaic/showroom/).
+Everything you'd expect from a Material 3 app: text, buttons, chips, inputs, images, cards, grids, tabs, navigation bars, dialogs, snackbars, progress indicators, and more — 86 components in total, all driven entirely by the server. Browse the full catalog live in the [showcase](https://rodrigoferreira001.github.io/Mosaic/showroom/).
 
 ## What can I do with Mosaic?
 

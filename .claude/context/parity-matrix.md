@@ -65,10 +65,39 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | Slider | inputs | 8 | 0 | 4 | parity-value-controls |
 | RangeSlider | inputs | 8 | 0 | 4 | parity-value-controls |
 | TriStateCheckbox | inputs | 5 | 0 | 1 | parity-value-controls |
+| ExtendedFloatingActionButton | buttons | 28 | 0 | 4 | parity-front-b-rest |
+| IconToggleButton | buttons | 29 | 0 | 4 | parity-front-b-rest |
+| ToggleButton | buttons | 40 | 0 | 4 | parity-front-b-rest |
+| ButtonGroup | buttons | 5 | 0 | 1 | parity-front-b-rest |
+| SingleChoiceSegmentedButtonRow | buttons | 13 | 0 | 1 | parity-front-b-rest |
+| MultiChoiceSegmentedButtonRow | buttons | 13 | 0 | 1 | parity-front-b-rest |
+| SplitButton | buttons | 15 | 7 | 2 | parity-front-b-rest |
+| FloatingActionButtonMenu | buttons | 18 | 1 | 0 | parity-front-b-rest |
+| DateRangePicker | inputs | 10 | 3 | 1 | parity-front-b-rest |
+| TimeInput | inputs | 6 | 0 | 0 | parity-front-b-rest |
+| LoadingIndicator | feedback | 3 | 0 | 1 | parity-front-b-rest |
+| ContainedLoadingIndicator | feedback | 5 | 0 | 1 | parity-front-b-rest |
+| CircularWavyProgressIndicator | feedback | 10 | 0 | 0 | parity-front-b-rest |
+| LinearWavyProgressIndicator | feedback | 11 | 0 | 0 | parity-front-b-rest |
+| VerticalPager | containers | 9 | 2 | 4 | parity-front-b-rest |
+| LazyVerticalGrid | containers | 8 | 0 | 3 | parity-front-b-rest |
+| LazyHorizontalGrid | containers | 8 | 0 | 3 | parity-front-b-rest |
+| LazyVerticalStaggeredGrid | containers | 8 | 0 | 3 | parity-front-b-rest |
+| LazyHorizontalStaggeredGrid | containers | 8 | 0 | 3 | parity-front-b-rest |
+| HorizontalCenteredHeroCarousel | containers | 8 | 0 | 2 | parity-front-b-rest |
+| DockedSearchBar | feedback | 19 | 6 | 4 | parity-front-b-rest |
+| ExpandedFullScreenSearchBar | feedback | 26 | 7 | 4 | parity-front-b-rest |
+| NavigationDrawerItem | navigation-bars | 8 | 0 | 1 | parity-front-b-rest |
+| ModalNavigationDrawer | navigation-bars | 12 | 1 | 0 | parity-front-b-rest |
+| DismissibleNavigationDrawer | navigation-bars | 11 | 1 | 0 | parity-front-b-rest |
+| PermanentNavigationDrawer | navigation-bars | 9 | 1 | 0 | parity-front-b-rest |
+| ShortNavigationBar | navigation-bars | 14 | 0 | 1 | parity-front-b-rest |
+| WideNavigationRail | navigation-bars | 18 | 1 | 1 | parity-front-b-rest |
+| FlexibleBottomAppBar | navigation-bars | 8 | 1 | 0 | parity-front-b-rest |
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (57 tiles)** | | 564 | 31 | 56 | |
+| **Total (86 tiles)** | | 944 | 62 | 105 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -1428,6 +1457,874 @@ The renderer picks the overload by `checked`, then `selected`, then the click on
 | `contentPadding` | `PaddingValues` | mapped | contentPadding |
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 
+## ExtendedFloatingActionButton
+
+Schema `ExtendedFloatingActionButtonTileSchema`, serial name `ExtendedFloatingActionButton`, package `buttons`. Fields: `text`, `icon`, `expanded`, `size`, `shape`, `containerColor`, `contentColor`, `elevation`.
+
+### `ExtendedFloatingActionButton`  ·  source: FloatingActionButton.kt:593
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `modifier` | `Modifier` | mapped | style |
+| `shape` | `Shape` | mapped | shape |
+| `containerColor` | `Color` | mapped | containerColor |
+| `contentColor` | `Color` | mapped | contentColor |
+| `elevation` | `FloatingActionButtonElevation` | mapped | elevation (`FloatingActionButtonElevationSchema`) |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable RowScope.() -> Unit` | mapped | text, icon, expanded |
+
+### `SmallExtendedFloatingActionButton`  ·  source: FloatingActionButton.kt:396
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `modifier` | `Modifier` | mapped | style |
+| `shape` | `Shape` | mapped | shape |
+| `containerColor` | `Color` | mapped | containerColor |
+| `contentColor` | `Color` | mapped | contentColor |
+| `elevation` | `FloatingActionButtonElevation` | mapped | elevation (`FloatingActionButtonElevationSchema`) |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable RowScope.() -> Unit` | mapped | text, icon, expanded |
+
+### `MediumExtendedFloatingActionButton`  ·  source: FloatingActionButton.kt:461
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `modifier` | `Modifier` | mapped | style |
+| `shape` | `Shape` | mapped | shape |
+| `containerColor` | `Color` | mapped | containerColor |
+| `contentColor` | `Color` | mapped | contentColor |
+| `elevation` | `FloatingActionButtonElevation` | mapped | elevation (`FloatingActionButtonElevationSchema`) |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable RowScope.() -> Unit` | mapped | text, icon, expanded |
+
+### `LargeExtendedFloatingActionButton`  ·  source: FloatingActionButton.kt:526
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `modifier` | `Modifier` | mapped | style |
+| `shape` | `Shape` | mapped | shape |
+| `containerColor` | `Color` | mapped | containerColor |
+| `contentColor` | `Color` | mapped | contentColor |
+| `elevation` | `FloatingActionButtonElevation` | mapped | elevation (`FloatingActionButtonElevationSchema`) |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable RowScope.() -> Unit` | mapped | text, icon, expanded |
+
+## IconToggleButton
+
+Schema `IconToggleButtonTileSchema`, serial name `IconToggleButton`, package `buttons`. Fields: `icon`, `checked`, `checkedIcon`, `enabled`, `buttonType`, `colors`, `shape`, `border`.
+
+### `IconToggleButton`  ·  source: IconButton.kt:357
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `checked` | `Boolean` | mapped | checked |
+| `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnCheck, OnUncheck, OnCheckChanged) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `colors` | `IconToggleButtonColors` | mapped | colors (`IconToggleButtonColorsSchema`) |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `shape` | `Shape` | mapped | shape |
+| `content` | `@Composable () -> Unit` | mapped | icon, checkedIcon |
+
+### `FilledIconToggleButton`  ·  source: IconButton.kt:606
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `checked` | `Boolean` | mapped | checked |
+| `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnCheck, OnUncheck, OnCheckChanged) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `shape` | `Shape` | mapped | shape |
+| `colors` | `IconToggleButtonColors` | mapped | colors (`IconToggleButtonColorsSchema`) |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable () -> Unit` | mapped | icon, checkedIcon |
+
+### `FilledTonalIconToggleButton`  ·  source: IconButton.kt:837
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `checked` | `Boolean` | mapped | checked |
+| `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnCheck, OnUncheck, OnCheckChanged) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `shape` | `Shape` | mapped | shape |
+| `colors` | `IconToggleButtonColors` | mapped | colors (`IconToggleButtonColorsSchema`) |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable () -> Unit` | mapped | icon, checkedIcon |
+
+### `OutlinedIconToggleButton`  ·  source: IconButton.kt:1088
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `checked` | `Boolean` | mapped | checked |
+| `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnCheck, OnUncheck, OnCheckChanged) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `shape` | `Shape` | mapped | shape |
+| `colors` | `IconToggleButtonColors` | mapped | colors (`IconToggleButtonColorsSchema`) |
+| `border` | `BorderStroke?` | mapped | border |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable () -> Unit` | mapped | icon, checkedIcon |
+
+## ToggleButton
+
+Schema `ToggleButtonTileSchema`, serial name `ToggleButton`, package `buttons`. Fields: `checked`, `text`, `icon`, `enabled`, `buttonType`, `shapes`, `colors`, `elevation`, `border`, `contentPadding`.
+
+Experimental: `@ExperimentalMaterial3ExpressiveApi`; the API can change with the Material 3 version.
+
+### `ToggleButton`  ·  source: ToggleButton.kt:113
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `checked` | `Boolean` | mapped | checked |
+| `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnCheck, OnUncheck, OnCheckChanged) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `shapes` | `ToggleButtonShapes` | mapped | shapes (`ToggleButtonShapesSchema`) |
+| `colors` | `ToggleButtonColors` | mapped | colors (`ToggleButtonColorsSchema`) |
+| `elevation` | `ButtonElevation?` | mapped | elevation (`ButtonElevationSchema`) |
+| `border` | `BorderStroke?` | mapped | border |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable RowScope.() -> Unit` | mapped | text, icon |
+
+### `ElevatedToggleButton`  ·  source: ToggleButton.kt:206
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `checked` | `Boolean` | mapped | checked |
+| `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnCheck, OnUncheck, OnCheckChanged) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `shapes` | `ToggleButtonShapes` | mapped | shapes (`ToggleButtonShapesSchema`) |
+| `colors` | `ToggleButtonColors` | mapped | colors (`ToggleButtonColorsSchema`) |
+| `elevation` | `ButtonElevation?` | mapped | elevation (`ButtonElevationSchema`) |
+| `border` | `BorderStroke?` | mapped | border |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable RowScope.() -> Unit` | mapped | text, icon |
+
+### `TonalToggleButton`  ·  source: ToggleButton.kt:279
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `checked` | `Boolean` | mapped | checked |
+| `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnCheck, OnUncheck, OnCheckChanged) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `shapes` | `ToggleButtonShapes` | mapped | shapes (`ToggleButtonShapesSchema`) |
+| `colors` | `ToggleButtonColors` | mapped | colors (`ToggleButtonColorsSchema`) |
+| `elevation` | `ButtonElevation?` | mapped | elevation (`ButtonElevationSchema`) |
+| `border` | `BorderStroke?` | mapped | border |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable RowScope.() -> Unit` | mapped | text, icon |
+
+### `OutlinedToggleButton`  ·  source: ToggleButton.kt:350
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `checked` | `Boolean` | mapped | checked |
+| `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnCheck, OnUncheck, OnCheckChanged) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `shapes` | `ToggleButtonShapes` | mapped | shapes (`ToggleButtonShapesSchema`) |
+| `colors` | `ToggleButtonColors` | mapped | colors (`ToggleButtonColorsSchema`) |
+| `elevation` | `ButtonElevation?` | mapped | elevation (`ButtonElevationSchema`) |
+| `border` | `BorderStroke?` | mapped | border |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable RowScope.() -> Unit` | mapped | text, icon |
+
+## ButtonGroup
+
+Schema `ButtonGroupTileSchema`, serial name `ButtonGroup`, package `buttons`. Fields: `items`, `expandedRatio`, `arrangement`, `verticalAlignment`.
+
+Experimental: `@ExperimentalMaterial3ExpressiveApi`; the API can change with the Material 3 version.
+
+### `ButtonGroup`  ·  source: ButtonGroup.kt:126
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `overflowIndicator` | `@Composable (ButtonGroupMenuState) -> Unit` | not-serializable | composable slot (the default overflow menu is used) |
+| `modifier` | `Modifier` | mapped | style |
+| `expandedRatio` | `Float` | mapped | expandedRatio |
+| `horizontalArrangement` | `Arrangement.Horizontal` | mapped | arrangement |
+| `verticalAlignment` | `Alignment.Vertical` | mapped | verticalAlignment |
+| `content` | `ButtonGroupScope.() -> Unit` | mapped | items (clickableItem, toggleableItem) |
+
+## SingleChoiceSegmentedButtonRow
+
+Schema `SingleChoiceSegmentedButtonRowTileSchema`, serial name `SingleChoiceSegmentedButtonRow`, package `buttons`. Fields: `items`, `selectedItemId`, `space`.
+
+### `SingleChoiceSegmentedButtonRow`  ·  source: SegmentedButton.kt:328
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `space` | `Dp` | mapped | space |
+| `content` | `@Composable SingleChoiceSegmentedButtonRowScope.() -> Unit` | mapped | items |
+
+### `SegmentedButton`  ·  source: SegmentedButton.kt:130
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `checked` | `Boolean` | mapped | selectedItemId |
+| `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnSegmentedButtonItemClick) |
+| `shape` | `Shape` | mapped | derived from the item position |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | item enabled |
+| `colors` | `SegmentedButtonColors` | mapped | item colors (`SegmentedButtonColorsSchema`) |
+| `border` | `BorderStroke` | mapped | item border |
+| `contentPadding` | `PaddingValues` | mapped | item contentPadding |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `icon` | `@Composable () -> Unit` | mapped | item icon |
+| `label` | `@Composable () -> Unit` | mapped | item label |
+
+## MultiChoiceSegmentedButtonRow
+
+Schema `MultiChoiceSegmentedButtonRowTileSchema`, serial name `MultiChoiceSegmentedButtonRow`, package `buttons`. Fields: `items`, `checkedItemIds`, `space`.
+
+### `MultiChoiceSegmentedButtonRow`  ·  source: SegmentedButton.kt:364
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `space` | `Dp` | mapped | space |
+| `content` | `@Composable MultiChoiceSegmentedButtonRowScope.() -> Unit` | mapped | items |
+
+### `SegmentedButton`  ·  source: SegmentedButton.kt:130
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `checked` | `Boolean` | mapped | checkedItemIds |
+| `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnSegmentedButtonItemClick, OnCheck, OnUncheck, OnCheckChanged) |
+| `shape` | `Shape` | mapped | derived from the item position |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | item enabled |
+| `colors` | `SegmentedButtonColors` | mapped | item colors (`SegmentedButtonColorsSchema`) |
+| `border` | `BorderStroke` | mapped | item border |
+| `contentPadding` | `PaddingValues` | mapped | item contentPadding |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `icon` | `@Composable () -> Unit` | mapped | item icon |
+| `label` | `@Composable () -> Unit` | mapped | item label |
+
+## SplitButton
+
+Schema `SplitButtonTileSchema`, serial name `SplitButton`, package `buttons`. Fields: `text`, `items`, `icon`, `buttonType`, `size`, `enabled`.
+
+Experimental: `@ExperimentalMaterial3ExpressiveApi`; the API can change with the Material 3 version.
+
+### `SplitButtonLayout`  ·  source: SplitButton.kt:119
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `leadingButton` | `@Composable () -> Unit` | mapped | text, icon |
+| `trailingButton` | `@Composable () -> Unit` | mapped | items |
+| `modifier` | `Modifier` | mapped | style |
+| `spacing` | `Dp` | missing | later change |
+
+### `LeadingButton`  ·  source: SplitButton.kt:653
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `shapes` | `SplitButtonShapes` | mapped | size |
+| `colors` | `ButtonColors` | missing | later change (the variant is carried by buttonType) |
+| `elevation` | `ButtonElevation?` | missing | later change |
+| `border` | `BorderStroke?` | missing | later change |
+| `contentPadding` | `PaddingValues` | mapped | size |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable RowScope.() -> Unit` | mapped | text, icon |
+
+### `TrailingButton`  ·  source: SplitButton.kt:733
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `shapes` | `SplitButtonShapes` | mapped | size |
+| `colors` | `ButtonColors` | missing | later change (the variant is carried by buttonType) |
+| `elevation` | `ButtonElevation?` | missing | later change |
+| `border` | `BorderStroke?` | missing | later change |
+| `contentPadding` | `PaddingValues` | mapped | size |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `content` | `@Composable RowScope.() -> Unit` | mapped | text, icon |
+
+## FloatingActionButtonMenu
+
+Schema `FloatingActionButtonMenuTileSchema`, serial name `FloatingActionButtonMenu`, package `buttons`. Fields: `icon`, `items`, `checkedIcon`, `expanded`, `itemsAlignment`, `buttonContainerColor`, `buttonCheckedContainerColor`, `size`.
+
+Experimental: `@ExperimentalMaterial3ExpressiveApi`; the API can change with the Material 3 version.
+
+### `FloatingActionButtonMenu`  ·  source: FloatingActionButtonMenu.kt:114
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `expanded` | `Boolean` | mapped | expanded |
+| `button` | `@Composable () -> Unit` | mapped | icon, checkedIcon |
+| `modifier` | `Modifier` | mapped | style |
+| `horizontalAlignment` | `Alignment.Horizontal` | mapped | itemsAlignment |
+| `content` | `@Composable FloatingActionButtonMenuScope.() -> Unit` | mapped | items |
+
+### `ToggleFloatingActionButton`  ·  source: FloatingActionButtonMenu.kt:441
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `checked` | `Boolean` | mapped | expanded |
+| `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnCheck, OnUncheck) |
+| `modifier` | `Modifier` | mapped | style |
+| `containerColor` | `(Float) -> Color` | mapped | buttonContainerColor, buttonCheckedContainerColor (toggle) / item containerColor |
+| `contentAlignment` | `Alignment` | missing | later change |
+| `containerSize` | `(Float) -> Dp` | mapped | size |
+| `containerCornerRadius` | `(Float) -> Dp` | mapped | size |
+| `content` | `@Composable ToggleFloatingActionButtonScope.() -> Unit` | mapped | items |
+
+### `FloatingActionButtonMenuItem`  ·  source: FloatingActionButtonMenu.kt:329
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `onClick` | `() -> Unit` | mapped | events (OnFabMenuItemClick) |
+| `text` | `@Composable () -> Unit` | mapped | item label |
+| `icon` | `@Composable () -> Unit` | mapped | item icon |
+| `modifier` | `Modifier` | mapped | style |
+| `containerColor` | `Color` | mapped | buttonContainerColor, buttonCheckedContainerColor (toggle) / item containerColor |
+| `contentColor` | `Color` | mapped | item contentColor |
+
+## DateRangePicker
+
+Schema `DateRangePickerTileSchema`, serial name `DateRangePicker`, package `inputs`. Fields: `startDate`, `endDate`, `displayMode`, `yearRange`, `colors`, `title`, `headline`, `showModeToggle`.
+
+### `DateRangePicker`  ·  source: DateRangePicker.kt:105
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `state` | `DateRangePickerState` | mapped | startDate, endDate, displayMode |
+| `modifier` | `Modifier` | mapped | style |
+| `dateFormatter` | `DatePickerFormatter` | missing | later change |
+| `colors` | `DatePickerColors` | mapped | colors |
+| `title` | `(@Composable () -> Unit)?` | mapped | title |
+| `headline` | `(@Composable () -> Unit)?` | mapped | headline |
+| `showModeToggle` | `Boolean` | mapped | showModeToggle |
+| `focusRequester` | `FocusRequester?` | not-serializable | focus requester |
+
+### `rememberDateRangePickerState`  ·  source: DateRangePicker.kt:288
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `initialSelectedStartDateMillis` | `Long?` | mapped | startDate |
+| `initialSelectedEndDateMillis` | `Long?` | mapped | endDate |
+| `initialDisplayedMonthMillis` | `Long?` | missing | later change |
+| `yearRange` | `IntRange` | mapped | yearRange |
+| `initialDisplayMode` | `DisplayMode` | mapped | displayMode |
+| `selectableDates` | `SelectableDates` | missing | later change |
+
+## TimeInput
+
+Schema `TimeInputTileSchema`, serial name `TimeInput`, package `inputs`. Fields: `time`, `is24Hour`, `colors`.
+
+### `TimeInput`  ·  source: TimePicker.kt:298
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `state` | `TimePickerState` | mapped | time, is24Hour |
+| `modifier` | `Modifier` | mapped | style |
+| `colors` | `TimePickerColors` | mapped | colors |
+
+### `rememberTimePickerState`  ·  source: TimePicker.kt:846
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `initialHour` | `Int` | mapped | time |
+| `initialMinute` | `Int` | mapped | time |
+| `is24Hour` | `Boolean` | mapped | is24Hour |
+
+## LoadingIndicator
+
+Schema `LoadingIndicatorTileSchema`, serial name `LoadingIndicator`, package `progress`. Fields: `progress`, `color`.
+
+Experimental: `@ExperimentalMaterial3ExpressiveApi`; the API can change with the Material 3 version.
+
+### `LoadingIndicator`  ·  source: LoadingIndicator.kt:96
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `progress` | `() -> Float` | mapped | progress |
+| `modifier` | `Modifier` | mapped | style |
+| `color` | `Color` | mapped | color |
+| `polygons` | `List<RoundedPolygon>` | not-serializable | polygon list (`RoundedPolygon`) |
+
+## ContainedLoadingIndicator
+
+Schema `ContainedLoadingIndicatorTileSchema`, serial name `ContainedLoadingIndicator`, package `progress`. Fields: `progress`, `containerColor`, `indicatorColor`, `containerShape`.
+
+Experimental: `@ExperimentalMaterial3ExpressiveApi`; the API can change with the Material 3 version.
+
+### `ContainedLoadingIndicator`  ·  source: LoadingIndicator.kt:178
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `progress` | `() -> Float` | mapped | progress |
+| `modifier` | `Modifier` | mapped | style |
+| `containerColor` | `Color` | mapped | containerColor |
+| `indicatorColor` | `Color` | mapped | indicatorColor |
+| `containerShape` | `Shape` | mapped | containerShape |
+| `polygons` | `List<RoundedPolygon>` | not-serializable | polygon list (`RoundedPolygon`) |
+
+## CircularWavyProgressIndicator
+
+Schema `CircularWavyProgressIndicatorTileSchema`, serial name `CircularWavyProgressIndicator`, package `progress`. Fields: `progress`, `color`, `trackColor`, `strokeWidth`, `trackStrokeWidth`, `gapSize`, `amplitude`, `wavelength`, `waveSpeed`.
+
+Experimental: `@ExperimentalMaterial3ExpressiveApi`; the API can change with the Material 3 version.
+
+### `CircularWavyProgressIndicator`  ·  source: WavyProgressIndicator.kt:278
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `progress` | `() -> Float` | mapped | progress |
+| `modifier` | `Modifier` | mapped | style |
+| `color` | `Color` | mapped | color |
+| `trackColor` | `Color` | mapped | trackColor |
+| `stroke` | `Stroke` | mapped | strokeWidth (the cap keeps the Compose default) |
+| `trackStroke` | `Stroke` | mapped | trackStrokeWidth (the cap keeps the Compose default) |
+| `gapSize` | `Dp` | mapped | gapSize |
+| `amplitude` | `(progress: Float) -> Float` | mapped | amplitude |
+| `wavelength` | `Dp` | mapped | wavelength |
+| `waveSpeed` | `Dp` | mapped | waveSpeed |
+
+## LinearWavyProgressIndicator
+
+Schema `LinearWavyProgressIndicatorTileSchema`, serial name `LinearWavyProgressIndicator`, package `progress`. Fields: `progress`, `color`, `trackColor`, `strokeWidth`, `trackStrokeWidth`, `gapSize`, `amplitude`, `wavelength`, `waveSpeed`, `stopSize`.
+
+Experimental: `@ExperimentalMaterial3ExpressiveApi`; the API can change with the Material 3 version.
+
+### `LinearWavyProgressIndicator`  ·  source: WavyProgressIndicator.kt:97
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `progress` | `() -> Float` | mapped | progress |
+| `modifier` | `Modifier` | mapped | style |
+| `color` | `Color` | mapped | color |
+| `trackColor` | `Color` | mapped | trackColor |
+| `stroke` | `Stroke` | mapped | strokeWidth (the cap keeps the Compose default) |
+| `trackStroke` | `Stroke` | mapped | trackStrokeWidth (the cap keeps the Compose default) |
+| `gapSize` | `Dp` | mapped | gapSize |
+| `stopSize` | `Dp` | mapped | stopSize |
+| `amplitude` | `(progress: Float) -> Float` | mapped | amplitude |
+| `wavelength` | `Dp` | mapped | wavelength |
+| `waveSpeed` | `Dp` | mapped | waveSpeed |
+
+## VerticalPager
+
+Schema `VerticalPagerTileSchema`, serial name `VerticalPager`, package `grouping`. Fields: `tiles`, `pageSize`, `pageSpacing`, `contentPadding`, `beyondViewportPageCount`, `horizontalAlignment`, `userScrollEnabled`, `reverseLayout`.
+
+### `VerticalPager`  ·  source: Pager (foundation) · unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `state` | `PagerState` | not-serializable | hoisted state |
+| `modifier` | `Modifier` | mapped | style |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `pageSize` | `PageSize` | mapped | pageSize |
+| `beyondViewportPageCount` | `Int` | mapped | beyondViewportPageCount |
+| `pageSpacing` | `Dp` | mapped | pageSpacing |
+| `horizontalAlignment` | `Alignment.Horizontal` | mapped | horizontalAlignment |
+| `flingBehavior` | `TargetedFlingBehavior` | not-serializable | fling behavior |
+| `userScrollEnabled` | `Boolean` | mapped | userScrollEnabled |
+| `reverseLayout` | `Boolean` | mapped | reverseLayout |
+| `key` | `((index: Int) -> Any)?` | missing | later change |
+| `pageNestedScrollConnection` | `NestedScrollConnection` | not-serializable | nested scroll connection |
+| `snapPosition` | `SnapPosition` | missing | later change |
+| `overscrollEffect` | `OverscrollEffect?` | not-serializable | overscroll effect |
+| `pageContent` | `@Composable PagerScope.(page: Int) -> Unit` | mapped | tiles |
+
+## LazyVerticalGrid
+
+Schema `LazyVerticalGridTileSchema`, serial name `LazyVerticalGrid`, package `grouping`. Fields: `tiles`, `columns`, `filterChildrenByTerm`, `contentPadding`, `verticalSpacing`, `horizontalSpacing`, `reverseLayout`, `userScrollEnabled`.
+
+### `LazyVerticalGrid`  ·  source: Grid (foundation) · unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `columns` | `GridCells` | mapped | columns |
+| `modifier` | `Modifier` | mapped | style |
+| `state` | `LazyGridState` | not-serializable | hoisted state |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `reverseLayout` | `Boolean` | mapped | reverseLayout |
+| `verticalArrangement` | `Arrangement.Vertical` | mapped | verticalSpacing |
+| `horizontalArrangement` | `Arrangement.Horizontal` | mapped | horizontalSpacing |
+| `flingBehavior` | `FlingBehavior` | not-serializable | fling behavior |
+| `userScrollEnabled` | `Boolean` | mapped | userScrollEnabled |
+| `overscrollEffect` | `OverscrollEffect?` | not-serializable | overscroll effect |
+| `content` | `LazyGridScope.() -> Unit` | mapped | tiles |
+
+## LazyHorizontalGrid
+
+Schema `LazyHorizontalGridTileSchema`, serial name `LazyHorizontalGrid`, package `grouping`. Fields: `tiles`, `rows`, `filterChildrenByTerm`, `contentPadding`, `verticalSpacing`, `horizontalSpacing`, `reverseLayout`, `userScrollEnabled`.
+
+### `LazyHorizontalGrid`  ·  source: Grid (foundation) · unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `rows` | `GridCells` | mapped | rows |
+| `modifier` | `Modifier` | mapped | style |
+| `state` | `LazyGridState` | not-serializable | hoisted state |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `reverseLayout` | `Boolean` | mapped | reverseLayout |
+| `verticalArrangement` | `Arrangement.Vertical` | mapped | verticalSpacing |
+| `horizontalArrangement` | `Arrangement.Horizontal` | mapped | horizontalSpacing |
+| `flingBehavior` | `FlingBehavior` | not-serializable | fling behavior |
+| `userScrollEnabled` | `Boolean` | mapped | userScrollEnabled |
+| `overscrollEffect` | `OverscrollEffect?` | not-serializable | overscroll effect |
+| `content` | `LazyGridScope.() -> Unit` | mapped | tiles |
+
+## LazyVerticalStaggeredGrid
+
+Schema `LazyVerticalStaggeredGridTileSchema`, serial name `LazyVerticalStaggeredGrid`, package `grouping`. Fields: `tiles`, `columns`, `filterChildrenByTerm`, `contentPadding`, `verticalSpacing`, `horizontalSpacing`, `reverseLayout`, `userScrollEnabled`.
+
+### `LazyVerticalStaggeredGrid`  ·  source: StaggeredGrid (foundation) · unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `columns` | `StaggeredGridCells` | mapped | columns |
+| `modifier` | `Modifier` | mapped | style |
+| `state` | `LazyGridState` | not-serializable | hoisted state |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `reverseLayout` | `Boolean` | mapped | reverseLayout |
+| `verticalItemSpacing` | `Dp` | mapped | verticalSpacing |
+| `horizontalArrangement` | `Arrangement.Horizontal` | mapped | horizontalSpacing |
+| `flingBehavior` | `FlingBehavior` | not-serializable | fling behavior |
+| `userScrollEnabled` | `Boolean` | mapped | userScrollEnabled |
+| `overscrollEffect` | `OverscrollEffect?` | not-serializable | overscroll effect |
+| `content` | `LazyGridScope.() -> Unit` | mapped | tiles |
+
+## LazyHorizontalStaggeredGrid
+
+Schema `LazyHorizontalStaggeredGridTileSchema`, serial name `LazyHorizontalStaggeredGrid`, package `grouping`. Fields: `tiles`, `rows`, `filterChildrenByTerm`, `contentPadding`, `verticalSpacing`, `horizontalSpacing`, `reverseLayout`, `userScrollEnabled`.
+
+### `LazyHorizontalStaggeredGrid`  ·  source: StaggeredGrid (foundation) · unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `rows` | `StaggeredGridCells` | mapped | rows |
+| `modifier` | `Modifier` | mapped | style |
+| `state` | `LazyGridState` | not-serializable | hoisted state |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `reverseLayout` | `Boolean` | mapped | reverseLayout |
+| `verticalArrangement` | `Arrangement.Vertical` | mapped | verticalSpacing |
+| `horizontalItemSpacing` | `Dp` | mapped | horizontalSpacing |
+| `flingBehavior` | `FlingBehavior` | not-serializable | fling behavior |
+| `userScrollEnabled` | `Boolean` | mapped | userScrollEnabled |
+| `overscrollEffect` | `OverscrollEffect?` | not-serializable | overscroll effect |
+| `content` | `LazyGridScope.() -> Unit` | mapped | tiles |
+
+## HorizontalCenteredHeroCarousel
+
+Schema `HorizontalCenteredHeroCarouselTileSchema`, serial name `HorizontalCenteredHeroCarousel`, package `grouping`. Fields: `tiles`, `maxItemWidth`, `itemSpacing`, `contentPadding`, `userScrollEnabled`, `minSmallItemWidth`, `maxSmallItemWidth`.
+
+### `HorizontalCenteredHeroCarousel`  ·  source: Carousel.kt:242
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `state` | `CarouselState` | not-serializable | hoisted state |
+| `modifier` | `Modifier` | mapped | style |
+| `maxItemWidth` | `Dp` | mapped | maxItemWidth |
+| `itemSpacing` | `Dp` | mapped | itemSpacing |
+| `flingBehavior` | `TargetedFlingBehavior` | not-serializable | fling behavior |
+| `userScrollEnabled` | `Boolean` | mapped | userScrollEnabled |
+| `minSmallItemWidth` | `Dp` | mapped | minSmallItemWidth |
+| `maxSmallItemWidth` | `Dp` | mapped | maxSmallItemWidth |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `content` | `@Composable CarouselItemScope.(itemIndex: Int) -> Unit` | mapped | tiles |
+
+## DockedSearchBar
+
+Schema `DockedSearchBarTileSchema`, serial name `DockedSearchBar`, package `search`. Fields: `query`, `placeholder`, `leadingIcon`, `trailingIcon`, `clearIconStyle`, `containerColor`, `dividerColor`, `tonalElevation`, `shadowElevation`, `suggestions`, `expanded`, `enabled`, `shape`.
+
+### `DockedSearchBar`  ·  source: SearchBar.kt:1043
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `inputField` | `@Composable () -> Unit` | mapped | query, placeholder, leadingIcon, trailingIcon, clearIconStyle, enabled |
+| `expanded` | `Boolean` | mapped | expanded |
+| `onExpandedChange` | `(Boolean) -> Unit` | mapped | events (OnSearchBarExpand, OnSearchBarCollapse) |
+| `modifier` | `Modifier` | mapped | style |
+| `shape` | `Shape` | mapped | shape |
+| `colors` | `SearchBarColors` | mapped | containerColor, dividerColor |
+| `tonalElevation` | `Dp` | mapped | tonalElevation |
+| `shadowElevation` | `Dp` | mapped | shadowElevation |
+| `content` | `@Composable ColumnScope.() -> Unit` | mapped | suggestions |
+
+### `InputField`  ·  source: SearchBar.kt:2087
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `textFieldState` | `TextFieldState` | mapped | query |
+| `searchBarState` | `SearchBarState` | mapped | expanded |
+| `onSearch` | `(String) -> Unit` | mapped | events (OnSearch) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `readOnly` | `Boolean` | missing | later change |
+| `textStyle` | `TextStyle` | missing | later change |
+| `placeholder` | `@Composable (() -> Unit)?` | mapped | placeholder |
+| `leadingIcon` | `@Composable (() -> Unit)?` | mapped | leadingIcon |
+| `trailingIcon` | `@Composable (() -> Unit)?` | mapped | trailingIcon |
+| `prefix` | `@Composable (() -> Unit)?` | missing | later change |
+| `suffix` | `@Composable (() -> Unit)?` | missing | later change |
+| `inputTransformation` | `InputTransformation?` | not-serializable | input transformation |
+| `outputTransformation` | `OutputTransformation?` | not-serializable | output transformation |
+| `scrollState` | `ScrollState` | not-serializable | scroll state |
+| `shape` | `Shape` | mapped | shape |
+| `colors` | `TextFieldColors` | mapped | containerColor, dividerColor |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `keyboardOptions` | `KeyboardOptions` | missing | later change |
+| `lineLimits` | `TextFieldLineLimits` | missing | later change |
+
+## ExpandedFullScreenSearchBar
+
+Schema `ExpandedFullScreenSearchBarTileSchema`, serial name `ExpandedFullScreenSearchBar`, package `search`. Fields: `query`, `placeholder`, `leadingIcon`, `trailingIcon`, `clearIconStyle`, `containerColor`, `dividerColor`, `tonalElevation`, `shadowElevation`, `suggestions`, `expanded`, `enabled`, `collapsedShape`, `dismissOnBackPress`, `dismissOnClickOutside`.
+
+### `ExpandedFullScreenSearchBar`  ·  source: SearchBar.kt:613
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `state` | `SearchBarState` | mapped | expanded |
+| `inputField` | `@Composable () -> Unit` | mapped | query, placeholder, leadingIcon, trailingIcon, clearIconStyle, enabled |
+| `modifier` | `Modifier` | mapped | style |
+| `collapsedShape` | `Shape` | mapped | collapsedShape |
+| `colors` | `SearchBarColors` | mapped | containerColor, dividerColor |
+| `tonalElevation` | `Dp` | mapped | tonalElevation |
+| `shadowElevation` | `Dp` | mapped | shadowElevation |
+| `windowInsets` | `@Composable () -> WindowInsets` | missing | later change |
+| `properties` | `DialogProperties` | mapped | dismissOnBackPress, dismissOnClickOutside |
+| `content` | `@Composable ColumnScope.() -> Unit` | mapped | suggestions |
+
+### `SearchBar`  ·  source: SearchBar.kt:259
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `state` | `SearchBarState` | mapped | expanded |
+| `inputField` | `@Composable () -> Unit` | mapped | query, placeholder, leadingIcon, trailingIcon, clearIconStyle, enabled |
+| `modifier` | `Modifier` | mapped | style |
+| `shape` | `Shape` | mapped | collapsedShape |
+| `colors` | `SearchBarColors` | mapped | containerColor, dividerColor |
+| `tonalElevation` | `Dp` | mapped | tonalElevation |
+| `shadowElevation` | `Dp` | mapped | shadowElevation |
+
+### `InputField`  ·  source: SearchBar.kt:2087
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `textFieldState` | `TextFieldState` | mapped | query |
+| `searchBarState` | `SearchBarState` | mapped | expanded |
+| `onSearch` | `(String) -> Unit` | mapped | events (OnSearch) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `readOnly` | `Boolean` | missing | later change |
+| `textStyle` | `TextStyle` | missing | later change |
+| `placeholder` | `@Composable (() -> Unit)?` | mapped | placeholder |
+| `leadingIcon` | `@Composable (() -> Unit)?` | mapped | leadingIcon |
+| `trailingIcon` | `@Composable (() -> Unit)?` | mapped | trailingIcon |
+| `prefix` | `@Composable (() -> Unit)?` | missing | later change |
+| `suffix` | `@Composable (() -> Unit)?` | missing | later change |
+| `inputTransformation` | `InputTransformation?` | not-serializable | input transformation |
+| `outputTransformation` | `OutputTransformation?` | not-serializable | output transformation |
+| `scrollState` | `ScrollState` | not-serializable | scroll state |
+| `shape` | `Shape` | mapped | collapsedShape |
+| `colors` | `TextFieldColors` | mapped | containerColor, dividerColor |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `keyboardOptions` | `KeyboardOptions` | missing | later change |
+| `lineLimits` | `TextFieldLineLimits` | missing | later change |
+
+## NavigationDrawerItem
+
+Schema `NavigationDrawerItemTileSchema`, serial name `NavigationDrawerItem`, package `navigation`. Fields: `label`, `selected`, `icon`, `badge`, `shape`, `colors`.
+
+### `NavigationDrawerItem`  ·  source: NavigationDrawer.kt:1122
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `label` | `@Composable () -> Unit` | mapped | label |
+| `selected` | `Boolean` | mapped | selected |
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `modifier` | `Modifier` | mapped | style |
+| `icon` | `(@Composable () -> Unit)?` | mapped | icon |
+| `badge` | `(@Composable () -> Unit)?` | mapped | badge |
+| `shape` | `Shape` | mapped | shape |
+| `colors` | `NavigationDrawerItemColors` | mapped | colors |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+## ModalNavigationDrawer
+
+Schema `ModalNavigationDrawerTileSchema`, serial name `ModalNavigationDrawer`, package `navigation`. Fields: `drawerContent`, `content`, `opened`, `gesturesEnabled`, `scrimColor`, `drawerShape`, `drawerContainerColor`, `drawerContentColor`, `drawerTonalElevation`.
+
+### `ModalNavigationDrawer`  ·  source: NavigationDrawer.kt:334
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `drawerContent` | `@Composable () -> Unit` | mapped | drawerContent |
+| `modifier` | `Modifier` | mapped | style |
+| `drawerState` | `DrawerState` | mapped | opened |
+| `gesturesEnabled` | `Boolean` | mapped | gesturesEnabled |
+| `scrimColor` | `Color` | mapped | scrimColor |
+| `content` | `@Composable () -> Unit` | mapped | content |
+
+### `ModalDrawerSheet`  ·  source: NavigationDrawer.kt:644
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `drawerShape` | `Shape` | mapped | drawerShape |
+| `drawerContainerColor` | `Color` | mapped | drawerContainerColor |
+| `drawerContentColor` | `Color` | mapped | drawerContentColor |
+| `drawerTonalElevation` | `Dp` | mapped | drawerTonalElevation |
+| `windowInsets` | `WindowInsets` | missing | later change |
+| `content` | `@Composable ColumnScope.() -> Unit` | mapped | content |
+
+## DismissibleNavigationDrawer
+
+Schema `DismissibleNavigationDrawerTileSchema`, serial name `DismissibleNavigationDrawer`, package `navigation`. Fields: `drawerContent`, `content`, `opened`, `gesturesEnabled`, `drawerShape`, `drawerContainerColor`, `drawerContentColor`, `drawerTonalElevation`.
+
+### `DismissibleNavigationDrawer`  ·  source: NavigationDrawer.kt:488
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `drawerContent` | `@Composable () -> Unit` | mapped | drawerContent |
+| `modifier` | `Modifier` | mapped | style |
+| `drawerState` | `DrawerState` | mapped | opened |
+| `gesturesEnabled` | `Boolean` | mapped | gesturesEnabled |
+| `content` | `@Composable () -> Unit` | mapped | content |
+
+### `DismissibleDrawerSheet`  ·  source: NavigationDrawer.kt:733
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `drawerShape` | `Shape` | mapped | drawerShape |
+| `drawerContainerColor` | `Color` | mapped | drawerContainerColor |
+| `drawerContentColor` | `Color` | mapped | drawerContentColor |
+| `drawerTonalElevation` | `Dp` | mapped | drawerTonalElevation |
+| `windowInsets` | `WindowInsets` | missing | later change |
+| `content` | `@Composable ColumnScope.() -> Unit` | mapped | content |
+
+## PermanentNavigationDrawer
+
+Schema `PermanentNavigationDrawerTileSchema`, serial name `PermanentNavigationDrawer`, package `navigation`. Fields: `drawerContent`, `content`, `drawerShape`, `drawerContainerColor`, `drawerContentColor`, `drawerTonalElevation`.
+
+### `PermanentNavigationDrawer`  ·  source: NavigationDrawer.kt:612
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `drawerContent` | `@Composable () -> Unit` | mapped | drawerContent |
+| `modifier` | `Modifier` | mapped | style |
+| `content` | `@Composable () -> Unit` | mapped | content |
+
+### `PermanentDrawerSheet`  ·  source: NavigationDrawer.kt:818
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `drawerShape` | `Shape` | mapped | drawerShape |
+| `drawerContainerColor` | `Color` | mapped | drawerContainerColor |
+| `drawerContentColor` | `Color` | mapped | drawerContentColor |
+| `drawerTonalElevation` | `Dp` | mapped | drawerTonalElevation |
+| `windowInsets` | `WindowInsets` | missing | later change |
+| `content` | `@Composable ColumnScope.() -> Unit` | mapped | content |
+
+## ShortNavigationBar
+
+Schema `ShortNavigationBarTileSchema`, serial name `ShortNavigationBar`, package `navigation`. Fields: `items`, `selectedItemId`, `containerColor`, `contentColor`, `containerInsets`, `arrangement`, `iconPosition`, `itemColors`.
+
+Experimental: `@ExperimentalMaterial3ExpressiveApi`; the API can change with the Material 3 version.
+
+### `ShortNavigationBar`  ·  source: ShortNavigationBar.kt:96
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `containerColor` | `Color` | mapped | containerColor |
+| `contentColor` | `Color` | mapped | contentColor |
+| `windowInsets` | `WindowInsets` | mapped | containerInsets |
+| `arrangement` | `ShortNavigationBarArrangement` | mapped | arrangement |
+| `content` | `@Composable () -> Unit` | mapped | items |
+
+### `ShortNavigationBarItem`  ·  source: ShortNavigationBar.kt:212
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `selected` | `Boolean` | mapped | selectedItemId |
+| `onClick` | `() -> Unit` | mapped | events (OnNavigationBarItemClick) |
+| `icon` | `@Composable () -> Unit` | mapped | item icon, selectedIcon, badgeText |
+| `label` | `@Composable (() -> Unit)?` | mapped | item label |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | item enabled |
+| `iconPosition` | `NavigationItemIconPosition` | mapped | iconPosition |
+| `colors` | `NavigationItemColors` | mapped | itemColors (`NavigationItemColorsSchema`) |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+## WideNavigationRail
+
+Schema `WideNavigationRailTileSchema`, serial name `WideNavigationRail`, package `navigation`. Fields: `items`, `selectedItemId`, `expanded`, `header`, `shape`, `colors`, `itemColors`, `containerInsets`, `arrangement`, `contentPadding`, `iconPosition`.
+
+Experimental: `@ExperimentalMaterial3ExpressiveApi`; the API can change with the Material 3 version.
+
+### `WideNavigationRail`  ·  source: WideNavigationRail.kt:163
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `state` | `WideNavigationRailState` | mapped | expanded |
+| `shape` | `Shape` | mapped | shape |
+| `colors` | `WideNavigationRailColors` | mapped | colors (`WideNavigationRailColorsSchema`) / itemColors (`NavigationItemColorsSchema`) |
+| `header` | `@Composable (() -> Unit)?` | mapped | header |
+| `windowInsets` | `WindowInsets` | mapped | containerInsets |
+| `arrangement` | `Arrangement.Vertical` | mapped | arrangement |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `content` | `@Composable () -> Unit` | mapped | items |
+
+### `WideNavigationRailItem`  ·  source: WideNavigationRail.kt:842
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `selected` | `Boolean` | mapped | selectedItemId |
+| `onClick` | `() -> Unit` | mapped | events (OnNavigationRailItemClick) |
+| `icon` | `@Composable () -> Unit` | mapped | item icon, selectedIcon, badgeText |
+| `label` | `@Composable (() -> Unit)?` | mapped | item label |
+| `railExpanded` | `Boolean` | mapped | expanded |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | item enabled |
+| `iconPosition` | `NavigationItemIconPosition` | mapped | iconPosition |
+| `colors` | `NavigationItemColors` | mapped | colors (`WideNavigationRailColorsSchema`) / itemColors (`NavigationItemColorsSchema`) |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+| `indicatorPadding` | `PaddingValues` | missing | later change |
+
+## FlexibleBottomAppBar
+
+Schema `FlexibleBottomAppBarTileSchema`, serial name `FlexibleBottomAppBar`, package `app_bars`. Fields: `content`, `containerColor`, `contentColor`, `contentPadding`, `horizontalArrangement`, `expandedHeight`, `containerInsets`.
+
+Experimental: `@ExperimentalMaterial3ExpressiveApi`; the API can change with the Material 3 version.
+
+### `FlexibleBottomAppBar`  ·  source: AppBar.kt:1248
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `containerColor` | `Color` | mapped | containerColor |
+| `contentColor` | `Color` | mapped | contentColor |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `horizontalArrangement` | `Arrangement.Horizontal` | mapped | horizontalArrangement |
+| `expandedHeight` | `Dp` | mapped | expandedHeight |
+| `windowInsets` | `WindowInsets` | mapped | containerInsets |
+| `scrollBehavior` | `BottomAppBarScrollBehavior?` | missing | later change |
+| `content` | `@Composable RowScope.() -> Unit` | mapped | content |
+
 ## NestedNavigationGraph
 
 Schema `NestedNavigationGraphTileSchema`, serial name `NestedNavigationGraph`, package `navigation`. Fields: `navigatorId`, `entries`, `startEntryId`, `defaultTransition`, `defaultPopTransition`, `defaultPredictivePopTransition`.
@@ -1444,7 +2341,7 @@ Mosaic-only: listens to system broadcasts; renders a `Box` for its `tiles`.
 
 Renderer `ScreenTileRenderer` (internal).
 
-Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss* events drive them. Counts below are not part of the 57 tiles.
+Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss* events drive them. Counts below are not part of the 86 tiles.
 
 ### `BasicAlertDialog`  ·  source: AlertDialog.kt:139
 
@@ -1545,59 +2442,26 @@ Overloads of composables the tiles already use that take Expressive types (marke
 | `TimePicker` | `shapes` |
 | `DropdownMenuItem` | `checked`, `checkedLeadingIcon`, `horizontalArrangement`, `onCheckedChange`, `selected`, `selectedLeadingIcon`, `shapes`, `supportingText` |
 
-Expressive components with no tile (see the next section): `ButtonGroup`, `ToggleButton` family, `SplitButtonLayout`, `ShortNavigationBar`, `WideNavigationRail`, `FlexibleBottomAppBar`, `HorizontalFloatingToolbar`, `VerticalFloatingToolbar`, `FloatingActionButtonMenu`, `LoadingIndicator`, `ContainedLoadingIndicator`, `CircularWavyProgressIndicator`, `LinearWavyProgressIndicator`, `HorizontalCenteredHeroCarousel`.
+Expressive components with no tile (see the next section): `HorizontalFloatingToolbar`, `VerticalFloatingToolbar`. The other expressive components now have a tile; their sections above mark the experimental API.
 
 ## Material 3 components without a tile
 
-Candidates for front B of the roadmap. The list is a fact sheet, not a decision: which ones to build is asked before each front-B change. `Params` is the parameter count of the first non-deprecated overload.
+What is left of front B after `parity-front-b-rest`. The list is a fact sheet, not a decision. `Params` is the parameter count of the first non-deprecated overload. `AlertDialog`, `ModalBottomSheet` and `BottomSheetScaffold` are not tiles on purpose: the `Display*` events open the dialog and the sheets (see the screen overlays section). `Scaffold` is not built: the screen already composes the app bars, the content and the overlays. `SecureTextField` stays pending, and `SearchBar` is the tile that already exists.
 
 | Composable | Source | Params | Experimental |
 |---|---|---|---|
 | `VerticalSlider` | Slider.kt:442 | 8 | yes |
-| `SingleChoiceSegmentedButtonRow` | SegmentedButton.kt:327 | 3 | no |
-| `MultiChoiceSegmentedButtonRow` | SegmentedButton.kt:363 | 3 | no |
-| `SegmentedButton` | SegmentedButton.kt:129 | 11 | no |
-| `ExtendedFloatingActionButton` | FloatingActionButton.kt:592 | 8 | no |
-| `SmallExtendedFloatingActionButton` | FloatingActionButton.kt:395 | 8 | no |
-| `MediumExtendedFloatingActionButton` | FloatingActionButton.kt:460 | 8 | no |
-| `LargeExtendedFloatingActionButton` | FloatingActionButton.kt:525 | 8 | no |
-| `ToggleButton` | ToggleButton.kt:111 | 11 | yes |
-| `TonalToggleButton` | ToggleButton.kt:277 | 11 | yes |
-| `OutlinedToggleButton` | ToggleButton.kt:348 | 11 | yes |
-| `ElevatedToggleButton` | ToggleButton.kt:204 | 11 | yes |
-| `ButtonGroup` | ButtonGroup.kt:125 | 5 | no |
-| `SplitButtonLayout` | SplitButton.kt:118 | 4 | no |
-| `DateRangePicker` | DateRangePicker.kt:104 | 8 | no |
 | `SecureTextField` | SecureTextField.kt:126 | 23 | yes |
-| `LoadingIndicator` | LoadingIndicator.kt:95 | 4 | no |
-| `ContainedLoadingIndicator` | LoadingIndicator.kt:177 | 6 | no |
-| `CircularWavyProgressIndicator` | WavyProgressIndicator.kt:277 | 10 | no |
-| `LinearWavyProgressIndicator` | WavyProgressIndicator.kt:96 | 11 | no |
 | `AlertDialog` | AlertDialog.kt:95 | 14 | no |
 | `ModalBottomSheet` | ModalBottomSheet.kt:96 | 14 | no |
 | `BottomSheetScaffold` | BottomSheetScaffold.kt:116 | 17 | no |
-| `NavigationDrawerItem` | NavigationDrawer.kt:1121 | 9 | no |
-| `PermanentNavigationDrawer` | NavigationDrawer.kt:611 | 3 | no |
-| `DismissibleNavigationDrawer` | NavigationDrawer.kt:487 | 5 | no |
-| `ModalNavigationDrawer` | NavigationDrawer.kt:333 | 6 | no |
 | `Scaffold` | Scaffold.kt:86 | 10 | no |
-| `TimeInput` | TimePicker.kt:297 | 3 | no |
 | `SearchBar` | SearchBar.kt:258 | 7 | no |
-| `DockedSearchBar` | SearchBar.kt:1042 | 9 | no |
-| `ExpandedFullScreenSearchBar` | SearchBar.kt:612 | 10 | no |
-| `ShortNavigationBar` | ShortNavigationBar.kt:94 | 6 | no |
-| `ShortNavigationBarItem` | ShortNavigationBar.kt:211 | 9 | no |
-| `WideNavigationRail` | WideNavigationRail.kt:161 | 9 | no |
-| `WideNavigationRailItem` | WideNavigationRail.kt:841 | 11 | no |
-| `FlexibleBottomAppBar` | AppBar.kt:1247 | 9 | no |
 | `HorizontalFloatingToolbar` | FloatingToolbar.kt:172 | 11 | no |
 | `VerticalFloatingToolbar` | FloatingToolbar.kt:403 | 11 | no |
-| `FloatingActionButtonMenu` | FloatingActionButtonMenu.kt:113 | 5 | no |
-| `ToggleFloatingActionButton` | FloatingActionButtonMenu.kt:440 | 8 | no |
 | `RichTooltip` | Tooltip.kt:423 | 10 | no |
 | `SwipeToDismissBox` | SwipeToDismissBox.kt:304 | 8 | no |
 | `LeadingIconTab` | Tab.kt:154 | 9 | no |
-| `HorizontalCenteredHeroCarousel` | Carousel.kt:241 | 10 | no |
 | `DropdownMenuGroup` | Menu.kt:305 | 9 | no |
 | `Snackbar` | Snackbar.kt:99 | 10 | yes |
 | `AppBarRow` | AppBarRow.kt:50 | 4 | no |
@@ -1607,7 +2471,7 @@ Not in this Material 3 version: `ConnectedButtonGroup`, `NavigationSuiteScaffold
 
 `Spacer` has no tile on purpose: an empty `Box` with `size(...)` or a weight is already a spacer in Mosaic.
 
-Foundation composables with no tile (sources not read): `Canvas`, `BoxWithConstraints`, `ConstraintLayout`, `AnimatedVisibility`, `Crossfade`, `AnimatedContent`, `VerticalPager`, `LazyVerticalGrid`, `LazyHorizontalGrid`, `LazyVerticalStaggeredGrid`, `ContextualFlowRow`, `BasicTextField`.
+Foundation composables with no tile (sources not read): `Canvas`, `BoxWithConstraints`, `ConstraintLayout`, `AnimatedVisibility`, `Crossfade`, `AnimatedContent`, `ContextualFlowRow`, `BasicTextField`.
 
 ## `MaterialTheme` concepts Mosaic does not have yet
 

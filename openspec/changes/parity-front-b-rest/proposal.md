@@ -19,7 +19,7 @@ Front B adds the Material 3 components that have no tile. The structural and val
 - **B.4 tiles**: `NavigationDrawerItem`, `ModalNavigationDrawer`, `DismissibleNavigationDrawer`, `PermanentNavigationDrawer`, `SplitButton`, `VerticalPager`, `LazyVerticalGrid`, `LazyHorizontalGrid`, `LazyVerticalStaggeredGrid`, `LazyHorizontalStaggeredGrid`, `HorizontalCenteredHeroCarousel`, `TimeInput`, `DockedSearchBar` and `ExpandedFullScreenSearchBar`, with `GridCellsSchema`, `NavigationDrawerItemColorsSchema`, the split button item schema and the triggers `OnDrawerOpen`, `OnDrawerClose` and `OnSplitButtonItemClick`.
 - **B.5 tiles**: `ShortNavigationBar`, `WideNavigationRail`, `FlexibleBottomAppBar`, `CircularWavyProgressIndicator`, `LinearWavyProgressIndicator` and `FloatingActionButtonMenu`, with `NavigationItemColorsSchema`, the item schemas and the trigger `OnFabMenuItemClick`.
 - **Not built, recorded in the parity matrix** (decided with the developer): `AlertDialog`, `ModalBottomSheet` and `BottomSheetScaffold` (the `Display*` events cover them), `Scaffold`, and `SecureTextField` (pending).
-- The tile count (`57` to `91`) is updated where it is stated.
+- The tile count (`57` to `86`) is updated where it is stated.
 
 ## Capabilities
 

@@ -17,7 +17,7 @@ Mosaic is a Server-Driven UI (SDUI) framework for Kotlin Multiplatform. The **se
 
 The server DSL is the only thing you write as a backend developer. Never import client-side types.
 
-For the conceptual "why" behind the framework (module split, mechanisms that make it work), see the `mosaic` skill. For the exhaustive field-by-field reference of every tile/event — full parameter tables, DSL snippets, triggers fired, behavioral notes, for all 57 tiles and 67 events — see `references/tiles.md` and `references/events.md`, bundled alongside this file. This skill teaches the *patterns*; those two files are the *dictionary*.
+For the conceptual "why" behind the framework (module split, mechanisms that make it work), see the `mosaic` skill. For the exhaustive field-by-field reference of every tile/event — full parameter tables, DSL snippets, triggers fired, behavioral notes, for all 86 tiles and 67 events — see `references/tiles.md` and `references/events.md`, bundled alongside this file. This skill teaches the *patterns*; those two files are the *dictionary*.
 
 ---
 
@@ -1185,7 +1185,7 @@ shadow(elevation(8)); aspectRatio(ratio = 1f); zIndex(1f)
 
 For exhaustive field lists, DSL snippets and full trigger tables — the source of truth this skill's examples are drawn from:
 
-- **`references/tiles.md`** (bundled with this skill) — every one of the 57 tile schemas: parameters, defaults, DSL snippet, triggers fired, behavioral notes.
+- **`references/tiles.md`** (bundled with this skill) — every one of the 86 tile schemas: parameters, defaults, DSL snippet, triggers fired, behavioral notes.
 - **`references/events.md`** (bundled with this skill) — every one of the 67 event schemas: parameters, defaults, DSL snippet, triggers fired, behavioral notes.
 - **`mosaic` skill** — the mechanics behind everything in this skill (trigger matching, the data/cache layer, explicit/implicit mechanisms) — read this when you need to know *why*, not just *how*.
 - **`mosaic-client` skill** — the client side of the framework: custom `TileRenderer`/`EventRunner`, and which of the mechanisms referenced above are actually reachable from third-party client code.
