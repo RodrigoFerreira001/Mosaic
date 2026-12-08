@@ -19,6 +19,9 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.FilterChipColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.FloatingActionButtonElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.IconButtonColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.IconToggleButtonColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ToggleButtonColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ToggleButtonShapesSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.InputChipColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.MenuItemColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.NavigationBarItemColorsSchema
@@ -799,3 +802,48 @@ fun toggleableOff() = ToggleableStateSchema.OFF
 
 /** The indeterminate state of a `TriStateCheckbox`: a dash, for a parent whose children are partly checked. */
 fun toggleableIndeterminate() = ToggleableStateSchema.INDETERMINATE
+
+/** Builds an [IconToggleButtonColorsSchema] for `IconToggleButton` (`IconToggleButtonColors`). A parameter left `null` keeps the Compose default. */
+fun iconToggleButtonColors(
+    containerColor: ColorSchema? = null,
+    contentColor: ColorSchema? = null,
+    disabledContainerColor: ColorSchema? = null,
+    disabledContentColor: ColorSchema? = null,
+    checkedContainerColor: ColorSchema? = null,
+    checkedContentColor: ColorSchema? = null
+) = IconToggleButtonColorsSchema(
+    containerColor = containerColor,
+    contentColor = contentColor,
+    disabledContainerColor = disabledContainerColor,
+    disabledContentColor = disabledContentColor,
+    checkedContainerColor = checkedContainerColor,
+    checkedContentColor = checkedContentColor
+)
+
+/** Builds a [ToggleButtonColorsSchema] for `ToggleButton` (`ToggleButtonColors`). A parameter left `null` keeps the Compose default. */
+fun toggleButtonColors(
+    containerColor: ColorSchema? = null,
+    contentColor: ColorSchema? = null,
+    disabledContainerColor: ColorSchema? = null,
+    disabledContentColor: ColorSchema? = null,
+    checkedContainerColor: ColorSchema? = null,
+    checkedContentColor: ColorSchema? = null
+) = ToggleButtonColorsSchema(
+    containerColor = containerColor,
+    contentColor = contentColor,
+    disabledContainerColor = disabledContainerColor,
+    disabledContentColor = disabledContentColor,
+    checkedContainerColor = checkedContainerColor,
+    checkedContentColor = checkedContentColor
+)
+
+/** Builds a [ToggleButtonShapesSchema] for `ToggleButton` (`ToggleButtonShapes`). A parameter left `null` keeps the Compose default. */
+fun toggleButtonShapes(
+    shape: ShapeSchema? = null,
+    pressedShape: ShapeSchema? = null,
+    checkedShape: ShapeSchema? = null
+) = ToggleButtonShapesSchema(
+    shape = shape,
+    pressedShape = pressedShape,
+    checkedShape = checkedShape
+)

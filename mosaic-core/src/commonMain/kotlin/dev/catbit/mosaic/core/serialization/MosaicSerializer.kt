@@ -160,6 +160,8 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.TopAppBarTileSche
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.badges.BadgeTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.FloatingActionButtonTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ToggleButtonTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.IconToggleButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ExtendedFloatingActionButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.IconButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.chips.AssistChipTileSchema
@@ -1234,6 +1236,8 @@ class MosaicSerializer(
                 BottomAppBarTileSchema::class to BottomAppBarTileSchema.serializer(),
                 BadgeTileSchema::class to BadgeTileSchema.serializer(),
                 FloatingActionButtonTileSchema::class to FloatingActionButtonTileSchema.serializer(),
+                ToggleButtonTileSchema::class to ToggleButtonTileSchema.serializer(),
+                IconToggleButtonTileSchema::class to IconToggleButtonTileSchema.serializer(),
                 ExtendedFloatingActionButtonTileSchema::class to ExtendedFloatingActionButtonTileSchema.serializer(),
                 IconButtonTileSchema::class to IconButtonTileSchema.serializer(),
                 CheckboxTileSchema::class to CheckboxTileSchema.serializer(),

@@ -138,6 +138,8 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.top_
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.badges.badge.BadgeTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.button.ButtonTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.fab.FloatingActionButtonTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.toggle_button.ToggleButtonTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.icon_toggle_button.IconToggleButtonTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.extended_fab.ExtendedFloatingActionButtonTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.icon_button.IconButtonTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.chips.assist_chip.AssistChipTileDefinition
@@ -458,6 +460,8 @@ internal class MosaicModules(
         LazyRowTileDefinition,
         ButtonTileDefinition,
         FloatingActionButtonTileDefinition,
+        ToggleButtonTileDefinition,
+        IconToggleButtonTileDefinition,
         ExtendedFloatingActionButtonTileDefinition,
         BoxTileDefinition,
         SelectionContainerTileDefinition,
