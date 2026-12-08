@@ -47,16 +47,23 @@ class TriggerRegistryTest {
     }
 
     @Test
-    fun theItemTriggersAreTheSixTilesWithItems() {
+    fun theItemTriggersAreTheTilesWithItems() {
         val itemTriggers = BuiltInTriggerRegistry.nodes.mapValues { (_, node) -> node.fired.filter { it.itemList != null } }.filterValues { it.isNotEmpty() }
         assertEquals(
             mapOf(
+                "ButtonGroup" to listOf(FiredTrigger("OnButtonGroupItemClick", "items")),
                 "DropdownList" to listOf(FiredTrigger("OnDropdownListItemSelected", "options")),
+                "FloatingActionButtonMenu" to listOf(FiredTrigger("OnFabMenuItemClick", "items")),
                 "Menu" to listOf(FiredTrigger("OnMenuItemClick", "items")),
                 "NavigationBar" to listOf(FiredTrigger("OnNavigationBarItemClick", "items")),
                 "NavigationRail" to listOf(FiredTrigger("OnNavigationRailItemClick", "items")),
+                "MultiChoiceSegmentedButtonRow" to listOf(FiredTrigger("OnSegmentedButtonItemClick", "items")),
                 "RichText" to listOf(FiredTrigger("OnTextLinkClick", "spans")),
+                "ShortNavigationBar" to listOf(FiredTrigger("OnNavigationBarItemClick", "items")),
+                "SingleChoiceSegmentedButtonRow" to listOf(FiredTrigger("OnSegmentedButtonItemClick", "items")),
+                "SplitButton" to listOf(FiredTrigger("OnSplitButtonItemClick", "items")),
                 "Tabs" to listOf(FiredTrigger("OnTabItemClick", "tabItems")),
+                "WideNavigationRail" to listOf(FiredTrigger("OnNavigationRailItemClick", "items")),
             ),
             itemTriggers,
         )
