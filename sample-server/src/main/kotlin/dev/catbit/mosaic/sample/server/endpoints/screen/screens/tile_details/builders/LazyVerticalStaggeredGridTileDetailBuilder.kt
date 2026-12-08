@@ -33,7 +33,7 @@ object LazyVerticalStaggeredGridTileDetailBuilder : TileDetailBuilder {
                     columns = fixedGridCells(2),
                     style = { size(width = fillHorizontally(), height = fixedVertically(200)) }
                 ) {
-                    repeat(8) { i -> SimpleText(text = "Cell $i", style = { padding(horizontal = 12, vertical = 12) }) }
+                    repeat(8) { i -> VerticalGridDemoCell(i, height = staggeredExtent(i)) }
                 }
             }
 
@@ -43,7 +43,7 @@ object LazyVerticalStaggeredGridTileDetailBuilder : TileDetailBuilder {
                     columns = adaptiveGridCells(80),
                     style = { size(width = fillHorizontally(), height = fixedVertically(200)) }
                 ) {
-                    repeat(8) { i -> SimpleText(text = "Cell $i", style = { padding(horizontal = 12, vertical = 12) }) }
+                    repeat(8) { i -> VerticalGridDemoCell(i, height = staggeredExtent(i)) }
                 }
             }
 
@@ -56,7 +56,7 @@ object LazyVerticalStaggeredGridTileDetailBuilder : TileDetailBuilder {
                     horizontalSpacing = 8,
                     style = { size(width = fillHorizontally(), height = fixedVertically(200)) }
                 ) {
-                    repeat(8) { i -> SimpleText(text = "Cell $i") }
+                    repeat(8) { i -> VerticalGridDemoCell(i, height = staggeredExtent(i)) }
                 }
             }
 
@@ -68,7 +68,7 @@ object LazyVerticalStaggeredGridTileDetailBuilder : TileDetailBuilder {
                     userScrollEnabled = false,
                     style = { size(width = fillHorizontally(), height = fixedVertically(160)) }
                 ) {
-                    repeat(6) { i -> SimpleText(text = "Cell $i") }
+                    repeat(6) { i -> VerticalGridDemoCell(i, height = staggeredExtent(i)) }
                 }
             }
 
@@ -80,7 +80,7 @@ object LazyVerticalStaggeredGridTileDetailBuilder : TileDetailBuilder {
                     events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Grid tapped") },
                     style = { size(width = fillHorizontally(), height = fixedVertically(160)) }
                 ) {
-                    repeat(6) { i -> SimpleText(text = "Cell $i") }
+                    repeat(6) { i -> VerticalGridDemoCell(i, height = staggeredExtent(i)) }
                 }
             }
 
