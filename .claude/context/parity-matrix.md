@@ -57,6 +57,8 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | SearchBar | feedback | 8 | 0 | 0 | parity-feedback |
 | CircularProgressIndicator | feedback | 6 | 0 | 0 | parity-feedback |
 | LinearProgressIndicator | feedback | 5 | 0 | 0 | parity-feedback |
+| HorizontalDivider | structure | 3 | 0 | 0 | parity-structure |
+| VerticalDivider | structure | 3 | 0 | 0 | parity-structure |
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
@@ -1250,6 +1252,30 @@ Only the determinate and indeterminate overloads without `gapSize` are carried; 
 | `trackColor` | `Color` | mapped | trackColor |
 | `strokeCap` | `StrokeCap` | mapped | strokeCap (`StrokeCapSchema`) |
 
+## HorizontalDivider
+
+Schema `HorizontalDividerTileSchema`, serial name `HorizontalDivider`, package `divider`. Fields: `thickness`, `color`.
+
+### `HorizontalDivider`  ·  source: Divider.kt:48
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `thickness` | `Dp` | mapped | thickness (dp) |
+| `color` | `Color` | mapped | color |
+
+## VerticalDivider
+
+Schema `VerticalDividerTileSchema`, serial name `VerticalDivider`, package `divider`. Fields: `thickness`, `color`.
+
+### `VerticalDivider`  ·  source: Divider.kt:76
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `thickness` | `Dp` | mapped | thickness (dp) |
+| `color` | `Color` | mapped | color |
+
 ## NestedNavigationGraph
 
 Schema `NestedNavigationGraphTileSchema`, serial name `NestedNavigationGraph`, package `navigation`. Fields: `navigatorId`, `entries`, `startEntryId`, `defaultTransition`, `defaultPopTransition`, `defaultPredictivePopTransition`.
@@ -1381,8 +1407,6 @@ Candidates for front B of the roadmap. The list is a fact sheet, not a decision:
 | `MultiChoiceSegmentedButtonRow` | SegmentedButton.kt:363 | 3 | no |
 | `SegmentedButton` | SegmentedButton.kt:129 | 11 | no |
 | `ListItem` | ListItem.kt:130 | 9 | no |
-| `HorizontalDivider` | Divider.kt:48 | 3 | no |
-| `VerticalDivider` | Divider.kt:76 | 3 | no |
 | `ExtendedFloatingActionButton` | FloatingActionButton.kt:592 | 8 | no |
 | `SmallExtendedFloatingActionButton` | FloatingActionButton.kt:395 | 8 | no |
 | `MediumExtendedFloatingActionButton` | FloatingActionButton.kt:460 | 8 | no |
@@ -1433,7 +1457,9 @@ Candidates for front B of the roadmap. The list is a fact sheet, not a decision:
 
 Not in this Material 3 version: `ConnectedButtonGroup`, `NavigationSuiteScaffold`, and the vertical carousels (`VerticalMultiBrowseCarousel`, `VerticalUncontainedCarousel`, `VerticalCenteredHeroCarousel`).
 
-Foundation composables with no tile (sources not read): `Spacer`, `Canvas`, `BoxWithConstraints`, `ConstraintLayout`, `AnimatedVisibility`, `Crossfade`, `AnimatedContent`, `VerticalPager`, `LazyVerticalGrid`, `LazyHorizontalGrid`, `LazyVerticalStaggeredGrid`, `ContextualFlowRow`, `BasicTextField`.
+`Spacer` has no tile on purpose: an empty `Box` with `size(...)` or a weight is already a spacer in Mosaic.
+
+Foundation composables with no tile (sources not read): `Canvas`, `BoxWithConstraints`, `ConstraintLayout`, `AnimatedVisibility`, `Crossfade`, `AnimatedContent`, `VerticalPager`, `LazyVerticalGrid`, `LazyHorizontalGrid`, `LazyVerticalStaggeredGrid`, `ContextualFlowRow`, `BasicTextField`.
 
 ## `MaterialTheme` concepts Mosaic does not have yet
 

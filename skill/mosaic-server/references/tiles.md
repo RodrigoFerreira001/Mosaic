@@ -1455,6 +1455,52 @@ LinearProgressIndicator(progress = null, style = { size(width = fillHorizontally
 
 **Notes:** unlike `CircularProgressIndicator`, `style` uses the plain framework default (fill/wrap) — it can stretch horizontally on its own since it's a bar, not a circle. Colors/track/cap are Material defaults.
 
+## Dividers
+
+### `HorizontalDivider`
+
+Renders a Material 3 `HorizontalDivider`: a horizontal line as wide as the space its parent gives it and `thickness` dp tall.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `thickness` | `Int?` | `null` (1dp) | Line thickness in dp; `0` draws no line. |
+| `color` | `ColorSchema?` | `null` (the Material 3 divider color) | Line color. |
+
+**DSL example:**
+```kotlin
+HorizontalDivider(thickness = 2, color = color(themeColorPrimary()), style = { margin(start = 16, end = 16) })
+```
+
+**Triggers fired:** none — not clickable.
+
+**Notes:** the line spans the width its parent gives it; a `style` margin insets it. A `Spacer` has no tile: an empty `Box` with `size(...)` or a weight does the same job.
+
+### `VerticalDivider`
+
+Renders a Material 3 `VerticalDivider`: a vertical line as tall as the space its parent gives it and `thickness` dp wide. Same parameters, defaults and behavior as `HorizontalDivider`.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `thickness` | `Int?` | `null` (1dp) | Line thickness in dp; `0` draws no line. |
+| `color` | `ColorSchema?` | `null` (the Material 3 divider color) | Line color. |
+
+**DSL example:**
+```kotlin
+Row(style = { size(width = wrapHorizontally(), height = fixedVertically(48)) }) {
+    SimpleText(text = "Left")
+    VerticalDivider()
+    SimpleText(text = "Right")
+}
+```
+
+**Triggers fired:** none — not clickable.
+
+**Notes:** it needs a parent of bounded height, such as a `Row` with a fixed height, to have a length.
+
 ## Feedback & overlays
 
 ### `Badge`

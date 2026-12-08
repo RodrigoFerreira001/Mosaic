@@ -2,15 +2,15 @@
 
 ## 1. Checkpoint (Rule 6)
 
-- [ ] 1.1 Present to the developer the packages for the five tiles (none exists yet for dividers, `Surface` and the list items) and the builder shape of `ListItem` and `SegmentedListItem` (a tile block per slot, the parameter order, the DSL helpers of `ListItemColorsSchema`, `ListItemShapesSchema` and `ListItemElevationSchema`), and wait for approval before writing any of their code; verify the approval is recorded in this file.
+- [x] 1.1 Present to the developer the packages for the five tiles (none exists yet for dividers, `Surface` and the list items) and the builder shape of `ListItem` and `SegmentedListItem` (a tile block per slot, the parameter order, the DSL helpers of `ListItemColorsSchema`, `ListItemShapesSchema` and `ListItemElevationSchema`), and wait for approval before writing any of their code; verify the approval is recorded in this file. Approved: `Surface` in the existing `grouping` package, the two dividers in a new `divider` package and the two list items in a new `list` package, in `mosaic-core`, `mosaic-server` and `mosaic-client`; slot blocks with `headline` as the trailing lambda and `shapes` required before the slots on `SegmentedListItem`; builder helper functions `listItemColors(...)`, `listItemShapes(...)` and `listItemElevation(...)`, like the existing `topAppBarColors(...)` and the other 22 colors, shapes and elevation helpers, so the DSL stays complete.
 
 ## 2. Dividers
 
-- [ ] 2.1 In `mosaic-core` add `HorizontalDividerTileSchema` and `VerticalDividerTileSchema` (`@Serializable`, `@SerialName`, `@Triggers([])`, KDoc) with `thickness` and `color`, register both in `MosaicSerializer`; verify with core tests that each round-trips with and without the fields, an untouched tile encodes none and `TriggerRegistryTest` passes.
-- [ ] 2.2 Add the two builders and DSL functions in `mosaic-server` with KDoc; verify with `mosaic-server` tests that each parameter reaches the schema and an untouched divider has none.
-- [ ] 2.3 In `mosaic-client` add the Definition, Renderer, Holder and HolderBuilder of each divider and register them in `MosaicModules`; verify the client compiles and the existing client tests pass.
-- [ ] 2.4 Add `jvmTest` tests: a default divider by pixel and bounds (1dp, the divider color, the parent's width or height), a custom thickness and color, a margin from the style, and a vertical divider in a row of fixed height; verify they pass.
-- [ ] 2.5 Sync the docs: catalog entries, skill entries, matrix entries (`HorizontalDivider`, `VerticalDivider`) and the `Spacer` note, and the two showroom detail pages with their catalog cards, each with a demo per parameter; verify every field appears in each.
+- [x] 2.1 In `mosaic-core` add `HorizontalDividerTileSchema` and `VerticalDividerTileSchema` (`@Serializable`, `@SerialName`, `@Triggers([])`, KDoc) with `thickness` and `color`, register both in `MosaicSerializer`; verify with core tests that each round-trips with and without the fields, an untouched tile encodes none and `TriggerRegistryTest` passes.
+- [x] 2.2 Add the two builders and DSL functions in `mosaic-server` with KDoc; verify with `mosaic-server` tests that each parameter reaches the schema and an untouched divider has none.
+- [x] 2.3 In `mosaic-client` add the Definition, Renderer, Holder and HolderBuilder of each divider and register them in `MosaicModules`; verify the client compiles and the existing client tests pass.
+- [x] 2.4 Add `jvmTest` tests: a default divider by pixel and bounds (1dp, the divider color, the parent's width or height), a custom thickness and color, a margin from the style, and a vertical divider in a row of fixed height; verify they pass.
+- [x] 2.5 Sync the docs: catalog entries, skill entries, matrix entries (`HorizontalDivider`, `VerticalDivider`) and the `Spacer` note, and the two showroom detail pages with their catalog cards, each with a demo per parameter; verify every field appears in each.
 
 ## 3. Surface
 

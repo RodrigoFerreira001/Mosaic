@@ -30,6 +30,8 @@ import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.bui
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.LazyRowTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.LazyTilesTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.LinearProgressIndicatorTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.HorizontalDividerTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.VerticalDividerTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.MenuTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.NavigationBarTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.NavigationRailTileDetailBuilder
@@ -100,6 +102,8 @@ private val tileDetailBuilderManager = TileDetailBuilderManager(
                 LazyRowTileDetailBuilder,
                 LazyTilesTileDetailBuilder,
                 LinearProgressIndicatorTileDetailBuilder,
+                HorizontalDividerTileDetailBuilder,
+                VerticalDividerTileDetailBuilder,
                 MenuTileDetailBuilder,
                 NavigationBarTileDetailBuilder,
                 NavigationRailTileDetailBuilder,
