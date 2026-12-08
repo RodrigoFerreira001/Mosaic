@@ -296,23 +296,21 @@ object EventsScreenBuilder : ScreenBuilder {
                 id = "events_catalog_list",
                 style = {
                     size(width = fillHorizontally(), height = wrapVertically())
-                },
-                arrangement = arrangeVerticallySpacedBy(24)
+                }
             ) {
-                eventCatalogEntriesByCategory.forEach { (category, entries) ->
+                eventCatalogEntriesByCategory.entries.forEachIndexed { categoryIndex, (category, entries) ->
                     Column(
                         id = "events_category_$category",
                         style = {
                             size(width = fillHorizontally(), height = wrapVertically())
-                        },
-                        arrangement = arrangeVerticallySpacedBy(8)
+                        }
                     ) {
                         SimpleText(
                             text = category,
                             typography = typographyHeadlineSmall(),
                             style = {
                                 size(width = fillHorizontally(), height = wrapVertically())
-                                padding(start = 4, bottom = 4)
+                                padding(start = 4, top = if (categoryIndex == 0) 0 else 16, bottom = 12)
                             }
                         )
                         // Two cards per row, mirroring the m3.material.io component grid. Each
@@ -323,6 +321,7 @@ object EventsScreenBuilder : ScreenBuilder {
                                 searchableTerms = pair.flatMap { listOfNotNull(it.name, it.category) },
                                 style = {
                                     size(width = fillHorizontally(), height = wrapVertically())
+                                    padding(bottom = 8)
                                 },
                                 arrangement = arrangeHorizontallySpacedBy(8)
                             ) {

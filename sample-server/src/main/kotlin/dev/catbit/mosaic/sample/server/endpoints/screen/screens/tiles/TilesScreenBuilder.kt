@@ -313,23 +313,21 @@ object TilesScreenBuilder : ScreenBuilder {
                 id = "tiles_catalog_list",
                 style = {
                     size(width = fillHorizontally(), height = wrapVertically())
-                },
-                arrangement = arrangeVerticallySpacedBy(24)
+                }
             ) {
-                tileCatalogEntriesByCategory.forEach { (category, entries) ->
+                tileCatalogEntriesByCategory.entries.forEachIndexed { categoryIndex, (category, entries) ->
                     Column(
                         id = "tiles_category_$category",
                         style = {
                             size(width = fillHorizontally(), height = wrapVertically())
-                        },
-                        arrangement = arrangeVerticallySpacedBy(8)
+                        }
                     ) {
                         SimpleText(
                             text = category,
                             typography = typographyHeadlineSmall(),
                             style = {
                                 size(width = fillHorizontally(), height = wrapVertically())
-                                padding(start = 4, bottom = 4)
+                                padding(start = 4, top = if (categoryIndex == 0) 0 else 16, bottom = 12)
                             }
                         )
                         // Two cards per row, mirroring the m3.material.io component grid. Each
@@ -340,6 +338,7 @@ object TilesScreenBuilder : ScreenBuilder {
                                 searchableTerms = pair.flatMap { listOfNotNull(it.name, it.category) },
                                 style = {
                                     size(width = fillHorizontally(), height = wrapVertically())
+                                    padding(bottom = 8)
                                 },
                                 arrangement = arrangeHorizontallySpacedBy(8)
                             ) {
