@@ -13,6 +13,7 @@ import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainerLowest
 import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
 import dev.catbit.mosaic.server.builder.event.builders.data.TransformData
 import dev.catbit.mosaic.server.builder.event.builders.navigation.Navigate
+import dev.catbit.mosaic.server.builder.event.builders.navigation.NavigateUp
 import dev.catbit.mosaic.server.builder.event.builders.networking.SetIncomingDataToNetworkParamsHolderQueryParameters
 import dev.catbit.mosaic.server.builder.icon.icon
 import dev.catbit.mosaic.server.builder.placement.alignVerticallyToCenter
@@ -171,8 +172,8 @@ fun TileSchemaBuilderScope.ShowroomRelated(title: String = "Related", names: Lis
 }
 
 private fun TileSchemaBuilderScope.ShowroomRelatedChip(name: String, destination: String) {
-    // Same navigation pattern as CatalogItem: stage the name as the next "event" query
-    // param and navigate to the given details screen.
+    // Same pattern as CatalogItem, plus a NavigateUp first: Navigate is a no-op when the target is
+    // already the top entry, and `data` keeps the new entry's key different from the popped one so the screen is fetched again.
     AssistChip(
         text = name,
         events = {
@@ -183,10 +184,17 @@ private fun TileSchemaBuilderScope.ShowroomRelatedChip(name: String, destination
                     SetIncomingDataToNetworkParamsHolderQueryParameters(
                         trigger = EventTriggers.onSuccess(),
                         events = {
-                            Navigate(
+                            NavigateUp(
                                 trigger = EventTriggers.onSuccess(),
                                 navigatorId = "root",
-                                destination = destination
+                                events = {
+                                    Navigate(
+                                        trigger = EventTriggers.onSuccess(),
+                                        navigatorId = "root",
+                                        destination = destination,
+                                        data = mapOf("event" to name)
+                                    )
+                                }
                             )
                         }
                     )
