@@ -70,9 +70,10 @@ Run through OpenSpec, one change per line, in this order. The Compose/Material 3
 Each change starts by listing the candidates from the matrix and asking which ones to build. Every new tile ships
 with the full Compose API from the first day.
 
-- [ ] Slider and RangeSlider, SegmentedButton, ListItem, dividers, ExtendedFloatingActionButton, toggle icon buttons
+- [x] `parity-structure` (done): HorizontalDivider, VerticalDivider, Surface, ListItem and SegmentedListItem. `Spacer` has no tile on purpose: an empty `Box` with `size(...)` or a weight covers it.
+- [ ] Slider and RangeSlider, SegmentedButton, ExtendedFloatingActionButton, toggle icon buttons
   (`IconToggleButton` and its filled, tonal and outlined variants), toggle buttons and ButtonGroup, DateRangePicker, SecureTextField, LoadingIndicator.
-- [ ] Dialogs, sheets and drawers as tiles, Surface, Scaffold, SplitButton, TriStateCheckbox, vertical pagers and
+- [ ] Dialogs, sheets and drawers as tiles, Scaffold, SplitButton, TriStateCheckbox, vertical pagers and
   lazy grids, extra carousels, TimeInput, native SearchBar.
 - [ ] Expressive: ShortNavigationBar, WideNavigationRail (the `ModalWideNavigationRail` rows of the `NavigationRail` matrix entry), FlexibleBottomAppBar, wavy progress, FloatingActionButtonMenu.
 

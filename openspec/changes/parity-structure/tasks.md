@@ -30,6 +30,6 @@
 
 ## 5. Integration
 
-- [ ] 5.1 Raise the tile count from `49` to `54` in `AGENTS.md`, `tiles-catalog.md`, `parity-matrix.md`, `README.md`, the skills and `architecture.md`, then grep the old count and verify no stale number is left.
-- [ ] 5.2 Run the full build in one limited JVM and release every process started, then compare the screens served by the old and the new `sample-server` for every screen and detail page; verify only the tile catalog page and the five new detail pages differ.
-- [ ] 5.3 Confirm the Rule 8 and Rule 10 sync for the five tiles with a script (KDoc, catalog, skill, showroom, matrix, `MosaicSerializer`, `MosaicModules`), confirm `gradle/libs.versions.toml` still reads `2.0.0`, and update `ROADMAD.md` (mark the structural items of front B done and note `Spacer` as covered by `Box`); verify the script reports no missing entry.
+- [x] 5.1 Raise the tile count from `49` to `54` in `AGENTS.md`, `tiles-catalog.md`, `parity-matrix.md`, `README.md`, the skills and `architecture.md`, then grep the old count and verify no stale number is left.
+- [x] 5.2 Run the full build in one limited JVM and release every process started, then compare the screens served by the old and the new `sample-server` for every screen and detail page; verify only the tile catalog page and the five new detail pages differ.
+- [x] 5.3 Confirm the Rule 8 and Rule 10 sync for the five tiles with a script (KDoc, catalog, skill, showroom, matrix, `MosaicSerializer`, `MosaicModules`), confirm `gradle/libs.versions.toml` still reads `2.0.0`, and update `ROADMAD.md` (mark the structural items of front B done and note `Spacer` as covered by `Box`); verify the script reports no missing entry.
