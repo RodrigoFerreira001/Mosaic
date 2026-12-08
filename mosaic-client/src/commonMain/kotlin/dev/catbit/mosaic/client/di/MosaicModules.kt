@@ -138,6 +138,10 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.top_
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.badges.badge.BadgeTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.button.ButtonTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.fab.FloatingActionButtonTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.progress.linear_wavy_progress_indicator.LinearWavyProgressIndicatorTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.progress.circular_wavy_progress_indicator.CircularWavyProgressIndicatorTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.progress.contained_loading_indicator.ContainedLoadingIndicatorTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.progress.loading_indicator.LoadingIndicatorTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.toggle_button.ToggleButtonTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.icon_toggle_button.IconToggleButtonTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.extended_fab.ExtendedFloatingActionButtonTileDefinition
@@ -460,6 +464,10 @@ internal class MosaicModules(
         LazyRowTileDefinition,
         ButtonTileDefinition,
         FloatingActionButtonTileDefinition,
+        LinearWavyProgressIndicatorTileDefinition,
+        CircularWavyProgressIndicatorTileDefinition,
+        ContainedLoadingIndicatorTileDefinition,
+        LoadingIndicatorTileDefinition,
         ToggleButtonTileDefinition,
         IconToggleButtonTileDefinition,
         ExtendedFloatingActionButtonTileDefinition,

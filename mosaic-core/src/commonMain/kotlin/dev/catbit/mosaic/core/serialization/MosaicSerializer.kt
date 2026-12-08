@@ -160,6 +160,10 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.TopAppBarTileSche
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.badges.BadgeTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.FloatingActionButtonTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.LinearWavyProgressIndicatorTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.CircularWavyProgressIndicatorTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.ContainedLoadingIndicatorTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.LoadingIndicatorTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ToggleButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.IconToggleButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ExtendedFloatingActionButtonTileSchema
@@ -1236,6 +1240,10 @@ class MosaicSerializer(
                 BottomAppBarTileSchema::class to BottomAppBarTileSchema.serializer(),
                 BadgeTileSchema::class to BadgeTileSchema.serializer(),
                 FloatingActionButtonTileSchema::class to FloatingActionButtonTileSchema.serializer(),
+                LinearWavyProgressIndicatorTileSchema::class to LinearWavyProgressIndicatorTileSchema.serializer(),
+                CircularWavyProgressIndicatorTileSchema::class to CircularWavyProgressIndicatorTileSchema.serializer(),
+                ContainedLoadingIndicatorTileSchema::class to ContainedLoadingIndicatorTileSchema.serializer(),
+                LoadingIndicatorTileSchema::class to LoadingIndicatorTileSchema.serializer(),
                 ToggleButtonTileSchema::class to ToggleButtonTileSchema.serializer(),
                 IconToggleButtonTileSchema::class to IconToggleButtonTileSchema.serializer(),
                 ExtendedFloatingActionButtonTileSchema::class to ExtendedFloatingActionButtonTileSchema.serializer(),
