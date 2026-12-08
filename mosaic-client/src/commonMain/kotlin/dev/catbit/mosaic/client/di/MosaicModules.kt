@@ -138,6 +138,8 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.top_
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.badges.badge.BadgeTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.button.ButtonTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.fab.FloatingActionButtonTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.wide_navigation_rail.WideNavigationRailTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.short_navigation_bar.ShortNavigationBarTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.permanent_navigation_drawer.PermanentNavigationDrawerTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.dismissible_navigation_drawer.DismissibleNavigationDrawerTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.modal_navigation_drawer.ModalNavigationDrawerTileDefinition
@@ -482,6 +484,8 @@ internal class MosaicModules(
         LazyRowTileDefinition,
         ButtonTileDefinition,
         FloatingActionButtonTileDefinition,
+        WideNavigationRailTileDefinition,
+        ShortNavigationBarTileDefinition,
         PermanentNavigationDrawerTileDefinition,
         DismissibleNavigationDrawerTileDefinition,
         ModalNavigationDrawerTileDefinition,

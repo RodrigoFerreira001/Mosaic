@@ -21,6 +21,8 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.FloatingActionButtonElevat
 import dev.catbit.mosaic.core.data.schemas.tile.style.IconButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.IconToggleButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.NavigationDrawerItemColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.NavigationItemColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.NavigationItemIconPositionSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SegmentedButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ToggleButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ToggleButtonShapesSchema
@@ -899,3 +901,26 @@ fun navigationDrawerItemColors(
     selectedBadgeColor = selectedBadgeColor,
     unselectedBadgeColor = unselectedBadgeColor
 )
+
+/** Builds a [NavigationItemColorsSchema] for the items of `ShortNavigationBar` and `WideNavigationRail` (`NavigationItemColors`). A parameter left `null` keeps the Compose default. */
+fun navigationItemColors(
+    selectedIconColor: ColorSchema? = null,
+    selectedTextColor: ColorSchema? = null,
+    selectedIndicatorColor: ColorSchema? = null,
+    unselectedIconColor: ColorSchema? = null,
+    unselectedTextColor: ColorSchema? = null,
+    disabledIconColor: ColorSchema? = null,
+    disabledTextColor: ColorSchema? = null
+) = NavigationItemColorsSchema(
+    selectedIconColor = selectedIconColor,
+    selectedTextColor = selectedTextColor,
+    selectedIndicatorColor = selectedIndicatorColor,
+    unselectedIconColor = unselectedIconColor,
+    unselectedTextColor = unselectedTextColor,
+    disabledIconColor = disabledIconColor,
+    disabledTextColor = disabledTextColor
+)
+
+fun navigationItemIconPositionTop() = NavigationItemIconPositionSchema.TOP
+
+fun navigationItemIconPositionStart() = NavigationItemIconPositionSchema.START
