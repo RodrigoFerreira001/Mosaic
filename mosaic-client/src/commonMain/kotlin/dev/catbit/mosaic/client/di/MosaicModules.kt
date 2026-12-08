@@ -138,6 +138,10 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.top_
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.badges.badge.BadgeTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.button.ButtonTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.fab.FloatingActionButtonTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.permanent_navigation_drawer.PermanentNavigationDrawerTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.dismissible_navigation_drawer.DismissibleNavigationDrawerTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.modal_navigation_drawer.ModalNavigationDrawerTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.navigation_drawer_item.NavigationDrawerItemTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.split_button.SplitButtonTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.time_input.TimeInputTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.search.expanded_full_screen_search_bar.ExpandedFullScreenSearchBarTileDefinition
@@ -478,6 +482,10 @@ internal class MosaicModules(
         LazyRowTileDefinition,
         ButtonTileDefinition,
         FloatingActionButtonTileDefinition,
+        PermanentNavigationDrawerTileDefinition,
+        DismissibleNavigationDrawerTileDefinition,
+        ModalNavigationDrawerTileDefinition,
+        NavigationDrawerItemTileDefinition,
         SplitButtonTileDefinition,
         TimeInputTileDefinition,
         ExpandedFullScreenSearchBarTileDefinition,

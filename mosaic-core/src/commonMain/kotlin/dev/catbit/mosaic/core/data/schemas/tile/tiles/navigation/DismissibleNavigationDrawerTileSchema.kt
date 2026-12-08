@@ -1,0 +1,53 @@
+package dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation
+
+import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.core.annotations.Triggers
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
+import dev.catbit.mosaic.core.data.schemas.event.EventSchema
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDrawerCloseEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDrawerOpenEventTrigger
+import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
+import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableList
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+/**
+ * Renders a Material 3 `DismissibleNavigationDrawer`: a drawer that pushes the content aside when open and that the user can dismiss.
+ *
+ * **Content:** [drawerContent] are the tiles drawn inside the drawer sheet, in a column (typically
+ * `NavigationDrawerItem` tiles), and [content] the tiles of the screen content next to the drawer, in a column.
+ *
+ * **Open state:** [opened] tells whether the drawer is open (closed when `null`). A swipe, a tap outside or a server
+ * update of [opened] moves the drawer, the client keeps the state without a round trip, and every change after the
+ * first composition fires the triggers below. [gesturesEnabled] `false` turns the swipe gestures off (`true` when `null`).
+ *
+ * **Sheet appearance:** [drawerShape], [drawerContainerColor], [drawerContentColor] and [drawerTonalElevation] style
+ * the `DismissibleDrawerSheet`; each left `null` keeps the Compose default of this drawer.
+ *
+
+ * **Triggers dispatched:**
+ * - `OnDrawerOpenEventTrigger` — when the drawer opens.
+ * - `OnDrawerCloseEventTrigger` — when the drawer closes.
+ */
+@Immutable
+@Triggers([OnDrawerOpenEventTrigger::class, OnDrawerCloseEventTrigger::class])
+@Serializable
+@SerialName("DismissibleNavigationDrawer")
+data class DismissibleNavigationDrawerTileSchema(
+    @SerialName("id") override val id: String,
+    @SerialName("events") override val events: SerializableImmutableList<EventSchema>?,
+    @SerialName("style") override val style: StyleSchema,
+    @SerialName("searchableTerms") override val searchableTerms: SerializableImmutableList<String>?,
+    @SerialName("visibility") override val visibility: TileSchema.Visibility,
+    @SerialName("drawerContent") val drawerContent: SerializableImmutableList<TileSchema>,
+    @SerialName("content") val content: SerializableImmutableList<TileSchema>,
+    @SerialName("opened") val opened: Boolean? = null,
+    @SerialName("gesturesEnabled") val gesturesEnabled: Boolean? = null,
+    @SerialName("drawerShape") val drawerShape: ShapeSchema? = null,
+    @SerialName("drawerContainerColor") val drawerContainerColor: ColorSchema? = null,
+    @SerialName("drawerContentColor") val drawerContentColor: ColorSchema? = null,
+    @SerialName("drawerTonalElevation") val drawerTonalElevation: ElevationSchema? = null
+) : TileSchema

@@ -167,6 +167,10 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.TopAppBarTileSche
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.badges.BadgeTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.FloatingActionButtonTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.PermanentNavigationDrawerTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.DismissibleNavigationDrawerTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.ModalNavigationDrawerTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.NavigationDrawerItemTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.SplitButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.TimeInputTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.search.ExpandedFullScreenSearchBarTileSchema
@@ -1268,6 +1272,10 @@ class MosaicSerializer(
                 BottomAppBarTileSchema::class to BottomAppBarTileSchema.serializer(),
                 BadgeTileSchema::class to BadgeTileSchema.serializer(),
                 FloatingActionButtonTileSchema::class to FloatingActionButtonTileSchema.serializer(),
+                PermanentNavigationDrawerTileSchema::class to PermanentNavigationDrawerTileSchema.serializer(),
+                DismissibleNavigationDrawerTileSchema::class to DismissibleNavigationDrawerTileSchema.serializer(),
+                ModalNavigationDrawerTileSchema::class to ModalNavigationDrawerTileSchema.serializer(),
+                NavigationDrawerItemTileSchema::class to NavigationDrawerItemTileSchema.serializer(),
                 SplitButtonTileSchema::class to SplitButtonTileSchema.serializer(),
                 TimeInputTileSchema::class to TimeInputTileSchema.serializer(),
                 ExpandedFullScreenSearchBarTileSchema::class to ExpandedFullScreenSearchBarTileSchema.serializer(),

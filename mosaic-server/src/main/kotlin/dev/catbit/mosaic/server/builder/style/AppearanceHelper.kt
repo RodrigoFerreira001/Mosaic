@@ -20,6 +20,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.FilterChipColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.FloatingActionButtonElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.IconButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.IconToggleButtonColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.NavigationDrawerItemColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SegmentedButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ToggleButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ToggleButtonShapesSchema
@@ -876,4 +877,25 @@ fun segmentedButtonColors(
     disabledInactiveContainerColor = disabledInactiveContainerColor,
     disabledInactiveContentColor = disabledInactiveContentColor,
     disabledInactiveBorderColor = disabledInactiveBorderColor
+)
+
+/** Builds a [NavigationDrawerItemColorsSchema] for `NavigationDrawerItem` (`NavigationDrawerItemColors`). A parameter left `null` keeps the Compose default. */
+fun navigationDrawerItemColors(
+    selectedContainerColor: ColorSchema? = null,
+    unselectedContainerColor: ColorSchema? = null,
+    selectedIconColor: ColorSchema? = null,
+    unselectedIconColor: ColorSchema? = null,
+    selectedTextColor: ColorSchema? = null,
+    unselectedTextColor: ColorSchema? = null,
+    selectedBadgeColor: ColorSchema? = null,
+    unselectedBadgeColor: ColorSchema? = null
+) = NavigationDrawerItemColorsSchema(
+    selectedContainerColor = selectedContainerColor,
+    unselectedContainerColor = unselectedContainerColor,
+    selectedIconColor = selectedIconColor,
+    unselectedIconColor = unselectedIconColor,
+    selectedTextColor = selectedTextColor,
+    unselectedTextColor = unselectedTextColor,
+    selectedBadgeColor = selectedBadgeColor,
+    unselectedBadgeColor = unselectedBadgeColor
 )

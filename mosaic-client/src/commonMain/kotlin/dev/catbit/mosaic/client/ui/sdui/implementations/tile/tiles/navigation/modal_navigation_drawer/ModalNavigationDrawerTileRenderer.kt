@@ -1,0 +1,80 @@
+package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.modal_navigation_drawer
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.visible
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.contentColorFor
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.material3.DrawerDefaults
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import kotlinx.coroutines.flow.drop
+import dev.catbit.mosaic.client.extensions.toComposeColor
+import dev.catbit.mosaic.client.extensions.toComposeShape
+import dev.catbit.mosaic.client.extensions.toDp
+import dev.catbit.mosaic.client.ui.modifiers.styledWith
+import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
+import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.RenderChildrenInColumn
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.ModalNavigationDrawerTileSchema
+
+object ModalNavigationDrawerTileRenderer : TileRenderer<ModalNavigationDrawerTileSchema> {
+
+    @Composable
+    override fun TileRenderingScope.Render(
+        tileSchema: ModalNavigationDrawerTileSchema,
+    ) {
+        with(tileSchema) {
+            val containerColor = drawerContainerColor?.toComposeColor() ?: DrawerDefaults.modalContainerColor
+            val isOpened = opened == true
+            val currentlyOpened by rememberUpdatedState(isOpened)
+            val drawerState = rememberDrawerState(if (isOpened) DrawerValue.Open else DrawerValue.Closed)
+
+            LaunchedEffect(isOpened) {
+                if (isOpened) drawerState.open() else drawerState.close()
+            }
+
+            LaunchedEffect(drawerState) {
+                snapshotFlow { drawerState.currentValue }
+                    .drop(1)
+                    .collect { value ->
+                        val nowOpened = value == DrawerValue.Open
+                        if (nowOpened != currentlyOpened) dispatchEvent(ModalNavigationDrawerTileEvents.OnOpenedChanged(nowOpened))
+                        triggerEvent(if (nowOpened) EventTriggers.onDrawerOpen() else EventTriggers.onDrawerClose())
+                    }
+            }
+
+            ModalNavigationDrawer(
+                drawerContent = {
+                    ModalDrawerSheet(
+                        drawerShape = drawerShape?.toComposeShape() ?: DrawerDefaults.shape,
+                        drawerContainerColor = containerColor,
+                        drawerContentColor = drawerContentColor?.toComposeColor() ?: contentColorFor(containerColor),
+                        drawerTonalElevation = drawerTonalElevation?.toDp() ?: DrawerDefaults.ModalDrawerElevation
+                    ) {
+                        RenderChildrenInColumn(this, drawerContent)
+                    }
+                },
+                modifier = Modifier
+                    .visible(isVisible())
+                    .styledWith(style),
+                drawerState = drawerState,
+                gesturesEnabled = gesturesEnabled ?: true,
+                scrimColor = scrimColor?.toComposeColor() ?: DrawerDefaults.scrimColor,
+                content = {
+                    Column(Modifier.fillMaxSize()) {
+                        RenderChildrenInColumn(this, content)
+                    }
+                }
+            )
+        }
+    }
+}
