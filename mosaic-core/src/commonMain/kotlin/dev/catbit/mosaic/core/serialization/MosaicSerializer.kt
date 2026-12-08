@@ -167,6 +167,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.TopAppBarTileSche
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.badges.BadgeTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.FloatingActionButtonTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.VerticalPagerTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.MultiChoiceSegmentedButtonRowTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.SingleChoiceSegmentedButtonRowTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ButtonGroupTileSchema
@@ -1258,6 +1259,7 @@ class MosaicSerializer(
                 BottomAppBarTileSchema::class to BottomAppBarTileSchema.serializer(),
                 BadgeTileSchema::class to BadgeTileSchema.serializer(),
                 FloatingActionButtonTileSchema::class to FloatingActionButtonTileSchema.serializer(),
+                VerticalPagerTileSchema::class to VerticalPagerTileSchema.serializer(),
                 MultiChoiceSegmentedButtonRowTileSchema::class to MultiChoiceSegmentedButtonRowTileSchema.serializer(),
                 SingleChoiceSegmentedButtonRowTileSchema::class to SingleChoiceSegmentedButtonRowTileSchema.serializer(),
                 ButtonGroupTileSchema::class to ButtonGroupTileSchema.serializer(),
