@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.placement.alignToCenter
 import dev.catbit.mosaic.server.builder.placement.alignVerticallyToBottom
 import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
@@ -12,6 +13,7 @@ import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.color.color
+import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorOnSurfaceVariant
 import dev.catbit.mosaic.server.builder.color.themeColorPrimaryContainer
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
@@ -57,10 +59,12 @@ object PagerTileDetailBuilder : TileDetailBuilder {
                         Box(
                             style = {
                                 size(width = fillHorizontally(), height = fillVertically())
+                                clip(roundedCornerShape(all = 12))
                                 background(color(themeColorPrimaryContainer()))
-                            }
+                            },
+                            alignment = alignToCenter()
                         ) {
-                            SimpleText(text = "Page index $page")
+                            SimpleText(text = "Page index $page", color = color(themeColorOnPrimaryContainer()))
                         }
                     }
                 }

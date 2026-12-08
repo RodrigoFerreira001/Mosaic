@@ -14,7 +14,9 @@ import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
 import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
-import dev.catbit.mosaic.server.builder.icon.icon
+import dev.catbit.mosaic.server.builder.color.color
+import dev.catbit.mosaic.server.builder.color.themeColorPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorSecondaryContainer
 import dev.catbit.mosaic.server.builder.placement.arrangeHorizontallySpacedBy
 import dev.catbit.mosaic.server.builder.placement.arrangeVerticallySpacedBy
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
@@ -48,7 +50,6 @@ object FlowRowTileDetailBuilder : TileDetailBuilder {
                             id = "flow_row_demo_$label",
                             text = label,
                             selected = false,
-                            leadingIcon = icon("check"),
                             events = {
                                 UpdateTiles(
                                     trigger = EventTriggers.onCheck(),
@@ -102,9 +103,9 @@ object FlowRowTileDetailBuilder : TileDetailBuilder {
                     style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     itemVerticalAlignment = alignVerticallyToCenter()
                 ) {
-                    SimpleText(text = "Short")
-                    SimpleText(text = "Tall", style = { size(width = wrapHorizontally(), height = fixedVertically(48)) })
-                    SimpleText(text = "Short")
+                    SimpleText(text = "Short", style = { padding(horizontal = 16, vertical = 8); background(color(themeColorSecondaryContainer())); clip(roundedCornerShape(all = 8)) })
+                    SimpleText(text = "Tall", style = { size(width = wrapHorizontally(), height = fixedVertically(64)); padding(horizontal = 16, vertical = 8); background(color(themeColorPrimaryContainer())); clip(roundedCornerShape(all = 8)) })
+                    SimpleText(text = "Short", style = { padding(horizontal = 16, vertical = 8); background(color(themeColorSecondaryContainer())); clip(roundedCornerShape(all = 8)) })
                 }
             }
             ShowroomDemoCard(title = "maxLines = 1 — what does not fit in one line is clipped (flowOverflowClip())") {

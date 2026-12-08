@@ -16,6 +16,7 @@ import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorOnSurfaceVariant
 import dev.catbit.mosaic.server.builder.color.themeColorSecondaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
+import dev.catbit.mosaic.server.builder.style.cardColors
 import dev.catbit.mosaic.server.builder.event.builders.scroll.pager.ScrollPager
 import dev.catbit.mosaic.server.builder.event.builders.scroll.pager.scrollPageToNextPage
 import dev.catbit.mosaic.server.builder.event.builders.scroll.pager.scrollPageToPreviousPage
@@ -54,7 +55,7 @@ object CarouselTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("type — multiBrowse vs uncontained")
             ShowroomDemoCard(title = "multiBrowse(preferredItemWidth = 180) — shrunken edge items peek in") {
                 Carousel(
-                    style = { size(width = fillHorizontally(), height = fixedVertically(120)) },
+                    style = { size(width = fixedHorizontally(412), height = fixedVertically(120)) },
                     type = multiBrowse(preferredItemWidth = 180, minSmallItemWidth = 40, maxSmallItemWidth = 80),
                     itemSpacing = 8,
                     contentPadding = 8
@@ -64,7 +65,7 @@ object CarouselTileDetailBuilder : TileDetailBuilder {
             }
             ShowroomDemoCard(title = "uncontained(itemWidth = 200) — fixed width, no edge shrinking") {
                 Carousel(
-                    style = { size(width = fillHorizontally(), height = fixedVertically(120)) },
+                    style = { size(width = fixedHorizontally(412), height = fixedVertically(120)) },
                     type = uncontained(itemWidth = 200),
                     itemSpacing = 8,
                     contentPadding = 8
@@ -133,7 +134,7 @@ object CarouselTileDetailBuilder : TileDetailBuilder {
                     type = uncontained(itemWidth = 160),
                     itemSpacing = 8
                 ) {
-                    repeat(4) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
+                    repeat(4) { i -> HighlightCard(i, themeColorSecondaryContainer()) }
                 }
                 SimpleText(id = "carousel_long_press_status", text = "Nothing yet")
             }
@@ -166,8 +167,9 @@ object CarouselTileDetailBuilder : TileDetailBuilder {
 
 private fun TileSchemaBuilderScope.HighlightCard(index: Int, containerColor: ColorSchema.Theme.Color) {
     Card(
-        kind = CardTileSchema.Kind.ELEVATED,
-        style = { background(color(containerColor)) }
+        kind = CardTileSchema.Kind.DEFAULT,
+        colors = cardColors(containerColor = color(containerColor)),
+        style = { size(width = fillHorizontally(), height = fillVertically()) }
     ) {
         SimpleText(
             text = "Highlight ${index + 1}",

@@ -145,13 +145,18 @@ private fun TileSchemaBuilderScope.GridCell(
 ) {
     Box(
         id = randomId(),
-        style = {
-            size(width = spanHorizontally(spanColumns), height = fixedVertically(56))
-            clip(roundedCornerShape(all = 12))
-            background(color(containerColor))
-        },
-        alignment = alignToCenter()
+        style = { size(width = spanHorizontally(spanColumns), height = fixedVertically(56)) }
     ) {
-        SimpleText(text = label, color = color(contentColor))
+        Box(
+            id = randomId(),
+            style = {
+                size(width = fillHorizontally(), height = fillVertically())
+                clip(roundedCornerShape(all = 12))
+                background(color(containerColor))
+            },
+            alignment = alignToCenter()
+        ) {
+            SimpleText(text = label, color = color(contentColor))
+        }
     }
 }

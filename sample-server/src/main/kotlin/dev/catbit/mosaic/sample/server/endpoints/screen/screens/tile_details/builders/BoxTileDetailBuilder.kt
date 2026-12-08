@@ -9,7 +9,7 @@ import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.color.color
-import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorOnTertiary
 import dev.catbit.mosaic.server.builder.color.themeColorPrimary
 import dev.catbit.mosaic.server.builder.color.themeColorPrimaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorScrim
@@ -72,8 +72,8 @@ object BoxTileDetailBuilder : TileDetailBuilder {
                         style = { padding(horizontal = 16, vertical = 16) },
                         arrangement = arrangeVerticallySpacedBy(4)
                     ) {
-                        SimpleText(text = "Summer collection", typography = typographyTitleLarge(), color = color(themeColorOnPrimaryContainer()))
-                        SimpleText(text = "New arrivals every week", typography = typographyBodySmall(), color = color(themeColorOnPrimaryContainer()))
+                        SimpleText(text = "Summer collection", typography = typographyTitleLarge(), color = color(themeColorOnTertiary()))
+                        SimpleText(text = "New arrivals every week", typography = typographyBodySmall(), color = color(themeColorOnTertiary()))
                     }
                 }
             }

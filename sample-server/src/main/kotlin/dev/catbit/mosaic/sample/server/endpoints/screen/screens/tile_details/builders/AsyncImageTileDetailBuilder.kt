@@ -63,7 +63,7 @@ object AsyncImageTileDetailBuilder : TileDetailBuilder {
                 AsyncImage(
                     id = "async_image_demo",
                     model = AsyncImageTileSchema.Model.Url(
-                        "https://kotlinlang.org/docs/images/mascot-in-action.png"
+                        "https://picsum.photos/id/237/400/400"
                     ),
                     contentDescription = "AsyncImage demo image",
                     contentScale = cropContentScale(),
@@ -108,7 +108,7 @@ object AsyncImageTileDetailBuilder : TileDetailBuilder {
             }
 
             ShowroomSectionTitle("contentScale — all 6 values")
-            ShowroomDemoCard(title = "Same 220×110 box, same wide banner source image — the crop/fit differences are obvious off-square") {
+            ShowroomDemoCard(title = "Same 220×110 box, same square source image — the crop/fit differences show because the aspect ratios differ") {
                 FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(16), verticalArrangement = arrangeVerticallySpacedBy(16)) {
                     listOf(
                         "cropContentScale()" to cropContentScale(),
@@ -122,7 +122,7 @@ object AsyncImageTileDetailBuilder : TileDetailBuilder {
                             SimpleText(text = label, typography = typographyLabelMedium())
                             AsyncImage(
                                 model = AsyncImageTileSchema.Model.Url(
-                                    "https://blog.jetbrains.com/wp-content/uploads/2023/04/DSGN-16174-Blog-post-banner-and-promo-materials-for-post-about-Kotlin-mascot_3.png"
+                                    "https://picsum.photos/id/10/400/400"
                                 ),
                                 contentScale = scale,
                                 style = {

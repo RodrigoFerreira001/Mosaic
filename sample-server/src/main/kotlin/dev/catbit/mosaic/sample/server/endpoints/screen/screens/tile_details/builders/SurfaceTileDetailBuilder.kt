@@ -44,7 +44,7 @@ object SurfaceTileDetailBuilder : TileDetailBuilder {
                     border = borderStroke(color(themeColorPrimary()), 2),
                     style = { padding(16) }
                 ) {
-                    SimpleText(text = "Shape, color and border")
+                    SimpleText(text = "Shape, color and border", style = { padding(horizontal = 16, vertical = 8) })
                 }
             }
 
@@ -56,7 +56,7 @@ object SurfaceTileDetailBuilder : TileDetailBuilder {
                         color = color(themeColorTertiaryContainer()),
                         style = { padding(16) }
                     ) {
-                        SimpleText(text = "contentColor left out")
+                        SimpleText(text = "contentColor left out", style = { padding(horizontal = 16, vertical = 8) })
                     }
                     Surface(
                         shape = roundedCornerShape(12),
@@ -64,7 +64,7 @@ object SurfaceTileDetailBuilder : TileDetailBuilder {
                         contentColor = color(themeColorPrimary()),
                         style = { padding(16) }
                     ) {
-                        SimpleText(text = "contentColor = primary")
+                        SimpleText(text = "contentColor = primary", style = { padding(horizontal = 16, vertical = 8) })
                     }
                 }
             }
@@ -72,11 +72,11 @@ object SurfaceTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("tonalElevation and shadowElevation")
             ShowroomDemoCard(title = "A tonal overlay tints the color, a shadow lifts the surface") {
                 Row(arrangement = arrangeHorizontallySpacedBy(16), style = { padding(8) }) {
-                    Surface(shape = roundedCornerShape(12), tonalElevation = elevation(8), style = { padding(16) }) {
-                        SimpleText(text = "tonalElevation = 8")
+                    Surface(shape = roundedCornerShape(12), tonalElevation = elevation(8)) {
+                        SimpleText(text = "tonalElevation = 8", style = { padding(horizontal = 16, vertical = 8) })
                     }
-                    Surface(shape = roundedCornerShape(12), shadowElevation = elevation(8), style = { padding(16) }) {
-                        SimpleText(text = "shadowElevation = 8")
+                    Surface(shape = roundedCornerShape(12), shadowElevation = elevation(8)) {
+                        SimpleText(text = "shadowElevation = 8", style = { padding(horizontal = 16, vertical = 8) })
                     }
                 }
             }
@@ -89,7 +89,7 @@ object SurfaceTileDetailBuilder : TileDetailBuilder {
                     style = { padding(16) },
                     events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Surface tapped") }
                 ) {
-                    SimpleText(text = "Tap me")
+                    SimpleText(text = "Tap me", style = { padding(horizontal = 16, vertical = 8) })
                 }
             }
 
@@ -107,7 +107,7 @@ object SurfaceTileDetailBuilder : TileDetailBuilder {
                         )
                     }
                 ) {
-                    SimpleText(text = "Tap to select (reaches accessibility, no visual change)")
+                    SimpleText(text = "Tap to select (reaches accessibility, no visual change)", style = { padding(horizontal = 16, vertical = 8) })
                 }
             }
 
@@ -123,7 +123,7 @@ object SurfaceTileDetailBuilder : TileDetailBuilder {
                         DisplaySnackbar(trigger = EventTriggers.onUncheck(), message = "Unchecked")
                     }
                 ) {
-                    SimpleText(text = "Tap to toggle")
+                    SimpleText(text = "Tap to toggle", style = { padding(horizontal = 16, vertical = 8) })
                 }
             }
 
@@ -135,7 +135,7 @@ object SurfaceTileDetailBuilder : TileDetailBuilder {
                     style = { padding(16) },
                     events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Never shown") }
                 ) {
-                    SimpleText(text = "Disabled")
+                    SimpleText(text = "Disabled", style = { padding(horizontal = 16, vertical = 8) })
                 }
             }
 

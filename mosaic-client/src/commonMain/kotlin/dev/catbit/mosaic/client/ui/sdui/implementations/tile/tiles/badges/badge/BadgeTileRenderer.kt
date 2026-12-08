@@ -33,12 +33,9 @@ object BadgeTileRenderer : TileRenderer<BadgeTileSchema> {
                         style = style,
                         onClick = onClick(events),
                         onLongClick = onLongPress(events)
-                    )
-            ) {
-                content?.let {
-                    Text(it)
-                }
-            }
+                    ),
+                content = content?.let { text -> { Text(text) } }
+            )
         }
     }
 }

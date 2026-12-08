@@ -127,7 +127,7 @@ class BadgeAndBadgeSlotRenderersTest {
 
     @Test
     fun theBadgeIsDrawnOnAnIconButtonAndTheButtonStillFires() {
-        assertNotNull(pixels(IconButtonTileRenderer, iconButton(badge("badge"))).bounds(red))
+        assertNotNull(pixels(IconButtonTileRenderer, iconButton(badge(content = "9"))).bounds(red))
         assertNull(pixels(IconButtonTileRenderer, iconButton()).bounds(red))
 
         val received = mutableListOf<UIEvent>()
