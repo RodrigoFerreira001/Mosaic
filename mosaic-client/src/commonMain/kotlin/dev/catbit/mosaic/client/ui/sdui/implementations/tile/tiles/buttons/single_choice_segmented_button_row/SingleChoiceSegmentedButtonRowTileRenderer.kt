@@ -51,7 +51,7 @@ object SingleChoiceSegmentedButtonRowTileRenderer : TileRenderer<SingleChoiceSeg
                         icon = {
                             SegmentedButtonDefaults.Icon(
                                 active = selected,
-                                inactiveContent = item.icon?.let { schema -> { Icon(schema) } }
+                                inactiveContent = item.icon?.let { schema -> { Icon(schema.copy(size = schema.size ?: SegmentedButtonDefaults.IconSize.value.toInt())) } }
                             )
                         },
                         label = { item.label?.let { Text(it) } }
