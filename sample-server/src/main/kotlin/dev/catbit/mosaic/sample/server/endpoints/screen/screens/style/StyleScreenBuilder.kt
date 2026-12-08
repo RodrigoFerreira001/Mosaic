@@ -1,5 +1,10 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.style
 
+import dev.catbit.mosaic.server.builder.color.themeColorSurfaceVariant
+import dev.catbit.mosaic.server.builder.style.elevation
+import dev.catbit.mosaic.server.builder.style.StyleSchemaBuilderScope
+import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TileModeSchema
 import dev.catbit.mosaic.sample.core.schemas.tiles.code.CodeViewerTileSchema
@@ -63,7 +68,7 @@ import io.ktor.server.routing.RoutingCall
  * preview + code sample directly on the page background — not boxed into small uniform cards.
  *
  * Topics cover every field of `StyleSchema` (size, margin, padding, background, border, clip,
- * windowInsets) plus the adjacent concepts a `style { }` block interacts with: visibility, theme
+ * windowInsets, alpha, rotate, scale, translate, shadow, aspectRatio, zIndex) plus the adjacent concepts a `style { }` block interacts with: visibility, theme
  * tokens and transitions.
  */
 private data class StyleTopic(
@@ -113,11 +118,15 @@ private val styleTopics = listOf(
             // 1. windowInsets  — pushes away from system bars / IME
             // 2. margin        — outer space
             // 3. size          — width and height
-            // 4. clip          — shape clipping
-            // 5. background    — fill (already clipped by clip)
-            // 6. onClick       — injected by the tile, not part of the schema
-            // 7. border        — drawn over the background
-            // 8. padding       — inner space, inside the border
+            // 4. aspectRatio   — proportion, after size
+            // 5. align / matchParentSize / zIndex — position and drawing order in the parent
+            // 6. alpha, rotate, scale, translate — one graphics layer around the tile's box
+            // 7. shadow        — before the clip, so the clip stays inside its shape
+            // 8. clip          — shape clipping
+            // 9. background    — fill (already clipped by clip)
+            // 10. onClick      — injected by the tile, with the hand cursor; not part of the schema
+            // 11. border       — drawn over the background
+            // 12. padding      — inner space, inside the border
 
             style = {
                 windowInsets(windowInsetsSystemBars())
@@ -1110,6 +1119,140 @@ private val styleTopics = listOf(
             cardElevation(defaultElevation = elevation(elevationLevel2()))
             floatingActionButtonElevation(hoveredElevation = elevation(10))
         """.trimIndent()
+    ),
+    StyleTopic(
+        title = "Effects — alpha, rotate, scale, translate",
+        description = "alpha fades the whole tile and its children (it is not the alpha of a background, which only " +
+            "fades the fill; when both are set they multiply). rotate turns the tile by clockwise degrees, scale " +
+            "grows or shrinks it (y defaults to x) and translate moves what is drawn by dp, all around the tile's " +
+            "center and after its margin and size. None of them changes the space the tile takes in its parent, " +
+            "so the neighbors stay where they were, and a click lands where the tile is drawn.",
+        code = """
+            style = { alpha(0.4f) }
+            style = { rotate(45f) }
+            style = { scale(x = 1.3f) }               // scale(x = 2f, y = 0.5f) for each axis
+            style = { translate(x = 12, y = 8) }      // dp, positive to the end and down
+        """.trimIndent(),
+        demo = {
+            DemoLabel("alpha 0.4, rotate 45, scale 1.3 and translate (12, 8), each beside an untouched tile")
+            Row(
+                style = { size(width = fillHorizontally(), height = fixedVertically(100)) },
+                arrangement = arrangeHorizontallySpacedBy(24)
+            ) {
+                listOf<StyleSchemaBuilderScope.() -> Unit>(
+                    { alpha(0.4f) }, { rotate(45f) }, { scale(x = 1.3f) }, { translate(x = 12, y = 8) }
+                ).forEach { effect ->
+                    Box(style = {
+                        size(width = fixedHorizontally(56), height = fixedVertically(56))
+                        clip(roundedCornerShape(all = 8))
+                        background(color(themeColorPrimary()))
+                        effect()
+                    }) {}
+                }
+            }
+        }
+    ),
+    StyleTopic(
+        title = "Shadow",
+        description = "shadow(elevation, shape, clip, ambientColor, spotColor) mirrors Modifier.shadow. It is drawn " +
+            "before the clip and the background, so they stay inside its shape. shape left out follows the " +
+            "style's clip and is a rectangle without one. clip left out follows Compose: the content is cut to " +
+            "the shape whenever the elevation is above zero, so pass clip = false to keep a child that overflows.",
+        code = """
+            style = { shadow(elevation(8)) }
+            style = { shadow(elevation(12), roundedCornerShape(all = 16)) }
+            style = { shadow(elevation(8), circleShape(), clip = false) }
+        """.trimIndent(),
+        demo = {
+            Row(
+                style = { size(width = fillHorizontally(), height = fixedVertically(88)) },
+                arrangement = arrangeHorizontallySpacedBy(24)
+            ) {
+                listOf<StyleSchemaBuilderScope.() -> Unit>(
+                    { shadow(elevation(8)) },
+                    { shadow(elevation(12), roundedCornerShape(all = 16)) },
+                    { shadow(elevation(8), circleShape(), clip = false) }
+                ).forEach { shadowEffect ->
+                    Box(style = {
+                        size(width = fixedHorizontally(64), height = fixedVertically(64))
+                        background(color(themeColorSecondaryContainer()))
+                        shadowEffect()
+                    }) {}
+                }
+            }
+        }
+    ),
+    StyleTopic(
+        title = "aspectRatio and zIndex",
+        description = "aspectRatio(ratio) keeps width divided by height, resolved after size: a tile that fills the " +
+            "width and wraps the height gets its height from the ratio. A ratio of zero or less is ignored, and so " +
+            "is it with matchParentSize or when both dimensions are fixed. zIndex orders overlapping children of " +
+            "the same parent: a higher value is drawn over a lower one, without changing layout.",
+        code = """
+            size(width = fillHorizontally(), height = wrapVertically())
+            aspectRatio(ratio = 16f / 9f)
+
+            // two overlapping children of a Box: the first is drawn over the second
+            style = { zIndex(1f) }
+        """.trimIndent(),
+        demo = {
+            DemoLabel("aspectRatio 16:9 on a tile that fills the width")
+            Box(style = {
+                size(width = fillHorizontally(), height = wrapVertically())
+                aspectRatio(ratio = 16f / 9f)
+                clip(roundedCornerShape(all = 8))
+                background(color(themeColorTertiaryContainer()))
+            }) {}
+            DemoLabel("zIndex 1 on the first child, which overlaps the second")
+            Box(style = { size(width = fixedHorizontally(120), height = fixedVertically(80)) }) {
+                Box(style = {
+                    size(width = fixedHorizontally(72), height = fixedVertically(72))
+                    zIndex(1f)
+                    clip(roundedCornerShape(all = 8))
+                    background(color(themeColorPrimary()))
+                }) {}
+                Box(style = {
+                    size(width = fixedHorizontally(72), height = fixedVertically(72))
+                    margin(top = 8, start = 40)
+                    clip(roundedCornerShape(all = 8))
+                    background(color(themeColorTertiary()))
+                }) {}
+            }
+        }
+    ),
+    StyleTopic(
+        title = "Hand cursor on clickable tiles",
+        description = "Any tile with an OnClick or OnLongPress event installs one click handler in styledWith, and " +
+            "that same place now shows the hand cursor while a pointer hovers over the tile. It is a desktop and web " +
+            "affordance: touch platforms have no pointer and look the same. A tile with no click event keeps the " +
+            "arrow.",
+        code = """
+            Box(
+                style = { size(width = fixedHorizontally(120), height = fixedVertically(56)) },
+                events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Clicked") }
+            ) { }
+        """.trimIndent(),
+        demo = {
+            DemoLabel("hover each box on desktop or web: only the first one shows the hand")
+            Row(
+                style = { size(width = fillHorizontally(), height = fixedVertically(56)) },
+                arrangement = arrangeHorizontallySpacedBy(16)
+            ) {
+                Box(
+                    style = {
+                        size(width = fixedHorizontally(120), height = fixedVertically(56))
+                        clip(roundedCornerShape(all = 8))
+                        background(color(themeColorPrimary()))
+                    },
+                    events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Clicked") }
+                ) {}
+                Box(style = {
+                    size(width = fixedHorizontally(120), height = fixedVertically(56))
+                    clip(roundedCornerShape(all = 8))
+                    background(color(themeColorSurfaceVariant()))
+                }) {}
+            }
+        }
     ),
     StyleTopic(
         title = "Dynamic Theme (SetTheme / ResetTheme)",

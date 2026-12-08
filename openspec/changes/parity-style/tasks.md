@@ -16,8 +16,8 @@
 
 ## 4. Documentation and showroom
 
-- [ ] 4.1 Sync the docs: `StyleSchema` KDoc (the numbered order of application), the style sections of `tiles-catalog.md` and the skill references, the `styledWith` order in `architecture.md` and `skill/mosaic`, and the `modifier` note of `parity-matrix.md`; verify with a script that each of the seven fields and the hand cursor appear in every place that describes the style.
-- [ ] 4.2 Add to the showroom style page (`StyleScreenBuilder.kt`) a demo per field, including a shadow with `clip = false`, a transform on a clickable tile, overlapping children ordered by z-index and a clickable tile for the hand cursor, each with a short note when its behavior is not obvious; verify `sample-server` compiles.
+- [x] 4.1 Sync the docs: `StyleSchema` KDoc (the numbered order of application), the style sections of `tiles-catalog.md` and the skill references, the `styledWith` order in `architecture.md` and `skill/mosaic`, and the `modifier` note of `parity-matrix.md`; verify with a script that each of the seven fields and the hand cursor appear in every place that describes the style.
+- [x] 4.2 Add to the showroom style page (`StyleScreenBuilder.kt`) a demo per field, including a shadow with `clip = false`, a transform on a clickable tile, overlapping children ordered by z-index and a clickable tile for the hand cursor, each with a short note when its behavior is not obvious; verify `sample-server` compiles.
 
 ## 5. Integration
 

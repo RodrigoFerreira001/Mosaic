@@ -264,6 +264,15 @@ style = {
     align(alignVerticallyToBottom())        // inside a Row (alignVerticallyTo…())
     matchParentSize()                       // inside a Box: takes the box's size without enlarging it (a scrim); size() is not applied
     // An alignment of the kind the parent does not take, or outside its parent, is ignored silently.
+
+    // Effects, around the tile's center, none changing the space the tile takes in its parent
+    alpha(0.5f)                             // the whole tile and its children; multiplies a background's own alpha
+    rotate(45f)                             // clockwise degrees
+    scale(x = 1.2f)                         // y defaults to x; scale(x = 2f, y = 0.5f)
+    translate(x = 20, y = 10)               // dp; moves what is drawn, a click lands where it is drawn
+    shadow(elevation(8), roundedCornerShape(all = 12), clip = false)  // clip defaults to Compose's (cuts when elevation > 0)
+    aspectRatio(ratio = 16f / 9f)           // after size(); ignored for ratio <= 0, with matchParentSize or two fixed sizes
+    zIndex(1f)                              // drawn over lower values among the same parent's children
 }
 ```
 
@@ -1136,6 +1145,10 @@ align(alignToTopEnd())
 align(alignHorizontallyToEnd())
 align(alignVerticallyToBottom())
 matchParentSize()
+
+// Effects
+alpha(0.5f); rotate(45f); scale(x = 1.2f); translate(x = 20, y = 10)
+shadow(elevation(8)); aspectRatio(ratio = 1f); zIndex(1f)
 ```
 
 > The cut-corner, percent and theme shape variants arrived in 2.0.0. A client older than 2.0.0 fails to decode a screen that uses one. Negative dp sizes resolve as `0` and percents are clamped to `0..100` on the client, so a wrong value never crashes rendering.
