@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -104,6 +105,7 @@ object ExpandedFullScreenSearchBarTileRenderer : TileRenderer<ExpandedFullScreen
             val colors = resolveColors(containerColor, dividerColor)
             val inputField: @Composable () -> Unit = {
                 SearchBarDefaults.InputField(
+                    modifier = Modifier.fillMaxWidth(),
                     textFieldState = textFieldState,
                     searchBarState = state,
                     onSearch = { triggerEvent(trigger = EventTriggers.onSearch(), data = it) },

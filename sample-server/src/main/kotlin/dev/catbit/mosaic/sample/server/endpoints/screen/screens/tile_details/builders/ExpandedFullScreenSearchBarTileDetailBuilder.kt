@@ -13,10 +13,13 @@ import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorTertiary
 import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
 import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
+import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
+import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.server.builder.icon.icon
 import dev.catbit.mosaic.server.builder.style.circleShape
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.image.Icon
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.Box
 import dev.catbit.mosaic.server.builder.tile.builders.search.ExpandedFullScreenSearchBar
 import dev.catbit.mosaic.server.builder.tile.builders.search.roundedSearchBarClearIcon
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
@@ -34,13 +37,44 @@ object ExpandedFullScreenSearchBarTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("query, placeholder, leadingIcon")
             ShowroomDemoCard(title = "A search bar with a leading icon") {
                 ExpandedFullScreenSearchBar(
+                    id = "expandedfullscreensearchbar_fruit_demo",
                     query = "",
                     placeholder = "Search fruit",
                     leadingIcon = { Icon(icon = icon("search")) },
-                    style = { size(width = fillHorizontally(), height = fixedVertically(300)) },
+                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
-                        SimpleText(text = "Apple")
-                        SimpleText(text = "Banana")
+                        Box(
+                            style = { size(width = fillHorizontally(), height = wrapVertically()); padding(horizontal = 16, vertical = 12) },
+                            events = {
+                                UpdateTiles(
+                                    trigger = EventTriggers.onClick(),
+                                    updates = {
+                                        update(
+                                            tileId = "expandedfullscreensearchbar_fruit_demo",
+                                            updateData = inlineTileUpdateData("query" to "Apple", "expanded" to false)
+                                        )
+                                    }
+                                )
+                            }
+                        ) {
+                            SimpleText(text = "Apple")
+                        }
+                        Box(
+                            style = { size(width = fillHorizontally(), height = wrapVertically()); padding(horizontal = 16, vertical = 12) },
+                            events = {
+                                UpdateTiles(
+                                    trigger = EventTriggers.onClick(),
+                                    updates = {
+                                        update(
+                                            tileId = "expandedfullscreensearchbar_fruit_demo",
+                                            updateData = inlineTileUpdateData("query" to "Banana", "expanded" to false)
+                                        )
+                                    }
+                                )
+                            }
+                        ) {
+                            SimpleText(text = "Banana")
+                        }
                     }
                 )
             }
@@ -52,7 +86,7 @@ object ExpandedFullScreenSearchBarTileDetailBuilder : TileDetailBuilder {
                     placeholder = "Search",
                     trailingIcon = { Icon(icon = icon("mic")) },
                     clearIconStyle = roundedSearchBarClearIcon(),
-                    style = { size(width = fillHorizontally(), height = fixedVertically(300)) },
+                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
                         SimpleText(text = "Suggestion")
                     }
@@ -66,7 +100,7 @@ object ExpandedFullScreenSearchBarTileDetailBuilder : TileDetailBuilder {
                     placeholder = "Search",
                     containerColor = color(themeColorTertiaryContainer()),
                     dividerColor = color(themeColorTertiary()),
-                    style = { size(width = fillHorizontally(), height = fixedVertically(300)) },
+                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
                         SimpleText(text = "Suggestion")
                     }
@@ -79,7 +113,7 @@ object ExpandedFullScreenSearchBarTileDetailBuilder : TileDetailBuilder {
                     query = "ap",
                     placeholder = "Search",
                     expanded = true,
-                    style = { size(width = fillHorizontally(), height = fixedVertically(300)) },
+                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
                         SimpleText(text = "Apple")
                     }
@@ -93,7 +127,7 @@ object ExpandedFullScreenSearchBarTileDetailBuilder : TileDetailBuilder {
                     placeholder = "Search",
                     collapsedShape = circleShape(),
                     dismissOnClickOutside = false,
-                    style = { size(width = fillHorizontally(), height = fixedVertically(120)) },
+                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
                         SimpleText(text = "Suggestion")
                     }
@@ -107,7 +141,7 @@ object ExpandedFullScreenSearchBarTileDetailBuilder : TileDetailBuilder {
                     query = "",
                     placeholder = "Type to search",
                     events = { DisplaySnackbar(trigger = EventTriggers.onQueryChanged(), message = "Query changed") },
-                    style = { size(width = fillHorizontally(), height = fixedVertically(300)) },
+                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
                         SimpleText(text = "Suggestion")
                     }
@@ -121,7 +155,7 @@ object ExpandedFullScreenSearchBarTileDetailBuilder : TileDetailBuilder {
                     query = "",
                     placeholder = "Search fruit",
                     leadingIcon = { Icon(icon = icon("search")) },
-                    style = { size(width = fillHorizontally(), height = fixedVertically(300)) },
+                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
                         SimpleText(text = "Apple")
                         SimpleText(text = "Banana")

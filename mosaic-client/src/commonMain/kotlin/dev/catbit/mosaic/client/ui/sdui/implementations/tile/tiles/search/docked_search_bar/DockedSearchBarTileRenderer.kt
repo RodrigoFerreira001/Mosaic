@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -65,6 +66,7 @@ object DockedSearchBarTileRenderer : TileRenderer<DockedSearchBarTileSchema> {
             DockedSearchBar(
                 inputField = {
                     SearchBarDefaults.InputField(
+                        modifier = Modifier.fillMaxWidth(),
                         query = query,
                         onQueryChange = {
                             triggerEvent(trigger = EventTriggers.onQueryChanged(), data = it)

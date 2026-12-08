@@ -2698,7 +2698,7 @@ Renders a search field — a `Surface` (extra-large shape, high surface-containe
 | `contentColor` | `ColorSchema?` | `null` (follows `containerColor`) | Color of the surface's content. |
 | `tonalElevation`, `shadowElevation` | `ElevationSchema?` | `null` | `elevation(...)` of the surface. |
 | `border` | `BorderStrokeSchema?` | `null` | `borderStroke(color, thickness)` along the surface's shape. |
-| `suggestions` | tile block? | `null` | Child tiles drawn in a docked dropdown right under the field, as wide as the field, while `expanded` is true. Findable by id and updatable with `UpdateTiles`. No suggestions never draws the dropdown. |
+| `suggestions` | tile block? | `null` | Child tiles drawn in a docked dropdown right under the field, as wide as the field, while `expanded` is true. Findable by id and updatable with `UpdateTiles`. No suggestions never draws the dropdown. A suggestion reacts to a tap only if its tile fires a trigger: `SimpleText` fires none, so wrap it in a `Box` with an `onClick` event. |
 | `expanded` | `Boolean?` | `null` (collapsed) | Whether the dropdown is open. Focusing the field expands it (when there are suggestions); a search, a tap outside or Back collapses it; the server can set it with `UpdateTiles`. |
 
 **DSL example:**
@@ -2738,7 +2738,7 @@ Renders a native Material 3 `DockedSearchBar`: a search input that, when `expand
 | `dividerColor` | `ColorSchema?` | `null` | Divider color between input and panel. Defaults to the Compose default. |
 | `tonalElevation` | `ElevationSchema?` | `null` | Tonal elevation. Defaults to the Compose default. |
 | `shadowElevation` | `ElevationSchema?` | `null` | Shadow elevation. Defaults to the Compose default. |
-| `suggestions` | `List<TileSchema>?` | `null` | Declares the tiles shown in the expanded panel. Defaults to none. |
+| `suggestions` | `List<TileSchema>?` | `null` | Declares the tiles shown in the expanded panel. Defaults to none. A suggestion reacts to a tap only if its tile fires a trigger: `SimpleText` fires none, so wrap it in a `Box` with an `onClick` event. |
 | `expanded` | `Boolean?` | `null` | Whether the panel is open. Defaults to `null`, which is `false`. |
 | `enabled` | `Boolean?` | `null` | `false` disables the input. Defaults to `null`, which is `true`. |
 | `shape` | `ShapeSchema?` | `null` | Shape of the bar and its panel. Defaults to `SearchBarDefaults.dockedShape`. |
@@ -2778,7 +2778,7 @@ Renders a native Material 3 search bar that takes over the screen when expanded:
 | `dividerColor` | `ColorSchema?` | `null` | Divider color between input and panel. Defaults to the Compose default. |
 | `tonalElevation` | `ElevationSchema?` | `null` | Tonal elevation. Defaults to the Compose default. |
 | `shadowElevation` | `ElevationSchema?` | `null` | Shadow elevation. Defaults to the Compose default. |
-| `suggestions` | `List<TileSchema>?` | `null` | Declares the tiles shown in the expanded panel. Defaults to none. |
+| `suggestions` | `List<TileSchema>?` | `null` | Declares the tiles shown in the expanded panel. Defaults to none. A suggestion reacts to a tap only if its tile fires a trigger: `SimpleText` fires none, so wrap it in a `Box` with an `onClick` event. |
 | `expanded` | `Boolean?` | `null` | Whether the panel is open. Defaults to `null`, which is `false`. |
 | `enabled` | `Boolean?` | `null` | `false` disables the input. Defaults to `null`, which is `true`. |
 | `collapsedShape` | `ShapeSchema?` | `null` | Shape of the collapsed bar. Defaults to `SearchBarDefaults.inputFieldShape`. |

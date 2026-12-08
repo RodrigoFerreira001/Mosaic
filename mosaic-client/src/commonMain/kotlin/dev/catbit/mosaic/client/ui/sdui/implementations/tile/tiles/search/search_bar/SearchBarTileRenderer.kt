@@ -24,6 +24,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
@@ -78,6 +82,8 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.search.SearchBarTileSchema
 import org.jetbrains.compose.resources.stringResource
 
 object SearchBarTileRenderer : TileRenderer<SearchBarTileSchema> {
+
+    private const val DismissDelayMillis = 250L
 
     @Composable
     override fun TileRenderingScope.Render(
@@ -307,11 +313,20 @@ object SearchBarTileRenderer : TileRenderer<SearchBarTileSchema> {
         onDismiss: () -> Unit
     ) {
         val fieldHeightPx = with(LocalDensity.current) { 56.dp.roundToPx() }
+        val scope = rememberCoroutineScope()
+        var pendingDismiss by remember { mutableStateOf<Job?>(null) }
 
         Popup(
             alignment = Alignment.TopStart,
             offset = IntOffset(0, fieldHeightPx),
-            onDismissRequest = onDismiss,
+            onDismissRequest = {
+                pendingDismiss?.cancel()
+                // The outside-press arrives before the click on a suggestion completes; closing at once would drop the tap
+                pendingDismiss = scope.launch {
+                    delay(DismissDelayMillis)
+                    onDismiss()
+                }
+            },
             properties = PopupProperties(focusable = false, dismissOnBackPress = false, dismissOnClickOutside = true)
         ) {
             Surface(

@@ -27,6 +27,7 @@ import dev.catbit.mosaic.server.builder.placement.arrangeVerticallySpacedBy
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.LazyColumn
 import dev.catbit.mosaic.server.builder.tile.builders.image.Icon
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.Box
 import dev.catbit.mosaic.server.builder.tile.builders.search.SearchBar
 import dev.catbit.mosaic.server.builder.tile.builders.search.outlinedSearchBarClearIcon
 import dev.catbit.mosaic.server.builder.tile.builders.search.roundedSearchBarClearIcon
@@ -172,26 +173,62 @@ object SearchBarTileDetailBuilder : TileDetailBuilder {
             }
 
             ShowroomSectionTitle("suggestions and expanded")
-            ShowroomDemoCard(title = "Focus the field: a docked dropdown opens under it. Suggestions are ordinary tiles, so each one needs its own onClick event to react; a search, a tap outside or Back closes it") {
+            ShowroomDemoCard(title = "Focus the field: a docked dropdown opens under it. Suggestions are ordinary tiles, and SimpleText fires no trigger, so each one is wrapped in a Box with its own onClick event; a search, a tap outside or Back closes it") {
                 SearchBar(
                     id = "search_suggestions_demo",
                     placeholder = "Try focusing me",
                     suggestions = {
-                        SimpleText(
-                            text = "Recent: kotlin",
-                            style = { padding(horizontal = 16, vertical = 12) },
-                            events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Picked kotlin") }
-                        )
-                        SimpleText(
-                            text = "Recent: compose",
-                            style = { padding(horizontal = 16, vertical = 12) },
-                            events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Picked compose") }
-                        )
-                        SimpleText(
-                            text = "Recent: mosaic",
-                            style = { padding(horizontal = 16, vertical = 12) },
-                            events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Picked mosaic") }
-                        )
+                        Box(
+                            style = { size(width = fillHorizontally(), height = wrapVertically()); padding(horizontal = 16, vertical = 12) },
+                            events = {
+                                DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Picked kotlin")
+                                UpdateTiles(
+                                    trigger = EventTriggers.onClick(),
+                                    updates = {
+                                        update(
+                                            tileId = "search_suggestions_demo",
+                                            updateData = inlineTileUpdateData("query" to "kotlin", "expanded" to false)
+                                        )
+                                    }
+                                )
+                            }
+                        ) {
+                            SimpleText(text = "Recent: kotlin")
+                        }
+                        Box(
+                            style = { size(width = fillHorizontally(), height = wrapVertically()); padding(horizontal = 16, vertical = 12) },
+                            events = {
+                                DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Picked compose")
+                                UpdateTiles(
+                                    trigger = EventTriggers.onClick(),
+                                    updates = {
+                                        update(
+                                            tileId = "search_suggestions_demo",
+                                            updateData = inlineTileUpdateData("query" to "compose", "expanded" to false)
+                                        )
+                                    }
+                                )
+                            }
+                        ) {
+                            SimpleText(text = "Recent: compose")
+                        }
+                        Box(
+                            style = { size(width = fillHorizontally(), height = wrapVertically()); padding(horizontal = 16, vertical = 12) },
+                            events = {
+                                DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Picked mosaic")
+                                UpdateTiles(
+                                    trigger = EventTriggers.onClick(),
+                                    updates = {
+                                        update(
+                                            tileId = "search_suggestions_demo",
+                                            updateData = inlineTileUpdateData("query" to "mosaic", "expanded" to false)
+                                        )
+                                    }
+                                )
+                            }
+                        ) {
+                            SimpleText(text = "Recent: mosaic")
+                        }
                     },
                     events = {
                         DisplaySnackbar(trigger = EventTriggers.onSearchBarExpand(), message = "Suggestions opened")
