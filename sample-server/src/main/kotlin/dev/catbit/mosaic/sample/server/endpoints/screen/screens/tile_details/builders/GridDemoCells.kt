@@ -18,7 +18,7 @@ internal fun TileSchemaBuilderScope.VerticalGridDemoCell(index: Int, height: Int
     }
 }
 
-private fun TileSchemaBuilderScope.FilledGridDemoCell(index: Int) {
+internal fun TileSchemaBuilderScope.FilledGridDemoCell(index: Int, label: String = "Cell") {
     Box(
         style = {
             size(width = fillHorizontally(), height = fillVertically())
@@ -27,7 +27,7 @@ private fun TileSchemaBuilderScope.FilledGridDemoCell(index: Int) {
         },
         alignment = alignToCenter()
     ) {
-        SimpleText(text = "Cell $index", color = color(themeColorOnPrimaryContainer()))
+        SimpleText(text = "$label $index", color = color(themeColorOnPrimaryContainer()))
     }
 }
 

@@ -31,7 +31,7 @@ object HorizontalCenteredHeroCarouselTileDetailBuilder : TileDetailBuilder {
                     maxItemWidth = 220,
                     style = { size(width = fillHorizontally(), height = fixedVertically(160)) }
                 ) {
-                    repeat(4) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
+                    repeat(4) { i -> FilledGridDemoCell(i, label = "Item") }
                 }
             }
 
@@ -45,7 +45,7 @@ object HorizontalCenteredHeroCarouselTileDetailBuilder : TileDetailBuilder {
                     maxSmallItemWidth = 56,
                     style = { size(width = fillHorizontally(), height = fixedVertically(160)) }
                 ) {
-                    repeat(4) { i -> SimpleText(text = "Item $i") }
+                    repeat(4) { i -> FilledGridDemoCell(i, label = "Item") }
                 }
             }
 
@@ -55,7 +55,7 @@ object HorizontalCenteredHeroCarouselTileDetailBuilder : TileDetailBuilder {
                     userScrollEnabled = false,
                     style = { size(width = fillHorizontally(), height = fixedVertically(120)) }
                 ) {
-                    repeat(3) { i -> SimpleText(text = "Item $i") }
+                    repeat(3) { i -> FilledGridDemoCell(i, label = "Item") }
                 }
             }
 
@@ -66,7 +66,7 @@ object HorizontalCenteredHeroCarouselTileDetailBuilder : TileDetailBuilder {
                     events = { DisplaySnackbar(trigger = EventTriggers.onPageChanged(OnPageChangedEventTrigger.Direction.Any), message = "Item changed") },
                     style = { size(width = fillHorizontally(), height = fixedVertically(120)) }
                 ) {
-                    repeat(4) { i -> SimpleText(text = "Item $i") }
+                    repeat(4) { i -> FilledGridDemoCell(i, label = "Item") }
                 }
             }
 
