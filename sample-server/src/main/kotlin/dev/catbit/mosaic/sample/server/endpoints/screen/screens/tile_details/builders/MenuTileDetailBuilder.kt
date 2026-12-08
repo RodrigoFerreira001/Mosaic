@@ -44,6 +44,11 @@ object MenuTileDetailBuilder : TileDetailBuilder {
                     "responsibility to respond with expanded = false."
             )
 
+            ShowroomSectionTitle("offsetX, offsetY and the popup properties")
+            ShowroomDemoCard(title = "The dropdown opens 24dp to the right and 100dp lower; focusable and dismissOnBackPress are set too, and dismissOnClickOutside = false keeps it open when you tap outside, so close it with an item") {
+                StyledMenu(id = "menu_position_demo", offsetX = 24, offsetY = 100, focusable = true, dismissOnBackPress = false, dismissOnClickOutside = false)
+            }
+
             ShowroomSectionTitle("Interactive demo")
             ShowroomDemoCard(title = "Tap the icon, pick an item — fires a real event") {
                 Menu(
@@ -101,11 +106,6 @@ object MenuTileDetailBuilder : TileDetailBuilder {
                     contentPadding = paddingValues(horizontal = 32, vertical = 12),
                     disableLast = true
                 )
-            }
-
-            ShowroomSectionTitle("offsetX, offsetY and the popup properties")
-            ShowroomDemoCard(title = "The dropdown opens 24dp to the right and 100dp lower; focusable and dismissOnBackPress are set too, and dismissOnClickOutside = false keeps it open when you tap outside, so close it with an item") {
-                StyledMenu(id = "menu_position_demo", offsetX = 24, offsetY = 100, focusable = true, dismissOnBackPress = false, dismissOnClickOutside = false)
             }
 
             ShowroomSectionTitle("Code sample")
