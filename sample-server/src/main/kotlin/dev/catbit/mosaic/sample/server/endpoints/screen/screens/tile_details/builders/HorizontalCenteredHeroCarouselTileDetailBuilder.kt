@@ -26,12 +26,12 @@ object HorizontalCenteredHeroCarouselTileDetailBuilder : TileDetailBuilder {
             )
 
             ShowroomSectionTitle("maxItemWidth, tiles")
-            ShowroomDemoCard(title = "Four cards") {
+            ShowroomDemoCard(title = "maxItemWidth = 220 lets the carousel add more large items while there is room (left unset, one large item fills the viewport)") {
                 HorizontalCenteredHeroCarousel(
                     maxItemWidth = 220,
-                    style = { size(width = fillHorizontally(), height = fixedVertically(160)) }
+                    style = { size(width = fixedHorizontally(412), height = fixedVertically(160)) }
                 ) {
-                    repeat(4) { i -> FilledGridDemoCell(i, label = "Item") }
+                    repeat(4) { i -> FilledGridDemoCell(i, label = "#") }
                 }
             }
 
@@ -43,9 +43,9 @@ object HorizontalCenteredHeroCarouselTileDetailBuilder : TileDetailBuilder {
                     contentPadding = 16,
                     minSmallItemWidth = 40,
                     maxSmallItemWidth = 56,
-                    style = { size(width = fillHorizontally(), height = fixedVertically(160)) }
+                    style = { size(width = fixedHorizontally(412), height = fixedVertically(160)) }
                 ) {
-                    repeat(4) { i -> FilledGridDemoCell(i, label = "Item") }
+                    repeat(4) { i -> FilledGridDemoCell(i, label = "#") }
                 }
             }
 
@@ -53,9 +53,9 @@ object HorizontalCenteredHeroCarouselTileDetailBuilder : TileDetailBuilder {
             ShowroomDemoCard(title = "Scrolling off") {
                 HorizontalCenteredHeroCarousel(
                     userScrollEnabled = false,
-                    style = { size(width = fillHorizontally(), height = fixedVertically(120)) }
+                    style = { size(width = fixedHorizontally(412), height = fixedVertically(120)) }
                 ) {
-                    repeat(3) { i -> FilledGridDemoCell(i, label = "Item") }
+                    repeat(3) { i -> FilledGridDemoCell(i, label = "#") }
                 }
             }
 
@@ -64,9 +64,9 @@ object HorizontalCenteredHeroCarouselTileDetailBuilder : TileDetailBuilder {
             ShowroomDemoCard(title = "Swiping shows a snackbar") {
                 HorizontalCenteredHeroCarousel(
                     events = { DisplaySnackbar(trigger = EventTriggers.onPageChanged(OnPageChangedEventTrigger.Direction.Any), message = "Item changed") },
-                    style = { size(width = fillHorizontally(), height = fixedVertically(120)) }
+                    style = { size(width = fixedHorizontally(412), height = fixedVertically(120)) }
                 ) {
-                    repeat(4) { i -> FilledGridDemoCell(i, label = "Item") }
+                    repeat(4) { i -> FilledGridDemoCell(i, label = "#") }
                 }
             }
 
