@@ -31,7 +31,7 @@ object DateRangePickerTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("startDate, endDate")
             ShowroomNote("Dates are ISO yyyy-MM-dd")
             ShowroomDemoCard(title = "A preselected week") {
-                DateRangePicker(startDate = "2026-03-02", endDate = "2026-03-08", style = { size(width = fillHorizontally(), height = fixedVertically(520)) })
+                DateRangePicker(startDate = "2026-03-02", endDate = "2026-03-08", style = { size(width = fixedHorizontally(412), height = fixedVertically(520)) })
             }
 
             ShowroomSectionTitle("displayMode, showModeToggle")
@@ -39,7 +39,7 @@ object DateRangePickerTileDetailBuilder : TileDetailBuilder {
                 DateRangePicker(
                     displayMode = inputDateRangePickerMode(),
                     showModeToggle = false,
-                    style = { size(width = fillHorizontally(), height = fixedVertically(420)) }
+                    style = { size(width = fixedHorizontally(412), height = fixedVertically(420)) }
                 )
             }
 
@@ -49,7 +49,7 @@ object DateRangePickerTileDetailBuilder : TileDetailBuilder {
                     yearRange = dateRangePickerYearRange(2026, 2027),
                     title = "Trip dates",
                     headline = "Choose a range",
-                    style = { size(width = fillHorizontally(), height = fixedVertically(520)) }
+                    style = { size(width = fixedHorizontally(412), height = fixedVertically(520)) }
                 )
             }
 
@@ -57,7 +57,7 @@ object DateRangePickerTileDetailBuilder : TileDetailBuilder {
             ShowroomDemoCard(title = "Tertiary selected day") {
                 DateRangePicker(
                     colors = datePickerColors(selectedDayContainerColor = color(themeColorTertiary())),
-                    style = { size(width = fillHorizontally(), height = fixedVertically(520)) }
+                    style = { size(width = fixedHorizontally(412), height = fixedVertically(520)) }
                 )
             }
 
@@ -66,14 +66,14 @@ object DateRangePickerTileDetailBuilder : TileDetailBuilder {
             ShowroomDemoCard(title = "Selecting a range shows a snackbar") {
                 DateRangePicker(
                     events = { DisplaySnackbar(trigger = EventTriggers.onDateRangeSelected(), message = "Range selected") },
-                    style = { size(width = fillHorizontally(), height = fixedVertically(520)) }
+                    style = { size(width = fixedHorizontally(412), height = fixedVertically(520)) }
                 )
             }
 
             ShowroomSectionTitle("Code sample")
             ShowroomCode(
                 """
-                DateRangePicker(startDate = "2026-03-02", endDate = "2026-03-08", style = { size(width = fillHorizontally(), height = fixedVertically(520)) })
+                DateRangePicker(startDate = "2026-03-02", endDate = "2026-03-08", style = { size(width = fixedHorizontally(412), height = fixedVertically(520)) })
                 """
             )
 

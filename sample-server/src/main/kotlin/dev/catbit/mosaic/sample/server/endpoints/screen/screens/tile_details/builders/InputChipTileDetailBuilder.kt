@@ -6,6 +6,9 @@ import dev.catbit.mosaic.server.builder.color.themeColorOnTertiary
 import dev.catbit.mosaic.server.builder.color.themeColorTertiary
 import dev.catbit.mosaic.server.builder.style.borderStroke
 import dev.catbit.mosaic.server.builder.style.circleShape
+import dev.catbit.mosaic.server.builder.placement.alignToCenter
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.Box
+import dev.catbit.mosaic.server.builder.color.themeColorOnError
 import dev.catbit.mosaic.server.builder.style.cutCornerShape
 import dev.catbit.mosaic.server.builder.style.elevation
 import dev.catbit.mosaic.server.builder.style.inputChipColors
@@ -91,7 +94,7 @@ object InputChipTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("colors — inputChipColors(...)")
             ShowroomDemoCard(title = "Each color set replaces that one color of the variant's defaults") {
                 Row(arrangement = arrangeHorizontallySpacedBy(8)) {
-                    InputChip(text = "container", selected = true, colors = inputChipColors(selectedContainerColor = color(themeColorTertiary())))
+                    InputChip(text = "container", selected = true, colors = inputChipColors(selectedContainerColor = color(themeColorTertiary()), selectedLabelColor = color(themeColorOnTertiary())))
                     InputChip(text = "label", selected = true, colors = inputChipColors(selectedLabelColor = color(themeColorError())))
                 }
             }
@@ -129,32 +132,32 @@ object InputChipTileDetailBuilder : TileDetailBuilder {
                         text = "Ana",
                         selected = false,
                         avatar = {
-                            SimpleText(
-                                text = "A",
-                                typography = typographyLabelSmall(),
-                                color = color(themeColorOnTertiary()),
+                            Box(
                                 style = {
                                     size(width = fixedHorizontally(24), height = fixedVertically(24))
                                     clip(circleShape())
                                     background(color(themeColorTertiary()))
-                                }
-                            )
+                                },
+                                alignment = alignToCenter()
+                            ) {
+                                SimpleText(text = "A", typography = typographyLabelSmall(), color = color(themeColorOnTertiary()))
+                            }
                         }
                     )
                     InputChip(
                         text = "Bruno",
                         selected = true,
                         avatar = {
-                            SimpleText(
-                                text = "B",
-                                typography = typographyLabelSmall(),
-                                color = color(themeColorOnTertiary()),
+                            Box(
                                 style = {
                                     size(width = fixedHorizontally(24), height = fixedVertically(24))
                                     clip(circleShape())
                                     background(color(themeColorError()))
-                                }
-                            )
+                                },
+                                alignment = alignToCenter()
+                            ) {
+                                SimpleText(text = "B", typography = typographyLabelSmall(), color = color(themeColorOnError()))
+                            }
                         }
                     )
                 }

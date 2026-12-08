@@ -2,6 +2,7 @@ package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.bu
 
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorError
+import dev.catbit.mosaic.server.builder.color.themeColorOnTertiary
 import dev.catbit.mosaic.server.builder.color.themeColorTertiary
 import dev.catbit.mosaic.server.builder.style.borderStroke
 import dev.catbit.mosaic.server.builder.style.cutCornerShape
@@ -52,7 +53,6 @@ object FilterChipTileDetailBuilder : TileDetailBuilder {
                             id = "filter_chip_demo_$id",
                             text = label,
                             selected = false,
-                            leadingIcon = icon("check"),
                             events = {
                                 UpdateTiles(
                                     trigger = EventTriggers.onCheck(),
@@ -96,7 +96,7 @@ object FilterChipTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("colors — filterChipColors(...)")
             ShowroomDemoCard(title = "Each color set replaces that one color of the variant's defaults") {
                 Row(arrangement = arrangeHorizontallySpacedBy(8)) {
-                    FilterChip(text = "container", selected = true, colors = filterChipColors(selectedContainerColor = color(themeColorTertiary())))
+                    FilterChip(text = "container", selected = true, colors = filterChipColors(selectedContainerColor = color(themeColorTertiary()), selectedLabelColor = color(themeColorOnTertiary())))
                     FilterChip(text = "label", selected = true, colors = filterChipColors(selectedLabelColor = color(themeColorError()), iconColor = color(themeColorError())))
                 }
             }
@@ -134,7 +134,6 @@ object FilterChipTileDetailBuilder : TileDetailBuilder {
                     id = "activeFilter",
                     text = "Active",
                     selected = false,
-                    leadingIcon = icon("check"),
                     events = {
                         UpdateTiles(
                             trigger = EventTriggers.onCheck(),

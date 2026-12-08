@@ -2,6 +2,7 @@ package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.bu
 
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorError
+import dev.catbit.mosaic.server.builder.color.themeColorOnTertiary
 import dev.catbit.mosaic.server.builder.color.themeColorTertiary
 import dev.catbit.mosaic.server.builder.style.borderStroke
 import dev.catbit.mosaic.server.builder.style.chipColors
@@ -88,7 +89,7 @@ object SuggestionChipTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("colors — chipColors(...)")
             ShowroomDemoCard(title = "Each color set replaces that one color of the variant's defaults") {
                 Row(arrangement = arrangeHorizontallySpacedBy(8)) {
-                    SuggestionChip(text = "container", colors = chipColors(containerColor = color(themeColorTertiary())))
+                    SuggestionChip(text = "container", colors = chipColors(containerColor = color(themeColorTertiary()), labelColor = color(themeColorOnTertiary())))
                     SuggestionChip(text = "label", colors = chipColors(labelColor = color(themeColorError())))
                 }
             }
