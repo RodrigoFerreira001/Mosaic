@@ -2,27 +2,27 @@
 
 ## 1. Checkpoint (Rule 6)
 
-- [ ] 1.1 Present to the developer the two new triggers (`OnValueChanged`, `OnValueChangeFinished`) with the shape of their incoming data, the local tap rule of `TriStateCheckbox` (off or indeterminate to on, on to off) and the DSL helper names (`sliderColors`, `floatRange`, `toggleableOn`, `toggleableOff`, `toggleableIndeterminate`), and wait for approval before writing any code; record the approval in this file.
+- [x] 1.1 Present to the developer the two new triggers (`OnValueChanged`, `OnValueChangeFinished`) with the shape of their incoming data, the local tap rule of `TriStateCheckbox` (off or indeterminate to on, on to off) and the DSL helper names (`sliderColors`, `floatRange`, `toggleableOn`, `toggleableOff`, `toggleableIndeterminate`), and wait for approval before writing any code; record the approval in this file. Approved as proposed: `OnValueChanged` and `OnValueChangeFinished` with a number (`Slider`) or a `[start, end]` list (`RangeSlider`) as data; the `TriStateCheckbox` tap rule (off or indeterminate to on, on to off, firing `OnCheck` or `OnUncheck` and then `OnCheckChanged`); and the helpers `sliderColors`, `floatRange`, `toggleableOn`, `toggleableOff` and `toggleableIndeterminate`.
 
 ## 2. Core schemas and triggers
 
-- [ ] 2.1 In `mosaic-core` add `FloatRangeSchema`, `SliderColorsSchema` and `ToggleableStateSchema` with KDoc; verify with core tests that each round-trips and that an empty `SliderColorsSchema` round-trips.
-- [ ] 2.2 Add `OnValueChangedEventTrigger` and `OnValueChangeFinishedEventTrigger`, the factories `onValueChanged()` and `onValueChangeFinished()` in `EventTriggers`, and their entries in `defaultEventTriggerSerializers`; verify with core tests that both serialize by their wire names and are found by the serializer.
-- [ ] 2.3 Add `SliderTileSchema`, `RangeSliderTileSchema` and `TriStateCheckboxTileSchema` (`@Serializable`, `@SerialName`, `@Triggers`, KDoc) with the fields of D1 and register them in `MosaicSerializer`; verify with core tests the round-trip with and without the optional fields, that an untouched tile encodes none and `TriggerRegistryTest` passes.
+- [x] 2.1 In `mosaic-core` add `FloatRangeSchema`, `SliderColorsSchema` and `ToggleableStateSchema` with KDoc; verify with core tests that each round-trips and that an empty `SliderColorsSchema` round-trips.
+- [x] 2.2 Add `OnValueChangedEventTrigger` and `OnValueChangeFinishedEventTrigger`, the factories `onValueChanged()` and `onValueChangeFinished()` in `EventTriggers`, and their entries in `defaultEventTriggerSerializers`; verify with core tests that both serialize by their wire names and are found by the serializer.
+- [x] 2.3 Add `SliderTileSchema`, `RangeSliderTileSchema` and `TriStateCheckboxTileSchema` (`@Serializable`, `@SerialName`, `@Triggers`, KDoc) with the fields of D1 and register them in `MosaicSerializer`; verify with core tests the round-trip with and without the optional fields, that an untouched tile encodes none and `TriggerRegistryTest` passes.
 
 ## 3. Server DSL
 
-- [ ] 3.1 Add the three builders and DSL functions in `mosaic-server` with KDoc, and the helpers `sliderColors`, `floatRange`, `toggleableOn`, `toggleableOff` and `toggleableIndeterminate`; verify with `mosaic-server` tests that each parameter reaches the schema and an untouched tile has no optional field.
+- [x] 3.1 Add the three builders and DSL functions in `mosaic-server` with KDoc, and the helpers `sliderColors`, `floatRange`, `toggleableOn`, `toggleableOff` and `toggleableIndeterminate`; verify with `mosaic-server` tests that each parameter reaches the schema and an untouched tile has no optional field.
 
 ## 4. Client
 
-- [ ] 4.1 In `mosaic-client` add the `SliderColorsSchema` resolver and the Definition, Renderer, Holder (with the tile event that stores the value and the value production of D2) and HolderBuilder of `Slider` and `RangeSlider`, fire the two triggers with the data of D3, apply the range fallback of D5 and register both in `MosaicModules`; verify the client compiles and the existing client tests pass.
-- [ ] 4.2 Add the Definition, Renderer, Holder (with the tile event and the value production) and HolderBuilder of `TriStateCheckbox`, apply the tap rule of D4 and register it in `MosaicModules`; verify the client compiles and the existing client tests pass.
+- [x] 4.1 In `mosaic-client` add the `SliderColorsSchema` resolver and the Definition, Renderer, Holder (with the tile event that stores the value and the value production of D2) and HolderBuilder of `Slider` and `RangeSlider`, fire the two triggers with the data of D3, apply the range fallback of D5 and register both in `MosaicModules`; verify the client compiles and the existing client tests pass.
+- [x] 4.2 Add the Definition, Renderer, Holder (with the tile event and the value production) and HolderBuilder of `TriStateCheckbox`, apply the tap rule of D4 and register it in `MosaicModules`; verify the client compiles and the existing client tests pass.
 
 ## 5. Tests
 
-- [ ] 5.1 Add `jvmTest` tests for the sliders: the thumb at the value by pixel, a stepped slider with its ticks, `colors` by pixel including a disabled color, a value outside the range coerced, a bad range falling back, a drag firing `OnValueChanged` and then `OnValueChangeFinished` with the data of D3, the holder keeping the value after a drag and replacing it on a server update, `enabled = false` firing nothing, the `RangeSlider` two thumbs and the value production of both; verify they pass.
-- [ ] 5.2 Add `jvmTest` tests for `TriStateCheckbox`: the three states by pixel, the tap rule from each state, `OnCheck`, `OnUncheck` and `OnCheckChanged` with their data, `enabled = false` firing nothing, `colors`, a server update replacing the state and the value production; verify they pass.
+- [x] 5.1 Add `jvmTest` tests for the sliders: the thumb at the value by pixel, a stepped slider with its ticks, `colors` by pixel including a disabled color, a value outside the range coerced, a bad range falling back, a drag firing `OnValueChanged` and then `OnValueChangeFinished` with the data of D3, the holder keeping the value after a drag and replacing it on a server update, `enabled = false` firing nothing, the `RangeSlider` two thumbs and the value production of both; verify they pass.
+- [x] 5.2 Add `jvmTest` tests for `TriStateCheckbox`: the three states by pixel, the tap rule from each state, `OnCheck`, `OnUncheck` and `OnCheckChanged` with their data, `enabled = false` firing nothing, `colors`, a server update replacing the state and the value production; verify they pass.
 
 ## 6. Documentation and showroom
 

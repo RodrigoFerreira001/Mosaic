@@ -27,12 +27,12 @@ See `proposal.md` for motivation and scope, and the archived `parity-foundations
 | `TriStateCheckbox` | `state: ToggleableStateSchema` (required), `enabled: Boolean?`, `colors: CheckboxColorsSchema?` |
 | `FloatRangeSchema` | `start: Float`, `end: Float` |
 | `SliderColorsSchema` | the ten colors, each `ColorSchema?` |
-| `ToggleableStateSchema` | sealed: `On`, `Off`, `Indeterminate` |
+| `ToggleableStateSchema` | enum with wire names `on`, `off`, `indeterminate`, like `StrokeCapSchema` |
 
 `valueRange` and the `RangeSlider` value share `FloatRangeSchema` because Compose uses `ClosedFloatingPointRange<Float>` for both. `value` is required, like `checked` on `Switch` and `Checkbox`. `steps` is the Compose `steps`: the number of stops between the ends, so `steps = 4` gives five positions with the ends.
 
 ### D2. Local state and value production
-Each holder keeps the current value and applies it through a tile event fired by `onValueChange`, so the thumb follows the finger without a round trip; a server update replaces the schema and with it the value. `produceValueWithKey` returns the value as a number for `Slider`, as a list of two numbers `[start, end]` for `RangeSlider` and as the state name (`"On"`, `"Off"`, `"Indeterminate"`) for `TriStateCheckbox`.
+Each holder keeps the current value and applies it through a tile event fired by `onValueChange`, so the thumb follows the finger without a round trip; a server update replaces the schema and with it the value. `produceValueWithKey` returns the value as a number for `Slider`, as a list of two numbers `[start, end]` for `RangeSlider` and as the state wire name (`"on"`, `"off"`, `"indeterminate"`) for `TriStateCheckbox`.
 
 ### D3. New triggers
 - `OnValueChangedEventTrigger` (`@SerialName("OnValueChanged")`): fires on every change of the value, carrying the new value as incoming data (a `Float` for `Slider`, a list of two floats for `RangeSlider`).

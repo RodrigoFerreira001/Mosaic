@@ -167,6 +167,9 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.date_p
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.dropdown_list.DropdownListTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.radio_button.RadioButtonTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.switch.SwitchTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.slider.SliderTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.range_slider.RangeSliderTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.tri_state_checkbox.TriStateCheckboxTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.text_field.TextFieldTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.time_picker.TimePickerTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen.ScreenTileDefinition
@@ -494,6 +497,9 @@ internal class MosaicModules(
         VerticalDividerTileDefinition,
         SearchBarTileDefinition,
         SwitchTileDefinition,
+        SliderTileDefinition,
+        RangeSliderTileDefinition,
+        TriStateCheckboxTileDefinition,
         TabsTileDefinition,
         RadioButtonTileDefinition,
         AsyncImageTileDefinition,

@@ -76,6 +76,8 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTimeSelected
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTrailingIconClickEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnUncheckEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnUploadProgressEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnValueChangeFinishedEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnValueChangedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnWidthBreakpointNotSatisfiedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnWidthBreakpointSatisfiedEventTrigger
 
@@ -172,6 +174,8 @@ object EventTriggers {
     fun onTooltipDismiss() = OnTooltipDismissEventTrigger
     fun onUncheck() = OnUncheckEventTrigger
     fun onUploadProgress() = OnUploadProgressEventTrigger
+    fun onValueChanged() = OnValueChangedEventTrigger
+    fun onValueChangeFinished() = OnValueChangeFinishedEventTrigger
     fun onWidthBreakpointSatisfied() = OnWidthBreakpointSatisfiedEventTrigger
     fun onWidthBreakpointNotSatisfied() = OnWidthBreakpointNotSatisfiedEventTrigger
 }

@@ -150,6 +150,8 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTimeSelected
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTrailingIconClickEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnUncheckEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnUploadProgressEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnValueChangeFinishedEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnValueChangedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnWidthBreakpointNotSatisfiedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnWidthBreakpointSatisfiedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
@@ -187,6 +189,9 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.DatePickerTileSchem
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.DropdownListTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.RadioButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.SwitchTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.SliderTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.RangeSliderTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.TriStateCheckboxTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.TextFieldTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.TextFieldTileSchema.KeyboardOptions
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.TextFieldTileSchema.VisualTransformation
@@ -1193,6 +1198,8 @@ class MosaicSerializer(
                 OnTrailingIconClickEventTrigger::class to OnTrailingIconClickEventTrigger.serializer(),
                 OnUncheckEventTrigger::class to OnUncheckEventTrigger.serializer(),
                 OnUploadProgressEventTrigger::class to OnUploadProgressEventTrigger.serializer(),
+                OnValueChangedEventTrigger::class to OnValueChangedEventTrigger.serializer(),
+                OnValueChangeFinishedEventTrigger::class to OnValueChangeFinishedEventTrigger.serializer(),
                 OnWidthBreakpointSatisfiedEventTrigger::class to OnWidthBreakpointSatisfiedEventTrigger.serializer(),
                 OnWidthBreakpointNotSatisfiedEventTrigger::class to OnWidthBreakpointNotSatisfiedEventTrigger.serializer(),
             )
@@ -1246,6 +1253,9 @@ class MosaicSerializer(
                 VerticalDividerTileSchema::class to VerticalDividerTileSchema.serializer(),
                 SearchBarTileSchema::class to SearchBarTileSchema.serializer(),
                 SwitchTileSchema::class to SwitchTileSchema.serializer(),
+                SliderTileSchema::class to SliderTileSchema.serializer(),
+                RangeSliderTileSchema::class to RangeSliderTileSchema.serializer(),
+                TriStateCheckboxTileSchema::class to TriStateCheckboxTileSchema.serializer(),
                 TabsTileSchema::class to TabsTileSchema.serializer(),
                 RadioButtonTileSchema::class to RadioButtonTileSchema.serializer(),
                 AsyncImageTileSchema::class to AsyncImageTileSchema.serializer(),

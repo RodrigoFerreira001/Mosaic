@@ -26,6 +26,9 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.NavigationRailItemColorsSc
 import dev.catbit.mosaic.core.data.schemas.tile.style.RadioButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SelectableChipElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SwitchColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.FloatRangeSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.SliderColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ToggleableStateSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TextFieldColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TextSelectionColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TimePickerColorsSchema
@@ -759,3 +762,40 @@ fun listItemElevation(
     elevation = elevation,
     draggedElevation = draggedElevation
 )
+
+/** Builds a [SliderColorsSchema] for `Slider` and `RangeSlider` (`SliderColors`). A parameter left `null` keeps the Compose default. */
+fun sliderColors(
+    thumbColor: ColorSchema? = null,
+    activeTrackColor: ColorSchema? = null,
+    activeTickColor: ColorSchema? = null,
+    inactiveTrackColor: ColorSchema? = null,
+    inactiveTickColor: ColorSchema? = null,
+    disabledThumbColor: ColorSchema? = null,
+    disabledActiveTrackColor: ColorSchema? = null,
+    disabledActiveTickColor: ColorSchema? = null,
+    disabledInactiveTrackColor: ColorSchema? = null,
+    disabledInactiveTickColor: ColorSchema? = null
+) = SliderColorsSchema(
+    thumbColor = thumbColor,
+    activeTrackColor = activeTrackColor,
+    activeTickColor = activeTickColor,
+    inactiveTrackColor = inactiveTrackColor,
+    inactiveTickColor = inactiveTickColor,
+    disabledThumbColor = disabledThumbColor,
+    disabledActiveTrackColor = disabledActiveTrackColor,
+    disabledActiveTickColor = disabledActiveTickColor,
+    disabledInactiveTrackColor = disabledInactiveTrackColor,
+    disabledInactiveTickColor = disabledInactiveTickColor
+)
+
+/** Builds a [FloatRangeSchema], the interval from [start] to [end], for a slider's `valueRange` or a `RangeSlider`'s `value`. */
+fun floatRange(start: Float, end: Float) = FloatRangeSchema(start = start, end = end)
+
+/** The on state of a `TriStateCheckbox`: a check mark. */
+fun toggleableOn() = ToggleableStateSchema.ON
+
+/** The off state of a `TriStateCheckbox`: an empty box. */
+fun toggleableOff() = ToggleableStateSchema.OFF
+
+/** The indeterminate state of a `TriStateCheckbox`: a dash, for a parent whose children are partly checked. */
+fun toggleableIndeterminate() = ToggleableStateSchema.INDETERMINATE
