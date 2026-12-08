@@ -20,6 +20,7 @@ import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateDat
 import dev.catbit.mosaic.server.builder.icon.icon
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.FloatingActionButton
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.mediumFloatingActionButon
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.IconButton
 import dev.catbit.mosaic.server.builder.tile.builders.navigation.NavigationRail
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
@@ -48,6 +49,7 @@ object NavigationRailTileDetailBuilder : TileDetailBuilder {
                     header = {
                         FloatingActionButton(
                             icon = icon("add"),
+                            size = mediumFloatingActionButon(),
                             events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "New item") }
                         )
                     },
@@ -117,7 +119,7 @@ object NavigationRailTileDetailBuilder : TileDetailBuilder {
                 NavigationRail(
                     id = "sideNav",
                     selectedItemId = currentDestination,
-                    header = { FloatingActionButton(icon = icon("add"), events = { Navigate(trigger = EventTriggers.onClick(), navigatorId = "root", destination = "create") }) },
+                    header = { FloatingActionButton(icon = icon("add"), size = mediumFloatingActionButon(), events = { Navigate(trigger = EventTriggers.onClick(), navigatorId = "root", destination = "create") }) },
                     footer = { IconButton(icon = icon("settings"), events = { Navigate(trigger = EventTriggers.onClick(), navigatorId = "root", destination = "settings") }) },
                     items = {
                         addItem(id = "home", icon = icon("home"), label = "Home")

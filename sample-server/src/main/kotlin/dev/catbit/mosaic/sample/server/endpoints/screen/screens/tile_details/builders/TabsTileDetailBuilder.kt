@@ -84,8 +84,9 @@ object TabsTileDetailBuilder : TileDetailBuilder {
             }
 
             ShowroomSectionTitle("scrollable = true — more tabs than fit the width")
-            ShowroomDemoCard(title = "6 tabs in a PRIMARY, scrollable row") {
+            ShowroomDemoCard(title = "6 tabs in a PRIMARY, scrollable row inside a 360dp box: scroll sideways to reach the last ones") {
                 Tabs(
+                    style = { size(width = fixedHorizontally(360), height = wrapVertically()) },
                     unselectedContentColor = color(themeColorOnSurfaceVariant()),
                     id = "tabs_scrollable_demo",
                     selectedTabId = "tab_0",
@@ -160,7 +161,7 @@ object TabsTileDetailBuilder : TileDetailBuilder {
             }
 
             ShowroomSectionTitle("edgePadding, minTabWidth, enabled")
-            ShowroomDemoCard(title = "A scrollable row with 8dp before the first tab and a 120dp minimum tab width; the last tab is disabled") {
+            ShowroomDemoCard(title = "A scrollable row with 8dp before the first tab and a 120dp minimum tab width; the last tab is disabled, so tapping it does nothing (Compose does not dim a disabled Tab)") {
                 Tabs(
                     unselectedContentColor = color(themeColorOnSurfaceVariant()),
                     selectedTabId = "one",

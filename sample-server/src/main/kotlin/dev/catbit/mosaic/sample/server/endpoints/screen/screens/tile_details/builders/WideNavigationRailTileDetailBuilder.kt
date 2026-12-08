@@ -85,7 +85,7 @@ object WideNavigationRailTileDetailBuilder : TileDetailBuilder {
 
             ShowroomSectionTitle("Triggers")
             ShowroomNote("OnNavigationRailItemClick carries the id of the tapped item.")
-            ShowroomDemoCard(title = "Tapping shows a snackbar") {
+            ShowroomDemoCard(title = "Tapping Search shows a snackbar (the trigger is bound to that item id; the other items only move the selection)") {
                 WideNavigationRail(
                     selectedItemId = "home",
                     events = { DisplaySnackbar(trigger = EventTriggers.onNavigationRailItemClick("search"), message = "Search tapped") },

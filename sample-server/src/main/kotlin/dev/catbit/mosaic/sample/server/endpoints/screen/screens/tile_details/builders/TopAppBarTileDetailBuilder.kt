@@ -40,6 +40,21 @@ object TopAppBarTileDetailBuilder : TileDetailBuilder {
                     "app bar on this very detail screen you're reading right now."
             )
 
+            ShowroomSectionTitle("scrollBehavior — the screen drives the bar")
+            ShowroomDemoCard(title = "A LARGE bar with exitUntilCollapsedScrollBehavior(): scroll the list and the bar collapses; scrolling this page drives it too, and it expands again once the page is back at the top, since the screen is what applies the behavior") {
+                Column(style = { size(width = fillHorizontally(), height = fixedVertically(360)) }) {
+                    TopAppBar(
+                        barStyle = TopAppBarTileSchema.TopAppBarStyle.LARGE,
+                        style = { size(width = fillHorizontally()) },
+                        scrollBehavior = exitUntilCollapsedScrollBehavior(),
+                        navigationIcon = { IconButton(icon = icon("menu")) }
+                    ) { SimpleText(text = "Collapses on scroll") }
+                    LazyColumn(style = { size(width = fillHorizontally(), height = weightVertically(1f)) }) {
+                        repeat(20) { i -> SimpleText(text = "Row $i", style = { padding(horizontal = 16, vertical = 12) }) }
+                    }
+                }
+            }
+
             ShowroomSectionTitle("Interactive demo")
             ShowroomDemoCard(title = "Title + navigationIcon + action, each one really clickable") {
                 TopAppBar(
@@ -80,21 +95,6 @@ object TopAppBarTileDetailBuilder : TileDetailBuilder {
                         style = { size(width = fillHorizontally()) },
                         navigationIcon = { IconButton(icon = icon("menu")) }
                     ) { SimpleText(text = "LARGE") }
-                }
-            }
-
-            ShowroomSectionTitle("scrollBehavior — the screen drives the bar")
-            ShowroomDemoCard(title = "A LARGE bar with exitUntilCollapsedScrollBehavior(): scroll the list and the bar collapses; scrolling this page also drives it, since the screen is what applies the behavior") {
-                Column(style = { size(width = fillHorizontally(), height = fixedVertically(360)) }) {
-                    TopAppBar(
-                        barStyle = TopAppBarTileSchema.TopAppBarStyle.LARGE,
-                        style = { size(width = fillHorizontally()) },
-                        scrollBehavior = exitUntilCollapsedScrollBehavior(),
-                        navigationIcon = { IconButton(icon = icon("menu")) }
-                    ) { SimpleText(text = "Collapses on scroll") }
-                    LazyColumn(style = { size(width = fillHorizontally(), height = weightVertically(1f)) }) {
-                        repeat(20) { i -> SimpleText(text = "Row $i", style = { padding(horizontal = 16, vertical = 12) }) }
-                    }
                 }
             }
 

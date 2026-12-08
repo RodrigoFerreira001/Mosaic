@@ -75,7 +75,7 @@ object ShortNavigationBarTileDetailBuilder : TileDetailBuilder {
 
             ShowroomSectionTitle("Triggers")
             ShowroomNote("OnNavigationBarItemClick carries the id of the tapped item.")
-            ShowroomDemoCard(title = "Tapping shows a snackbar") {
+            ShowroomDemoCard(title = "Tapping Search shows a snackbar (the trigger is bound to that item id; the other items only move the selection)") {
                 ShortNavigationBar(
                     selectedItemId = "home",
                     events = { DisplaySnackbar(trigger = EventTriggers.onNavigationBarItemClick("search"), message = "Search tapped") }
