@@ -366,7 +366,7 @@ with the shape of its position (rounded start, square middles, rounded end).
 |---|---|
 | `id` | Identifier matched against the row's selection and carried by `onSegmentedButtonItemClick` when tapped. |
 | `label` | Text of the segment. Defaults to none. |
-| `icon` | Icon drawn while the segment is not selected; a check mark replaces it when selected. Defaults to the check mark alone. |
+| `icon` | Icon drawn while the segment is not selected; a check mark replaces it when selected. Defaults to the check mark alone. Its `size` falls back to the M3 18dp when `null`; the `icon()` helper sets 24, so pass `size = null` for the spec size. |
 | `enabled` | `false` turns the segment off: it fires nothing. Defaults to `null`, which is `true`. |
 | `colors` | Color overrides; see `segmentedButtonColors`. Defaults to the Compose colors. |
 | `border` | Outline. Defaults to the Compose border. |
@@ -404,7 +404,7 @@ with the shape of its position (rounded start, square middles, rounded end).
 |---|---|
 | `id` | Identifier matched against the row's selection and carried by `onSegmentedButtonItemClick` when tapped. |
 | `label` | Text of the segment. Defaults to none. |
-| `icon` | Icon drawn while the segment is not selected; a check mark replaces it when selected. Defaults to the check mark alone. |
+| `icon` | Icon drawn while the segment is not selected; a check mark replaces it when selected. Defaults to the check mark alone. Its `size` falls back to the M3 18dp when `null`; the `icon()` helper sets 24, so pass `size = null` for the spec size. |
 | `enabled` | `false` turns the segment off: it fires nothing. Defaults to `null`, which is `true`. |
 | `colors` | Color overrides; see `segmentedButtonColors`. Defaults to the Compose colors. |
 | `border` | Outline. Defaults to the Compose border. |

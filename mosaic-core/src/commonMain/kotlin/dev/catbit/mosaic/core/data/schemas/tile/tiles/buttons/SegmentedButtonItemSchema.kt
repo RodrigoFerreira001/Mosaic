@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
  *
  * [id] is matched against the row's selection and carried by `OnSegmentedButtonItemClick`. [label] is the text and
  * [icon] an icon drawn while the segment is not selected (a check mark replaces it when selected, as Compose does);
- * without an [icon] the default check mark animates in. [enabled] `false` makes the segment ignore taps and fire
+ * without an [icon] the default check mark animates in. The [icon] size falls back to the Material 18dp when `null`. [enabled] `false` makes the segment ignore taps and fire
  * nothing; `null` keeps `true`. [colors], [border] and [contentPadding] override the Compose defaults when set.
  * The segment's shape is not a property: the row gives each segment the shape of its position.
  */

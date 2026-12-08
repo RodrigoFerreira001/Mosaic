@@ -38,7 +38,7 @@ object SplitButtonTileDetailBuilder : TileDetailBuilder {
             ShowroomDemoCard(title = "A save button with two alternatives") {
                 SplitButton(text = "Save") {
                     item(id = "save_as", label = "Save as")
-                    item(id = "export", label = "Export", icon = icon("download"))
+                    item(id = "export", label = "Export", icon = icon("download", size = null))
                 }
             }
 
@@ -62,7 +62,7 @@ object SplitButtonTileDetailBuilder : TileDetailBuilder {
 
             ShowroomSectionTitle("icon, enabled")
             ShowroomDemoCard(title = "Leading icon and a disabled button") {
-                SplitButton(text = "Share", icon = icon("share"), enabled = false) { item(id = "a", label = "Option") }
+                SplitButton(text = "Share", icon = icon("share", size = null), enabled = false) { item(id = "a", label = "Option") }
             }
 
             ShowroomSectionTitle("Triggers")
@@ -81,7 +81,7 @@ object SplitButtonTileDetailBuilder : TileDetailBuilder {
                 """
                 SplitButton(text = "Save") {
                     item(id = "save_as", label = "Save as")
-                    item(id = "export", label = "Export", icon = icon("download"))
+                    item(id = "export", label = "Export", icon = icon("download", size = null))
                 }
                 """
             )

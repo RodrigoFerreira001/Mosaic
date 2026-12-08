@@ -39,9 +39,9 @@ object SingleChoiceSegmentedButtonRowTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("icon, enabled, space")
             ShowroomDemoCard(title = "Icons, a disabled segment and overlapping borders") {
                 SingleChoiceSegmentedButtonRow(selectedItemId = "list", space = -1) {
-                    item(id = "list", label = "List", icon = icon("list"))
-                    item(id = "grid", label = "Grid", icon = icon("grid_view"))
-                    item(id = "map", label = "Map", icon = icon("map"), enabled = false)
+                    item(id = "list", label = "List", icon = icon("list", size = null))
+                    item(id = "grid", label = "Grid", icon = icon("grid_view", size = null))
+                    item(id = "map", label = "Map", icon = icon("map", size = null), enabled = false)
                 }
             }
 

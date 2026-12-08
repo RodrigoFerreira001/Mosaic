@@ -1,6 +1,9 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.multi_choice_segmented_button_row
 
 import androidx.compose.foundation.layout.visible
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.MultiChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -55,10 +58,18 @@ object MultiChoiceSegmentedButtonRowTileRenderer : TileRenderer<MultiChoiceSegme
                             ?: SegmentedButtonDefaults.borderStroke(colors.borderColorFor(isEnabled, checked)),
                         contentPadding = item.contentPadding?.toPaddingValues() ?: SegmentedButtonDefaults.ContentPadding,
                         icon = {
-                            SegmentedButtonDefaults.Icon(
-                                active = checked,
-                                inactiveContent = item.icon?.let { schema -> { Icon(schema.copy(size = schema.size ?: SegmentedButtonDefaults.IconSize.value.toInt())) } }
-                            )
+                            val inactiveIcon = item.icon
+                            if (checked || inactiveIcon == null) {
+                                SegmentedButtonDefaults.Icon(active = checked)
+                            } else {
+                                val iconSize = inactiveIcon.size ?: SegmentedButtonDefaults.IconSize.value.toInt()
+                                Box(
+                                    modifier = Modifier.size(iconSize.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(inactiveIcon.copy(size = iconSize))
+                                }
+                            }
                         },
                         label = { item.label?.let { Text(it) } }
                     )

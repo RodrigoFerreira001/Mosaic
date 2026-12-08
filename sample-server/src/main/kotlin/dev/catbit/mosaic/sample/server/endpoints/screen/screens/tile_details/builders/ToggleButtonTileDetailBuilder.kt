@@ -35,7 +35,7 @@ object ToggleButtonTileDetailBuilder : TileDetailBuilder {
 
             ShowroomSectionTitle("text, icon, checked")
             ShowroomDemoCard(title = "Text with an icon") {
-                ToggleButton(checked = false, text = "Favorite", icon = icon("favorite"))
+                ToggleButton(checked = false, text = "Favorite", icon = icon("favorite", size = null))
             }
 
             ShowroomSectionTitle("buttonType")
@@ -75,7 +75,7 @@ object ToggleButtonTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("Code sample")
             ShowroomCode(
                 """
-                ToggleButton(checked = false, text = "Favorite", icon = icon("favorite"))
+                ToggleButton(checked = false, text = "Favorite", icon = icon("favorite", size = null))
                 """
             )
 

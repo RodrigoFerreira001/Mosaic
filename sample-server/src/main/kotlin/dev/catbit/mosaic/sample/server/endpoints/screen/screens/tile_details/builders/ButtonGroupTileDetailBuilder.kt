@@ -30,7 +30,7 @@ object ButtonGroupTileDetailBuilder : TileDetailBuilder {
             ShowroomDemoCard(title = "Three clickable items") {
                 ButtonGroup {
                     clickableItem(id = "cut", label = "Cut")
-                    clickableItem(id = "copy", label = "Copy", icon = icon("content_copy"))
+                    clickableItem(id = "copy", label = "Copy", icon = icon("content_copy", size = null))
                     clickableItem(id = "paste", label = "Paste")
                 }
             }
@@ -71,7 +71,7 @@ object ButtonGroupTileDetailBuilder : TileDetailBuilder {
                 """
                 ButtonGroup {
                     clickableItem(id = "cut", label = "Cut")
-                    clickableItem(id = "copy", label = "Copy", icon = icon("content_copy"))
+                    clickableItem(id = "copy", label = "Copy", icon = icon("content_copy", size = null))
                     clickableItem(id = "paste", label = "Paste")
                 }
                 """

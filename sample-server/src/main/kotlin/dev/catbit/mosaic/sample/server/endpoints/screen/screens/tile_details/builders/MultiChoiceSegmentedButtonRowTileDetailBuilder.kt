@@ -36,8 +36,8 @@ object MultiChoiceSegmentedButtonRowTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("icon, space")
             ShowroomDemoCard(title = "Icons with overlapping borders") {
                 MultiChoiceSegmentedButtonRow(checkedItemIds = listOf("bold"), space = -1) {
-                    item(id = "bold", label = "B", icon = icon("format_bold"))
-                    item(id = "italic", label = "I", icon = icon("format_italic"))
+                    item(id = "bold", label = "B", icon = icon("format_bold", size = null))
+                    item(id = "italic", label = "I", icon = icon("format_italic", size = null))
                 }
             }
 
