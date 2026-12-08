@@ -2,7 +2,12 @@ package dev.catbit.mosaic.server.builder.style
 
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.AspectRatioSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.BackgroundSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ScaleSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShadowSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.TranslateSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.BorderSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ClipSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.MarginSchema
@@ -18,9 +23,11 @@ import dev.catbit.mosaic.server.builder.GenericBuilderScope
 
 /**
  * Receiver of every tile builder's `style = { }` lambda. Accumulates size, spacing, background,
- * border, clip, window-insets, alignment and match-parent-size settings and compiles them into a
+ * border, clip, window-insets, alignment, match-parent-size, effect (`alpha`, `rotate`, `scale`, `translate`,
+ * `shadow`) and layout (`aspectRatio`, `zIndex`) settings and compiles them into a
  * [StyleSchema] via [buildStyle]. Every setter (`size`, `margin`, `padding`, `background`, `border`,
- * `clip`, `windowInsets`, `align`, `matchParentSize`) simply overwrites its own field — calling one twice keeps only the last value.
+ * `clip`, `windowInsets`, `align`, `matchParentSize`, `alpha`, `rotate`, `scale`, `translate`, `shadow`, `aspectRatio`,
+ * `zIndex`) simply overwrites its own field — calling one twice keeps only the last value.
  */
 class StyleSchemaBuilderScope : GenericBuilderScope<StyleSchema, GenericBuilder<StyleSchema>>() {
 
@@ -36,6 +43,13 @@ class StyleSchemaBuilderScope : GenericBuilderScope<StyleSchema, GenericBuilder<
     private var windowInsetsSchema: WindowInsetsSchema? = null
     private var align: AlignmentSchema? = null
     private var matchParentSize: Boolean? = null
+    private var alpha: Float? = null
+    private var rotate: Float? = null
+    private var scale: ScaleSchema? = null
+    private var translate: TranslateSchema? = null
+    private var shadow: ShadowSchema? = null
+    private var aspectRatio: AspectRatioSchema? = null
+    private var zIndex: Float? = null
 
     /**
      * Sets the tile's width/height behavior.
@@ -273,6 +287,105 @@ class StyleSchemaBuilderScope : GenericBuilderScope<StyleSchema, GenericBuilder<
         enabled: Boolean = true
     ) {
         matchParentSize = enabled
+    }
+
+    /**
+     * Fades the whole tile and its children, the Compose `Modifier.alpha`. It is separate from the `alpha` of a
+     * [background], which only fades the fill; when both are set they multiply.
+     *
+     * @param alpha Opacity from `0` (invisible) to `1` (opaque); a value outside that range is limited to it.
+     */
+    fun alpha(
+        alpha: Float
+    ) {
+        this.alpha = alpha
+    }
+
+    /**
+     * Rotates the tile and its content around its center, the Compose `Modifier.rotate`. The space the tile takes in
+     * its parent does not change.
+     *
+     * @param degrees Clockwise rotation in degrees.
+     */
+    fun rotate(
+        degrees: Float
+    ) {
+        rotate = degrees
+    }
+
+    /**
+     * Scales the tile and its content around its center, the Compose `Modifier.scale(scaleX, scaleY)`. The space the
+     * tile takes in its parent does not change.
+     *
+     * @param x Horizontal factor; `1` keeps the size.
+     * @param y Vertical factor. Defaults to `null`, which uses [x].
+     */
+    fun scale(
+        x: Float,
+        y: Float? = null
+    ) {
+        scale = ScaleSchema(x = x, y = y)
+    }
+
+    /**
+     * Moves the drawn tile from its place, like `graphicsLayer.translationX` and `translationY`, without changing the
+     * space it takes in its parent; a click lands where the tile is drawn.
+     *
+     * @param x Distance in dp to the end. Defaults to `0`.
+     * @param y Distance in dp downward. Defaults to `0`.
+     */
+    fun translate(
+        x: Int = 0,
+        y: Int = 0
+    ) {
+        translate = TranslateSchema(x = x, y = y)
+    }
+
+    /**
+     * Draws a shadow under the tile, the Compose `Modifier.shadow`, before the clip and the background so they stay
+     * inside its shape.
+     *
+     * @param elevation Height of the shadow built with `elevation(...)`.
+     * @param shape Outline of the shadow, any shape schema. Defaults to `null`, which follows the [clip] shape and is a rectangle without one.
+     * @param clip Whether the content is cut to the shadow's shape. Defaults to `null`, which cuts when the elevation is above zero, as Compose does.
+     * @param ambientColor Color of the ambient light source. Defaults to the platform color.
+     * @param spotColor Color of the spot light source. Defaults to the platform color.
+     */
+    fun shadow(
+        elevation: ElevationSchema,
+        shape: ShapeSchema? = null,
+        clip: Boolean? = null,
+        ambientColor: ColorSchema? = null,
+        spotColor: ColorSchema? = null
+    ) {
+        shadow = ShadowSchema(elevation = elevation, shape = shape, clip = clip, ambientColor = ambientColor, spotColor = spotColor)
+    }
+
+    /**
+     * Keeps the tile in a proportion, the Compose `Modifier.aspectRatio`, resolved after [size]: a tile that fills the
+     * width and wraps the height gets its height from the ratio, and fixed width and height make [size] decide. A
+     * [ratio] of zero or less is ignored, and it has no effect with [matchParentSize].
+     *
+     * @param ratio Width divided by height; `1f` is a square.
+     * @param matchHeightConstraintsFirst Whether to match the height constraints before the width ones. Defaults to `null`, which is `false`.
+     */
+    fun aspectRatio(
+        ratio: Float,
+        matchHeightConstraintsFirst: Boolean? = null
+    ) {
+        aspectRatio = AspectRatioSchema(ratio = ratio, matchHeightConstraintsFirst = matchHeightConstraintsFirst)
+    }
+
+    /**
+     * Sets the drawing order among the children of the same parent, the Compose `Modifier.zIndex`: a higher value is
+     * drawn over a lower one, and an unset tile counts as `0`. It does not change layout.
+     *
+     * @param zIndex The order value.
+     */
+    fun zIndex(
+        zIndex: Float
+    ) {
+        this.zIndex = zIndex
     }
 
     /** Fills the available width, optionally capped at [max] dp. */
@@ -615,6 +728,13 @@ class StyleSchemaBuilderScope : GenericBuilderScope<StyleSchema, GenericBuilder<
         clip = clip,
         windowInsets = windowInsetsSchema,
         align = align,
-        matchParentSize = matchParentSize
+        matchParentSize = matchParentSize,
+        alpha = alpha,
+        rotate = rotate,
+        scale = scale,
+        translate = translate,
+        shadow = shadow,
+        aspectRatio = aspectRatio,
+        zIndex = zIndex
     )
 }

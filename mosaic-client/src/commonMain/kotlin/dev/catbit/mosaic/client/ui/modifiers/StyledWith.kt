@@ -3,6 +3,7 @@ package dev.catbit.mosaic.client.ui.modifiers
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
@@ -17,6 +18,7 @@ import dev.catbit.mosaic.client.extensions.toPaddingValues
 import dev.catbit.mosaic.client.extensions.toComposeShape
 import dev.catbit.mosaic.client.extensions.toShape
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
+import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 
 /**
@@ -37,14 +39,22 @@ fun Modifier.styledWith(
         .thenIfNotNull(style.windowInsets) { Modifier.windowInsetsPadding(it.toComposeWindowInsets()) }
         .thenIfNotNull(style.margin) { Modifier.padding(it.toPaddingValues()) }
         .then(if (matchesParentSize) Modifier else Modifier.size(style.size))
+        .thenIfNotNull(style.aspectRatio?.takeIf { it.ratio > 0f && !matchesParentSize && !style.size.isFixedBothWays() }) {
+            Modifier.aspectRatio(it.ratio, it.matchHeightConstraintsFirst ?: false)
+        }
         .then(Modifier.position(style))
+        .styleZIndex(style)
+        .styleTransforms(style)
+        .styleShadow(style)
         .thenIfNotNull(style.clip) { Modifier.clip(it.shape.toComposeShape()) }
         .thenIfNotNull(style.background) { Modifier.background(brush = it.toBrush(), alpha = it.alpha) }
         .thenIf(onClick != null || onLongClick != null) {
-            Modifier.combinedClickable(
-                onClick = { onClick?.invoke() },
-                onLongClick = onLongClick
-            )
+            Modifier
+                .combinedClickable(
+                    onClick = { onClick?.invoke() },
+                    onLongClick = onLongClick
+                )
+                .handPointer()
         }
         .thenIfNotNull(style.border) { border ->
             Modifier.border(
@@ -55,3 +65,6 @@ fun Modifier.styledWith(
         }
         .thenIfNotNull(style.padding) { Modifier.padding(it.toPaddingValues()) }
 }
+
+private fun SizeSchema.isFixedBothWays() =
+    width is SizeSchema.Behavior.Horizontal.Fixed && height is SizeSchema.Behavior.Vertical.Fixed

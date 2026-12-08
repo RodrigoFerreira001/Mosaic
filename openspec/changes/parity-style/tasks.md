@@ -2,17 +2,17 @@
 
 ## 1. Schemas
 
-- [ ] 1.1 In `mosaic-core` add `ScaleSchema`, `TranslateSchema`, `ShadowSchema` and `AspectRatioSchema` in `tile/style` and the fields `alpha`, `rotate`, `scale`, `translate`, `shadow`, `aspectRatio` and `zIndex`, all `= null` at the end of `StyleSchema`, with KDoc (the order of application, the difference between `alpha` here and in a background, `translate` against layout, the `shadow.clip` default, the ignored non-positive ratio); verify with core tests that a style round-trips with and without the fields, an untouched style encodes none and an older payload decodes.
+- [x] 1.1 In `mosaic-core` add `ScaleSchema`, `TranslateSchema`, `ShadowSchema` and `AspectRatioSchema` in `tile/style` and the fields `alpha`, `rotate`, `scale`, `translate`, `shadow`, `aspectRatio` and `zIndex`, all `= null` at the end of `StyleSchema`, with KDoc (the order of application, the difference between `alpha` here and in a background, `translate` against layout, the `shadow.clip` default, the ignored non-positive ratio); verify with core tests that a style round-trips with and without the fields, an untouched style encodes none and an older payload decodes.
 
 ## 2. Server DSL
 
-- [ ] 2.1 Add `alpha`, `rotate`, `scale`, `translate`, `shadow`, `aspectRatio` and `zIndex` to `StyleSchemaBuilderScope`, with KDoc, reusing the `elevation`, shape and color helpers; verify with `mosaic-server` tests that each reaches the schema, a style that sets none has none, and the rest of the style is untouched.
+- [x] 2.1 Add `alpha`, `rotate`, `scale`, `translate`, `shadow`, `aspectRatio` and `zIndex` to `StyleSchemaBuilderScope`, with KDoc, reusing the `elevation`, shape and color helpers; verify with `mosaic-server` tests that each reaches the schema, a style that sets none has none, and the rest of the style is untouched.
 
 ## 3. Client
 
-- [ ] 3.1 In `mosaic-client` add the modifier helper that resolves `ShadowSchema` and the four transforms into one `graphicsLayer`, and call it from `styledWith` in the order of D3 (aspect ratio after size and skipped for a match-parent-size tile or a ratio of zero or less, z-index after the position, the layer, the shadow before the clip); verify the client compiles and the existing client tests pass.
-- [ ] 3.2 Add the hand pointer to the click branch of `styledWith`; verify the client compiles and the existing client tests pass.
-- [ ] 3.3 Add `jvmTest` tests: alpha by pixel (a half-faded solid tile, the child faded with it, the product with a background alpha), rotation and scale by bounds and pixels with the neighbors not moving, translation moving the drawn tile and a tap landing where it is drawn, a shadow drawing outside the tile edge and respecting `shape` and `clip = false`, an aspect ratio giving a square and a two-to-one tile and being ignored for zero, `size` winning when both dimensions are fixed, `matchParentSize` ignoring it, a z-index drawing a first child over a second, the hand cursor on a tile with a click event and none on a tile without, and an untouched style rendering as before; verify they pass.
+- [x] 3.1 In `mosaic-client` add the modifier helper that resolves `ShadowSchema` and the four transforms into one `graphicsLayer`, and call it from `styledWith` in the order of D3 (aspect ratio after size and skipped for a match-parent-size tile or a ratio of zero or less, z-index after the position, the layer, the shadow before the clip); verify the client compiles and the existing client tests pass.
+- [x] 3.2 Add the hand pointer to the click branch of `styledWith`; verify the client compiles and the existing client tests pass.
+- [x] 3.3 Add `jvmTest` tests: alpha by pixel (a half-faded solid tile, the child faded with it, the product with a background alpha), rotation and scale by bounds and pixels with the neighbors not moving, translation moving the drawn tile and a tap landing where it is drawn, a shadow drawing outside the tile edge and respecting `shape` and `clip = false`, an aspect ratio giving a square and a two-to-one tile and being ignored for zero, `size` winning when both dimensions are fixed, `matchParentSize` ignoring it, a z-index drawing a first child over a second, the hand cursor on a tile with a click event and none on a tile without, and an untouched style rendering as before; verify they pass.
 
 ## 4. Documentation and showroom
 

@@ -12,12 +12,16 @@ import kotlinx.serialization.Serializable
  * 1. [windowInsets] — padding to avoid overlapping system UI (status bar, nav bar, IME…)
  * 2. [margin] — outer spacing around the tile (applied as `Modifier.padding` outside the size)
  * 3. [size] — width and height constraints
- * 4. [align] and [matchParentSize] — how the tile sits in its parent (see below)
- * 5. [clip] — shape clip applied before background, so the background respects the shape
- * 6. [background] — fill: solid color or gradient, with an optional alpha
- * 7. onClick (injected by tile, not part of this schema)
- * 8. [border] — drawn over the background, after clip
- * 9. [padding] — inner spacing between the border and content
+ * 4. [aspectRatio] — the tile's proportion, resolved after [size]
+ * 5. [align] and [matchParentSize] — how the tile sits in its parent (see below)
+ * 6. [zIndex] — drawing order among the siblings
+ * 7. [alpha], [rotate], [scale] and [translate] — one graphics layer around the tile's box (see below)
+ * 8. [shadow] — drawn before the clip and the background, so they stay inside its shape
+ * 9. [clip] — shape clip applied before background, so the background respects the shape
+ * 10. [background] — fill: solid color or gradient, with an optional alpha
+ * 11. onClick (injected by tile, not part of this schema) — with the hand pointer on platforms that have a pointer
+ * 12. [border] — drawn over the background, after clip
+ * 13. [padding] — inner spacing between the border and content
  *
  * **Position in the parent:** [align] and [matchParentSize] are the Compose `Modifier.align` and
  * `BoxScope.matchParentSize`, and like [SizeSchema.Behavior.Horizontal.Weight] they depend on the tile's
@@ -30,6 +34,15 @@ import kotlinx.serialization.Serializable
  * - [matchParentSize] set to `true` gives the tile the size of the `Box` it is in, measured after the other
  *   children, so it never enlarges the box (a scrim over an image, for example); [size] is not applied then.
  *   In any other parent, and when `null` or `false`, [size] decides.
+ *
+ * **Effects:** [alpha], [rotate], [scale] and [translate] mirror `Modifier.alpha`, `Modifier.rotate`,
+ * `Modifier.scale` and `graphicsLayer.translationX/Y`, and all four apply around the center of the tile's own box,
+ * after its margin and size, so the margin never moves and a click lands where the tile is drawn. None changes the
+ * space the tile takes in its parent. [alpha] fades the whole tile and its children; it is separate from the `alpha`
+ * of a [BackgroundSchema], which only fades the fill, and when both are set the two multiply. [shadow] mirrors
+ * `Modifier.shadow` (see [ShadowSchema]); [aspectRatio] mirrors `Modifier.aspectRatio` (see [AspectRatioSchema]) and
+ * [zIndex] mirrors `Modifier.zIndex`: a higher value is drawn over a lower one among the children of the same parent,
+ * with no effect on layout. An unset field changes nothing.
  *
  * **Notes:**
  * - [size] is the only mandatory field; all others are optional.
@@ -51,7 +64,14 @@ data class StyleSchema(
     @SerialName("clip") val clip: ClipSchema? = null,
     @SerialName("windowInsets") val windowInsets: WindowInsetsSchema? = null,
     @SerialName("align") val align: AlignmentSchema? = null,
-    @SerialName("matchParentSize") val matchParentSize: Boolean? = null
+    @SerialName("matchParentSize") val matchParentSize: Boolean? = null,
+    @SerialName("alpha") val alpha: Float? = null,
+    @SerialName("rotate") val rotate: Float? = null,
+    @SerialName("scale") val scale: ScaleSchema? = null,
+    @SerialName("translate") val translate: TranslateSchema? = null,
+    @SerialName("shadow") val shadow: ShadowSchema? = null,
+    @SerialName("aspectRatio") val aspectRatio: AspectRatioSchema? = null,
+    @SerialName("zIndex") val zIndex: Float? = null
 ) {
     companion object {
         fun default() = StyleSchema(
