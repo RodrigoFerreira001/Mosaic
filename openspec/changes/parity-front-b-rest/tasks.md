@@ -13,6 +13,12 @@
 
 - [ ] 3.1 Add the nine builders and DSL functions and the helpers for the new schemas with KDoc; verify with `mosaic-server` tests that each parameter reaches the schema and untouched tiles have no optional field.
 
+## 3b. B.4 and B.5 core, server and client
+
+- [ ] 3b.1 Add the schemas, triggers, builders, helpers, resolvers, Definitions, Renderers, Holders, tile events and registrations for the B.4 tiles of D6 (drawers and item, `SplitButton`, `VerticalPager`, the four lazy grids, the hero carousel, `TimeInput`, the two search bars); verify core, server and client compile and the new core and server tests pass.
+- [ ] 3b.2 Do the same for the B.5 tiles (`ShortNavigationBar`, `WideNavigationRail`, `FlexibleBottomAppBar`, the two wavy indicators, `FloatingActionButtonMenu`); verify the same.
+- [ ] 3b.3 Add `jvmTest` tests for the B.4 and B.5 tiles: bounds and pixels of the layouts, triggers and data, holder state and server updates; verify they pass.
+
 ## 4. Client
 
 - [ ] 4.1 Add the resolvers for the new colors, shapes and elevation schemas and the buttons: `ExtendedFloatingActionButton`, `IconToggleButton` and `ToggleButton` (Definition, Renderer, Holder, HolderBuilder, tile events), register them in `MosaicModules`; verify the client compiles.
@@ -30,6 +36,7 @@
 
 ## 7. Integration
 
-- [ ] 7.1 Raise the tile count from `57` to `66` wherever it is stated, then grep the old number and verify none is left.
+- [ ] 6.2 Sync the docs and showroom for the B.4 and B.5 tiles like 6.1: KDoc, catalog, skill entries, matrix entries (with `AlertDialog`, `ModalBottomSheet`, `BottomSheetScaffold` and `Scaffold` recorded as covered or not built), showroom pages and cards; verify every field appears in each.
+- [ ] 7.1 Raise the tile count from `57` to `91` wherever it is stated, then grep the old number and verify none is left.
 - [ ] 7.2 Run the full build in one limited JVM and release every process, then compare the screens served by the old and the new `sample-server`; verify only the tile catalog page and the nine new detail pages differ.
 - [ ] 7.3 Confirm the Rule 8 and Rule 10 sync with a script, confirm `gradle/libs.versions.toml` still reads `2.0.0`, and update `ROADMAD.md`; verify the script reports no missing entry.
