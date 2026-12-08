@@ -32,5 +32,5 @@
 ## 7. Integration
 
 - [x] 7.1 Raise the tile count from `54` to `57` and the trigger counts wherever they are stated (`AGENTS.md`, the catalogs, `parity-matrix.md`, `README.md`, the skills, `architecture.md`), then grep the old numbers and verify none is left.
-- [ ] 7.2 Run the full build in one limited JVM and release every process started, then compare the screens served by the old and the new `sample-server`; verify only the tile catalog page and the three new detail pages differ.
+- [x] 7.2 Run the full build in one limited JVM and release every process started, then compare the screens served by the old and the new `sample-server`; verify only the tile catalog page and the three new detail pages differ.
 - [x] 7.3 Confirm the Rule 8 and Rule 10 sync for the three tiles and two triggers with a script (KDoc, catalog, skill, showroom, matrix, `MosaicSerializer`, `MosaicModules`), confirm `gradle/libs.versions.toml` still reads `2.0.0`, and update `ROADMAD.md` (mark Slider, RangeSlider and TriStateCheckbox done, note `SecureTextField` pending the developer's decision); verify the script reports no missing entry.
