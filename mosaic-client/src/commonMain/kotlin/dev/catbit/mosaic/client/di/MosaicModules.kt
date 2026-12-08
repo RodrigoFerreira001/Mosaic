@@ -138,6 +138,9 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.top_
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.badges.badge.BadgeTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.button.ButtonTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.fab.FloatingActionButtonTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.multi_choice_segmented_button_row.MultiChoiceSegmentedButtonRowTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.single_choice_segmented_button_row.SingleChoiceSegmentedButtonRowTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.button_group.ButtonGroupTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.date_range_picker.DateRangePickerTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.progress.linear_wavy_progress_indicator.LinearWavyProgressIndicatorTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.progress.circular_wavy_progress_indicator.CircularWavyProgressIndicatorTileDefinition
@@ -465,6 +468,9 @@ internal class MosaicModules(
         LazyRowTileDefinition,
         ButtonTileDefinition,
         FloatingActionButtonTileDefinition,
+        MultiChoiceSegmentedButtonRowTileDefinition,
+        SingleChoiceSegmentedButtonRowTileDefinition,
+        ButtonGroupTileDefinition,
         DateRangePickerTileDefinition,
         LinearWavyProgressIndicatorTileDefinition,
         CircularWavyProgressIndicatorTileDefinition,

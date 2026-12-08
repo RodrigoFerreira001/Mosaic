@@ -167,6 +167,9 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.TopAppBarTileSche
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.badges.BadgeTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.FloatingActionButtonTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.MultiChoiceSegmentedButtonRowTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.SingleChoiceSegmentedButtonRowTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ButtonGroupTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.DateRangePickerTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.LinearWavyProgressIndicatorTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.CircularWavyProgressIndicatorTileSchema
@@ -1255,6 +1258,9 @@ class MosaicSerializer(
                 BottomAppBarTileSchema::class to BottomAppBarTileSchema.serializer(),
                 BadgeTileSchema::class to BadgeTileSchema.serializer(),
                 FloatingActionButtonTileSchema::class to FloatingActionButtonTileSchema.serializer(),
+                MultiChoiceSegmentedButtonRowTileSchema::class to MultiChoiceSegmentedButtonRowTileSchema.serializer(),
+                SingleChoiceSegmentedButtonRowTileSchema::class to SingleChoiceSegmentedButtonRowTileSchema.serializer(),
+                ButtonGroupTileSchema::class to ButtonGroupTileSchema.serializer(),
                 DateRangePickerTileSchema::class to DateRangePickerTileSchema.serializer(),
                 LinearWavyProgressIndicatorTileSchema::class to LinearWavyProgressIndicatorTileSchema.serializer(),
                 CircularWavyProgressIndicatorTileSchema::class to CircularWavyProgressIndicatorTileSchema.serializer(),

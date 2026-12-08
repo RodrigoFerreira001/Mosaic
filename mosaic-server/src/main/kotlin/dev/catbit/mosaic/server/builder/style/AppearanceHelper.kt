@@ -20,6 +20,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.FilterChipColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.FloatingActionButtonElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.IconButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.IconToggleButtonColorsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.SegmentedButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ToggleButtonColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ToggleButtonShapesSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.InputChipColorsSchema
@@ -846,4 +847,33 @@ fun toggleButtonShapes(
     shape = shape,
     pressedShape = pressedShape,
     checkedShape = checkedShape
+)
+
+/** Builds a [SegmentedButtonColorsSchema] for the segments of the segmented button rows (`SegmentedButtonColors`). "Active" is the selected or checked segment. A parameter left `null` keeps the Compose default. */
+fun segmentedButtonColors(
+    activeContainerColor: ColorSchema? = null,
+    activeContentColor: ColorSchema? = null,
+    activeBorderColor: ColorSchema? = null,
+    inactiveContainerColor: ColorSchema? = null,
+    inactiveContentColor: ColorSchema? = null,
+    inactiveBorderColor: ColorSchema? = null,
+    disabledActiveContainerColor: ColorSchema? = null,
+    disabledActiveContentColor: ColorSchema? = null,
+    disabledActiveBorderColor: ColorSchema? = null,
+    disabledInactiveContainerColor: ColorSchema? = null,
+    disabledInactiveContentColor: ColorSchema? = null,
+    disabledInactiveBorderColor: ColorSchema? = null
+) = SegmentedButtonColorsSchema(
+    activeContainerColor = activeContainerColor,
+    activeContentColor = activeContentColor,
+    activeBorderColor = activeBorderColor,
+    inactiveContainerColor = inactiveContainerColor,
+    inactiveContentColor = inactiveContentColor,
+    inactiveBorderColor = inactiveBorderColor,
+    disabledActiveContainerColor = disabledActiveContainerColor,
+    disabledActiveContentColor = disabledActiveContentColor,
+    disabledActiveBorderColor = disabledActiveBorderColor,
+    disabledInactiveContainerColor = disabledInactiveContainerColor,
+    disabledInactiveContentColor = disabledInactiveContentColor,
+    disabledInactiveBorderColor = disabledInactiveBorderColor
 )
