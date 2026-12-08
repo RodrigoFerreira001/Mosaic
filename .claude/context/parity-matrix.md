@@ -59,6 +59,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | LinearProgressIndicator | feedback | 5 | 0 | 0 | parity-feedback |
 | HorizontalDivider | structure | 3 | 0 | 0 | parity-structure |
 | VerticalDivider | structure | 3 | 0 | 0 | parity-structure |
+| Surface | structure | 13 | 0 | 1 | parity-structure |
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
@@ -1276,6 +1277,31 @@ Schema `VerticalDividerTileSchema`, serial name `VerticalDivider`, package `divi
 | `thickness` | `Dp` | mapped | thickness (dp) |
 | `color` | `Color` | mapped | color |
 
+## Surface
+
+Schema `SurfaceTileSchema`, serial name `Surface`, package `grouping`. Fields: `tiles`, `shape`, `color`, `contentColor`, `tonalElevation`, `shadowElevation`, `border`, `enabled`, `selected`, `checked`.
+
+The renderer picks the overload by what the tile declares: `checked` set, the `checked` overload; else `selected` set, the `selected` overload; else an `OnClick` event, the `onClick` overload; else the plain one. The children are placed in a `Box` that does not propagate the minimum constraints, so they keep their own size.
+
+### `Surface`  ·  source: Surface.kt:99, 201, 334, 469
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style |
+| `shape` | `Shape` | mapped | shape |
+| `color` | `Color` | mapped | color |
+| `contentColor` | `Color` | mapped | contentColor |
+| `tonalElevation` | `Dp` | mapped | tonalElevation |
+| `shadowElevation` | `Dp` | mapped | shadowElevation |
+| `border` | `BorderStroke?` | mapped | border |
+| `content` | `@Composable () -> Unit` | mapped | tiles |
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `enabled` | `Boolean` | mapped | enabled |
+| `selected` | `Boolean` | mapped | selected |
+| `checked` | `Boolean` | mapped | checked |
+| `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnCheck, OnUncheck, OnCheckChanged) |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
 ## NestedNavigationGraph
 
 Schema `NestedNavigationGraphTileSchema`, serial name `NestedNavigationGraph`, package `navigation`. Fields: `navigatorId`, `entries`, `startEntryId`, `defaultTransition`, `defaultPopTransition`, `defaultPredictivePopTransition`.
@@ -1431,7 +1457,6 @@ Candidates for front B of the roadmap. The list is a fact sheet, not a decision:
 | `DismissibleNavigationDrawer` | NavigationDrawer.kt:487 | 5 | no |
 | `ModalNavigationDrawer` | NavigationDrawer.kt:333 | 6 | no |
 | `Scaffold` | Scaffold.kt:86 | 10 | no |
-| `Surface` | Surface.kt:97 | 8 | no |
 | `TriStateCheckbox` | Checkbox.kt:208 | 6 | no |
 | `TimeInput` | TimePicker.kt:297 | 3 | no |
 | `SearchBar` | SearchBar.kt:258 | 7 | no |

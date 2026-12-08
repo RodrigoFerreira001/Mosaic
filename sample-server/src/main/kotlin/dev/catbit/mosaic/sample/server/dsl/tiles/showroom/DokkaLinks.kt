@@ -48,6 +48,7 @@ private val TILE_PACKAGES: Map<String, String> = mapOf(
     "FloatingActionButton" to TILE_BUTTONS,
     "CircularProgressIndicator" to TILE_PROGRESS,
     "LinearProgressIndicator" to TILE_PROGRESS,
+    "Surface" to TILE_GROUPING,
     "HorizontalDivider" to TILE_DIVIDER,
     "VerticalDivider" to TILE_DIVIDER,
     "AssistChip" to TILE_CHIPS,

@@ -68,6 +68,7 @@ private val tileCatalogEntries = listOf(
     CatalogEntry("LazyRow", "reorder", "Containers", "Lazy horizontal list that only composes items visible in the viewport."),
     CatalogEntry("Box", "layers", "Containers", "Stacks children on top of one another, useful for badges over icons or centered overlays."),
     CatalogEntry("Card", "dashboard", "Containers", "Groups content on a Material 3 surface with theme elevation, shape, and color."),
+    CatalogEntry("Surface", "web_asset", "Containers", "Material 3 surface with a shape, color, content color, elevation and border; plain, clickable, selectable or toggleable."),
     CatalogEntry("Grid", "grid_view", "Containers", "Two-dimensional layout in the CSS grid style, with columns and rows defined as typed tracks."),
     CatalogEntry("FlexBox", "space_dashboard", "Containers", "Flexible container in the CSS flexbox style, with control over direction, alignment, and line wrapping."),
     CatalogEntry("FlowRow", "wrap_text", "Containers", "Row that automatically wraps onto new lines when children exceed the available width."),

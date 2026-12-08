@@ -178,6 +178,7 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.ta
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.popup.PopupTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.progress.circular_progress.CircularProgressIndicatorTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.divider.horizontal_divider.HorizontalDividerTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.surface.SurfaceTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.divider.vertical_divider.VerticalDividerTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.progress.linear_progress.LinearProgressIndicatorTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.search.search_bar.SearchBarTileDefinition
@@ -485,6 +486,7 @@ internal class MosaicModules(
         CircularProgressIndicatorTileDefinition,
         LinearProgressIndicatorTileDefinition,
         HorizontalDividerTileDefinition,
+        SurfaceTileDefinition,
         VerticalDividerTileDefinition,
         SearchBarTileDefinition,
         SwitchTileDefinition,

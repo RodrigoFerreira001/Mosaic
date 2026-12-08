@@ -14,11 +14,11 @@
 
 ## 3. Surface
 
-- [ ] 3.1 In `mosaic-core` add `SurfaceTileSchema` with the fields of D1 and `@Triggers` for `OnClick`, `OnCheck`, `OnUncheck` and `OnCheckChanged`, register it in `MosaicSerializer`; verify with core tests the round-trip with and without the fields, that an untouched tile encodes none and `TriggerRegistryTest` passes.
-- [ ] 3.2 Add the builder and DSL function with a tile block for the children, KDoc that explains when to use `Box`, `Card` or `Surface`, and the four modes; verify with `mosaic-server` tests that each parameter reaches the schema and an untouched surface has none.
-- [ ] 3.3 In `mosaic-client` add the Definition, Renderer, Holder (with the toggle state tile event) and HolderBuilder, publish `LocalBoxScope` to the children, choose the overload from D2 and register it in `MosaicModules`; verify the client compiles and the existing client tests pass.
-- [ ] 3.4 Add `jvmTest` tests: shape, color and border by pixel, the content color reaching a child text, the tonal overlay changing the color, the shadow outside the edge, the four modes (an `OnClick`, the selected look, a toggle firing `OnCheck`, `OnUncheck` and `OnCheckChanged`, `checked` winning over `selected`), `enabled = false` firing nothing, `align` inside the surface and a plain surface firing nothing; verify they pass.
-- [ ] 3.5 Sync the docs: catalog entry, skill entry, matrix entry, and the showroom detail page with its catalog card and a demo per parameter and mode; verify every field appears in each.
+- [x] 3.1 In `mosaic-core` add `SurfaceTileSchema` with the fields of D1 and `@Triggers` for `OnClick`, `OnCheck`, `OnUncheck` and `OnCheckChanged`, register it in `MosaicSerializer`; verify with core tests the round-trip with and without the fields, that an untouched tile encodes none and `TriggerRegistryTest` passes.
+- [x] 3.2 Add the builder and DSL function with a tile block for the children, KDoc that explains when to use `Box`, `Card` or `Surface`, and the four modes; verify with `mosaic-server` tests that each parameter reaches the schema and an untouched surface has none.
+- [x] 3.3 In `mosaic-client` add the Definition, Renderer, Holder (with the toggle state tile event) and HolderBuilder, publish `LocalBoxScope` to the children, choose the overload from D2 and register it in `MosaicModules`; verify the client compiles and the existing client tests pass.
+- [x] 3.4 Add `jvmTest` tests: shape, color and border by pixel, the content color reaching a child text, the tonal overlay changing the color, the shadow outside the edge, the four modes (an `OnClick`, the selected look, a toggle firing `OnCheck`, `OnUncheck` and `OnCheckChanged`, `checked` winning over `selected`), `enabled = false` firing nothing, `align` inside the surface and a plain surface firing nothing; verify they pass.
+- [x] 3.5 Sync the docs: catalog entry, skill entry, matrix entry, and the showroom detail page with its catalog card and a demo per parameter and mode; verify every field appears in each.
 
 ## 4. ListItem and SegmentedListItem
 

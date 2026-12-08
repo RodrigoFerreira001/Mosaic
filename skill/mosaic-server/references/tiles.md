@@ -838,6 +838,41 @@ Card(kind = elevatedCard()) {
 
 **Notes:** the card is clickable only when it declares an event. With no event it is a plain card (no ripple, click action or button role); with `OnClick` it is the clickable `Card`; with `OnLongPress` it is a plain card whose surface also reacts to a long press, clipped to its shape (so the shadow of an elevated card is clipped too), and a tap does nothing unless `OnClick` is declared as well. **Changed in 2.0.0:** every card used to be clickable even with no event. Publishes `ColumnScope` (children can use `weight`) and clears the lazy-item and box scopes.
 
+### `Surface`
+
+Renders a Material 3 `Surface` hosting `tiles` stacked like in a `Box`: a container with a shape, a color, a content color, an elevation and a border, that can be plain, clickable, selectable or toggleable. Use it instead of a `Box` plus `style` when text and icons with no color of their own must follow the surface color (`contentColor`), or when the surface must be tinted by `tonalElevation`; use a `Card` for the card look in a column.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `tiles` | `List<TileSchema>` | required | Children, stacked like in a `Box`. |
+| `shape` | `ShapeSchema?` | `null` (a rectangle) | Shape of the surface, any shape helper (`roundedCornerShape(...)`, `cutCornerShape(...)`, `themeShape(...)`). |
+| `color` | `ColorSchema?` | `null` (the theme `surface` color) | Color of the surface. |
+| `contentColor` | `ColorSchema?` | `null` (the color that contrasts with `color`) | Color children that use the ambient content color (text and icons with no color of their own) draw with. |
+| `tonalElevation` | `ElevationSchema?` | `null` (none) | `elevation(...)` that tints `color` by the elevation's amount. |
+| `shadowElevation` | `ElevationSchema?` | `null` (none) | `elevation(...)` of the shadow drawn along the shape. |
+| `border` | `BorderStrokeSchema?` | `null` | `borderStroke(color, thickness)` along the surface's shape. |
+| `enabled` | `Boolean?` | `null` (`true`) | `false` turns off the reaction of a clickable, selectable or toggleable surface; no effect on a plain one. |
+| `selected` | `Boolean?` | `null` | Makes the surface selectable and sets its selected state. |
+| `checked` | `Boolean?` | `null` | Makes the surface toggleable and sets its checked state; wins over `selected`. |
+
+**DSL example:**
+```kotlin
+Surface(
+    shape = roundedCornerShape(12),
+    color = color(themeColorPrimary()),
+    shadowElevation = elevation(4),
+    events = { SendNetworkRequest(trigger = EventTriggers.onClick(), url = "/buy") }
+) {
+    SimpleText(text = "Buy now")
+}
+```
+
+**Triggers fired:** `OnClick` (a clickable or selectable surface, only if declared), `OnCheck`, `OnUncheck` and `OnCheckChanged` (a toggleable surface). A plain surface fires none, and `OnDisplay` is not fired.
+
+**Notes:** the mode comes from what the tile declares: plain with no `OnClick` event and neither `selected` nor `checked`; clickable with an `OnClick` event; selectable with `selected`; toggleable with `checked`, which wins over `selected`. A toggleable surface flips `checked` by itself on a tap, keeping it as state. A selectable surface does not change its own look: drive the selection with `UpdateTiles`. Unlike the Compose `Surface`, the children are not forced to fill it: they keep their own size and use `align` like in a `Box`.
+
 ### `Column`
 
 Renders a Compose `Column` stacking `tiles` vertically, spaced by `arrangement` and aligned horizontally by `alignment`. When `scrollable` is `true`, gets a `verticalScroll` modifier — every child is still composed eagerly (not lazily), so prefer `LazyColumn` for long lists.
