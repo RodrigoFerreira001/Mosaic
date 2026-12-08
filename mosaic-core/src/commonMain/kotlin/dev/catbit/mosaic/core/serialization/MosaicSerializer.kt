@@ -167,6 +167,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.TopAppBarTileSche
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.badges.BadgeTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.FloatingActionButtonTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.SplitButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.TimeInputTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.search.ExpandedFullScreenSearchBarTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.search.DockedSearchBarTileSchema
@@ -1267,6 +1268,7 @@ class MosaicSerializer(
                 BottomAppBarTileSchema::class to BottomAppBarTileSchema.serializer(),
                 BadgeTileSchema::class to BadgeTileSchema.serializer(),
                 FloatingActionButtonTileSchema::class to FloatingActionButtonTileSchema.serializer(),
+                SplitButtonTileSchema::class to SplitButtonTileSchema.serializer(),
                 TimeInputTileSchema::class to TimeInputTileSchema.serializer(),
                 ExpandedFullScreenSearchBarTileSchema::class to ExpandedFullScreenSearchBarTileSchema.serializer(),
                 DockedSearchBarTileSchema::class to DockedSearchBarTileSchema.serializer(),

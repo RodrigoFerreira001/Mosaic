@@ -138,6 +138,7 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.top_
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.badges.badge.BadgeTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.button.ButtonTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.fab.FloatingActionButtonTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.split_button.SplitButtonTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.time_input.TimeInputTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.search.expanded_full_screen_search_bar.ExpandedFullScreenSearchBarTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.search.docked_search_bar.DockedSearchBarTileDefinition
@@ -477,6 +478,7 @@ internal class MosaicModules(
         LazyRowTileDefinition,
         ButtonTileDefinition,
         FloatingActionButtonTileDefinition,
+        SplitButtonTileDefinition,
         TimeInputTileDefinition,
         ExpandedFullScreenSearchBarTileDefinition,
         DockedSearchBarTileDefinition,
