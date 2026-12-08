@@ -60,6 +60,8 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | HorizontalDivider | structure | 3 | 0 | 0 | parity-structure |
 | VerticalDivider | structure | 3 | 0 | 0 | parity-structure |
 | Surface | structure | 13 | 0 | 1 | parity-structure |
+| ListItem | structure | 20 | 0 | 1 | parity-structure |
+| SegmentedListItem | structure | 18 | 0 | 1 | parity-structure |
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
@@ -1302,6 +1304,68 @@ The renderer picks the overload by what the tile declares: `checked` set, the `c
 | `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnCheck, OnUncheck, OnCheckChanged) |
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 
+## ListItem
+
+Schema `ListItemTileSchema`, serial name `ListItem`, package `list`. Fields: `headline`, `overline`, `supporting`, `leading`, `trailing`, `colors`, `tonalElevation`, `shadowElevation`, `elevation`, `shapes`, `enabled`, `selected`, `checked`, `verticalAlignment`, `contentPadding`, `onLongClickLabel`.
+
+The renderer picks the overload by what the tile declares: `checked` set, the `checked` overload; else `selected` set, the `selected` overload; else an `OnClick` or `OnLongPress` event, the `onClick` overload; else the stable overload. The three interactive overloads are `ExperimentalMaterial3ExpressiveApi` in this version.
+
+### `ListItem`  ·  source: ListItem.kt:131, 265, 344, 429
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `headlineContent` | `@Composable () -> Unit` | mapped | headline |
+| `modifier` | `Modifier` | mapped | style |
+| `overlineContent` | `@Composable (() -> Unit)?` | mapped | overline |
+| `supportingContent` | `@Composable (() -> Unit)?` | mapped | supporting |
+| `leadingContent` | `@Composable (() -> Unit)?` | mapped | leading |
+| `trailingContent` | `@Composable (() -> Unit)?` | mapped | trailing |
+| `colors` | `ListItemColors` | mapped | colors (`ListItemColorsSchema`) |
+| `tonalElevation` | `Dp` | mapped | tonalElevation (stable form) |
+| `shadowElevation` | `Dp` | mapped | shadowElevation (stable form) |
+| `onClick` | `() -> Unit` | mapped | events (OnClick), interactive forms |
+| `selected` | `Boolean` | mapped | selected, interactive form (experimental) |
+| `checked` | `Boolean` | mapped | checked, interactive form (experimental) |
+| `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnCheck, OnUncheck, OnCheckChanged) |
+| `enabled` | `Boolean` | mapped | enabled, interactive forms |
+| `verticalAlignment` | `Alignment.Vertical` | mapped | verticalAlignment, interactive forms |
+| `onLongClick` | `(() -> Unit)?` | mapped | events (OnLongPress), interactive forms |
+| `onLongClickLabel` | `String?` | mapped | onLongClickLabel, interactive forms |
+| `shapes` | `ListItemShapes` | mapped | shapes (`ListItemShapesSchema`), interactive forms |
+| `elevation` | `ListItemElevation` | mapped | elevation (`ListItemElevationSchema`), interactive forms |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding, interactive forms |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
+## SegmentedListItem
+
+Schema `SegmentedListItemTileSchema`, serial name `SegmentedListItem`, package `list`. Fields: `headline`, `overline`, `supporting`, `leading`, `trailing`, `shapes`, `colors`, `elevation`, `enabled`, `selected`, `checked`, `verticalAlignment`, `contentPadding`, `onLongClickLabel`.
+
+The renderer picks the overload by `checked`, then `selected`, then the click one, which every row without either uses, with an empty click when no event is declared. All three are `ExperimentalMaterial3ExpressiveApi` in this version.
+
+### `SegmentedListItem`  ·  source: ListItem.kt:513, 594, 679
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `content` | `@Composable () -> Unit` | mapped | headline |
+| `modifier` | `Modifier` | mapped | style |
+| `shapes` | `ListItemShapes` | mapped | shapes (required) |
+| `colors` | `ListItemColors` | mapped | colors (default `segmentedColors()`) |
+| `elevation` | `ListItemElevation` | mapped | elevation |
+| `leadingContent` | `@Composable (() -> Unit)?` | mapped | leading |
+| `trailingContent` | `@Composable (() -> Unit)?` | mapped | trailing |
+| `overlineContent` | `@Composable (() -> Unit)?` | mapped | overline |
+| `supportingContent` | `@Composable (() -> Unit)?` | mapped | supporting |
+| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `selected` | `Boolean` | mapped | selected |
+| `checked` | `Boolean` | mapped | checked |
+| `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnCheck, OnUncheck, OnCheckChanged) |
+| `enabled` | `Boolean` | mapped | enabled |
+| `verticalAlignment` | `Alignment.Vertical` | mapped | verticalAlignment |
+| `onLongClick` | `(() -> Unit)?` | mapped | events (OnLongPress) |
+| `onLongClickLabel` | `String?` | mapped | onLongClickLabel |
+| `contentPadding` | `PaddingValues` | mapped | contentPadding |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
 ## NestedNavigationGraph
 
 Schema `NestedNavigationGraphTileSchema`, serial name `NestedNavigationGraph`, package `navigation`. Fields: `navigatorId`, `entries`, `startEntryId`, `defaultTransition`, `defaultPopTransition`, `defaultPredictivePopTransition`.
@@ -1432,7 +1496,6 @@ Candidates for front B of the roadmap. The list is a fact sheet, not a decision:
 | `SingleChoiceSegmentedButtonRow` | SegmentedButton.kt:327 | 3 | no |
 | `MultiChoiceSegmentedButtonRow` | SegmentedButton.kt:363 | 3 | no |
 | `SegmentedButton` | SegmentedButton.kt:129 | 11 | no |
-| `ListItem` | ListItem.kt:130 | 9 | no |
 | `ExtendedFloatingActionButton` | FloatingActionButton.kt:592 | 8 | no |
 | `SmallExtendedFloatingActionButton` | FloatingActionButton.kt:395 | 8 | no |
 | `MediumExtendedFloatingActionButton` | FloatingActionButton.kt:460 | 8 | no |
@@ -1522,6 +1585,9 @@ Created by `parity-foundations`; a `parity-*` change adds the field to the tile 
 | `NavigationRailItemColors` | `NavigationRailItemColorsSchema` | NavigationRail | same |
 | `WideNavigationRailColors` | `WideNavigationRailColorsSchema` | NavigationRail (modal wide rail) | experimental |
 | `TopAppBarColors` | `TopAppBarColorsSchema` | TopAppBar | |
+| `ListItemColors` | `ListItemColorsSchema` | ListItem, SegmentedListItem | 24 colors in four states; experimental form; the segmented default comes from `segmentedColors()` |
+| `ListItemShapes` | `ListItemShapesSchema` | ListItem (interactive forms), SegmentedListItem | experimental |
+| `ListItemElevation` | `ListItemElevationSchema` | ListItem (interactive forms), SegmentedListItem | experimental |
 | `BorderStroke` | `BorderStrokeSchema` | every component `border` parameter (Button, OutlinedIconButton, chips, cards, menus, ...) | color and thickness only; the shape is the component's; not `BorderSchema` (`style.border`) |
 | `ButtonElevation` | `ButtonElevationSchema` | Button | `resolveFilled`, `resolveElevated`, `resolveFilledTonal`, `resolveFlat` |
 | `ChipElevation` | `ChipElevationSchema` | AssistChip, SuggestionChip | four recipes |

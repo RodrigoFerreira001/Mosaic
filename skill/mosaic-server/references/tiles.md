@@ -1536,6 +1536,74 @@ Row(style = { size(width = wrapHorizontally(), height = fixedVertically(48)) }) 
 
 **Notes:** it needs a parent of bounded height, such as a `Row` with a fixed height, to have a length.
 
+## Lists
+
+### `ListItem`
+
+Renders a Material 3 `ListItem`: a list row with a headline and optional overline, supporting, leading and trailing parts, each a tile. The leading tile is at the start, the trailing tile at the end, and overline, headline and supporting are stacked between them; text with no style of its own in a slot takes the Material 3 style and color of that slot. A slot left out takes no space, and the slot tiles are child tiles of the row (found by id, updatable, returned when the row is read back).
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `headline` | `TileSchema` | required | The main content. In the DSL, the trailing block; the last tile it adds is used. |
+| `overline` | `TileSchema?` | `null` | Content above the headline. |
+| `supporting` | `TileSchema?` | `null` | Content below the headline. |
+| `leading` | `TileSchema?` | `null` | Content at the start of the row. |
+| `trailing` | `TileSchema?` | `null` | Content at the end of the row. |
+| `colors` | `ListItemColorsSchema?` | `null` | `listItemColors(...)`: container, content, leading, trailing, overline and supporting colors, each in its default, `disabled`, `selected` and `dragged` state, applied over the defaults of the form; a color left out keeps its default. |
+| `tonalElevation` | `ElevationSchema?` | `null` | `elevation(...)` that tints the container. Stable form only. |
+| `shadowElevation` | `ElevationSchema?` | `null` | `elevation(...)` of the shadow. Stable form only. |
+| `elevation` | `ListItemElevationSchema?` | `null` | `listItemElevation(elevation, draggedElevation)`. Interactive forms only. |
+| `shapes` | `ListItemShapesSchema?` | `null` | `listItemShapes(shape, selectedShape, pressedShape, focusedShape, hoveredShape, draggedShape)`. Interactive forms only. |
+| `enabled` | `Boolean?` | `null` (`true`) | `false` stops an interactive row from reacting and from firing its triggers. Interactive forms only. |
+| `selected` | `Boolean?` | `null` | Makes the row selectable and sets its selected state. |
+| `checked` | `Boolean?` | `null` | Makes the row toggleable and sets its checked state; wins over `selected`. |
+| `verticalAlignment` | `AlignmentSchema.Vertical?` | `null` | `alignVerticallyToTop()`, `alignVerticallyToCenter()` or `alignVerticallyToBottom()`; Compose centers a short row and tops a tall one by default. Interactive forms only. |
+| `contentPadding` | `PaddingSchema?` | `null` | `paddingValues(...)` inside the row; defaults to the Material 3 list item padding. Interactive forms only. |
+| `onLongClickLabel` | `String?` | `null` | Accessibility label of the long-press action. Interactive forms only. |
+
+**DSL example:**
+```kotlin
+ListItem(
+    events = { Navigate(trigger = EventTriggers.onClick(), destination = "details") },
+    overline = { SimpleText(text = "ORDER #1234") },
+    supporting = { SimpleText(text = "Delivered on Tuesday") },
+    leading = { Icon(icon = icon("package_2")) },
+    trailing = { SimpleText(text = "$24.90") }
+) {
+    SimpleText(text = "Headphones")
+}
+```
+
+**Triggers fired:** `OnClick` (clickable or selectable row, only if declared), `OnLongPress` (interactive row, only if declared), `OnCheck`, `OnUncheck` and `OnCheckChanged` (toggleable row).
+
+**Notes:** the form comes from what the tile declares. With no `OnClick` or `OnLongPress` event and neither `selected` nor `checked`, it is the stable `ListItem`; with one of those events it is clickable; `selected` makes it selectable; `checked` makes it toggleable and wins over `selected`. A toggleable row flips `checked` by itself on a tap. **The interactive forms are experimental in Material 3 (`ExperimentalMaterial3ExpressiveApi`).** The fields marked "interactive forms only" are ignored by the stable form, and `tonalElevation` and `shadowElevation` by the interactive ones. Adding a click event to a row changes its form, which changes its paddings and shape. The `dragged` colors, elevation and shape matter only to a client that sets the dragged state, which nothing in Mosaic does.
+
+### `SegmentedListItem`
+
+Renders a Material 3 `SegmentedListItem`: a list row of a visually segmented group, with the same slots as `ListItem` and a required `shapes` that gives the row its own corners. Stack the rows in a `Column` spaced by the Material 3 segment gap (2dp) to build the group.
+
+**Parameters:** the slots, `colors`, `elevation`, `enabled`, `selected`, `checked`, `verticalAlignment`, `contentPadding` and `onLongClickLabel` of `ListItem`, plus:
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `shapes` | `ListItemShapesSchema` | required | `listItemShapes(...)`; each shape left out keeps the Compose default. |
+
+`colors` defaults to the segmented colors (`ListItemDefaults.segmentedColors()`), and there is no `tonalElevation` or `shadowElevation`.
+
+**DSL example:**
+```kotlin
+Column(arrangement = arrangeVerticallySpacedBy(2)) {
+    SegmentedListItem(shapes = listItemShapes(shape = roundedCornerShape(12))) { SimpleText(text = "Wi-Fi") }
+    SegmentedListItem(shapes = listItemShapes(shape = roundedCornerShape(12))) { SimpleText(text = "Bluetooth") }
+}
+```
+
+**Triggers fired:** same as `ListItem`.
+
+**Notes:** it is selectable with `selected`, toggleable with `checked` (which wins) and clickable otherwise; a row that declares no event is a clickable one whose click does nothing, because the Compose overloads need one. **Experimental in Material 3 (`ExperimentalMaterial3ExpressiveApi`).**
+
 ## Feedback & overlays
 
 ### `Badge`

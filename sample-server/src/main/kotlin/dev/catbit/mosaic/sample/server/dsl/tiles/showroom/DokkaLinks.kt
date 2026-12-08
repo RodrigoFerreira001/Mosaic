@@ -25,6 +25,7 @@ private fun dokkaUrl(packageName: String, functionName: String): String =
 private const val TILE_BUTTONS = "dev.catbit.mosaic.server.builder.tile.builders.buttons"
 private const val TILE_PROGRESS = "dev.catbit.mosaic.server.builder.tile.builders.progress"
 private const val TILE_DIVIDER = "dev.catbit.mosaic.server.builder.tile.builders.divider"
+private const val TILE_LIST = "dev.catbit.mosaic.server.builder.tile.builders.list"
 private const val TILE_CHIPS = "dev.catbit.mosaic.server.builder.tile.builders.chips"
 private const val TILE_GROUPING = "dev.catbit.mosaic.server.builder.tile.builders.grouping"
 private const val TILE_APP_BARS = "dev.catbit.mosaic.server.builder.tile.builders.app_bars"
@@ -49,6 +50,8 @@ private val TILE_PACKAGES: Map<String, String> = mapOf(
     "CircularProgressIndicator" to TILE_PROGRESS,
     "LinearProgressIndicator" to TILE_PROGRESS,
     "Surface" to TILE_GROUPING,
+    "ListItem" to TILE_LIST,
+    "SegmentedListItem" to TILE_LIST,
     "HorizontalDivider" to TILE_DIVIDER,
     "VerticalDivider" to TILE_DIVIDER,
     "AssistChip" to TILE_CHIPS,

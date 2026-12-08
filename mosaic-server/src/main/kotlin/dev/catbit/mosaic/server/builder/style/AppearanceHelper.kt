@@ -1,5 +1,8 @@
 package dev.catbit.mosaic.server.builder.style
 
+import dev.catbit.mosaic.core.data.schemas.tile.style.ListItemShapesSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ListItemElevationSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ListItemColorsSchema
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.PaddingSchema
@@ -12,6 +15,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ChipColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ChipElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.DatePickerColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.FilterChipColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.FloatingActionButtonElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.IconButtonColorsSchema
@@ -675,4 +679,83 @@ fun floatingActionButtonElevation(
     pressedElevation = pressedElevation,
     focusedElevation = focusedElevation,
     hoveredElevation = hoveredElevation
+)
+
+/** Builds a [ListItemColorsSchema] for list items (`ListItemColors`), grouped by state: default, `disabled`, `selected` and `dragged`. A parameter left `null` keeps the Compose default. */
+fun listItemColors(
+    containerColor: ColorSchema? = null,
+    contentColor: ColorSchema? = null,
+    leadingContentColor: ColorSchema? = null,
+    trailingContentColor: ColorSchema? = null,
+    overlineContentColor: ColorSchema? = null,
+    supportingContentColor: ColorSchema? = null,
+    disabledContainerColor: ColorSchema? = null,
+    disabledContentColor: ColorSchema? = null,
+    disabledLeadingContentColor: ColorSchema? = null,
+    disabledTrailingContentColor: ColorSchema? = null,
+    disabledOverlineContentColor: ColorSchema? = null,
+    disabledSupportingContentColor: ColorSchema? = null,
+    selectedContainerColor: ColorSchema? = null,
+    selectedContentColor: ColorSchema? = null,
+    selectedLeadingContentColor: ColorSchema? = null,
+    selectedTrailingContentColor: ColorSchema? = null,
+    selectedOverlineContentColor: ColorSchema? = null,
+    selectedSupportingContentColor: ColorSchema? = null,
+    draggedContainerColor: ColorSchema? = null,
+    draggedContentColor: ColorSchema? = null,
+    draggedLeadingContentColor: ColorSchema? = null,
+    draggedTrailingContentColor: ColorSchema? = null,
+    draggedOverlineContentColor: ColorSchema? = null,
+    draggedSupportingContentColor: ColorSchema? = null
+) = ListItemColorsSchema(
+    containerColor = containerColor,
+    contentColor = contentColor,
+    leadingContentColor = leadingContentColor,
+    trailingContentColor = trailingContentColor,
+    overlineContentColor = overlineContentColor,
+    supportingContentColor = supportingContentColor,
+    disabledContainerColor = disabledContainerColor,
+    disabledContentColor = disabledContentColor,
+    disabledLeadingContentColor = disabledLeadingContentColor,
+    disabledTrailingContentColor = disabledTrailingContentColor,
+    disabledOverlineContentColor = disabledOverlineContentColor,
+    disabledSupportingContentColor = disabledSupportingContentColor,
+    selectedContainerColor = selectedContainerColor,
+    selectedContentColor = selectedContentColor,
+    selectedLeadingContentColor = selectedLeadingContentColor,
+    selectedTrailingContentColor = selectedTrailingContentColor,
+    selectedOverlineContentColor = selectedOverlineContentColor,
+    selectedSupportingContentColor = selectedSupportingContentColor,
+    draggedContainerColor = draggedContainerColor,
+    draggedContentColor = draggedContentColor,
+    draggedLeadingContentColor = draggedLeadingContentColor,
+    draggedTrailingContentColor = draggedTrailingContentColor,
+    draggedOverlineContentColor = draggedOverlineContentColor,
+    draggedSupportingContentColor = draggedSupportingContentColor
+)
+
+/** Builds a [ListItemShapesSchema] for the interactive list items (`ListItemShapes`). A parameter left `null` keeps the Compose default. */
+fun listItemShapes(
+    shape: ShapeSchema? = null,
+    selectedShape: ShapeSchema? = null,
+    pressedShape: ShapeSchema? = null,
+    focusedShape: ShapeSchema? = null,
+    hoveredShape: ShapeSchema? = null,
+    draggedShape: ShapeSchema? = null
+) = ListItemShapesSchema(
+    shape = shape,
+    selectedShape = selectedShape,
+    pressedShape = pressedShape,
+    focusedShape = focusedShape,
+    hoveredShape = hoveredShape,
+    draggedShape = draggedShape
+)
+
+/** Builds a [ListItemElevationSchema] for the interactive list items (`ListItemElevation`). A parameter left `null` keeps the Compose default. */
+fun listItemElevation(
+    elevation: ElevationSchema? = null,
+    draggedElevation: ElevationSchema? = null
+) = ListItemElevationSchema(
+    elevation = elevation,
+    draggedElevation = draggedElevation
 )

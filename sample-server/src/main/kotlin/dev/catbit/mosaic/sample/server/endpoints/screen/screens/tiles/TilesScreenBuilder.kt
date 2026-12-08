@@ -87,6 +87,8 @@ private val tileCatalogEntries = listOf(
     CatalogEntry("NestedNavigationGraph", "account_tree", "Navigation", "Hosts a complete Mosaic screen back-stack embedded inside the current screen."),
     CatalogEntry("CircularProgressIndicator", "progress_activity", "Progress Indicators", "Material 3 circular indicator, determinate when a progress value is set or spinning when indeterminate."),
     CatalogEntry("LinearProgressIndicator", "linear_scale", "Progress Indicators", "Material 3 linear indicator, determinate or animated according to the progress value."),
+    CatalogEntry("ListItem", "list", "Lists", "Material 3 list row with headline, overline, supporting, leading and trailing parts; static or clickable, selectable or toggleable."),
+    CatalogEntry("SegmentedListItem", "view_agenda", "Lists", "List row of a visually segmented group with its own shapes, experimental in Material 3."),
     CatalogEntry("HorizontalDivider", "horizontal_rule", "Dividers", "Thin horizontal line as wide as its parent, with a thickness and a color, that separates content."),
     CatalogEntry("VerticalDivider", "more_vert", "Dividers", "Thin vertical line as tall as its parent, with a thickness and a color, that separates content side by side."),
     CatalogEntry("Badge", "notifications", "Badge", "Small colored indicator — a dot or a pill with text — for counts and notifications."),

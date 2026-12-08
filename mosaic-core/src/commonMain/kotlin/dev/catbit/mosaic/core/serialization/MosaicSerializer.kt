@@ -200,6 +200,8 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.popup.PopupTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.CircularProgressIndicatorTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.divider.HorizontalDividerTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.SurfaceTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.list.ListItemTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.list.SegmentedListItemTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.divider.VerticalDividerTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.LinearProgressIndicatorTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.search.SearchBarTileSchema
@@ -1239,6 +1241,8 @@ class MosaicSerializer(
                 LinearProgressIndicatorTileSchema::class to LinearProgressIndicatorTileSchema.serializer(),
                 HorizontalDividerTileSchema::class to HorizontalDividerTileSchema.serializer(),
                 SurfaceTileSchema::class to SurfaceTileSchema.serializer(),
+                ListItemTileSchema::class to ListItemTileSchema.serializer(),
+                SegmentedListItemTileSchema::class to SegmentedListItemTileSchema.serializer(),
                 VerticalDividerTileSchema::class to VerticalDividerTileSchema.serializer(),
                 SearchBarTileSchema::class to SearchBarTileSchema.serializer(),
                 SwitchTileSchema::class to SwitchTileSchema.serializer(),
