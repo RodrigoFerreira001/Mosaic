@@ -78,6 +78,13 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnUncheckEvent
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnUploadProgressEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnValueChangeFinishedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnValueChangedEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnFabMenuItemClickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSplitButtonItemClickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDrawerCloseEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDrawerOpenEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSegmentedButtonItemClickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnButtonGroupItemClickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDateRangeSelectedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnWidthBreakpointNotSatisfiedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnWidthBreakpointSatisfiedEventTrigger
 
@@ -174,6 +181,13 @@ object EventTriggers {
     fun onTooltipDismiss() = OnTooltipDismissEventTrigger
     fun onUncheck() = OnUncheckEventTrigger
     fun onUploadProgress() = OnUploadProgressEventTrigger
+    fun onDateRangeSelected() = OnDateRangeSelectedEventTrigger
+    fun onButtonGroupItemClick(itemId: String) = OnButtonGroupItemClickEventTrigger(itemId)
+    fun onSegmentedButtonItemClick(itemId: String) = OnSegmentedButtonItemClickEventTrigger(itemId)
+    fun onDrawerOpen() = OnDrawerOpenEventTrigger
+    fun onDrawerClose() = OnDrawerCloseEventTrigger
+    fun onSplitButtonItemClick(itemId: String) = OnSplitButtonItemClickEventTrigger(itemId)
+    fun onFabMenuItemClick(itemId: String) = OnFabMenuItemClickEventTrigger(itemId)
     fun onValueChanged() = OnValueChangedEventTrigger
     fun onValueChangeFinished() = OnValueChangeFinishedEventTrigger
     fun onWidthBreakpointSatisfied() = OnWidthBreakpointSatisfiedEventTrigger

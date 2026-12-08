@@ -152,6 +152,13 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnUncheckEvent
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnUploadProgressEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnValueChangeFinishedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnValueChangedEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnFabMenuItemClickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSplitButtonItemClickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDrawerCloseEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDrawerOpenEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSegmentedButtonItemClickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnButtonGroupItemClickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDateRangeSelectedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnWidthBreakpointNotSatisfiedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnWidthBreakpointSatisfiedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
@@ -160,6 +167,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.TopAppBarTileSche
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.badges.BadgeTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.FloatingActionButtonTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.DateRangePickerTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.LinearWavyProgressIndicatorTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.CircularWavyProgressIndicatorTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.ContainedLoadingIndicatorTileSchema
@@ -1205,6 +1213,13 @@ class MosaicSerializer(
                 OnTrailingIconClickEventTrigger::class to OnTrailingIconClickEventTrigger.serializer(),
                 OnUncheckEventTrigger::class to OnUncheckEventTrigger.serializer(),
                 OnUploadProgressEventTrigger::class to OnUploadProgressEventTrigger.serializer(),
+                OnDateRangeSelectedEventTrigger::class to OnDateRangeSelectedEventTrigger.serializer(),
+                OnButtonGroupItemClickEventTrigger::class to OnButtonGroupItemClickEventTrigger.serializer(),
+                OnSegmentedButtonItemClickEventTrigger::class to OnSegmentedButtonItemClickEventTrigger.serializer(),
+                OnDrawerOpenEventTrigger::class to OnDrawerOpenEventTrigger.serializer(),
+                OnDrawerCloseEventTrigger::class to OnDrawerCloseEventTrigger.serializer(),
+                OnSplitButtonItemClickEventTrigger::class to OnSplitButtonItemClickEventTrigger.serializer(),
+                OnFabMenuItemClickEventTrigger::class to OnFabMenuItemClickEventTrigger.serializer(),
                 OnValueChangedEventTrigger::class to OnValueChangedEventTrigger.serializer(),
                 OnValueChangeFinishedEventTrigger::class to OnValueChangeFinishedEventTrigger.serializer(),
                 OnWidthBreakpointSatisfiedEventTrigger::class to OnWidthBreakpointSatisfiedEventTrigger.serializer(),
@@ -1240,6 +1255,7 @@ class MosaicSerializer(
                 BottomAppBarTileSchema::class to BottomAppBarTileSchema.serializer(),
                 BadgeTileSchema::class to BadgeTileSchema.serializer(),
                 FloatingActionButtonTileSchema::class to FloatingActionButtonTileSchema.serializer(),
+                DateRangePickerTileSchema::class to DateRangePickerTileSchema.serializer(),
                 LinearWavyProgressIndicatorTileSchema::class to LinearWavyProgressIndicatorTileSchema.serializer(),
                 CircularWavyProgressIndicatorTileSchema::class to CircularWavyProgressIndicatorTileSchema.serializer(),
                 ContainedLoadingIndicatorTileSchema::class to ContainedLoadingIndicatorTileSchema.serializer(),
