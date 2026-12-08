@@ -167,6 +167,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.TopAppBarTileSche
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.badges.BadgeTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.FloatingActionButtonTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.HorizontalCenteredHeroCarouselTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.LazyHorizontalStaggeredGridTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.LazyVerticalStaggeredGridTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.LazyHorizontalGridTileSchema
@@ -1263,6 +1264,7 @@ class MosaicSerializer(
                 BottomAppBarTileSchema::class to BottomAppBarTileSchema.serializer(),
                 BadgeTileSchema::class to BadgeTileSchema.serializer(),
                 FloatingActionButtonTileSchema::class to FloatingActionButtonTileSchema.serializer(),
+                HorizontalCenteredHeroCarouselTileSchema::class to HorizontalCenteredHeroCarouselTileSchema.serializer(),
                 LazyHorizontalStaggeredGridTileSchema::class to LazyHorizontalStaggeredGridTileSchema.serializer(),
                 LazyVerticalStaggeredGridTileSchema::class to LazyVerticalStaggeredGridTileSchema.serializer(),
                 LazyHorizontalGridTileSchema::class to LazyHorizontalGridTileSchema.serializer(),
