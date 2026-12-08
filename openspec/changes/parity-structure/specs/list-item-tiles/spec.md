@@ -18,7 +18,7 @@ Defines the `ListItem` and `SegmentedListItem` tiles, the Material 3 list rows w
 - **THEN** the overline, headline and supporting tiles are stacked between the leading and the trailing tile
 
 ### Requirement: ListItem accepts colors, elevation and shape
-`colors` SHALL accept the container, content, leading, trailing, overline and supporting colors, each in its normal, disabled, selected and dragged state, and a color left out SHALL keep the Material 3 default of the form in use. `tonalElevation` and `shadowElevation` SHALL set the elevation of the stable form. `elevation` (`elevation` and `draggedElevation`) and `shapes` (`shape`, `selectedShape`, `pressedShape`, `focusedShape`, `hoveredShape`, `draggedShape`) SHALL set them for the interactive forms.
+`colors` SHALL accept the container, content, leading, trailing, overline and supporting colors, each in its normal, disabled, selected and dragged state, and a color left out SHALL keep the Material 3 default of the form in use.
 
 #### Scenario: A colored row
 - **WHEN** a `ListItem` sets `colors` with a container color
@@ -27,6 +27,13 @@ Defines the `ListItem` and `SegmentedListItem` tiles, the Material 3 list rows w
 #### Scenario: A color left out
 - **WHEN** a `ListItem` sets `colors` with only a content color
 - **THEN** every other color keeps its Material 3 default
+
+### Requirement: ListItem accepts elevation and shape
+`tonalElevation` and `shadowElevation` SHALL set the elevation of the stable form. `elevation` (`elevation` and `draggedElevation`) and `shapes` (`shape`, `selectedShape`, `pressedShape`, `focusedShape`, `hoveredShape`, `draggedShape`) SHALL set them for the interactive forms.
+
+#### Scenario: A rounded interactive row
+- **WHEN** a clickable `ListItem` sets `shapes` with a rounded `shape`
+- **THEN** the row's container is drawn with that shape
 
 ### Requirement: ListItem takes its form from what it declares
 A `ListItem` SHALL be the stable form when it declares no `OnClick` or `OnLongPress` event and sets neither `selected` nor `checked`. It SHALL be clickable when it declares one of those events, selectable when `selected` is set and toggleable when `checked` is set, and `checked` SHALL win over `selected`.
