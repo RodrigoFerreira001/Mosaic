@@ -1,6 +1,10 @@
 package dev.catbit.mosaic.client.ui.composables.icon
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -16,7 +20,7 @@ import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
  * the [IconSchema] overload below when rendering directly from a tile's own `IconSchema` field.
  *
  * @param name Material Symbol name (Google's icon font naming, e.g. `"settings"`, `"delete"`).
- * @param modifier applied to the rendered glyph.
+ * @param modifier applied to the box that holds the glyph; with a [size] the box is exactly `size` x `size` and the glyph is centered in it.
  * @param filled whether to use the filled variant of the icon.
  * @param tint icon color. Defaults to the ambient content color when `null`.
  * @param size icon size. Defaults to the ambient text size when `null`.
@@ -32,15 +36,19 @@ fun Icon(
     style: MaterialSymbolStyle = MaterialSymbolStyle.OUTLINED,
     contentDescription: String? = null
 ) {
-    MaterialSymbol(
-        iconName = name,
-        modifier = modifier,
-        filled = filled,
-        tint = tint,
-        size = size,
-        style = style,
-        contentDescription = contentDescription
-    )
+    val boxModifier = if (size != null) modifier.size(size) else modifier
+    val glyphModifier = if (size != null) Modifier.wrapContentSize(unbounded = true) else Modifier
+    Box(modifier = boxModifier, contentAlignment = Alignment.Center) {
+        MaterialSymbol(
+            iconName = name,
+            modifier = glyphModifier,
+            filled = filled,
+            tint = tint,
+            size = size,
+            style = style,
+            contentDescription = contentDescription
+        )
+    }
 }
 
 /**
