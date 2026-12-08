@@ -62,10 +62,13 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | Surface | structure | 13 | 0 | 1 | parity-structure |
 | ListItem | structure | 20 | 0 | 1 | parity-structure |
 | SegmentedListItem | structure | 18 | 0 | 1 | parity-structure |
+| Slider | inputs | 8 | 0 | 4 | parity-value-controls |
+| RangeSlider | inputs | 8 | 0 | 4 | parity-value-controls |
+| TriStateCheckbox | inputs | 5 | 0 | 1 | parity-value-controls |
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (54 tiles)** | | 543 | 31 | 47 | |
+| **Total (57 tiles)** | | 564 | 31 | 56 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
 
@@ -1304,6 +1307,65 @@ The renderer picks the overload by what the tile declares: `checked` set, the `c
 | `onCheckedChange` | `(Boolean) -> Unit` | mapped | events (OnCheck, OnUncheck, OnCheckChanged) |
 | `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
 
+## Slider
+
+Schema `SliderTileSchema`, serial name `Slider`, package `inputs`. Fields: `value`, `valueRange`, `steps`, `enabled`, `colors`.
+
+### `Slider`  ·  source: Slider.kt:188, 286, 376
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `value` | `Float` | mapped | value |
+| `onValueChange` | `(Float) -> Unit` | mapped | events (OnValueChanged) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `valueRange` | `ClosedFloatingPointRange<Float>` | mapped | valueRange (`FloatRangeSchema`) |
+| `steps` | `Int` | mapped | steps |
+| `onValueChangeFinished` | `(() -> Unit)?` | mapped | events (OnValueChangeFinished) |
+| `colors` | `SliderColors` | mapped | colors (`SliderColorsSchema`) |
+| `interactionSource` | `MutableInteractionSource` | not-serializable | interaction source |
+| `thumb` | `@Composable (SliderState) -> Unit` | not-serializable | composable slot (overload at Slider.kt:286) |
+| `track` | `@Composable (SliderState) -> Unit` | not-serializable | composable slot (overload at Slider.kt:286) |
+| `state` | `SliderState` | not-serializable | hoisted state (overload at Slider.kt:376) |
+
+`VerticalSlider` (`@ExperimentalMaterial3ExpressiveApi`, with `reverseDirection`) has no tile; it is listed in the table of components without a tile.
+
+## RangeSlider
+
+Schema `RangeSliderTileSchema`, serial name `RangeSlider`, package `inputs`. Fields: `value`, `valueRange`, `steps`, `enabled`, `colors`.
+
+### `RangeSlider`  ·  source: Slider.kt:516, 618, 723
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `value` | `ClosedFloatingPointRange<Float>` | mapped | value (`FloatRangeSchema`) |
+| `onValueChange` | `(ClosedFloatingPointRange<Float>) -> Unit` | mapped | events (OnValueChanged, the range as a list of two numbers) |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `valueRange` | `ClosedFloatingPointRange<Float>` | mapped | valueRange (`FloatRangeSchema`) |
+| `steps` | `Int` | mapped | steps |
+| `onValueChangeFinished` | `(() -> Unit)?` | mapped | events (OnValueChangeFinished) |
+| `colors` | `SliderColors` | mapped | colors (`SliderColorsSchema`) |
+| `startThumb` | `@Composable (RangeSliderState) -> Unit` | not-serializable | composable slot (overload at Slider.kt:618) |
+| `endThumb` | `@Composable (RangeSliderState) -> Unit` | not-serializable | composable slot (overload at Slider.kt:618) |
+| `track` | `@Composable (RangeSliderState) -> Unit` | not-serializable | composable slot (overload at Slider.kt:618) |
+| `state` | `RangeSliderState` | not-serializable | hoisted state (overload at Slider.kt:723) |
+
+## TriStateCheckbox
+
+Schema `TriStateCheckboxTileSchema`, serial name `TriStateCheckbox`, package `inputs`. Fields: `state`, `enabled`, `colors`.
+
+### `TriStateCheckbox`  ·  source: Checkbox.kt:209
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `state` | `ToggleableState` | mapped | state (`ToggleableStateSchema`) |
+| `onClick` | `(() -> Unit)?` | mapped | events (OnCheck, OnUncheck, OnCheckChanged); the tile advances its own state on a tap |
+| `modifier` | `Modifier` | mapped | style |
+| `enabled` | `Boolean` | mapped | enabled |
+| `colors` | `CheckboxColors` | mapped | colors (`CheckboxColorsSchema`) |
+| `interactionSource` | `MutableInteractionSource?` | not-serializable | interaction source |
+
 ## ListItem
 
 Schema `ListItemTileSchema`, serial name `ListItem`, package `list`. Fields: `headline`, `overline`, `supporting`, `leading`, `trailing`, `colors`, `tonalElevation`, `shadowElevation`, `elevation`, `shapes`, `enabled`, `selected`, `checked`, `verticalAlignment`, `contentPadding`, `onLongClickLabel`.
@@ -1382,7 +1444,7 @@ Mosaic-only: listens to system broadcasts; renders a `Box` for its `tiles`.
 
 Renderer `ScreenTileRenderer` (internal).
 
-Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss* events drive them. Counts below are not part of the 54 tiles.
+Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss* events drive them. Counts below are not part of the 57 tiles.
 
 ### `BasicAlertDialog`  ·  source: AlertDialog.kt:139
 
@@ -1491,8 +1553,7 @@ Candidates for front B of the roadmap. The list is a fact sheet, not a decision:
 
 | Composable | Source | Params | Experimental |
 |---|---|---|---|
-| `Slider` | Slider.kt:187 | 8 | no |
-| `RangeSlider` | Slider.kt:515 | 7 | no |
+| `VerticalSlider` | Slider.kt:442 | 8 | yes |
 | `SingleChoiceSegmentedButtonRow` | SegmentedButton.kt:327 | 3 | no |
 | `MultiChoiceSegmentedButtonRow` | SegmentedButton.kt:363 | 3 | no |
 | `SegmentedButton` | SegmentedButton.kt:129 | 11 | no |
@@ -1520,7 +1581,6 @@ Candidates for front B of the roadmap. The list is a fact sheet, not a decision:
 | `DismissibleNavigationDrawer` | NavigationDrawer.kt:487 | 5 | no |
 | `ModalNavigationDrawer` | NavigationDrawer.kt:333 | 6 | no |
 | `Scaffold` | Scaffold.kt:86 | 10 | no |
-| `TriStateCheckbox` | Checkbox.kt:208 | 6 | no |
 | `TimeInput` | TimePicker.kt:297 | 3 | no |
 | `SearchBar` | SearchBar.kt:258 | 7 | no |
 | `DockedSearchBar` | SearchBar.kt:1042 | 9 | no |
@@ -1576,6 +1636,7 @@ Created by `parity-foundations`; a `parity-*` change adds the field to the tile 
 | `CardColors` | `CardColorsSchema` | Card | |
 | `CheckboxColors` | `CheckboxColorsSchema` | Checkbox | |
 | `SwitchColors` | `SwitchColorsSchema` | Switch | |
+| `SliderColors` | `SliderColorsSchema` | Slider, RangeSlider | |
 | `RadioButtonColors` | `RadioButtonColorsSchema` | RadioButton | |
 | `TextFieldColors` | `TextFieldColorsSchema` | TextField, anchor of DropdownList, DatePicker, TimePicker | `*IndicatorColor` paint the border on the outlined kind; nested `TextSelectionColorsSchema` |
 | `DatePickerColors` | `DatePickerColorsSchema` | DatePicker | nested `TextFieldColorsSchema` for the date field |

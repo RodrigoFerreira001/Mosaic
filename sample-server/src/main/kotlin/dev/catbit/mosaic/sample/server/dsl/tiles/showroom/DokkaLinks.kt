@@ -95,6 +95,9 @@ private val TILE_PACKAGES: Map<String, String> = mapOf(
     "Checkbox" to TILE_INPUTS,
     "DatePicker" to TILE_INPUTS,
     "Switch" to TILE_INPUTS,
+    "Slider" to TILE_INPUTS,
+    "RangeSlider" to TILE_INPUTS,
+    "TriStateCheckbox" to TILE_INPUTS,
     "DropdownList" to TILE_INPUTS,
 )
 

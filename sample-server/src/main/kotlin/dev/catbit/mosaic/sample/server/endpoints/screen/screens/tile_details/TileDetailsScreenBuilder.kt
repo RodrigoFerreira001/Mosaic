@@ -51,6 +51,9 @@ import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.bui
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.SimpleTextTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.SuggestionChipTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.SwitchTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.SliderTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.RangeSliderTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.TriStateCheckboxTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.SystemBroadcastListenerTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.TabsTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.TextFieldTileDetailBuilder
@@ -126,6 +129,9 @@ private val tileDetailBuilderManager = TileDetailBuilderManager(
                 SimpleTextTileDetailBuilder,
                 SuggestionChipTileDetailBuilder,
                 SwitchTileDetailBuilder,
+                SliderTileDetailBuilder,
+                RangeSliderTileDetailBuilder,
+                TriStateCheckboxTileDetailBuilder,
                 SystemBroadcastListenerTileDetailBuilder,
                 TabsTileDetailBuilder,
                 TextFieldTileDetailBuilder,

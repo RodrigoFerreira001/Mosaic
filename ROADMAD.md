@@ -71,9 +71,10 @@ Each change starts by listing the candidates from the matrix and asking which on
 with the full Compose API from the first day.
 
 - [x] `parity-structure` (done): HorizontalDivider, VerticalDivider, Surface, ListItem and SegmentedListItem. `Spacer` has no tile on purpose: an empty `Box` with `size(...)` or a weight covers it.
-- [ ] Slider and RangeSlider, SegmentedButton, ExtendedFloatingActionButton, toggle icon buttons
-  (`IconToggleButton` and its filled, tonal and outlined variants), toggle buttons and ButtonGroup, DateRangePicker, SecureTextField, LoadingIndicator.
-- [ ] Dialogs, sheets and drawers as tiles, Scaffold, SplitButton, TriStateCheckbox, vertical pagers and
+- [x] `parity-value-controls` (done): Slider, RangeSlider and TriStateCheckbox, with the `OnValueChanged` and `OnValueChangeFinished` triggers. `SecureTextField` is pending the developer's decision: it has the same purpose as `TextField` with a password transformation.
+- [ ] SegmentedButton, ExtendedFloatingActionButton, toggle icon buttons
+  (`IconToggleButton` and its filled, tonal and outlined variants), toggle buttons and ButtonGroup, DateRangePicker, LoadingIndicator.
+- [ ] Dialogs, sheets and drawers as tiles, Scaffold, SplitButton, vertical pagers and
   lazy grids, extra carousels, TimeInput, native SearchBar.
 - [ ] Expressive: ShortNavigationBar, WideNavigationRail (the `ModalWideNavigationRail` rows of the `NavigationRail` matrix entry), FlexibleBottomAppBar, wavy progress, FloatingActionButtonMenu.
 

@@ -427,6 +427,98 @@ Switch(
 
 **Notes:** same local-first toggle mechanism as `Checkbox`; the holder exposes `checked` by `id` for `GetData`/`EvaluateData`.
 
+### `Slider`
+
+Renders a Material 3 `Slider` that lets the user pick a single number: the thumb sits at `value`. Dragging updates the value locally and fires the two value triggers.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `value` | `Float` | `0` | The number the thumb sits at; coerced into `valueRange`. |
+| `valueRange` | `FloatRangeSchema?` | `null` | The interval the slider covers — `floatRange(start, end)`. `null` keeps `0` to `1`; a range whose start is not below its end also falls back to `0` to `1`. |
+| `steps` | `Int?` | `null` | Number of discrete stops between the two ends (`4` gives five positions, ends included); `null` or `0` is continuous. A negative number counts as `0`. |
+| `enabled` | `Boolean?` | `null` | `null` keeps the Compose default (enabled); `false` makes the slider ignore touch and fire nothing. |
+| `colors` | `SliderColorsSchema?` | `null` | Thumb, track and tick colors, normal and disabled — `sliderColors(...)`. Each color set replaces the matching color of `SliderDefaults.colors()`; the rest keep the default. |
+
+**DSL example:**
+```kotlin
+Slider(
+    id = "volume",
+    value = 0.4f,
+    valueRange = floatRange(0f, 1f),
+    steps = 9,
+    colors = sliderColors(activeTrackColor = color(themeColorTertiary())),
+    events = {
+        UpdateData(trigger = EventTriggers.onValueChangeFinished(), updates = { /* ... */ })
+    }
+)
+```
+
+**Triggers fired:** `OnValueChanged` on every change of the value while the user drags, with the new value (a number) as incoming data; `OnValueChangeFinished` once when the user lets go, with the final value. Neither fires while `enabled` is `false`.
+
+**Notes:** the value is kept in the holder, so the thumb follows the finger with no round trip, and a server update of the tile replaces it. `OnValueChanged` fires on every drag step, so use `OnValueChangeFinished` for anything costly. The holder exposes the value (a number) by `id` for `GetData`/`EvaluateData`. The `thumb` and `track` slots, the `SliderState` overload and `interactionSource` are not serializable (see the parity matrix).
+
+### `RangeSlider`
+
+Renders a Material 3 `RangeSlider` that lets the user pick a start and an end: two thumbs sit at `value`'s `start` and `end`, with the active track between them.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `value` | `FloatRangeSchema` | — | The start and end the two thumbs sit at — `floatRange(start, end)`; both coerced into `valueRange`, and a start above the end is swapped. |
+| `valueRange` | `FloatRangeSchema?` | `null` | As on `Slider`. |
+| `steps` | `Int?` | `null` | As on `Slider`. |
+| `enabled` | `Boolean?` | `null` | As on `Slider`. |
+| `colors` | `SliderColorsSchema?` | `null` | As on `Slider`. |
+
+**DSL example:**
+```kotlin
+RangeSlider(
+    id = "price",
+    value = floatRange(20f, 80f),
+    valueRange = floatRange(0f, 100f),
+    events = {
+        UpdateData(trigger = EventTriggers.onValueChangeFinished(), updates = { /* ... */ })
+    }
+)
+```
+
+**Triggers fired:** `OnValueChanged` and `OnValueChangeFinished` as on `Slider`, with the range as a list of two numbers, start first, as incoming data.
+
+**Notes:** same local-first mechanism as `Slider`; the holder exposes the range as a list of two numbers `[start, end]` by `id`. The `startThumb`, `endThumb` and `track` slots, the `RangeSliderState` overload and `interactionSource` are not serializable.
+
+### `TriStateCheckbox`
+
+Renders a Material 3 `TriStateCheckbox` in the `state` it names: on (a check mark), off (an empty box) or indeterminate (a dash), the state of a parent checkbox whose children are partly checked. No label is drawn, pair with a `SimpleText` inside a `Row` for a caption.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `state` | `ToggleableStateSchema` | `off` | The state drawn — `toggleableOn()`, `toggleableOff()` or `toggleableIndeterminate()`. |
+| `enabled` | `Boolean?` | `null` | `null` keeps the Compose default (enabled); `false` makes it ignore taps and fire nothing. |
+| `colors` | `CheckboxColorsSchema?` | `null` | The same schema `Checkbox` uses — `checkboxColors(...)`. Each color set replaces the matching color of `CheckboxDefaults.colors()`; the rest keep the default. |
+
+**DSL example:**
+```kotlin
+Row {
+    TriStateCheckbox(
+        id = "select_all",
+        state = toggleableIndeterminate(),
+        events = {
+            UpdateTiles(trigger = EventTriggers.onCheckChanged(), updates = { /* check or uncheck the children */ })
+        }
+    )
+    SimpleText(text = "Select all")
+}
+```
+
+**Triggers fired (in this order, on every tap):** `OnCheck` (the new state is on) or `OnUncheck` (the new state is off), then always `OnCheckChanged` with the new state (`"on"` or `"off"`) as incoming data.
+
+**Notes:** a tap advances the state locally, with no round trip: off or indeterminate becomes on, and on becomes off. A backend that wants another rule sets the state itself with `UpdateTiles` from `OnCheckChanged`. The holder exposes the state (`"on"`, `"off"` or `"indeterminate"`) by `id` for `GetData`/`EvaluateData`. `interactionSource` is not serializable.
+
 ### `RadioButton`
 
 Renders a bare Material 3 `RadioButton` reflecting `selected` — no label is drawn, pair with a `SimpleText` inside a `Row` for a caption. `colors` overrides the component colors; each color left out keeps the default of `RadioButtonDefaults.colors()`.
