@@ -138,6 +138,8 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.top_
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.badges.badge.BadgeTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.button.ButtonTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.fab.FloatingActionButtonTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.search.expanded_full_screen_search_bar.ExpandedFullScreenSearchBarTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.search.docked_search_bar.DockedSearchBarTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.horizontal_centered_hero_carousel.HorizontalCenteredHeroCarouselTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.lazy_horizontal_staggered_grid.LazyHorizontalStaggeredGridTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.lazy_vertical_staggered_grid.LazyVerticalStaggeredGridTileDefinition
@@ -474,6 +476,8 @@ internal class MosaicModules(
         LazyRowTileDefinition,
         ButtonTileDefinition,
         FloatingActionButtonTileDefinition,
+        ExpandedFullScreenSearchBarTileDefinition,
+        DockedSearchBarTileDefinition,
         HorizontalCenteredHeroCarouselTileDefinition,
         LazyHorizontalStaggeredGridTileDefinition,
         LazyVerticalStaggeredGridTileDefinition,
