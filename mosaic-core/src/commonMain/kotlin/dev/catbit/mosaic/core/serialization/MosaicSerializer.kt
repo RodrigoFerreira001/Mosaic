@@ -167,6 +167,8 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.TopAppBarTileSche
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.badges.BadgeTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.FloatingActionButtonTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.FloatingActionButtonMenuTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.FlexibleBottomAppBarTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.WideNavigationRailTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.ShortNavigationBarTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.PermanentNavigationDrawerTileSchema
@@ -1274,6 +1276,8 @@ class MosaicSerializer(
                 BottomAppBarTileSchema::class to BottomAppBarTileSchema.serializer(),
                 BadgeTileSchema::class to BadgeTileSchema.serializer(),
                 FloatingActionButtonTileSchema::class to FloatingActionButtonTileSchema.serializer(),
+                FloatingActionButtonMenuTileSchema::class to FloatingActionButtonMenuTileSchema.serializer(),
+                FlexibleBottomAppBarTileSchema::class to FlexibleBottomAppBarTileSchema.serializer(),
                 WideNavigationRailTileSchema::class to WideNavigationRailTileSchema.serializer(),
                 ShortNavigationBarTileSchema::class to ShortNavigationBarTileSchema.serializer(),
                 PermanentNavigationDrawerTileSchema::class to PermanentNavigationDrawerTileSchema.serializer(),
