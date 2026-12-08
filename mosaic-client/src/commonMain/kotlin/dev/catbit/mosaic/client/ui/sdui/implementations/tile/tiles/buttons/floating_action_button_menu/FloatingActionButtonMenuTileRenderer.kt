@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.floating_action_button_menu
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButtonMenu
@@ -68,6 +69,17 @@ object FloatingActionButtonMenuTileRenderer : TileRenderer<FloatingActionButtonM
                 else -> ToggleFloatingActionButtonDefaults.iconSize()
             }
 
+            val menuAlignment = itemsAlignment?.toAlignment() ?: Alignment.End
+            Box(
+                modifier = Modifier
+                    .visible(isVisible())
+                    .styledWith(style),
+                contentAlignment = when (menuAlignment) {
+                    Alignment.Start -> Alignment.BottomStart
+                    Alignment.CenterHorizontally -> Alignment.BottomCenter
+                    else -> Alignment.BottomEnd
+                }
+            ) {
             FloatingActionButtonMenu(
                 expanded = isExpanded,
                 button = {
@@ -81,8 +93,9 @@ object FloatingActionButtonMenuTileRenderer : TileRenderer<FloatingActionButtonM
                         containerSize = containerSize,
                         containerCornerRadius = cornerRadius
                     ) {
+                        val glyph = if (checkedProgress > 0.5f) checkedIcon ?: closeIcon else icon
                         Icon(
-                            schema = if (checkedProgress > 0.5f) checkedIcon ?: closeIcon else icon,
+                            schema = glyph.copy(size = iconSize(checkedProgress).value.toInt()),
                             modifier = Modifier.animateIcon(
                                 checkedProgress = { checkedProgress },
                                 size = iconSize
@@ -90,10 +103,7 @@ object FloatingActionButtonMenuTileRenderer : TileRenderer<FloatingActionButtonM
                         )
                     }
                 },
-                modifier = Modifier
-                    .visible(isVisible())
-                    .styledWith(style),
-                horizontalAlignment = itemsAlignment?.toAlignment() ?: Alignment.End
+                horizontalAlignment = menuAlignment
             ) {
                 items.forEach { item ->
                     with(item) {
@@ -104,12 +114,13 @@ object FloatingActionButtonMenuTileRenderer : TileRenderer<FloatingActionButtonM
                                 triggerEvent(EventTriggers.onFabMenuItemClick(id))
                             },
                             text = { Text(label) },
-                            icon = { Icon(schema = icon) },
+                            icon = { Icon(schema = icon.copy(size = icon.size ?: 24)) },
                             containerColor = container,
                             contentColor = contentColor?.toComposeColor() ?: contentColorFor(container)
                         )
                     }
                 }
+            }
             }
         }
     }
