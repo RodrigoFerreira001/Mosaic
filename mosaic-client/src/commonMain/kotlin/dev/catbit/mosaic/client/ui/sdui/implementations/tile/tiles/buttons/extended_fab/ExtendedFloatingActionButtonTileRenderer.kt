@@ -9,6 +9,7 @@ import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.resolve
 import dev.catbit.mosaic.client.extensions.toComposeColor
@@ -33,7 +34,12 @@ object ExtendedFloatingActionButtonTileRenderer : TileRenderer<ExtendedFloatingA
 
             val onClick = { triggerEvent(EventTriggers.onClick()) }
             val label: @Composable () -> Unit = { Text(text) }
-            val leading: @Composable () -> Unit = { icon?.let { Icon(schema = it) } }
+            val iconSize = when (size) {
+                ExtendedFloatingActionButtonTileSchema.Size.MEDIUM -> FloatingActionButtonDefaults.MediumIconSize
+                ExtendedFloatingActionButtonTileSchema.Size.LARGE -> FloatingActionButtonDefaults.LargeIconSize
+                else -> 24.dp
+            }
+            val leading: @Composable () -> Unit = { icon?.let { Icon(schema = it.copy(size = it.size ?: iconSize.value.toInt())) } }
             val isExpanded = expanded ?: true
 
             val customShape = shape?.toComposeShape()

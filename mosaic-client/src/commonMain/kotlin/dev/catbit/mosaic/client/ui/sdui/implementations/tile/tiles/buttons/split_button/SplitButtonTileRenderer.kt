@@ -7,6 +7,9 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,12 +50,16 @@ object SplitButtonTileRenderer : TileRenderer<SplitButtonTileSchema> {
             val trailingIconSize = SplitButtonDefaults.trailingButtonIconSizeFor(height)
             val onClick = { triggerEvent(EventTriggers.onClick()) }
             val leadingContent: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-                icon?.let { Icon(schema = it, modifier = Modifier.size(leadingIconSize)) }
-                Text(text)
+                icon?.let {
+                    Icon(schema = it.copy(size = it.size ?: leadingIconSize.value.toInt()), modifier = Modifier.size(leadingIconSize))
+                    Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(height)))
+                }
+                Text(text, style = ButtonDefaults.textStyleFor(height))
             }
             val trailingContent: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
                 Icon(
                     name = if (menuExpanded) "keyboard_arrow_up" else "keyboard_arrow_down",
+                    size = trailingIconSize,
                     modifier = Modifier.size(trailingIconSize)
                 )
             }
@@ -102,7 +109,7 @@ object SplitButtonTileRenderer : TileRenderer<SplitButtonTileSchema> {
                         items.forEach { item ->
                             DropdownMenuItem(
                                 text = { Text(item.label) },
-                                leadingIcon = item.icon?.let { schema -> { Icon(schema) } },
+                                leadingIcon = item.icon?.let { schema -> { Icon(schema.copy(size = schema.size ?: 24)) } },
                                 enabled = item.enabled ?: true,
                                 onClick = {
                                     menuExpanded = false
