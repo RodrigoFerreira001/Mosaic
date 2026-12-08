@@ -56,8 +56,8 @@ object WideNavigationRailTileDetailBuilder : TileDetailBuilder {
             ShowroomDemoCard(title = "A menu button as the header") {
                 WideNavigationRail(
                     selectedItemId = "home",
-                    header = { IconButton(icon = icon("menu")) },
-                    style = { size(width = wrapHorizontally(), height = fixedVertically(320)) }
+                    header = { IconButton(icon = icon("menu"), style = { padding(start = 24) }) },
+                    style = { size(width = wrapHorizontally(), height = fixedVertically(400)) }
                 ) {
                     addItem(id = "home", icon = icon("home"), label = "Home")
                     addItem(id = "search", icon = icon("search"), label = "Search", badgeText = "")

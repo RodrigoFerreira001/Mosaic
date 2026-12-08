@@ -139,7 +139,7 @@ object SearchBarTileDetailBuilder : TileDetailBuilder {
             }
 
             ShowroomSectionTitle("clearIconStyle")
-            ShowroomDemoCard(title = "outlinedSearchBarClearIcon(), roundedSearchBarClearIcon(), sharpSearchBarClearIcon() — type to reveal the clear button") {
+            ShowroomDemoCard(title = "outlinedSearchBarClearIcon(), roundedSearchBarClearIcon(), sharpSearchBarClearIcon() — each bar starts filled so its clear button is visible; tap it to empty the bar") {
                 SearchBar(
                     id = "search_bar_clear_outlined_demo",
                     placeholder = "Outlined clear icon",

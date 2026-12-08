@@ -88,7 +88,7 @@ object DockedSearchBarTileDetailBuilder : TileDetailBuilder {
                     clearIconStyle = roundedSearchBarClearIcon(),
                     style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
-                        SimpleText(text = "Suggestion")
+                        SimpleText(text = "Suggestion", style = { padding(horizontal = 16, vertical = 12) })
                     }
                 )
             }
@@ -102,7 +102,7 @@ object DockedSearchBarTileDetailBuilder : TileDetailBuilder {
                     dividerColor = color(themeColorTertiary()),
                     style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
-                        SimpleText(text = "Suggestion")
+                        SimpleText(text = "Suggestion", style = { padding(horizontal = 16, vertical = 12) })
                     }
                 )
             }
@@ -128,7 +128,7 @@ object DockedSearchBarTileDetailBuilder : TileDetailBuilder {
                     shape = circleShape(),
                     style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
-                        SimpleText(text = "Suggestion")
+                        SimpleText(text = "Suggestion", style = { padding(horizontal = 16, vertical = 12) })
                     }
                 )
             }
@@ -142,7 +142,7 @@ object DockedSearchBarTileDetailBuilder : TileDetailBuilder {
                     events = { DisplaySnackbar(trigger = EventTriggers.onQueryChanged(), message = "Query changed") },
                     style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
-                        SimpleText(text = "Suggestion")
+                        SimpleText(text = "Suggestion", style = { padding(horizontal = 16, vertical = 12) })
                     }
                 )
             }

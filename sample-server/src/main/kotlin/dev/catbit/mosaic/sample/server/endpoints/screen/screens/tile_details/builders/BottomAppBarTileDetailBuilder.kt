@@ -19,6 +19,7 @@ import dev.catbit.mosaic.server.builder.icon.icon
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.app_bars.BottomAppBar
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.FloatingActionButton
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.mediumFloatingActionButon
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.IconButton
 
 object BottomAppBarTileDetailBuilder : TileDetailBuilder {
@@ -51,6 +52,7 @@ object BottomAppBarTileDetailBuilder : TileDetailBuilder {
                     floatingActionButton = {
                         FloatingActionButton(
                             icon = icon("add"),
+                            size = mediumFloatingActionButon(),
                             events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "FAB clicked") }
                         )
                     }
@@ -83,7 +85,7 @@ object BottomAppBarTileDetailBuilder : TileDetailBuilder {
                         IconButton(icon = icon("share"), events = { TriggerEvent(eventId = "shareEvent", trigger = EventTriggers.onClick()) })
                     },
                     floatingActionButton = {
-                        FloatingActionButton(icon = icon("add"), events = { Navigate(trigger = EventTriggers.onClick(), destination = "create") })
+                        FloatingActionButton(icon = icon("add"), size = mediumFloatingActionButon(), events = { Navigate(trigger = EventTriggers.onClick(), destination = "create") })
                     }
                 )
                 """

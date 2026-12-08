@@ -8,6 +8,7 @@ import dev.catbit.mosaic.server.builder.tile.builders.navigation.iconAboveLabel
 import dev.catbit.mosaic.server.builder.style.roundedCornerShape
 import dev.catbit.mosaic.server.builder.color.themeColorTertiary
 import dev.catbit.mosaic.server.builder.color.themeColorPrimaryContainer
+import dev.catbit.mosaic.server.builder.color.themeColorOnSurfaceVariant
 import dev.catbit.mosaic.server.builder.color.themeColorPrimary
 import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
 import dev.catbit.mosaic.server.builder.color.color
@@ -43,6 +44,7 @@ object TabsTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("Interactive demo")
             ShowroomDemoCard(title = "Switch tabs — selectedTabId and the text below really change") {
                 Tabs(
+                    unselectedContentColor = color(themeColorOnSurfaceVariant()),
                     id = "tabs_demo",
                     selectedTabId = "all",
                     tabType = TabsTileSchema.Type.PRIMARY,
@@ -69,6 +71,7 @@ object TabsTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("tabType = SECONDARY, icons, and badges")
             ShowroomDemoCard(title = "Secondary emphasis, one icon-only tab, one dot badge, one text badge") {
                 Tabs(
+                    unselectedContentColor = color(themeColorOnSurfaceVariant()),
                     id = "tabs_secondary_demo",
                     selectedTabId = "inbox",
                     tabType = TabsTileSchema.Type.SECONDARY,
@@ -83,6 +86,7 @@ object TabsTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("scrollable = true — more tabs than fit the width")
             ShowroomDemoCard(title = "6 tabs in a PRIMARY, scrollable row") {
                 Tabs(
+                    unselectedContentColor = color(themeColorOnSurfaceVariant()),
                     id = "tabs_scrollable_demo",
                     selectedTabId = "tab_0",
                     tabType = TabsTileSchema.Type.PRIMARY,
@@ -111,6 +115,7 @@ object TabsTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("indicator and divider")
             ShowroomDemoCard(title = "A thick tertiary indicator and a colored 3dp divider; a secondary row takes the indicator's color and height only") {
                 Tabs(
+                    unselectedContentColor = color(themeColorOnSurfaceVariant()),
                     selectedTabId = "one",
                     indicator = tabIndicator(color = color(themeColorTertiary()), height = 6, shape = roundedCornerShape(all = 3)),
                     divider = tabDivider(color = color(themeColorTertiary()), thickness = 3),
@@ -120,6 +125,7 @@ object TabsTileDetailBuilder : TileDetailBuilder {
                     }
                 )
                 Tabs(
+                    unselectedContentColor = color(themeColorOnSurfaceVariant()),
                     selectedTabId = "one",
                     tabType = secondaryTabs(),
                     indicator = tabIndicator(color = color(themeColorTertiary()), height = 4),
@@ -134,6 +140,7 @@ object TabsTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("iconPosition")
             ShowroomDemoCard(title = "iconAboveLabel() (default) stacks the icon over the label; iconBeforeLabel() puts them on one line") {
                 Tabs(
+                    unselectedContentColor = color(themeColorOnSurfaceVariant()),
                     selectedTabId = "home",
                     iconPosition = iconAboveLabel(),
                     tabItems = {
@@ -142,6 +149,7 @@ object TabsTileDetailBuilder : TileDetailBuilder {
                     }
                 )
                 Tabs(
+                    unselectedContentColor = color(themeColorOnSurfaceVariant()),
                     selectedTabId = "home",
                     iconPosition = iconBeforeLabel(),
                     tabItems = {
@@ -154,6 +162,7 @@ object TabsTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("edgePadding, minTabWidth, enabled")
             ShowroomDemoCard(title = "A scrollable row with 8dp before the first tab and a 120dp minimum tab width; the last tab is disabled") {
                 Tabs(
+                    unselectedContentColor = color(themeColorOnSurfaceVariant()),
                     selectedTabId = "one",
                     scrollable = true,
                     edgePadding = 8,
