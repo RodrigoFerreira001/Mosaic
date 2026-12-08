@@ -90,6 +90,11 @@ object FloatingActionButtonMenuTileRenderer : TileRenderer<FloatingActionButtonM
                             initialColor = buttonContainerColor?.toComposeColor() ?: colorScheme.primaryContainer,
                             finalColor = buttonCheckedContainerColor?.toComposeColor() ?: colorScheme.primary
                         ),
+                        contentAlignment = when (menuAlignment) {
+                            Alignment.Start -> Alignment.TopStart
+                            Alignment.CenterHorizontally -> Alignment.TopCenter
+                            else -> Alignment.TopEnd
+                        },
                         containerSize = containerSize,
                         containerCornerRadius = cornerRadius
                     ) {

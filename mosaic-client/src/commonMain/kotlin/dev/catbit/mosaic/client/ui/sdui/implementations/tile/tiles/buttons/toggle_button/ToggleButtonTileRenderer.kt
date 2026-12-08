@@ -9,6 +9,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TonalToggleButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.resolve
@@ -48,7 +50,10 @@ object ToggleButtonTileRenderer : TileRenderer<ToggleButtonTileSchema> {
                 dispatchEvent(ToggleButtonTileEvents.OnCheckChanged(isChecked))
             }
             val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-                icon?.let { Icon(it) }
+                icon?.let {
+                    Icon(it.copy(size = it.size ?: ToggleButtonDefaults.IconSize.value.toInt()))
+                    if (text != null) Spacer(Modifier.width(ToggleButtonDefaults.IconSpacing))
+                }
                 text?.let { Text(it) }
             }
 

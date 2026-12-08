@@ -8,6 +8,8 @@ import androidx.compose.material3.MediumExtendedFloatingActionButton
 import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
@@ -34,20 +36,30 @@ object ExtendedFloatingActionButtonTileRenderer : TileRenderer<ExtendedFloatingA
 
             val onClick = { triggerEvent(EventTriggers.onClick()) }
             val label: @Composable () -> Unit = { Text(text) }
+            val isExpanded = expanded ?: true
+            val hasIcon = icon != null
+            val showLabel = isExpanded || !hasIcon
             val iconSize = when (size) {
                 ExtendedFloatingActionButtonTileSchema.Size.MEDIUM -> FloatingActionButtonDefaults.MediumIconSize
                 ExtendedFloatingActionButtonTileSchema.Size.LARGE -> FloatingActionButtonDefaults.LargeIconSize
                 else -> 24.dp
             }
-            val leading: @Composable () -> Unit = { icon?.let { Icon(schema = it.copy(size = it.size ?: iconSize.value.toInt())) } }
-            val isExpanded = expanded ?: true
+            val iconSpacing = when (size) {
+                ExtendedFloatingActionButtonTileSchema.Size.SMALL -> 8.dp
+                ExtendedFloatingActionButtonTileSchema.Size.LARGE -> 16.dp
+                else -> 12.dp
+            }
+            val leading: @Composable () -> Unit = {
+                icon?.let {
+                    Icon(schema = it.copy(size = it.size ?: iconSize.value.toInt()))
+                    if (showLabel) Spacer(Modifier.width(iconSpacing))
+                }
+            }
 
             val customShape = shape?.toComposeShape()
             val resolvedContainerColor = containerColor?.toComposeColor() ?: FloatingActionButtonDefaults.containerColor
             val resolvedContentColor = contentColor?.toComposeColor() ?: contentColorFor(resolvedContainerColor)
             val resolvedElevation = elevation?.resolve() ?: FloatingActionButtonDefaults.elevation()
-            val hasIcon = icon != null
-            val showLabel = isExpanded || !hasIcon
 
             when (size) {
                 ExtendedFloatingActionButtonTileSchema.Size.DEFAULT ->

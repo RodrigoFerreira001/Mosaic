@@ -37,7 +37,8 @@ object IconToggleButtonTileRenderer : TileRenderer<IconToggleButtonTileSchema> {
                 dispatchEvent(IconToggleButtonTileEvents.OnCheckChanged(isChecked))
             }
             val content: @Composable () -> Unit = {
-                Icon(if (checked) checkedIcon ?: icon else icon)
+                val glyph = if (checked) checkedIcon ?: icon else icon
+                Icon(glyph.copy(size = glyph.size ?: 24))
             }
 
             when (buttonType) {

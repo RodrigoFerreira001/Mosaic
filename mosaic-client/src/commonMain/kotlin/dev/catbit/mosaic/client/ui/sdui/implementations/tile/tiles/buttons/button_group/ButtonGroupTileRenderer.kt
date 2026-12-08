@@ -5,6 +5,7 @@ import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.toAlignment
@@ -39,7 +40,7 @@ object ButtonGroupTileRenderer : TileRenderer<ButtonGroupTileSchema> {
                 verticalAlignment = verticalAlignment?.toAlignment() ?: Alignment.Top
             ) {
                 items.forEach { item ->
-                    val icon: (@Composable () -> Unit)? = item.icon?.let { schema -> { Icon(schema) } }
+                    val icon: (@Composable () -> Unit)? = item.icon?.let { schema -> { Icon(schema.copy(size = schema.size ?: ButtonDefaults.iconSizeFor(ButtonDefaults.MinHeight).value.toInt())) } }
                     val weight = item.weight ?: Float.NaN
                     val isEnabled = item.enabled ?: true
                     val checked = item.checked

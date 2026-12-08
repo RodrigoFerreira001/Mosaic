@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,19 +70,19 @@ object SplitButtonTileRenderer : TileRenderer<SplitButtonTileSchema> {
                 leadingButton = {
                     when (buttonType) {
                         SplitButtonTileSchema.Type.FILLED -> SplitButtonDefaults.LeadingButton(
-                            onClick = onClick, enabled = isEnabled, shapes = leadingShapes,
+                            onClick = onClick, modifier = Modifier.heightIn(min = height), enabled = isEnabled, shapes = leadingShapes,
                             contentPadding = leadingPadding, content = leadingContent
                         )
                         SplitButtonTileSchema.Type.TONAL -> SplitButtonDefaults.TonalLeadingButton(
-                            onClick = onClick, enabled = isEnabled, shapes = leadingShapes,
+                            onClick = onClick, modifier = Modifier.heightIn(min = height), enabled = isEnabled, shapes = leadingShapes,
                             contentPadding = leadingPadding, content = leadingContent
                         )
                         SplitButtonTileSchema.Type.ELEVATED -> SplitButtonDefaults.ElevatedLeadingButton(
-                            onClick = onClick, enabled = isEnabled, shapes = leadingShapes,
+                            onClick = onClick, modifier = Modifier.heightIn(min = height), enabled = isEnabled, shapes = leadingShapes,
                             contentPadding = leadingPadding, content = leadingContent
                         )
                         SplitButtonTileSchema.Type.OUTLINED -> SplitButtonDefaults.OutlinedLeadingButton(
-                            onClick = onClick, enabled = isEnabled, shapes = leadingShapes,
+                            onClick = onClick, modifier = Modifier.heightIn(min = height), enabled = isEnabled, shapes = leadingShapes,
                             contentPadding = leadingPadding, content = leadingContent
                         )
                     }
@@ -89,19 +90,19 @@ object SplitButtonTileRenderer : TileRenderer<SplitButtonTileSchema> {
                 trailingButton = {
                     when (buttonType) {
                         SplitButtonTileSchema.Type.FILLED -> SplitButtonDefaults.TrailingButton(
-                            checked = menuExpanded, onCheckedChange = onToggle, enabled = isEnabled,
+                            checked = menuExpanded, onCheckedChange = onToggle, modifier = Modifier.heightIn(min = height), enabled = isEnabled,
                             shapes = trailingShapes, contentPadding = trailingPadding, content = trailingContent
                         )
                         SplitButtonTileSchema.Type.TONAL -> SplitButtonDefaults.TonalTrailingButton(
-                            checked = menuExpanded, onCheckedChange = onToggle, enabled = isEnabled,
+                            checked = menuExpanded, onCheckedChange = onToggle, modifier = Modifier.heightIn(min = height), enabled = isEnabled,
                             shapes = trailingShapes, contentPadding = trailingPadding, content = trailingContent
                         )
                         SplitButtonTileSchema.Type.ELEVATED -> SplitButtonDefaults.ElevatedTrailingButton(
-                            checked = menuExpanded, onCheckedChange = onToggle, enabled = isEnabled,
+                            checked = menuExpanded, onCheckedChange = onToggle, modifier = Modifier.heightIn(min = height), enabled = isEnabled,
                             shapes = trailingShapes, contentPadding = trailingPadding, content = trailingContent
                         )
                         SplitButtonTileSchema.Type.OUTLINED -> SplitButtonDefaults.OutlinedTrailingButton(
-                            checked = menuExpanded, onCheckedChange = onToggle, enabled = isEnabled,
+                            checked = menuExpanded, onCheckedChange = onToggle, modifier = Modifier.heightIn(min = height), enabled = isEnabled,
                             shapes = trailingShapes, contentPadding = trailingPadding, content = trailingContent
                         )
                     }
