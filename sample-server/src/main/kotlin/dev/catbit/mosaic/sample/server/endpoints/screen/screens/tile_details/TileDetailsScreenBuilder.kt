@@ -60,6 +60,35 @@ import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.bui
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.TimePickerTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.TooltipTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.TopAppBarTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.ExtendedFloatingActionButtonTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.IconToggleButtonTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.ToggleButtonTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.ButtonGroupTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.SingleChoiceSegmentedButtonRowTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.MultiChoiceSegmentedButtonRowTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.SplitButtonTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.FloatingActionButtonMenuTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.DateRangePickerTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.TimeInputTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.LoadingIndicatorTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.ContainedLoadingIndicatorTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.CircularWavyProgressIndicatorTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.LinearWavyProgressIndicatorTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.VerticalPagerTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.LazyVerticalGridTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.LazyHorizontalGridTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.LazyVerticalStaggeredGridTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.LazyHorizontalStaggeredGridTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.HorizontalCenteredHeroCarouselTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.DockedSearchBarTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.ExpandedFullScreenSearchBarTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.NavigationDrawerItemTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.ModalNavigationDrawerTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.DismissibleNavigationDrawerTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.PermanentNavigationDrawerTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.ShortNavigationBarTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.WideNavigationRailTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.FlexibleBottomAppBarTileDetailBuilder
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.dokkaTileDocsUrl
 import dev.catbit.mosaic.server.builder.event.builders.navigation.NavigateUp
 import dev.catbit.mosaic.server.builder.event.builders.system.OpenExternalLink
@@ -138,6 +167,35 @@ private val tileDetailBuilderManager = TileDetailBuilderManager(
                 TimePickerTileDetailBuilder,
                 TooltipTileDetailBuilder,
                 TopAppBarTileDetailBuilder,
+                ExtendedFloatingActionButtonTileDetailBuilder,
+                IconToggleButtonTileDetailBuilder,
+                ToggleButtonTileDetailBuilder,
+                ButtonGroupTileDetailBuilder,
+                SingleChoiceSegmentedButtonRowTileDetailBuilder,
+                MultiChoiceSegmentedButtonRowTileDetailBuilder,
+                SplitButtonTileDetailBuilder,
+                FloatingActionButtonMenuTileDetailBuilder,
+                DateRangePickerTileDetailBuilder,
+                TimeInputTileDetailBuilder,
+                LoadingIndicatorTileDetailBuilder,
+                ContainedLoadingIndicatorTileDetailBuilder,
+                CircularWavyProgressIndicatorTileDetailBuilder,
+                LinearWavyProgressIndicatorTileDetailBuilder,
+                VerticalPagerTileDetailBuilder,
+                LazyVerticalGridTileDetailBuilder,
+                LazyHorizontalGridTileDetailBuilder,
+                LazyVerticalStaggeredGridTileDetailBuilder,
+                LazyHorizontalStaggeredGridTileDetailBuilder,
+                HorizontalCenteredHeroCarouselTileDetailBuilder,
+                DockedSearchBarTileDetailBuilder,
+                ExpandedFullScreenSearchBarTileDetailBuilder,
+                NavigationDrawerItemTileDetailBuilder,
+                ModalNavigationDrawerTileDetailBuilder,
+                DismissibleNavigationDrawerTileDetailBuilder,
+                PermanentNavigationDrawerTileDetailBuilder,
+                ShortNavigationBarTileDetailBuilder,
+                WideNavigationRailTileDetailBuilder,
+                FlexibleBottomAppBarTileDetailBuilder,
     )
 )
 

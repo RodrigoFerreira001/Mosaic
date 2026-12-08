@@ -1,0 +1,95 @@
+package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
+
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
+import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
+import dev.catbit.mosaic.server.builder.icon.icon
+import dev.catbit.mosaic.server.builder.placement.arrangeHorizontallySpacedBy
+import dev.catbit.mosaic.server.builder.placement.arrangeVerticallySpacedBy
+import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.SplitButton
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.elevatedSplitButton
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.extraSmallSplitButton
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.filledSplitButton
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.largeSplitButton
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.outlinedSplitButton
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.tonalSplitButton
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.Row
+
+object SplitButtonTileDetailBuilder : TileDetailBuilder {
+
+    override fun canBuild(tileName: String) = tileName == "SplitButton"
+
+    override fun TileSchemaBuilderScope.buildDetail(tileName: String) {
+        ShowroomScaffold {
+            ShowroomHero(
+                description = "A Material 3 (expressive, experimental) split button. The leading button fires OnClick, the trailing arrow opens a menu and a menu item fires OnSplitButtonItemClick with its id."
+            )
+
+            ShowroomSectionTitle("text, items")
+            ShowroomDemoCard(title = "A save button with two alternatives") {
+                SplitButton(text = "Save") {
+                    item(id = "save_as", label = "Save as")
+                    item(id = "export", label = "Export", icon = icon("download"))
+                }
+            }
+
+            ShowroomSectionTitle("buttonType")
+            ShowroomDemoCard(title = "filled, tonal, elevated and outlined") {
+                Column(arrangement = arrangeVerticallySpacedBy(8), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
+                    SplitButton(text = "Filled", buttonType = filledSplitButton()) { item(id = "a", label = "Option") }
+                    SplitButton(text = "Tonal", buttonType = tonalSplitButton()) { item(id = "a", label = "Option") }
+                    SplitButton(text = "Elevated", buttonType = elevatedSplitButton()) { item(id = "a", label = "Option") }
+                    SplitButton(text = "Outlined", buttonType = outlinedSplitButton()) { item(id = "a", label = "Option") }
+                }
+            }
+
+            ShowroomSectionTitle("size")
+            ShowroomDemoCard(title = "extra small and large") {
+                Row(arrangement = arrangeHorizontallySpacedBy(12), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
+                    SplitButton(text = "XS", size = extraSmallSplitButton()) { item(id = "a", label = "Option") }
+                    SplitButton(text = "Large", size = largeSplitButton()) { item(id = "a", label = "Option") }
+                }
+            }
+
+            ShowroomSectionTitle("icon, enabled")
+            ShowroomDemoCard(title = "Leading icon and a disabled button") {
+                SplitButton(text = "Share", icon = icon("share"), enabled = false) { item(id = "a", label = "Option") }
+            }
+
+            ShowroomSectionTitle("Triggers")
+            ShowroomNote("OnClick for the leading button, OnSplitButtonItemClick for a menu item.")
+            ShowroomDemoCard(title = "Menu item shows a snackbar") {
+                SplitButton(
+                    text = "Open",
+                    events = { DisplaySnackbar(trigger = EventTriggers.onSplitButtonItemClick("recent"), message = "Recent files") }
+                ) {
+                    item(id = "recent", label = "Recent files")
+                }
+            }
+
+            ShowroomSectionTitle("Code sample")
+            ShowroomCode(
+                """
+                SplitButton(text = "Save") {
+                    item(id = "save_as", label = "Save as")
+                    item(id = "export", label = "Export", icon = icon("download"))
+                }
+                """
+            )
+
+            ShowroomRelated(
+                names = listOf("Button", "ButtonGroup", "Menu"),
+                destination = "tileDetails"
+            )
+        }
+    }
+}

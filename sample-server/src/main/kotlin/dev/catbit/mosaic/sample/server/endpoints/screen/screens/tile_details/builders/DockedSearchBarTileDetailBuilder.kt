@@ -1,0 +1,138 @@
+package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
+
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
+import dev.catbit.mosaic.server.builder.color.color
+import dev.catbit.mosaic.server.builder.color.themeColorTertiary
+import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
+import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
+import dev.catbit.mosaic.server.builder.icon.icon
+import dev.catbit.mosaic.server.builder.style.circleShape
+import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
+import dev.catbit.mosaic.server.builder.tile.builders.image.Icon
+import dev.catbit.mosaic.server.builder.tile.builders.search.DockedSearchBar
+import dev.catbit.mosaic.server.builder.tile.builders.search.roundedSearchBarClearIcon
+import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
+
+object DockedSearchBarTileDetailBuilder : TileDetailBuilder {
+
+    override fun canBuild(tileName: String) = tileName == "DockedSearchBar"
+
+    override fun TileSchemaBuilderScope.buildDetail(tileName: String) {
+        ShowroomScaffold {
+            ShowroomHero(
+                description = "A Material 3 docked search bar: the suggestions open in a dropdown right under the field. The query and the expanded state are kept on the client."
+            )
+
+            ShowroomSectionTitle("query, placeholder, leadingIcon")
+            ShowroomDemoCard(title = "A search bar with a leading icon") {
+                DockedSearchBar(
+                    query = "",
+                    placeholder = "Search fruit",
+                    leadingIcon = { Icon(icon = icon("search")) },
+                    style = { size(width = fillHorizontally(), height = fixedVertically(300)) },
+                    suggestions = {
+                        SimpleText(text = "Apple")
+                        SimpleText(text = "Banana")
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("trailingIcon, clearIconStyle")
+            ShowroomDemoCard(title = "A trailing icon while empty and a rounded clear icon") {
+                DockedSearchBar(
+                    query = "",
+                    placeholder = "Search",
+                    trailingIcon = { Icon(icon = icon("mic")) },
+                    clearIconStyle = roundedSearchBarClearIcon(),
+                    style = { size(width = fillHorizontally(), height = fixedVertically(300)) },
+                    suggestions = {
+                        SimpleText(text = "Suggestion")
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("containerColor, dividerColor, tonalElevation, shadowElevation")
+            ShowroomDemoCard(title = "Tertiary container") {
+                DockedSearchBar(
+                    query = "",
+                    placeholder = "Search",
+                    containerColor = color(themeColorTertiaryContainer()),
+                    dividerColor = color(themeColorTertiary()),
+                    style = { size(width = fillHorizontally(), height = fixedVertically(300)) },
+                    suggestions = {
+                        SimpleText(text = "Suggestion")
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("expanded, enabled")
+            ShowroomDemoCard(title = "Starts expanded") {
+                DockedSearchBar(
+                    query = "ap",
+                    placeholder = "Search",
+                    expanded = true,
+                    style = { size(width = fillHorizontally(), height = fixedVertically(300)) },
+                    suggestions = {
+                        SimpleText(text = "Apple")
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("shape")
+            ShowroomDemoCard(title = "A circle shape") {
+                DockedSearchBar(
+                    query = "",
+                    placeholder = "Search",
+                    shape = circleShape(),
+                    style = { size(width = fillHorizontally(), height = fixedVertically(120)) },
+                    suggestions = {
+                        SimpleText(text = "Suggestion")
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("Triggers")
+            ShowroomNote("OnQueryChanged, OnQueryCleared, OnSearch, OnSearchBarExpand and OnSearchBarCollapse.")
+            ShowroomDemoCard(title = "Typing shows a snackbar") {
+                DockedSearchBar(
+                    query = "",
+                    placeholder = "Type to search",
+                    events = { DisplaySnackbar(trigger = EventTriggers.onQueryChanged(), message = "Query changed") },
+                    style = { size(width = fillHorizontally(), height = fixedVertically(300)) },
+                    suggestions = {
+                        SimpleText(text = "Suggestion")
+                    }
+                )
+            }
+
+            ShowroomSectionTitle("Code sample")
+            ShowroomCode(
+                """
+                DockedSearchBar(
+                    query = "",
+                    placeholder = "Search fruit",
+                    leadingIcon = { Icon(icon = icon("search")) },
+                    style = { size(width = fillHorizontally(), height = fixedVertically(300)) },
+                    suggestions = {
+                        SimpleText(text = "Apple")
+                        SimpleText(text = "Banana")
+                    }
+                )
+                """
+            )
+
+            ShowroomRelated(
+                names = listOf("SearchBar", "ExpandedFullScreenSearchBar", "TextField"),
+                destination = "tileDetails"
+            )
+        }
+    }
+}
