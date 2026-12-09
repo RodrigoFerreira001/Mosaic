@@ -44,8 +44,8 @@ object SearchBarTileDetailBuilder : TileDetailBuilder {
                 description = "A Material 3 search bar with a placeholder, optional leading/trailing icon, and " +
                     "a built-in animated clear button. Fixed height of 56dp. query is server-controlled — you " +
                     "need to resend it via UpdateTiles on every onQueryChanged to stay in sync. It's only the " +
-                    "input field — no expanded state, no built-in suggestion list. Pair it with a LazyColumn " +
-                    "whose filterChildrenByTerm tracks the query, as shown below."
+                    "input field unless you give it suggestions, which open in a docked dropdown under it. " +
+                    "To filter a list, pair it with a LazyColumn whose filterChildrenByTerm tracks the query, as shown below."
             )
 
             ShowroomSectionTitle("Real usage: filtering a real list live")
