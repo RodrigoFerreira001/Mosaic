@@ -55,7 +55,7 @@ object AsyncImageTileDetailBuilder : TileDetailBuilder {
                     "Model.ArrayOfBytes(bytes) and Model.Base64(string) for images already available on the " +
                     "server. It fires OnAsyncImageLoadStart/Success/Failure on every load-state change " +
                     "(including reloads if model changes), so you can react with a Shimmer while it loads. " +
-                    "There's no built-in placeholder or error image — you render those yourself."
+                    "With no placeholder or error painter set, nothing is drawn while loading or on failure — set them, or render a Shimmer yourself."
             )
 
             ShowroomSectionTitle("Interactive demo — real load-state triggers")
@@ -100,7 +100,7 @@ object AsyncImageTileDetailBuilder : TileDetailBuilder {
                     events = {
                         UpdateTiles(
                             trigger = EventTriggers.onAsyncImageLoadFailure(),
-                            updates = { update(tileId = "async_image_failure_status", updateData = inlineTileUpdateData("text" to "Failed — no built-in error image, this is empty on purpose")) }
+                            updates = { update(tileId = "async_image_failure_status", updateData = inlineTileUpdateData("text" to "Failed — this one sets no error painter, so it stays empty")) }
                         )
                     }
                 )
