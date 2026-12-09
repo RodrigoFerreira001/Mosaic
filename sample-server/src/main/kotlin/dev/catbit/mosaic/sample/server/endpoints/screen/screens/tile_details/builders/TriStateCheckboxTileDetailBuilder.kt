@@ -65,7 +65,7 @@ object TriStateCheckboxTileDetailBuilder : TileDetailBuilder {
                     Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
                         TriStateCheckbox(
                             id = "tri_demo_parent",
-                            state = toggleableIndeterminate(),
+                            state = toggleableOff(),
                             events = {
                                 UpdateTiles(
                                     trigger = EventTriggers.onCheck(),
@@ -109,8 +109,9 @@ object TriStateCheckboxTileDetailBuilder : TileDetailBuilder {
                 }
             }
             ShowroomNote(
-                "The parent here goes to indeterminate whenever a child changes; a backend that wants it to show " +
-                    "on when every child is checked reads the children with EvaluateData and sets the state with UpdateTiles."
+                "The parent starts off and goes to indeterminate whenever a child changes, even when the children end up " +
+                    "all checked or all cleared: this demo only shows the three states. A backend that wants it to show " +
+                    "on or off in those cases reads the children with EvaluateData and sets the state with UpdateTiles."
             )
 
             ShowroomSectionTitle("enabled")
