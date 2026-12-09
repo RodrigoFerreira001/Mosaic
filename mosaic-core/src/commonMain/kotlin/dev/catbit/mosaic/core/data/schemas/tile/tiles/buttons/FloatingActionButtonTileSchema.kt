@@ -15,13 +15,15 @@ import kotlinx.serialization.Serializable
 import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableList
 
 /**
- * Renders a Material 3 floating action button sized by [size]:
- * [Size.DEFAULT] → `SmallFloatingActionButton`, [Size.MEDIUM] → `FloatingActionButton`,
- * [Size.LARGE] → `LargeFloatingActionButton`. Renders [icon] with its color, size and style
- * applied.
+ * Renders a Material 3 floating action button sized by [size], using the Material 3 names:
+ * [Size.SMALL] → `SmallFloatingActionButton` (40dp), [Size.STANDARD] → `FloatingActionButton` (56dp),
+ * [Size.EXPRESSIVE_MEDIUM] → `MediumFloatingActionButton` (80dp, experimental), [Size.LARGE] →
+ * `LargeFloatingActionButton` (96dp). [Size.DEFAULT] and [Size.MEDIUM] are the original names, kept so existing
+ * JSON keeps rendering the same: [Size.DEFAULT] is [Size.SMALL] and [Size.MEDIUM] is [Size.STANDARD] (56dp, not the
+ * 80dp Material 3 medium). Renders [icon] with its color, size and style applied.
  *
  * **Shape:** [shape] is any [ShapeSchema] for the container. When `null` each size keeps its own default shape
- * (`FloatingActionButtonDefaults.smallShape`, `shape` for the medium one, or `largeShape`).
+ * (`FloatingActionButtonDefaults.smallShape`, `shape`, `mediumShape` or `largeShape`).
  *
  * **Colors:** [containerColor] and [contentColor] are passed straight to the composable, because Compose has no
  * colors type for the FAB. When [containerColor] is `null` the FAB keeps its default container color. When
@@ -58,6 +60,6 @@ data class FloatingActionButtonTileSchema(
 ) : TileSchema {
 
     enum class Size {
-        DEFAULT, MEDIUM, LARGE
+        DEFAULT, MEDIUM, LARGE, SMALL, STANDARD, EXPRESSIVE_MEDIUM
     }
 }

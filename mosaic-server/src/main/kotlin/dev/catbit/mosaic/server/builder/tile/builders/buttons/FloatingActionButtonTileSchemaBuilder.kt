@@ -35,8 +35,11 @@ internal class FloatingActionButtonTileSchemaBuilder(
         searchableTerms = searchableTerms?.toImmutableList(),
         visibility = visibility,
         icon = when(size) {
-            FloatingActionButtonTileSchema.Size.DEFAULT -> icon.copy(size = 24)
-            FloatingActionButtonTileSchema.Size.MEDIUM -> icon.copy(size = 28)
+            FloatingActionButtonTileSchema.Size.DEFAULT,
+            FloatingActionButtonTileSchema.Size.SMALL,
+            FloatingActionButtonTileSchema.Size.STANDARD -> icon.copy(size = 24)
+            FloatingActionButtonTileSchema.Size.MEDIUM,
+            FloatingActionButtonTileSchema.Size.EXPRESSIVE_MEDIUM -> icon.copy(size = 28)
             FloatingActionButtonTileSchema.Size.LARGE -> icon.copy(size = 36)
         },
         size = size,
@@ -48,8 +51,9 @@ internal class FloatingActionButtonTileSchemaBuilder(
 }
 
 /**
- * Renders a Material 3 floating action button. Its size is picked by [size] (default/small,
- * medium or large), which also scales [icon] accordingly (24dp, 28dp or 36dp). Dispatches
+ * Renders a Material 3 floating action button. Its size is picked by [size] ([smallFloatingActionButton],
+ * [standardFloatingActionButton], [expressiveMediumFloatingActionButton] or [largeFloatingActionButton]), which also
+ * scales [icon] accordingly (24dp, 24dp, 28dp or 36dp). Dispatches
  * `onClick` when tapped.
  *
  * There's no `enabled`/`loading` here — Material 3 FABs don't take an `enabled` parameter by
@@ -62,7 +66,7 @@ internal class FloatingActionButtonTileSchemaBuilder(
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.
  * @param icon Icon rendered inside the FAB; its size is overridden based on [size].
- * @param size Size of the FAB — [defaultFloatingActionButon] (small), [mediumFloatingActionButon] or [largeFloatingActionButon]. Defaults to default.
+ * @param size Size of the FAB — [smallFloatingActionButton] (40dp), [standardFloatingActionButton] (56dp), [expressiveMediumFloatingActionButton] (80dp, experimental) or [largeFloatingActionButton] (96dp). Defaults to the small one (serialized as `DEFAULT`, which renders the same as `SMALL`).
  * @param shape Shape of the FAB's container, any shape schema (`circleShape()`, `cutCornerShape(...)`, `themeShape(...)`, ...). Defaults to `null`, which keeps the default shape of the selected size.
  * @param containerColor Container color, any `color(...)`. Defaults to `null`, which keeps the FAB's default container color.
  * @param contentColor Content color, any `color(...)`. Defaults to `null`, which is the color Compose picks to contrast with the container color in use.
@@ -80,7 +84,7 @@ fun TileSchemaBuilderScope.FloatingActionButton(
     visibility: TileSchema.Visibility = visible(),
     searchableTerms: List<String>? = null,
     icon: IconSchema,
-    size: FloatingActionButtonTileSchema.Size = defaultFloatingActionButon(),
+    size: FloatingActionButtonTileSchema.Size = FloatingActionButtonTileSchema.Size.DEFAULT,
     shape: ShapeSchema? = null,
     containerColor: ColorSchema? = null,
     contentColor: ColorSchema? = null,
@@ -103,11 +107,26 @@ fun TileSchemaBuilderScope.FloatingActionButton(
     )
 }
 
-/** Default (small) FAB size — icon scaled to 24dp. */
+/** Small FAB size (40dp) — icon scaled to 24dp. */
+fun smallFloatingActionButton() = FloatingActionButtonTileSchema.Size.SMALL
+
+/** Standard FAB size (56dp) — icon scaled to 24dp. */
+fun standardFloatingActionButton() = FloatingActionButtonTileSchema.Size.STANDARD
+
+/** Medium FAB size from the Material 3 Expressive set (80dp, experimental) — icon scaled to 28dp. */
+fun expressiveMediumFloatingActionButton() = FloatingActionButtonTileSchema.Size.EXPRESSIVE_MEDIUM
+
+/** Large FAB size (96dp) — icon scaled to 36dp. */
+fun largeFloatingActionButton() = FloatingActionButtonTileSchema.Size.LARGE
+
+/** Default (small, 40dp) FAB size, with the original misspelled name. */
+@Deprecated("The name is misspelled.", ReplaceWith("smallFloatingActionButton()"))
 fun defaultFloatingActionButon() = FloatingActionButtonTileSchema.Size.DEFAULT
 
-/** Medium FAB size — icon scaled to 28dp. */
+/** Medium FAB size as it was named originally: 56dp, which Material 3 calls standard — icon scaled to 28dp. Same visual size as [standardFloatingActionButton]. */
+@Deprecated("The name is misspelled and 'medium' is 56dp here, which Material 3 calls standard.", ReplaceWith("standardFloatingActionButton()"))
 fun mediumFloatingActionButon() = FloatingActionButtonTileSchema.Size.MEDIUM
 
-/** Large FAB size — icon scaled to 36dp. */
+/** Large FAB size, with the original misspelled name. */
+@Deprecated("The name is misspelled.", ReplaceWith("largeFloatingActionButton()"))
 fun largeFloatingActionButon() = FloatingActionButtonTileSchema.Size.LARGE

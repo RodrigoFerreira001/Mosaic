@@ -158,15 +158,15 @@ Button(
 
 ### `FloatingActionButton`
 
-Renders a Material 3 floating action button. `size` picks both the composable and the icon's rendered size: `DEFAULT` (small) → `SmallFloatingActionButton`, icon scaled to 24dp; `MEDIUM` → `FloatingActionButton`, 28dp; `LARGE` → `LargeFloatingActionButton`, 36dp. `shape`, `containerColor`, `contentColor` and `elevation` override the matching Compose parameters; each left out keeps the default of the selected size.
+Renders a Material 3 floating action button. `size` picks both the composable and the icon's rendered size, using the Material 3 names: `SMALL` → `SmallFloatingActionButton` (40dp, icon 24dp); `STANDARD` → `FloatingActionButton` (56dp, icon 24dp); `EXPRESSIVE_MEDIUM` → `MediumFloatingActionButton` (80dp, icon 28dp, Material 3 Expressive, experimental); `LARGE` → `LargeFloatingActionButton` (96dp, icon 36dp). `DEFAULT` and `MEDIUM` are the original names, kept so existing JSON renders the same: `DEFAULT` is `SMALL`, and `MEDIUM` is `STANDARD` with the icon at 28dp (56dp, not the 80dp Material 3 medium). `shape`, `containerColor`, `contentColor` and `elevation` override the matching Compose parameters; each left out keeps the default of the selected size.
 
 **Parameters:**
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `icon` | `IconSchema` | required | Icon rendered inside the FAB; its `size` field is overridden based on `size` (24/28/36dp) regardless of what's passed in. |
-| `size` | `Size` (`DEFAULT`/`MEDIUM`/`LARGE`) | `defaultFloatingActionButon()` | FAB size — DSL helpers `defaultFloatingActionButon()`, `mediumFloatingActionButon()`, `largeFloatingActionButon()`. |
-| `shape` | `ShapeSchema?` | `null` | Shape of the container, any shape schema. `null` keeps the default of the size (`smallShape`, `shape`, `largeShape`). |
+| `icon` | `IconSchema` | required | Icon rendered inside the FAB; its `size` field is overridden based on `size` (24/24/28/36dp) regardless of what's passed in. |
+| `size` | `Size` (`SMALL`/`STANDARD`/`EXPRESSIVE_MEDIUM`/`LARGE`, plus the original `DEFAULT`/`MEDIUM`) | `Size.DEFAULT` (small) | FAB size — DSL helpers `smallFloatingActionButton()`, `standardFloatingActionButton()`, `expressiveMediumFloatingActionButton()`, `largeFloatingActionButton()`. The misspelled `defaultFloatingActionButon()`, `standardFloatingActionButton()` and `largeFloatingActionButon()` still work but are deprecated. |
+| `shape` | `ShapeSchema?` | `null` | Shape of the container, any shape schema. `null` keeps the default of the size (`smallShape`, `shape`, `mediumShape`, `largeShape`). |
 | `containerColor` | `ColorSchema?` | `null` | Container color, any `color(...)`, passed straight to the composable (Compose has no colors type for the FAB). `null` keeps the FAB default. |
 | `contentColor` | `ColorSchema?` | `null` | Content color. `null` is the color Compose picks to contrast with the container color in use, so setting only `containerColor` also changes the content color to stay readable. |
 | `elevation` | `FloatingActionButtonElevationSchema?` | `null` | Default, pressed, focused and hovered elevations — `floatingActionButtonElevation(...)`. A state left out keeps the default (6dp, 8dp when hovered). |
@@ -176,7 +176,7 @@ Renders a Material 3 floating action button. `size` picks both the composable an
 FloatingActionButton(
     id = "add",
     icon = icon("add"),
-    size = mediumFloatingActionButon(),
+    size = standardFloatingActionButton(),
     shape = cutCornerShape(all = 16),
     containerColor = color(themeColorTertiaryContainer()),
     elevation = floatingActionButtonElevation(hoveredElevation = elevation(10)),
@@ -1903,7 +1903,7 @@ Renders a Material 3 `BottomAppBar` with `actions` laid out on the leading side 
 ```kotlin
 BottomAppBar(
     actions = { IconButton(icon = icon("search"), events = { /* ... */ }) },
-    floatingActionButton = { FloatingActionButton(icon = icon("add"), size = mediumFloatingActionButon()) }
+    floatingActionButton = { FloatingActionButton(icon = icon("add"), size = standardFloatingActionButton()) }
 )
 ```
 

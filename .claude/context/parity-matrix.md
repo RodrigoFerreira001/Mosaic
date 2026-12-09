@@ -147,7 +147,7 @@ Expressive overload (experimental): `IconButton` also exists with `shapes`; trac
 
 Schema `FloatingActionButtonTileSchema`, serial name `FloatingActionButton`, package `buttons`. Fields: `icon`, `size`, `shape`, `containerColor`, `contentColor`, `elevation`.
 
-### `FloatingActionButton`, `SmallFloatingActionButton`, `LargeFloatingActionButton`  ·  source: FloatingActionButton.kt:130 (and siblings)
+### `FloatingActionButton`, `SmallFloatingActionButton`, `MediumFloatingActionButton`, `LargeFloatingActionButton`  ·  source: FloatingActionButton.kt:130 (and siblings)
 
 | Parameter | Type | Status | Carried by / planned change |
 |---|---|---|---|

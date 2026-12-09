@@ -42,7 +42,8 @@ object FilterChipTileDetailBuilder : TileDetailBuilder {
             ShowroomHero(
                 description = "A Material 3 chip with a toggleable selected state — used to filter content. " +
                     "selected is fully controlled by the server: onCheck/onUncheck/onCheckChanged fire, but " +
-                    "the visual only actually changes once the server responds with UpdateTiles."
+                    "the visual only actually changes once the server responds with UpdateTiles, which here also sets the " +
+                    "leading check icon Material 3 shows on a selected filter chip."
             )
 
             ShowroomSectionTitle("Interactive demo")
@@ -57,13 +58,19 @@ object FilterChipTileDetailBuilder : TileDetailBuilder {
                                 UpdateTiles(
                                     trigger = EventTriggers.onCheck(),
                                     updates = {
-                                        update(tileId = "filter_chip_demo_$id", updateData = inlineTileUpdateData("selected" to true))
+                                        update(
+                                            tileId = "filter_chip_demo_$id",
+                                            updateData = inlineTileUpdateData("selected" to true, "leadingIcon" to mapOf("name" to "check", "size" to 18))
+                                        )
                                     }
                                 )
                                 UpdateTiles(
                                     trigger = EventTriggers.onUncheck(),
                                     updates = {
-                                        update(tileId = "filter_chip_demo_$id", updateData = inlineTileUpdateData("selected" to false))
+                                        update(
+                                            tileId = "filter_chip_demo_$id",
+                                            updateData = inlineTileUpdateData("selected" to false, "leadingIcon" to null)
+                                        )
                                     }
                                 )
                             }

@@ -335,8 +335,9 @@ iconAtStart()        iconAtEnd()
 filledIconButton()   filledTonalIconButton()   outlinedIconButton()   defaultIconButton()
 
 // FloatingActionButton size
-defaultFloatingActionButon()   mediumFloatingActionButon()   largeFloatingActionButon()
-// (note: "Buton" — real typo in the framework's own function names, not a typo in this doc)
+smallFloatingActionButton()   standardFloatingActionButton()   expressiveMediumFloatingActionButton()   largeFloatingActionButton()
+// (defaultFloatingActionButon(), mediumFloatingActionButon() and largeFloatingActionButon() are the original misspelled
+// names, deprecated but still working; "medium" there is 56dp, which Material 3 calls standard)
 ```
 
 ### Chip helpers (`dev.catbit.mosaic.server.builder.tile.builders.chips`)

@@ -22,15 +22,18 @@ import dev.catbit.mosaic.server.builder.style.cutCornerShape
 import dev.catbit.mosaic.server.builder.style.elevation
 import dev.catbit.mosaic.server.builder.style.elevationLevel4
 import dev.catbit.mosaic.server.builder.style.floatingActionButtonElevation
+import dev.catbit.mosaic.server.builder.style.themeShape
+import dev.catbit.mosaic.server.builder.style.themeShapeLarge
 import dev.catbit.mosaic.server.builder.style.rectangleShape
 import dev.catbit.mosaic.server.builder.placement.alignVerticallyToCenter
 import dev.catbit.mosaic.server.builder.placement.arrangeHorizontallySpacedBy
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.FloatingActionButton
-import dev.catbit.mosaic.server.builder.tile.builders.buttons.defaultFloatingActionButon
-import dev.catbit.mosaic.server.builder.tile.builders.buttons.largeFloatingActionButon
-import dev.catbit.mosaic.server.builder.tile.builders.buttons.mediumFloatingActionButon
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.expressiveMediumFloatingActionButton
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.smallFloatingActionButton
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.largeFloatingActionButton
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.standardFloatingActionButton
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.outlinedButton
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Box
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Row
@@ -50,27 +53,34 @@ object FloatingActionButtonTileDetailBuilder : TileDetailBuilder {
             )
 
             ShowroomSectionTitle("Interactive demo")
-            ShowroomDemoCard(title = "The 3 sizes, one DisplaySnackbar per click") {
+            ShowroomDemoCard(title = "The 4 Material 3 sizes (40, 56, 80 and 96dp), one DisplaySnackbar per click") {
                 Row(arrangement = arrangeHorizontallySpacedBy(16), alignment = alignVerticallyToCenter()) {
                     FloatingActionButton(
                         icon = icon("add"),
-                        size = defaultFloatingActionButon(),
+                        size = smallFloatingActionButton(),
                         events = {
-                            DisplaySnackbar(trigger = EventTriggers.onClick(), message = "defaultFloatingActionButon()")
+                            DisplaySnackbar(trigger = EventTriggers.onClick(), message = "smallFloatingActionButton()")
                         }
                     )
                     FloatingActionButton(
                         icon = icon("edit"),
-                        size = mediumFloatingActionButon(),
+                        size = standardFloatingActionButton(),
                         events = {
-                            DisplaySnackbar(trigger = EventTriggers.onClick(), message = "mediumFloatingActionButon()")
+                            DisplaySnackbar(trigger = EventTriggers.onClick(), message = "standardFloatingActionButton()")
+                        }
+                    )
+                    FloatingActionButton(
+                        icon = icon("star"),
+                        size = expressiveMediumFloatingActionButton(),
+                        events = {
+                            DisplaySnackbar(trigger = EventTriggers.onClick(), message = "expressiveMediumFloatingActionButton()")
                         }
                     )
                     FloatingActionButton(
                         icon = icon("create"),
-                        size = largeFloatingActionButon(),
+                        size = largeFloatingActionButton(),
                         events = {
-                            DisplaySnackbar(trigger = EventTriggers.onClick(), message = "largeFloatingActionButon()")
+                            DisplaySnackbar(trigger = EventTriggers.onClick(), message = "largeFloatingActionButton()")
                         }
                     )
                 }
@@ -79,9 +89,10 @@ object FloatingActionButtonTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("shape — any ShapeSchema")
             ShowroomDemoCard(title = "null keeps the size's default; each size shown with a custom shape") {
                 Row(arrangement = arrangeHorizontallySpacedBy(16), alignment = alignVerticallyToCenter()) {
-                    FloatingActionButton(icon = icon("add"), size = defaultFloatingActionButon(), shape = circleShape())
-                    FloatingActionButton(icon = icon("edit"), size = mediumFloatingActionButon(), shape = cutCornerShape(all = 16))
-                    FloatingActionButton(icon = icon("create"), size = largeFloatingActionButon(), shape = rectangleShape())
+                    FloatingActionButton(icon = icon("add"), size = smallFloatingActionButton(), shape = circleShape())
+                    FloatingActionButton(icon = icon("edit"), size = standardFloatingActionButton(), shape = cutCornerShape(all = 16))
+                    FloatingActionButton(icon = icon("star"), size = expressiveMediumFloatingActionButton(), shape = themeShape(themeShapeLarge()))
+                    FloatingActionButton(icon = icon("create"), size = largeFloatingActionButton(), shape = rectangleShape())
                 }
             }
 
@@ -90,18 +101,18 @@ object FloatingActionButtonTileDetailBuilder : TileDetailBuilder {
                 Row(arrangement = arrangeHorizontallySpacedBy(16), alignment = alignVerticallyToCenter()) {
                     FloatingActionButton(
                         icon = icon("favorite"),
-                        size = mediumFloatingActionButon(),
+                        size = standardFloatingActionButton(),
                         containerColor = color(themeColorTertiary())
                     )
                     FloatingActionButton(
                         icon = icon("favorite"),
-                        size = mediumFloatingActionButon(),
+                        size = standardFloatingActionButton(),
                         containerColor = color(themeColorTertiary()),
                         contentColor = color(themeColorError())
                     )
                     FloatingActionButton(
                         icon = icon("favorite"),
-                        size = mediumFloatingActionButon(),
+                        size = standardFloatingActionButton(),
                         containerColor = color(themeColorError()),
                         contentColor = color(themeColorOnTertiary())
                     )
@@ -113,12 +124,12 @@ object FloatingActionButtonTileDetailBuilder : TileDetailBuilder {
                 Row(arrangement = arrangeHorizontallySpacedBy(16), alignment = alignVerticallyToCenter()) {
                     FloatingActionButton(
                         icon = icon("add"),
-                        size = mediumFloatingActionButon(),
+                        size = standardFloatingActionButton(),
                         elevation = floatingActionButtonElevation(hoveredElevation = elevation(elevationLevel4()))
                     )
                     FloatingActionButton(
                         icon = icon("add"),
-                        size = mediumFloatingActionButon(),
+                        size = standardFloatingActionButton(),
                         elevation = floatingActionButtonElevation(
                             defaultElevation = elevation(0),
                             pressedElevation = elevation(0),
@@ -135,7 +146,7 @@ object FloatingActionButtonTileDetailBuilder : TileDetailBuilder {
                     FloatingActionButton(
                         id = "fab_visibility_demo",
                         icon = icon("add"),
-                        size = mediumFloatingActionButon()
+                        size = standardFloatingActionButton()
                     )
                 }
                 Row(arrangement = arrangeHorizontallySpacedBy(12)) {
@@ -178,7 +189,7 @@ object FloatingActionButtonTileDetailBuilder : TileDetailBuilder {
                 FloatingActionButton(
                     id = "addFab",
                     icon = icon("add"),
-                    size = mediumFloatingActionButon(),
+                    size = standardFloatingActionButton(),
                     shape = cutCornerShape(all = 16),
                     containerColor = color(themeColorTertiary()),
                     events = {

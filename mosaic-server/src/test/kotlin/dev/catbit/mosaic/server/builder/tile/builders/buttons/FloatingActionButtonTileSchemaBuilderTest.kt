@@ -40,7 +40,7 @@ class FloatingActionButtonTileSchemaBuilderTest {
         val tile = build {
             FloatingActionButton(
                 icon = add,
-                size = largeFloatingActionButon(),
+                size = largeFloatingActionButton(),
                 shape = cutCornerShape(all = 16),
                 containerColor = color(themeColorTertiary()),
                 contentColor = color(themeColorOnTertiary()),
@@ -53,5 +53,30 @@ class FloatingActionButtonTileSchemaBuilderTest {
         assertEquals(color(themeColorOnTertiary()), tile.contentColor)
         assertEquals(floatingActionButtonElevation(hoveredElevation = elevation(10)), tile.elevation)
         assertEquals(FloatingActionButtonTileSchema.Size.LARGE, tile.size)
+    }
+
+    @Test
+    fun everyMaterial3SizeHelperPicksItsSizeAndScalesTheIcon() {
+        val expected = listOf(
+            smallFloatingActionButton() to (FloatingActionButtonTileSchema.Size.SMALL to 24),
+            standardFloatingActionButton() to (FloatingActionButtonTileSchema.Size.STANDARD to 24),
+            expressiveMediumFloatingActionButton() to (FloatingActionButtonTileSchema.Size.EXPRESSIVE_MEDIUM to 28),
+            largeFloatingActionButton() to (FloatingActionButtonTileSchema.Size.LARGE to 36),
+        )
+
+        expected.forEach { (helper, sizeAndIcon) ->
+            val tile = build { FloatingActionButton(icon = add, size = helper) }
+
+            assertEquals(sizeAndIcon.first, tile.size)
+            assertEquals(sizeAndIcon.second, tile.icon.size)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun theMisspelledHelpersStillReturnTheOriginalSizes() {
+        assertEquals(FloatingActionButtonTileSchema.Size.DEFAULT, defaultFloatingActionButon())
+        assertEquals(FloatingActionButtonTileSchema.Size.MEDIUM, mediumFloatingActionButon())
+        assertEquals(FloatingActionButtonTileSchema.Size.LARGE, largeFloatingActionButon())
     }
 }
