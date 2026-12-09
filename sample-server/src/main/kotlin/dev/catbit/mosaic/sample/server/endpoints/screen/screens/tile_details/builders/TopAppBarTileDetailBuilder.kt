@@ -123,13 +123,19 @@ object TopAppBarTileDetailBuilder : TileDetailBuilder {
             }
 
             ShowroomSectionTitle("collapsedHeight, containerInsets")
-            ShowroomDemoCard(title = "collapsedHeight applies to MEDIUM and LARGE only; containerInsets = containerInsetsStatusBar() puts the background under the status bar") {
-                TopAppBar(
-                    barStyle = TopAppBarTileSchema.TopAppBarStyle.MEDIUM,
-                    style = { size(width = fillHorizontally()) },
-                    collapsedHeight = 48,
-                    containerInsets = containerInsetsStatusBar()
-                ) { SimpleText(text = "MEDIUM, collapsed at 48dp") }
+            ShowroomDemoCard(title = "A MEDIUM bar with collapsedHeight = 48 (the default is 64): scroll the list and the bar collapses to 48dp. collapsedHeight applies to MEDIUM and LARGE only; containerInsets = containerInsetsStatusBar() puts the background under the status bar") {
+                Column(style = { size(width = fillHorizontally(), height = fixedVertically(300)) }) {
+                    TopAppBar(
+                        barStyle = TopAppBarTileSchema.TopAppBarStyle.MEDIUM,
+                        style = { size(width = fillHorizontally()) },
+                        scrollBehavior = exitUntilCollapsedScrollBehavior(),
+                        collapsedHeight = 48,
+                        containerInsets = containerInsetsStatusBar()
+                    ) { SimpleText(text = "MEDIUM, collapsed at 48dp") }
+                    LazyColumn(style = { size(width = fillHorizontally(), height = weightVertically(1f)) }) {
+                        repeat(20) { i -> SimpleText(text = "Row $i", style = { padding(horizontal = 16, vertical = 12) }) }
+                    }
+                }
             }
 
             ShowroomSectionTitle("Code sample")
