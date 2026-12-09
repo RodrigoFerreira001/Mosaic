@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.LightingColorFilter
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.catbit.mosaic.client.generated.resources.Res
 import dev.catbit.mosaic.client.generated.resources.ic_mosaic_logo
 import dev.catbit.mosaic.client.ui.sdui.foundation.resources.DrawableResourcesHolder

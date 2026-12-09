@@ -8,7 +8,7 @@ import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.core.data.schemas.tile.style.ButtonElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.CardElevationSchema

@@ -3,7 +3,7 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.togg
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.floating_action_button_menu.FloatingActionButtonMenuTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.renderTile

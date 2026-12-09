@@ -10,7 +10,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.catbit.mosaic.client.generated.resources.Res
 import dev.catbit.mosaic.client.generated.resources.ic_mosaic_logo
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
