@@ -75,7 +75,7 @@ object LazyTilesTileDetailBuilder : TileDetailBuilder {
                         }
                     }
                 )
-                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
+                Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
                     IconButton(
                         icon = icon("refresh"),
                         events = {
