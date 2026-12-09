@@ -36,7 +36,7 @@ Para o mapa completo de arquitetura (mecanismos explícitos e implícitos, pipel
 - **Database:** Room (multiplatform local storage) — driver SQLite nativo em Android/iOS/JVM, `WebWorkerSQLiteDriver` em WasmJS
 - **Images:** Coil 3
 - **Navigation:** Navigation 3 (Adaptive + ViewModel)
-- **Android:** minSdk 26, compileSdk 36, JVM target 11
+- **Android:** minSdk 26, compileSdk 37.1 (required by Compose 1.13), JVM target 11
 
 ---
 
