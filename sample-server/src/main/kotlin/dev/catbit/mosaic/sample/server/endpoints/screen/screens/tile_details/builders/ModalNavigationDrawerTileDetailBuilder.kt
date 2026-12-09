@@ -10,6 +10,7 @@ import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.color.color
+import dev.catbit.mosaic.server.builder.color.themeColorOnTertiary
 import dev.catbit.mosaic.server.builder.color.themeColorOnTertiaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorTertiary
 import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
@@ -17,6 +18,7 @@ import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.Display
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
 import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.server.builder.icon.icon
+import dev.catbit.mosaic.server.builder.style.navigationDrawerItemColors
 import dev.catbit.mosaic.server.builder.style.roundedCornerShape
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
@@ -40,7 +42,7 @@ object ModalNavigationDrawerTileDetailBuilder : TileDetailBuilder {
                     opened = true,
                     style = { size(width = fillHorizontally(), height = fixedVertically(320)) },
                     drawerContent = {
-                        NavigationDrawerItem(label = "Inbox", selected = true, icon = icon("inbox"))
+                        NavigationDrawerItem(label = "Inbox", selected = true, icon = icon("inbox"), style = { padding(top = 12) })
                         NavigationDrawerItem(label = "Sent", selected = false, icon = icon("send"))
                         NavigationDrawerItem(label = "Trash", selected = false, icon = icon("delete"))
                     },
@@ -56,7 +58,7 @@ object ModalNavigationDrawerTileDetailBuilder : TileDetailBuilder {
                     gesturesEnabled = false,
                     style = { size(width = fillHorizontally(), height = fixedVertically(320)) },
                     drawerContent = {
-                        NavigationDrawerItem(label = "Inbox", selected = true, icon = icon("inbox"))
+                        NavigationDrawerItem(label = "Inbox", selected = true, icon = icon("inbox"), style = { padding(top = 12) })
                         NavigationDrawerItem(label = "Sent", selected = false, icon = icon("send"))
                         NavigationDrawerItem(label = "Trash", selected = false, icon = icon("delete"))
                         Button(
@@ -96,7 +98,17 @@ object ModalNavigationDrawerTileDetailBuilder : TileDetailBuilder {
                     drawerContentColor = color(themeColorOnTertiaryContainer()),
                     style = { size(width = fillHorizontally(), height = fixedVertically(320)) },
                     drawerContent = {
-                        NavigationDrawerItem(label = "Inbox", selected = true, icon = icon("inbox"))
+                        NavigationDrawerItem(
+                            label = "Inbox",
+                            selected = true,
+                            icon = icon("inbox"),
+                            style = { padding(top = 12) },
+                            colors = navigationDrawerItemColors(
+                                selectedContainerColor = color(themeColorTertiary()),
+                                selectedIconColor = color(themeColorOnTertiary()),
+                                selectedTextColor = color(themeColorOnTertiary())
+                            )
+                        )
                         NavigationDrawerItem(label = "Sent", selected = false, icon = icon("send"))
                         NavigationDrawerItem(label = "Trash", selected = false, icon = icon("delete"))
                     },
@@ -116,7 +128,7 @@ object ModalNavigationDrawerTileDetailBuilder : TileDetailBuilder {
                     },
                     style = { size(width = fillHorizontally(), height = fixedVertically(320)) },
                     drawerContent = {
-                        NavigationDrawerItem(label = "Inbox", selected = true, icon = icon("inbox"))
+                        NavigationDrawerItem(label = "Inbox", selected = true, icon = icon("inbox"), style = { padding(top = 12) })
                         NavigationDrawerItem(label = "Sent", selected = false, icon = icon("send"))
                         NavigationDrawerItem(label = "Trash", selected = false, icon = icon("delete"))
                     },
