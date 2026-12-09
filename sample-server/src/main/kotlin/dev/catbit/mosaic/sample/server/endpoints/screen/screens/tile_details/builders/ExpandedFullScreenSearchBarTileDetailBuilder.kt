@@ -16,7 +16,7 @@ import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.Display
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
 import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.server.builder.icon.icon
-import dev.catbit.mosaic.server.builder.style.circleShape
+import dev.catbit.mosaic.server.builder.style.roundedCornerShape
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.image.Icon
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Box
@@ -144,11 +144,11 @@ object ExpandedFullScreenSearchBarTileDetailBuilder : TileDetailBuilder {
             }
 
             ShowroomSectionTitle("collapsedShape, dismissOnBackPress, dismissOnClickOutside")
-            ShowroomDemoCard(title = "A circle collapsed shape that stays open on outside taps") {
+            ShowroomDemoCard(title = "A squarer collapsed shape (8dp corners, the default is fully rounded) that stays open on outside taps") {
                 ExpandedFullScreenSearchBar(
                     query = "",
                     placeholder = "Search",
-                    collapsedShape = circleShape(),
+                    collapsedShape = roundedCornerShape(8),
                     dismissOnClickOutside = false,
                     style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {

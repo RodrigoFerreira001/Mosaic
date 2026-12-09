@@ -93,7 +93,7 @@ object AdaptiveVisibilityTileDetailBuilder : TileDetailBuilder {
                 Row(style = { size(width = fillHorizontally(), height = fixedVertically(80)) }, arrangement = arrangeHorizontallySpacedBy(12)) {
                     Box(
                         style = {
-                            size(width = fillHorizontally(), height = fillVertically())
+                            size(width = weightHorizontally(1f), height = fillVertically())
                             clip(roundedCornerShape(all = 12))
                             background(color(themeColorPrimaryContainer()))
                         }
