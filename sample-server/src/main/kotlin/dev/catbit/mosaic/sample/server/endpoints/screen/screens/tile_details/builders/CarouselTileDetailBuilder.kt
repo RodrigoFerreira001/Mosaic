@@ -78,7 +78,7 @@ object CarouselTileDetailBuilder : TileDetailBuilder {
             ShowroomDemoCard(title = "Swiping is disabled — use the buttons below") {
                 Carousel(
                     id = "carousel_controlled_demo",
-                    style = { size(width = fillHorizontally(), height = fixedVertically(100)) },
+                    style = { size(width = fixedHorizontally(412), height = fixedVertically(100)) },
                     type = uncontained(itemWidth = 160),
                     itemSpacing = 8,
                     contentPadding = 8,
