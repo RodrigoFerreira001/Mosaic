@@ -49,7 +49,7 @@ object IconButtonTileDetailBuilder : TileDetailBuilder {
             )
 
             ShowroomSectionTitle("Interactive demo")
-            ShowroomDemoCard(title = "The 4 buttonType values increment the same counter") {
+            ShowroomDemoCard(title = "The 4 buttonType values all update the same label when tapped") {
                 SimpleText(id = "icon_button_counter", text = "Tap any button")
                 Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
                     IconButton(
