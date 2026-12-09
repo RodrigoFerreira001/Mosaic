@@ -41,7 +41,7 @@ object LazyVerticalGridTileDetailBuilder : TileDetailBuilder {
             ShowroomDemoCard(title = "Adaptive lines of at least 80 dp") {
                 LazyVerticalGrid(
                     columns = adaptiveGridCells(80),
-                    style = { size(width = fillHorizontally(), height = fixedVertically(200)) }
+                    style = { size(width = fillHorizontally(), height = fixedVertically(72)) }
                 ) {
                     repeat(8) { i -> VerticalGridDemoCell(i) }
                 }
@@ -66,7 +66,7 @@ object LazyVerticalGridTileDetailBuilder : TileDetailBuilder {
                     columns = fixedGridCells(2),
                     reverseLayout = true,
                     userScrollEnabled = false,
-                    style = { size(width = fillHorizontally(), height = fixedVertically(160)) }
+                    style = { size(width = fillHorizontally(), height = fixedVertically(168)) }
                 ) {
                     repeat(6) { i -> VerticalGridDemoCell(i) }
                 }
@@ -97,7 +97,7 @@ object LazyVerticalGridTileDetailBuilder : TileDetailBuilder {
             )
 
             ShowroomRelated(
-                names = listOf("LazyColumn", "Grid", "LazyVerticalGrid"),
+                names = listOf("LazyHorizontalGrid", "LazyVerticalStaggeredGrid", "Grid"),
                 destination = "tileDetails"
             )
         }

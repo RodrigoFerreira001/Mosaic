@@ -97,7 +97,7 @@ object LazyVerticalStaggeredGridTileDetailBuilder : TileDetailBuilder {
             )
 
             ShowroomRelated(
-                names = listOf("LazyColumn", "Grid", "LazyVerticalGrid"),
+                names = listOf("LazyVerticalGrid", "LazyHorizontalStaggeredGrid", "LazyColumn"),
                 destination = "tileDetails"
             )
         }
