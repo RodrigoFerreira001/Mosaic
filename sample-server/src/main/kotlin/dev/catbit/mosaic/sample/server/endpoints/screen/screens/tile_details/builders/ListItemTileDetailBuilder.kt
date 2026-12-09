@@ -134,9 +134,9 @@ object ListItemTileDetailBuilder : TileDetailBuilder {
                     ) { SimpleText(text = "Pill shape") }
                     ListItem(
                         selected = true,
-                        shapes = listItemShapes(selectedShape = roundedCornerShape(24)),
+                        shapes = listItemShapes(selectedShape = roundedCornerShape(4)),
                         colors = listItemColors(selectedContainerColor = color(themeColorSecondaryContainer()))
-                    ) { SimpleText(text = "selectedShape") }
+                    ) { SimpleText(text = "selectedShape = 4dp corners while selected") }
                 }
             }
 
