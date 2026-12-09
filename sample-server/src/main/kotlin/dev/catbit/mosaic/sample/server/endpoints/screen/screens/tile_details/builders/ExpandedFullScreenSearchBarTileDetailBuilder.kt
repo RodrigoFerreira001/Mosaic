@@ -22,6 +22,7 @@ import dev.catbit.mosaic.server.builder.tile.builders.image.Icon
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Box
 import dev.catbit.mosaic.server.builder.tile.builders.search.ExpandedFullScreenSearchBar
 import dev.catbit.mosaic.server.builder.tile.builders.search.roundedSearchBarClearIcon
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 
 object ExpandedFullScreenSearchBarTileDetailBuilder : TileDetailBuilder {
@@ -88,7 +89,7 @@ object ExpandedFullScreenSearchBarTileDetailBuilder : TileDetailBuilder {
                     clearIconStyle = roundedSearchBarClearIcon(),
                     style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
-                        SimpleText(text = "Suggestion")
+                        SimpleText(text = "Suggestion", style = { padding(horizontal = 16, vertical = 12) })
                     }
                 )
             }
@@ -102,17 +103,28 @@ object ExpandedFullScreenSearchBarTileDetailBuilder : TileDetailBuilder {
                     dividerColor = color(themeColorTertiary()),
                     style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
-                        SimpleText(text = "Suggestion")
+                        SimpleText(text = "Suggestion", style = { padding(horizontal = 16, vertical = 12) })
                     }
                 )
             }
 
             ShowroomSectionTitle("expanded, enabled")
-            ShowroomDemoCard(title = "Starts expanded") {
+            ShowroomDemoCard(title = "expanded = true opens the full-screen surface: the button sets it from the server, Escape closes it") {
+                Button(
+                    text = "Open the search bar",
+                    events = {
+                        UpdateTiles(
+                            trigger = EventTriggers.onClick(),
+                            updates = {
+                                update(tileId = "expandedfullscreensearchbar_expanded_demo", updateData = inlineTileUpdateData("expanded" to true))
+                            }
+                        )
+                    }
+                )
                 ExpandedFullScreenSearchBar(
+                    id = "expandedfullscreensearchbar_expanded_demo",
                     query = "ap",
                     placeholder = "Search",
-                    expanded = true,
                     style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
                         SimpleText(text = "Apple", style = { padding(horizontal = 16, vertical = 12) })
@@ -140,7 +152,7 @@ object ExpandedFullScreenSearchBarTileDetailBuilder : TileDetailBuilder {
                     dismissOnClickOutside = false,
                     style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
-                        SimpleText(text = "Suggestion")
+                        SimpleText(text = "Suggestion", style = { padding(horizontal = 16, vertical = 12) })
                     }
                 )
             }
@@ -154,7 +166,7 @@ object ExpandedFullScreenSearchBarTileDetailBuilder : TileDetailBuilder {
                     events = { DisplaySnackbar(trigger = EventTriggers.onQueryChanged(), message = "Query changed") },
                     style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
-                        SimpleText(text = "Suggestion")
+                        SimpleText(text = "Suggestion", style = { padding(horizontal = 16, vertical = 12) })
                     }
                 )
             }
@@ -168,8 +180,8 @@ object ExpandedFullScreenSearchBarTileDetailBuilder : TileDetailBuilder {
                     leadingIcon = { Icon(icon = icon("search")) },
                     style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
-                        SimpleText(text = "Apple")
-                        SimpleText(text = "Banana")
+                        SimpleText(text = "Apple", style = { padding(horizontal = 16, vertical = 12) })
+                        SimpleText(text = "Banana", style = { padding(horizontal = 16, vertical = 12) })
                     }
                 )
                 """

@@ -17,9 +17,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import dev.catbit.material_symbols.MaterialSymbolStyle
 import dev.catbit.mosaic.client.extensions.toComposeColor
@@ -94,6 +101,7 @@ object ExpandedFullScreenSearchBarTileRenderer : TileRenderer<ExpandedFullScreen
 
             LaunchedEffect(state) {
                 snapshotFlow { state.currentValue }
+                    .drop(1)
                     .collect { value ->
                         val target = value == SearchBarValue.Expanded
                         if (target != currentlyExpanded) {
@@ -103,9 +111,19 @@ object ExpandedFullScreenSearchBarTileRenderer : TileRenderer<ExpandedFullScreen
             }
 
             val colors = resolveColors(containerColor, dividerColor)
+            val collapseScope = rememberCoroutineScope()
+            val closesOnEscape = dismissOnBackPress ?: true
             val inputField: @Composable () -> Unit = {
                 SearchBarDefaults.InputField(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onPreviewKeyEvent { event ->
+                            val escape = closesOnEscape && event.type == KeyEventType.KeyDown && event.key == Key.Escape
+                            if (escape && state.currentValue == SearchBarValue.Expanded) {
+                                collapseScope.launch { state.animateToCollapsed() }
+                            }
+                            escape && state.currentValue == SearchBarValue.Expanded
+                        },
                     textFieldState = textFieldState,
                     searchBarState = state,
                     onSearch = { triggerEvent(trigger = EventTriggers.onSearch(), data = it) },

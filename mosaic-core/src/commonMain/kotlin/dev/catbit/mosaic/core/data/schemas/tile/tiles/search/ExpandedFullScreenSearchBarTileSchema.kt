@@ -43,7 +43,7 @@ import kotlinx.serialization.Serializable
  *
  * **Full-screen surface:** [collapsedShape] is the shape of the bar while collapsed (`SearchBarDefaults.inputFieldShape`
  * when `null`); [dismissOnBackPress] and [dismissOnClickOutside] are the matching `DialogProperties` of the expanded
- * surface (`true` when `null`).
+ * surface (`true` when `null`); [dismissOnBackPress] also covers the Escape key on the field.
  */
 @Immutable
 @Triggers(
