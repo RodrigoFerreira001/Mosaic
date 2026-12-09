@@ -2129,7 +2129,7 @@ Renders a Material 3 `ModalNavigationDrawer`: a drawer that slides over the cont
 | `drawerContent` | `List<TileSchema>` | `required` | Declares the tiles inside the drawer sheet, typically `NavigationDrawerItem`s. |
 | `content` | `List<TileSchema>` | `required` | Declares the tiles of the screen content. |
 | `opened` | `Boolean?` | `null` | Whether the drawer is open. Defaults to `null`, which is closed. |
-| `gesturesEnabled` | `Boolean?` | `null` | `false` turns the swipe gestures off. Defaults to `null`, which is `true`. |
+| `gesturesEnabled` | `Boolean?` | `null` | `false` turns the swipe gestures and the tap on the scrim off, so the user can no longer close the drawer and only a server update of `opened` (or a control inside the sheet) does. Defaults to `null`, which is `true`. |
 | `scrimColor` | `ColorSchema?` | `null` | Color over the content while open. Defaults to the Compose scrim. |
 | `drawerShape` | `ShapeSchema?` | `null` | Shape of the drawer sheet. Defaults to the Compose default of this drawer. |
 | `drawerContainerColor` | `ColorSchema?` | `null` | Container color of the sheet. Defaults to the Compose default. |
@@ -2152,7 +2152,7 @@ ModalNavigationDrawer(
 
 **Triggers fired:** `OnDrawerOpenEventTrigger` — when the drawer opens. `OnDrawerCloseEventTrigger` — when the drawer closes.
 
-**Notes:** `drawerContent` are the tiles drawn inside the drawer sheet, in a column (typically `NavigationDrawerItem` tiles), and `content` the tiles of the screen content next to the drawer, in a column. `opened` tells whether the drawer is open (closed when `null`). A swipe, a tap outside or a server update of `opened` moves the drawer, the client keeps the state without a round trip, and every change after the first composition fires the triggers below. `gesturesEnabled` `false` turns the swipe gestures off (`true` when `null`). `drawerShape`, `drawerContainerColor`, `drawerContentColor` and `drawerTonalElevation` style the `ModalDrawerSheet`; `scrimColor` is the color over the content while the drawer is open (the Compose scrim when `null`). each left `null` keeps the Compose default of this drawer. 
+**Notes:** `drawerContent` are the tiles drawn inside the drawer sheet, in a column (typically `NavigationDrawerItem` tiles), and `content` the tiles of the screen content next to the drawer, in a column. `opened` tells whether the drawer is open (closed when `null`). A swipe, a tap outside or a server update of `opened` moves the drawer, the client keeps the state without a round trip, and every change after the first composition fires the triggers below. `gesturesEnabled` `false` turns the swipe gestures and the tap on the scrim off (`true` when `null`), so the user can no longer close the drawer and only a server update of `opened` (or a control inside the sheet) does. `drawerShape`, `drawerContainerColor`, `drawerContentColor` and `drawerTonalElevation` style the `ModalDrawerSheet`; `scrimColor` is the color over the content while the drawer is open (the Compose scrim when `null`). Each left `null` keeps the Compose default of this drawer. 
 
 ### `DismissibleNavigationDrawer`
 

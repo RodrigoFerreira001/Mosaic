@@ -13,9 +13,12 @@ import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorOnTertiaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
 import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
+import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
+import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.server.builder.icon.icon
 import dev.catbit.mosaic.server.builder.style.roundedCornerShape
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
 import dev.catbit.mosaic.server.builder.tile.builders.navigation.DismissibleNavigationDrawer
 import dev.catbit.mosaic.server.builder.tile.builders.navigation.NavigationDrawerItem
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
@@ -47,6 +50,7 @@ object DismissibleNavigationDrawerTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("gesturesEnabled")
             ShowroomDemoCard(title = "Swipe gestures off") {
                 DismissibleNavigationDrawer(
+                    id = "dismissible_swipe_demo",
                     opened = false,
                     gesturesEnabled = false,
                     style = { size(width = fillHorizontally(), height = fixedVertically(320)) },
@@ -55,7 +59,29 @@ object DismissibleNavigationDrawerTileDetailBuilder : TileDetailBuilder {
                         NavigationDrawerItem(label = "Sent", selected = false, icon = icon("send"))
                         NavigationDrawerItem(label = "Trash", selected = false, icon = icon("delete"))
                     },
-                    content = { SimpleText(text = "Swipe is off", style = { padding(horizontal = 16, vertical = 16) }) }
+                    content = {
+                        SimpleText(text = "Swipe is off, use the buttons", style = { padding(horizontal = 16, vertical = 16) })
+                        Button(
+                            text = "Open drawer",
+                            style = { padding(horizontal = 16, vertical = 8) },
+                            events = {
+                                UpdateTiles(
+                                    trigger = EventTriggers.onClick(),
+                                    updates = { update(tileId = "dismissible_swipe_demo", updateData = inlineTileUpdateData("opened" to true)) }
+                                )
+                            }
+                        )
+                        Button(
+                            text = "Close drawer",
+                            style = { padding(horizontal = 16, vertical = 8) },
+                            events = {
+                                UpdateTiles(
+                                    trigger = EventTriggers.onClick(),
+                                    updates = { update(tileId = "dismissible_swipe_demo", updateData = inlineTileUpdateData("opened" to false)) }
+                                )
+                            }
+                        )
+                    }
                 )
             }
 
@@ -78,17 +104,43 @@ object DismissibleNavigationDrawerTileDetailBuilder : TileDetailBuilder {
 
             ShowroomSectionTitle("Triggers")
             ShowroomNote("OnDrawerOpen and OnDrawerClose fire when the drawer opens and closes.")
-            ShowroomDemoCard(title = "Closing shows a snackbar") {
+            ShowroomDemoCard(title = "Opening and closing show a snackbar") {
                 DismissibleNavigationDrawer(
+                    id = "dismissible_trigger_demo",
                     opened = true,
-                    events = { DisplaySnackbar(trigger = EventTriggers.onDrawerClose(), message = "Drawer closed") },
+                    events = {
+                        DisplaySnackbar(trigger = EventTriggers.onDrawerOpen(), message = "Drawer opened")
+                        DisplaySnackbar(trigger = EventTriggers.onDrawerClose(), message = "Drawer closed")
+                    },
                     style = { size(width = fillHorizontally(), height = fixedVertically(320)) },
                     drawerContent = {
                         NavigationDrawerItem(label = "Inbox", selected = true, icon = icon("inbox"))
                         NavigationDrawerItem(label = "Sent", selected = false, icon = icon("send"))
                         NavigationDrawerItem(label = "Trash", selected = false, icon = icon("delete"))
                     },
-                    content = { SimpleText(text = "Close the drawer", style = { padding(horizontal = 16, vertical = 16) }) }
+                    content = {
+                        SimpleText(text = "Close the drawer, then open it again", style = { padding(horizontal = 16, vertical = 16) })
+                        Button(
+                            text = "Open drawer",
+                            style = { padding(horizontal = 16, vertical = 8) },
+                            events = {
+                                UpdateTiles(
+                                    trigger = EventTriggers.onClick(),
+                                    updates = { update(tileId = "dismissible_trigger_demo", updateData = inlineTileUpdateData("opened" to true)) }
+                                )
+                            }
+                        )
+                        Button(
+                            text = "Close drawer",
+                            style = { padding(horizontal = 16, vertical = 8) },
+                            events = {
+                                UpdateTiles(
+                                    trigger = EventTriggers.onClick(),
+                                    updates = { update(tileId = "dismissible_trigger_demo", updateData = inlineTileUpdateData("opened" to false)) }
+                                )
+                            }
+                        )
+                    }
                 )
             }
 

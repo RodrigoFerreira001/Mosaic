@@ -22,10 +22,10 @@ import kotlinx.serialization.Serializable
  *
  * **Open state:** [opened] tells whether the drawer is open (closed when `null`). A swipe, a tap outside or a server
  * update of [opened] moves the drawer, the client keeps the state without a round trip, and every change after the
- * first composition fires the triggers below. [gesturesEnabled] `false` turns the swipe gestures off (`true` when `null`).
+ * first composition fires the triggers below. [gesturesEnabled] `false` turns the swipe gestures and the tap on the scrim off (`true` when `null`), so the user can no longer close the drawer and only a server update of [opened] (or a control inside the sheet) does.
  *
  * **Sheet appearance:** [drawerShape], [drawerContainerColor], [drawerContentColor] and [drawerTonalElevation] style
- * the `ModalDrawerSheet`; [scrimColor] is the color over the content while the drawer is open (the Compose scrim when `null`). each left `null` keeps the Compose default of this drawer.
+ * the `ModalDrawerSheet`; [scrimColor] is the color over the content while the drawer is open (the Compose scrim when `null`). Each left `null` keeps the Compose default of this drawer.
  *
 
  * **Triggers dispatched:**
