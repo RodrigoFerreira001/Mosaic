@@ -72,11 +72,13 @@ with the full Compose API from the first day.
 
 - [x] `parity-structure` (done): HorizontalDivider, VerticalDivider, Surface, ListItem and SegmentedListItem. `Spacer` has no tile on purpose: an empty `Box` with `size(...)` or a weight covers it.
 - [x] `parity-value-controls` (done): Slider, RangeSlider and TriStateCheckbox, with the `OnValueChanged` and `OnValueChangeFinished` triggers. `SecureTextField` is pending the developer's decision: it has the same purpose as `TextField` with a password transformation.
-- [ ] SegmentedButton, ExtendedFloatingActionButton, toggle icon buttons
-  (`IconToggleButton` and its filled, tonal and outlined variants), toggle buttons and ButtonGroup, DateRangePicker, LoadingIndicator.
-- [ ] Dialogs, sheets and drawers as tiles, Scaffold, SplitButton, vertical pagers and
-  lazy grids, extra carousels, TimeInput, native SearchBar.
-- [ ] Expressive: ShortNavigationBar, WideNavigationRail (the `ModalWideNavigationRail` rows of the `NavigationRail` matrix entry), FlexibleBottomAppBar, wavy progress, FloatingActionButtonMenu.
+- [x] `parity-front-b-rest` (done): the rest of front B in one change.
+  - Buttons and indicators: `ExtendedFloatingActionButton`, `IconToggleButton`, `ToggleButton`, `ButtonGroup`, `SingleChoiceSegmentedButtonRow`, `MultiChoiceSegmentedButtonRow`, `DateRangePicker`, `LoadingIndicator` and `ContainedLoadingIndicator`.
+  - Navigation, collections and search: `NavigationDrawerItem` and the Modal, Dismissible and Permanent drawers, `SplitButton`, `VerticalPager`, the four lazy grids, `HorizontalCenteredHeroCarousel`, `TimeInput`, `DockedSearchBar` and `ExpandedFullScreenSearchBar`.
+  - Expressive: `ShortNavigationBar`, `WideNavigationRail`, `FlexibleBottomAppBar`, `CircularWavyProgressIndicator`, `LinearWavyProgressIndicator` and `FloatingActionButtonMenu`.
+  - The tile count went from 57 to 86.
+- **Not built on purpose** (recorded in the parity matrix): `AlertDialog`, `ModalBottomSheet` and `BottomSheetScaffold` (the `Display*` events cover them), `Scaffold`, and `Spacer`.
+- [ ] `SecureTextField`: pending the developer's decision, it has the same purpose as `TextField` with a password transformation.
 
 ### C. Observability of the logger
 
