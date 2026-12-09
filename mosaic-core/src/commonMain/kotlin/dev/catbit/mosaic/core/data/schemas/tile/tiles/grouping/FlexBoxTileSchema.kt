@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
 import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableList
 
 /**
- * Renders a Compose `FlexBox` (experimental flexbox layout) hosting [tiles] with CSS-flexbox
+ * Renders a Compose `FlexBox` (flexbox layout) hosting [tiles] with CSS-flexbox
  * semantics. Every schema enum maps one-to-one onto the corresponding Compose flex value:
  * [direction] → main axis and its reversal, [justifyContent] → distribution along the main axis,
  * [alignItems] → alignment on the cross axis of a single line, [alignContent] → distribution of

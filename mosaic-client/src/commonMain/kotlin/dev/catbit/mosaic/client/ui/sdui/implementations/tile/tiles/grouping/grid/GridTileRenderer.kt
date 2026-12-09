@@ -1,6 +1,5 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.grid
 
-import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.GridFlow
@@ -26,7 +25,6 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
 @OptIn(ExperimentalLayoutApi::class)
 object GridTileRenderer : TileRenderer<GridTileSchema> {
 
-    @OptIn(ExperimentalGridApi::class)
     @Composable
     override fun TileRenderingScope.Render(tileSchema: GridTileSchema) {
 

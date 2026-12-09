@@ -1,7 +1,5 @@
 package dev.catbit.mosaic.client.ui.modifiers
 
-import androidx.compose.foundation.layout.ExperimentalFlexBoxApi
-import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlexAlignSelf
 import androidx.compose.foundation.layout.FlexBasis
@@ -43,7 +41,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
  * @param size the schema to resolve.
  * @return a `Modifier` applying the resolved width and height behavior.
  */
-@OptIn(ExperimentalFlexBoxApi::class, ExperimentalGridApi::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Modifier.size(size: SizeSchema): Modifier {
 

@@ -1,6 +1,5 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.flex_box
 
-import androidx.compose.foundation.layout.ExperimentalFlexBoxApi
 import androidx.compose.foundation.layout.FlexAlignContent
 import androidx.compose.foundation.layout.FlexAlignItems
 import androidx.compose.foundation.layout.FlexBox
@@ -23,7 +22,6 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingS
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.FlexBoxTileSchema
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
 
-@OptIn(ExperimentalFlexBoxApi::class)
 object FlexBoxTileRenderer : TileRenderer<FlexBoxTileSchema> {
 
     @Composable

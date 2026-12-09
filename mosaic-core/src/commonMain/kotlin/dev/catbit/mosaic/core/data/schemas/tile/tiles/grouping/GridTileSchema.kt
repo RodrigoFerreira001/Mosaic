@@ -14,7 +14,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
 import kotlinx.collections.immutable.persistentListOf
 
 /**
- * Renders a Compose `Grid` (experimental CSS-grid-like layout) hosting [tiles]. [columns] and
+ * Renders a Compose `Grid` (CSS-grid-like layout) hosting [tiles]. [columns] and
  * [rows] declare the track template, each track being one of:
  * [GridTrackSchema.Fixed] (dp), [GridTrackSchema.Fraction] (fraction of the available space),
  * [GridTrackSchema.Flexible] (`fr` unit), [GridTrackSchema.Auto], [GridTrackSchema.MaxContent]

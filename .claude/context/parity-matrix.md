@@ -1,6 +1,6 @@
 # Parity matrix
 
-Material 3 version: `material3-1.12.0-alpha03` (`org.jetbrains.compose.material3:material3`), Compose Multiplatform `1.12.2`. Signatures for the Material 3 composables were read from the `material3-1.12.0-alpha03` sources jar. Composables marked **unverified** belong to foundation, foundation-layout, ui or Coil, whose sources were not read; their parameter lists come from the public API as known and must be re-checked before the owning `parity-*` change.
+Material 3 version: `material3-1.12.0-alpha03` (`org.jetbrains.compose.material3:material3`), Compose Multiplatform `1.13.0` (material3 was kept at `1.12.0-alpha03` when Compose moved from `1.12.2`). Signatures for the Material 3 composables were read from the `material3-1.12.0-alpha03` sources jar. Composables marked **unverified** belong to foundation, foundation-layout, ui or Coil, whose sources were not read; their parameter lists come from the public API as known and must be re-checked before the owning `parity-*` change.
 
 Status per parameter: `mapped` (reachable from the schema, field named), `missing` (serializable, not carried yet, planned change named), `not-serializable` (category from the catalog below).
 
@@ -99,7 +99,7 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
 | **Total (86 tiles)** | | 944 | 62 | 105 | |
 
-Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` are experimental APIs whose real signature may differ from the listed `config` lambda.
+Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` need no opt-in since Compose Multiplatform `1.13.0`; their real signature may still differ from the listed `config` lambda, because the foundation sources were not read.
 
 ## Button
 

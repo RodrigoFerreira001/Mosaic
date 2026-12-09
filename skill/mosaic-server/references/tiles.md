@@ -1480,7 +1480,7 @@ Carousel(type = multiBrowse(preferredItemWidth = 280)) {
 
 ### `FlexBox`
 
-Renders a Compose `FlexBox` (experimental) hosting `tiles` with CSS-flexbox semantics.
+Renders a Compose `FlexBox` hosting `tiles` with CSS-flexbox semantics.
 
 **Parameters:**
 
@@ -1537,7 +1537,7 @@ FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(8)) {
 
 ### `Grid`
 
-Renders a Compose `Grid` (experimental, CSS-grid-like) hosting `tiles`. `columns`/`rows` declare the track template.
+Renders a Compose `Grid` (CSS-grid-like) hosting `tiles`. `columns`/`rows` declare the track template.
 
 **Parameters:**
 
