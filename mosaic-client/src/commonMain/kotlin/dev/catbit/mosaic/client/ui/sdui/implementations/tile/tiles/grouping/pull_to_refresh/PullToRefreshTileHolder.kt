@@ -15,6 +15,8 @@ class PullToRefreshTileHolder(
     private val indicator: TileHolder<*>? = null
 ) : TileHolder<PullToRefreshTileSchema>() {
 
+    override fun isDirty(): Boolean = super.isDirty() || indicator?.isDirty() == true
+
     override fun getTileSchema() = tile.copy(
         tiles = tiles.immutableMapTo { it.get() },
         events = events.immutableMapTo { it.get() },

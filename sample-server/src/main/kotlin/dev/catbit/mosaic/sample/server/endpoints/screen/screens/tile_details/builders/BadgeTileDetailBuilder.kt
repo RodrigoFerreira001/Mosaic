@@ -42,7 +42,7 @@ object BadgeTileDetailBuilder : TileDetailBuilder {
 
             ShowroomSectionTitle("Interactive demo")
             ShowroomDemoCard(title = "Toggle between dot and pill with a real count") {
-                Badge(id = "badge_demo", content = null)
+                IconButton(icon = icon("notifications"), badge = { Badge(id = "badge_demo", content = null) })
                 Row(arrangement = arrangeHorizontallySpacedBy(8)) {
                     Button(
                         text = "Dot",
