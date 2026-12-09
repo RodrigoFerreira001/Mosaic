@@ -15,6 +15,7 @@ import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorErrorContainer
 import dev.catbit.mosaic.server.builder.color.themeColorInverseOnSurface
 import dev.catbit.mosaic.server.builder.color.themeColorInverseSurface
+import dev.catbit.mosaic.server.builder.color.themeColorOnPrimary
 import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorOnSurface
 import dev.catbit.mosaic.server.builder.color.themeColorOnSurfaceVariant
@@ -442,7 +443,7 @@ private val styleTopics = listOf(
                     },
                     alignment = alignToCenter()
                 ) {
-                    SimpleText(text = "alpha 1f", typography = typographyLabelSmall())
+                    SimpleText(text = "alpha 1f", typography = typographyLabelSmall(), color = color(themeColorOnPrimary()))
                 }
                 Box(
                     style = {
