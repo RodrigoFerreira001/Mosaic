@@ -28,12 +28,12 @@ object LazyHorizontalGridTileDetailBuilder : TileDetailBuilder {
             )
 
             ShowroomSectionTitle("rows")
-            ShowroomDemoCard(title = "Two fixed lines") {
+            ShowroomDemoCard(title = "Two fixed lines, 40 cells: scroll sideways") {
                 LazyHorizontalGrid(
                     rows = fixedGridCells(2),
                     style = { size(width = fillHorizontally(), height = fixedVertically(200)) }
                 ) {
-                    repeat(8) { i -> HorizontalGridDemoCell(i) }
+                    repeat(40) { i -> HorizontalGridDemoCell(i) }
                 }
             }
 
