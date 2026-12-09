@@ -50,7 +50,7 @@ private val tileCatalogEntries = listOf(
     CatalogEntry("RichText", "format_color_text", "Text", "Text with mixed styling: per-range styles, paragraph formats, superscripts, links that fire events, and inline icons."),
     CatalogEntry("Button", "smart_button", "Buttons", "Material 3 button in five visual styles — filled, elevated, tonal, outlined, or text."),
     CatalogEntry("IconButton", "touch_app", "Buttons", "Compact button with a single icon, in four Material 3 style variations."),
-    CatalogEntry("FloatingActionButton", "add_circle", "Buttons", "Circular FAB with a single icon, in standard, medium, or large size, for the screen's primary action."),
+    CatalogEntry("FloatingActionButton", "add_circle", "Buttons", "Circular FAB with a single icon, in small, standard, medium, or large size, for the screen's primary action."),
     CatalogEntry("AssistChip", "label", "Chips", "Chip for smart, automated actions that span multiple apps, with optional icons."),
     CatalogEntry("FilterChip", "filter_alt", "Chips", "Chip with a toggleable selected state, used to filter a list's content."),
     CatalogEntry("InputChip", "input", "Chips", "Chip that represents a discrete piece of information chosen by the user, such as a tag or contact."),

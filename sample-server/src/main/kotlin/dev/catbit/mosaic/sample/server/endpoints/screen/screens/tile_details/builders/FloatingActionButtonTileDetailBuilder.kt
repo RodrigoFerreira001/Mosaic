@@ -45,7 +45,7 @@ object FloatingActionButtonTileDetailBuilder : TileDetailBuilder {
     override fun TileSchemaBuilderScope.buildDetail(tileName: String) {
         ShowroomScaffold {
             ShowroomHero(
-                description = "A Material 3 FAB showing a single icon, in three sizes — a screen's primary, " +
+                description = "A Material 3 FAB showing a single icon, in four sizes (small, standard, medium, large) — a screen's primary, " +
                     "most persistent action. Use it for the screen's most prominent action (e.g. compose, add, " +
                     "create), which should stay reachable even while the screen scrolls. Unlike Button, the " +
                     "FAB only has an icon — no text label — and it has no enabled/loading state: Material 3 " +
