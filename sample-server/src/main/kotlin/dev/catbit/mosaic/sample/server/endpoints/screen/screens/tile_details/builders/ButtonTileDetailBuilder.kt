@@ -11,6 +11,8 @@ import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.Til
 import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
 import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
+import dev.catbit.mosaic.server.builder.event.builders.time.StartCountdownTimer
+import dev.catbit.mosaic.server.builder.event.builders.time.seconds
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorError
 import dev.catbit.mosaic.server.builder.color.themeColorOnTertiary
@@ -95,6 +97,23 @@ object ButtonTileDetailBuilder : TileDetailBuilder {
                     events = {
                         UpdateTiles(
                             trigger = EventTriggers.onClick(),
+                            events = {
+                                StartCountdownTimer(
+                                    trigger = EventTriggers.onSuccess(),
+                                    timerData = seconds(initial = 2, step = 1),
+                                    events = {
+                                        UpdateTiles(
+                                            trigger = EventTriggers.onTimeFinish(),
+                                            updates = {
+                                                update(
+                                                    tileId = "button_loading_demo",
+                                                    updateData = inlineTileUpdateData("loading" to false)
+                                                )
+                                            }
+                                        )
+                                    }
+                                )
+                            },
                             updates = {
                                 update(
                                     tileId = "button_loading_demo",
