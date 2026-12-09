@@ -24,6 +24,7 @@ import dev.catbit.mosaic.server.builder.tile.builders.grouping.Box
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Grid
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.gridColumnFixed
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.gridColumnFlexible
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.gridColumnFraction
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.gridRowAuto
 import dev.catbit.mosaic.server.builder.tile.builders.image.Icon
@@ -45,10 +46,10 @@ object GridTileDetailBuilder : TileDetailBuilder {
             )
 
             ShowroomSectionTitle("Real usage: a stats dashboard, mixed track types")
-            ShowroomDemoCard(title = "gridColumnFixed(56) icon rail + gridColumnFraction(1f) content, 3 rows of gridRowAuto()") {
+            ShowroomDemoCard(title = "gridColumnFixed(56) icon rail + gridColumnFlexible(1f) content (a fraction is a share of the whole width, so beside a fixed column it would overflow), 3 rows of gridRowAuto()") {
                 Grid(
                     style = { size(width = fillHorizontally(), height = wrapVertically()) },
-                    columns = listOf(gridColumnFixed(56), gridColumnFraction(1f)),
+                    columns = listOf(gridColumnFixed(56), gridColumnFlexible(1f)),
                     rows = listOf(gridRowAuto(), gridRowAuto(), gridRowAuto()),
                     columnGap = 12,
                     rowGap = 12
