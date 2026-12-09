@@ -26,7 +26,7 @@ import kotlinx.serialization.Serializable
  * empty and the clear button once it has text.
  *
  * **Appearance:** [containerColor] and [dividerColor] are the two colors of Compose's `SearchBarColors`,
- * [tonalElevation] and [shadowElevation] its elevations, and [enabled] `false` disables the input (`true` when
+ * [tonalElevation] and [shadowElevation] its elevations, and [enabled] `false` disables the input and its clear button (`true` when
  * `null`); each left `null` keeps the Compose default.
  *
  * **Suggestions:** [suggestions] is the block of child tiles shown in the expanded panel; the server sets [expanded]

@@ -115,7 +115,18 @@ object DockedSearchBarTileDetailBuilder : TileDetailBuilder {
                     expanded = true,
                     style = { size(width = fillHorizontally(), height = wrapVertically()) },
                     suggestions = {
-                        SimpleText(text = "Apple")
+                        SimpleText(text = "Apple", style = { padding(horizontal = 16, vertical = 12) })
+                    }
+                )
+            }
+            ShowroomDemoCard(title = "enabled = false: the field and its clear button ignore taps and typing") {
+                DockedSearchBar(
+                    query = "Disabled",
+                    placeholder = "Search",
+                    enabled = false,
+                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
+                    suggestions = {
+                        SimpleText(text = "Suggestion", style = { padding(horizontal = 16, vertical = 12) })
                     }
                 )
             }

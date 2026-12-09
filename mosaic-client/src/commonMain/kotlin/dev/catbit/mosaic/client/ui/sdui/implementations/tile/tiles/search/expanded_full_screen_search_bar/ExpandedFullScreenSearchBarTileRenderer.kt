@@ -113,7 +113,7 @@ object ExpandedFullScreenSearchBarTileRenderer : TileRenderer<ExpandedFullScreen
                     placeholder = placeholder?.let { { Text(it) } },
                     leadingIcon = leadingIcon?.let { { RenderChild(it) } },
                     trailingIcon = {
-                        TrailingSlot(query, clearIconStyle, trailingIcon) {
+                        TrailingSlot(query, clearIconStyle, trailingIcon, enabled ?: true) {
                             triggerEvent(EventTriggers.onQueryCleared())
                             triggerEvent(EventTriggers.onQueryChanged(), data = "")
                             dispatchEvent(ExpandedFullScreenSearchBarTileEvents.OnQueryCleared)
@@ -177,11 +177,12 @@ object ExpandedFullScreenSearchBarTileRenderer : TileRenderer<ExpandedFullScreen
         query: String,
         clearIconStyle: SearchBarTileSchema.Style,
         trailingIcon: dev.catbit.mosaic.core.data.schemas.tile.TileSchema?,
+        enabled: Boolean,
         onClear: () -> Unit
     ) {
         Box(contentAlignment = Alignment.Center) {
             AnimatedVisibility(visible = query.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
-                IconButton(modifier = Modifier.handPointer(), onClick = onClear) {
+                IconButton(modifier = Modifier.handPointer(), onClick = onClear, enabled = enabled) {
                     Icon(
                         name = "clear",
                         style = when (clearIconStyle) {
