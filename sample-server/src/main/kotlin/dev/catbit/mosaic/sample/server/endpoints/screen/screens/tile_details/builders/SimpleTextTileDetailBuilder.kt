@@ -45,6 +45,7 @@ import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Box
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
+import dev.catbit.mosaic.server.builder.placement.arrangeHorizontallySpacedBy
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Row
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 import dev.catbit.mosaic.server.builder.typography.typographyBodyLarge
@@ -76,8 +77,8 @@ object SimpleTextTileDetailBuilder : TileDetailBuilder {
                     "draws them. typography sets the base TextStyle; every other styling field (color, " +
                     "fontWeight, fontStyle, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight, " +
                     "autoSize) overrides a single property on top of that base, and is ignored when null. " +
-                    "It's the only text tile in Mosaic — no rich text, no markdown, no inline links, and no " +
-                    "triggers at all — wrap it in a Box or Card for tap handling."
+                    "It has no rich text, no markdown, no inline links and no triggers at all — wrap it in a " +
+                    "Box or Card for tap handling, or use RichText for mixed styling and links."
             )
 
             ShowroomSectionTitle("Interactive demo — server-driven updates")
@@ -88,7 +89,7 @@ object SimpleTextTileDetailBuilder : TileDetailBuilder {
                     typography = typographyHeadlineSmall(),
                     color = color(themeColorPrimary())
                 )
-                Row {
+                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
                     Button(
                         text = "Message 1",
                         events = {
