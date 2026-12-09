@@ -49,8 +49,8 @@ object LinearWavyProgressIndicatorTileDetailBuilder : TileDetailBuilder {
             }
 
             ShowroomSectionTitle("amplitude, wavelength, waveSpeed")
-            ShowroomDemoCard(title = "A taller, slower wave") {
-                LinearWavyProgressIndicator(progress = 0.6f, amplitude = 1f, wavelength = 48, waveSpeed = 10, style = { size(width = fillHorizontally(), height = wrapVertically()) })
+            ShowroomDemoCard(title = "A flatter wave (amplitude 0.3), longer and slower than the default") {
+                LinearWavyProgressIndicator(progress = 0.6f, amplitude = 0.3f, wavelength = 48, waveSpeed = 10, style = { size(width = fillHorizontally(), height = wrapVertically()) })
             }
 
             ShowroomSectionTitle("Code sample")

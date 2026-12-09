@@ -47,8 +47,8 @@ object CircularWavyProgressIndicatorTileDetailBuilder : TileDetailBuilder {
             }
 
             ShowroomSectionTitle("amplitude, wavelength, waveSpeed")
-            ShowroomDemoCard(title = "A taller, slower wave") {
-                CircularWavyProgressIndicator(progress = 0.6f, amplitude = 1f, wavelength = 24, waveSpeed = 10)
+            ShowroomDemoCard(title = "A flatter wave (amplitude 0.3), longer and slower than the default") {
+                CircularWavyProgressIndicator(progress = 0.6f, amplitude = 0.3f, wavelength = 24, waveSpeed = 10)
             }
 
             ShowroomSectionTitle("Code sample")

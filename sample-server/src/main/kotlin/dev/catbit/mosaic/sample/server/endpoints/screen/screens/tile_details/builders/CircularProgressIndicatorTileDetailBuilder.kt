@@ -90,7 +90,7 @@ object CircularProgressIndicatorTileDetailBuilder : TileDetailBuilder {
             }
 
             ShowroomSectionTitle("color, trackColor, strokeWidth, strokeCap")
-            ShowroomDemoCard(title = "Determinate and indeterminate with their own colors, a 10dp ring and a square cap") {
+            ShowroomDemoCard(title = "A determinate ring of 10dp with a square cap, and an indeterminate one of 6dp with a butt cap, each with its own colors") {
                 Row(arrangement = arrangeHorizontallySpacedBy(24)) {
                     CircularProgressIndicator(
                         progress = 0.65f,
