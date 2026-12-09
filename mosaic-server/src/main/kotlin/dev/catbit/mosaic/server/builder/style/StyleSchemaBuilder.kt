@@ -4,6 +4,9 @@ import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.AspectRatioSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.BackgroundSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BlurEdgeTreatmentSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BlurRadiusSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BlurSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ScaleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ShadowSchema
@@ -24,9 +27,9 @@ import dev.catbit.mosaic.server.builder.GenericBuilderScope
 /**
  * Receiver of every tile builder's `style = { }` lambda. Accumulates size, spacing, background,
  * border, clip, window-insets, alignment, match-parent-size, effect (`alpha`, `rotate`, `scale`, `translate`,
- * `shadow`) and layout (`aspectRatio`, `zIndex`) settings and compiles them into a
+ * `shadow`, `blur`) and layout (`aspectRatio`, `zIndex`) settings and compiles them into a
  * [StyleSchema] via [buildStyle]. Every setter (`size`, `margin`, `padding`, `background`, `border`,
- * `clip`, `windowInsets`, `align`, `matchParentSize`, `alpha`, `rotate`, `scale`, `translate`, `shadow`, `aspectRatio`,
+ * `clip`, `windowInsets`, `align`, `matchParentSize`, `alpha`, `rotate`, `scale`, `translate`, `shadow`, `blur`, `aspectRatio`,
  * `zIndex`) simply overwrites its own field — calling one twice keeps only the last value.
  */
 class StyleSchemaBuilderScope : GenericBuilderScope<StyleSchema, GenericBuilder<StyleSchema>>() {
@@ -50,6 +53,7 @@ class StyleSchemaBuilderScope : GenericBuilderScope<StyleSchema, GenericBuilder<
     private var shadow: ShadowSchema? = null
     private var aspectRatio: AspectRatioSchema? = null
     private var zIndex: Float? = null
+    private var blur: BlurSchema? = null
 
     /**
      * Sets the tile's width/height behavior.
@@ -359,6 +363,35 @@ class StyleSchemaBuilderScope : GenericBuilderScope<StyleSchema, GenericBuilder<
         spotColor: ColorSchema? = null
     ) {
         shadow = ShadowSchema(elevation = elevation, shape = shape, clip = clip, ambientColor = ambientColor, spotColor = spotColor)
+    }
+
+    /**
+     * Blurs the content of the tile, the Compose `Modifier.blur`: its background, border, text, images and children. It
+     * is a surface blur and does not blur what is behind the tile. It follows `alpha`, `rotate`, `scale` and
+     * `translate` and comes before the shadow, clip and background, so those are blurred too; the opacity is the style's
+     * `alpha`. On Android a uniform blur needs API 31 and a gradient needs API 33; below that the tile is drawn sharp.
+     *
+     * @param radius How strong the blur is, built with `uniformBlur(...)` or one of the `*BlurGradient(...)` helpers.
+     * @param edgeTreatment What happens at the edges, built with `rectangleBlurEdge()`, `unboundedBlurEdge()` or `shapeBlurEdge(...)`. Defaults to `null`, the Compose default, the tile's rectangle.
+     */
+    fun blur(
+        radius: BlurRadiusSchema,
+        edgeTreatment: BlurEdgeTreatmentSchema? = null
+    ) {
+        blur = BlurSchema(radius = radius, edgeTreatment = edgeTreatment)
+    }
+
+    /**
+     * Blurs the content of the tile by the same [radius] on both axes; the shorthand of `blur(uniformBlur(radius))`.
+     *
+     * @param radius Blur radius in dp.
+     * @param edgeTreatment What happens at the edges. Defaults to `null`, the tile's rectangle.
+     */
+    fun blur(
+        radius: Int,
+        edgeTreatment: BlurEdgeTreatmentSchema? = null
+    ) {
+        blur(radius = uniformBlur(radius), edgeTreatment = edgeTreatment)
     }
 
     /**
@@ -735,6 +768,7 @@ class StyleSchemaBuilderScope : GenericBuilderScope<StyleSchema, GenericBuilder<
         translate = translate,
         shadow = shadow,
         aspectRatio = aspectRatio,
-        zIndex = zIndex
+        zIndex = zIndex,
+        blur = blur
     )
 }

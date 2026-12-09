@@ -16,12 +16,13 @@ import kotlinx.serialization.Serializable
  * 5. [align] and [matchParentSize] — how the tile sits in its parent (see below)
  * 6. [zIndex] — drawing order among the siblings
  * 7. [alpha], [rotate], [scale] and [translate] — one graphics layer around the tile's box (see below)
- * 8. [shadow] — drawn before the clip and the background, so they stay inside its shape
- * 9. [clip] — shape clip applied before background, so the background respects the shape
- * 10. [background] — fill: solid color or gradient, with an optional alpha
- * 11. onClick (injected by tile, not part of this schema) — with the hand pointer on platforms that have a pointer
- * 12. [border] — drawn over the background, after clip
- * 13. [padding] — inner spacing between the border and content
+ * 8. [blur] — blurs everything that follows, so the shadow, clip, background, border and content of the tile
+ * 9. [shadow] — drawn before the clip and the background, so they stay inside its shape
+ * 10. [clip] — shape clip applied before background, so the background respects the shape
+ * 11. [background] — fill: solid color or gradient, with an optional alpha
+ * 12. onClick (injected by tile, not part of this schema) — with the hand pointer on platforms that have a pointer
+ * 13. [border] — drawn over the background, after clip
+ * 14. [padding] — inner spacing between the border and content
  *
  * **Position in the parent:** [align] and [matchParentSize] are the Compose `Modifier.align` and
  * `BoxScope.matchParentSize`, and like [SizeSchema.Behavior.Horizontal.Weight] they depend on the tile's
@@ -42,7 +43,8 @@ import kotlinx.serialization.Serializable
  * of a [BackgroundSchema], which only fades the fill, and when both are set the two multiply. [shadow] mirrors
  * `Modifier.shadow` (see [ShadowSchema]); [aspectRatio] mirrors `Modifier.aspectRatio` (see [AspectRatioSchema]) and
  * [zIndex] mirrors `Modifier.zIndex`: a higher value is drawn over a lower one among the children of the same parent,
- * with no effect on layout. An unset field changes nothing.
+ * with no effect on layout. [blur] mirrors `Modifier.blur` (see [BlurSchema]): a surface blur of the tile's own content,
+ * uniform or progressive, not a blur of what is behind it. An unset field changes nothing.
  *
  * **Notes:**
  * - [size] is the only mandatory field; all others are optional.
@@ -51,7 +53,7 @@ import kotlinx.serialization.Serializable
  *   no need to set both `clip` and a rounded `border.radius` to get rounded corners;
  *   `clip` alone is sufficient for a rounded background.
  * - `background` supports solid colors and linear/horizontal/vertical/radial/sweep gradients
- *   (see [BackgroundSchema]); blur is not implemented yet.
+ *   (see [BackgroundSchema]).
  */
 @Immutable
 @Serializable
@@ -71,7 +73,8 @@ data class StyleSchema(
     @SerialName("translate") val translate: TranslateSchema? = null,
     @SerialName("shadow") val shadow: ShadowSchema? = null,
     @SerialName("aspectRatio") val aspectRatio: AspectRatioSchema? = null,
-    @SerialName("zIndex") val zIndex: Float? = null
+    @SerialName("zIndex") val zIndex: Float? = null,
+    @SerialName("blur") val blur: BlurSchema? = null
 ) {
     companion object {
         fun default() = StyleSchema(

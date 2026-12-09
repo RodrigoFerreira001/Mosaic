@@ -1,8 +1,26 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.style
 
 import dev.catbit.mosaic.server.builder.color.themeColorSurfaceVariant
+import dev.catbit.mosaic.core.data.schemas.tile.style.RadiusSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
+import dev.catbit.mosaic.server.builder.style.blurStop
+import dev.catbit.mosaic.server.builder.style.dialogAppearance
 import dev.catbit.mosaic.server.builder.style.elevation
+import dev.catbit.mosaic.server.builder.tile.builders.image.AsyncImage
+import dev.catbit.mosaic.server.builder.tile.builders.image.cropContentScale
+import dev.catbit.mosaic.server.builder.tile.builders.image.urlImageModel
+import dev.catbit.mosaic.server.builder.style.horizontalBlurGradient
+import dev.catbit.mosaic.server.builder.style.radialBlurGradient
+import dev.catbit.mosaic.server.builder.style.rectangleBlurEdge
+import dev.catbit.mosaic.server.builder.style.shapeBlurEdge
+import dev.catbit.mosaic.server.builder.style.unboundedBlurEdge
+import dev.catbit.mosaic.server.builder.style.uniformBlur
+import dev.catbit.mosaic.server.builder.style.verticalBlurGradient
 import dev.catbit.mosaic.server.builder.style.StyleSchemaBuilderScope
+import dev.catbit.mosaic.server.builder.event.builders.overlays.dialog.DismissDialog
+import dev.catbit.mosaic.server.builder.event.builders.overlays.dialog.DisplayDialog
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.filledButton
 import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
@@ -37,6 +55,13 @@ import dev.catbit.mosaic.server.builder.color.themeColorTertiary
 import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorTertiaryFixed
 import dev.catbit.mosaic.server.builder.color.themeColorTertiaryFixedDim
+import dev.catbit.mosaic.server.builder.placement.alignToBottomEnd
+import dev.catbit.mosaic.server.builder.placement.alignToBottomStart
+import dev.catbit.mosaic.server.builder.placement.alignToTopStart
+import dev.catbit.mosaic.server.builder.typography.typographyBodyMedium
+import dev.catbit.mosaic.server.builder.typography.typographyDisplaySmall
+import dev.catbit.mosaic.server.builder.typography.typographyLabelLarge
+import dev.catbit.mosaic.server.builder.typography.typographyTitleMedium
 import dev.catbit.mosaic.server.builder.placement.alignToCenter
 import dev.catbit.mosaic.server.builder.placement.alignToTopEnd
 import dev.catbit.mosaic.server.builder.placement.alignVerticallyToCenter
@@ -69,7 +94,7 @@ import io.ktor.server.routing.RoutingCall
  * preview + code sample directly on the page background — not boxed into small uniform cards.
  *
  * Topics cover every field of `StyleSchema` (size, margin, padding, background, border, clip,
- * windowInsets, alpha, rotate, scale, translate, shadow, aspectRatio, zIndex) plus the adjacent concepts a `style { }` block interacts with: visibility, theme
+ * windowInsets, alpha, rotate, scale, translate, shadow, blur, aspectRatio, zIndex) plus the adjacent concepts a `style { }` block interacts with: visibility, theme
  * tokens and transitions.
  */
 private data class StyleTopic(
@@ -104,6 +129,10 @@ private fun TileSchemaBuilderScope.SwatchRow(vararg swatches: ColorSchema) {
         }
     }
 }
+
+private const val GLASS_DIALOG_ID = "glass-receive-dialog"
+
+private const val BLUR_PHOTO_URL = "https://picsum.photos/id/1015/960/540"
 
 private val styleTopics = listOf(
     StyleTopic(
@@ -1179,6 +1208,394 @@ private val styleTopics = listOf(
                         background(color(themeColorSecondaryContainer()))
                         shadowEffect()
                     }) {}
+                }
+            }
+        }
+    ),
+    StyleTopic(
+        title = "blur",
+        description = "blur(radius, edgeTreatment) is the Compose Modifier.blur: it softens what the tile draws " +
+            "itself (background, border, text, images and children) and never what is behind it. blur(8) is a " +
+            "uniform blur, uniformBlur(radius, radiusY) a directional one, and verticalBlurGradient, " +
+            "horizontalBlurGradient, linearBlurGradient and radialBlurGradient make a progressive blur from 2 to 16 " +
+            "blurStop(fraction, radius). It is applied after alpha, rotate, scale and translate, so the shadow, clip, " +
+            "background, border and children are all blurred, and its opacity is the style's alpha. The edge " +
+            "treatment is rectangleBlurEdge() (the default), unboundedBlurEdge() or shapeBlurEdge(shape). A uniform " +
+            "blur needs Android 12 and a gradient Android 13; below that the tile is drawn sharp. A gradient radius " +
+            "is capped at 150px, and a custom shader mask is not serializable.",
+        code = """
+            style = { blur(8) }
+            style = { blur(radius = uniformBlur(radius = 12, radiusY = 2)) }
+            style = { blur(radius = verticalBlurGradient(startRadius = 0, endRadius = 16)) }
+            style = {
+                blur(
+                    radius = verticalBlurGradient(
+                        listOf(blurStop(0f, 20), blurStop(0.3f, 0), blurStop(0.7f, 0), blurStop(1f, 20))
+                    ),
+                    edgeTreatment = unboundedBlurEdge()
+                )
+            }
+            style = { blur(radius = radialBlurGradient(startRadius = 0, endRadius = 16)) }
+            style = { blur(radius = uniformBlur(8), edgeTreatment = shapeBlurEdge(roundedCornerShape(all = 12))) }
+        """.trimIndent(),
+        demo = {
+            DemoLabel("sharp, then blur(8), then uniformBlur(12, radiusY = 2)")
+            Row(
+                style = { size(width = fillHorizontally(), height = fixedVertically(72)) },
+                arrangement = arrangeHorizontallySpacedBy(16)
+            ) {
+                listOf<StyleSchemaBuilderScope.() -> Unit>(
+                    {},
+                    { blur(8) },
+                    { blur(radius = uniformBlur(radius = 12, radiusY = 2)) }
+                ).forEach { effect ->
+                    Box(style = {
+                        size(width = weightHorizontally(1f), height = fillVertically())
+                        clip(roundedCornerShape(all = 8))
+                        background(color(themeColorSurfaceVariant()))
+                        effect()
+                    }) {
+                        Box(style = {
+                            size(width = fixedHorizontally(32), height = fixedVertically(32))
+                            margin(horizontal = 20, vertical = 20)
+                            clip(circleShape())
+                            background(color(themeColorPrimary()))
+                        }) {}
+                    }
+                }
+            }
+            DemoLabel("progressive: verticalBlurGradient(0 to 16), horizontalBlurGradient(16 to 0), radialBlurGradient(0 to 16)")
+            Row(
+                style = { size(width = fillHorizontally(), height = fixedVertically(96)) },
+                arrangement = arrangeHorizontallySpacedBy(16)
+            ) {
+                listOf(
+                    verticalBlurGradient(startRadius = 0, endRadius = 16),
+                    horizontalBlurGradient(startRadius = 16, endRadius = 0),
+                    radialBlurGradient(startRadius = 0, endRadius = 16)
+                ).forEach { radius ->
+                    Box(style = {
+                        size(width = weightHorizontally(1f), height = fillVertically())
+                        clip(roundedCornerShape(all = 8))
+                        background(color(themeColorTertiaryContainer()))
+                        blur(radius = radius, edgeTreatment = shapeBlurEdge(ShapeSchema.RoundedCornerRectangle(RadiusSchema(8, 8, 8, 8))))
+                    }) {
+                        Column(
+                            style = { size(width = fillHorizontally(), height = fillVertically()) },
+                            arrangement = arrangeVerticallySpacedBy(6)
+                        ) {
+                            repeat(4) {
+                                Box(style = {
+                                    size(width = fillHorizontally(), height = fixedVertically(12))
+                                    margin(horizontal = 10)
+                                    background(color(themeColorTertiary()))
+                                }) {}
+                            }
+                        }
+                    }
+                }
+            }
+            DemoLabel("a photo: sharp, blur(12), then blur(24) with unboundedBlurEdge()")
+            Row(
+                style = { size(width = fillHorizontally(), height = fixedVertically(120)) },
+                arrangement = arrangeHorizontallySpacedBy(16)
+            ) {
+                listOf<StyleSchemaBuilderScope.() -> Unit>(
+                    {},
+                    { blur(12) },
+                    { blur(radius = uniformBlur(24), edgeTreatment = unboundedBlurEdge()) }
+                ).forEach { effect ->
+                    Box(style = { size(width = weightHorizontally(1f), height = fillVertically()) }) {
+                        AsyncImage(
+                            model = urlImageModel(BLUR_PHOTO_URL),
+                            contentScale = cropContentScale(),
+                            style = {
+                                size(width = fillHorizontally(), height = fillVertically())
+                                margin(horizontal = 16, vertical = 16)
+                                effect()
+                            }
+                        )
+                    }
+                }
+            }
+            DemoLabel("progressive photo: the top is sharp and the blur grows toward the bottom, with a sharp label on top")
+            Box(style = { size(width = fillHorizontally(), height = fixedVertically(220)) }) {
+                AsyncImage(
+                    model = urlImageModel(BLUR_PHOTO_URL),
+                    contentScale = cropContentScale(),
+                    style = {
+                        size(width = fillHorizontally(), height = fillVertically())
+                        clip(roundedCornerShape(all = 16))
+                        blur(
+                            radius = verticalBlurGradient(
+                                listOf(blurStop(0f, 0), blurStop(0.5f, 0), blurStop(1f, 24))
+                            ),
+                            edgeTreatment = shapeBlurEdge(ShapeSchema.RoundedCornerRectangle(RadiusSchema(16, 16, 16, 16)))
+                        )
+                    }
+                )
+                SimpleText(
+                    text = "Progressive blur over a photo",
+                    typography = typographyTitleMedium(),
+                    color = color(themeColorOnSurface()),
+                    style = {
+                        align(alignToBottomStart())
+                        margin(horizontal = 16, vertical = 16)
+                    }
+                )
+            }
+            DemoLabel("a photo behind a sharp panel: horizontalBlurGradient(0 to 24) fades the photo toward the end")
+            Box(style = { size(width = fillHorizontally(), height = fixedVertically(140)) }) {
+                AsyncImage(
+                    model = urlImageModel(BLUR_PHOTO_URL),
+                    contentScale = cropContentScale(),
+                    style = {
+                        size(width = fillHorizontally(), height = fillVertically())
+                        clip(roundedCornerShape(all = 16))
+                        blur(radius = horizontalBlurGradient(startRadius = 0, endRadius = 24))
+                    }
+                )
+            }
+            DemoLabel("edge treatment on a blur(8): rectangle (default), unbounded, shape")
+            Row(
+                style = { size(width = fillHorizontally(), height = fixedVertically(72)) },
+                arrangement = arrangeHorizontallySpacedBy(16)
+            ) {
+                listOf(
+                    rectangleBlurEdge(),
+                    unboundedBlurEdge(),
+                    shapeBlurEdge(ShapeSchema.RoundedCornerRectangle(RadiusSchema(16, 16, 16, 16)))
+                ).forEach { edge ->
+                    Box(style = {
+                        size(width = weightHorizontally(1f), height = fillVertically())
+                        margin(horizontal = 8, vertical = 8)
+                        background(color(themeColorPrimary()))
+                        blur(radius = uniformBlur(8), edgeTreatment = edge)
+                    }) {}
+                }
+            }
+        }
+    ),
+    StyleTopic(
+        title = "Liquid glass card",
+        description = "A frosted-glass card in the iOS style, built only from style fields: the backdrop is a " +
+            "diagonal linearGradient with three radialGradient orbs softened by blur(unbounded), so their glow " +
+            "bleeds past their bounds. The card is a translucent linearGradient (white at 38% to 10% alpha) under " +
+            "clip, with a 1dp white border at 45% alpha and a blurred white highlight inside it that " +
+            "the clip keeps inside the shape. The pills inside reuse the same recipe with lower alpha and are clickable: Send shows a snackbar and Receive opens a dialog with the same glass look: its surface is transparent and the content carries the gradient, border and clip. blur is a " +
+            "surface blur: it softens what a tile draws, not what is behind it, so the frosted look comes from the " +
+            "alpha gradient over a soft backdrop rather than from blurring the backdrop through the card.",
+        code = """
+            Box(style = {
+                size(width = fillHorizontally(), height = fixedVertically(340))
+                clip(roundedCornerShape(all = 32))
+                background(linearGradient(
+                    0f to color(hex = "#1B1464"), 0.5f to color(hex = "#7B2FA8"), 1f to color(hex = "#F0546F"),
+                    start = offset(0, 0), end = offset(400, 340)
+                ))
+            }) {
+                Box(style = {
+                    size(width = fixedHorizontally(200), height = fixedVertically(200))
+                    align(alignToTopStart())
+                    background(radialGradient(listOf(color(r = 0.2f, g = 0.8f, b = 1f), color(r = 0.2f, g = 0.8f, b = 1f, alpha = 0f))))
+                    blur(radius = uniformBlur(32), edgeTreatment = unboundedBlurEdge())
+                }) {}
+
+                Box(style = {
+                    size(width = fillHorizontally(), height = wrapVertically())
+                    align(alignToCenter())
+                    margin(horizontal = 24)
+                    clip(roundedCornerShape(all = 28))
+                    background(linearGradient(
+                        0f to color(r = 1f, g = 1f, b = 1f, alpha = 0.38f),
+                        1f to color(r = 1f, g = 1f, b = 1f, alpha = 0.10f),
+                        start = offset(0, 0), end = offset(320, 240)
+                    ))
+                    border(color(r = 1f, g = 1f, b = 1f, alpha = 0.45f), thickness = 1, radius = radius(28, 28, 28, 28))
+                }) {
+                    Box(style = {
+                        size(width = fixedHorizontally(120), height = fixedVertically(120))
+                        align(alignToTopStart())
+                        clip(circleShape())
+                        background(color(r = 1f, g = 1f, b = 1f, alpha = 0.35f))
+                        blur(radius = uniformBlur(28), edgeTreatment = unboundedBlurEdge())
+                    }) {}
+                    Column(style = {
+                        size(width = fillHorizontally(), height = wrapVertically())
+                        padding(horizontal = 20, vertical = 20)
+                    }) {
+                        // title, balance and two pills with the same recipe at lower alpha
+                    }
+                }
+            }
+        """.trimIndent(),
+        demo = {
+            val white = { alpha: Float -> color(r = 1f, g = 1f, b = 1f, alpha = alpha) }
+            Box(
+                style = {
+                    size(width = fillHorizontally(), height = fixedVertically(340))
+                    clip(roundedCornerShape(all = 32))
+                    background(
+                        linearGradient(
+                            0f to color(hex = "#1B1464"),
+                            0.5f to color(hex = "#7B2FA8"),
+                            1f to color(hex = "#F0546F"),
+                            start = offset(0, 0),
+                            end = offset(400, 340)
+                        )
+                    )
+                }
+            ) {
+                listOf(
+                    Triple(alignToTopStart(), 200, color(r = 0.2f, g = 0.8f, b = 1f)),
+                    Triple(alignToBottomEnd(), 220, color(r = 1f, g = 0.55f, b = 0.2f)),
+                    Triple(alignToTopEnd(), 120, color(r = 1f, g = 0.9f, b = 0.3f))
+                ).forEach { (alignment, size, orb) ->
+                    Box(style = {
+                        size(width = fixedHorizontally(size), height = fixedVertically(size))
+                        align(alignment)
+                        background(
+                            radialGradient(
+                                listOf(
+                                    orb,
+                                    when (orb) {
+                                        is ColorSchema.Rgba -> color(r = orb.r, g = orb.g, b = orb.b, alpha = 0f)
+                                        else -> orb
+                                    }
+                                )
+                            )
+                        )
+                        blur(radius = uniformBlur(32), edgeTreatment = unboundedBlurEdge())
+                    }) {}
+                }
+                Box(
+                    style = {
+                        size(width = fillHorizontally(), height = wrapVertically())
+                        align(alignToCenter())
+                        margin(horizontal = 24)
+                        clip(roundedCornerShape(all = 28))
+                        background(
+                            linearGradient(
+                                0f to white(0.38f),
+                                1f to white(0.10f),
+                                start = offset(0, 0),
+                                end = offset(320, 240)
+                            )
+                        )
+                        border(white(0.45f), thickness = 1, radius = RadiusSchema(28, 28, 28, 28))
+                    }
+                ) {
+                    Box(style = {
+                        size(width = fixedHorizontally(120), height = fixedVertically(120))
+                        align(alignToTopStart())
+                        background(white(0.35f))
+                        clip(circleShape())
+                        blur(radius = uniformBlur(28), edgeTreatment = unboundedBlurEdge())
+                    }) {}
+                    Column(
+                        style = {
+                            size(width = fillHorizontally(), height = wrapVertically())
+                            padding(horizontal = 20, vertical = 20)
+                        },
+                        arrangement = arrangeVerticallySpacedBy(12)
+                    ) {
+                    SimpleText(
+                        text = "Liquid Glass",
+                        typography = typographyLabelLarge(),
+                        color = white(0.8f)
+                    )
+                    SimpleText(
+                        text = "R$ 2.480,50",
+                        typography = typographyDisplaySmall(),
+                        color = white(1f)
+                    )
+                    SimpleText(
+                        text = "Available balance",
+                        typography = typographyBodyMedium(),
+                        color = white(0.7f)
+                    )
+                    Row(
+                        style = { size(width = fillHorizontally(), height = fixedVertically(44)) },
+                        arrangement = arrangeHorizontallySpacedBy(12)
+                    ) {
+                        listOf("Send", "Receive").forEach { label ->
+                            Box(
+                                style = {
+                                    size(width = weightHorizontally(1f), height = fillVertically())
+                                    clip(roundedCornerShape(all = 22))
+                                    background(white(0.22f))
+                                    border(white(0.4f), thickness = 1, radius = RadiusSchema(22, 22, 22, 22))
+                                },
+                                events = {
+                                    if (label == "Send") {
+                                        DisplaySnackbar(
+                                            trigger = EventTriggers.onClick(),
+                                            message = "R$ 120,00 sent",
+                                            actionLabel = "Undo"
+                                        )
+                                    } else {
+                                        DisplayDialog(
+                                            trigger = EventTriggers.onClick(),
+                                            dialogId = GLASS_DIALOG_ID,
+                                            appearance = dialogAppearance(
+                                                shape = ShapeSchema.RoundedCornerRectangle(RadiusSchema(28, 28, 28, 28)),
+                                                containerColor = color(r = 1f, g = 1f, b = 1f, alpha = 0f),
+                                                tonalElevation = elevation(0)
+                                            ),
+                                            tiles = {
+                                                Column(
+                                                    style = {
+                                                        size(width = fillHorizontally(), height = wrapVertically())
+                                                        clip(roundedCornerShape(all = 28))
+                                                        background(
+                                                            linearGradient(
+                                                                0f to color(r = 0.48f, g = 0.18f, b = 0.66f, alpha = 0.78f),
+                                                                1f to color(r = 0.94f, g = 0.33f, b = 0.44f, alpha = 0.62f),
+                                                                start = offset(0, 0),
+                                                                end = offset(320, 240)
+                                                            )
+                                                        )
+                                                        border(white(0.45f), thickness = 1, radius = RadiusSchema(28, 28, 28, 28))
+                                                        padding(horizontal = 24, vertical = 24)
+                                                    },
+                                                    arrangement = arrangeVerticallySpacedBy(12)
+                                                ) {
+                                                    SimpleText(
+                                                        text = "Receive money",
+                                                        typography = typographyHeadlineSmall(),
+                                                        color = white(1f)
+                                                    )
+                                                    SimpleText(
+                                                        text = "Share your key so someone can send you R$ 120,00.",
+                                                        typography = typographyBodyMedium(),
+                                                        color = white(0.8f)
+                                                    )
+                                                    Button(
+                                                        text = "Done",
+                                                        buttonType = filledButton(),
+                                                        events = {
+                                                            DismissDialog(
+                                                                trigger = EventTriggers.onClick(),
+                                                                dialogId = GLASS_DIALOG_ID
+                                                            )
+                                                        }
+                                                    )
+                                                }
+                                            }
+                                        )
+                                    }
+                                },
+                                alignment = alignToCenter()
+                            ) {
+                                SimpleText(
+                                    text = label,
+                                    typography = typographyLabelLarge(),
+                                    color = white(1f)
+                                )
+                            }
+                        }
+                    }
+                    }
                 }
             }
         }

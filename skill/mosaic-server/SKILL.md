@@ -271,6 +271,8 @@ style = {
     scale(x = 1.2f)                         // y defaults to x; scale(x = 2f, y = 0.5f)
     translate(x = 20, y = 10)               // dp; moves what is drawn, a click lands where it is drawn
     shadow(elevation(8), roundedCornerShape(all = 12), clip = false)  // clip defaults to Compose's (cuts when elevation > 0)
+    blur(8)                                 // surface blur of the tile's own content (Modifier.blur); needs Android 12+, drawn sharp below
+    blur(radius = verticalBlurGradient(startRadius = 0, endRadius = 16), edgeTreatment = unboundedBlurEdge())  // progressive; Android 13+
     aspectRatio(ratio = 16f / 9f)           // after size(); ignored for ratio <= 0, with matchParentSize or two fixed sizes
     zIndex(1f)                              // drawn over lower values among the same parent's children
 }
@@ -1149,7 +1151,7 @@ matchParentSize()
 
 // Effects
 alpha(0.5f); rotate(45f); scale(x = 1.2f); translate(x = 20, y = 10)
-shadow(elevation(8)); aspectRatio(ratio = 1f); zIndex(1f)
+shadow(elevation(8)); blur(8); aspectRatio(ratio = 1f); zIndex(1f)
 ```
 
 > The cut-corner, percent and theme shape variants arrived in 2.0.0. A client older than 2.0.0 fails to decode a screen that uses one. Negative dp sizes resolve as `0` and percents are clamped to `0..100` on the client, so a wrong value never crashes rendering.

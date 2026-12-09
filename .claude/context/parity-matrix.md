@@ -4,7 +4,7 @@ Material 3 version: `material3-1.12.0-alpha03` (`org.jetbrains.compose.material3
 
 Status per parameter: `mapped` (reachable from the schema, field named), `missing` (serializable, not carried yet, planned change named), `not-serializable` (category from the catalog below).
 
-Parameters shared by every composable are listed once here and not repeated: `modifier` is `mapped` through `style` for every tile, with `alpha`, `rotate`, `scale`, `translate`, `shadow`, `aspectRatio`, `zIndex` and the hand cursor of a clickable tile carried by `StyleSchema` (`styledWith` is the one place that applies them); lambdas that report an interaction (`onClick`, `onValueChange`, ...) are `mapped` through `events` and the tile's triggers when the tile fires a trigger for them, otherwise `missing`.
+Parameters shared by every composable are listed once here and not repeated: `modifier` is `mapped` through `style` for every tile, with `alpha`, `rotate`, `scale`, `translate`, `shadow`, `blur`, `aspectRatio`, `zIndex` and the hand cursor of a clickable tile carried by `StyleSchema` (`styledWith` is the one place that applies them); lambdas that report an interaction (`onClick`, `onValueChange`, ...) are `mapped` through `events` and the tile's triggers when the tile fires a trigger for them, otherwise `missing`.
 
 ## Summary
 

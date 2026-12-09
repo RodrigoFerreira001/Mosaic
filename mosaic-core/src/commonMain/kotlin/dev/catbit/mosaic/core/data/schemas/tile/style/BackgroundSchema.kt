@@ -41,7 +41,7 @@ import kotlinx.serialization.Serializable
  * background(sweepGradient(listOf(color(...), color(...), color(...))))
  * ```
  *
- * **Note:** blur is not supported yet.
+ * **Blur:** the background has no blur of its own; a blur of the tile is the style's `blur` (see [BlurSchema]).
  */
 @Immutable
 @Serializable

@@ -45,6 +45,7 @@ fun Modifier.styledWith(
         .then(Modifier.position(style))
         .styleZIndex(style)
         .styleTransforms(style)
+        .styleBlur(style)
         .styleShadow(style)
         .thenIfNotNull(style.clip) { Modifier.clip(it.shape.toComposeShape()) }
         .thenIfNotNull(style.background) { Modifier.background(brush = it.toBrush(), alpha = it.alpha) }
