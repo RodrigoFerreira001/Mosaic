@@ -1,0 +1,160 @@
+package dev.catbit.mosaic.client.ui.sdui.foundation.navigation
+
+import androidx.navigation3.runtime.NavBackStack
+import dev.catbit.mosaic.client.ui.sdui.foundation.graph.ScreenNavKey
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.EntrySnapshot
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationSnapshot
+import kotlin.test.Test
+import kotlin.test.assertTrue
+import kotlin.test.assertSame
+import kotlin.test.assertFalse
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class NavigatorsHolderTest {
+
+    private fun controller(vararg ids: String): NavigationController {
+        val backStack = NavBackStack<ScreenNavKey>()
+        ids.forEach { backStack.add(ScreenNavKey(it)) }
+        return NavigationController(backStack)
+    }
+
+    private fun entry(screenId: String, instanceId: String = screenId) =
+        EntrySnapshot(screenId, emptyMap(), instanceId)
+
+    private fun NavigationController.ids() = backStack.map { it.id }
+
+    @Test
+    fun `snapshot captures the root and every nested navigator`() {
+        val holder = NavigatorsHolder()
+        holder.registerNavigator("root", controller("home"))
+        holder.registerNavigator("tabs", controller("about", "events"))
+
+        val snapshot = holder.snapshot()
+
+        assertEquals(listOf("home"), snapshot.root.map { it.screenId })
+        assertEquals(listOf("about", "events"), snapshot.nested.getValue("tabs").map { it.screenId })
+    }
+
+    @Test
+    fun `apply resets the root and a nested navigator that is registered`() {
+        val holder = NavigatorsHolder()
+        val root = controller("home")
+        val tabs = controller("about")
+        holder.registerNavigator("root", root)
+        holder.registerNavigator("tabs", tabs)
+
+        holder.apply(NavigationSnapshot(root = listOf(entry("a"), entry("b")), nested = mapOf("tabs" to listOf(entry("events")))))
+
+        assertEquals(listOf("a", "b"), root.ids())
+        assertEquals(listOf("events"), tabs.ids())
+    }
+
+    @Test
+    fun `a nested step for a navigator that does not exist yet is held until it asks`() {
+        val holder = NavigatorsHolder()
+        holder.registerNavigator("root", controller("home"))
+
+        holder.apply(NavigationSnapshot(root = listOf(entry("home")), nested = mapOf("tabs" to listOf(entry("events")))))
+
+        assertEquals(listOf("events"), holder.consumePending("tabs")?.map { it.screenId })
+        assertNull(holder.consumePending("tabs"))
+    }
+
+    @Test
+    fun `entries held for a navigator are dropped when the host leaves`() {
+        val holder = NavigatorsHolder()
+        holder.registerNavigator("root", controller("home"))
+        holder.apply(NavigationSnapshot(root = listOf(entry("home")), nested = mapOf("tabs" to listOf(entry("events")))))
+
+        holder.clearPending()
+
+        assertNull(holder.consumePending("tabs"))
+    }
+
+    @Test
+    fun `applying a new snapshot discards entries held by an older one`() {
+        val holder = NavigatorsHolder()
+        holder.registerNavigator("root", controller("home"))
+        holder.apply(NavigationSnapshot(root = listOf(entry("home")), nested = mapOf("tabs" to listOf(entry("events")))))
+
+        holder.apply(NavigationSnapshot(root = listOf(entry("other"))))
+
+        assertNull(holder.consumePending("tabs"))
+    }
+
+    @Test
+    fun `an unregistered navigator is no longer reset`() {
+        val holder = NavigatorsHolder()
+        val tabs = controller("about")
+        holder.registerNavigator("root", controller("home"))
+        holder.registerNavigator("tabs", tabs)
+        holder.unregisterNavigator("tabs")
+
+        holder.apply(NavigationSnapshot(root = listOf(entry("home")), nested = mapOf("tabs" to listOf(entry("events")))))
+
+        assertEquals(listOf("about"), tabs.ids())
+    }
+
+    @Test
+    fun `a replaced host does not unregister its successor`() {
+        val holder = NavigatorsHolder()
+        val old = controller("about")
+        val new = controller("about")
+        holder.registerNavigator("tabs", old)
+        holder.registerNavigator("tabs", new)
+
+        assertFalse(holder.unregisterNavigator("tabs", old))
+        assertSame(new, holder["tabs"])
+        assertTrue(holder.unregisterNavigator("tabs", new))
+        assertNull(holder["tabs"])
+    }
+
+    @Test
+    fun `recreated hosts get every nested stack parked instead of resetting the old navigator`() {
+        val holder = NavigatorsHolder()
+        val old = controller("about")
+        holder.registerNavigator("root", controller("home"))
+        holder.registerNavigator("tabs", old)
+
+        holder.apply(
+            NavigationSnapshot(root = listOf(entry("home")), nested = mapOf("tabs" to listOf(entry("events")))),
+            hostsRecreated = true
+        )
+
+        assertEquals(listOf("about"), old.ids())
+        assertEquals(listOf("events"), holder.consumePending("tabs")?.map { it.screenId })
+    }
+
+    @Test
+    fun `a location with the live root entries resets the nested navigator at once`() {
+        val holder = NavigatorsHolder()
+        val tabs = controller("about")
+        holder.registerNavigator("root", controller("home", "host"))
+        holder.registerNavigator("tabs", tabs)
+        val liveRoot = holder.snapshot().root
+
+        holder.applyLocation(NavigationSnapshot(root = liveRoot, nested = mapOf("tabs" to listOf(entry("events")))))
+
+        assertEquals(listOf("events"), tabs.ids())
+        assertNull(holder.consumePending("tabs"))
+    }
+
+    @Test
+    fun `a location with new root entries parks the nested ones for the new hosts`() {
+        val holder = NavigatorsHolder()
+        val tabs = controller("about")
+        holder.registerNavigator("root", controller("home", "host"))
+        holder.registerNavigator("tabs", tabs)
+
+        holder.applyLocation(
+            NavigationSnapshot(
+                root = listOf(entry("home", "new-home"), entry("host", "new-host")),
+                nested = mapOf("tabs" to listOf(entry("events")))
+            )
+        )
+
+        assertEquals(listOf("about"), tabs.ids())
+        assertEquals(listOf("events"), holder.consumePending("tabs")?.map { it.screenId })
+    }
+}

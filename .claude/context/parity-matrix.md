@@ -1006,7 +1006,7 @@ Schema `BottomAppBarTileSchema`, serial name `BottomAppBar`, package `app_bars`.
 
 ## NavigationBar
 
-Schema `NavigationBarTileSchema`, serial name `NavigationBar`, package `navigation`. Fields: `items` (`id`, `icon`, `label`, `enabled`, `badgeText`, `selectedIcon`), `selectedItemId`, `containerColor`, `contentColor`, `tonalElevation`, `containerInsets`, `colors`, `alwaysShowLabel`.
+Schema `NavigationBarTileSchema`, serial name `NavigationBar`, package `navigation`. Fields: `items` (`id`, `icon`, `label`, `enabled`, `badgeText`, `selectedIcon`, `screenId`, `navigatorId`), `selectedItemId`, `containerColor`, `contentColor`, `tonalElevation`, `containerInsets`, `colors`, `alwaysShowLabel`. Item `screenId` and `navigatorId` are Mosaic navigation bindings that choose the highlighted item from the navigator's top screen; Compose has no counterpart, so no row changes.
 
 Item `badgeText` wraps the icon in a `BadgedBox` (see the Badge entry); `selectedIcon` replaces the icon while selected.
 
@@ -1037,7 +1037,7 @@ Item `badgeText` wraps the icon in a `BadgedBox` (see the Badge entry); `selecte
 
 ## NavigationRail
 
-Schema `NavigationRailTileSchema`, serial name `NavigationRail`, package `navigation`. Fields: `items` (`id`, `icon`, `label`, `enabled`, `badgeText`, `selectedIcon`), `selectedItemId`, `header`, `footer`, `containerColor`, `contentColor`, `containerInsets`, `colors`, `alwaysShowLabel`.
+Schema `NavigationRailTileSchema`, serial name `NavigationRail`, package `navigation`. Fields: `items` (`id`, `icon`, `label`, `enabled`, `badgeText`, `selectedIcon`, `screenId`, `navigatorId`), `selectedItemId`, `header`, `footer`, `containerColor`, `contentColor`, `containerInsets`, `colors`, `alwaysShowLabel`. Item `screenId` and `navigatorId` are Mosaic navigation bindings that choose the highlighted item from the navigator's top screen; Compose has no counterpart, so no row changes.
 
 Item `badgeText` wraps the icon in a `BadgedBox` (see the Badge entry); `selectedIcon` replaces the icon while selected. The `ModalWideNavigationRail` rows stay `missing`: the wide rail is a new component (front B) and `NavigationRail` is not changed to carry it.
 
@@ -1086,7 +1086,7 @@ Item `badgeText` wraps the icon in a `BadgedBox` (see the Badge entry); `selecte
 
 ## Tabs
 
-Schema `TabsTileSchema`, serial name `Tabs`, package `navigation`. Fields: `selectedTabId`, `tabItems` (`id`, `label`, `icon`, `badgeText`, `enabled`), `tabType`, `scrollable`, `containerColor`, `contentColor`, `selectedContentColor`, `unselectedContentColor`, `indicator`, `divider`, `iconPosition`, `edgePadding`, `minTabWidth`.
+Schema `TabsTileSchema`, serial name `Tabs`, package `navigation`. Fields: `selectedTabId`, `tabItems` (`id`, `label`, `icon`, `badgeText`, `enabled`, `screenId`, `navigatorId`), `tabType`, `scrollable`, `containerColor`, `contentColor`, `selectedContentColor`, `unselectedContentColor`, `indicator`, `divider`, `iconPosition`, `edgePadding`, `minTabWidth`. Item `screenId` and `navigatorId` are Mosaic navigation bindings that choose the highlighted item from the navigator's top screen; Compose has no counterpart, so no row changes.
 
 Tab badges use `BadgedBox`; see the Badge entry. `iconPosition` `START` renders the tabs that have an icon and a label as `LeadingIconTab` (same parameters as `Tab`).
 
@@ -2145,7 +2145,7 @@ Schema `ExpandedFullScreenSearchBarTileSchema`, serial name `ExpandedFullScreenS
 
 ## NavigationDrawerItem
 
-Schema `NavigationDrawerItemTileSchema`, serial name `NavigationDrawerItem`, package `navigation`. Fields: `label`, `selected`, `icon`, `badge`, `shape`, `colors`.
+Schema `NavigationDrawerItemTileSchema`, serial name `NavigationDrawerItem`, package `navigation`. Fields: `label`, `selected`, `icon`, `badge`, `shape`, `colors`. `screenId` and `navigatorId` are Mosaic navigation bindings that choose `selected` from the navigator's top screen; Compose has no counterpart, so no row changes.
 
 ### `NavigationDrawerItem`  ·  source: NavigationDrawer.kt:1122
 
@@ -2240,7 +2240,7 @@ Schema `PermanentNavigationDrawerTileSchema`, serial name `PermanentNavigationDr
 
 ## ShortNavigationBar
 
-Schema `ShortNavigationBarTileSchema`, serial name `ShortNavigationBar`, package `navigation`. Fields: `items`, `selectedItemId`, `containerColor`, `contentColor`, `containerInsets`, `arrangement`, `iconPosition`, `itemColors`.
+Schema `ShortNavigationBarTileSchema`, serial name `ShortNavigationBar`, package `navigation`. Fields: `items`, `selectedItemId`, `containerColor`, `contentColor`, `containerInsets`, `arrangement`, `iconPosition`, `itemColors`. Item `screenId` and `navigatorId` are Mosaic navigation bindings that choose the highlighted item from the navigator's top screen; Compose has no counterpart, so no row changes.
 
 Experimental: `@ExperimentalMaterial3ExpressiveApi`; the API can change with the Material 3 version.
 
@@ -2271,7 +2271,7 @@ Experimental: `@ExperimentalMaterial3ExpressiveApi`; the API can change with the
 
 ## WideNavigationRail
 
-Schema `WideNavigationRailTileSchema`, serial name `WideNavigationRail`, package `navigation`. Fields: `items`, `selectedItemId`, `expanded`, `header`, `shape`, `colors`, `itemColors`, `containerInsets`, `arrangement`, `contentPadding`, `iconPosition`.
+Schema `WideNavigationRailTileSchema`, serial name `WideNavigationRail`, package `navigation`. Fields: `items`, `selectedItemId`, `expanded`, `header`, `shape`, `colors`, `itemColors`, `containerInsets`, `arrangement`, `contentPadding`, `iconPosition`. Item `screenId` and `navigatorId` are Mosaic navigation bindings that choose the highlighted item from the navigator's top screen; Compose has no counterpart, so no row changes.
 
 Experimental: `@ExperimentalMaterial3ExpressiveApi`; the API can change with the Material 3 version.
 

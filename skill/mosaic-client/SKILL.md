@@ -36,11 +36,20 @@ MosaicApplication(
         logger = MyMosaicLogger(),                                  // default: DefaultMosaicLogger()
         drawableResources = mapOf("logo" to Res.drawable.logo)      // names the `Image` tile can reference
     ),
+    navigationConfig = MosaicNavigationConfig(                      // optional — navigation entry points
+        browserMode = BrowserNavigationMode.Hierarchical,           // web only: how browser history follows navigation
+        initialDeepLink = "tiles/Button",                           // link the app was launched with (URL or path)
+        deepLinks = linksFlow                                       // Flow<String> of links arriving while the app runs
+    ),
     appSplash = { /* BoxScope — shown while the initial graph is loading */ }
 )
 ```
 
 This is a `@Composable` function — call it as your app's root content (typically inside `setContent { }`/the platform entry point).
+
+**Browser navigation (web).** `browserMode` picks how the browser history follows navigation: `Hierarchical` (default; history does not grow, Back goes up and leaves the page only at the start) or `Chronological` (every location change is a history entry, Back/Forward replay them). In both, the URL fragment is the current location, a typed or shared fragment is a deep link, and a reload returns to the same place; dialogs and overlays never touch history. It has no effect outside the web target.
+
+**Deep links.** The backend declares which URLs open which screens (`deepLinks` on root `Graph` entries; see the `mosaic-server` skill). The host only forwards links: `initialDeepLink` is consumed once, when the first stack is built, and ignored when that stack is restored — so pass it only on a fresh launch. `deepLinks` replaces the whole navigator tree with the route of each link; a link that matches no declared pattern is logged and ignored (cold start opens the graph's start entry). Platform entry points: Android — declare a `VIEW`/`BROWSABLE` intent filter and `launchMode="singleTask"`, pass `intent.dataString.takeIf { savedInstanceState == null }` as `initialDeepLink`, and push `onNewIntent` data into the flow; Desktop — pass the first command-line argument as `initialDeepLink`.
 
 ---
 
@@ -353,10 +362,12 @@ Each of these is a plain public Koin single (or interface) in `mosaic-client` �
 | `OverlayDisplayCallbackHolder` | `class` | `get<OverlayDisplayCallbackHolder>()` from `EventRunningScope`, `koinInject<OverlayDisplayCallbackHolder>()` from a `@Composable` |
 | `ApplicationDataHolder` | `interface` | `get<ApplicationDataHolder>()` |
 | `ScreenDataHolder` | `interface` | already `EventRunningScope.screenDataHolder` |
-| `ScreenExtrasHolder` | `class` | `get<ScreenExtrasHolder>()` — relevant mainly if your custom tile hosts its own nested navigation graph, the way the built-in `NestedNavigationGraph` tile does |
-| `NavigatorsHolder` | `class` | `get<NavigatorsHolder>()` |
+| `ScreenExtrasHolder` | `class` | `get<ScreenExtrasHolder>().forNavigator(navigatorId)` — relevant mainly if your custom tile hosts its own nested navigation graph, the way the built-in `NestedNavigationGraph` tile does; register, read and remove entries on your own navigator's scope so they never collide with another graph's entries of the same screen id |
+| `NavigatorsHolder` | `class` | `get<NavigatorsHolder>()` — a custom container that owns a backstack registers its `NavigationController` here (and on dispose calls `unregisterNavigator(navigatorId, owner = its controller)`, so a replaced host never removes its successor), and before creating the backstack calls `consumePending(navigatorId)` to start from entries a link or a restored location requested (`EntrySnapshot.toKey()`), falling back to its start entry; entries are `ScreenNavKey(id, navigationData, instanceId)` and `instanceId` must be kept when an entry is copied; `topScreenId(navigatorId = "root")` reads the top screen of a navigator as Compose state, and `resolveNavigationBoundSelection(items, selectedId)` (items are `NavigationBoundItem(id, screenId, navigatorId)`) is the helper a custom bar, rail or tab row calls to highlight the item of the screen being shown, the way the built-in selection tiles do; a lone item uses `resolveNavigationBoundSelected(screenId, navigatorId, selected)` |
+| `NavigationLinkHandler` | `class` | `get<NavigationLinkHandler>()` / `koinInject` — `receive(link)` pushes a deep link into the running app (it replaces the navigator tree with the link's route, or logs and ignores one that matches no declared pattern). The usual way in is `MosaicNavigationConfig` on `MosaicApplication`, not this class |
+| `NavigationStateStore` | `interface` | `get<NavigationStateStore>()` — `read`/`write`/`clear` of the encoded navigator tree; in memory by default, `sessionStorage` on WasmJs. Bind your own in `additionalKoinModule` to persist elsewhere. Only navigation (screens, arguments, nested stacks) is restored — screens reload their content and re-run initial events |
 | `SystemBroadcastChannel` | `class` | `get<SystemBroadcastChannel>()`; the screen-scoped one is already `EventRunningScope.broadcastData(...)` |
-| `TilesManager` hierarchy | `class` | compose your own `MosaicScreen(parent = LocalTilesManager.current)` inside your `TileRenderer` for a tile that hosts its own mini backstack |
+| `TilesManager` hierarchy | `class` | compose your own `MosaicScreen(navigatorId = ..., screenId = ..., navigationData = ..., parent = LocalTilesManager.current)` inside your `TileRenderer` for a tile that hosts its own mini backstack |
 | overlay stacking (bottom sheets/dialogs) | via `TilesOverlaysEditor` | already `EventRunningScope.tilesOverlaysEditor` |
 | `MosaicSerializer` | `class` | `get<MosaicSerializer>()` — you'll rarely need this directly; see §2 |
 | `DrawableResourcesHolder` | `class` | `get<DrawableResourcesHolder>()` |

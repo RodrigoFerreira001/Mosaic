@@ -182,7 +182,9 @@ class TabItemSchemaBuilder(
     private val label: String? = null,
     private val icon: IconSchema? = null,
     private val badgeText: String? = null,
-    private val enabled: Boolean? = null
+    private val enabled: Boolean? = null,
+    private val screenId: String? = null,
+    private val navigatorId: String? = null
 ) : GenericBuilder<TabsTileSchema.TabItem>() {
 
     override fun build() = TabsTileSchema.TabItem(
@@ -190,7 +192,9 @@ class TabItemSchemaBuilder(
         label = label,
         icon = icon,
         badgeText = badgeText,
-        enabled = enabled
+        enabled = enabled,
+        screenId = screenId,
+        navigatorId = navigatorId
     )
 }
 
@@ -205,13 +209,17 @@ class TabItemSchemaBuilderScope :
      * @param icon Icon shown for this tab. Defaults to none.
      * @param enabled `false` turns the tab off: it fires no click trigger and does not change the selection. Defaults to `null`, which is `true`.
      * @param badgeText Badge attached to the icon (or the label when there's no icon) — empty string for a dot badge, any other value as text, `null` for no badge. Defaults to none.
+     * @param screenId Screen this tab stands for. When set, the tab is selected while that screen is on top of [navigatorId]'s back stack, so the indicator follows deep links, the address bar and back navigation. Defaults to `null`: the tab is selected only through `selectedTabId`.
+     * @param navigatorId Navigator whose top screen is compared with [screenId]. Defaults to `null`, which is `root`.
      */
     fun addTab(
         id: String,
         label: String? = null,
         icon: IconSchema? = null,
         badgeText: String? = null,
-        enabled: Boolean? = null
+        enabled: Boolean? = null,
+        screenId: String? = null,
+        navigatorId: String? = null
     ) {
         addBuilder(
             TabItemSchemaBuilder(
@@ -219,7 +227,9 @@ class TabItemSchemaBuilderScope :
                 label = label,
                 icon = icon,
                 badgeText = badgeText,
-                enabled = enabled
+                enabled = enabled,
+                screenId = screenId,
+                navigatorId = navigatorId
             )
         )
     }

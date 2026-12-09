@@ -73,7 +73,8 @@ class MosaicRepositoryImpl(
         headers: Map<String, String>?,
         body: Any?,
         httpMethod: HttpMethod,
-        timeouts: TimeoutsSchema?
+        timeouts: TimeoutsSchema?,
+        navigationQueryParameters: Map<String, Any?>?
     ): Result<ScreenModel> = safeResult {
 
         val stagedNetworkParams = networkParametersHolder.peek()
@@ -81,7 +82,7 @@ class MosaicRepositoryImpl(
         val cacheKey = buildScreenCacheKey(
             screenId = screenId,
             effectiveBody = body ?: stagedNetworkParams.body,
-            queryParameters = stagedNetworkParams.queryParameters
+            queryParameters = navigationQueryParameters.orEmpty() + stagedNetworkParams.queryParameters.orEmpty()
         )
 
         val cachedScreen = database.getScreen(cacheKey)
@@ -96,7 +97,8 @@ class MosaicRepositoryImpl(
                     headers = headers,
                     body = body,
                     httpMethod = httpMethod,
-                    timeouts = timeouts
+                    timeouts = timeouts,
+                    navigationQueryParameters = navigationQueryParameters
                 )
                 when {
                     networkResult.isSuccess -> {
@@ -114,7 +116,8 @@ class MosaicRepositoryImpl(
                 headers = headers,
                 body = body,
                 httpMethod = httpMethod,
-                timeouts = timeouts
+                timeouts = timeouts,
+                navigationQueryParameters = navigationQueryParameters
             ).getOrThrow().apply {
                 database.setScreen(cacheKey, this)
             }

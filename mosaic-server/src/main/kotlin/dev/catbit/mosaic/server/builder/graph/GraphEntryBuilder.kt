@@ -21,6 +21,7 @@ class GraphEntryBuilder(
     private val transition: ContentTransitionSchema? = null,
     private val popTransition: ContentTransitionSchema? = null,
     private val predictivePopTransition: ContentTransitionSchema? = null,
+    private val deepLinks: DeepLinkBuilderScope.() -> Unit = {},
 ) : GenericBuilder<Entry>() {
 
     override fun build() = Entry(
@@ -32,6 +33,7 @@ class GraphEntryBuilder(
         transition = transition,
         popTransition = popTransition,
         predictivePopTransition = predictivePopTransition,
+        deepLinks = DeepLinkBuilderScope(screenId).apply(deepLinks).build(),
     )
 }
 
@@ -49,6 +51,7 @@ class GraphEntryBuilderScope : GenericBuilderScope<Entry, GraphEntryBuilder>() {
      * @param transition Enter/exit transition used when navigating to this entry. Defaults to none (falls back to the graph's `defaultTransition`).
      * @param popTransition Transition used when navigating back from this entry. Defaults to none (falls back to the graph's `defaultPopTransition`).
      * @param predictivePopTransition Transition used during the predictive back gesture on this entry. Defaults to none (falls back to the graph's `defaultPredictivePopTransition`).
+     * @param deepLinks URLs this entry can be opened from, declared with `deepLink`. Defaults to none (the entry is unreachable by URL). Only entries of the application's root graph are matched at startup; links declared in a nested graph are ignored.
      */
     fun entry(
         screenId: String,
@@ -69,6 +72,7 @@ class GraphEntryBuilderScope : GenericBuilderScope<Entry, GraphEntryBuilder>() {
         transition: ContentTransitionSchema? = null,
         popTransition: ContentTransitionSchema? = null,
         predictivePopTransition: ContentTransitionSchema? = null,
+        deepLinks: DeepLinkBuilderScope.() -> Unit = {},
     ) {
         addBuilder(
             GraphEntryBuilder(
@@ -80,6 +84,7 @@ class GraphEntryBuilderScope : GenericBuilderScope<Entry, GraphEntryBuilder>() {
                 transition = transition,
                 popTransition = popTransition,
                 predictivePopTransition = predictivePopTransition,
+                deepLinks = deepLinks,
             )
         )
     }

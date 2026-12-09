@@ -10,9 +10,7 @@ import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.EventDetailBuilder
-import dev.catbit.mosaic.server.builder.event.builders.data.TransformData
 import dev.catbit.mosaic.server.builder.event.builders.navigation.Navigate
-import dev.catbit.mosaic.server.builder.event.builders.networking.SetIncomingDataToNetworkParamsHolderQueryParameters
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.outlinedButton
@@ -37,7 +35,7 @@ object NavigateEventDetailBuilder : EventDetailBuilder {
             ShowroomSectionTitle("Interactive demo")
             ShowroomDemoCard(title = "Navigate for real to a tile's detail page") {
                 ShowroomParagraph(
-                    "The button below fires a real Navigate (not staged) to the \"tileDetails\" screen, " +
+                    "The button below fires a real Navigate, carrying data = mapOf(\"event\" to \"Button\"), to the \"tileDetails\" screen, " +
                         "documenting the Button tile. It has to target a different destination id than " +
                         "this very screen (\"eventDetails\") — the client's navigate() call hardcodes " +
                         "launchSingleTop = true, and when destination already matches the back stack's top " +
@@ -47,21 +45,11 @@ object NavigateEventDetailBuilder : EventDetailBuilder {
                     text = "View the Button tile",
                     buttonType = outlinedButton(),
                     events = {
-                        TransformData(
+                        Navigate(
                             trigger = EventTriggers.onClick(),
-                            template = mapOf("event" to "Button"),
-                            events = {
-                                SetIncomingDataToNetworkParamsHolderQueryParameters(
-                                    trigger = EventTriggers.onSuccess(),
-                                    events = {
-                                        Navigate(
-                                            trigger = EventTriggers.onSuccess(),
-                                            destination = "tileDetails",
-                                            navigatorId = "root"
-                                        )
-                                    }
-                                )
-                            }
+                            destination = "tileDetails",
+                            navigatorId = "root",
+                            data = mapOf("event" to "Button")
                         )
                     }
                 )
@@ -81,11 +69,11 @@ object NavigateEventDetailBuilder : EventDetailBuilder {
             )
 
             ShowroomNote(
-                "Why the data parameter isn't used here: this screen reads the event to document via the HTTP " +
-                    "request's query parameter, set by the entry's automatic GetScreen (request." +
-                    "queryParameters[\"event\"]), not via navigationData. That's why the demo uses " +
-                    "SetIncomingDataToNetworkParamsHolderQueryParameters before Navigate instead of the data " +
-                    "field — which is ideal when the destination screen reads with screenNavigationData()."
+                "How the destination reads it: this screen's entry fetches itself with GetScreen, which sends " +
+                    "the navigation arguments as query parameters (request.queryParameters[\"event\"]), so " +
+                    "the same screen id and data always produce the same request — also when the entry is " +
+                    "restored after a reload or opened by a deep link. The destination can also read them " +
+                    "client-side with screenNavigationData()."
             )
 
             ShowroomRelated(

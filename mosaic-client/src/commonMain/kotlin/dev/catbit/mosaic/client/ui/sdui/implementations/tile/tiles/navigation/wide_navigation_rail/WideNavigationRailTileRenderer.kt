@@ -11,6 +11,8 @@ import androidx.compose.material3.WideNavigationRailItemDefaults
 import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationBoundItem
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.resolveNavigationBoundSelection
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.badgedWith
@@ -36,6 +38,10 @@ object WideNavigationRailTileRenderer : TileRenderer<WideNavigationRailTileSchem
         tileSchema: WideNavigationRailTileSchema,
     ) {
         with(tileSchema) {
+            val highlightedItemId = resolveNavigationBoundSelection(
+                items = items.map { NavigationBoundItem(it.id, it.screenId, it.navigatorId) },
+                selectedId = selectedItemId
+            )
             val isExpanded = expanded == true
             val state = rememberWideNavigationRailState(
                 if (isExpanded) WideNavigationRailValue.Expanded else WideNavigationRailValue.Collapsed
@@ -60,7 +66,7 @@ object WideNavigationRailTileRenderer : TileRenderer<WideNavigationRailTileSchem
             ) {
                 items.forEach { item ->
                     with(item) {
-                        val selected = selectedItemId == id
+                        val selected = highlightedItemId == id
                         val iconContent: @Composable () -> Unit = {
                             Icon(
                                 schema = selectedIcon.takeIf { selected } ?: icon,

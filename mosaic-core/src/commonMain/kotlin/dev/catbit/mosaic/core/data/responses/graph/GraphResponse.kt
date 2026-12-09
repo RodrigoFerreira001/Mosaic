@@ -2,6 +2,7 @@ package dev.catbit.mosaic.core.data.responses.graph
 
 import dev.catbit.mosaic.core.data.schemas.animation.ContentTransitionSchema
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
+import dev.catbit.mosaic.core.data.schemas.navigation.DeepLinkSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableList
 import kotlinx.collections.immutable.ImmutableList
@@ -55,6 +56,8 @@ data class GraphResponse(
      * graph's own default.
      * @property popTransition transition for popping back off this entry.
      * @property predictivePopTransition transition for the predictive back gesture on this entry.
+     * @property deepLinks URLs this entry can be opened from, each with the route it resolves to;
+     * empty when the entry is not reachable by URL.
      */
     @Serializable
     data class Entry(
@@ -74,5 +77,7 @@ data class GraphResponse(
         val popTransition: ContentTransitionSchema? = null,
         @SerialName("predictivePopTransition")
         val predictivePopTransition: ContentTransitionSchema? = null,
+        @SerialName("deepLinks")
+        val deepLinks: List<DeepLinkSchema> = emptyList(),
     )
 }

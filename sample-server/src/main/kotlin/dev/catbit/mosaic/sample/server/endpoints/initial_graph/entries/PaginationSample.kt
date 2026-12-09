@@ -6,5 +6,11 @@ fun GraphEntryBuilderScope.PaginationSample() {
     entry(
         screenId = "paginationSample",
         initialTiles = { LoadingTiles() },
+        deepLinks = {
+            deepLink("pagination") {
+                step("home")
+                step("paginationSample")
+            }
+        }
     )
 }

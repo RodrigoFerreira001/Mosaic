@@ -10,9 +10,7 @@ import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.EventDetailBuilder
-import dev.catbit.mosaic.server.builder.event.builders.data.TransformData
 import dev.catbit.mosaic.server.builder.event.builders.navigation.NavigateClearingStack
-import dev.catbit.mosaic.server.builder.event.builders.networking.SetIncomingDataToNetworkParamsHolderQueryParameters
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.outlinedButton
@@ -48,21 +46,11 @@ object NavigateClearingStackEventDetailBuilder : EventDetailBuilder {
                     text = "View the Button tile (clearing the stack)",
                     buttonType = outlinedButton(),
                     events = {
-                        TransformData(
+                        NavigateClearingStack(
                             trigger = EventTriggers.onClick(),
-                            template = mapOf("event" to "Button"),
-                            events = {
-                                SetIncomingDataToNetworkParamsHolderQueryParameters(
-                                    trigger = EventTriggers.onSuccess(),
-                                    events = {
-                                        NavigateClearingStack(
-                                            trigger = EventTriggers.onSuccess(),
-                                            destination = "tileDetails",
-                                            navigatorId = "root"
-                                        )
-                                    }
-                                )
-                            }
+                            destination = "tileDetails",
+                            navigatorId = "root",
+                            data = mapOf("event" to "Button")
                         )
                     }
                 )

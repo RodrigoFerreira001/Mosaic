@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.events
 
+import dev.catbit.mosaic.server.builder.event.builders.data.TransformData
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.extensions.randomId
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.UnderConstructionBadge
@@ -19,9 +20,7 @@ import dev.catbit.mosaic.server.builder.color.themeColorSecondaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainer
 import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainerLowest
 import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
-import dev.catbit.mosaic.server.builder.event.builders.data.TransformData
 import dev.catbit.mosaic.server.builder.event.builders.navigation.Navigate
-import dev.catbit.mosaic.server.builder.event.builders.networking.SetIncomingDataToNetworkParamsHolderQueryParameters
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
 import dev.catbit.mosaic.server.builder.event.builders.tiles.incomingTileUpdateData
 import dev.catbit.mosaic.server.builder.icon.icon
@@ -148,21 +147,11 @@ private fun TileSchemaBuilderScope.EventCatalogCard(
             background(color(themeColorSurfaceContainer()))
         },
         events = {
-            TransformData(
+            Navigate(
                 trigger = EventTriggers.onClick(),
-                template = mapOf("event" to entry.name),
-                events = {
-                    SetIncomingDataToNetworkParamsHolderQueryParameters(
-                        trigger = EventTriggers.onSuccess(),
-                        events = {
-                            Navigate(
-                                trigger = EventTriggers.onSuccess(),
-                                navigatorId = "root",
-                                destination = "eventDetails"
-                            )
-                        }
-                    )
-                }
+                navigatorId = "root",
+                destination = "eventDetails",
+                data = mapOf("event" to entry.name)
             )
         }
     ) {

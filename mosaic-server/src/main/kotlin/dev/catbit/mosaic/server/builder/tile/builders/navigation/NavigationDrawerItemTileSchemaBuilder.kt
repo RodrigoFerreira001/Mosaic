@@ -24,7 +24,9 @@ internal class NavigationDrawerItemTileSchemaBuilder(
     private val icon: IconSchema?,
     private val badge: (TileSchemaBuilderScope.() -> Unit)?,
     private val shape: ShapeSchema?,
-    private val colors: NavigationDrawerItemColorsSchema?
+    private val colors: NavigationDrawerItemColorsSchema?,
+    private val screenId: String?,
+    private val navigatorId: String?
 ) : TileSchemaBuilder<NavigationDrawerItemTileSchema>() {
 
     override fun build() = NavigationDrawerItemTileSchema(
@@ -38,7 +40,9 @@ internal class NavigationDrawerItemTileSchemaBuilder(
         icon = icon,
         badge = badge?.let { TileSchemaBuilderScope().apply(it).build() }?.firstOrNull(),
         shape = shape,
-        colors = colors
+        colors = colors,
+        screenId = screenId,
+        navigatorId = navigatorId
     )
 }
 
@@ -51,6 +55,8 @@ internal class NavigationDrawerItemTileSchemaBuilder(
  * @param badge Declares the tile drawn as the badge at the end. Defaults to none.
  * @param shape Shape of the item and its selection indicator. Defaults to the Compose indicator shape.
  * @param colors Color overrides; see `navigationDrawerItemColors`. Defaults to the Compose colors.
+ * @param screenId Screen this item stands for. When set, the item is selected while that screen is on top of [navigatorId]'s back stack, whatever [selected] says. Defaults to `null`: only [selected] applies.
+ * @param navigatorId Navigator whose top screen is compared with [screenId]. Defaults to `null`, which is `root`.
  */
 fun TileSchemaBuilderScope.NavigationDrawerItem(
     id: String = randomId(),
@@ -63,7 +69,9 @@ fun TileSchemaBuilderScope.NavigationDrawerItem(
     icon: IconSchema? = null,
     badge: (TileSchemaBuilderScope.() -> Unit)? = null,
     shape: ShapeSchema? = null,
-    colors: NavigationDrawerItemColorsSchema? = null
+    colors: NavigationDrawerItemColorsSchema? = null,
+    screenId: String? = null,
+    navigatorId: String? = null
 ) {
     addBuilder(
         NavigationDrawerItemTileSchemaBuilder(
@@ -77,7 +85,9 @@ fun TileSchemaBuilderScope.NavigationDrawerItem(
             icon = icon,
             badge = badge,
             shape = shape,
-            colors = colors
+            colors = colors,
+            screenId = screenId,
+            navigatorId = navigatorId
         )
     )
 }

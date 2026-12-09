@@ -40,6 +40,9 @@ object NestedNavigationGraphTileRenderer : TileRenderer<NestedNavigationGraphTil
         tileSchema: NestedNavigationGraphTileSchema,
     ) {
         with(tileSchema) {
+            val navigatorsHolder = koinInject<NavigatorsHolder>()
+            val pendingEntries = remember(navigatorId) { navigatorsHolder.consumePending(navigatorId) }
+
             val backStack = rememberNavBackStack(
                 configuration = SavedStateConfiguration {
                     serializersModule = SerializersModule {
@@ -48,7 +51,7 @@ object NestedNavigationGraphTileRenderer : TileRenderer<NestedNavigationGraphTil
                         }
                     }
                 },
-                ScreenNavKey(startEntryId)
+                *(pendingEntries?.map { it.toKey() } ?: listOf(ScreenNavKey(startEntryId))).toTypedArray()
             )
 
             @Suppress("UNCHECKED_CAST")
@@ -56,8 +59,7 @@ object NestedNavigationGraphTileRenderer : TileRenderer<NestedNavigationGraphTil
                 NavigationController(backStack as NavBackStack<ScreenNavKey>)
             }
 
-            val navigatorsHolder = koinInject<NavigatorsHolder>()
-            val screenExtrasHolder = koinInject<ScreenExtrasHolder>()
+            val screenExtras = koinInject<ScreenExtrasHolder>().forNavigator(navigatorId)
 
             remember(entries, navigatorId) {
 
@@ -68,7 +70,7 @@ object NestedNavigationGraphTileRenderer : TileRenderer<NestedNavigationGraphTil
 
                 entries.forEach { entry ->
                     with(entry) {
-                        screenExtrasHolder.registerExtra(
+                        screenExtras.registerExtra(
                             screenId = screenId,
                             initialTiles = initialTiles,
                             initialEvents = initialEvents,
@@ -84,9 +86,10 @@ object NestedNavigationGraphTileRenderer : TileRenderer<NestedNavigationGraphTil
 
             DisposableEffect(this) {
                 onDispose {
-                    navigatorsHolder.unregisterNavigator(navigatorId)
-                    entries.forEach { entry ->
-                        screenExtrasHolder.removeExtra(entry.screenId)
+                    if (navigatorsHolder.unregisterNavigator(navigatorId, navigationController)) {
+                        entries.forEach { entry ->
+                            screenExtras.removeExtra(entry.screenId)
+                        }
                     }
                 }
             }
@@ -99,21 +102,21 @@ object NestedNavigationGraphTileRenderer : TileRenderer<NestedNavigationGraphTil
                 onBack = { navigationController.goBack() },
                 transitionSpec = {
                     val targetKey = targetState.key as? ScreenNavKey
-                    val entryTransition = targetKey?.let { screenExtrasHolder.getExtraOrNull(it.id)?.transition }
+                    val entryTransition = targetKey?.let { screenExtras.getExtraOrNull(it.id)?.transition }
                     val resolved = entryTransition ?: defaultTransition
                     resolved?.toContentTransform()
                         ?: (EnterTransition.None togetherWith ExitTransition.None)
                 },
                 popTransitionSpec = {
                     val initialKey = initialState.key as? ScreenNavKey
-                    val entryTransition = initialKey?.let { screenExtrasHolder.getExtraOrNull(it.id)?.popTransition }
+                    val entryTransition = initialKey?.let { screenExtras.getExtraOrNull(it.id)?.popTransition }
                     val resolved = entryTransition ?: defaultPopTransition
                     resolved?.toContentTransform()
                         ?: (EnterTransition.None togetherWith ExitTransition.None)
                 },
                 predictivePopTransitionSpec = {
                     val initialKey = initialState.key as? ScreenNavKey
-                    val entryTransition = initialKey?.let { screenExtrasHolder.getExtraOrNull(it.id)?.predictivePopTransition }
+                    val entryTransition = initialKey?.let { screenExtras.getExtraOrNull(it.id)?.predictivePopTransition }
                     val resolved = entryTransition ?: defaultPredictivePopTransition
                     resolved?.toContentTransform()
                         ?: (EnterTransition.None togetherWith ExitTransition.None)
@@ -128,6 +131,7 @@ object NestedNavigationGraphTileRenderer : TileRenderer<NestedNavigationGraphTil
                             triggerEvent(EventTriggers.onNavigationEntrySet(it.id))
                         }
                         MosaicScreen(
+                            navigatorId = navigatorId,
                             screenId = it.id,
                             navigationData = it.navigationData,
                             parent = LocalTilesManager.current

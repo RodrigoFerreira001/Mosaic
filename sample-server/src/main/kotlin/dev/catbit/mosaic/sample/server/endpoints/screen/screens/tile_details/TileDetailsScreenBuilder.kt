@@ -104,8 +104,8 @@ import io.ktor.server.routing.RoutingCall
 /**
  * Generic destination shared by every card in the Tiles catalog
  * ([dev.catbit.mosaic.sample.server.dsl.tiles.catalog.CatalogItem]) that reads the `event` query
- * parameter (staged by the card's tap via `SetIncomingDataToNetworkParamsHolderQueryParameters`,
- * carrying the tile name) and delegates the actual content to [tileDetailBuilderManager] — one
+ * parameter (sent by the entry's `GetScreen` from the navigation arguments the card's `Navigate`
+ * carried, which hold the tile name) and delegates the actual content to [tileDetailBuilderManager] — one
  * dedicated [TileDetailBuilder] per tile name.
  */
 private val tileDetailBuilderManager = TileDetailBuilderManager(

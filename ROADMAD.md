@@ -109,9 +109,11 @@ with the full Compose API from the first day.
   point; the open work is negotiating the scheme and wiring it through the request/response path
   on both sides.
 
-- [ ] **WasmJs browser navigation** — use https://github.com/terrakok/navigation3-browser to back
-  Mosaic's navigation on the WasmJs target with real browser history / URL integration
-  (back/forward buttons, deep links via URL).
+- [x] **WasmJs browser navigation** — done in `navigation-deeplinks-history-restoration`: the address bar
+  carries the location, back/forward and typed or shared links work, and a reload returns to the same
+  place, in two modes (`BrowserNavigationMode.Chronological` and `Hierarchical`). Built directly on
+  `window.history` behind `BrowserApi`, not on `navigation3-browser`, whose binding cannot be unit tested
+  and loses its sentinel entry in hierarchical mode when the address is edited.
 
 - [ ] **Review files visibility** — Check every classes and files if its visibility is correct (
   public/private)

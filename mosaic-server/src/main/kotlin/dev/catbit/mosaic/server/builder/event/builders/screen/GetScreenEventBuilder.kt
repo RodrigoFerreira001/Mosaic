@@ -19,6 +19,8 @@ internal class GetScreenEventBuilder(
     private val body: AnySerializable?,
     private val headers: Map<String, String>?,
     private val timeouts: TimeoutsSchema?,
+    private val sendNavigationData: Boolean,
+    private val navigationDataKeys: List<String>?,
 ) : EventSchemaBuilder<GetScreenEventSchema>() {
 
     override fun build() = GetScreenEventSchema(
@@ -29,6 +31,8 @@ internal class GetScreenEventBuilder(
         body = body,
         headers = headers,
         timeouts = timeouts,
+        sendNavigationData = sendNavigationData,
+        navigationDataKeys = navigationDataKeys,
     )
 }
 
@@ -36,7 +40,7 @@ internal class GetScreenEventBuilder(
  * Fetches the payload of the screen this event lives in and emits it downstream, without
  * applying it — pair it with `ChangeScreenState` to decide when and how the fetched content is
  * installed, which is what makes custom loading and error flows possible. The request targets
- * the screen's own id, shaped by [method], [body], [headers] and [timeouts]. Does not
+ * the screen's own id, shaped by [method], [body], [headers] and [timeouts]; the screen's navigation arguments are sent as query parameters too (see [sendNavigationData]). Does not
  * consume `incomingData`. Dispatches `onStart` before the request is sent; `onSuccess` (carrying
  * the fetched `ScreenModel`, ready for `ChangeScreenState`) when the screen was fetched;
  * `onNetworkFailure(status)` (carrying the failure) when the request failed with an HTTP status
@@ -51,6 +55,8 @@ internal class GetScreenEventBuilder(
  * @param body Request body. Defaults to none.
  * @param headers Request headers. Defaults to none.
  * @param timeouts Request, connect and socket timeout overrides, built with [timeout]. Defaults to none (client defaults).
+ * @param sendNavigationData Whether the arguments the screen was opened with are sent as query parameters of the request (strings, booleans and numbers only). Defaults to `true`.
+ * @param navigationDataKeys When set, only these navigation argument keys are sent. Defaults to none (every argument is sent).
  */
 fun EventSchemaBuilderScope.GetScreen(
     id: String = randomId(),
@@ -60,6 +66,8 @@ fun EventSchemaBuilderScope.GetScreen(
     body: AnySerializable? = null,
     headers: Map<String, String>? = null,
     timeouts: TimeoutsSchema? = null,
+    sendNavigationData: Boolean = true,
+    navigationDataKeys: List<String>? = null,
 ) {
     addBuilder(
         GetScreenEventBuilder(
@@ -70,6 +78,8 @@ fun EventSchemaBuilderScope.GetScreen(
             body = body,
             headers = headers,
             timeouts = timeouts,
+            sendNavigationData = sendNavigationData,
+            navigationDataKeys = navigationDataKeys,
         )
     )
 }

@@ -102,7 +102,9 @@ class ShortNavigationBarItemSchemaBuilder(
     private val label: String?,
     private val enabled: Boolean?,
     private val badgeText: String?,
-    private val selectedIcon: IconSchema?
+    private val selectedIcon: IconSchema?,
+    private val screenId: String?,
+    private val navigatorId: String?
 ) : GenericBuilder<ShortNavigationBarTileSchema.ShortNavigationBarItem>() {
 
     override fun build() = ShortNavigationBarTileSchema.ShortNavigationBarItem(
@@ -111,7 +113,9 @@ class ShortNavigationBarItemSchemaBuilder(
         label = label,
         enabled = enabled,
         badgeText = badgeText,
-        selectedIcon = selectedIcon
+        selectedIcon = selectedIcon,
+        screenId = screenId,
+        navigatorId = navigatorId
     )
 }
 
@@ -127,6 +131,8 @@ class ShortNavigationBarItemSchemaBuilderScope :
      * @param enabled `false` turns the item off. Defaults to `null`, which is `true`.
      * @param badgeText Badge on the icon: `null` none, an empty string the small dot, any other value as the badge's text.
      * @param selectedIcon Icon drawn instead of [icon] while selected. Defaults to `null`, which draws [icon] filled.
+     * @param screenId Screen this item stands for. When set, the item is selected while that screen is on top of [navigatorId]'s back stack, so the highlight follows deep links, the address bar and back navigation. Defaults to `null`: the item is selected only through `selectedItemId`.
+     * @param navigatorId Navigator whose top screen is compared with [screenId]. Defaults to `null`, which is `root`.
      */
     fun addItem(
         id: String,
@@ -134,9 +140,11 @@ class ShortNavigationBarItemSchemaBuilderScope :
         label: String? = null,
         enabled: Boolean? = null,
         badgeText: String? = null,
-        selectedIcon: IconSchema? = null
+        selectedIcon: IconSchema? = null,
+        screenId: String? = null,
+        navigatorId: String? = null
     ) {
-        addBuilder(ShortNavigationBarItemSchemaBuilder(id, icon, label, enabled, badgeText, selectedIcon))
+        addBuilder(ShortNavigationBarItemSchemaBuilder(id, icon, label, enabled, badgeText, selectedIcon, screenId, navigatorId))
     }
 }
 

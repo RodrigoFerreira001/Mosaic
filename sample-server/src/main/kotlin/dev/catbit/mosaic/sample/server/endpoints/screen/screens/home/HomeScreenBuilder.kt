@@ -178,7 +178,7 @@ object HomeScreenBuilder : ScreenBuilder {
     }
 }
 
-private enum class HomeEntries(
+internal enum class HomeEntries(
     val id: String,
     val label: String,
     val iconName: String

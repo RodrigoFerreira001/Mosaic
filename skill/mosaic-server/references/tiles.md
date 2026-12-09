@@ -1983,7 +1983,7 @@ NavigationBar(
 
 **Triggers fired:** `OnNavigationBarItemClick` — fired on tap, carrying the tapped item's `id` (so events can be wired per item, matching the trigger's parameter). Tapping the already-selected item still fires it again.
 
-**Notes:** selection moves locally, instantly, with no server round trip — the bar only tracks which item is highlighted; actually navigating is the job of whatever event you wire to the click. Not clickable itself, fires no `OnDisplay`.
+**Notes:** selection moves locally, instantly, with no server round trip — the bar only tracks which item is highlighted; actually navigating is the job of whatever event you wire to the click. Not clickable itself, fires no `OnDisplay`. **Navigation-bound selection:** `item(...)` takes optional `screenId` and `navigatorId` (`root` when `null`) naming the screen it stands for. When at least one does, the highlighted item is the one whose screen is on top of its navigator's back stack, so the highlight follows deep links, the address bar, restoration and back navigation without a server round trip; while the top screen belongs to no item the item of the nearest screen below it in the stack stays highlighted and `selectedItemId` applies when no screen of the stack belongs to one. Without any `screenId` the selection works as before. Example: `item(id = "home", icon = icon("home"), label = "Home", screenId = "home")`.
 
 ### `NavigationRail`
 
@@ -2014,7 +2014,7 @@ NavigationRail(
 
 **Triggers fired:** `OnNavigationRailItemClick` — same semantics as `NavigationBar`'s `OnNavigationBarItemClick`.
 
-**Notes:** before this change the holder built the `footer` from the `header` tile, so a rail with a footer drew the header's tile there (and none without a header); `header` and `footer` are now distinct children, each found by its id. The wide modal rail (`ModalWideNavigationRail`) is a separate component and is not carried by this tile. The sub-builder for adding an item is named `addItem` here, not `item` (as in `NavigationBar`) — a real naming inconsistency between the two, not a typo in this catalog. Same "selection is local-only, navigation is your job" pattern as `NavigationBar`.
+**Notes:** before this change the holder built the `footer` from the `header` tile, so a rail with a footer drew the header's tile there (and none without a header); `header` and `footer` are now distinct children, each found by its id. The wide modal rail (`ModalWideNavigationRail`) is a separate component and is not carried by this tile. The sub-builder for adding an item is named `addItem` here, not `item` (as in `NavigationBar`) — a real naming inconsistency between the two, not a typo in this catalog. Same "selection is local-only, navigation is your job" pattern as `NavigationBar`. **Navigation-bound selection:** `item(...)` takes optional `screenId` and `navigatorId` (`root` when `null`) naming the screen it stands for. When at least one does, the highlighted item is the one whose screen is on top of its navigator's back stack, so the highlight follows deep links, the address bar, restoration and back navigation without a server round trip; while the top screen belongs to no item the item of the nearest screen below it in the stack stays highlighted and `selectedItemId` applies when no screen of the stack belongs to one. Without any `screenId` the selection works as before. Example: `item(id = "home", icon = icon("home"), label = "Home", screenId = "home")`.
 
 ### `Tabs`
 
@@ -2025,7 +2025,7 @@ Renders a Material 3 tab row with one `Tab` per entry in `tabItems`. `tabType` p
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
 | `selectedTabId` | `String` | required | Id of the currently selected tab. |
-| `tabItems` | `List<TabItem>` (`id`, `label?`, `icon?`, `badgeText?`, `enabled?`) — built via `addTab(id, label?, icon?, badgeText?, enabled?)` | required | Entries, one per tab. A tab with `enabled = false` fires no `OnTabItemClick`, does not change the selection and takes the disabled content color. |
+| `tabItems` | `List<TabItem>` (`id`, `label?`, `icon?`, `badgeText?`, `enabled?`, `screenId?`, `navigatorId?`) — built via `addTab(id, label?, icon?, badgeText?, enabled?, screenId?, navigatorId?)` | required | Entries, one per tab. A tab with `enabled = false` fires no `OnTabItemClick`, does not change the selection and takes the disabled content color. |
 | `tabType` | `Type` (`PRIMARY`/`SECONDARY`) | `primaryTabs()` | Visual emphasis — `primaryTabs()`/`secondaryTabs()`. |
 | `scrollable` | `Boolean` | required (no default) | `false` for a fixed row, `true` for a horizontally scrollable one. |
 | `containerColor` | `ColorSchema?` | `null` | Color of the row. |
@@ -2057,7 +2057,7 @@ Tabs(
 
 **Triggers fired:** `OnTabItemClick` — fired on tap, carrying the tapped tab's `id`.
 
-**Notes:** `badgeText` on a `TabItem`: `null` = no badge, empty string = small dot badge, any other value = badge with that text — 3 states, not 2. The badge attaches to the icon if present, otherwise to the label. When `selectedTabId` matches none of `tabItems`, the first tab is highlighted as a silent fallback. An empty `tabItems` renders nothing. Selection is local-only, same as the other two navigation tiles.
+**Notes:** `badgeText` on a `TabItem`: `null` = no badge, empty string = small dot badge, any other value = badge with that text — 3 states, not 2. The badge attaches to the icon if present, otherwise to the label. When `selectedTabId` matches none of `tabItems`, the first tab is highlighted as a silent fallback. An empty `tabItems` renders nothing. Selection is local-only, same as the other two navigation tiles. **Navigation-bound selection:** `addTab(...)` takes optional `screenId` and `navigatorId` (`root` when `null`) naming the screen it stands for. When at least one does, the highlighted tab is the one whose screen is on top of its navigator's back stack, so the highlight follows deep links, the address bar, restoration and back navigation without a server round trip; while the top screen belongs to no tab the tab of the nearest screen below it in the stack stays highlighted and `selectedTabId` applies when no screen of the stack belongs to one. Without any `screenId` the selection works as before. Example: `addTab(id = "all", label = "All", screenId = "all_tab", navigatorId = "inner")`.
 
 ### `NestedNavigationGraph`
 
@@ -2088,7 +2088,7 @@ NestedNavigationGraph(
 
 **Triggers fired:** `OnNavigationEntrySet` — fired whenever an entry is displayed, carrying that entry's `screenId`. Fires for the start destination too, and again every time navigation returns to an already-visited entry.
 
-**Notes:** registration of the `navigatorId` and every `entry` is tied to this tile's own composition — both are undone the moment the tile leaves the screen, so events targeting this graph's `navigatorId` only work while it's actually on screen. Each entry's `initialEvents` defaults to the framework-wide `GetScreen(onDisplay()) { ChangeScreenState(onSuccess(), successState()) }` pair (see §6 "Event Chaining") unless overridden. Each entry keeps its own saveable state and `ViewModelStore`, so navigating back and forth within the graph preserves screen state. The system back gesture pops this graph's own stack, not the screen's.
+**Notes:** registration of the `navigatorId` and every `entry` is tied to this tile's own composition — both are undone the moment the tile leaves the screen, so events targeting this graph's `navigatorId` only work while it's actually on screen. Each entry's `initialEvents` defaults to the framework-wide `GetScreen(onDisplay()) { ChangeScreenState(onSuccess(), successState()) }` pair (see §6 "Event Chaining") unless overridden. Each entry keeps its own saveable state and `ViewModelStore`, so navigating back and forth within the graph preserves screen state. The system back gesture pops this graph's own stack, not the screen's. Extras of this graph's entries are kept under its own `navigatorId`, so an entry may reuse the screen id of a root or other nested entry without colliding. The stack starts at `startEntryId`, unless a stack was requested for this `navigatorId` before the tile composed (a link or restored location targeting a screen inside it), in which case it starts from that stack; a request is used once.
 
 ### `NavigationDrawerItem`
 
@@ -2105,6 +2105,8 @@ Renders a Material 3 `NavigationDrawerItem`: a destination of a navigation drawe
 | `badge` | `TileSchema?` | `null` | Declares the tile drawn as the badge at the end. Defaults to none. |
 | `shape` | `ShapeSchema?` | `null` | Shape of the item and its selection indicator. Defaults to the Compose indicator shape. |
 | `colors` | `NavigationDrawerItemColorsSchema?` | `null` | Color overrides; see `navigationDrawerItemColors`. Defaults to the Compose colors. |
+| `screenId` | `String?` | `null` | Screen the item stands for; the item is selected while it is on top of `navigatorId`'s back stack, whatever `selected` says. |
+| `navigatorId` | `String?` | `null` | Navigator compared with `screenId`. Defaults to `root`. |
 
 **DSL example:**
 ```kotlin
@@ -2116,7 +2118,7 @@ Column(arrangement = arrangeVerticallySpacedBy(4), style = { size(width = fixedH
 
 **Triggers fired:** `OnClickEventTrigger` — fired when the item is tapped.
 
-**Notes:** `selected` draws the item with the selected container, icon, text and badge colors. The selection is driven by the server (for example by `UpdateTiles` on a tap); the tile keeps no selection state of its own. `shape` is any `ShapeSchema` (the Compose indicator shape when `null`) and `colors` overrides any of the eight colors; each left `null` keeps the Compose default.
+**Notes:** `selected` draws the item with the selected container, icon, text and badge colors. The selection is driven by the server (for example by `UpdateTiles` on a tap); the tile keeps no selection state of its own. `shape` is any `ShapeSchema` (the Compose indicator shape when `null`) and `colors` overrides any of the eight colors; each left `null` keeps the Compose default. **Navigation-bound selection:** with `screenId` set the item is selected while that screen is on top of its navigator (`root` when `navigatorId` is `null`), so it follows deep links, the address bar, restoration and back navigation, in the screen's drawer (`navigationDrawerTiles`) and in the drawer tiles alike. The item has no sibling to remember, so it is not selected while a screen of no item is on top. Without `screenId`, `selected` applies as before. Example: `NavigationDrawerItem(label = "Inbox", selected = false, screenId = "inbox")`.
 
 ### `ModalNavigationDrawer`
 
@@ -2262,7 +2264,7 @@ ShortNavigationBar(selectedItemId = "home") {
 
 **Triggers fired:** `OnNavigationBarItemClickEventTrigger` — when an item is tapped, carrying that item's `ShortNavigationBarItem.id`.
 
-**Notes:** every field below is optional and, when `null`, keeps the Compose default. `containerColor` and `contentColor` color the bar, `containerInsets` are its own window insets, `arrangement` places the items (`Arrangement.EQUAL_WEIGHT` or `Arrangement.CENTERED`), `iconPosition` puts every icon above or before its label and `itemColors` is applied over the defaults of every item. an item's `enabled` `false` turns it off (it fires nothing and takes the disabled colors). Its `badgeText` draws a badge on the icon: `null` no badge, an empty string the small dot, any other value as the badge's text. Its `selectedIcon`, when set, is drawn instead of `icon` while the item is selected. tapping an item stores the new `selectedItemId` in the client, so the highlight moves without a server round trip.
+**Notes:** every field below is optional and, when `null`, keeps the Compose default. `containerColor` and `contentColor` color the bar, `containerInsets` are its own window insets, `arrangement` places the items (`Arrangement.EQUAL_WEIGHT` or `Arrangement.CENTERED`), `iconPosition` puts every icon above or before its label and `itemColors` is applied over the defaults of every item. an item's `enabled` `false` turns it off (it fires nothing and takes the disabled colors). Its `badgeText` draws a badge on the icon: `null` no badge, an empty string the small dot, any other value as the badge's text. Its `selectedIcon`, when set, is drawn instead of `icon` while the item is selected. tapping an item stores the new `selectedItemId` in the client, so the highlight moves without a server round trip. **Navigation-bound selection:** `addItem(...)` takes optional `screenId` and `navigatorId` (`root` when `null`) naming the screen it stands for. When at least one does, the highlighted item is the one whose screen is on top of its navigator's back stack, so the highlight follows deep links, the address bar, restoration and back navigation without a server round trip; while the top screen belongs to no item the item of the nearest screen below it in the stack stays highlighted and `selectedItemId` applies when no screen of the stack belongs to one. Without any `screenId` the selection works as before. Example: `addItem(id = "home", icon = icon("home"), label = "Home", screenId = "home")`.
 
 ### `WideNavigationRail`
 
@@ -2308,7 +2310,7 @@ WideNavigationRail(selectedItemId = "home", style = { size(width = wrapHorizonta
 
 **Triggers fired:** `OnNavigationRailItemClickEventTrigger` — when an item is tapped, carrying that item's `WideNavigationRailItem.id`.
 
-**Notes:** `expanded` `true` shows the wide rail with labels beside the icons, `false` or `null` the collapsed one. The rail does not expand by itself: the server (or an event) changes `expanded`. `iconPosition`, when `null`, is the Compose default for the current expansion. `header` is an optional tile drawn above the items, `shape`, `colors` (the rail), `itemColors` (every item), `containerInsets`, `arrangement` (vertical placement of the items) and `contentPadding` each keep the Compose default when `null`. same fields and rules as the items of `ShortNavigationBar`.
+**Notes:** `expanded` `true` shows the wide rail with labels beside the icons, `false` or `null` the collapsed one. The rail does not expand by itself: the server (or an event) changes `expanded`. `iconPosition`, when `null`, is the Compose default for the current expansion. `header` is an optional tile drawn above the items, `shape`, `colors` (the rail), `itemColors` (every item), `containerInsets`, `arrangement` (vertical placement of the items) and `contentPadding` each keep the Compose default when `null`. same fields and rules as the items of `ShortNavigationBar`. **Navigation-bound selection:** `addItem(...)` takes optional `screenId` and `navigatorId` (`root` when `null`) naming the screen it stands for. When at least one does, the highlighted item is the one whose screen is on top of its navigator's back stack, so the highlight follows deep links, the address bar, restoration and back navigation without a server round trip; while the top screen belongs to no item the item of the nearest screen below it in the stack stays highlighted and `selectedItemId` applies when no screen of the stack belongs to one. Without any `screenId` the selection works as before. Example: `addItem(id = "home", icon = icon("home"), label = "Home", screenId = "home")`.
 
 ## Progress
 

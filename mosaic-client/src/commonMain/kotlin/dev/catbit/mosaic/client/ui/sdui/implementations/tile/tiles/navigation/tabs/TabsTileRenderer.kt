@@ -14,6 +14,8 @@ import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.runtime.Composable
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationBoundItem
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.resolveNavigationBoundSelection
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -35,6 +37,10 @@ object TabsTileRenderer : TileRenderer<TabsTileSchema> {
         tileSchema: TabsTileSchema,
     ) {
         with(tileSchema) {
+            val highlightedTabId = resolveNavigationBoundSelection(
+                items = tabItems.map { NavigationBoundItem(it.id, it.screenId, it.navigatorId) },
+                selectedId = selectedTabId
+            )
 
             if (tabItems.isEmpty()) return@with
 
@@ -59,7 +65,7 @@ object TabsTileRenderer : TileRenderer<TabsTileSchema> {
 
                     if (iconPosition == TabsTileSchema.IconPosition.START && text != null && iconContent != null) {
                         LeadingIconTab(
-                            selected = tab.id == selectedTabId,
+                            selected = tab.id == highlightedTabId,
                             onClick = onClick,
                             text = text,
                             icon = iconContent,
@@ -69,7 +75,7 @@ object TabsTileRenderer : TileRenderer<TabsTileSchema> {
                         )
                     } else {
                         Tab(
-                            selected = tab.id == selectedTabId,
+                            selected = tab.id == highlightedTabId,
                             onClick = onClick,
                             enabled = tab.enabled ?: true,
                             text = text,
@@ -82,7 +88,7 @@ object TabsTileRenderer : TileRenderer<TabsTileSchema> {
             }
 
             val selectedTabIndex = tabItems
-                .indexOfFirst { it.id == selectedTabId }
+                .indexOfFirst { it.id == highlightedTabId }
                 .coerceAtLeast(0)
 
             val dividerContent: @Composable () -> Unit = {

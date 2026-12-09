@@ -22,7 +22,8 @@ class GetScreenUseCase(
             headers = headers,
             body = body,
             httpMethod = httpMethod,
-            timeouts = timeouts
+            timeouts = timeouts,
+            navigationQueryParameters = navigationQueryParameters
         )
     }
 
@@ -32,6 +33,8 @@ class GetScreenUseCase(
      * @property body request body.
      * @property httpMethod HTTP method.
      * @property timeouts request, connect and socket timeout overrides.
+     * @property navigationQueryParameters the screen's navigation arguments to send as query
+     * parameters; parameters staged for the next network call replace same-named ones.
      */
     data class Params(
         val screenId: String,
@@ -39,5 +42,6 @@ class GetScreenUseCase(
         val body: Any?,
         val httpMethod: HttpMethod,
         val timeouts: TimeoutsSchema? = null,
+        val navigationQueryParameters: Map<String, Any?>? = null,
     )
 }

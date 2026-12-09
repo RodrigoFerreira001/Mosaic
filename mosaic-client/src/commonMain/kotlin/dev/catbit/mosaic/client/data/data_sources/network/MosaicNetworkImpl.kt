@@ -56,7 +56,8 @@ class MosaicNetworkImpl(
         headers: Map<String, String>?,
         body: Any?,
         httpMethod: HttpMethod,
-        timeouts: TimeoutsSchema?
+        timeouts: TimeoutsSchema?,
+        navigationQueryParameters: Map<String, Any?>?
     ): Result<ScreenResponse> = safeNetworkCall {
         val screenUrl = "$baseUrl/screens/$screenId"
         httpClient.get(urlString = screenUrl) {
@@ -80,7 +81,7 @@ class MosaicNetworkImpl(
 
             strBody?.let { setBody(TextContent(it, ContentType.Application.Json)) }
 
-            networkParams.queryParameters?.forEach { (key, value) ->
+            (navigationQueryParameters.orEmpty() + networkParams.queryParameters.orEmpty()).forEach { (key, value) ->
                 value?.let { parameter(key, it.toString()) }
             }
         }

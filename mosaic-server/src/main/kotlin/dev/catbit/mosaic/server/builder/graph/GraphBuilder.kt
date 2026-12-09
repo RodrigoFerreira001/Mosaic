@@ -35,7 +35,7 @@ internal class GraphBuilder(
  * @param defaultTransition Fallback enter/exit transition for entries that don't declare their own. Defaults to none (instantaneous).
  * @param defaultPopTransition Fallback back-navigation transition for entries that don't declare their own. Defaults to none (instantaneous).
  * @param defaultPredictivePopTransition Fallback predictive-back-gesture transition for entries that don't declare their own. Defaults to none (instantaneous).
- * @param entries Screens reachable inside this graph, declared with `entry`.
+ * @param entries Screens reachable inside this graph, declared with `entry`; on the application's root graph, an entry can also declare the deep links (URLs) that open it.
  */
 fun Graph(
     startEntryId: String,

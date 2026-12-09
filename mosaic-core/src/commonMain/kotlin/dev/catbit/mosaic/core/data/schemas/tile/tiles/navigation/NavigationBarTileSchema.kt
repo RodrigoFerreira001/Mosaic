@@ -38,6 +38,11 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * the holder stores the new [selectedItemId], so the highlight moves immediately without a
  * server round trip. Tapping the already selected item still fires everything again.
  *
+ * **Navigation-bound selection:** a item may name the screen it stands for with `screenId` (and `navigatorId`, `root` when `null`). When at least one item does, the highlighted item
+ * is the one whose screen is on top of its navigator's back stack, so the highlight follows deep links, the address bar, restoration after a reload or process death, and back navigation, with no
+ * server round trip. While the top screen belongs to no item (a detail pushed over it) the item of the nearest screen below it in the stack stays highlighted, and [selectedItemId] applies when no screen of the stack belongs to an item. When no item names a screen
+ * the selection works exactly as described above, driven by [selectedItemId] and taps.
+ *
  * **Triggers dispatched:**
  * - `OnNavigationBarItemClickEventTrigger` — fired when an item is tapped, carrying that item's
  *   [NavigationBarItem.id], so events can be wired per item.
@@ -75,6 +80,8 @@ data class NavigationBarTileSchema(
         @SerialName("label") val label: String?,
         @SerialName("enabled") val enabled: Boolean? = null,
         @SerialName("badgeText") val badgeText: String? = null,
-        @SerialName("selectedIcon") val selectedIcon: IconSchema? = null
+        @SerialName("selectedIcon") val selectedIcon: IconSchema? = null,
+        @SerialName("screenId") val screenId: String? = null,
+        @SerialName("navigatorId") val navigatorId: String? = null
     )
 }

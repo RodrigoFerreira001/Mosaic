@@ -3,6 +3,8 @@ package dev.catbit.mosaic.client.ui.sdui.foundation.navigation
 import androidx.compose.runtime.Stable
 import androidx.navigation3.runtime.NavBackStack
 import dev.catbit.mosaic.client.ui.sdui.foundation.graph.ScreenNavKey
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.EntrySnapshot
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.toSnapshot
 import dev.catbit.mosaic.core.serialization.serializers.AnySerializable
 
 /**
@@ -39,7 +41,7 @@ class NavigationController(
         backStack.add(
             ScreenNavKey(
                 id = destination,
-                navigationData = ScreenNavKey.NavigationData(navigationData)
+                navigationData = ScreenNavKey.NavigationData.of(navigationData)
             )
         )
     }
@@ -78,10 +80,27 @@ class NavigationController(
         backStack.add(
             ScreenNavKey(
                 id = destination,
-                navigationData = ScreenNavKey.NavigationData(navigationData)
+                navigationData = ScreenNavKey.NavigationData.of(navigationData)
             )
         )
     }
+
+    /** Captures every entry of this backstack, bottom of the stack first. */
+    fun snapshot(): List<EntrySnapshot> = backStack.map { it.toSnapshot() }
+
+    /**
+     * Replaces the whole content of this backstack with [entries], keeping their identities — the
+     * mechanism behind applying a deep link or a restored location to a live navigator.
+     *
+     * @param entries the new content, bottom of the stack first.
+     */
+    fun reset(entries: List<EntrySnapshot>) {
+        backStack.clear()
+        backStack.addAll(entries.map { it.toKey() })
+    }
+
+    /** Whether there is an entry below the current one to go back to. */
+    fun canGoBack() = backStack.size > 1
 
     /** Pops the last entry off this backstack, if any — the mechanism behind `NavigateUp`. A no-op
      * if the stack is already empty. */

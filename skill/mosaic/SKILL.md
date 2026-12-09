@@ -74,8 +74,11 @@ Each one exists to solve a specific problem — a named class/singleton you can 
 | `DataMailer` | Moving a value between two unrelated parts of the app (different screens) without navigation arguments. |
 | `CancellableEventsHolder` | Long-running event chains (timers, polls) that need to be stoppable later, from elsewhere. |
 | `ApplicationDataHolder` / `ScreenDataHolder` | Two different state lifetimes — survives navigation vs. dies with the screen. |
-| `ScreenExtrasHolder` | Decoupling "the nav graph loaded" from "this screen was actually opened." |
-| `NavigatorsHolder` | Letting any event, at any tree depth, trigger navigation without the backstack being threaded as a parameter. |
+| `ScreenExtrasHolder` | Decoupling "the nav graph loaded" from "this screen was actually opened" — kept per navigator, so root and nested graphs may reuse a screen id. |
+| `NavigatorsHolder` | Letting any event, at any tree depth, trigger navigation without the backstack being threaded as a parameter; also captures and applies a snapshot of the whole navigator tree and holds a nested stack requested before its navigator exists. |
+| `NavigationLinkHandler` | Opening any screen, at any depth, from a URL (deep link, Android intent, address bar): resolves the link against the `deepLinks` declared on root graph entries and replaces the navigator tree. |
+| Navigation-bound selection | `NavigationBar`, `ShortNavigationBar`, `NavigationRail`, `WideNavigationRail`, `Tabs` and `NavigationDrawerItem` items take `screenId`/`navigatorId`: the highlighted item is the one whose screen is on top of its navigator (`NavigatorsHolder.topScreenId`), so it follows deep links, the address bar, restoration and back; without any `screenId` they keep the local `selectedItemId` behavior. |
+| `NavigationStateStore` | Keeping the navigator tree across a page reload (WasmJs `sessionStorage`, per tab) or a launch; replace it with a Koin binding in `additionalKoinModule`. After restoration screens reload from id + arguments: `DataMailer`, `ApplicationDataHolder` and screen data are **not** restored. |
 | `ScreenTilesBroadcastChannel` vs `SystemBroadcastChannel` | Pub/sub within one screen vs. app-wide. |
 | Hierarchy of `TilesManager` / `LocalTilesManager` | Nested navigation graphs hosting their own tile tree inside a tile. |
 | `stackableOverlays` | Bottom sheets/dialogs stacking, addressable by id, with a real exit animation. |

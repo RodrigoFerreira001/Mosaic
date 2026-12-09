@@ -5,6 +5,7 @@ import dev.catbit.mosaic.client.exceptions.NetworkResponseException
 import dev.catbit.mosaic.client.extensions.toKtorHttpMethod
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.EventRunner
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.EventRunningScope
+import dev.catbit.mosaic.client.ui.sdui.implementations.event.events.screen.get_screen.toNavigationQueryParameters
 import dev.catbit.mosaic.client.ui.sdui.foundation.screen.ScreenBehaviorsHolder
 import dev.catbit.mosaic.core.data.schemas.event.events.screen.RefreshScreenEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
@@ -23,7 +24,9 @@ object RefreshScreenEventRunner : EventRunner<RefreshScreenEventSchema> {
                     headers = headers,
                     body = body,
                     httpMethod = method.toKtorHttpMethod(),
-                    timeouts = timeouts
+                    timeouts = timeouts,
+                    navigationQueryParameters = screenDataHolder.getAllNavigationData()
+                        .toNavigationQueryParameters(sendNavigationData, navigationDataKeys)
                 )
             }
         )

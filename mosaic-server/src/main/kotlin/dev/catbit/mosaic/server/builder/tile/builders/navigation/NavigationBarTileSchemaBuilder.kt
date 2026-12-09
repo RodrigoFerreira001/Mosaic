@@ -115,7 +115,9 @@ class NavigationBarItemSchemaBuilder(
     private val label: String? = null,
     private val enabled: Boolean? = null,
     private val badgeText: String? = null,
-    private val selectedIcon: IconSchema? = null
+    private val selectedIcon: IconSchema? = null,
+    private val screenId: String? = null,
+    private val navigatorId: String? = null
 ) : GenericBuilder<NavigationBarTileSchema.NavigationBarItem>() {
 
     override fun build() = NavigationBarTileSchema.NavigationBarItem(
@@ -124,7 +126,9 @@ class NavigationBarItemSchemaBuilder(
         label = label,
         enabled = enabled,
         badgeText = badgeText,
-        selectedIcon = selectedIcon
+        selectedIcon = selectedIcon,
+        screenId = screenId,
+        navigatorId = navigatorId
     )
 }
 
@@ -140,6 +144,8 @@ class NavigationBarItemSchemaBuilderScope :
      * @param enabled `false` turns the item off: it fires no click trigger and does not change the selection. Defaults to `null`, which is `true`.
      * @param badgeText Badge on the icon: `null` none, an empty string the small dot, any other value as the badge's text. Defaults to none.
      * @param selectedIcon Icon drawn instead of [icon] while the item is selected. Defaults to `null`, which draws [icon] filled.
+     * @param screenId Screen this item stands for. When set, the item is selected while that screen is on top of [navigatorId]'s back stack, so the highlight follows deep links, the address bar and back navigation. Defaults to `null`: the item is selected only through `selectedItemId`.
+     * @param navigatorId Navigator whose top screen is compared with [screenId]. Defaults to `null`, which is `root`.
      */
     fun item(
         id: String,
@@ -147,7 +153,9 @@ class NavigationBarItemSchemaBuilderScope :
         label: String? = null,
         enabled: Boolean? = null,
         badgeText: String? = null,
-        selectedIcon: IconSchema? = null
+        selectedIcon: IconSchema? = null,
+        screenId: String? = null,
+        navigatorId: String? = null
     ) {
         addBuilder(
             NavigationBarItemSchemaBuilder(
@@ -156,7 +164,9 @@ class NavigationBarItemSchemaBuilderScope :
                 label = label,
                 enabled = enabled,
                 badgeText = badgeText,
-                selectedIcon = selectedIcon
+                selectedIcon = selectedIcon,
+                screenId = screenId,
+                navigatorId = navigatorId
             )
         )
     }

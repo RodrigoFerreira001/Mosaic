@@ -26,6 +26,10 @@ kotlin {
         compilerOptions {
             jvmTarget = JvmTarget.JVM_11
         }
+
+        androidResources {
+            enable = true
+        }
     }
 
     jvm()
@@ -46,7 +50,7 @@ kotlin {
             // Mosaic
             implementation(projects.sampleCore)
             implementation(projects.mosaicCore)
-            implementation(projects.mosaicClient)
+            api(projects.mosaicClient)
 
             // Compose
             implementation(libs.compose.runtime)

@@ -6,38 +6,63 @@ import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import kotlinx.collections.immutable.ImmutableList
 
+/**
+ * Decouples "a navigation graph loaded" from "this specific screen was opened": caches each graph
+ * entry's initial/failure tiles and events and its transitions as soon as the graph is known, ready
+ * for whenever the screen opens. A single Koin `single`.
+ *
+ * Extras are kept per navigator, so the root graph and a nested graph (or two nested graphs) can
+ * each declare an entry with the same screen id without one overwriting or removing the other's.
+ * Reach one navigator's extras through [forNavigator].
+ */
 @Stable
 class ScreenExtrasHolder {
 
-    private val extras = mutableMapOf<String, Extra>()
+    private val extrasByNavigator = mutableMapOf<String, MutableMap<String, Extra>>()
 
-    fun registerExtra(
-        screenId: String,
-        initialTiles: ImmutableList<TileSchema>,
-        initialEvents: ImmutableList<EventSchema>,
-        failureTiles: ImmutableList<TileSchema>,
-        failureEvents: ImmutableList<EventSchema>,
-        transition: ContentTransitionSchema? = null,
-        popTransition: ContentTransitionSchema? = null,
-        predictivePopTransition: ContentTransitionSchema? = null,
+    /**
+     * Returns the extras of one navigator — the view the code that owns that navigator's backstack
+     * registers entries on and reads transitions and loading content from.
+     *
+     * @param navigatorId the navigator the extras belong to; `"root"` for the app's own graph.
+     */
+    fun forNavigator(navigatorId: String) = Scope(navigatorId)
+
+    /** One navigator's slice of the [ScreenExtrasHolder], keyed by screen id. */
+    inner class Scope internal constructor(
+        private val navigatorId: String
     ) {
-        extras[screenId] = Extra(
-            initialTiles = initialTiles,
-            initialEvents = initialEvents,
-            failureTiles = failureTiles,
-            failureEvents = failureEvents,
-            transition = transition,
-            popTransition = popTransition,
-            predictivePopTransition = predictivePopTransition,
-        )
-    }
 
-    fun getExtra(screenId: String) = extras.getValue(screenId)
+        private val extras get() = extrasByNavigator.getOrPut(navigatorId) { mutableMapOf() }
 
-    fun getExtraOrNull(screenId: String) = extras[screenId]
+        fun registerExtra(
+            screenId: String,
+            initialTiles: ImmutableList<TileSchema>,
+            initialEvents: ImmutableList<EventSchema>,
+            failureTiles: ImmutableList<TileSchema>,
+            failureEvents: ImmutableList<EventSchema>,
+            transition: ContentTransitionSchema? = null,
+            popTransition: ContentTransitionSchema? = null,
+            predictivePopTransition: ContentTransitionSchema? = null,
+        ) {
+            extras[screenId] = Extra(
+                initialTiles = initialTiles,
+                initialEvents = initialEvents,
+                failureTiles = failureTiles,
+                failureEvents = failureEvents,
+                transition = transition,
+                popTransition = popTransition,
+                predictivePopTransition = predictivePopTransition,
+            )
+        }
 
-    fun removeExtra(screenId: String) {
-        extras.remove(screenId)
+        fun getExtra(screenId: String) = extras.getValue(screenId)
+
+        fun getExtraOrNull(screenId: String) = extras[screenId]
+
+        fun removeExtra(screenId: String) {
+            extras.remove(screenId)
+        }
     }
 
     data class Extra(

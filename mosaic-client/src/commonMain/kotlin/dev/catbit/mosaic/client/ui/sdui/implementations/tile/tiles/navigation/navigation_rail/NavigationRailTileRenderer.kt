@@ -15,6 +15,8 @@ import androidx.compose.material3.ModalWideNavigationRail
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.runtime.Composable
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationBoundItem
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.resolveNavigationBoundSelection
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -33,6 +35,10 @@ object NavigationRailTileRenderer : TileRenderer<NavigationRailTileSchema> {
         tileSchema: NavigationRailTileSchema,
     ) {
         with(tileSchema) {
+            val highlightedItemId = resolveNavigationBoundSelection(
+                items = items.map { NavigationBoundItem(it.id, it.screenId, it.navigatorId) },
+                selectedId = selectedItemId
+            )
             val railContainer = containerColor?.toComposeColor() ?: NavigationRailDefaults.ContainerColor
             val itemColors = colors.resolve(NavigationRailItemDefaults.colors())
 
@@ -53,7 +59,7 @@ object NavigationRailTileRenderer : TileRenderer<NavigationRailTileSchema> {
                 items.forEach { navigationRailItem ->
                     key(navigationRailItem.id) {
                         with(navigationRailItem) {
-                            val selected = selectedItemId == id
+                            val selected = highlightedItemId == id
                             val iconContent: @Composable () -> Unit = {
                                 Icon(
                                     schema = selectedIcon.takeIf { selected } ?: icon,

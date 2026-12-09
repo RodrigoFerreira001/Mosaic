@@ -8,6 +8,10 @@ package dev.catbit.mosaic.client.ui.sdui.foundation.data_mailer
  * so any key written via [sendData] is visible from any screen's `CheckForReceivedData`, regardless
  * of navigation graph. This is the mechanism behind the server DSL's `SendData`/
  * `CheckForReceivedData` event pair.
+ *
+ * Not restored: after process death or a page reload the app comes back on the same screens with the
+ * same navigation arguments, but the mailbox starts empty — screens reload their content and run their
+ * initial events again, which is what refills it.
  */
 class DataMailer {
 

@@ -3,6 +3,7 @@ package dev.catbit.mosaic.core.data.models.graph
 import dev.catbit.mosaic.core.data.responses.graph.GraphResponse
 import dev.catbit.mosaic.core.data.schemas.animation.ContentTransitionSchema
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
+import dev.catbit.mosaic.core.data.schemas.navigation.DeepLinkSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.extensions.immutableMapTo
 import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableList
@@ -50,6 +51,8 @@ data class GraphModel(
      * @property transition enter/exit transition for navigating to this entry.
      * @property popTransition transition for popping back off this entry.
      * @property predictivePopTransition transition for the predictive back gesture on this entry.
+     * @property deepLinks URLs this entry can be opened from, each with the route it resolves to;
+     * empty when the entry is not reachable by URL.
      */
     @Serializable
     data class Entry(
@@ -69,6 +72,8 @@ data class GraphModel(
         val popTransition: ContentTransitionSchema? = null,
         @SerialName("predictivePopTransition")
         val predictivePopTransition: ContentTransitionSchema? = null,
+        @SerialName("deepLinks")
+        val deepLinks: List<DeepLinkSchema> = emptyList(),
     )
 
     companion object {
@@ -92,6 +97,7 @@ data class GraphModel(
                         transition = transition,
                         popTransition = popTransition,
                         predictivePopTransition = predictivePopTransition,
+                        deepLinks = deepLinks,
                     )
                 }
             }

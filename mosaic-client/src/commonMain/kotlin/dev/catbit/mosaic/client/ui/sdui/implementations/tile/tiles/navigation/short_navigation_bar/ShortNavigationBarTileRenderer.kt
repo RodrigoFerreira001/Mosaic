@@ -9,6 +9,8 @@ import androidx.compose.material3.ShortNavigationBarDefaults
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.runtime.Composable
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationBoundItem
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.resolveNavigationBoundSelection
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.badgedWith
 import dev.catbit.mosaic.client.extensions.resolve
@@ -31,6 +33,10 @@ object ShortNavigationBarTileRenderer : TileRenderer<ShortNavigationBarTileSchem
         tileSchema: ShortNavigationBarTileSchema,
     ) {
         with(tileSchema) {
+            val highlightedItemId = resolveNavigationBoundSelection(
+                items = items.map { NavigationBoundItem(it.id, it.screenId, it.navigatorId) },
+                selectedId = selectedItemId
+            )
             val resolvedItemColors = itemColors.resolve(ShortNavigationBarItemDefaults.colors())
             val resolvedIconPosition = when (iconPosition) {
                 NavigationItemIconPositionSchema.TOP -> NavigationItemIconPosition.Top
@@ -53,7 +59,7 @@ object ShortNavigationBarTileRenderer : TileRenderer<ShortNavigationBarTileSchem
             ) {
                 items.forEach { item ->
                     with(item) {
-                        val selected = selectedItemId == id
+                        val selected = highlightedItemId == id
                         val iconContent: @Composable () -> Unit = {
                             Icon(
                                 schema = selectedIcon.takeIf { selected } ?: icon,

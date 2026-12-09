@@ -103,6 +103,19 @@ object ShortNavigationBarTileDetailBuilder : TileDetailBuilder {
                 """
             )
 
+            ShowroomSectionTitle("Following the navigation")
+            ShowroomNote(
+                "Give an item screenId (and navigatorId, root when omitted) and the highlight stops depending on taps alone: " +
+                    "it is the item whose screen is on top of its navigator's back stack, so it also follows deep links, the address bar, " +
+                    "a reload and back navigation. A detail pushed over the tab leaves highlighted the item of the nearest screen below it, and selectedItemId " +
+                    "applies when no screen of the stack belongs to an item. Without any screenId nothing changes."
+            )
+            ShowroomCode(
+                """
+                addItem(id = "home", icon = icon("home"), label = "Home", screenId = "home")
+                """
+            )
+
             ShowroomRelated(
                 names = listOf("NavigationBar", "WideNavigationRail", "NavigationRail"),
                 destination = "tileDetails"

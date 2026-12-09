@@ -30,10 +30,17 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.deeplink.NavigationLinkHandler
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -68,6 +75,13 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.definitions.TileDefinition
 import dev.catbit.mosaic.client.ui.sdui.foundation.graph.ScreenNavKey
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationController
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigatorsHolder
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.browser.BrowserNavigationBinder
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.browser.NavigationTreePort
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.browser.platformBrowserApi
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationSnapshot
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationSnapshotCodec
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationSnapshotRecorder
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationStateStore
 import dev.catbit.mosaic.client.ui.sdui.foundation.screen.MosaicScreen
 import dev.catbit.mosaic.client.ui.sdui.foundation.screen.ScreenExtrasHolder
 import dev.catbit.mosaic.client.ui.theme.MosaicColors
@@ -107,6 +121,9 @@ import org.koin.dsl.module
  * @param dependencyInjectionConfig custom tile/event/trigger definitions, logger, Koin module and
  * drawable resources. Defaults to [mosaicDependencyInjectionConfig]'s own empty defaults (no custom
  * tiles/events, [dev.catbit.mosaic.client.logger.DefaultMosaicLogger], no drawables).
+ * @param navigationConfig entry points for navigation — the initial deep link, links arriving while
+ * the app runs, and how browser history follows navigation on the web target. Defaults to
+ * [MosaicNavigationConfig]'s own defaults (no links, hierarchical browser history).
  * @param appSplash shown while the initial navigation graph is being fetched — rendered inside a
  * `BoxScope`, so it can be freely aligned/sized.
  */
@@ -117,6 +134,7 @@ fun MosaicApplication(
     baseUrl: String,
     themeConfig: MosaicThemeConfig = mosaicThemeConfig(),
     dependencyInjectionConfig: MosaicDependencyInjectionConfig = mosaicDependencyInjectionConfig(),
+    navigationConfig: MosaicNavigationConfig = MosaicNavigationConfig(),
     appSplash: @Composable BoxScope.() -> Unit
 ) {
     PlatformWrapper {
@@ -144,6 +162,11 @@ fun MosaicApplication(
 
             stateHolder.bindScreenLifecycle()
 
+            val linkHandler = koinInject<NavigationLinkHandler>()
+            LaunchedEffect(navigationConfig.deepLinks) {
+                navigationConfig.deepLinks.collect { linkHandler.receive(it) }
+            }
+
             MosaicTheme(
                 colors = colors,
                 shapes = themeConfig.shapes,
@@ -155,6 +178,7 @@ fun MosaicApplication(
                 MosaicApplicationContent(
                     uiState = uiState,
                     onEvent = { stateHolder.onEvent(it) },
+                    navigationConfig = navigationConfig,
                     appSplash = appSplash
                 )
             }
@@ -272,11 +296,13 @@ fun mosaicThemeConfig(
 private fun MosaicApplicationContent(
     uiState: State,
     onEvent: (Event) -> Unit,
+    navigationConfig: MosaicNavigationConfig,
     appSplash: @Composable BoxScope.() -> Unit
 ) {
     when (uiState) {
         is State.Displaying -> MosaicApplicationSuccessContent(
             uiState = uiState,
+            navigationConfig = navigationConfig,
             onEvent = onEvent
         )
 
@@ -297,8 +323,28 @@ private fun MosaicApplicationContent(
 @Composable
 private fun MosaicApplicationSuccessContent(
     uiState: State.Displaying,
+    navigationConfig: MosaicNavigationConfig,
     onEvent: (Event) -> Unit
 ) {
+    val linkHandler = koinInject<NavigationLinkHandler>()
+    val browserApi = remember { platformBrowserApi() }
+    var initialLinkConsumed by rememberSaveable { mutableStateOf(false) }
+    val initialKeys = remember {
+        val addressBarLink = browserApi?.fragment?.takeIf { it.isNotEmpty() }
+        linkHandler.startWith(
+            graph = uiState.graph,
+            initialLink = (navigationConfig.initialDeepLink ?: addressBarLink).takeUnless { initialLinkConsumed }
+        ).also { initialLinkConsumed = true }
+    }
+
+    val navigatorsHolderForState = koinInject<NavigatorsHolder>()
+    rememberSaveable(
+        saver = Saver<Unit, String>(
+            save = { navigatorsHolderForState.encodePending() },
+            restore = { navigatorsHolderForState.restorePending(it) }
+        )
+    ) { }
+
     val backStack = rememberNavBackStack(
         configuration = SavedStateConfiguration {
             serializersModule = SerializersModule {
@@ -307,7 +353,7 @@ private fun MosaicApplicationSuccessContent(
                 }
             }
         },
-        ScreenNavKey(uiState.graph.startEntryId)
+        *(initialKeys ?: listOf(ScreenNavKey(uiState.graph.startEntryId))).toTypedArray()
     )
 
     @Suppress("UNCHECKED_CAST")
@@ -319,12 +365,35 @@ private fun MosaicApplicationSuccessContent(
 
     SingleEffect {
         navigatorsHolder.registerNavigator(
-            navigatorId = "root",
+            navigatorId = NavigatorsHolder.ROOT_NAVIGATOR_ID,
             navigationController = navigationController
         )
+        linkHandler.flushHeldLink()
     }
 
-    val screenExtrasHolder = koinInject<ScreenExtrasHolder>()
+    val fragmentCodec = linkHandler.fragmentCodec
+    if (browserApi != null && fragmentCodec != null) {
+        LaunchedEffect(browserApi, fragmentCodec) {
+            val tree = object : NavigationTreePort {
+                override fun apply(snapshot: NavigationSnapshot) = navigatorsHolder.applyLocation(snapshot)
+                override fun goBackInnermost() = navigatorsHolder.goBackInnermost()
+            }
+            BrowserNavigationBinder(browserApi, navigationConfig.browserMode, fragmentCodec, tree)
+                .run(snapshotFlow { navigatorsHolder.snapshot() })
+        }
+    }
+
+    val navigationStateStore = koinInject<NavigationStateStore>()
+    LaunchedEffect(navigatorsHolder, navigationStateStore) {
+        val recorder = NavigationSnapshotRecorder()
+        snapshotFlow { navigatorsHolder.snapshot() }.collect {
+            if (it.root.isNotEmpty()) {
+                navigationStateStore.write(NavigationSnapshotCodec.encode(recorder.record(it)))
+            }
+        }
+    }
+
+    val screenExtras = koinInject<ScreenExtrasHolder>().forNavigator(NavigatorsHolder.ROOT_NAVIGATOR_ID)
 
     NavDisplay(
         modifier = Modifier.fillMaxSize(),
@@ -333,7 +402,7 @@ private fun MosaicApplicationSuccessContent(
         transitionSpec = {
             val targetKey = targetState.key as? ScreenNavKey
             val entryTransition =
-                targetKey?.let { screenExtrasHolder.getExtraOrNull(it.id)?.transition }
+                targetKey?.let { screenExtras.getExtraOrNull(it.id)?.transition }
             val resolved = entryTransition ?: uiState.graph.defaultTransition
             resolved?.toContentTransform()
                 ?: (EnterTransition.None togetherWith ExitTransition.None)
@@ -341,7 +410,7 @@ private fun MosaicApplicationSuccessContent(
         popTransitionSpec = {
             val initialKey = initialState.key as? ScreenNavKey
             val entryTransition =
-                initialKey?.let { screenExtrasHolder.getExtraOrNull(it.id)?.popTransition }
+                initialKey?.let { screenExtras.getExtraOrNull(it.id)?.popTransition }
             val resolved = entryTransition ?: uiState.graph.defaultPopTransition
             resolved?.toContentTransform()
                 ?: (EnterTransition.None togetherWith ExitTransition.None)
@@ -349,7 +418,7 @@ private fun MosaicApplicationSuccessContent(
         predictivePopTransitionSpec = {
             val initialKey = initialState.key as? ScreenNavKey
             val entryTransition =
-                initialKey?.let { screenExtrasHolder.getExtraOrNull(it.id)?.predictivePopTransition }
+                initialKey?.let { screenExtras.getExtraOrNull(it.id)?.predictivePopTransition }
             val resolved = entryTransition ?: uiState.graph.defaultPredictivePopTransition
             resolved?.toContentTransform()
                 ?: (EnterTransition.None togetherWith ExitTransition.None)
@@ -361,6 +430,7 @@ private fun MosaicApplicationSuccessContent(
         entryProvider = entryProvider {
             entry<ScreenNavKey> {
                 MosaicScreen(
+                    navigatorId = NavigatorsHolder.ROOT_NAVIGATOR_ID,
                     screenId = it.id,
                     navigationData = it.navigationData,
                     parent = null

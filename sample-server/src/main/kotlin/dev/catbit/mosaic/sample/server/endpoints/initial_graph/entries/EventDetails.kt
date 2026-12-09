@@ -6,5 +6,12 @@ fun GraphEntryBuilderScope.EventDetails() {
     entry(
         screenId = "eventDetails",
         initialTiles = { LoadingTiles() },
+        deepLinks = {
+            deepLink("events/{event}") {
+                step("home")
+                step("events", navigatorId = "home")
+                step("eventDetails")
+            }
+        }
     )
 }

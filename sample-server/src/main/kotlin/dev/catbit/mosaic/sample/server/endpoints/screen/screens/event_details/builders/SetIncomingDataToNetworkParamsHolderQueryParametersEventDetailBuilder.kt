@@ -24,23 +24,21 @@ object SetIncomingDataToNetworkParamsHolderQueryParametersEventDetailBuilder : E
         ShowroomScaffold {
             ShowroomHero(
                 description = "Stores the incomingData as the query parameters of the chain's next network " +
-                    "request — including the automatic GetScreen fired by a navigation. This is literally " +
-                    "the mechanism that makes EVERY card-to-card navigation work in this sample app: every " +
-                    "card in the Tiles/Events catalog (CatalogItem) and every \"Related\" chip at the bottom " +
-                    "of a detail page uses exactly this sequence — " +
-                    "TransformData(template = mapOf(\"event\" to name)) → " +
-                    "SetIncomingDataToNetworkParamsHolderQueryParameters → Navigate. The destination entry " +
-                    "(\"eventDetails\"/\"tileDetails\") automatically fires a GetScreen when displayed, and " +
-                    "that GetScreen uses the query parameters stored here — that's how the screen knows " +
-                    "which event/tile to show, by reading request.queryParameters[\"event\"] on the server."
+                    "request — including the automatic GetScreen fired by a navigation. Use it for values that are not " +
+                    "arguments of a screen, such as a filter for a SendNetworkRequest. Values meant for the " +
+                    "screen you are navigating to belong in Navigate(data = ...) instead: the destination's " +
+                    "GetScreen sends the navigation arguments as query parameters by itself, and they survive " +
+                    "a reload or a deep link, unlike a staged value. This sample's catalog cards work that way " +
+                    "(Navigate(data = mapOf(\"event\" to name))); staged values still win over an argument " +
+                    "with the same name."
             )
 
             ShowroomSectionTitle("Interactive demo")
-            ShowroomDemoCard(title = "You already used this event to get here") {
+            ShowroomDemoCard(title = "Stage a query parameter, then navigate") {
                 ShowroomNote(
-                    "Seriously — the \"$eventName\" button you tapped on the Events screen, or the " +
-                        "\"Related\" chip that brought you here from another page, fired exactly this chain. " +
-                        "The button below fires it again, this time to a neighboring page."
+                    "The catalog cards and \"Related\" chips that brought you here pass their value with " +
+                        "Navigate(data = ...) instead. The button below stages the same value by hand, " +
+                        "so the destination's GetScreen sends it as a staged query parameter."
                 )
                 Button(
                     text = "View the Button tile",
@@ -69,7 +67,7 @@ object SetIncomingDataToNetworkParamsHolderQueryParametersEventDetailBuilder : E
             ShowroomSectionTitle("Code sample")
             ShowroomCode(
                 """
-                // Real usage in this app: CatalogItem.kt and ShowroomComponents.kt (ShowroomRelatedChip)
+                // Staging by hand; this app's CatalogItem.kt and ShowroomComponents.kt use Navigate(data = ...) instead
                 TransformData(
                     trigger = EventTriggers.onClick(),
                     template = mapOf("event" to name),

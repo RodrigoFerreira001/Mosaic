@@ -48,6 +48,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -114,7 +115,9 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
         with(tileSchema) {
 
             val coroutineScope = rememberCoroutineScope()
-            val navigationDrawerState = rememberDrawerState(DrawerValue.Closed)
+            val hasNavigationDrawer = navigationDrawerTiles != null
+            val navigationDrawerState = key(hasNavigationDrawer) { rememberDrawerState(DrawerValue.Closed) }
+            val latestNavigationDrawerState by rememberUpdatedState(navigationDrawerState)
             val snackbarHostState = remember { SnackbarHostState() }
             val scrollBehaviorHolder = remember { TopAppBarScrollBehaviorHolder() }
 
@@ -142,11 +145,11 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
                     }
 
                     is ScreenTileScreenTilesBroadcastData.DisplayNavigationDrawer -> coroutineScope.launch {
-                        navigationDrawerState.open()
+                        latestNavigationDrawerState.open()
                     }
 
                     is ScreenTileScreenTilesBroadcastData.DismissNavigationDrawer -> coroutineScope.launch {
-                        navigationDrawerState.close()
+                        latestNavigationDrawerState.close()
                     }
                 }
             }

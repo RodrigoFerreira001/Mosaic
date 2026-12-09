@@ -20,8 +20,14 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * **Registration:** on first composition the tile registers a `NavigationController` under
  * [navigatorId] in the app's navigator holder — that id is how navigation events address this
  * graph — and registers each [Entry] (its initial tiles/events, failure tiles/events and
- * transitions) in the screen-extras holder. Both registrations are undone when the tile leaves
- * composition, so the graph and its entries only exist while the tile is on screen. Each entry
+ * transitions) in the screen-extras holder, under this graph's own [navigatorId] so its entries never
+ * collide with the root graph's or another nested graph's entries of the same screen id. Both
+ * registrations are undone when the tile leaves composition, so the graph and its entries only
+ * exist while the tile is on screen.
+ *
+ * **Initial stack:** the stack starts at [startEntryId], unless a stack was requested for this
+ * [navigatorId] before the tile composed (the case of a link or a restored location that targets
+ * a screen inside this graph — a route step of a deep link names this [navigatorId] to target it), in which case it starts from that stack. A request is used once. Each entry
  * gets its own saveable state holder and `ViewModelStore`, so screen state survives navigating
  * back and forth within the graph.
  *

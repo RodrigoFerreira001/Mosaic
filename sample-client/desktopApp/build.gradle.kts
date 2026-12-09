@@ -16,7 +16,7 @@ kotlin {
 
 compose.desktop {
     application {
-        mainClass = "dev.catbit.sample.MainKt"
+        mainClass = "dev.catbit.sample.client.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)

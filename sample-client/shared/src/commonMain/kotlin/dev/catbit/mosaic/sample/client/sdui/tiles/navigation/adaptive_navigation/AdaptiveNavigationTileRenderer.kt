@@ -84,6 +84,9 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
         tileSchema: AdaptiveNavigationTileSchema,
     ) {
         with(tileSchema) {
+            val navigatorsHolder = koinInject<NavigatorsHolder>()
+            val pendingEntries = remember(navigatorId) { navigatorsHolder.consumePending(navigatorId) }
+
             val backStack = rememberNavBackStack(
                 configuration = SavedStateConfiguration {
                     serializersModule = SerializersModule {
@@ -92,7 +95,7 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                         }
                     }
                 },
-                ScreenNavKey(startEntryId)
+                *(pendingEntries?.map { it.toKey() } ?: listOf(ScreenNavKey(startEntryId))).toTypedArray()
             )
 
             @Suppress("UNCHECKED_CAST")
@@ -100,8 +103,8 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                 NavigationController(backStack as NavBackStack<ScreenNavKey>)
             }
 
-            val navigatorsHolder = koinInject<NavigatorsHolder>()
-            val screenExtrasHolder = koinInject<ScreenExtrasHolder>()
+            val screenExtrasHolder = koinInject<ScreenExtrasHolder>().forNavigator(navigatorId)
+            val currentEntryId = (backStack.lastOrNull() as? ScreenNavKey)?.id ?: selectedEntryId
 
             remember(entries, hiddenEntries, navigatorId) {
                 navigatorsHolder.registerNavigator(
@@ -138,9 +141,10 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
 
             DisposableEffect(navigatorId) {
                 onDispose {
-                    navigatorsHolder.unregisterNavigator(navigatorId)
-                    entries.forEach { screenExtrasHolder.removeExtra(it.id) }
-                    hiddenEntries?.forEach { screenExtrasHolder.removeExtra(it.screenId) }
+                    if (navigatorsHolder.unregisterNavigator(navigatorId, navigationController)) {
+                        entries.forEach { screenExtrasHolder.removeExtra(it.id) }
+                        hiddenEntries?.forEach { screenExtrasHolder.removeExtra(it.screenId) }
+                    }
                 }
             }
 
@@ -173,7 +177,7 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                                         modifier = Modifier
                                             .padding(horizontal = 16.dp)
                                             .height(56.dp),
-                                        selected = selectedEntryId == entry.id,
+                                        selected = currentEntryId == entry.id,
                                         onClick = {
                                             coroutineScope.launch { drawerState.close() }
                                             triggerEvent(
@@ -190,7 +194,7 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                                         icon = {
                                             MosaicIcon(
                                                 schema = entry.icon,
-                                                filled = selectedEntryId == entry.id
+                                                filled = currentEntryId == entry.id
                                             )
                                         },
                                         label = {
@@ -283,6 +287,7 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                                         entryProvider = entryProvider {
                                             entry<ScreenNavKey> {
                                                 MosaicScreen(
+                                                    navigatorId = navigatorId,
                                                     screenId = it.id,
                                                     navigationData = it.navigationData,
                                                     parent = LocalTilesManager.current
@@ -362,6 +367,7 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                                     entryProvider = entryProvider {
                                         entry<ScreenNavKey> {
                                             MosaicScreen(
+                                                navigatorId = navigatorId,
                                                 screenId = it.id,
                                                 navigationData = it.navigationData,
                                                 parent = LocalTilesManager.current
@@ -388,7 +394,7 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                         ) {
                             entries.forEach { entry ->
                                 NavigationBarItem(
-                                    selected = selectedEntryId == entry.id,
+                                    selected = currentEntryId == entry.id,
                                     onClick = {
                                         triggerEvent(
                                             OnAdaptiveNavigationItemClickEventTrigger(entry.id)
@@ -402,7 +408,7 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                                     icon = {
                                         MosaicIcon(
                                             schema = entry.icon,
-                                            filled = selectedEntryId == entry.id
+                                            filled = currentEntryId == entry.id
                                         )
                                     },
                                     label = entry.label.textOrNull(centered = true)
@@ -434,7 +440,7 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                             ) {
                                 entries.forEach { entry ->
                                     NavigationRailItem(
-                                        selected = selectedEntryId == entry.id,
+                                        selected = currentEntryId == entry.id,
                                         onClick = {
                                             triggerEvent(
                                                 OnAdaptiveNavigationItemClickEventTrigger(entry.id)
@@ -448,7 +454,7 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                                         icon = {
                                             MosaicIcon(
                                                 schema = entry.icon,
-                                                filled = selectedEntryId == entry.id
+                                                filled = currentEntryId == entry.id
                                             )
                                         },
                                         label = entry.label.textOrNull(centered = true)
@@ -500,6 +506,7 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                                 entryProvider = entryProvider {
                                     entry<ScreenNavKey> {
                                         MosaicScreen(
+                                            navigatorId = navigatorId,
                                             screenId = it.id,
                                             navigationData = it.navigationData,
                                             parent = LocalTilesManager.current

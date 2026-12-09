@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.runtime.Composable
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationBoundItem
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.resolveNavigationBoundSelection
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.textOrNull
 import dev.catbit.mosaic.client.ui.composables.icon.Icon
@@ -29,6 +31,10 @@ object NavigationBarTileRenderer : TileRenderer<NavigationBarTileSchema> {
         tileSchema: NavigationBarTileSchema,
     ) {
         with(tileSchema) {
+            val highlightedItemId = resolveNavigationBoundSelection(
+                items = items.map { NavigationBoundItem(it.id, it.screenId, it.navigatorId) },
+                selectedId = selectedItemId
+            )
             val barContainer = containerColor?.toComposeColor() ?: NavigationBarDefaults.containerColor
             val itemColors = colors.resolve(NavigationBarItemDefaults.colors())
 
@@ -43,7 +49,7 @@ object NavigationBarTileRenderer : TileRenderer<NavigationBarTileSchema> {
             ) {
                 items.forEach { navigationBarItem ->
                     with(navigationBarItem) {
-                        val selected = selectedItemId == id
+                        val selected = highlightedItemId == id
                         val iconContent: @Composable () -> Unit = {
                             Icon(
                                 schema = selectedIcon.takeIf { selected } ?: icon,

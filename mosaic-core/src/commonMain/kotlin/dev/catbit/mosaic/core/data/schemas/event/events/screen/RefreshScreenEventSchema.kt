@@ -22,6 +22,13 @@ import kotlinx.serialization.Serializable
  * The request targets the screen's own id; [method] (default `GET`), [body], [headers] and
  * [timeouts] shape it.
  *
+ * **Navigation arguments:** the arguments the screen was opened with (the `data` of the `Navigate`
+ * that opened it, or the values captured by a deep link) are sent as query parameters of the
+ * request, so the same screen id and arguments always produce the same request however the entry
+ * was created. Only strings, booleans and numbers are sent; lists and maps are skipped. Set
+ * [sendNavigationData] to `false` to send none, or name the keys to send in [navigationDataKeys].
+ * Parameters staged by the network-parameter events are applied on top and win on a shared key.
+ *
  * **incomingData consumed:** not used.
  *
  * **Triggers fired:**
@@ -51,5 +58,7 @@ data class RefreshScreenEventSchema(
     @SerialName("method") val method: HttpMethod = HttpMethod.GET,
     @SerialName("body") val body: AnySerializable?,
     @SerialName("headers") val headers: Map<String, String>?,
-    @SerialName("timeouts") val timeouts: TimeoutsSchema? = null
+    @SerialName("timeouts") val timeouts: TimeoutsSchema? = null,
+    @SerialName("sendNavigationData") val sendNavigationData: Boolean = true,
+    @SerialName("navigationDataKeys") val navigationDataKeys: List<String>? = null
 ) : EventSchema

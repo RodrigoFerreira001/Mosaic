@@ -16,13 +16,14 @@ import org.koin.core.parameter.parametersOf
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MosaicScreen(
+    navigatorId: String,
     screenId: String,
     navigationData: ScreenNavKey.NavigationData,
     parent: TilesManager?,
     stateHolder: MosaicScreenStateHolder = koinViewModel(
         key = screenId
     ) {
-        parametersOf(screenId, navigationData, parent)
+        parametersOf(navigatorId, screenId, navigationData, parent)
     }
 ) {
     stateHolder.bindScreenLifecycle()

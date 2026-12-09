@@ -5,11 +5,12 @@ import org.gradle.api.Project
 
 // "local" targets the sample-server running on this same machine (`make run-sample-server`,
 // always port 9090 — see sample-server/.../Application.kt). localhost resolves correctly for
-// Desktop and Web (same-machine browser); an Android emulator needs "http://10.0.2.2:9090"
-// instead, and a physical Android device needs this machine's LAN IP — override by passing
+// Desktop and Web (same-machine browser); an Android emulator uses the "emulator" entry
+// (10.0.2.2 is the host machine), and a physical Android device needs this machine's LAN IP — override by passing
 // -Pmosaic.environment=local and editing the map below, or by adding a new named entry.
 private val ENVIRONMENT_BASE_URLS = mapOf(
     "local" to "http://localhost:9090",
+    "emulator" to "http://10.0.2.2:9090",
     "remote" to "https://mosaicsampleserver.web.app",
 )
 

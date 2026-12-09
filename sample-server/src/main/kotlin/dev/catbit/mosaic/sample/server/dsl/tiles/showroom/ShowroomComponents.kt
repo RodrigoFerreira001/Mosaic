@@ -11,10 +11,8 @@ import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainerHighest
 import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainerLow
 import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainerLowest
 import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
-import dev.catbit.mosaic.server.builder.event.builders.data.TransformData
 import dev.catbit.mosaic.server.builder.event.builders.navigation.Navigate
 import dev.catbit.mosaic.server.builder.event.builders.navigation.NavigateUp
-import dev.catbit.mosaic.server.builder.event.builders.networking.SetIncomingDataToNetworkParamsHolderQueryParameters
 import dev.catbit.mosaic.server.builder.icon.icon
 import dev.catbit.mosaic.server.builder.placement.alignVerticallyToCenter
 import dev.catbit.mosaic.server.builder.placement.arrangeHorizontallySpacedBy
@@ -177,26 +175,15 @@ private fun TileSchemaBuilderScope.ShowroomRelatedChip(name: String, destination
     AssistChip(
         text = name,
         events = {
-            TransformData(
+            NavigateUp(
                 trigger = EventTriggers.onClick(),
-                template = mapOf("event" to name),
+                navigatorId = "root",
                 events = {
-                    SetIncomingDataToNetworkParamsHolderQueryParameters(
+                    Navigate(
                         trigger = EventTriggers.onSuccess(),
-                        events = {
-                            NavigateUp(
-                                trigger = EventTriggers.onSuccess(),
-                                navigatorId = "root",
-                                events = {
-                                    Navigate(
-                                        trigger = EventTriggers.onSuccess(),
-                                        navigatorId = "root",
-                                        destination = destination,
-                                        data = mapOf("event" to name)
-                                    )
-                                }
-                            )
-                        }
+                        navigatorId = "root",
+                        destination = destination,
+                        data = mapOf("event" to name)
                     )
                 }
             )

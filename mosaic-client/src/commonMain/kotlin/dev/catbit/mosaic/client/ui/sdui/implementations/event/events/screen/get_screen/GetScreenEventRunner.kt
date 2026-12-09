@@ -22,7 +22,9 @@ object GetScreenEventRunner : EventRunner<GetScreenEventSchema> {
                     headers = headers,
                     body = body,
                     httpMethod = method.toKtorHttpMethod(),
-                    timeouts = timeouts
+                    timeouts = timeouts,
+                    navigationQueryParameters = screenDataHolder.getAllNavigationData()
+                        .toNavigationQueryParameters(sendNavigationData, navigationDataKeys)
                 )
             }
         )

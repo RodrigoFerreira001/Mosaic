@@ -9,6 +9,7 @@ import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
@@ -118,6 +119,19 @@ object NavigationBarTileDetailBuilder : TileDetailBuilder {
                         Navigate(trigger = EventTriggers.onNavigationBarItemClick(itemId = "search"), destination = "search")
                     }
                 )
+                """
+            )
+
+            ShowroomSectionTitle("Following the navigation")
+            ShowroomNote(
+                "Give an item screenId (and navigatorId, root when omitted) and the highlight stops depending on taps alone: " +
+                    "it is the item whose screen is on top of its navigator's back stack, so it also follows deep links, the address bar, " +
+                    "a reload and back navigation. A detail pushed over the tab leaves highlighted the item of the nearest screen below it, and selectedItemId " +
+                    "applies when no screen of the stack belongs to an item. Without any screenId nothing changes."
+            )
+            ShowroomCode(
+                """
+                item(id = "home", icon = icon("home"), label = "Home", screenId = "home")
                 """
             )
 

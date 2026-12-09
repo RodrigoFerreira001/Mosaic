@@ -12,7 +12,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "dev.catbit.mosaic"
+        namespace = "dev.catbit.mosaic.sample.core"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
 

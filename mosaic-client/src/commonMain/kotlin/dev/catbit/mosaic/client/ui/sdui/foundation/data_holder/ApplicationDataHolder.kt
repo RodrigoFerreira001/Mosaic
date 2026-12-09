@@ -8,6 +8,10 @@ package dev.catbit.mosaic.client.ui.sdui.foundation.data_holder
  *
  * A single Koin `single` instance ([DefaultApplicationDataHolder]) backs the whole app; contrast with
  * [ScreenDataHolder], whose plain/segmented data is scoped to one screen instead.
+ *
+ * Not restored: after process death or a page reload the app comes back on the same screens with the
+ * same navigation arguments, but application data starts empty — screens reload their content and run their
+ * initial events again, which is what refills it.
  */
 interface ApplicationDataHolder {
 

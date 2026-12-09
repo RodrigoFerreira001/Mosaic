@@ -33,6 +33,11 @@ import kotlinx.serialization.Serializable
  * **Selection:** tapping an item stores the new [selectedItemId] in the client, so the highlight moves without a
  * server round trip.
  *
+ * **Navigation-bound selection:** a item may name the screen it stands for with `screenId` (and `navigatorId`, `root` when `null`). When at least one item does, the highlighted item
+ * is the one whose screen is on top of its navigator's back stack, so the highlight follows deep links, the address bar, restoration after a reload or process death, and back navigation, with no
+ * server round trip. While the top screen belongs to no item (a detail pushed over it) the item of the nearest screen below it in the stack stays highlighted, and [selectedItemId] applies when no screen of the stack belongs to an item. When no item names a screen
+ * the selection works exactly as described above, driven by [selectedItemId] and taps.
+ *
  * **Triggers dispatched:**
  * - `OnNavigationBarItemClickEventTrigger` — when an item is tapped, carrying that item's [ShortNavigationBarItem.id].
  */
@@ -66,7 +71,9 @@ data class ShortNavigationBarTileSchema(
         @SerialName("label") val label: String?,
         @SerialName("enabled") val enabled: Boolean? = null,
         @SerialName("badgeText") val badgeText: String? = null,
-        @SerialName("selectedIcon") val selectedIcon: IconSchema? = null
+        @SerialName("selectedIcon") val selectedIcon: IconSchema? = null,
+        @SerialName("screenId") val screenId: String? = null,
+        @SerialName("navigatorId") val navigatorId: String? = null
     )
 
     enum class Arrangement {

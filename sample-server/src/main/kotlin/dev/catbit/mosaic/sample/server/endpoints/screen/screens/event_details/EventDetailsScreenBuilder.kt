@@ -87,7 +87,7 @@ import io.ktor.server.routing.RoutingCall
 /**
  * Generic destination shared by every card in the Events catalog
  * ([dev.catbit.mosaic.sample.server.dsl.tiles.catalog.CatalogItem]) that reads the `event` query
- * parameter (staged by the card's tap via `SetIncomingDataToNetworkParamsHolderQueryParameters`)
+ * parameter (sent by the entry's `GetScreen` from the navigation arguments the card's `Navigate` carried)
  * and delegates the actual content to [eventDetailBuilderManager] — one dedicated
  * [dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.EventDetailBuilder] per
  * event name. The tile equivalent lives in

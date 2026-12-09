@@ -55,7 +55,11 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayDisplayCallback
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.EventManager
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.EventRunnerManager
 import dev.catbit.mosaic.client.ui.sdui.foundation.graph.ScreenNavKey
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationRouteRegistry
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigatorsHolder
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.deeplink.NavigationLinkHandler
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.InMemoryNavigationStateStore
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationStateStore
 import dev.catbit.mosaic.client.ui.sdui.foundation.resources.DrawableResourcesHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.screen.MosaicScreenStateHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.screen.ScreenExtrasHolder
@@ -272,7 +276,10 @@ internal class MosaicModules(
     private val applicationModule = module {
         single(named("APPLICATION_ID")) { applicationId }
         single { ScreenExtrasHolder() }
-        single { NavigatorsHolder() }
+        single { NavigationRouteRegistry() }
+        single { NavigatorsHolder(get()) }
+        single<NavigationStateStore> { InMemoryNavigationStateStore() }
+        single { NavigationLinkHandler(get(), get(), get()) }
         single { DataMailer() }
         single<MosaicLogger> { logger }
         single { DrawableResourcesHolder(drawableResources) }
@@ -401,7 +408,7 @@ internal class MosaicModules(
             )
         }
 
-        viewModel { (screenId: String, navigationData: ScreenNavKey.NavigationData, parent: TilesManager?) ->
+        viewModel { (navigatorId: String, screenId: String, navigationData: ScreenNavKey.NavigationData, parent: TilesManager?) ->
 
             val tilesUIStateManager = TilesManager(
                 tileHolderBuilderManager = get(),
@@ -425,7 +432,7 @@ internal class MosaicModules(
                 attachTilesValueProducer(tilesUIStateManager)
             }
 
-            val screenExtras = get<ScreenExtrasHolder>().getExtra(screenId)
+            val screenExtras = get<ScreenExtrasHolder>().forNavigator(navigatorId).getExtra(screenId)
 
             MosaicScreenStateHolder(
                 initialTiles = screenExtras.initialTiles,

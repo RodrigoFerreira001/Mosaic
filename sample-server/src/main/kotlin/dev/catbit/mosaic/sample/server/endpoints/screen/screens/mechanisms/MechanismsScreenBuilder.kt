@@ -169,6 +169,65 @@ private val mechanismTopics = listOf(
         """.trimIndent()
     ),
     MechanismTopic(
+        title = "Deep links — URLs the server declares",
+        description = "A Graph entry declares the URLs that open it, and the route each one resolves to: " +
+            "parent steps first (the synthetic back stack), the target last, which receives every " +
+            "captured argument. A step can name a nested navigator — it is held until that navigator " +
+            "exists, then becomes its initial stack. The app tries a link against every declared " +
+            "pattern and uses the most specific one; a link that matches nothing leaves the app where " +
+            "it is. A link received by a running app replaces the whole navigator tree. This sample " +
+            "declares the links below; open one with the platform entry point shown after them.",
+        code = """
+            deepLink("home")                          home
+            deepLink("home/events")                   home + tab events (nested navigator "home")
+            deepLink("tiles/{event}")                 home + tab tiles, then tileDetails(event)   e.g. tiles/Button
+            deepLink("events/{event}")                home + tab events, then eventDetails(event) e.g. events/Navigate
+            deepLink("pagination")                    home, then paginationSample
+            deepLink("lab")                           home, then navigationLab — the navigation-bound selection lab
+            deepLink("lab/a")                         the same, nested navigator "lab" on page a (also lab/b, lab/c)
+            deepLink("lab/b/detail")                  the same, with labDetail pushed over page b
+
+            Android:  adb shell am start -a android.intent.action.VIEW -d "mosaic://sample/tiles/Button" dev.catbit.mosaic.sample
+            Desktop:  ./gradlew :sample-client:desktopApp:run --args="tiles/Button"
+            App code: MosaicApplication(navigationConfig = MosaicNavigationConfig(initialDeepLink = ..., deepLinks = flow))
+        """.trimIndent(),
+        codeIsKotlin = false,
+    ),
+    MechanismTopic(
+        title = "Browser navigation — the address bar follows the app (web)",
+        description = "On the web the URL fragment is the current location: a declared deep link with its " +
+            "values filled in, or a reserved ~/ form for a place no link describes. Typing or sharing a " +
+            "fragment is a deep link, and a reload returns to the same place. Two modes, chosen by the " +
+            "host app and fixed for the page's life. Hierarchical (the default): history does not grow, Back " +
+            "pops the innermost navigator that can pop and leaves the page only when nothing can, Forward does " +
+            "nothing. Chronological: every location change is a history entry, so Back and Forward replay " +
+            "them, tab selection included. Dialogs and sheets never change the URL. Try it in this web " +
+            "build: open ?browserMode=chronological, switch tabs, open a tile, then use the browser buttons.",
+        code = """
+            Hierarchical   MosaicNavigationConfig(browserMode = BrowserNavigationMode.Hierarchical)   // default
+            Chronological  MosaicNavigationConfig(browserMode = BrowserNavigationMode.Chronological)
+            Address bar    #tiles/Button   #home/events   #~/<encoded location>
+            Sample app     http://localhost:8080/?browserMode=chronological#tiles/Button
+        """.trimIndent(),
+        codeIsKotlin = false,
+    ),
+    MechanismTopic(
+        title = "Restoration — what comes back after a kill or a reload",
+        description = "After Android kills the process, or the web page is reloaded, the whole navigator " +
+            "tree comes back: root and nested stacks, each entry with the arguments it was opened with. " +
+            "Every restored screen then loads again from its id and arguments, running its initial events " +
+            "as if just opened. What lived only in memory does not come back: a screen's own data, " +
+            "DataMailer, application data, typed text and scroll position. Try it: open any tile page, " +
+            "write something into a screen's data, reload — the page is the same, the value is gone.",
+        code = """
+            Restored     screens, arguments, nested stacks (tab selection), entry identities
+            Reloaded     content, via the screen's initial events (GetScreen with the arguments as query parameters)
+            Not restored ScreenDataHolder values, DataMailer, ApplicationDataHolder, typed text, scroll position
+            Web          sessionStorage key mosaic.navigation.<applicationId> — per tab, ends with the tab
+        """.trimIndent(),
+        codeIsKotlin = false,
+    ),
+    MechanismTopic(
         title = "Named mechanisms, at a glance",
         description = "Each one exists to solve a specific problem — a named class/singleton you " +
             "can point at. Reached from a custom EventRunner/TileRenderer via get<T>()/" +
@@ -180,6 +239,9 @@ private val mechanismTopics = listOf(
             CancellableEventsHolder    Makes a long-running chain (timers, polls) stoppable later, from elsewhere.
             ScreenExtrasHolder         Decouples "the nav graph loaded" from "this screen was actually opened."
             NavigatorsHolder           Lets any event, at any tree depth, trigger navigation without threading the backstack as a parameter.
+            NavigationStateStore       Keeps the navigator tree across a reload (sessionStorage on the web); StartupNavigation decides link vs. stored.
+            BrowserNavigationBinder    Keeps the browser history and the navigator tree in step (web only), in the mode MosaicNavigationConfig picks.
+            NavigationLinkHandler      Turns a deep link into the navigator tree it opens, at cold start and while the app runs.
             ScreenTilesBroadcastChannel / SystemBroadcastChannel   Pub/sub within one screen vs. app-wide.
             stackableOverlays          Bottom sheets/dialogs stacking, addressable by id, with a real exit animation.
             MosaicSerializer           Resolves polymorphic JSON to the right concrete type — built for you from your own Definitions, never hand-edited.

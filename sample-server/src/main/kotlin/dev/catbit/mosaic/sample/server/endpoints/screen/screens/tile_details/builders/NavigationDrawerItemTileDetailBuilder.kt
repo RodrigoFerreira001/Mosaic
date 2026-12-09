@@ -76,6 +76,16 @@ object NavigationDrawerItemTileDetailBuilder : TileDetailBuilder {
                 """
             )
 
+            ShowroomSectionTitle("Following the navigation")
+            ShowroomNote(
+                "Give the item a screenId (and navigatorId, root when omitted) and selected stops being the server's call: the item is drawn selected while that screen is on top of its navigator, so it also follows deep links, the address bar, a reload and back navigation, in the screen's drawer and in the drawer tiles. It keeps no memory: while a screen of no item is on top it is not selected. Without screenId nothing changes."
+            )
+            ShowroomCode(
+                """
+                NavigationDrawerItem(label = "Inbox", selected = false, screenId = "inbox")
+                """
+            )
+
             ShowroomRelated(
                 names = listOf("ModalNavigationDrawer", "DismissibleNavigationDrawer", "PermanentNavigationDrawer"),
                 destination = "tileDetails"

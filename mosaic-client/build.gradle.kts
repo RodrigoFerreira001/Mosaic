@@ -180,6 +180,7 @@ kotlin {
 
         jvmTest.dependencies {
             implementation(compose.desktop.currentOs)
+            implementation(libs.ktor.client.mock)
             @OptIn(ExperimentalComposeLibrary::class)
             implementation(compose.uiTest)
         }

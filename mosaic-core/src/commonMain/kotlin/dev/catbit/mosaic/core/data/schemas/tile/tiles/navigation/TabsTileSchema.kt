@@ -44,6 +44,11 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * trip. The tile only tracks the selection — swapping the content shown below the tabs is up to
  * the events wired to the tab clicks.
  *
+ * **Navigation-bound selection:** a tab may name the screen it stands for with `screenId` (and `navigatorId`, `root` when `null`). When at least one tab does, the highlighted tab
+ * is the one whose screen is on top of its navigator's back stack, so the highlight follows deep links, the address bar, restoration after a reload or process death, and back navigation, with no
+ * server round trip. While the top screen belongs to no tab (a detail pushed over it) the tab of the nearest screen below it in the stack stays highlighted, and [selectedTabId] applies when no screen of the stack belongs to an tab. When no tab names a screen
+ * the selection works exactly as described above, driven by [selectedTabId] and taps.
+ *
  * **Triggers dispatched:**
  * - `OnTabItemClickEventTrigger` — fired when a tab is tapped, carrying that tab's [TabItem.id],
  *   so events can be wired per tab.
@@ -95,6 +100,8 @@ data class TabsTileSchema(
         @SerialName("label") val label: String?,
         @SerialName("icon") val icon: IconSchema?,
         @SerialName("badgeText") val badgeText: String?,
-        @SerialName("enabled") val enabled: Boolean? = null
+        @SerialName("enabled") val enabled: Boolean? = null,
+        @SerialName("screenId") val screenId: String? = null,
+        @SerialName("navigatorId") val navigatorId: String? = null
     )
 }

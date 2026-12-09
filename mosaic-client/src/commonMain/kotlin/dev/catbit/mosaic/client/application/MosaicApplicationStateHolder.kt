@@ -4,6 +4,7 @@ import dev.catbit.mosaic.client.domain.graph.GetInitialGraphUseCase
 import dev.catbit.mosaic.client.domain.version.CheckCacheVersionUseCase
 import dev.catbit.mosaic.client.logger.MosaicLogger
 import dev.catbit.mosaic.client.ui.sdui.foundation.graph.GraphUIState
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigatorsHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.screen.ScreenExtrasHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.screen.base.ScreenStateHolder
 import dev.catbit.mosaic.core.data.models.graph.GraphModel
@@ -68,6 +69,7 @@ internal class MosaicApplicationStateHolder(
                                         transition = entry.transition,
                                         popTransition = entry.popTransition,
                                         predictivePopTransition = entry.predictivePopTransition,
+                                        deepLinks = entry.deepLinks,
                                     )
                                 },
                                 startEntryId = startEntryId,
@@ -105,7 +107,7 @@ internal class MosaicApplicationStateHolder(
     private fun setupScreenExtras(graphModel: GraphModel) {
         graphModel.entries.forEach { entry ->
             with(entry) {
-                screenExtrasHolder.registerExtra(
+                screenExtrasHolder.forNavigator(NavigatorsHolder.ROOT_NAVIGATOR_ID).registerExtra(
                     screenId = screenId,
                     initialTiles = initialTiles,
                     initialEvents = initialEvents,

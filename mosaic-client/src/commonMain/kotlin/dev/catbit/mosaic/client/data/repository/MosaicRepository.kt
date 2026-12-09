@@ -31,7 +31,8 @@ interface MosaicRepository {
         headers: Map<String, String>?,
         body: Any?,
         httpMethod: HttpMethod,
-        timeouts: TimeoutsSchema? = null
+        timeouts: TimeoutsSchema? = null,
+        navigationQueryParameters: Map<String, Any?>? = null
     ): Result<ScreenModel>
 
     suspend fun sendHttpRequest(

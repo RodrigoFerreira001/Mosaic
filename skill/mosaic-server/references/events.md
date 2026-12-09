@@ -557,7 +557,7 @@ Navigate(
 
 **Triggers fired:** `OnSuccess` (navigation performed, no data forwarded), `OnFailure` (no navigator registered under `navigatorId`, or the navigator refused the navigation — no data, logged).
 
-**Notes:** navigation arguments the destination receives are `incomingData` merged with `data`, `data` winning on key collision — only map-shaped `incomingData` contributes, and `null` values are dropped from both sides (navigation arguments are never `null`).
+**Notes:** navigation arguments the destination receives are `incomingData` merged with `data`, `data` winning on key collision — only map-shaped `incomingData` contributes, and `null` values are dropped from both sides (navigation arguments are never `null`). The destination's `GetScreen`/`RefreshScreen` sends them as query parameters of its request, so values for the next screen go here and are not staged beforehand.
 
 ### `NavigateUp`
 
@@ -602,7 +602,7 @@ NavigateClearingStack(
 
 **Triggers fired:** `OnSuccess` (navigation performed, no data forwarded), `OnFailure` (no navigator registered, or refused — no data, logged).
 
-**Notes:** the only one of the 3 navigation events with `launchSingleTop`. Same `incomingData`+`data` merge rule as `Navigate`.
+**Notes:** the only one of the 3 navigation events with `launchSingleTop`. Same `incomingData`+`data` merge rule as `Navigate`. The destination's `GetScreen`/`RefreshScreen` sends them as query parameters of its request, so values for the next screen go here and are not staged beforehand.
 
 ## Networking
 
@@ -1071,6 +1071,8 @@ Fetches the payload of the screen this event lives in and emits it downstream **
 | `body` | `AnySerializable?` | `null` | Request body. |
 | `headers` | `Map<String, String>?` | `null` | Request headers. |
 | `timeouts` | `TimeoutsSchema?` | `null` | Request, connect and socket timeout overrides, built with `timeout(requestTimeoutMillis, connectTimeoutMillis, socketTimeoutMillis)`; `null` fields keep the client default. |
+| `sendNavigationData` | `Boolean` | `true` | Whether the arguments this screen was opened with are sent as query parameters of the request. |
+| `navigationDataKeys` | `List<String>?` | `null` | When set, only these navigation argument keys are sent. |
 
 **DSL example:**
 ```kotlin
@@ -1082,13 +1084,13 @@ GetScreen(
 
 **Triggers fired:** `OnStart` (before the request), `OnSuccess` (the fetched `ScreenModel` as incoming data, ready for `ChangeScreenState`), `OnNetworkFailure` (only if this event has a child wired to the exact HTTP status of the failure), otherwise `OnFailure` (every other failure — `Throwable` as incoming data, logged).
 
-**Notes:** the request always targets **this screen's own id** — there's no way to fetch a different screen's content through this event; fetching another screen is always navigation (`Navigate`/`NavigateClearingStack`). This is exactly the pair the `initialEvents` default of every `entry{}` uses. `incomingData` not consumed.
+**Notes:** the request always targets **this screen's own id** — there's no way to fetch a different screen's content through this event; fetching another screen is always navigation (`Navigate`/`NavigateClearingStack`). This is exactly the pair the `initialEvents` default of every `entry{}` uses. `incomingData` not consumed. **Navigation arguments:** the arguments the screen was opened with (the `data` of the `Navigate` that opened it, or values captured by a deep link) are sent as query parameters, so the same screen id and arguments always produce the same request however the entry was created — no staging before `Navigate` is needed. Only strings, booleans and numbers are sent (lists and maps are skipped); parameters staged by the `SetIncomingDataToNetworkParamsHolder*` events are applied on top and win on a shared key.
 
 ### `RefreshScreen`
 
 Refetches the screen this event lives in **and applies the result to it** — `GetScreen` + `ChangeScreenState` fused into one step. The screen moves to its initial (loading) state, then to success with the new content or to its failure state.
 
-**Parameters:** identical to `GetScreen` — `method` (default `httpGet()`), `body`, `headers`, `timeouts`.
+**Parameters:** identical to `GetScreen` — `method` (default `httpGet()`), `body`, `headers`, `timeouts`, `sendNavigationData` (default `true`), `navigationDataKeys` (default `null`); the screen's navigation arguments are sent as query parameters exactly as `GetScreen` does.
 
 **DSL example:**
 ```kotlin

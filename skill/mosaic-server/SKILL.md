@@ -563,11 +563,21 @@ fun myGraph() = Graph(
             transition = slideOverTransition(),         // optional — overrides defaultTransition for this entry
             popTransition = slideOverTransition(),      // optional
             predictivePopTransition = slideOverTransition(), // optional
+            deepLinks = {                                // optional — URLs that open this entry
+                deepLink("tiles/{event}") {              // route: parents first, target last
+                    step("home")
+                    step("tiles", navigatorId = "home")  // a step for a nested navigator
+                    step("login")                        // target — receives every captured argument
+                }
+                deepLink("login")                        // no block: opens this entry alone
+            },
         )
         entry(screenId = "home") // initialEvents default: GetScreen(onDisplay) → ChangeScreenState(onSuccess)
     }
 )
 ```
+
+> **Deep links:** `deepLinks` on a root `Graph` entry declares the URLs that open the app on that screen. A pattern is path segments plus optional query keys: a literal, `{name}` (a string argument) or `{name:int|long|double|boolean}` (typed; a value that does not parse does not match); query keys match in any order and extra keys are ignored; scheme and host are ignored. The most literal segments win, then the most captures, then declaration order. A route's last step receives every captured argument and any step can add `arguments = mapOf("k" to "literal", "id" to "{id}")`. A step with a `navigatorId` other than `root` is held until the `NestedNavigationGraph`/`AdaptiveNavigation` with that id appears, then is its initial stack. Declare them on root graph entries only (nested entries are not known at startup). A link received by a running app replaces the whole navigator tree. Screens read what a link captured as navigation arguments, and their `GetScreen` sends those as query parameters.
 
 > **`entry` default `initialEvents`:** automatically wired as `GetScreen(trigger = EventTriggers.onDisplay()) { ChangeScreenState(trigger = EventTriggers.onSuccess(), state = successState()) }`. Override only when custom loading logic is needed. The same default applies to `NestedNavigationGraph`'s own `entry {}` (a tile that hosts its own mini graph — see `references/tiles.md`).
 
@@ -934,7 +944,7 @@ Key events for pre-populating requests (all fire on `EventTriggers.onSuccess()` 
 - `SetIncomingDataToNetworkParamsHolderUrl(trigger)` — stages `incomingData` (must be a `String`) as the URL — the main use case is feeding `UploadFile.url`, which is the only network event with a nullable `url`.
 - `SetIncomingDataToNetworkParamsHolderQueryParameters(trigger)` — stages `incomingData` (must be a map) as query parameters.
 
-**Important:** the staged value is consumed by **whichever** network event runs next — `SendNetworkRequest`, `UploadFile`, any of the 3 download events, or even `GetScreen`/`RefreshScreen`/`Navigate` (screen loads also consume it). Stage immediately before the one event it's meant for, never earlier in a longer chain.
+**Important:** the staged value is consumed by **whichever** network event runs next — `SendNetworkRequest`, `UploadFile`, any of the 3 download events, or even `GetScreen`/`RefreshScreen`/`Navigate` (screen loads also consume it). Stage immediately before the one event it's meant for, never earlier in a longer chain. **Do not stage values for a screen you are about to open:** pass them with `Navigate(data = ...)`/`NavigateClearingStack(data = ...)` — the destination's `GetScreen`/`RefreshScreen` sends the screen's navigation arguments as query parameters by default (`sendNavigationData`, `navigationDataKeys`), and unlike a staged value they survive a deep link, a reload and process death.
 
 **Dispatch rules (`SendNetworkRequest`, and `UploadFile` for its own outcome triggers):**
 - `onSuccess` fires for 2xx responses **without** a matching `onNetworkResponse(code)` child.

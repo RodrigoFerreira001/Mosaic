@@ -5,6 +5,7 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.resolveNavigationBoundSelected
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.resolve
 import dev.catbit.mosaic.client.extensions.toComposeShape
@@ -22,6 +23,7 @@ object NavigationDrawerItemTileRenderer : TileRenderer<NavigationDrawerItemTileS
         tileSchema: NavigationDrawerItemTileSchema,
     ) {
         with(tileSchema) {
+            val isSelected = resolveNavigationBoundSelected(screenId, navigatorId, selected)
             val modifier = Modifier
                 .visible(isVisible())
                 .styledWith(style)
@@ -35,7 +37,7 @@ object NavigationDrawerItemTileRenderer : TileRenderer<NavigationDrawerItemTileS
             if (customShape != null) {
                 NavigationDrawerItem(
                     label = labelContent,
-                    selected = selected,
+                    selected = isSelected,
                     onClick = onClick,
                     modifier = modifier,
                     icon = iconContent,
@@ -46,7 +48,7 @@ object NavigationDrawerItemTileRenderer : TileRenderer<NavigationDrawerItemTileS
             } else {
                 NavigationDrawerItem(
                     label = labelContent,
-                    selected = selected,
+                    selected = isSelected,
                     onClick = onClick,
                     modifier = modifier,
                     icon = iconContent,

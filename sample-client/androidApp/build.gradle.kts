@@ -22,7 +22,11 @@ kotlin {
 
 android {
     namespace = "dev.catbit.mosaic.sample"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "dev.catbit.mosaic.sample"

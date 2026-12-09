@@ -15,6 +15,7 @@ import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.TabsTileSchema
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
@@ -194,6 +195,19 @@ object TabsTileDetailBuilder : TileDetailBuilder {
                         )
                     }
                 )
+                """
+            )
+
+            ShowroomSectionTitle("Following the navigation")
+            ShowroomNote(
+                "Give an tab screenId (and navigatorId, root when omitted) and the highlight stops depending on taps alone: " +
+                    "it is the tab whose screen is on top of its navigator's back stack, so it also follows deep links, the address bar, " +
+                    "a reload and back navigation. A detail pushed over the tab leaves highlighted the tab of the nearest screen below it, and selectedTabId " +
+                    "applies when no screen of the stack belongs to an tab. Without any screenId nothing changes."
+            )
+            ShowroomCode(
+                """
+                addTab(id = "home", label = "Home", screenId = "home")
                 """
             )
 

@@ -79,6 +79,20 @@ object RefreshScreenEventDetailBuilder : EventDetailBuilder {
                     "values left null keep the client default."
             )
 
+            ShowroomNote(
+                "Navigation arguments: by default the arguments the screen was opened with (the data of the " +
+                    "Navigate that opened it) are sent as query parameters of this request — strings, " +
+                    "booleans and numbers only. Pass sendNavigationData = false to send none, or " +
+                    "navigationDataKeys = listOf(\"event\") to send only those keys. Values staged with " +
+                    "SetIncomingDataToNetworkParamsHolderQueryParameters are applied on top and win on a shared key."
+            )
+            ShowroomCode(
+                """
+                RefreshScreen(trigger = EventTriggers.onDisplay(), sendNavigationData = false)
+                RefreshScreen(trigger = EventTriggers.onDisplay(), navigationDataKeys = listOf("event"))
+                """
+            )
+
             ShowroomRelated(
                 names = listOf("GetScreen", "ChangeScreenState", "StopRefreshing"),
                 destination = "eventDetails"

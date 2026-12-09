@@ -20,7 +20,8 @@ interface MosaicNetwork {
         headers: Map<String, String>?,
         body: Any?,
         httpMethod: HttpMethod,
-        timeouts: TimeoutsSchema? = null
+        timeouts: TimeoutsSchema? = null,
+        navigationQueryParameters: Map<String, Any?>? = null
     ): Result<ScreenResponse>
 
     suspend fun sendHttpRequest(

@@ -17,7 +17,9 @@ import kotlinx.serialization.Serializable
  *
  * **Navigation data:** the destination receives the event's incomingData merged with [data], with
  * [data] winning on key collision. Only map-shaped incomingData contributes, and `null` values are
- * dropped from both — navigation arguments are never null.
+ * dropped from both — navigation arguments are never null. The destination's `GetScreen`/
+ * `RefreshScreen` sends these arguments as query parameters of its request, so there is no need to
+ * stage values before navigating.
  *
  * [launchSingleTop] (default `true`) avoids stacking a second copy when the destination is already
  * the current entry.

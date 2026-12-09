@@ -5,9 +5,7 @@ import dev.catbit.mosaic.core.extensions.randomId
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorOnSurface
 import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainer
-import dev.catbit.mosaic.server.builder.event.builders.data.TransformData
 import dev.catbit.mosaic.server.builder.event.builders.navigation.Navigate
-import dev.catbit.mosaic.server.builder.event.builders.networking.SetIncomingDataToNetworkParamsHolderQueryParameters
 import dev.catbit.mosaic.server.builder.icon.icon
 import dev.catbit.mosaic.server.builder.placement.alignVerticallyToCenter
 import dev.catbit.mosaic.server.builder.placement.arrangeHorizontallySpacedBy
@@ -45,21 +43,11 @@ fun TileSchemaBuilderScope.CatalogItem(
         },
         searchableTerms = listOfNotNull(name, category),
         events = {
-            TransformData(
+            Navigate(
                 trigger = EventTriggers.onClick(),
-                template = mapOf("event" to name),
-                events = {
-                    SetIncomingDataToNetworkParamsHolderQueryParameters(
-                        trigger = EventTriggers.onSuccess(),
-                        events = {
-                            Navigate(
-                                trigger = EventTriggers.onSuccess(),
-                                navigatorId = "root",
-                                destination = destination
-                            )
-                        }
-                    )
-                }
+                navigatorId = "root",
+                destination = destination,
+                data = mapOf("event" to name)
             )
         },
     ) {

@@ -19,6 +19,8 @@ internal class RefreshScreenEventBuilder(
     private val body: AnySerializable?,
     private val headers: Map<String, String>?,
     private val timeouts: TimeoutsSchema?,
+    private val sendNavigationData: Boolean,
+    private val navigationDataKeys: List<String>?,
 ) : EventSchemaBuilder<RefreshScreenEventSchema>() {
 
     override fun build() = RefreshScreenEventSchema(
@@ -29,6 +31,8 @@ internal class RefreshScreenEventBuilder(
         body = body,
         headers = headers,
         timeouts = timeouts,
+        sendNavigationData = sendNavigationData,
+        navigationDataKeys = navigationDataKeys,
     )
 }
 
@@ -36,7 +40,7 @@ internal class RefreshScreenEventBuilder(
  * Refetches the screen this event lives in and applies the result to it directly — the screen
  * moves to its initial (loading) state, then to success with the new content or to its failure
  * state, unlike `GetScreen`, which needs a separate event to install what came back. The request
- * targets the screen's own id, shaped by [method], [body], [headers] and [timeouts]. Does
+ * targets the screen's own id, shaped by [method], [body], [headers] and [timeouts]; the screen's navigation arguments are sent as query parameters too (see [sendNavigationData]). Does
  * not consume `incomingData`. Dispatches `onSuccess` (carrying the fetched `ScreenModel`) when the
  * screen was fetched and applied; `onNetworkFailure(status)` (carrying the failure) when the
  * request failed with an HTTP status and a child event is wired to that exact status; `onFailure`
@@ -51,6 +55,8 @@ internal class RefreshScreenEventBuilder(
  * @param body Request body. Defaults to none.
  * @param headers Request headers. Defaults to none.
  * @param timeouts Request, connect and socket timeout overrides, built with [timeout]. Defaults to none (client defaults).
+ * @param sendNavigationData Whether the arguments the screen was opened with are sent as query parameters of the request (strings, booleans and numbers only). Defaults to `true`.
+ * @param navigationDataKeys When set, only these navigation argument keys are sent. Defaults to none (every argument is sent).
  */
 fun EventSchemaBuilderScope.RefreshScreen(
     id: String = randomId(),
@@ -60,6 +66,8 @@ fun EventSchemaBuilderScope.RefreshScreen(
     body: AnySerializable? = null,
     headers: Map<String, String>? = null,
     timeouts: TimeoutsSchema? = null,
+    sendNavigationData: Boolean = true,
+    navigationDataKeys: List<String>? = null,
 ) {
     addBuilder(
         RefreshScreenEventBuilder(
@@ -70,6 +78,8 @@ fun EventSchemaBuilderScope.RefreshScreen(
             body = body,
             headers = headers,
             timeouts = timeouts,
+            sendNavigationData = sendNavigationData,
+            navigationDataKeys = navigationDataKeys,
         )
     )
 }

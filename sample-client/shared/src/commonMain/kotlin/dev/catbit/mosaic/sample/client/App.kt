@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.client.application.MosaicApplication
+import dev.catbit.mosaic.client.application.MosaicNavigationConfig
 import dev.catbit.mosaic.client.application.MosaicColorScheme
 import dev.catbit.mosaic.client.application.mosaicDependencyInjectionConfig
 import dev.catbit.mosaic.client.application.mosaicThemeConfig
@@ -20,7 +21,7 @@ import mosaic.sample_client.shared.generated.resources.ic_mosaic_logo
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-fun App() {
+fun App(navigationConfig: MosaicNavigationConfig = MosaicNavigationConfig()) {
     MosaicApplication(
         applicationId = "MosaicSample",
         baseUrl = BuildConfig.BASE_URL,
@@ -43,6 +44,7 @@ fun App() {
             ),
             typography = SampleTypography()
         ),
+        navigationConfig = navigationConfig,
         appSplash = {
             Image(
                 modifier = Modifier.height(128.dp),

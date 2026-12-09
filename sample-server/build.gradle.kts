@@ -31,6 +31,8 @@ sourceSets {
 }
 
 dependencies {
+    testImplementation(libs.kotlin.test)
+
     implementation(projects.sampleCore)
     implementation(projects.mosaicCore)
     implementation(projects.mosaicServer)

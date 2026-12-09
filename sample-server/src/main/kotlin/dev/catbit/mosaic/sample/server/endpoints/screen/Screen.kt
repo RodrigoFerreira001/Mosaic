@@ -7,6 +7,7 @@ import dev.catbit.mosaic.sample.server.endpoints.screen.screens.extend.ExtendScr
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.get_started.GetStartedScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.home.HomeScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.mechanisms.MechanismsScreenBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.navigation_lab.NavigationLabScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.pagination_sample.PaginationSampleScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.style.StyleScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailsScreenBuilder
@@ -30,6 +31,7 @@ private val screenBuilderManager = ScreenBuilderManager(
         ExtendScreenBuilder,
         MechanismsScreenBuilder,
         PaginationSampleScreenBuilder,
+        NavigationLabScreenBuilder,
     )
 )
 

@@ -7,6 +7,10 @@ package dev.catbit.mosaic.client.ui.sdui.foundation.data_holder
  * `screenNavigationData()` for arguments the screen was navigated to with. Reached in event execution
  * directly as `EventRunningScope.screenDataHolder` — there's no `get<ScreenDataHolder>()` Koin lookup,
  * since a new instance is created per screen rather than being a single app-wide binding.
+ *
+ * Not restored: after process death or a page reload the app comes back on the same screens with the
+ * same navigation arguments, but a screen's own data (only the navigation arguments come back, because they are part of the restored entry) starts empty — screens reload their content and run their
+ * initial events again, which is what refills it.
  */
 interface ScreenDataHolder {
 
