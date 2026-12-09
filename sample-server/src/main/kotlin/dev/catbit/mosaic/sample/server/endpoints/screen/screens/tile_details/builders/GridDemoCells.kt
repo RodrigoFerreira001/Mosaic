@@ -8,7 +8,7 @@ import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Box
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 
-private val StaggeredExtents = listOf(56, 96, 72, 120)
+private val StaggeredExtents = listOf(80, 112, 96, 136)
 
 internal fun staggeredExtent(index: Int) = StaggeredExtents[index % StaggeredExtents.size]
 
