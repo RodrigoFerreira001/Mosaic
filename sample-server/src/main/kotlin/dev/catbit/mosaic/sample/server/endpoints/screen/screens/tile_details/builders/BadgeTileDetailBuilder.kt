@@ -20,13 +20,11 @@ import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.Til
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
 import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.server.builder.icon.icon
-import dev.catbit.mosaic.server.builder.placement.alignToBottomEnd
 import dev.catbit.mosaic.server.builder.placement.arrangeHorizontallySpacedBy
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.badges.Badge
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.IconButton
-import dev.catbit.mosaic.server.builder.tile.builders.grouping.Box
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Row
 
 object BadgeTileDetailBuilder : TileDetailBuilder {
@@ -37,21 +35,14 @@ object BadgeTileDetailBuilder : TileDetailBuilder {
         ShowroomScaffold {
             ShowroomHero(
                 description = "A Material 3 badge — a small dot or a colored pill with text. content = null " +
-                    "renders a dot; with text, it renders a pill. Mosaic only has this one badge tile — there " +
-                    "is no separate BadgeBox equivalent to Material3's BadgedBox. This Badge mirrors " +
-                    "Material3's standalone Badge composable (the one that goes inside a BadgedBox), not " +
-                    "BadgedBox itself: it doesn't auto-anchor to a sibling, so you position it yourself, " +
-                    "typically inside a Box aligned over the icon it decorates (see the demo below)."
+                    "renders a dot; with text, it renders a pill. This tile is the standalone Badge composable: " +
+                    "on its own it doesn't anchor to anything. To decorate an Icon or an IconButton at its top end, " +
+                    "like a BadgedBox, put it in their badge slot (see the demo below)."
             )
 
             ShowroomSectionTitle("Interactive demo")
             ShowroomDemoCard(title = "Toggle between dot and pill with a real count") {
-                Box(style = { size(width = fixedHorizontally(56), height = fixedVertically(56)) }) {
-                    IconButton(icon = icon("notifications"))
-                    Box(style = { size(width = fixedHorizontally(56), height = fixedVertically(56)) }, alignment = alignToBottomEnd()) {
-                        Badge(id = "badge_demo", content = null)
-                    }
-                }
+                Badge(id = "badge_demo", content = null)
                 Row(arrangement = arrangeHorizontallySpacedBy(8)) {
                     Button(
                         text = "Dot",
@@ -115,32 +106,27 @@ object BadgeTileDetailBuilder : TileDetailBuilder {
             ShowroomSectionTitle("As the badge of an Icon or an IconButton")
             ShowroomDemoCard(title = "The badge slot draws a Badge at the top end of the host, like a BadgedBox") {
                 Row(arrangement = arrangeHorizontallySpacedBy(24)) {
-                    Icon(icon = icon("mail", size = 32), badge = { Badge(content = "3") })
                     IconButton(icon = icon("notifications"), badge = { Badge() })
+                    IconButton(icon = icon("mail"), badge = { Badge(content = "3") })
+                    IconButton(icon = icon("shopping_cart"), badge = { Badge(content = "99+") })
+                    Icon(icon = icon("mail", size = 32), badge = { Badge(content = "3") })
                 }
             }
 
             ShowroomSectionTitle("Code sample")
             ShowroomCode(
                 """
-                // Badge doesn't auto-anchor — position it yourself, e.g. a second same-size Box
-                // aligned over the icon it decorates.
-                Box(id = "notifBox", style = { size(width = fixedHorizontally(56), height = fixedVertically(56)) }) {
-                    IconButton(icon = icon("notifications"), events = { Navigate(trigger = EventTriggers.onClick(), navigatorId = "root", destination = "notifications") })
-                    Box(
-                        style = { size(width = fixedHorizontally(56), height = fixedVertically(56)) },
-                        alignment = alignToBottomEnd()
-                    ) {
-                        Badge(id = "notifBadge", content = "3")
-                    }
-                }
+                IconButton(
+                    icon = icon("notifications"),
+                    badge = { Badge(id = "notifBadge", content = "3") },
+                    events = { Navigate(trigger = EventTriggers.onClick(), navigatorId = "root", destination = "notifications") }
+                )
                 """
             )
 
             ShowroomNote(
-                text = "Badge vs BadgeBox: Mosaic only exposes Badge, not a BadgedBox equivalent. It's the " +
-                    "same relationship Material3 itself has between its standalone Badge composable and " +
-                    "BadgedBox — Badge is the visual shape, positioning is the caller's job."
+                text = "Badge vs BadgedBox: Mosaic has no BadgedBox tile. The Badge is the visual shape, and the " +
+                    "badge slot of Icon and IconButton is what anchors it at the top end of its host."
             )
 
             ShowroomRelated(
