@@ -63,7 +63,7 @@ object RunCancellableEventsEventDetailBuilder : EventDetailBuilder {
                                                     updates = {
                                                         update(
                                                             tileId = "countdown_text",
-                                                            updateData = mappedIncomingTileUpdateData("text" to "<||>")
+                                                            updateData = mappedIncomingTileUpdateData("text" to "<//>")
                                                         )
                                                     }
                                                 )
@@ -108,7 +108,9 @@ object RunCancellableEventsEventDetailBuilder : EventDetailBuilder {
                 ShowroomNote(
                     "Stop doesn't reset the label back to \"TIMER\" by itself — CancelEvents just cancels the " +
                         "coroutine job, it doesn't chain any UpdateTiles here. The third button (history icon) " +
-                        "resets the label directly, so you can start a fresh countdown after stopping one early."
+                        "resets the label directly, so you can start a fresh countdown after stopping one early. Each tick " +
+                        "carries an Int, and text is a String, so the tick is mapped with the \"<//>\" delimiter, which " +
+                        "converts it to a string; a plain \"<||>\" would hand the tile a number and the update would fail."
                 )
             }
 
@@ -123,7 +125,10 @@ object RunCancellableEventsEventDetailBuilder : EventDetailBuilder {
                             trigger = EventTriggers.inline(),
                             timerData = seconds(initial = 60, step = 1),
                             events = {
-                                UpdateTiles(trigger = EventTriggers.onTimeTick(), updates = { /* ... */ })
+                                UpdateTiles(
+                                    trigger = EventTriggers.onTimeTick(),
+                                    updates = { update(tileId = "otp_label", updateData = mappedIncomingTileUpdateData("text" to "<//>")) }
+                                )
                             }
                         )
                     }
