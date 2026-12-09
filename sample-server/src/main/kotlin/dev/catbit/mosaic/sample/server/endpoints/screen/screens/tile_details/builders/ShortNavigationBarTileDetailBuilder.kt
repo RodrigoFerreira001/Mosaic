@@ -10,6 +10,8 @@ import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.color.color
+import dev.catbit.mosaic.server.builder.color.themeColorOnTertiary
+import dev.catbit.mosaic.server.builder.color.themeColorOnTertiaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorTertiary
 import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
 import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
@@ -57,7 +59,11 @@ object ShortNavigationBarTileDetailBuilder : TileDetailBuilder {
                 ShortNavigationBar(
                     selectedItemId = "home",
                     containerColor = color(themeColorTertiaryContainer()),
-                    itemColors = navigationItemColors(selectedIndicatorColor = color(themeColorTertiary()))
+                    itemColors = navigationItemColors(
+                        selectedIconColor = color(themeColorOnTertiary()),
+                        selectedTextColor = color(themeColorOnTertiaryContainer()),
+                        selectedIndicatorColor = color(themeColorTertiary())
+                    )
                 ) {
                     addItem(id = "home", icon = icon("home"), label = "Home")
                     addItem(id = "search", icon = icon("search"), label = "Search", badgeText = "")
