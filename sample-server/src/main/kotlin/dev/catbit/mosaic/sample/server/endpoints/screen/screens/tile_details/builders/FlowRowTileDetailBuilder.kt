@@ -39,9 +39,9 @@ object FlowRowTileDetailBuilder : TileDetailBuilder {
             )
 
             ShowroomSectionTitle("Interactive demo")
-            ShowroomDemoCard(title = "8 FilterChip really wrapping lines — all clickable") {
+            ShowroomDemoCard(title = "8 FilterChip in a 360dp-wide FlowRow, so they really wrap — all clickable") {
                 FlowRow(
-                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
+                    style = { size(width = fixedHorizontally(360), height = wrapVertically()) },
                     horizontalArrangement = arrangeHorizontallySpacedBy(8),
                     verticalArrangement = arrangeVerticallySpacedBy(8)
                 ) {
@@ -53,11 +53,16 @@ object FlowRowTileDetailBuilder : TileDetailBuilder {
                             events = {
                                 UpdateTiles(
                                     trigger = EventTriggers.onCheck(),
-                                    updates = { update(tileId = "flow_row_demo_$label", updateData = inlineTileUpdateData("selected" to true)) }
+                                    updates = {
+                                        update(
+                                            tileId = "flow_row_demo_$label",
+                                            updateData = inlineTileUpdateData("selected" to true, "leadingIcon" to mapOf("name" to "check", "size" to 18))
+                                        )
+                                    }
                                 )
                                 UpdateTiles(
                                     trigger = EventTriggers.onUncheck(),
-                                    updates = { update(tileId = "flow_row_demo_$label", updateData = inlineTileUpdateData("selected" to false)) }
+                                    updates = { update(tileId = "flow_row_demo_$label", updateData = inlineTileUpdateData("selected" to false, "leadingIcon" to null)) }
                                 )
                             }
                         )
