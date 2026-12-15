@@ -1,13 +1,12 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.eventRelation
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.EventDetailBuilder
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorOnSurfaceVariant
@@ -33,75 +32,74 @@ object WipeTilesEventDetailBuilder : EventDetailBuilder {
     override fun canBuild(eventName: String) = eventName == "WipeTiles"
 
     override fun TileSchemaBuilderScope.buildDetail(eventName: String) {
-        ShowroomScaffold {
-            ShowroomHero(
-                description = "Removes every child of a container in a single operation, leaving it empty — " +
+        ShowroomDetail(
+            name = eventName,
+            kind = ShowroomKind.EVENT,
+            overview = "Removes every child of a container in a single operation, leaving it empty — " +
                     "more direct than RemoveTiles when the goal is to clear everything. Use it when the goal " +
                     "is to empty a container entirely, without having to enumerate the children's ids (which " +
                     "RemoveTiles would require). Emptying an already-empty container is a no-op. After a " +
-                    "WipeTiles, use AddTiles or ReplaceTiles to repopulate the container."
-            )
-
-            ShowroomSectionTitle("Interactive demo")
-            ShowroomDemoCard(title = "Empty the list and put the items back") {
-                Column(
-                    id = "wipe_tiles_list",
-                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
-                    arrangement = arrangeVerticallySpacedBy(8)
-                ) {
-                    WipeTilesListItem(label = "Item 1")
-                    WipeTilesListItem(label = "Item 2")
-                    WipeTilesListItem(label = "Item 3")
-                }
-                Row(
-                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
-                    arrangement = arrangeHorizontallySpacedBy(8)
-                ) {
-                    Button(
-                        text = "Empty with WipeTiles",
-                        buttonType = outlinedButton(),
-                        events = {
-                            WipeTiles(
-                                trigger = EventTriggers.onClick(),
-                                groupingTileId = "wipe_tiles_list"
-                            )
-                        }
-                    )
-                    Button(
-                        text = "Restore with AddTiles",
-                        events = {
-                            AddTiles(
-                                trigger = EventTriggers.onClick(),
-                                groupingTileId = "wipe_tiles_list",
-                                position = insertAtEnd(),
-                                tiles = {
-                                    WipeTilesListItem(label = "Restored item")
-                                }
-                            )
-                        }
-                    )
-                }
-                ShowroomNote(
-                    "After emptying, the list stays empty until another event (AddTiles or ReplaceTiles) " +
-                        "repopulates it — WipeTiles has no position or content to restore on its own."
-                )
-            }
-
-            ShowroomSectionTitle("Code sample")
-            ShowroomCode(
-                """
+                    "WipeTiles, use AddTiles or ReplaceTiles to repopulate the container.",
+            code = """
                 WipeTiles(
                     trigger = EventTriggers.onClick(),
                     groupingTileId = "search_results"
                 )
-                """
-            )
+                """,
+            related = listOf(
+            eventRelation("RemoveTiles"),
+            eventRelation("ReplaceTiles"),
+            eventRelation("AddTiles"),
+            ),
+            variations = {
+                ShowroomSubheading("Interactive demo")
+                ShowroomDemoCard(title = "Empty the list and put the items back") {
+                    Column(
+                        id = "wipe_tiles_list",
+                        style = { size(width = fillHorizontally(), height = wrapVertically()) },
+                        arrangement = arrangeVerticallySpacedBy(8)
+                    ) {
+                        WipeTilesListItem(label = "Item 1")
+                        WipeTilesListItem(label = "Item 2")
+                        WipeTilesListItem(label = "Item 3")
+                    }
+                    Row(
+                        style = { size(width = fillHorizontally(), height = wrapVertically()) },
+                        arrangement = arrangeHorizontallySpacedBy(8)
+                    ) {
+                        Button(
+                            text = "Empty with WipeTiles",
+                            buttonType = outlinedButton(),
+                            events = {
+                                WipeTiles(
+                                    trigger = EventTriggers.onClick(),
+                                    groupingTileId = "wipe_tiles_list"
+                                )
+                            }
+                        )
+                        Button(
+                            text = "Restore with AddTiles",
+                            events = {
+                                AddTiles(
+                                    trigger = EventTriggers.onClick(),
+                                    groupingTileId = "wipe_tiles_list",
+                                    position = insertAtEnd(),
+                                    tiles = {
+                                        WipeTilesListItem(label = "Restored item")
+                                    }
+                                )
+                            }
+                        )
+                    }
+                    ShowroomNote(
+                        "After emptying, the list stays empty until another event (AddTiles or ReplaceTiles) " +
+                            "repopulates it — WipeTiles has no position or content to restore on its own."
+                    )
+                }
 
-            ShowroomRelated(
-                names = listOf("RemoveTiles", "ReplaceTiles", "AddTiles"),
-                destination = "eventDetails"
-            )
-        }
+            
+            }
+        )
     }
 }
 

@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNavigation
 import dev.catbit.mosaic.core.data.responses.screen.ScreenResponse
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.endpoints.screen.ScreenBuilder
@@ -170,9 +171,12 @@ private val eventDetailBuilderManager = EventDetailBuilderManager(
 
 object EventDetailsScreenBuilder : ScreenBuilder {
 
-    override fun canBuild(screenId: String) = screenId == "eventDetails"
+    override fun canBuild(screenId: String) = ShowroomNavigation.baseOf(screenId) == "eventDetails"
 
-    override suspend fun RoutingCall.build(): ScreenResponse {
+    override suspend fun RoutingCall.build(): ScreenResponse =
+        ShowroomNavigation.building(pathParameters["screenId"].orEmpty()) { buildScreen() }
+
+    private fun RoutingCall.buildScreen(): ScreenResponse {
         val eventName = request.queryParameters["event"] ?: "?"
 
         return Screen(

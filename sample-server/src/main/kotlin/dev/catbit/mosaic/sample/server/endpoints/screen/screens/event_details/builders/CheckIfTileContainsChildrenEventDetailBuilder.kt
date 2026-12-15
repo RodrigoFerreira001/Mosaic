@@ -1,13 +1,12 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.eventRelation
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.EventDetailBuilder
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorOnSurfaceVariant
@@ -34,61 +33,16 @@ object CheckIfTileContainsChildrenEventDetailBuilder : EventDetailBuilder {
     override fun canBuild(eventName: String) = eventName == "CheckIfTileContainsChildren"
 
     override fun TileSchemaBuilderScope.buildDetail(eventName: String) {
-        ShowroomScaffold {
-            ShowroomHero(
-                description = "Synchronously checks whether a container has all of the given children — useful " +
+        ShowroomDetail(
+            name = eventName,
+            kind = ShowroomKind.EVENT,
+            overview = "Synchronously checks whether a container has all of the given children — useful " +
                     "for avoiding duplicate insertion of a tile that's already been added. Use it when logic " +
                     "needs to branch depending on whether certain ids are already present in a container — for " +
                     "example, before adding a \"favorited\" item, checking whether it's already in the favorites " +
                     "list. The check only looks at direct children, not deeper descendants, and an empty " +
-                    "childrenIds list always results in success."
-            )
-
-            ShowroomSectionTitle("Interactive demo")
-            ShowroomDemoCard(title = "Click twice: the second time detects the duplicate") {
-                Column(
-                    id = "check_children_list",
-                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
-                    arrangement = arrangeVerticallySpacedBy(8)
-                ) {
-                    CheckChildrenRow(id = "check_children_seed", label = "Seed item (always present)")
-                }
-                Button(
-                    text = "Pin \"item_42\" if it isn't already in the list",
-                    buttonType = filledTonalButton(),
-                    events = {
-                        CheckIfTileContainsChildren(
-                            trigger = EventTriggers.onClick(),
-                            groupingTileId = "check_children_list",
-                            childrenIds = listOf("check_children_item_42"),
-                            events = {
-                                DisplaySnackbar(
-                                    trigger = EventTriggers.onSuccess(),
-                                    message = "item_42 was already in the list — nothing was added"
-                                )
-                                AddTiles(
-                                    trigger = EventTriggers.onFailure(),
-                                    groupingTileId = "check_children_list",
-                                    position = insertAtEnd(),
-                                    tiles = {
-                                        CheckChildrenRow(id = "check_children_item_42", label = "item_42 (just pinned)")
-                                    }
-                                )
-                            }
-                        )
-                    }
-                )
-                ShowroomNote(
-                    "The first time, item_42 doesn't exist: CheckIfTileContainsChildren fails and the " +
-                        "onFailure AddTiles inserts it. The second time, it's already a direct child of the " +
-                        "container: the check succeeds and only the onSuccess snackbar fires — nothing gets " +
-                        "duplicated."
-                )
-            }
-
-            ShowroomSectionTitle("Code sample")
-            ShowroomCode(
-                """
+                    "childrenIds list always results in success.",
+            code = """
                 CheckIfTileContainsChildren(
                     trigger = EventTriggers.onClick(),
                     groupingTileId = "pinned_list",
@@ -98,14 +52,58 @@ object CheckIfTileContainsChildrenEventDetailBuilder : EventDetailBuilder {
                         AddTiles(trigger = EventTriggers.onFailure(), groupingTileId = "pinned_list", tiles = { /* ... */ })
                     }
                 )
-                """
-            )
+                """,
+            related = listOf(
+            eventRelation("AddTiles"),
+            eventRelation("GetTileChildrenCount"),
+            eventRelation("RemoveTiles"),
+            ),
+            variations = {
+                ShowroomSubheading("Interactive demo")
+                ShowroomDemoCard(title = "Click twice: the second time detects the duplicate") {
+                    Column(
+                        id = "check_children_list",
+                        style = { size(width = fillHorizontally(), height = wrapVertically()) },
+                        arrangement = arrangeVerticallySpacedBy(8)
+                    ) {
+                        CheckChildrenRow(id = "check_children_seed", label = "Seed item (always present)")
+                    }
+                    Button(
+                        text = "Pin \"item_42\" if it isn't already in the list",
+                        buttonType = filledTonalButton(),
+                        events = {
+                            CheckIfTileContainsChildren(
+                                trigger = EventTriggers.onClick(),
+                                groupingTileId = "check_children_list",
+                                childrenIds = listOf("check_children_item_42"),
+                                events = {
+                                    DisplaySnackbar(
+                                        trigger = EventTriggers.onSuccess(),
+                                        message = "item_42 was already in the list — nothing was added"
+                                    )
+                                    AddTiles(
+                                        trigger = EventTriggers.onFailure(),
+                                        groupingTileId = "check_children_list",
+                                        position = insertAtEnd(),
+                                        tiles = {
+                                            CheckChildrenRow(id = "check_children_item_42", label = "item_42 (just pinned)")
+                                        }
+                                    )
+                                }
+                            )
+                        }
+                    )
+                    ShowroomNote(
+                        "The first time, item_42 doesn't exist: CheckIfTileContainsChildren fails and the " +
+                            "onFailure AddTiles inserts it. The second time, it's already a direct child of the " +
+                            "container: the check succeeds and only the onSuccess snackbar fires — nothing gets " +
+                            "duplicated."
+                    )
+                }
 
-            ShowroomRelated(
-                names = listOf("AddTiles", "GetTileChildrenCount", "RemoveTiles"),
-                destination = "eventDetails"
-            )
-        }
+            
+            }
+        )
     }
 }
 

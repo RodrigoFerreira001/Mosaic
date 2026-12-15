@@ -1,13 +1,12 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.eventRelation
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.EventDetailBuilder
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorOnSurfaceVariant
@@ -28,60 +27,15 @@ object TogglePopupEventDetailBuilder : EventDetailBuilder {
     override fun canBuild(eventName: String) = eventName == "TogglePopup"
 
     override fun TileSchemaBuilderScope.buildDetail(eventName: String) {
-        ShowroomScaffold {
-            ShowroomHero(
-                description = "Toggles (opens/closes) the state of a PopupTile identified by popupId — " +
+        ShowroomDetail(
+            name = eventName,
+            kind = ShowroomKind.EVENT,
+            overview = "Toggles (opens/closes) the state of a PopupTile identified by popupId — " +
                     "ideal for rich tooltips, small floating forms, and custom menus. PopupTile renders two " +
                     "groups of tiles: tiles (the anchor, always visible) and popupTiles (the floating " +
                     "content, shown when expanded = true). TogglePopup flips that state. Unlike Menu, the " +
-                    "Popup's content is 100% free-form — any tile tree."
-            )
-
-            ShowroomSectionTitle("Interactive demo")
-            ShowroomDemoCard(title = "Click the button to open/close the popup") {
-                Popup(
-                    id = "toggle_popup_demo",
-                    alignment = alignToBottomCenter(),
-                    dismissOnClickOutside = true,
-                    tiles = {
-                        Button(
-                            text = "Toggle popup",
-                            icon = icon("info"),
-                            events = {
-                                TogglePopup(
-                                    trigger = EventTriggers.onClick(),
-                                    popupId = "toggle_popup_demo"
-                                )
-                            }
-                        )
-                    },
-                    popupTiles = {
-                        Column(
-                            style = {
-                                size(width = fixedHorizontally(220), height = wrapVertically())
-                                padding(horizontal = 16, vertical = 12)
-                                clip(roundedCornerShape(all = 12))
-                                background(color(themeColorSurfaceContainerHigh()))
-                            },
-                            arrangement = arrangeVerticallySpacedBy(4)
-                        ) {
-                            SimpleText(
-                                text = "Popup open!",
-                                typography = typographyBodySmall()
-                            )
-                            SimpleText(
-                                text = "Click outside or the button again to close.",
-                                typography = typographyBodySmall(),
-                                color = color(themeColorOnSurfaceVariant())
-                            )
-                        }
-                    }
-                )
-            }
-
-            ShowroomSectionTitle("Code sample")
-            ShowroomCode(
-                """
+                    "Popup's content is 100% free-form — any tile tree.",
+            code = """
                 Popup(
                     id = "info_popup",
                     alignment = alignToBottomCenter(),
@@ -100,17 +54,57 @@ object TogglePopupEventDetailBuilder : EventDetailBuilder {
                         }
                     }
                 )
-                """
-            )
-            ShowroomNote(
-                "dismissOnClickOutside = true (default) automatically closes the popup when tapping " +
-                    "outside it — no need for another TogglePopup for that."
-            )
+                """,
+            related = listOf(
+            eventRelation("ToggleMenu"),
+            eventRelation("DisplayDialog"),
+            eventRelation("DisplayModalBottomSheet"),
+            ),
+            variations = {
+                ShowroomSubheading("Interactive demo")
+                ShowroomDemoCard(title = "Click the button to open/close the popup") {
+                    Popup(
+                        id = "toggle_popup_demo",
+                        alignment = alignToBottomCenter(),
+                        dismissOnClickOutside = true,
+                        tiles = {
+                            Button(
+                                text = "Toggle popup",
+                                icon = icon("info"),
+                                events = {
+                                    TogglePopup(
+                                        trigger = EventTriggers.onClick(),
+                                        popupId = "toggle_popup_demo"
+                                    )
+                                }
+                            )
+                        },
+                        popupTiles = {
+                            Column(
+                                style = {
+                                    size(width = fixedHorizontally(220), height = wrapVertically())
+                                    padding(horizontal = 16, vertical = 12)
+                                    clip(roundedCornerShape(all = 12))
+                                    background(color(themeColorSurfaceContainerHigh()))
+                                },
+                                arrangement = arrangeVerticallySpacedBy(4)
+                            ) {
+                                SimpleText(
+                                    text = "Popup open!",
+                                    typography = typographyBodySmall()
+                                )
+                                SimpleText(
+                                    text = "Click outside or the button again to close.",
+                                    typography = typographyBodySmall(),
+                                    color = color(themeColorOnSurfaceVariant())
+                                )
+                            }
+                        }
+                    )
+                }
 
-            ShowroomRelated(
-                names = listOf("ToggleMenu", "DisplayDialog", "DisplayModalBottomSheet"),
-                destination = "eventDetails"
-            )
-        }
+            
+            }
+        )
     }
 }

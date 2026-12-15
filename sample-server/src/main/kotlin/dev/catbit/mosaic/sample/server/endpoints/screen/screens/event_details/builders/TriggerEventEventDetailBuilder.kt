@@ -1,13 +1,12 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.eventRelation
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.EventDetailBuilder
 import dev.catbit.mosaic.server.builder.event.builders.event.TriggerEvent
 import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
@@ -23,57 +22,17 @@ object TriggerEventEventDetailBuilder : EventDetailBuilder {
     override fun canBuild(eventName: String) = eventName == "TriggerEvent"
 
     override fun TileSchemaBuilderScope.buildDetail(eventName: String) {
-        ShowroomScaffold {
-            ShowroomHero(
-                description = "Jumps to another event by eventId, anywhere in the same tile's event tree — " +
+        ShowroomDetail(
+            name = eventName,
+            kind = ShowroomKind.EVENT,
+            overview = "Jumps to another event by eventId, anywhere in the same tile's event tree — " +
                     "lets you reuse a \"subroutine\" from multiple triggers. TriggerEvent carries no logic of " +
                     "its own: it just fires the event identified by eventId, as if that event's original " +
                     "trigger had fired now. It's useful for centralizing a sequence (e.g. \"save the form\") " +
                     "and calling it from several different buttons without duplicating the event tree. The " +
                     "target event (eventId) must be registered in the same tile's event tree — you can't point " +
-                    "to an event on another tile or another screen."
-            )
-
-            ShowroomSectionTitle("Interactive demo")
-            ShowroomDemoCard(title = "Two buttons calling the same event by eventId") {
-                Column(
-                    id = "trigger_event_demo_root",
-                    events = {
-                        // "Subroutine" registered once, called by both buttons below
-                        DisplaySnackbar(
-                            id = "trigger_event_subroutine",
-                            trigger = EventTriggers.inline(),
-                            message = "Subroutine \"trigger_event_subroutine\" ran!"
-                        )
-                    }
-                ) {
-                    Row(arrangement = arrangeHorizontallySpacedBy(8)) {
-                        Button(
-                            text = "Button A → fires the subroutine",
-                            events = {
-                                TriggerEvent(
-                                    trigger = EventTriggers.onClick(),
-                                    eventId = "trigger_event_subroutine"
-                                )
-                            }
-                        )
-                        Button(
-                            text = "Button B → fires the same subroutine",
-                            buttonType = outlinedButton(),
-                            events = {
-                                TriggerEvent(
-                                    trigger = EventTriggers.onClick(),
-                                    eventId = "trigger_event_subroutine"
-                                )
-                            }
-                        )
-                    }
-                }
-            }
-
-            ShowroomSectionTitle("Code sample")
-            ShowroomCode(
-                """
+                    "to an event on another tile or another screen.",
+            code = """
                 Column(id = "root") {
                     events = {
                         // Reusable "subroutine"
@@ -94,18 +53,52 @@ object TriggerEventEventDetailBuilder : EventDetailBuilder {
                         )
                     }
                 )
-                """
-            )
+                """,
+            related = listOf(
+            eventRelation("RunEvents"),
+            eventRelation("RunCancellableEvents"),
+            eventRelation("CancelEvents"),
+            ),
+            variations = {
+                ShowroomSubheading("Interactive demo")
+                ShowroomDemoCard(title = "Two buttons calling the same event by eventId") {
+                    Column(
+                        id = "trigger_event_demo_root",
+                        events = {
+                            // "Subroutine" registered once, called by both buttons below
+                            DisplaySnackbar(
+                                id = "trigger_event_subroutine",
+                                trigger = EventTriggers.inline(),
+                                message = "Subroutine \"trigger_event_subroutine\" ran!"
+                            )
+                        }
+                    ) {
+                        Row(arrangement = arrangeHorizontallySpacedBy(8)) {
+                            Button(
+                                text = "Button A → fires the subroutine",
+                                events = {
+                                    TriggerEvent(
+                                        trigger = EventTriggers.onClick(),
+                                        eventId = "trigger_event_subroutine"
+                                    )
+                                }
+                            )
+                            Button(
+                                text = "Button B → fires the same subroutine",
+                                buttonType = outlinedButton(),
+                                events = {
+                                    TriggerEvent(
+                                        trigger = EventTriggers.onClick(),
+                                        eventId = "trigger_event_subroutine"
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
 
-            ShowroomNote(
-                "The target event (eventId) must be registered in the same tile's event tree — it's not " +
-                    "possible to point to an event on another tile or another screen."
-            )
-
-            ShowroomRelated(
-                names = listOf("RunEvents", "RunCancellableEvents", "CancelEvents"),
-                destination = "eventDetails"
-            )
-        }
+            
+            }
+        )
     }
 }

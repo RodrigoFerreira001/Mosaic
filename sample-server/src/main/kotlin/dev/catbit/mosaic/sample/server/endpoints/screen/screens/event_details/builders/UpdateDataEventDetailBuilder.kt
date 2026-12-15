@@ -1,13 +1,12 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.eventRelation
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.EventDetailBuilder
 import dev.catbit.mosaic.server.builder.data.screenPlainData
 import dev.catbit.mosaic.server.builder.data.singleAccessMode
@@ -32,104 +31,18 @@ object UpdateDataEventDetailBuilder : EventDetailBuilder {
     override fun canBuild(eventName: String) = eventName == "UpdateData"
 
     override fun TileSchemaBuilderScope.buildDetail(eventName: String) {
-        ShowroomScaffold {
-            ShowroomHero(
-                description = "Writes key-value data into one or more sources — a screen's in-memory " +
+        ShowroomDetail(
+            name = eventName,
+            kind = ShowroomKind.EVENT,
+            overview = "Writes key-value data into one or more sources — a screen's in-memory " +
                     "DataHolder or a persistent database — to be read back later with GetData. Use it after " +
                     "receiving a value that needs to be stored — a session token, a user preference, form " +
                     "state. Always prefer explicitUpdateData(dataId, value) / " +
                     "explicitIncomingUpdateData(dataId) to write a single value or an entire record under one " +
                     "dataId. The legacy variants inlineUpdateData(...) / incomingUpdateData() explode each map " +
                     "key into a separate dataId — only correct when the map genuinely represents independent " +
-                    "dataId → value pairs."
-            )
-
-            ShowroomSectionTitle("Interactive demo")
-            ShowroomDemoCard(title = "Check the box, save to the DataHolder, and read it back with GetData") {
-                Column(
-                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
-                    arrangement = arrangeVerticallySpacedBy(12)
-                ) {
-                    Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
-                        Checkbox(
-                            id = "ud_checkbox",
-                            checked = false,
-                            events = {
-                                UpdateTiles(
-                                    trigger = EventTriggers.onCheck(),
-                                    updates = {
-                                        update(tileId = "ud_checkbox", updateData = inlineTileUpdateData("checked" to true))
-                                    }
-                                )
-                                UpdateData(
-                                    trigger = EventTriggers.onCheck(),
-                                    updates = {
-                                        update(
-                                            dataSource = screenPlainData(),
-                                            updateData = explicitUpdateData(dataId = "ud_flag", value = true)
-                                        )
-                                    }
-                                )
-                                UpdateTiles(
-                                    trigger = EventTriggers.onUncheck(),
-                                    updates = {
-                                        update(tileId = "ud_checkbox", updateData = inlineTileUpdateData("checked" to false))
-                                    }
-                                )
-                                UpdateData(
-                                    trigger = EventTriggers.onUncheck(),
-                                    updates = {
-                                        update(
-                                            dataSource = screenPlainData(),
-                                            updateData = explicitUpdateData(dataId = "ud_flag", value = false)
-                                        )
-                                    }
-                                )
-                            }
-                        )
-                        SimpleText(text = "I accept the terms")
-                    }
-                    Button(
-                        text = "Read",
-                        events = {
-                            GetData(
-                                trigger = EventTriggers.onClick(),
-                                readings = {
-                                    reading(
-                                        dataSource = screenPlainData(),
-                                        accessMode = singleAccessMode("ud_flag")
-                                    )
-                                },
-                                events = {
-                                    UpdateTiles(
-                                        trigger = EventTriggers.onSuccess(),
-                                        updates = {
-                                            update(
-                                                tileId = "ud_status",
-                                                updateData = mappedIncomingTileUpdateData("text" to "Stored in the DataHolder: <//>")
-                                            )
-                                        }
-                                    )
-                                    UpdateTiles(
-                                        trigger = EventTriggers.onFailure(),
-                                        updates = {
-                                            update(
-                                                tileId = "ud_status",
-                                                updateData = inlineTileUpdateData("text" to "Nothing stored yet.")
-                                            )
-                                        }
-                                    )
-                                }
-                            )
-                        }
-                    )
-                    SimpleText(id = "ud_status", text = "Check the box and click \"Read\".")
-                }
-            }
-
-            ShowroomSectionTitle("Code sample")
-            ShowroomCode(
-                """
+                    "dataId → value pairs.",
+            code = """
                 UpdateData(
                     trigger = EventTriggers.onCheck(),
                     updates = {
@@ -139,19 +52,98 @@ object UpdateDataEventDetailBuilder : EventDetailBuilder {
                         )
                     }
                 )
-                """
-            )
+                """,
+            related = listOf(
+            eventRelation("GetData"),
+            eventRelation("RemoveData"),
+            eventRelation("SendData"),
+            ),
+            variations = {
+                ShowroomSubheading("Interactive demo")
+                ShowroomDemoCard(title = "Check the box, save to the DataHolder, and read it back with GetData") {
+                    Column(
+                        style = { size(width = fillHorizontally(), height = wrapVertically()) },
+                        arrangement = arrangeVerticallySpacedBy(12)
+                    ) {
+                        Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
+                            Checkbox(
+                                id = "ud_checkbox",
+                                checked = false,
+                                events = {
+                                    UpdateTiles(
+                                        trigger = EventTriggers.onCheck(),
+                                        updates = {
+                                            update(tileId = "ud_checkbox", updateData = inlineTileUpdateData("checked" to true))
+                                        }
+                                    )
+                                    UpdateData(
+                                        trigger = EventTriggers.onCheck(),
+                                        updates = {
+                                            update(
+                                                dataSource = screenPlainData(),
+                                                updateData = explicitUpdateData(dataId = "ud_flag", value = true)
+                                            )
+                                        }
+                                    )
+                                    UpdateTiles(
+                                        trigger = EventTriggers.onUncheck(),
+                                        updates = {
+                                            update(tileId = "ud_checkbox", updateData = inlineTileUpdateData("checked" to false))
+                                        }
+                                    )
+                                    UpdateData(
+                                        trigger = EventTriggers.onUncheck(),
+                                        updates = {
+                                            update(
+                                                dataSource = screenPlainData(),
+                                                updateData = explicitUpdateData(dataId = "ud_flag", value = false)
+                                            )
+                                        }
+                                    )
+                                }
+                            )
+                            SimpleText(text = "I accept the terms")
+                        }
+                        Button(
+                            text = "Read",
+                            events = {
+                                GetData(
+                                    trigger = EventTriggers.onClick(),
+                                    readings = {
+                                        reading(
+                                            dataSource = screenPlainData(),
+                                            accessMode = singleAccessMode("ud_flag")
+                                        )
+                                    },
+                                    events = {
+                                        UpdateTiles(
+                                            trigger = EventTriggers.onSuccess(),
+                                            updates = {
+                                                update(
+                                                    tileId = "ud_status",
+                                                    updateData = mappedIncomingTileUpdateData("text" to "Stored in the DataHolder: <//>")
+                                                )
+                                            }
+                                        )
+                                        UpdateTiles(
+                                            trigger = EventTriggers.onFailure(),
+                                            updates = {
+                                                update(
+                                                    tileId = "ud_status",
+                                                    updateData = inlineTileUpdateData("text" to "Nothing stored yet.")
+                                                )
+                                            }
+                                        )
+                                    }
+                                )
+                            }
+                        )
+                        SimpleText(id = "ud_status", text = "Check the box and click \"Read\".")
+                    }
+                }
 
-            ShowroomNote(
-                "The ScreenNavigationData and Tile sources are ignored as a write target (no-op). " +
-                    "explicitNullUpdateData/explicitUpdateData(dataId, null) only work on in-memory sources — " +
-                    "persistent databases silently discard null writes."
-            )
-
-            ShowroomRelated(
-                names = listOf("GetData", "RemoveData", "SendData"),
-                destination = "eventDetails"
-            )
-        }
+            
+            }
+        )
     }
 }

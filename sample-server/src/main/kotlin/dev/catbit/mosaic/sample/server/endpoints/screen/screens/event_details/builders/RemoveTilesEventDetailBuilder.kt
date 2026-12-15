@@ -1,13 +1,12 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.eventRelation
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.EventDetailBuilder
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorOnSurfaceVariant
@@ -30,43 +29,42 @@ object RemoveTilesEventDetailBuilder : EventDetailBuilder {
     override fun canBuild(eventName: String) = eventName == "RemoveTiles"
 
     override fun TileSchemaBuilderScope.buildDetail(eventName: String) {
-        ShowroomScaffold {
-            ShowroomHero(
-                description = "Removes specific tiles from a container by their IDs, without reloading the " +
+        ShowroomDetail(
+            name = eventName,
+            kind = ShowroomKind.EVENT,
+            overview = "Removes specific tiles from a container by their IDs, without reloading the " +
                     "whole screen. Use it when you already know exactly which ID(s) to remove — for example, " +
-                    "deleting a specific list item. To empty a container completely, prefer WipeTiles instead."
-            )
-
-            ShowroomSectionTitle("Interactive demo")
-            ShowroomDemoCard(title = "Remove items individually from the list") {
-                Column(
-                    id = "remove_tiles_list",
-                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
-                    arrangement = arrangeVerticallySpacedBy(8)
-                ) {
-                    RemoveTilesListItem(id = "remove_tiles_item_1", label = "Item 1")
-                    RemoveTilesListItem(id = "remove_tiles_item_2", label = "Item 2")
-                    RemoveTilesListItem(id = "remove_tiles_item_3", label = "Item 3")
-                }
-                ShowroomNote("Each \"remove\" button calls RemoveTiles with groupingTileId = \"remove_tiles_list\" and tileIds = listOf(this item's own id).")
-            }
-
-            ShowroomSectionTitle("Code sample")
-            ShowroomCode(
-                """
+                    "deleting a specific list item. To empty a container completely, prefer WipeTiles instead.",
+            code = """
                 RemoveTiles(
                     trigger = EventTriggers.onClick(),
                     groupingTileId = "item_list",
                     tileIds = listOf("item_42")
                 )
-                """
-            )
+                """,
+            related = listOf(
+            eventRelation("AddTiles"),
+            eventRelation("WipeTiles"),
+            eventRelation("UpdateTiles"),
+            ),
+            variations = {
+                ShowroomSubheading("Interactive demo")
+                ShowroomDemoCard(title = "Remove items individually from the list") {
+                    Column(
+                        id = "remove_tiles_list",
+                        style = { size(width = fillHorizontally(), height = wrapVertically()) },
+                        arrangement = arrangeVerticallySpacedBy(8)
+                    ) {
+                        RemoveTilesListItem(id = "remove_tiles_item_1", label = "Item 1")
+                        RemoveTilesListItem(id = "remove_tiles_item_2", label = "Item 2")
+                        RemoveTilesListItem(id = "remove_tiles_item_3", label = "Item 3")
+                    }
+                    ShowroomNote("Each \"remove\" button calls RemoveTiles with groupingTileId = \"remove_tiles_list\" and tileIds = listOf(this item's own id).")
+                }
 
-            ShowroomRelated(
-                names = listOf("AddTiles", "WipeTiles", "UpdateTiles"),
-                destination = "eventDetails"
-            )
-        }
+            
+            }
+        )
     }
 }
 

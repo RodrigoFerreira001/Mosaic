@@ -1,14 +1,13 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.eventRelation
 import dev.catbit.mosaic.core.data.schemas.event.events.theme.SetThemeEventSchema.ColorsScheme
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.EventDetailBuilder
 import dev.catbit.mosaic.server.builder.event.builders.theme.SetTheme
 import dev.catbit.mosaic.server.builder.event.builders.theme.colorScheme
@@ -53,7 +52,7 @@ private val oceanDarkScheme = colorScheme(
     tertiaryFixed = "#DAE1FF", tertiaryFixedDim = "#BBC6EA", onTertiaryFixed = "#101A37", onTertiaryFixedVariant = "#3C4664",
 )
 
-private val oceanTheme: ColorsScheme = colorsScheme(
+val oceanTheme: ColorsScheme = colorsScheme(
     lightColorScheme = oceanLightScheme,
     darkColorScheme = oceanDarkScheme,
 )
@@ -63,37 +62,16 @@ object SetThemeEventDetailBuilder : EventDetailBuilder {
     override fun canBuild(eventName: String) = eventName == "SetTheme"
 
     override fun TileSchemaBuilderScope.buildDetail(eventName: String) {
-        ShowroomScaffold {
-            ShowroomHero(
-                description = "Overrides the whole app's Material 3 color scheme at runtime — light and dark " +
+        ShowroomDetail(
+            name = eventName,
+            kind = ShowroomKind.EVENT,
+            overview = "Overrides the whole app's Material 3 color scheme at runtime — light and dark " +
                     "— until ResetTheme is fired or the app restarts. Use it for server-controlled " +
                     "theming/branding, multi-tenant white-labeling, or accent themes chosen by the user. " +
                     "colorsScheme(lightColorScheme, darkColorScheme) requires a complete colorScheme(...) for " +
                     "each mode — all 46 roles of Compose Material3's ColorScheme, each as a hex String (e.g. " +
-                    "\"#006874\"), with no default values."
-            )
-
-            ShowroomSectionTitle("Interactive demo")
-            ShowroomDemoCard(title = "Apply an \"ocean\" theme to the whole app") {
-                Button(
-                    text = "Apply theme with SetTheme",
-                    events = {
-                        SetTheme(
-                            trigger = EventTriggers.onClick(),
-                            colorsScheme = oceanTheme
-                        )
-                    }
-                )
-                ShowroomNote(
-                    "The effect isn't local to this card — it changes the whole app's colors, on any " +
-                        "screen, until you fire ResetTheme or close the app. Navigate to another rail tab " +
-                        "after applying it to see the theme persist."
-                )
-            }
-
-            ShowroomSectionTitle("Code sample")
-            ShowroomCode(
-                """
+                    "\"#006874\"), with no default values.",
+            code = """
                 SetTheme(
                     trigger = EventTriggers.onClick(),
                     colorsScheme = colorsScheme(
@@ -109,13 +87,32 @@ object SetThemeEventDetailBuilder : EventDetailBuilder {
                         )
                     )
                 )
-                """
-            )
+                """,
+            related = listOf(
+            eventRelation("ResetTheme"),
+            eventRelation("SetColorMode"),
+            ),
+            variations = {
+                ShowroomSubheading("Interactive demo")
+                ShowroomDemoCard(title = "Apply an \"ocean\" theme to the whole app") {
+                    Button(
+                        text = "Apply theme with SetTheme",
+                        events = {
+                            SetTheme(
+                                trigger = EventTriggers.onClick(),
+                                colorsScheme = oceanTheme
+                            )
+                        }
+                    )
+                    ShowroomNote(
+                        "The effect isn't local to this card — it changes the whole app's colors, on any " +
+                            "screen, until you fire ResetTheme or close the app. Navigate to another rail tab " +
+                            "after applying it to see the theme persist."
+                    )
+                }
 
-            ShowroomRelated(
-                names = listOf("ResetTheme", "SetColorMode"),
-                destination = "eventDetails"
-            )
-        }
+            
+            }
+        )
     }
 }
