@@ -26,7 +26,10 @@ internal class RunEventsEventBuilder(
  * than a downstream chain; each entry is run guarded, so one failing event is logged and the rest
  * still run. Dispatches `onSuccess` (no data) when every event ran without throwing; `onFailure`
  * (no data), once at the end after all were attempted, when at least one threw (each failure
- * logged).
+ * logged). The event manager already catches whatever a built-in event throws, so with built-in
+ * events `onFailure` effectively never fires. An entry that declares `onSuccess` or `onFailure`
+ * runs twice, once in the list and once when this event fires that trigger, the second time
+ * without `incomingData`: declare entries with `EventTriggers.inline()`.
  *
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.

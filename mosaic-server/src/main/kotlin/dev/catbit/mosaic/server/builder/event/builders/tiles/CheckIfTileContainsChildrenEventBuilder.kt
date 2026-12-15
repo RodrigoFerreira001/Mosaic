@@ -25,17 +25,19 @@ internal class CheckIfTileContainsChildrenEventBuilder(
 }
 
 /**
- * Tests whether the grouping tile identified by [groupingTileId] currently holds every child in
- * [childrenIds], and branches on the answer. Does not consume `incomingData`. Dispatches
- * `onSuccess` (no data) when all the listed children are present; `onFailure` (no data) when at
- * least one is missing, and also when no grouping tile carries [groupingTileId] — the two cases
- * are indistinguishable downstream.
+ * Tests whether the grouping tile identified by [groupingTileId] currently has every id in
+ * [childrenIds] among its direct children, and branches on the answer. Does not consume
+ * `incomingData`. Only direct children count, and children that are not listed are ignored.
+ * Dispatches `onSuccess` (no data) when every listed id is a direct child; `onFailure` (no data)
+ * when at least one is not, when no grouping tile carries [groupingTileId], and when the tile has
+ * no children list — the causes are indistinguishable downstream. An empty [childrenIds]
+ * succeeds on any container, even an empty one.
  *
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.
  * @param events Child events chained after this one, wired to its triggers (`onSuccess`, `onFailure`).
  * @param groupingTileId Id of the grouping tile whose children are checked.
- * @param childrenIds Ids that must all currently be children of [groupingTileId].
+ * @param childrenIds Ids that must all currently be direct children of [groupingTileId].
  */
 fun EventSchemaBuilderScope.CheckIfTileContainsChildren(
     id: String = randomId(),

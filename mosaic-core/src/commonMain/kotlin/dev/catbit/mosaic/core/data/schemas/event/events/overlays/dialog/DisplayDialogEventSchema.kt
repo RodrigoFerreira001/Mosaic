@@ -24,6 +24,10 @@ import kotlinx.serialization.Serializable
  * [appearance] gives the dialog's surface a shape, colors and elevation (see [DialogAppearanceSchema]); absent, the
  * dialog looks as before.
  *
+ * The id is unique per kind: while an overlay of this kind is open or still closing under it, a new display
+ * fires `OnFailure`. A dialog, a bottom sheet and a modal bottom sheet can use the same id at once, each closed
+ * by its own Dismiss. An overlay the user closes by gesture, scrim or back is removed without any dismiss event.
+ *
  * **incomingData consumed:** not used.
  *
  * **Triggers fired:**

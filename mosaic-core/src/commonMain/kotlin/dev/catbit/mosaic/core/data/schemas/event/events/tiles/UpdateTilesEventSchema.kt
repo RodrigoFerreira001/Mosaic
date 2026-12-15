@@ -30,7 +30,8 @@ import kotlinx.serialization.Serializable
  * **Triggers fired:**
  * - `OnSuccessEventTrigger` — when every update was applied. No data is passed downstream.
  * - `OnFailureEventTrigger` — when at least one update failed: no tile carries that id, a
- *   `Mapped` template threw, or an `Incoming` update got non-map incomingData. Fired once at the
+ *   `Mapped` template threw, an `Incoming` update got non-map incomingData, or the patch produced
+ *   a tile that cannot be decoded (a value of the wrong type; the tile keeps its previous state). Fired once at the
  *   end, after all updates were attempted, with no data attached; each failure is logged.
  */
 @Immutable

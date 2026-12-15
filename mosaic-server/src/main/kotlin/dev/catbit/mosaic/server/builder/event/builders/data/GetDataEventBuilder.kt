@@ -36,7 +36,8 @@ internal class GetDataEventBuilder(
  * over a list result when the two are mixed. Does not consume `incomingData`. Dispatches
  * `onStart` before any reading runs, `onSuccess` (carrying the assembled result) once every
  * reading resolves, and `onFailure` on the first problem — a `Single` id resolving to `null`, a
- * missing `Batch` id with `allowMissingData` false, or a database read failure.
+ * missing `Batch` id with `allowMissingData` false, or a `Full` database read failure (a failed
+ * `Single` or `Batch` database read counts as a missing value).
  *
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.

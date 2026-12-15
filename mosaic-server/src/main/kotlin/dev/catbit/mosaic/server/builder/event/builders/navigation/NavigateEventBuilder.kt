@@ -36,7 +36,8 @@ internal class NavigateEventBuilder(
  * values are dropped from both, since navigation arguments are never null. When [popUpTo] is set
  * (built with [poppingUpTo]), entries are popped up to that destination before the new one is
  * pushed. Dispatches `onSuccess` (no data) when the navigation was performed; `onFailure` (no
- * data, logged) when no navigator is registered under [navigatorId] or it refused the navigation.
+ * data, logged) when no navigator is registered under [navigatorId] or its graph does not declare
+ * the destination.
  *
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.

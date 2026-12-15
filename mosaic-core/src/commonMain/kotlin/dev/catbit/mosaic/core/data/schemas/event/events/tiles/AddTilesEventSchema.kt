@@ -19,8 +19,13 @@ import kotlinx.serialization.Serializable
  *
  * **Triggers fired:**
  * - `OnSuccessEventTrigger` — when the children were added. No data is passed downstream.
- * - `OnFailureEventTrigger` — when no grouping tile carries [groupingTileId], or it cannot hold
- *   children; the `Throwable` is passed as incomingData and the error is logged.
+ * - `OnFailureEventTrigger` — when no grouping tile carries [groupingTileId]; the `Throwable` is
+ *   passed as incomingData and the error is logged. A tile that exists but has no children list
+ *   (a text, a button) is not a failure: nothing is inserted and `OnSuccessEventTrigger` still fires.
+ *
+ * [position] never fails. A [InsertionPosition.BeforeTile] or [InsertionPosition.AfterTile] whose
+ * tile is not a child, and an [InsertionPosition.AtIndex] past the end, insert at the end; a
+ * negative index inserts at the start. Ids are not checked for uniqueness.
  */
 @Immutable
 @Triggers(

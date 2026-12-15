@@ -111,5 +111,5 @@ fun explicitUpdateData(dataId: String, value: AnySerializable?) =
 fun explicitIncomingUpdateData(dataId: String) =
     Update.UpdateDate.Explicit(dataId = dataId, value = Update.UpdateDate.Explicit.ExplicitValue.Incoming)
 
-/** Writes `null` under the single, exact key [dataId] — clears the entry on in-memory data holders; skipped on databases. */
+/** Writes `null` under the single, exact key [dataId] — stored as a `null` entry on in-memory data holders (a `Single` read then reports it missing); skipped on databases. */
 fun explicitNullUpdateData(dataId: String) = explicitUpdateData(dataId, null)

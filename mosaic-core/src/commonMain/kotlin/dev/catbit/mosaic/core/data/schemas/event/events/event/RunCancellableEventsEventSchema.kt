@@ -13,7 +13,8 @@ import kotlinx.serialization.Serializable
 /**
  * Runs this event's own `events` list inside a cancellable job registered in the client's
  * `CancellableEventsHolder` under [cancellableEventId]. A later `CancelEvents` carrying the same
- * id stops the job mid-flight.
+ * id stops the job mid-flight. Starting a new job under an id that is still running cancels the
+ * previous one first, so an id always refers to the latest job.
  *
  * Unlike most events, `events` here is the payload to execute: the whole list is run inline, in
  * order, receiving this event's incomingData. The job is launched in its own coroutine scope, so
@@ -24,7 +25,9 @@ import kotlinx.serialization.Serializable
  *
  * **Triggers fired:**
  * - `OnSuccessEventTrigger` — as soon as the job was registered, not when the events finish. No
- *   data is passed downstream.
+ *   data is passed downstream. An entry of `events` that itself declares `OnSuccessEventTrigger`
+ *   runs twice: once at registration, without incomingData, and once inside the job. Declare
+ *   entries with `EventTriggers.inline()`.
  * - `OnFailureEventTrigger` — when `events` is `null`, so there is nothing to run.
  */
 @Immutable

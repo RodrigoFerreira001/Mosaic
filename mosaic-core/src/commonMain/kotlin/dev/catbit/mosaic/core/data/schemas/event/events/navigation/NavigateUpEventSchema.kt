@@ -17,8 +17,9 @@ import kotlinx.serialization.Serializable
  *
  * **Triggers fired:**
  * - `OnSuccessEventTrigger` — when an entry was popped. No data is passed downstream.
- * - `OnFailureEventTrigger` — when no navigator is registered under [navigatorId], or there was
- *   nothing to pop; no data is passed and the error is logged.
+ * - `OnFailureEventTrigger` — when no navigator is registered under [navigatorId], or its back
+ *   stack has a single entry (the last entry is never popped); nothing is popped, no data is
+ *   passed and the error is logged.
  */
 @Immutable
 @Triggers(

@@ -23,12 +23,15 @@ internal class RunCancellableEventsEventBuilder(
 
 /**
  * Runs its own child [events] inline, in order, inside a cancellable job registered under
- * [cancellableEventId] — a later `CancelEvents` carrying the same id stops the job mid-flight.
+ * [cancellableEventId] — a later `CancelEvents` carrying the same id stops the job mid-flight. A
+ * new job under an id that is still running cancels the previous one first.
  * Unlike most events, [events] here is the payload executed rather than a downstream chain, and
  * it receives this event's `incomingData`. The job runs in its own coroutine scope, so this event
  * returns as soon as the job is registered, without waiting for [events] to finish. Dispatches
  * `onSuccess` (no data) as soon as the job is registered — not when it finishes; `onFailure` when
- * [events] is empty, since there is nothing to run.
+ * [events] is empty, since there is nothing to run. An entry that declares `onSuccess` runs twice
+ * (at registration without `incomingData`, and inside the job): declare entries with
+ * `EventTriggers.inline()`.
  *
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.

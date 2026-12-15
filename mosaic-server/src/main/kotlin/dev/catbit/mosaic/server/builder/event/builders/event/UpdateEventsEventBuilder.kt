@@ -31,7 +31,7 @@ internal class UpdateEventsEventBuilder(
  * tile, so a chain can rewrite another event's parameters before it runs. All updates are
  * attempted even if one fails. Does not consume `incomingData`. Dispatches `onSuccess` (no data)
  * when every update was applied; `onFailure` (no data), once at the end, when at least one failed
- * — typically because no event carries that id.
+ * — because no event carries that id, or because the patch produced an event that cannot be decoded (wrong value type).
  *
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.

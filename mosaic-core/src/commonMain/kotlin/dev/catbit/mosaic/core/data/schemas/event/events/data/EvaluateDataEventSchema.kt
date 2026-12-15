@@ -22,7 +22,9 @@ import kotlinx.serialization.Serializable
  * segmented local databases, application/screen/navigation data holders, or a tile's produced
  * value) — and applies an operation to it: null checks, string, int, long, float, double, boolean,
  * map, list and local-date-time comparisons. An operation whose value has the wrong runtime type
- * yields `false` rather than raising.
+ * yields `false` rather than raising. The local-date-time operations read the value as a
+ * `LocalDateTime` or as an ISO-8601 local date-time string such as `2026-12-14T10:30:00`, which
+ * is what JSON and the date pickers produce; any other text yields `false`.
  *
  * **incomingData consumed:** read by any `IncomingData` leaf in [expression], and forwarded
  * unchanged to whichever trigger fires.

@@ -29,8 +29,9 @@ import kotlinx.serialization.Serializable
  *
  * **Triggers fired:**
  * - `OnSuccessEventTrigger` — when the navigation was performed. No data is passed downstream.
- * - `OnFailureEventTrigger` — when no navigator is registered under [navigatorId], or the
- *   navigator refused the navigation; no data is passed and the error is logged.
+ * - `OnFailureEventTrigger` — when no navigator is registered under [navigatorId], or the graph of
+ *   that navigator does not declare [destination]; nothing is pushed, no data is passed and the
+ *   error is logged.
  */
 @Immutable
 @Triggers(

@@ -24,9 +24,9 @@ import kotlinx.serialization.Serializable
  * plain and segmented local databases. Updates targeting navigation data, a tile or an inline
  * source are silently ignored.
  *
- * The data holders accept `null` values, so an explicit `null` clears the entry there. The
- * databases do not support `null` yet, so entries resolving to `null` are skipped instead of
- * written.
+ * The data holders accept `null` values: an explicit `null` is stored as a `null` entry, which a
+ * `Single` read reports as missing and a `Full` read lists as `null`. The databases do not
+ * support `null` yet, so entries resolving to `null` are skipped instead of written.
  *
  * **incomingData consumed:** used by `Incoming` updates (spread when it is a map) and by
  * `Explicit` updates whose value is `Incoming`.

@@ -29,8 +29,9 @@ internal class TransformDataEventBuilder(
  * `TemplateProcessor`, letting a payload be rewritten mid-chain without a round trip. `template`
  * placeholders follow `<|path.to.key|>` (dot-notation into `incomingData`) and `<||>` (the whole
  * `incomingData`, type preserved); a template mixing a placeholder with literal text is coerced
- * to a string, while a single bare placeholder keeps its native type. `incomingData` is required
- * as the input the template is applied to. Dispatches `onSuccess` (carrying the transformed
+ * to a string, while a single bare placeholder keeps its native type. `</path/>` always gives a
+ * string, `[n]` picks a list item, and a path that cannot be followed makes the event fail.
+ * `incomingData` is required as the input the template is applied to. Dispatches `onSuccess` (carrying the transformed
  * value) when the template applies cleanly; `onFailure` (carrying the thrown `Throwable`, error
  * logged) when applying it throws.
  *

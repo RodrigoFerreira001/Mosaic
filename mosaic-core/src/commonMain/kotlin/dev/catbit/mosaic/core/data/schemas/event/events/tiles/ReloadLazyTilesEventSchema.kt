@@ -21,7 +21,8 @@ import kotlinx.serialization.Serializable
  * **Triggers fired:**
  * - `OnSuccessEventTrigger` — when the signal reached the tile. Note this reports the reset, not
  *   the reload that follows: the load's own outcome arrives through the tile's
- *   `OnLoadTilesSuccess` / `OnLoadTilesFailure` triggers. No data is passed downstream.
+ *   `OnLoadTilesSuccess` / `OnLoadTilesFailure` triggers. No data is passed downstream. A tile with
+ *   that id that is not a `LazyTiles` ignores the signal and this trigger still fires.
  * - `OnFailureEventTrigger` — when no tile with [lazyTileId] is currently mounted; the `Throwable`
  *   is passed as incomingData.
  */

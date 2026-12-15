@@ -15,6 +15,11 @@ import kotlinx.serialization.Serializable
  * [processWith]. Processors are supplied by the host application, so what the processing does is
  * opaque to the framework.
  *
+ * The framework registers one processor, `EVENT_RUNNER`, which decodes incomingData as an event
+ * (a map) or a list of events and runs them inline, without trigger matching. A map that is not a
+ * valid event makes it fail with the decoding exception, and a value that is neither a map nor a
+ * list is accepted and ignored (`OnSuccessEventTrigger` still fires).
+ *
  * **incomingData consumed:** required — it is the value passed to the processor.
  *
  * **Triggers fired:**

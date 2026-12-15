@@ -24,7 +24,7 @@ internal class ProcessDataEventBuilder(
 /**
  * Hands `incomingData` to the `DataProcessor` the host client app registered under [processWith]
  * — what the processing does is opaque to the framework, since processors are supplied by the
- * client. `incomingData` is required; the processor's own result is not passed downstream.
+ * client. The built-in `EVENT_RUNNER` runs `incomingData` as an event (or a list of events) inline. `incomingData` is required; the processor's own result is not passed downstream.
  * Dispatches `onSuccess` (no data) when the processor returns successfully; `onFailure` when the
  * processor returns a failure (carrying the `Throwable`), when no processor is registered under
  * [processWith], or when `incomingData` is `null` (no data in the latter two cases).

@@ -11,17 +11,20 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Tests whether the grouping tile identified by [groupingTileId] currently holds every child in
- * [childrenIds], and branches on the answer.
+ * Tests whether the grouping tile identified by [groupingTileId] currently has every id in
+ * [childrenIds] among its direct children, and branches on the answer. Only direct children
+ * count (the id of a nested tile does not match), and children that are not listed are ignored,
+ * so this tests "contains all", not "contains exactly". An empty [childrenIds] succeeds on any
+ * container, even an empty one.
  *
  * **incomingData consumed:** not used.
  *
  * **Triggers fired:**
- * - `OnSuccessEventTrigger` — when all the listed children are present. No data is passed
+ * - `OnSuccessEventTrigger` — when every listed id is a direct child. No data is passed
  *   downstream.
- * - `OnFailureEventTrigger` — when at least one is missing, and also when no grouping tile carries
- *   [groupingTileId]. No data is passed downstream, so the two cases are indistinguishable
- *   downstream.
+ * - `OnFailureEventTrigger` — when at least one listed id is not a direct child, when no grouping
+ *   tile carries [groupingTileId], and when that tile has no children list (a leaf tile). No data
+ *   is passed downstream, so the causes are indistinguishable downstream.
  */
 @Immutable
 @Triggers(

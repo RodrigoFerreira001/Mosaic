@@ -13,6 +13,10 @@ import kotlinx.serialization.Serializable
 /**
  * Closes the dialog registered under [dialogId].
  *
+ * Only an overlay of this event's own kind is found: the id of a dialog, or of the other kind of sheet,
+ * fires `OnFailure` and leaves that overlay open. An overlay the user already closed by gesture, scrim or
+ * back is gone without any event, and dismissing it fires `OnFailure`.
+ *
  * **incomingData consumed:** not used.
  *
  * **Triggers fired:**

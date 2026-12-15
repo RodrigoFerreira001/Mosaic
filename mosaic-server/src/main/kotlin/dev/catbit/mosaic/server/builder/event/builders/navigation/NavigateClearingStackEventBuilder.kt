@@ -36,7 +36,7 @@ internal class NavigateClearingStackEventBuilder(
  * dropped from both, since navigation arguments are never null. [launchSingleTop] avoids stacking
  * a second copy when the destination is already the current entry. Dispatches `onSuccess` (no
  * data) when the navigation was performed; `onFailure` (no data, logged) when no navigator is
- * registered under [navigatorId] or it refused the navigation.
+ * registered under [navigatorId] or its graph does not declare the destination.
  *
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.

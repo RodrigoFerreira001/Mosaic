@@ -37,8 +37,8 @@ internal class UpdateTilesEventBuilder(
  * on the way in). All updates are attempted even if one fails. Consumes `incomingData` for the
  * incoming and mapped forms. Dispatches `onSuccess` (no data) when every update was applied;
  * `onFailure` (no data, each failure logged), once at the end, when at least one update failed —
- * no tile carries that id, a mapped template threw, or an incoming update got non-map
- * `incomingData`.
+ * no tile carries that id, a mapped template threw, an incoming update got non-map
+ * `incomingData`, or the patch produced a tile that cannot be decoded (wrong value type).
  *
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.

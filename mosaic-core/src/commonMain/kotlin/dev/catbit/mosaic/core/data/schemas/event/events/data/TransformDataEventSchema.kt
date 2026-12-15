@@ -20,6 +20,12 @@ import kotlinx.serialization.Serializable
  * the list of the outcomes, in order (an empty list gives an empty list). An incomingData that is
  * not a list is transformed as a whole, ignoring the flag.
  *
+ * Placeholders: `<|path|>` keeps the native type when it is the whole template string, `</path/>`
+ * always gives a string, and text around a placeholder makes the result a string. A path uses
+ * dots for map keys and `[n]` for list items; an empty path is the whole value. A path that cannot
+ * be followed (missing key, wrong container, index out of range) or that resolves to `null` inside
+ * surrounding text makes applying the template throw.
+ *
  * **incomingData consumed:** it is the input the template is applied to.
  *
  * **Triggers fired:**

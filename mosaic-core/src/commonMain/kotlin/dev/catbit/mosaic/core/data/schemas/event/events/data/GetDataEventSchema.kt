@@ -36,8 +36,12 @@ import kotlinx.serialization.Serializable
  *   incomingData.
  * - `OnFailureEventTrigger` — aborts the whole event on the first problem: a `Single` id that
  *   resolves to `null`, a `Batch` id missing while `allowMissingData` is `false` (a
- *   `DataNotFoundException` is passed as incomingData), or a database read that fails (the
- *   `Throwable` is passed).
+ *   `DataNotFoundException` is passed as incomingData), or a `Full` database read that fails (the
+ *   `Throwable` is passed). A `Single` or `Batch` database read that fails is not told apart from
+ *   a missing value: it surfaces as a `DataNotFoundException`, or as an omitted id when
+ *   `allowMissingData` is `true`. A `Tile` source resolves through its `dataKey`, not through the
+ *   id of the access mode, which only names the entry in the result; a tile that exposes nothing
+ *   is a missing value for `Single`, and an empty map for `Full`.
  */
 @Immutable
 @Triggers(

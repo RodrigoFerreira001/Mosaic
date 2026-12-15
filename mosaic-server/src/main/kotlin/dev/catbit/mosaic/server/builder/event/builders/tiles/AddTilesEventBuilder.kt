@@ -32,7 +32,8 @@ internal class AddTilesEventBuilder(
  * Appends [tiles] as children of the grouping tile identified by [groupingTileId], at [position],
  * without rebuilding the rest of the screen. Does not consume `incomingData`. Dispatches
  * `onSuccess` (no data) when the children were added; `onFailure` (carrying the thrown exception,
- * logged) when no grouping tile carries [groupingTileId], or it cannot hold children.
+ * logged) when no grouping tile carries [groupingTileId]. A tile that has no children list is not a
+ * failure: nothing is inserted and `onSuccess` still fires.
  *
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.

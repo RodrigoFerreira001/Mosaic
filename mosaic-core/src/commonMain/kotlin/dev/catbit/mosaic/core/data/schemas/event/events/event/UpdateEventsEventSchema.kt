@@ -22,8 +22,8 @@ import kotlinx.serialization.Serializable
  *
  * **Triggers fired:**
  * - `OnSuccessEventTrigger` — when every update was applied. No data is passed downstream.
- * - `OnFailureEventTrigger` — when at least one update failed, typically because no event carries
- *   that id. Fired once at the end, after all updates were attempted, with no data attached.
+ * - `OnFailureEventTrigger` — when at least one update failed: no event carries that id, or the
+ *   patch produced an event that cannot be decoded (wrong value type). Fired once at the end, after all updates were attempted, with no data attached.
  */
 @Immutable
 @Triggers(
