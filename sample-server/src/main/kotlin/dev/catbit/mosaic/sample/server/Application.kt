@@ -5,7 +5,7 @@ import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 
 fun main() {
-    val port = System.getenv("PORT")?.toIntOrNull() ?: 9090
+    val port = System.getenv("PORT")?.toIntOrNull() ?: 5090
 
     embeddedServer(
         factory = Netty,

@@ -18,6 +18,7 @@ fun Application.configureCORS() {
         allowHeader(HttpHeaders.Accept)
         allowHeader(HttpHeaders.ContentType)
         allowHeadersPrefixed("x-mosaic-")
+        allowHeadersPrefixed("x-demo-")
         anyHost()
     }
 }

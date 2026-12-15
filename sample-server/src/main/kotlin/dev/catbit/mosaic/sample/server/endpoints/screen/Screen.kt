@@ -8,7 +8,9 @@ import dev.catbit.mosaic.sample.server.endpoints.screen.screens.get_started.GetS
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.home.HomeScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.mechanisms.MechanismsScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.navigation_lab.NavigationLabScreenBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.overlay_drawer_demo.OverlayDrawerDemoScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.pagination_sample.PaginationSampleScreenBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.docs.DocPageScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.style.StyleScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailsScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tiles.TilesScreenBuilder
@@ -23,6 +25,7 @@ private val screenBuilderManager = ScreenBuilderManager(
         HomeScreenBuilder,
         AboutScreenBuilder,
         StyleScreenBuilder,
+        DocPageScreenBuilder,
         TilesScreenBuilder,
         EventsScreenBuilder,
         EventDetailsScreenBuilder,
@@ -32,6 +35,7 @@ private val screenBuilderManager = ScreenBuilderManager(
         MechanismsScreenBuilder,
         PaginationSampleScreenBuilder,
         NavigationLabScreenBuilder,
+        OverlayDrawerDemoScreenBuilder,
     )
 )
 

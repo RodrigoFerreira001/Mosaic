@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.initial_graph.entries
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNavigation
 import dev.catbit.mosaic.server.builder.graph.GraphEntryBuilderScope
 
 fun GraphEntryBuilderScope.EventDetails() {
@@ -13,5 +14,9 @@ fun GraphEntryBuilderScope.EventDetails() {
                 step("eventDetails")
             }
         }
+    )
+    entry(
+        screenId = ShowroomNavigation.alternateOf("eventDetails"),
+        initialTiles = { LoadingTiles() }
     )
 }
