@@ -344,6 +344,7 @@ class MosaicRepositoryImpl(
         fileName: String,
         data: ByteArray
     ): Result<Unit> = safeResult {
+        require(fileName.isNotBlank()) { "fileName is blank, there is no file to write" }
         fileSystem.saveFile(
             fileName = fileName,
             data = data
@@ -371,13 +372,14 @@ class MosaicRepositoryImpl(
     override suspend fun deleteFile(
         fileName: String
     ): Result<Unit> = safeResult {
+        if (!fileSystem.fileExists(fileName)) throw NoSuchElementException("File not found: '$fileName'")
         fileSystem.deleteFile(fileName)
     }
 
     override suspend fun listFiles(
         directory: String
     ): Result<List<String>> = safeResult {
-        fileSystem.listFiles(directory) ?: throw DirNotFoundException(directory)
+        fileSystem.listFiles(directory)?.sorted() ?: throw DirNotFoundException(directory)
     }
 
     override suspend fun fileExists(

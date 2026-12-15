@@ -11,7 +11,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Writes the event's incomingData to [fileName] in the client's own file storage.
+ * Writes the event's incomingData to [fileName] in the client's own file storage. The local database
+ * files (`<applicationId>_database.*`) are protected: writing to one fails with a `ProtectedFileException`.
  *
  * When [overrideIfExists] is `false` the runner first reads [fileName] and refuses to write if
  * something is already there.
@@ -23,7 +24,7 @@ import kotlinx.serialization.Serializable
  * - `OnFailureEventTrigger` — when incomingData is missing or is not a `ByteArray` (an
  *   `IllegalArgumentException` is passed), when [overrideIfExists] is `false` and the file already
  *   exists (an `IllegalStateException` is passed), or when the write itself failed (the
- *   `Throwable` is passed). Every case is logged.
+ *   `Throwable` is passed). A blank [fileName] also fails, with an `IllegalArgumentException`. Every case is logged.
  */
 @Immutable
 @Triggers(

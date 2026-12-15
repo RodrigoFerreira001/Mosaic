@@ -54,9 +54,7 @@ actual object PlatformFileHandler {
         }.getOrNull()
 
     actual suspend fun deleteFile(fileName: String) {
-        runCatching {
-            clientDelete(client, fileName).await<JsAny?>()
-        }
+        clientDelete(client, fileName).await<JsAny?>()
     }
 
     actual suspend fun fileExists(fileName: String): Boolean =

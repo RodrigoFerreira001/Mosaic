@@ -12,7 +12,8 @@ import kotlinx.serialization.Serializable
 
 /**
  * Reads the file stored under [fileName] from the client's own file storage and emits its
- * content downstream.
+ * content downstream. The local database files (`<applicationId>_database.*`) are protected: reading
+ * one fails with a `ProtectedFileException`.
  *
  * [outputType] decides the shape handed to the next events:
  * - `ArrayOfBytes` (default) — the raw `ByteArray`.

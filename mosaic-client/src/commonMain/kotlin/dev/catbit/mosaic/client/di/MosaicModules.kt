@@ -301,7 +301,7 @@ internal class MosaicModules(
         single { NetworkParametersHolder() }
 
         single<MosaicFileSystem> {
-            MosaicFileSystemImpl()
+            MosaicFileSystemImpl(applicationId = get(named("APPLICATION_ID")))
         }
 
         single<MosaicNetwork> {
