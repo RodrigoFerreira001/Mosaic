@@ -37,8 +37,8 @@ object SliderTileRenderer : TileRenderer<SliderTileSchema> {
                 colors = colors.resolve(SliderDefaults.colors()),
                 onValueChange = { newValue ->
                     lastValue = newValue
-                    triggerEvent(trigger = EventTriggers.onValueChanged(), data = newValue)
                     dispatchEvent(SliderTileEvents.OnValueChanged(newValue))
+                    triggerEvent(trigger = EventTriggers.onValueChanged(), data = newValue)
                 },
                 onValueChangeFinished = {
                     triggerEvent(trigger = EventTriggers.onValueChangeFinished(), data = lastValue)

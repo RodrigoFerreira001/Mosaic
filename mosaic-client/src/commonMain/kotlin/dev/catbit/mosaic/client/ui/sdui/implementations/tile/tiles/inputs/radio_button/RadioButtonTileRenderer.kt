@@ -27,13 +27,13 @@ object RadioButtonTileRenderer : TileRenderer<RadioButtonTileSchema> {
                 enabled = enabled,
                 colors = colors.resolve(RadioButtonDefaults.colors()),
                 onClick = {
-                    if (!selected) triggerEvent(EventTriggers.onSelect())
                     dispatchGroupEvent(
                         RadioButtonTileGroupEvents.OnRadioSelected(
                             selectedTileId = id,
                             groupId = groupId
                         )
                     )
+                    if (!selected) triggerEvent(EventTriggers.onSelect())
                 }
             )
         }

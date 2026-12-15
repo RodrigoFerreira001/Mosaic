@@ -38,11 +38,11 @@ object RangeSliderTileRenderer : TileRenderer<RangeSliderTileSchema> {
                 colors = colors.resolve(SliderDefaults.colors()),
                 onValueChange = { newValue ->
                     last = newValue
+                    dispatchEvent(RangeSliderTileEvents.OnValueChanged(newValue.start, newValue.endInclusive))
                     triggerEvent(
                         trigger = EventTriggers.onValueChanged(),
                         data = listOf(newValue.start, newValue.endInclusive)
                     )
-                    dispatchEvent(RangeSliderTileEvents.OnValueChanged(newValue.start, newValue.endInclusive))
                 },
                 onValueChangeFinished = {
                     triggerEvent(

@@ -29,9 +29,9 @@ object SwitchTileRenderer : TileRenderer<SwitchTileSchema> {
                 colors = colors.resolve(SwitchDefaults.colors()),
                 thumbContent = thumbIcon.iconOrNull(),
                 onCheckedChange = { checked ->
+                    dispatchEvent(SwitchTileEvents.OnCheckChanged(checked))
                     triggerEvent(if (checked) EventTriggers.onCheck() else EventTriggers.onUncheck())
                     triggerEvent(EventTriggers.onCheckChanged())
-                    dispatchEvent(SwitchTileEvents.OnCheckChanged(checked))
                 }
             )
         }

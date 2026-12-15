@@ -32,9 +32,9 @@ object IconToggleButtonTileRenderer : TileRenderer<IconToggleButtonTileSchema> {
             val isEnabled = enabled ?: true
             val customShape = shape?.toComposeShape()
             val onCheckedChange = { isChecked: Boolean ->
+                dispatchEvent(IconToggleButtonTileEvents.OnCheckChanged(isChecked))
                 triggerEvent(if (isChecked) EventTriggers.onCheck() else EventTriggers.onUncheck())
                 triggerEvent(EventTriggers.onCheckChanged())
-                dispatchEvent(IconToggleButtonTileEvents.OnCheckChanged(isChecked))
             }
             val content: @Composable () -> Unit = {
                 val glyph = if (checked) checkedIcon ?: icon else icon

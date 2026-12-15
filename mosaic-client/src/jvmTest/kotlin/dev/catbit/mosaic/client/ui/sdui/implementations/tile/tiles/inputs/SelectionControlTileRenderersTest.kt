@@ -78,10 +78,11 @@ class SelectionControlTileRenderersTest {
     private fun radio(
         selected: Boolean = true,
         enabled: Boolean = true,
-        colors: RadioButtonColorsSchema? = null
+        colors: RadioButtonColorsSchema? = null,
+        events: List<EventSchema>? = null
     ) = RadioButtonTileSchema(
         id = "radio",
-        events = null,
+        events = events?.let { persistentListOf(*it.toTypedArray()) },
         style = wrapStyle,
         searchableTerms = null,
         visibility = TileSchema.Visibility.VISIBLE,
@@ -163,6 +164,55 @@ class SelectionControlTileRenderersTest {
 
         val fired = received.filterIsInstance<UIEvent.EventSchemaHolderUIEvent>().single { it.events.toList().isNotEmpty() }
         assertEquals(listOf<EventSchema>(onCheckChanged), fired.events.toList())
+    }
+
+    @Test
+    fun aCheckboxUpdatesItsOwnStateBeforeItsEventsAreSent() {
+        val received = mutableListOf<UIEvent>()
+        val onCheckChanged = TriggerEventEventSchema("e", EventTriggers.onCheckChanged(), null, "target")
+
+        runComposeUiTest {
+            renderTile(CheckboxTileRenderer, checkbox(checked = false, events = listOf(onCheckChanged)), onEvent = { received += it })
+            onNode(hasClickAction()).performClick()
+        }
+
+        assertStateUpdateComesBeforeEvents(received)
+    }
+
+    @Test
+    fun aSwitchUpdatesItsOwnStateBeforeItsEventsAreSent() {
+        val received = mutableListOf<UIEvent>()
+        val onCheckChanged = TriggerEventEventSchema("e", EventTriggers.onCheckChanged(), null, "target")
+
+        runComposeUiTest {
+            renderTile(SwitchTileRenderer, switch(checked = false, events = listOf(onCheckChanged)), onEvent = { received += it })
+            onNode(hasClickAction()).performClick()
+        }
+
+        assertStateUpdateComesBeforeEvents(received)
+    }
+
+    @Test
+    fun aRadioButtonUpdatesItsGroupBeforeItsEventsAreSent() {
+        val received = mutableListOf<UIEvent>()
+        val onSelect = TriggerEventEventSchema("e", EventTriggers.onSelect(), null, "target")
+
+        runComposeUiTest {
+            renderTile(RadioButtonTileRenderer, radio(selected = false, events = listOf(onSelect)), onEvent = { received += it })
+            onNode(hasClickAction()).performClick()
+        }
+
+        val groupUpdate = received.indexOfFirst { it is UIEvent.TileGroupEventHolderUIEvent }
+        val events = received.indexOfFirst { it is UIEvent.EventSchemaHolderUIEvent }
+        assertTrue(groupUpdate >= 0 && events >= 0, "both the group update and the events must be emitted: $received")
+        assertTrue(groupUpdate < events, "the group must be updated before the events run: $received")
+    }
+
+    private fun assertStateUpdateComesBeforeEvents(received: List<UIEvent>) {
+        val stateUpdate = received.indexOfFirst { it is UIEvent.TileEventHolderUIEvent }
+        val events = received.indexOfFirst { it is UIEvent.EventSchemaHolderUIEvent }
+        assertTrue(stateUpdate >= 0 && events >= 0, "both the state update and the events must be emitted: $received")
+        assertTrue(stateUpdate < events, "the holder must be updated before the events run: $received")
     }
 
     @Test

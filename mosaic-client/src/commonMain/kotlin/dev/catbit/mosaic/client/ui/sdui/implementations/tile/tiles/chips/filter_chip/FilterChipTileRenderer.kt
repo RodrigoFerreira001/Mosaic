@@ -37,9 +37,9 @@ object FilterChipTileRenderer : TileRenderer<FilterChipTileSchema> {
             val trailing: @Composable (() -> Unit)? = trailingIcon?.iconOrNull()
             val onClick = {
                 val newSelected = !selected
+                dispatchEvent(FilterChipTileEvents.OnCheckChanged(newSelected))
                 triggerEvent(if (newSelected) EventTriggers.onCheck() else EventTriggers.onUncheck())
                 triggerEvent(EventTriggers.onCheckChanged())
-                dispatchEvent(FilterChipTileEvents.OnCheckChanged(newSelected))
             }
             val customShape = shape?.toComposeShape()
             val customBorder = border?.toBorderStroke()

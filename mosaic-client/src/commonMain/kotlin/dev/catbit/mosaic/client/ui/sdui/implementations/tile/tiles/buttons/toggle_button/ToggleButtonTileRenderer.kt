@@ -45,9 +45,9 @@ object ToggleButtonTileRenderer : TileRenderer<ToggleButtonTileSchema> {
             val resolvedPadding = contentPadding?.toPaddingValues()
                 ?: ButtonDefaults.contentPaddingFor(ButtonDefaults.MinHeight)
             val onCheckedChange = { isChecked: Boolean ->
+                dispatchEvent(ToggleButtonTileEvents.OnCheckChanged(isChecked))
                 triggerEvent(if (isChecked) EventTriggers.onCheck() else EventTriggers.onUncheck())
                 triggerEvent(EventTriggers.onCheckChanged())
-                dispatchEvent(ToggleButtonTileEvents.OnCheckChanged(isChecked))
             }
             val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
                 icon?.let {

@@ -57,11 +57,11 @@ object TextFieldTileRenderer : TileRenderer<TextFieldTileSchema> {
                 { newValue ->
                     inputState = newValue
                     if (value != newValue.text) {
+                        dispatchEvent(TextFieldTileEvents.OnTextChange(newValue.text))
                         triggerEvent(
                             trigger = EventTriggers.onTextChanged(),
                             data = newValue.text
                         )
-                        dispatchEvent(TextFieldTileEvents.OnTextChange(newValue.text))
                     }
                 }
             }

@@ -31,9 +31,9 @@ object TriStateCheckboxTileRenderer : TileRenderer<TriStateCheckboxTileSchema> {
                 colors = colors.resolve(CheckboxDefaults.colors()),
                 onClick = {
                     val newState = if (state == ToggleableStateSchema.ON) ToggleableStateSchema.OFF else ToggleableStateSchema.ON
+                    dispatchEvent(TriStateCheckboxTileEvents.OnStateChanged(newState))
                     triggerEvent(if (newState == ToggleableStateSchema.ON) EventTriggers.onCheck() else EventTriggers.onUncheck())
                     triggerEvent(trigger = EventTriggers.onCheckChanged(), data = newState.wireName())
-                    dispatchEvent(TriStateCheckboxTileEvents.OnStateChanged(newState))
                 }
             )
         }

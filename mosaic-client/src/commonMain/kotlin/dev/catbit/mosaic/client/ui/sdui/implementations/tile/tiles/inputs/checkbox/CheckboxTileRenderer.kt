@@ -27,9 +27,9 @@ object CheckboxTileRenderer : TileRenderer<CheckboxTileSchema> {
                 checked = checked,
                 colors = colors.resolve(CheckboxDefaults.colors()),
                 onCheckedChange = { checked ->
+                    dispatchEvent(CheckboxTileEvents.OnCheckChanged(checked))
                     triggerEvent(if (checked) EventTriggers.onCheck() else EventTriggers.onUncheck())
                     triggerEvent(EventTriggers.onCheckChanged())
-                    dispatchEvent(CheckboxTileEvents.OnCheckChanged(checked))
                 }
             )
         }

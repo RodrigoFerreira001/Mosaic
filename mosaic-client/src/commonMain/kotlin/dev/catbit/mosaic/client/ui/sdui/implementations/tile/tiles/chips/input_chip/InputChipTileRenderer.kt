@@ -37,9 +37,9 @@ object InputChipTileRenderer : TileRenderer<InputChipTileSchema> {
                 selected = selected,
                 onClick = {
                     val newSelected = !selected
+                    dispatchEvent(InputChipTileEvents.OnCheckChanged(newSelected))
                     triggerEvent(if (newSelected) EventTriggers.onCheck() else EventTriggers.onUncheck())
                     triggerEvent(EventTriggers.onCheckChanged())
-                    dispatchEvent(InputChipTileEvents.OnCheckChanged(newSelected))
                 },
                 label = { Text(text) },
                 enabled = enabled,
