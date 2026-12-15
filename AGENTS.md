@@ -110,6 +110,15 @@ Isso não se limita a Tile ou Event (Regra 8): cobre qualquer mudança no reposi
 
 Exemplo — **bump de versão**: `mosaic` em `gradle/libs.versions.toml`; os seis exemplos de dependência do `README.md`; os snippets de "Adding Mosaic to your project" em `sample-server/.../get_started/GetStartedScreenBuilder.kt`; a lista de módulos publicados em `.github/workflows/publish.yml` e no alvo `publish-local` do `Makefile` (um módulo novo entra nos dois); as skills e catálogos que citem a versão. Exemplo — **módulo ou artefato novo**: a tabela "Module Structure" deste arquivo, o README, as skills, `architecture.md`, o `settings.gradle.kts`, a publicação e um uso no sample.
 
+**Regra 11. Toda página de tile, event ou mecanismo do showroom tem documentação completa e verificada — sem exceção.**
+
+O padrão de rigor são as páginas de `UpdateTiles`, `EvaluateData` e `Navigate` (seção "Every parameter in detail", `propertyGuide`). Para **cada** propriedade, cada subtipo e cada variante: o que faz, valores aceitos, default, comportamento em casos-limite (vazio, tipo errado, valor ausente, repetição, falha), um exemplo visual funcional na própria página e o código que o produz. Complementos obrigatórios:
+
+1. **Fonte da verdade:** tudo é escrito a partir do schema, do builder e do runner/renderer reais, lidos no código. Uma afirmação sobre comportamento que não foi lida no código ou observada rodando não entra no texto.
+2. **Toda demo é testada** no cliente Wasm (Playwright), em 1440x900 e 390x844, cobrindo o caso feliz, o vazio/em branco, a repetição e o reset; só se reporta o que foi realmente visto. Achado que contradiz o texto corrige o texto, e achado que revela bug do framework é reportado ao Rodrigo, nunca escondido nem contornado em silêncio.
+3. **Tipos internos** (Expression, UpdateData, PopUpTo…) ganham o card próprio; "a propriedade é do tipo X" não é documentação.
+4. **Mecanismos** seguem o mesmo critério: o que é, quando importa, como funciona lendo o código, exemplo servidor + cliente com demo quando possível, armadilhas confirmadas.
+
 ---
 
 ## Workflow: Adding a New Event
@@ -656,14 +665,14 @@ RenderChildren(tileSchemas)                     // renderiza lista de filhos
 ## Common Commands
 
 ```bash
-# Rodar o sample server (Ktor, porta 9090)
+# Rodar o sample server (Ktor, porta 5090)
 ./gradlew sample-server:run
 
 # Publicar mosaic-core, mosaic-ksp, mosaic-server e mosaic-client no Maven local (para consumir antes do release)
 make publish-local
 
 # Rodar o sample client (JVM Desktop)
-./gradlew sample-client:run
+./gradlew :sample-client:desktopApp:run
 
 # Build de todos os módulos
 ./gradlew build
