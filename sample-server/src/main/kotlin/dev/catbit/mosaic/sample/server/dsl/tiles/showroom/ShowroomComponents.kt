@@ -9,11 +9,12 @@ import dev.catbit.mosaic.server.builder.color.themeColorOnSurfaceVariant
 import dev.catbit.mosaic.server.builder.color.themeColorOnTertiaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainerHighest
 import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainerLow
-import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainerLowest
+import dev.catbit.mosaic.server.builder.color.themeColorSurface
 import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
 import dev.catbit.mosaic.server.builder.event.builders.navigation.Navigate
 import dev.catbit.mosaic.server.builder.event.builders.navigation.NavigateUp
 import dev.catbit.mosaic.server.builder.icon.icon
+import dev.catbit.mosaic.server.builder.placement.alignHorizontallyToCenter
 import dev.catbit.mosaic.server.builder.placement.alignVerticallyToCenter
 import dev.catbit.mosaic.server.builder.placement.arrangeHorizontallySpacedBy
 import dev.catbit.mosaic.server.builder.placement.arrangeVerticallySpacedBy
@@ -29,27 +30,26 @@ import dev.catbit.mosaic.server.builder.typography.typographyBodySmall
 import dev.catbit.mosaic.server.builder.typography.typographyHeadlineSmall
 import dev.catbit.mosaic.server.builder.typography.typographyTitleMedium
 
-///**
-// * Shared "showroom" building blocks used by every Tile/Event detail screen
-// * (`screens/tile_details/builders/*.kt` and `screens/event_details/builders/*.kt`), so all ~114
-// * detail pages share one visual language: description → live demo → code sample → related —
-// * a single trailing app-bar action (wired by the two detail screen shells, see `DokkaLinks.kt`)
-// * links out to the matching Dokka page for the DSL builder function being demoed.
-// */
-
 /** Root scaffold every detail builder wraps its content in. */
 fun TileSchemaBuilderScope.ShowroomScaffold(content: TileSchemaBuilderScope.() -> Unit) {
     Column(
         id = "showroom_detail_root",
         style = {
             size(width = fillHorizontally(), height = fillVertically())
-            background(color(themeColorSurfaceContainerLowest()))
-            padding(horizontal = 24, top = 24, bottom = 40)
+            background(color(themeColorSurface()))
         },
-        arrangement = arrangeVerticallySpacedBy(28),
-        scrollable = true,
-        tiles = content
-    )
+        alignment = alignHorizontallyToCenter(),
+        scrollable = true
+    ) {
+        Column(
+            style = {
+                size(width = fillHorizontally(max = SHOWROOM_CONTENT_MAX_WIDTH), height = wrapVertically())
+                padding(horizontal = 16, top = 12, bottom = 48)
+            },
+            arrangement = arrangeVerticallySpacedBy(40),
+            tiles = content
+        )
+    }
 }
 
 /**
@@ -113,9 +113,9 @@ fun TileSchemaBuilderScope.ShowroomDemoCard(
             id = id,
             style = {
                 size(width = fillHorizontally(), height = wrapVertically())
-                clip(roundedCornerShape(all = 20))
+                clip(themeShape(themeShapeExtraLarge()))
                 background(color(themeColorSurfaceContainerLow()))
-                padding(horizontal = 20, vertical = 20)
+                padding(horizontal = 14, vertical = 16)
             },
             arrangement = arrangeVerticallySpacedBy(16),
             tiles = content
@@ -170,22 +170,14 @@ fun TileSchemaBuilderScope.ShowroomRelated(title: String = "Related", names: Lis
 }
 
 private fun TileSchemaBuilderScope.ShowroomRelatedChip(name: String, destination: String) {
-    // Same pattern as CatalogItem, plus a NavigateUp first: Navigate is a no-op when the target is
-    // already the top entry, and `data` keeps the new entry's key different from the popped one so the screen is fetched again.
     AssistChip(
         text = name,
         events = {
-            NavigateUp(
+            Navigate(
                 trigger = EventTriggers.onClick(),
                 navigatorId = "root",
-                events = {
-                    Navigate(
-                        trigger = EventTriggers.onSuccess(),
-                        navigatorId = "root",
-                        destination = destination,
-                        data = mapOf("event" to name)
-                    )
-                }
+                destination = ShowroomNavigation.destination(destination),
+                data = mapOf("event" to name)
             )
         }
     )

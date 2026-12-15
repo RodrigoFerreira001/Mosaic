@@ -13,7 +13,8 @@ import kotlinx.serialization.Serializable
  * Renders a block of source code with syntax highlighting.
  *
  * **Updatable fields (via UpdateTiles):** `style: StyleSchema`,
- * `visibility: TileSchema.Visibility`, `code: String`, `language: Language`, `theme: Theme`
+ * `visibility: TileSchema.Visibility`, `code: String`, `language: Language`, `theme: Theme`,
+ * `title: String?`
  *
  * **Triggers dispatched:** none. The tile emits no trigger and is not clickable, so any `events`
  * declared on it are never fired.
@@ -21,7 +22,10 @@ import kotlinx.serialization.Serializable
  * **Notes:** [language] and [theme] are Mosaic-owned enums decoupled from any specific
  * highlighting library; the client renderer maps them to whatever syntax-highlighting
  * implementation it uses. Dark/light variant selection is left to the renderer (e.g. following
- * the system theme), not encoded in [theme].
+ * the system theme), not encoded in [theme]. [title], when set, is shown in a header above the
+ * code together with a button that copies [code] to the clipboard; when `null` the tile renders
+ * only the code. [Language.JSON] and [Language.TOML] have no dedicated grammar in the sample
+ * client's highlighter, so they are rendered with the closest available grammar.
  */
 @Immutable
 @Triggers([])
@@ -36,6 +40,7 @@ data class CodeViewerTileSchema(
     @SerialName("code") val code: String,
     @SerialName("language") val language: Language,
     @SerialName("theme") val theme: Theme,
+    @SerialName("title") val title: String? = null,
 ) : TileSchema {
 
     @Serializable
@@ -58,6 +63,8 @@ data class CodeViewerTileSchema(
         TYPESCRIPT,
         GO,
         PHP,
+        JSON,
+        TOML,
     }
 
     @Serializable

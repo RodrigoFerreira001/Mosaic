@@ -18,6 +18,7 @@ internal class CodeViewerTileSchemaBuilder(
     private val code: String,
     private val language: CodeViewerTileSchema.Language,
     private val theme: CodeViewerTileSchema.Theme,
+    private val title: String?,
 ) : TileSchemaBuilder<CodeViewerTileSchema>() {
 
     override fun build() = CodeViewerTileSchema(
@@ -26,9 +27,10 @@ internal class CodeViewerTileSchemaBuilder(
         style = StyleSchemaBuilderScope().apply(style).buildStyle(),
         searchableTerms = searchableTerms?.toImmutableList(),
         visibility = visibility,
-        code = code,
+        code = if (language == CodeViewerTileSchema.Language.KOTLIN) KotlinSnippetFormatter.format(code) else code,
         language = language,
         theme = theme,
+        title = title,
     )
 }
 
@@ -41,6 +43,7 @@ fun TileSchemaBuilderScope.CodeViewer(
     style: StyleSchemaBuilderScope.() -> Unit = {},
     searchableTerms: List<String>? = null,
     visibility: TileSchema.Visibility = TileSchema.Visibility.VISIBLE,
+    title: String? = null,
 ) {
     addBuilder(
         CodeViewerTileSchemaBuilder(
@@ -52,6 +55,7 @@ fun TileSchemaBuilderScope.CodeViewer(
             code = code,
             language = language,
             theme = theme,
+            title = title,
         )
     )
 }
