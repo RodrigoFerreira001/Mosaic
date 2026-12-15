@@ -22,6 +22,10 @@ import kotlinx.serialization.Serializable
  *
  * [outputType] decides the shape handed to the next events: `ArrayOfBytes` or a Base64 `String`.
  *
+ * Without [compression] the picked file is not checked and is emitted as bytes; with it, a file
+ * that is not an image fails and fires `OnFailureEventTrigger`. A target size set with
+ * `ByTargetSize` is approximated, not guaranteed.
+ *
  * **incomingData consumed:** not used.
  *
  * **Triggers fired:**

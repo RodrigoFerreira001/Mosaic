@@ -22,6 +22,10 @@ import kotlinx.serialization.Serializable
  *
  * [outputType] decides the shape handed to the next events: `ArrayOfBytes` or a Base64 `String`.
  *
+ * On the web the camera is a full-screen browser preview; a missing camera or a refused permission
+ * is swallowed and fires `OnCancelledEventTrigger`, not `OnFailureEventTrigger`. A target size set
+ * with `ByTargetSize` is approximated, not guaranteed.
+ *
  * **incomingData consumed:** not used.
  *
  * **Triggers fired:**

@@ -462,7 +462,7 @@ TakePicture(
 
 **Triggers fired:** `OnSuccess` (image in the chosen shape as incoming data), `OnCancelled` (camera returned nothing, e.g. user backed out), `OnFailure` (capturing or compressing threw — `Throwable` as incoming data).
 
-**Notes:** `incomingData` not consumed. `resize` is silently a no-op if `compression` is `null`.
+**Notes:** `incomingData` not consumed. `resize` is silently a no-op if `compression` is `null`. On the web the camera is a full-screen browser preview, and a missing camera or a refused permission is swallowed: `OnCancelled` fires, not `OnFailure`. `byTargetSize` only approximates the size.
 
 ### `GetImageFromGallery`
 
@@ -488,7 +488,7 @@ GetImageFromGallery(
 
 **Triggers fired:** `OnSuccess` (image as incoming data), `OnCancelled` (picker dismissed without a choice), `OnFailure` (reading or compressing threw — `Throwable` as incoming data).
 
-**Notes:** its `OutputType`/compression helpers are separate functions from `TakePicture`'s (`gallery*` vs. `picture*` prefix) even though the underlying types have the same shape — not shared between the two events. `incomingData` not consumed.
+**Notes:** its `OutputType`/compression helpers are separate functions from `TakePicture`'s (`gallery*` vs. `picture*` prefix) even though the underlying types have the same shape — not shared between the two events. `incomingData` not consumed. Without `compression` the picked file is not checked and is emitted as bytes; with it, a file that is not an image ends in `OnFailure`. `byTargetSize` only approximates the size.
 
 ## Menu & popup
 
