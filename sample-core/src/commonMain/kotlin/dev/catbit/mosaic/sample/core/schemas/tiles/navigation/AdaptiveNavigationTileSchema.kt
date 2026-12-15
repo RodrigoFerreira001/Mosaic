@@ -58,7 +58,8 @@ import kotlinx.serialization.Serializable
  * In compact layouts [primaryAction] is rendered as a floating button above the
  * [NavigationBar] / content area (bottom-end, 16 dp padding). In the rail layout it occupies
  * the [NavigationRail] header slot. [topBar] is rendered as a [TopAppBar] above the content
- * area in all layouts; in the drawer layout the hamburger icon is prepended automatically.
+ * area in the compact layouts only (the rail layout has none); in the drawer layout the
+ * hamburger icon is prepended automatically.
  */
 @Triggers(
     [

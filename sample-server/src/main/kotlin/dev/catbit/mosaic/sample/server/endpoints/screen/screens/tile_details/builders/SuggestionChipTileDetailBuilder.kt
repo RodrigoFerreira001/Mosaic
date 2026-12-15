@@ -1,5 +1,11 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.placement.arrangeVerticallySpacedBy
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.FlowRow
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.tileRelation
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorError
 import dev.catbit.mosaic.server.builder.color.themeColorOnTertiary
@@ -14,12 +20,7 @@ import dev.catbit.mosaic.server.builder.style.rectangleShape
 import dev.catbit.mosaic.server.builder.style.themeShape
 import dev.catbit.mosaic.server.builder.style.themeShapeLarge
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
 import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
@@ -36,93 +37,13 @@ object SuggestionChipTileDetailBuilder : TileDetailBuilder {
     override fun canBuild(tileName: String) = tileName == "SuggestionChip"
 
     override fun TileSchemaBuilderScope.buildDetail(tileName: String) {
-        ShowroomScaffold {
-            ShowroomHero(
-                description = "A Material 3 chip displaying dynamically generated suggestions — search, " +
+        ShowroomDetail(
+            name = tileName,
+            kind = ShowroomKind.TILE,
+            overview = "A Material 3 chip displaying dynamically generated suggestions — search, " +
                     "autocomplete, quick replies. Visually similar to AssistChip, but semantically it represents " +
-                    "a generated suggestion (not a fixed action). A common use: filling a search field on tap."
-            )
-
-            ShowroomSectionTitle("Interactive demo")
-            ShowroomDemoCard(title = "Tap a suggestion — it really fills the text below") {
-                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
-                    listOf("Mosaic SDUI", "Jetpack Compose", "Kotlin Multiplatform").forEach { suggestion ->
-                        SuggestionChip(
-                            id = "suggestion_chip_demo_${suggestion.hashCode()}",
-                            text = suggestion,
-                            icon = icon("lightbulb"),
-                            events = {
-                                UpdateTiles(
-                                    trigger = EventTriggers.onClick(),
-                                    updates = {
-                                        update(
-                                            tileId = "suggestion_chip_demo_result",
-                                            updateData = inlineTileUpdateData("text" to "You picked: $suggestion")
-                                        )
-                                    }
-                                )
-                            }
-                        )
-                    }
-                }
-                SimpleText(id = "suggestion_chip_demo_result", text = "No suggestion picked yet")
-            }
-
-            ShowroomSectionTitle("variant, enabled = false")
-            ShowroomDemoCard(title = "defaultSuggestionChip() (outlined) vs elevatedSuggestionChip()") {
-                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
-                    SuggestionChip(text = "Elevated", icon = icon("lightbulb"), variant = elevatedSuggestionChip())
-                    SuggestionChip(text = "Disabled", icon = icon("lightbulb"), enabled = false)
-                }
-            }
-
-            ShowroomSectionTitle("shape — any ShapeSchema")
-            ShowroomDemoCard(title = "null keeps the chip's default; here a theme token, a cut corner and a rectangle") {
-                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
-                    SuggestionChip(text = "default")
-                    SuggestionChip(text = "theme large", shape = themeShape(themeShapeLarge()))
-                    SuggestionChip(text = "cut 10", shape = cutCornerShape(all = 10))
-                    SuggestionChip(text = "rectangle", shape = rectangleShape())
-                }
-            }
-
-            ShowroomSectionTitle("colors — chipColors(...)")
-            ShowroomDemoCard(title = "Each color set replaces that one color of the variant's defaults") {
-                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
-                    SuggestionChip(text = "container", colors = chipColors(containerColor = color(themeColorTertiary()), labelColor = color(themeColorOnTertiary())))
-                    SuggestionChip(text = "label", colors = chipColors(labelColor = color(themeColorError())))
-                }
-            }
-
-            ShowroomSectionTitle("elevation — chipElevation(...)")
-            ShowroomDemoCard(title = "Press and hold to see the states; a state left out keeps its default") {
-                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
-                    SuggestionChip(text = "resting 6", elevation = chipElevation(elevation = elevation(6)), variant = elevatedSuggestionChip())
-                    SuggestionChip(text = "pressed 12", elevation = chipElevation(pressedElevation = elevation(12)), variant = elevatedSuggestionChip())
-                }
-            }
-
-            ShowroomSectionTitle("border — borderStroke(color, thickness)")
-            ShowroomDemoCard(title = "The chip's own border, drawn along its shape; on the elevated variant there is none by default") {
-                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
-                    SuggestionChip(text = "replaces the outline", border = borderStroke(color(themeColorTertiary()), 3))
-                    SuggestionChip(text = "elevated + border", border = borderStroke(color(themeColorTertiary()), 2), variant = elevatedSuggestionChip())
-                }
-            }
-
-            ShowroomSectionTitle("horizontalArrangement and contentPadding")
-            ShowroomDemoCard(title = "The layout of icon and label, and the space inside the container (not style { padding })") {
-                Row(arrangement = arrangeHorizontallySpacedBy(8)) {
-                    SuggestionChip(text = "default")
-                    SuggestionChip(text = "tight", contentPadding = paddingValues(horizontal = 4, vertical = 0))
-                    SuggestionChip(text = "wide", contentPadding = paddingValues(horizontal = 32, vertical = 4))
-                    SuggestionChip(text = "spaced", icon = icon("star"), horizontalArrangement = arrangeHorizontallySpacedBy(24))
-                }
-            }
-
-            ShowroomSectionTitle("Code sample")
-            ShowroomCode(
-                """
+                    "a generated suggestion (not a fixed action). A common use: filling a search field on tap.",
+            code = """
                 SuggestionChip(
                     id = "suggestion_${'$'}{suggestion.id}",
                     text = suggestion.text,
@@ -136,13 +57,92 @@ object SuggestionChipTileDetailBuilder : TileDetailBuilder {
                         )
                     }
                 )
-                """
-            )
+                """,
+            related = listOf(
+            tileRelation("AssistChip"),
+            tileRelation("SearchBar"),
+            tileRelation("InputChip"),
+            ),
+            variations = {
+                ShowroomSubheading("Interactive demo")
+                ShowroomDemoCard(title = "Tap a suggestion — it really fills the text below") {
+                    FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(8), verticalArrangement = arrangeVerticallySpacedBy(8)) {
+                        listOf("Mosaic SDUI", "Jetpack Compose", "Kotlin Multiplatform").forEach { suggestion ->
+                            SuggestionChip(
+                                id = "suggestion_chip_demo_${suggestion.hashCode()}",
+                                text = suggestion,
+                                icon = icon("lightbulb"),
+                                events = {
+                                    UpdateTiles(
+                                        trigger = EventTriggers.onClick(),
+                                        updates = {
+                                            update(
+                                                tileId = "suggestion_chip_demo_result",
+                                                updateData = inlineTileUpdateData("text" to "You picked: $suggestion")
+                                            )
+                                        }
+                                    )
+                                }
+                            )
+                        }
+                    }
+                    SimpleText(id = "suggestion_chip_demo_result", text = "No suggestion picked yet")
+                }
 
-            ShowroomRelated(
-                names = listOf("AssistChip", "SearchBar", "InputChip"),
-                destination = "tileDetails"
-            )
-        }
+                ShowroomSubheading("variant, enabled = false")
+                ShowroomDemoCard(title = "defaultSuggestionChip() (outlined) vs elevatedSuggestionChip()") {
+                    FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(8), verticalArrangement = arrangeVerticallySpacedBy(8)) {
+                        SuggestionChip(text = "Elevated", icon = icon("lightbulb"), variant = elevatedSuggestionChip())
+                        SuggestionChip(text = "Disabled", icon = icon("lightbulb"), enabled = false)
+                    }
+                }
+
+                ShowroomSubheading("shape — any ShapeSchema")
+                ShowroomDemoCard(title = "null keeps the chip's default; here a theme token, a cut corner and a rectangle") {
+                    FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(8), verticalArrangement = arrangeVerticallySpacedBy(8)) {
+                        SuggestionChip(text = "default")
+                        SuggestionChip(text = "theme large", shape = themeShape(themeShapeLarge()))
+                        SuggestionChip(text = "cut 10", shape = cutCornerShape(all = 10))
+                        SuggestionChip(text = "rectangle", shape = rectangleShape())
+                    }
+                }
+
+                ShowroomSubheading("colors — chipColors(...)")
+                ShowroomDemoCard(title = "Each color set replaces that one color of the variant's defaults") {
+                    FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(8), verticalArrangement = arrangeVerticallySpacedBy(8)) {
+                        SuggestionChip(text = "container", colors = chipColors(containerColor = color(themeColorTertiary()), labelColor = color(themeColorOnTertiary())))
+                        SuggestionChip(text = "label", colors = chipColors(labelColor = color(themeColorError())))
+                    }
+                }
+
+                ShowroomSubheading("elevation — chipElevation(...)")
+                ShowroomDemoCard(title = "Press and hold to see the states; a state left out keeps its default") {
+                    FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(8), verticalArrangement = arrangeVerticallySpacedBy(8)) {
+                        SuggestionChip(text = "resting 6", elevation = chipElevation(elevation = elevation(6)), variant = elevatedSuggestionChip())
+                        SuggestionChip(text = "pressed 12", elevation = chipElevation(pressedElevation = elevation(12)), variant = elevatedSuggestionChip())
+                    }
+                }
+
+                ShowroomSubheading("border — borderStroke(color, thickness)")
+                ShowroomDemoCard(title = "The chip's own border, drawn along its shape; on the elevated variant there is none by default") {
+                    FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(8), verticalArrangement = arrangeVerticallySpacedBy(8)) {
+                        SuggestionChip(text = "replaces the outline", border = borderStroke(color(themeColorTertiary()), 3))
+                        SuggestionChip(text = "elevated + border", border = borderStroke(color(themeColorTertiary()), 2), variant = elevatedSuggestionChip())
+                    }
+                }
+
+                ShowroomSubheading("horizontalArrangement and contentPadding")
+                ShowroomDemoCard(title = "The layout of icon and label, and the space inside the container (not style { padding })") {
+                    FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(8), verticalArrangement = arrangeVerticallySpacedBy(8)) {
+                        SuggestionChip(text = "default")
+                        SuggestionChip(text = "tight", contentPadding = paddingValues(horizontal = 4, vertical = 0))
+                        SuggestionChip(text = "wide", contentPadding = paddingValues(horizontal = 32, vertical = 4))
+                        SuggestionChip(text = "spaced", icon = icon("star"), horizontalArrangement = arrangeHorizontallySpacedBy(24))
+                    }
+                }
+
+            
+            }
+        )
     }
 }

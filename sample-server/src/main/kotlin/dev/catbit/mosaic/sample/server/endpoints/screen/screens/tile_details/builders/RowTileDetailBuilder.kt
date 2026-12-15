@@ -1,13 +1,12 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.tileRelation
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
@@ -40,151 +39,14 @@ object RowTileDetailBuilder : TileDetailBuilder {
     override fun canBuild(tileName: String) = tileName == "Row"
 
     override fun TileSchemaBuilderScope.buildDetail(tileName: String) {
-        ShowroomScaffold {
-            ShowroomHero(
-                description = "Positions child tiles side by side — action bars, icon+label pairs, form rows. " +
+        ShowroomDetail(
+            name = tileName,
+            kind = ShowroomKind.TILE,
+            overview = "Positions child tiles side by side — action bars, icon+label pairs, form rows. " +
                     "Shares Column's API, just on the horizontal axis: arrangement controls how children are " +
                     "spaced/positioned along the row, alignment controls their vertical (cross-axis) position, " +
-                    "and scrollable turns overflow into horizontal scrolling."
-            )
-
-            ShowroomSectionTitle("Arrangement — how children are spaced")
-            ShowroomDemoCard(title = "arrangeHorizontallyToStart()") {
-                Row(arrangement = arrangeHorizontallyToStart(), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
-                    RowChip("1", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
-                    RowChip("2", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
-                    RowChip("3", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
-                }
-            }
-            ShowroomDemoCard(title = "arrangeHorizontallyToEnd()") {
-                Row(arrangement = arrangeHorizontallyToEnd(), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
-                    RowChip("1", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
-                    RowChip("2", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
-                    RowChip("3", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
-                }
-            }
-            ShowroomDemoCard(title = "arrangeToCenter()") {
-                Row(arrangement = arrangeToCenter(), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
-                    RowChip("1", themeColorSecondaryContainer(), themeColorOnSecondaryContainer())
-                    RowChip("2", themeColorSecondaryContainer(), themeColorOnSecondaryContainer())
-                    RowChip("3", themeColorSecondaryContainer(), themeColorOnSecondaryContainer())
-                }
-            }
-            ShowroomDemoCard(title = "arrangeSpaceBetween()") {
-                Row(arrangement = arrangeSpaceBetween(), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
-                    RowChip("1", themeColorSecondaryContainer(), themeColorOnSecondaryContainer())
-                    RowChip("2", themeColorSecondaryContainer(), themeColorOnSecondaryContainer())
-                    RowChip("3", themeColorSecondaryContainer(), themeColorOnSecondaryContainer())
-                }
-            }
-            ShowroomDemoCard(title = "arrangeSpaceEvenly()") {
-                Row(arrangement = arrangeSpaceEvenly(), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
-                    RowChip("1", themeColorTertiaryContainer(), themeColorOnTertiaryContainer())
-                    RowChip("2", themeColorTertiaryContainer(), themeColorOnTertiaryContainer())
-                    RowChip("3", themeColorTertiaryContainer(), themeColorOnTertiaryContainer())
-                }
-            }
-            ShowroomDemoCard(title = "arrangeSpaceAround()") {
-                Row(arrangement = arrangeSpaceAround(), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
-                    RowChip("1", themeColorTertiaryContainer(), themeColorOnTertiaryContainer())
-                    RowChip("2", themeColorTertiaryContainer(), themeColorOnTertiaryContainer())
-                    RowChip("3", themeColorTertiaryContainer(), themeColorOnTertiaryContainer())
-                }
-            }
-            ShowroomDemoCard(title = "arrangeHorizontallySpacedBy(24) — fixed gap, regardless of container width") {
-                Row(arrangement = arrangeHorizontallySpacedBy(24), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
-                    RowChip("1", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
-                    RowChip("2", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
-                    RowChip("3", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
-                }
-            }
-
-            ShowroomSectionTitle("Alignment — cross-axis (vertical) position")
-            ShowroomDemoCard(title = "Mixed child heights, aligned top/center/bottom") {
-                Row(
-                    alignment = alignVerticallyToTop(),
-                    arrangement = arrangeHorizontallySpacedBy(12),
-                    style = { size(width = fillHorizontally(), height = fixedVertically(72)) }
-                ) {
-                    RowChip("top", themeColorPrimaryContainer(), themeColorOnPrimaryContainer(), heightDp = 32)
-                    RowChip("top", themeColorPrimaryContainer(), themeColorOnPrimaryContainer(), heightDp = 56)
-                }
-                Row(
-                    alignment = alignVerticallyToCenter(),
-                    arrangement = arrangeHorizontallySpacedBy(12),
-                    style = { size(width = fillHorizontally(), height = fixedVertically(72)) }
-                ) {
-                    RowChip("center", themeColorSecondaryContainer(), themeColorOnSecondaryContainer(), heightDp = 32)
-                    RowChip("center", themeColorSecondaryContainer(), themeColorOnSecondaryContainer(), heightDp = 56)
-                }
-                Row(
-                    alignment = alignVerticallyToBottom(),
-                    arrangement = arrangeHorizontallySpacedBy(12),
-                    style = { size(width = fillHorizontally(), height = fixedVertically(72)) }
-                ) {
-                    RowChip("bottom", themeColorTertiaryContainer(), themeColorOnTertiaryContainer(), heightDp = 32)
-                    RowChip("bottom", themeColorTertiaryContainer(), themeColorOnTertiaryContainer(), heightDp = 56)
-                }
-            }
-
-            ShowroomSectionTitle("style.align — one child out of line")
-            ShowroomDemoCard(title = "The Row aligns to the top; the last item sets align(alignVerticallyToBottom()) for itself") {
-                Row(
-                    alignment = alignVerticallyToTop(),
-                    arrangement = arrangeHorizontallySpacedBy(12),
-                    style = { size(width = fillHorizontally(), height = fixedVertically(72)) }
-                ) {
-                    SimpleText(text = "Top")
-                    SimpleText(text = "Top")
-                    SimpleText(
-                        text = "Bottom",
-                        style = { align(alignVerticallyToBottom()) }
-                    )
-                }
-            }
-
-            ShowroomSectionTitle("Weighted children — weightHorizontally on size()")
-            ShowroomDemoCard(title = "1 : 2 : 1 width split, only available inside a Row") {
-                Row(arrangement = arrangeHorizontallySpacedBy(8), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
-                    RowChip("1x", themeColorPrimaryContainer(), themeColorOnPrimaryContainer(), weight = 1f)
-                    RowChip("2x", themeColorSecondaryContainer(), themeColorOnSecondaryContainer(), weight = 2f)
-                    RowChip("1x", themeColorTertiaryContainer(), themeColorOnTertiaryContainer(), weight = 1f)
-                }
-            }
-
-            ShowroomSectionTitle("scrollable — overflow becomes horizontal scroll")
-            ShowroomDemoCard(title = "12 fixed-width chips in a row too narrow to fit them all") {
-                Row(
-                    scrollable = true,
-                    arrangement = arrangeHorizontallySpacedBy(8),
-                    style = { size(width = fillHorizontally(), height = wrapVertically()) }
-                ) {
-                    repeat(12) { i ->
-                        RowChip("#$i", themeColorPrimaryContainer(), themeColorOnPrimaryContainer(), widthDp = 64)
-                    }
-                }
-            }
-
-            ShowroomSectionTitle("Real usage: an action bar")
-            ShowroomDemoCard(title = "Title + trailing icon button, tap it") {
-                Row(
-                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
-                    arrangement = arrangeSpaceBetween(),
-                    alignment = alignVerticallyToCenter()
-                ) {
-                    SimpleText(text = "Section title", typography = typographyTitleMedium())
-                    IconButton(
-                        icon = icon("search"),
-                        events = {
-                            DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Search tapped")
-                        }
-                    )
-                }
-            }
-
-            ShowroomSectionTitle("Code sample")
-            ShowroomCode(
-                """
+                    "and scrollable turns overflow into horizontal scrolling.",
+            code = """
                 Row(
                     id = "actionBar",
                     arrangement = arrangeSpaceBetween(),
@@ -197,14 +59,150 @@ object RowTileDetailBuilder : TileDetailBuilder {
                         events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Search tapped") }
                     )
                 }
-                """
-            )
+                """,
+            related = listOf(
+            tileRelation("Column"),
+            tileRelation("LazyRow"),
+            tileRelation("FlowRow"),
+            ),
+            variations = {
+                ShowroomSubheading("Arrangement — how children are spaced")
+                ShowroomDemoCard(title = "arrangeHorizontallyToStart()") {
+                    Row(arrangement = arrangeHorizontallyToStart(), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
+                        RowChip("1", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
+                        RowChip("2", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
+                        RowChip("3", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
+                    }
+                }
+                ShowroomDemoCard(title = "arrangeHorizontallyToEnd()") {
+                    Row(arrangement = arrangeHorizontallyToEnd(), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
+                        RowChip("1", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
+                        RowChip("2", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
+                        RowChip("3", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
+                    }
+                }
+                ShowroomDemoCard(title = "arrangeToCenter()") {
+                    Row(arrangement = arrangeToCenter(), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
+                        RowChip("1", themeColorSecondaryContainer(), themeColorOnSecondaryContainer())
+                        RowChip("2", themeColorSecondaryContainer(), themeColorOnSecondaryContainer())
+                        RowChip("3", themeColorSecondaryContainer(), themeColorOnSecondaryContainer())
+                    }
+                }
+                ShowroomDemoCard(title = "arrangeSpaceBetween()") {
+                    Row(arrangement = arrangeSpaceBetween(), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
+                        RowChip("1", themeColorSecondaryContainer(), themeColorOnSecondaryContainer())
+                        RowChip("2", themeColorSecondaryContainer(), themeColorOnSecondaryContainer())
+                        RowChip("3", themeColorSecondaryContainer(), themeColorOnSecondaryContainer())
+                    }
+                }
+                ShowroomDemoCard(title = "arrangeSpaceEvenly()") {
+                    Row(arrangement = arrangeSpaceEvenly(), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
+                        RowChip("1", themeColorTertiaryContainer(), themeColorOnTertiaryContainer())
+                        RowChip("2", themeColorTertiaryContainer(), themeColorOnTertiaryContainer())
+                        RowChip("3", themeColorTertiaryContainer(), themeColorOnTertiaryContainer())
+                    }
+                }
+                ShowroomDemoCard(title = "arrangeSpaceAround()") {
+                    Row(arrangement = arrangeSpaceAround(), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
+                        RowChip("1", themeColorTertiaryContainer(), themeColorOnTertiaryContainer())
+                        RowChip("2", themeColorTertiaryContainer(), themeColorOnTertiaryContainer())
+                        RowChip("3", themeColorTertiaryContainer(), themeColorOnTertiaryContainer())
+                    }
+                }
+                ShowroomDemoCard(title = "arrangeHorizontallySpacedBy(24) — fixed gap, regardless of container width") {
+                    Row(arrangement = arrangeHorizontallySpacedBy(24), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
+                        RowChip("1", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
+                        RowChip("2", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
+                        RowChip("3", themeColorPrimaryContainer(), themeColorOnPrimaryContainer())
+                    }
+                }
 
-            ShowroomRelated(
-                names = listOf("Column", "LazyRow", "FlowRow"),
-                destination = "tileDetails"
-            )
-        }
+                ShowroomSubheading("Alignment — cross-axis (vertical) position")
+                ShowroomDemoCard(title = "Mixed child heights, aligned top/center/bottom") {
+                    Row(
+                        alignment = alignVerticallyToTop(),
+                        arrangement = arrangeHorizontallySpacedBy(12),
+                        style = { size(width = fillHorizontally(), height = fixedVertically(72)) }
+                    ) {
+                        RowChip("top", themeColorPrimaryContainer(), themeColorOnPrimaryContainer(), heightDp = 32)
+                        RowChip("top", themeColorPrimaryContainer(), themeColorOnPrimaryContainer(), heightDp = 56)
+                    }
+                    Row(
+                        alignment = alignVerticallyToCenter(),
+                        arrangement = arrangeHorizontallySpacedBy(12),
+                        style = { size(width = fillHorizontally(), height = fixedVertically(72)) }
+                    ) {
+                        RowChip("center", themeColorSecondaryContainer(), themeColorOnSecondaryContainer(), heightDp = 32)
+                        RowChip("center", themeColorSecondaryContainer(), themeColorOnSecondaryContainer(), heightDp = 56)
+                    }
+                    Row(
+                        alignment = alignVerticallyToBottom(),
+                        arrangement = arrangeHorizontallySpacedBy(12),
+                        style = { size(width = fillHorizontally(), height = fixedVertically(72)) }
+                    ) {
+                        RowChip("bottom", themeColorTertiaryContainer(), themeColorOnTertiaryContainer(), heightDp = 32)
+                        RowChip("bottom", themeColorTertiaryContainer(), themeColorOnTertiaryContainer(), heightDp = 56)
+                    }
+                }
+
+                ShowroomSubheading("style.align — one child out of line")
+                ShowroomDemoCard(title = "The Row aligns to the top; the last item sets align(alignVerticallyToBottom()) for itself") {
+                    Row(
+                        alignment = alignVerticallyToTop(),
+                        arrangement = arrangeHorizontallySpacedBy(12),
+                        style = { size(width = fillHorizontally(), height = fixedVertically(72)) }
+                    ) {
+                        SimpleText(text = "Top")
+                        SimpleText(text = "Top")
+                        SimpleText(
+                            text = "Bottom",
+                            style = { align(alignVerticallyToBottom()) }
+                        )
+                    }
+                }
+
+                ShowroomSubheading("Weighted children — weightHorizontally on size()")
+                ShowroomDemoCard(title = "1 : 2 : 1 width split, only available inside a Row") {
+                    Row(arrangement = arrangeHorizontallySpacedBy(8), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
+                        RowChip("1x", themeColorPrimaryContainer(), themeColorOnPrimaryContainer(), weight = 1f)
+                        RowChip("2x", themeColorSecondaryContainer(), themeColorOnSecondaryContainer(), weight = 2f)
+                        RowChip("1x", themeColorTertiaryContainer(), themeColorOnTertiaryContainer(), weight = 1f)
+                    }
+                }
+
+                ShowroomSubheading("scrollable — overflow becomes horizontal scroll")
+                ShowroomDemoCard(title = "12 fixed-width chips in a row too narrow to fit them all") {
+                    Row(
+                        scrollable = true,
+                        arrangement = arrangeHorizontallySpacedBy(8),
+                        style = { size(width = fillHorizontally(), height = wrapVertically()) }
+                    ) {
+                        repeat(12) { i ->
+                            RowChip("#$i", themeColorPrimaryContainer(), themeColorOnPrimaryContainer(), widthDp = 64)
+                        }
+                    }
+                }
+
+                ShowroomSubheading("Real usage: an action bar")
+                ShowroomDemoCard(title = "Title + trailing icon button, tap it") {
+                    Row(
+                        style = { size(width = fillHorizontally(), height = wrapVertically()) },
+                        arrangement = arrangeSpaceBetween(),
+                        alignment = alignVerticallyToCenter()
+                    ) {
+                        SimpleText(text = "Section title", typography = typographyTitleMedium())
+                        IconButton(
+                            icon = icon("search"),
+                            events = {
+                                DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Search tapped")
+                            }
+                        )
+                    }
+                }
+
+            
+            }
+        )
     }
 }
 

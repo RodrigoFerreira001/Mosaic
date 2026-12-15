@@ -1,17 +1,16 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.tileRelation
 import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.FlexBoxTileSchema
 import dev.catbit.mosaic.core.extensions.randomId
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
@@ -46,101 +45,15 @@ object FlexBoxTileDetailBuilder : TileDetailBuilder {
     override fun canBuild(tileName: String) = tileName == "FlexBox"
 
     override fun TileSchemaBuilderScope.buildDetail(tileName: String) {
-        ShowroomScaffold {
-            ShowroomHero(
-                description = "A CSS-flexbox-style container — direction, justifyContent/alignItems/" +
+        ShowroomDetail(
+            name = tileName,
+            kind = ShowroomKind.TILE,
+            overview = "A CSS-flexbox-style container — direction, justifyContent/alignItems/" +
                     "alignContent, and optional wrap, just like the web's flexbox. More flexible than plain " +
                     "Row/Column when you need wrap + justify/align combined. Children can override their own " +
                     "main-axis grow/shrink/basis and cross-axis alignSelf via flexHorizontally()/" +
-                    "flexVertically() in their own size() — only meaningful inside a FlexBox ancestor."
-            )
-
-            ShowroomSectionTitle("direction — all 4 values")
-            ShowroomDemoCard(title = "Same 3 chips, direction changes both axis and order") {
-                Column(arrangement = arrangeVerticallySpacedBy(16)) {
-                    DirectionRow("flexDirectionRow()", flexDirectionRow())
-                    DirectionRow("flexDirectionRowReverse()", flexDirectionRowReverse())
-                    DirectionRow("flexDirectionColumn()", flexDirectionColumn())
-                    DirectionRow("flexDirectionColumnReverse()", flexDirectionColumnReverse())
-                }
-            }
-
-            ShowroomSectionTitle("justifyContent — all 6 values (main axis distribution)")
-            ShowroomDemoCard(title = "3 fixed-width chips, row direction") {
-                Column(arrangement = arrangeVerticallySpacedBy(14)) {
-                    JustifyRow("flexJustifyStart()", flexJustifyStart())
-                    JustifyRow("flexJustifyCenter()", flexJustifyCenter())
-                    JustifyRow("flexJustifyEnd()", flexJustifyEnd())
-                    JustifyRow("flexJustifySpaceBetween()", flexJustifySpaceBetween())
-                    JustifyRow("flexJustifySpaceAround()", flexJustifySpaceAround())
-                    JustifyRow("flexJustifySpaceEvenly()", flexJustifySpaceEvenly())
-                }
-            }
-
-            ShowroomSectionTitle("wrap — all 3 values")
-            ShowroomDemoCard(title = "8 chips in a narrow container — noWrap overflows, wrap/wrapReverse break lines") {
-                Column(arrangement = arrangeVerticallySpacedBy(16)) {
-                    WrapDemo("flexWrap()", flexWrap())
-                    WrapDemo("flexWrapReverse() — line order flips", flexWrapReverse())
-                    WrapDemo("flexNoWrap() — overflows past the container edge", flexNoWrap())
-                }
-            }
-
-            ShowroomSectionTitle("Real usage: flexHorizontally grow — a responsive toolbar")
-            ShowroomDemoCard(title = "Title grows to fill remaining space, actions stay fixed-size") {
-                FlexBox(
-                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
-                    direction = flexDirectionRow(),
-                    columnGap = 8
-                ) {
-                    Box(
-                        id = randomId(),
-                        style = {
-                            size(width = flexHorizontally(grow = 1f), height = fixedVertically(40))
-                            clip(roundedCornerShape(all = 8))
-                            background(color(themeColorPrimaryContainer()))
-                        }
-                    ) { SimpleText(text = "Title (grow = 1f)", style = { padding(horizontal = 12, vertical = 10) }, color = color(themeColorOnPrimaryContainer())) }
-                    Box(
-                        id = randomId(),
-                        style = {
-                            size(width = fixedHorizontally(72), height = fixedVertically(40))
-                            clip(roundedCornerShape(all = 8))
-                            background(color(themeColorSecondaryContainer()))
-                        }
-                    ) { SimpleText(text = "Fixed", style = { padding(horizontal = 12, vertical = 10) }, color = color(themeColorOnSecondaryContainer())) }
-                    Box(
-                        id = randomId(),
-                        style = {
-                            size(width = fixedHorizontally(72), height = fixedVertically(40))
-                            clip(roundedCornerShape(all = 8))
-                            background(color(themeColorSecondaryContainer()))
-                        }
-                    ) { SimpleText(text = "Fixed", style = { padding(horizontal = 12, vertical = 10) }, color = color(themeColorOnSecondaryContainer())) }
-                }
-            }
-
-            ShowroomSectionTitle("OnLongPress — only when declared")
-            ShowroomDemoCard(title = "Long press the flex box — it fires nothing unless the event is declared") {
-                FlexBox(
-                    events = {
-                        UpdateTiles(
-                            trigger = EventTriggers.onLongPress(),
-                            updates = {
-                                update(tileId = "flex_box_long_press_status", updateData = inlineTileUpdateData("text" to "Long pressed"))
-                            }
-                        )
-                    },
-                    style = { size(width = fillHorizontally(), height = wrapVertically()) }
-                ) {
-                    listOf("Kotlin", "Compose", "Mosaic").forEach { SimpleText(text = it, style = { padding(horizontal = 12, vertical = 12) }) }
-                }
-                SimpleText(id = "flex_box_long_press_status", text = "Nothing yet")
-            }
-
-            ShowroomSectionTitle("Code sample")
-            ShowroomCode(
-                """
+                    "flexVertically() in their own size() — only meaningful inside a FlexBox ancestor.",
+            code = """
                 FlexBox(
                     id = "tagCloud",
                     direction = flexDirectionRow(),
@@ -151,14 +64,99 @@ object FlexBoxTileDetailBuilder : TileDetailBuilder {
                 ) {
                     tags.forEach { tag -> AssistChip(id = "tag_${'$'}{tag.id}", text = tag.name) }
                 }
-                """
-            )
+                """,
+            related = listOf(
+            tileRelation("FlowRow"),
+            tileRelation("Grid"),
+            tileRelation("Row"),
+            ),
+            variations = {
+                ShowroomSubheading("direction — all 4 values")
+                ShowroomDemoCard(title = "Same 3 chips, direction changes both axis and order") {
+                    Column(arrangement = arrangeVerticallySpacedBy(16)) {
+                        DirectionRow("flexDirectionRow()", flexDirectionRow())
+                        DirectionRow("flexDirectionRowReverse()", flexDirectionRowReverse())
+                        DirectionRow("flexDirectionColumn()", flexDirectionColumn())
+                        DirectionRow("flexDirectionColumnReverse()", flexDirectionColumnReverse())
+                    }
+                }
 
-            ShowroomRelated(
-                names = listOf("FlowRow", "Grid", "Row"),
-                destination = "tileDetails"
-            )
-        }
+                ShowroomSubheading("justifyContent — all 6 values (main axis distribution)")
+                ShowroomDemoCard(title = "3 fixed-width chips, row direction") {
+                    Column(arrangement = arrangeVerticallySpacedBy(14)) {
+                        JustifyRow("flexJustifyStart()", flexJustifyStart())
+                        JustifyRow("flexJustifyCenter()", flexJustifyCenter())
+                        JustifyRow("flexJustifyEnd()", flexJustifyEnd())
+                        JustifyRow("flexJustifySpaceBetween()", flexJustifySpaceBetween())
+                        JustifyRow("flexJustifySpaceAround()", flexJustifySpaceAround())
+                        JustifyRow("flexJustifySpaceEvenly()", flexJustifySpaceEvenly())
+                    }
+                }
+
+                ShowroomSubheading("wrap — all 3 values")
+                ShowroomDemoCard(title = "8 chips in a narrow container — noWrap overflows, wrap/wrapReverse break lines") {
+                    Column(arrangement = arrangeVerticallySpacedBy(16)) {
+                        WrapDemo("flexWrap()", flexWrap())
+                        WrapDemo("flexWrapReverse() — line order flips", flexWrapReverse())
+                        WrapDemo("flexNoWrap() — overflows past the container edge", flexNoWrap())
+                    }
+                }
+
+                ShowroomSubheading("Real usage: flexHorizontally grow — a responsive toolbar")
+                ShowroomDemoCard(title = "Title grows to fill remaining space, actions stay fixed-size") {
+                    FlexBox(
+                        style = { size(width = fillHorizontally(), height = wrapVertically()) },
+                        direction = flexDirectionRow(),
+                        columnGap = 8
+                    ) {
+                        Box(
+                            id = randomId(),
+                            style = {
+                                size(width = flexHorizontally(grow = 1f), height = fixedVertically(40))
+                                clip(roundedCornerShape(all = 8))
+                                background(color(themeColorPrimaryContainer()))
+                            }
+                        ) { SimpleText(text = "Title (grow = 1f)", style = { padding(horizontal = 12, vertical = 10) }, color = color(themeColorOnPrimaryContainer())) }
+                        Box(
+                            id = randomId(),
+                            style = {
+                                size(width = fixedHorizontally(72), height = fixedVertically(40))
+                                clip(roundedCornerShape(all = 8))
+                                background(color(themeColorSecondaryContainer()))
+                            }
+                        ) { SimpleText(text = "Fixed", style = { padding(horizontal = 12, vertical = 10) }, color = color(themeColorOnSecondaryContainer())) }
+                        Box(
+                            id = randomId(),
+                            style = {
+                                size(width = fixedHorizontally(72), height = fixedVertically(40))
+                                clip(roundedCornerShape(all = 8))
+                                background(color(themeColorSecondaryContainer()))
+                            }
+                        ) { SimpleText(text = "Fixed", style = { padding(horizontal = 12, vertical = 10) }, color = color(themeColorOnSecondaryContainer())) }
+                    }
+                }
+
+                ShowroomSubheading("OnLongPress — only when declared")
+                ShowroomDemoCard(title = "Long press the flex box — it fires nothing unless the event is declared") {
+                    FlexBox(
+                        events = {
+                            UpdateTiles(
+                                trigger = EventTriggers.onLongPress(),
+                                updates = {
+                                    update(tileId = "flex_box_long_press_status", updateData = inlineTileUpdateData("text" to "Long pressed"))
+                                }
+                            )
+                        },
+                        style = { size(width = fillHorizontally(), height = wrapVertically()) }
+                    ) {
+                        listOf("Kotlin", "Compose", "Mosaic").forEach { SimpleText(text = it, style = { padding(horizontal = 12, vertical = 12) }) }
+                    }
+                    SimpleText(id = "flex_box_long_press_status", text = "Nothing yet")
+                }
+
+            
+            }
+        )
     }
 }
 

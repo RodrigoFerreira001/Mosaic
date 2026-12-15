@@ -1,12 +1,11 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.tileRelation
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.SkeletonBlock
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.SkeletonListEntry
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
@@ -23,51 +22,16 @@ object ShimmerTileDetailBuilder : TileDetailBuilder {
     override fun canBuild(tileName: String) = tileName == "Shimmer"
 
     override fun TileSchemaBuilderScope.buildDetail(tileName: String) {
-        ShowroomScaffold {
-            ShowroomHero(
-                description = "A loading (shimmer) effect layered over its child tiles — skeleton screens while " +
+        ShowroomDetail(
+            name = tileName,
+            kind = ShowroomKind.TILE,
+            overview = "A loading (shimmer) effect layered over its child tiles — skeleton screens while " +
                     "real data loads. It stays animated the whole time it's visible — there's no built-in " +
                     "\"stop\" state. To remove it, swap it out (e.g. via AddTiles/UpdateTiles/re-navigating) " +
                     "once the real data arrives. Skeleton shapes here (SkeletonBlock/SkeletonListEntry) aren't " +
                     "separate tiles — they're plain Box/Row compositions, the same technique any Mosaic screen " +
-                    "uses to build a reusable chunk of UI."
-            )
-
-            ShowroomSectionTitle("Interactive demo — a real detail-screen skeleton")
-            ShowroomDemoCard(title = "Header row + hero image + list, all shimmering together") {
-                Shimmer(
-                    style = {
-                        size(width = fillHorizontally(), height = fixedVertically(420))
-                    }
-                ) {
-                    Column(
-                        style = { size(width = fillHorizontally(), height = fillVertically()) },
-                        arrangement = arrangeVerticallySpacedBy(20)
-                    ) {
-                        Row(
-                            style = { size(width = fillHorizontally(), height = fixedVertically(64)) },
-                            arrangement = arrangeHorizontallySpacedBy(16),
-                            alignment = alignVerticallyToCenter()
-                        ) {
-                            SkeletonBlock(width = 40, height = 40, circular = true)
-                            SkeletonBlock(width = 160, height = 24)
-                        }
-                        Column(
-                            style = { size(width = fillHorizontally(), height = fillVertically()) },
-                            arrangement = arrangeVerticallySpacedBy(16)
-                        ) {
-                            SkeletonBlock(width = 120, height = 20)
-                            SkeletonBlock(width = null, height = 180)
-                            SkeletonBlock(width = 120, height = 20)
-                            repeat(3) { SkeletonListEntry() }
-                        }
-                    }
-                }
-            }
-
-            ShowroomSectionTitle("Code sample")
-            ShowroomCode(
-                """
+                    "uses to build a reusable chunk of UI.",
+            code = """
                 Shimmer(
                     style = {
                         size(width = fillHorizontally(), height = fillVertically())
@@ -98,19 +62,47 @@ object ShimmerTileDetailBuilder : TileDetailBuilder {
                 // SkeletonBlock/SkeletonListEntry aren't tiles — they're private compositions built from
                 // plain Box/Row, kept next to the screens that use them. See ShowroomComponents.kt's
                 // SkeletonBlock/SkeletonListEntry in this sample-server for the exact reusable version.
-                """
-            )
+                """,
+            related = listOf(
+            tileRelation("LazyTiles"),
+            tileRelation("PullToRefresh"),
+            tileRelation("CircularProgressIndicator"),
+            ),
+            variations = {
+                ShowroomSubheading("Interactive demo — a real detail-screen skeleton")
+                ShowroomDemoCard(title = "Header row + hero image + list, all shimmering together") {
+                    Shimmer(
+                        style = {
+                            size(width = fillHorizontally(), height = fixedVertically(420))
+                        }
+                    ) {
+                        Column(
+                            style = { size(width = fillHorizontally(), height = fillVertically()) },
+                            arrangement = arrangeVerticallySpacedBy(20)
+                        ) {
+                            Row(
+                                style = { size(width = fillHorizontally(), height = fixedVertically(64)) },
+                                arrangement = arrangeHorizontallySpacedBy(16),
+                                alignment = alignVerticallyToCenter()
+                            ) {
+                                SkeletonBlock(width = 40, height = 40, circular = true)
+                                SkeletonBlock(width = 160, height = 24)
+                            }
+                            Column(
+                                style = { size(width = fillHorizontally(), height = fillVertically()) },
+                                arrangement = arrangeVerticallySpacedBy(16)
+                            ) {
+                                SkeletonBlock(width = 120, height = 20)
+                                SkeletonBlock(width = null, height = 180)
+                                SkeletonBlock(width = 120, height = 20)
+                                repeat(3) { SkeletonListEntry() }
+                            }
+                        }
+                    }
+                }
 
-            ShowroomNote(
-                "Swap the Shimmer for the real content once the data arrives — see LazyTiles and " +
-                    "PullToRefresh for full loading-flow examples that actually replace a placeholder with " +
-                    "fetched tiles."
-            )
-
-            ShowroomRelated(
-                names = listOf("LazyTiles", "PullToRefresh", "CircularProgressIndicator"),
-                destination = "tileDetails"
-            )
-        }
+            
+            }
+        )
     }
 }

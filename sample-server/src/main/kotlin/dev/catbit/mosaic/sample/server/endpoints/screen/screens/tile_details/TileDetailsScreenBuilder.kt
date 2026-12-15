@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNavigation
 import dev.catbit.mosaic.core.data.responses.screen.ScreenResponse
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.endpoints.screen.ScreenBuilder
@@ -97,6 +98,7 @@ import dev.catbit.mosaic.server.builder.screen.Screen
 import dev.catbit.mosaic.server.builder.tile.builders.app_bars.TopAppBar
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.IconButton
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
+import dev.catbit.mosaic.server.builder.text.ellipsisTextOverflow
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 import dev.catbit.mosaic.server.builder.tile.builders.tooltip.Tooltip
 import io.ktor.server.routing.RoutingCall
@@ -201,9 +203,12 @@ private val tileDetailBuilderManager = TileDetailBuilderManager(
 
 object TileDetailsScreenBuilder : ScreenBuilder {
 
-    override fun canBuild(screenId: String) = screenId == "tileDetails"
+    override fun canBuild(screenId: String) = ShowroomNavigation.baseOf(screenId) == "tileDetails"
 
-    override suspend fun RoutingCall.build(): ScreenResponse {
+    override suspend fun RoutingCall.build(): ScreenResponse =
+        ShowroomNavigation.building(pathParameters["screenId"].orEmpty()) { buildScreen() }
+
+    private fun RoutingCall.buildScreen(): ScreenResponse {
         val tileName = request.queryParameters["event"] ?: "?"
 
         return Screen(id = "tileDetails") {
@@ -232,7 +237,9 @@ object TileDetailsScreenBuilder : ScreenBuilder {
                     },
                     title = {
                         SimpleText(
-                            text = tileName
+                            text = tileName,
+                            maxLines = 1,
+                            overflow = ellipsisTextOverflow()
                         )
                     },
                     actions = {

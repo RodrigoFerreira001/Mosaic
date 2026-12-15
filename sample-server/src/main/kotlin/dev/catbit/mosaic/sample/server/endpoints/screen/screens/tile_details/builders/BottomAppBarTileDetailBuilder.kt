@@ -1,5 +1,9 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.tileRelation
 import dev.catbit.mosaic.server.builder.style.paddingValues
 import dev.catbit.mosaic.server.builder.style.elevation
 import dev.catbit.mosaic.server.builder.style.containerInsetsNavigationBar
@@ -7,12 +11,7 @@ import dev.catbit.mosaic.server.builder.color.themeColorPrimaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
 import dev.catbit.mosaic.server.builder.icon.icon
@@ -27,57 +26,14 @@ object BottomAppBarTileDetailBuilder : TileDetailBuilder {
     override fun canBuild(tileName: String) = tileName == "BottomAppBar"
 
     override fun TileSchemaBuilderScope.buildDetail(tileName: String) {
-        ShowroomScaffold {
-            ShowroomHero(
-                description = "A Material 3 bottom bar with actions on the left and an optional FAB anchored " +
+        ShowroomDetail(
+            name = tileName,
+            kind = ShowroomKind.TILE,
+            overview = "A Material 3 bottom bar with actions on the left and an optional FAB anchored " +
                     "on the right. actions runs inside a RowScope — children can use weight modifiers via " +
                     "LocalRowScope. floatingActionButton stays anchored on the right, separate from the " +
-                    "normal actions flow."
-            )
-
-            ShowroomSectionTitle("Interactive demo")
-            ShowroomDemoCard(title = "2 actions + FAB, all firing real events") {
-                BottomAppBar(
-                    style = { size(width = fillHorizontally()) },
-                    actions = {
-                        IconButton(
-                            icon = icon("delete"),
-                            events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Delete clicked") }
-                        )
-                        IconButton(
-                            icon = icon("share"),
-                            events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Share clicked") }
-                        )
-                    },
-                    floatingActionButton = {
-                        FloatingActionButton(
-                            icon = icon("add"),
-                            size = standardFloatingActionButton(),
-                            events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "FAB clicked") }
-                        )
-                    }
-                )
-            }
-
-            ShowroomSectionTitle("containerColor, contentColor, tonalElevation, contentPadding, containerInsets")
-            ShowroomDemoCard(title = "A tinted bar, a 12dp elevation and 24dp padding; containerInsets = containerInsetsNavigationBar() puts the background under the gesture bar") {
-                BottomAppBar(
-                    style = { size(width = fillHorizontally()) },
-                    containerColor = color(themeColorPrimaryContainer()),
-                    contentColor = color(themeColorOnPrimaryContainer()),
-                    tonalElevation = elevation(12),
-                    contentPadding = paddingValues(horizontal = 24, vertical = 0),
-                    containerInsets = containerInsetsNavigationBar(),
-                    actions = {
-                        IconButton(icon = icon("search"))
-                        IconButton(icon = icon("favorite"))
-                    }
-                )
-            }
-
-            ShowroomSectionTitle("Code sample")
-            ShowroomCode(
-                """
+                    "normal actions flow.",
+            code = """
                 BottomAppBar(
                     id = "bottomBar",
                     actions = {
@@ -88,13 +44,55 @@ object BottomAppBarTileDetailBuilder : TileDetailBuilder {
                         FloatingActionButton(icon = icon("add"), size = standardFloatingActionButton(), events = { Navigate(trigger = EventTriggers.onClick(), destination = "create") })
                     }
                 )
-                """
-            )
+                """,
+            related = listOf(
+            tileRelation("TopAppBar"),
+            tileRelation("FloatingActionButton"),
+            tileRelation("IconButton"),
+            ),
+            variations = {
+                ShowroomSubheading("Interactive demo")
+                ShowroomDemoCard(title = "2 actions + FAB, all firing real events") {
+                    BottomAppBar(
+                        style = { size(width = fillHorizontally()) },
+                        actions = {
+                            IconButton(
+                                icon = icon("delete"),
+                                events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Delete clicked") }
+                            )
+                            IconButton(
+                                icon = icon("share"),
+                                events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "Share clicked") }
+                            )
+                        },
+                        floatingActionButton = {
+                            FloatingActionButton(
+                                icon = icon("add"),
+                                size = standardFloatingActionButton(),
+                                events = { DisplaySnackbar(trigger = EventTriggers.onClick(), message = "FAB clicked") }
+                            )
+                        }
+                    )
+                }
 
-            ShowroomRelated(
-                names = listOf("TopAppBar", "FloatingActionButton", "IconButton"),
-                destination = "tileDetails"
-            )
-        }
+                ShowroomSubheading("containerColor, contentColor, tonalElevation, contentPadding, containerInsets")
+                ShowroomDemoCard(title = "A tinted bar, a 12dp elevation and 24dp padding; containerInsets = containerInsetsNavigationBar() puts the background under the gesture bar") {
+                    BottomAppBar(
+                        style = { size(width = fillHorizontally()) },
+                        containerColor = color(themeColorPrimaryContainer()),
+                        contentColor = color(themeColorOnPrimaryContainer()),
+                        tonalElevation = elevation(12),
+                        contentPadding = paddingValues(horizontal = 24, vertical = 0),
+                        containerInsets = containerInsetsNavigationBar(),
+                        actions = {
+                            IconButton(icon = icon("search"))
+                            IconButton(icon = icon("favorite"))
+                        }
+                    )
+                }
+
+            
+            }
+        )
     }
 }

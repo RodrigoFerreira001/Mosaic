@@ -1,12 +1,11 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.tileRelation
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorOnTertiary
@@ -45,118 +44,117 @@ object BoxTileDetailBuilder : TileDetailBuilder {
     override fun canBuild(tileName: String) = tileName == "Box"
 
     override fun TileSchemaBuilderScope.buildDetail(tileName: String) {
-        ShowroomScaffold {
-            ShowroomHero(
-                description = "Stacks child tiles on top of each other — a badge over an icon, buttons " +
+        ShowroomDetail(
+            name = tileName,
+            kind = ShowroomKind.TILE,
+            overview = "Stacks child tiles on top of each other — a badge over an icon, buttons " +
                     "floating over an image, a centered indicator. alignment sets the default alignment of " +
                     "children within the Box (2D: horizontal + vertical, 9 positions); a child's own style.align overrides " +
                     "it for that child, and style.matchParentSize makes a child take the Box's size without enlarging " +
-                    "it. It doesn't support scrolling."
-            )
-
-            ShowroomSectionTitle("Real usage: a gradient hero card")
-            ShowroomDemoCard(title = "Background gradient + title anchored to the bottom, in one Box") {
-                Box(
-                    style = {
-                        size(width = fillHorizontally(), height = fixedVertically(160))
-                        clip(roundedCornerShape(all = 16))
-                        background(
-                            verticalGradient(
-                                colors = listOf(color(themeColorPrimary()), color(themeColorTertiary()))
-                            )
-                        )
-                    },
-                    alignment = alignToBottomStart()
-                ) {
-                    Column(
-                        style = { padding(horizontal = 16, vertical = 16) },
-                        arrangement = arrangeVerticallySpacedBy(4)
-                    ) {
-                        SimpleText(text = "Summer collection", typography = typographyTitleLarge(), color = color(themeColorOnTertiary()))
-                        SimpleText(text = "New arrivals every week", typography = typographyBodySmall(), color = color(themeColorOnTertiary()))
-                    }
-                }
-            }
-
-            ShowroomSectionTitle("Real usage: a badge in a corner — style.align")
-            ShowroomDemoCard(title = "The badge aligns itself to the top end of the Box; the icon chip keeps the Box's center") {
-                Box(
-                    style = { size(width = fixedHorizontally(64), height = fixedVertically(64)) },
-                    alignment = alignToCenter()
-                ) {
-                    Box(
-                        style = {
-                            size(width = fixedHorizontally(56), height = fixedVertically(56))
-                            clip(roundedCornerShape(all = 16))
-                            background(color(themeColorPrimaryContainer()))
-                        },
-                        alignment = alignToCenter()
-                    ) {
-                        Icon(icon = icon("notifications", size = 28))
-                    }
-                    Badge(
-                        content = "3",
-                        style = { align(alignToTopEnd()) }
-                    )
-                }
-            }
-
-            ShowroomSectionTitle("Real usage: a scrim — style.matchParentSize")
-            ShowroomDemoCard(title = "The Box is as big as its title; the translucent scrim takes that size without enlarging it") {
-                Box(
-                    style = { clip(roundedCornerShape(all = 12)) },
-                    alignment = alignToCenter()
-                ) {
-                    SimpleText(
-                        text = "Sold out",
-                        typography = typographyTitleLarge(),
-                        style = {
-                            size(width = wrapHorizontally(), height = wrapVertically())
-                            padding(horizontal = 24, vertical = 24)
-                        }
-                    )
-                    Box(
-                        style = {
-                            matchParentSize()
-                            background(color(themeColorPrimaryContainer()), alpha = 0.6f)
-                        }
-                    ) {}
-                }
-            }
-
-            ShowroomSectionTitle("alignment — all 9 positions")
-            ShowroomDemoCard(title = "Every AlignmentSchema.TwoDimensional value, same container") {
-                Column(arrangement = arrangeVerticallySpacedBy(8)) {
-                    listOf(
-                        listOf("alignToTopStart()" to alignToTopStart(), "alignToTopCenter()" to alignToTopCenter(), "alignToTopEnd()" to alignToTopEnd()),
-                        listOf("alignToCenterStart()" to alignToCenterStart(), "alignToCenter()" to alignToCenter(), "alignToCenterEnd()" to alignToCenterEnd()),
-                        listOf("alignToBottomStart()" to alignToBottomStart(), "alignToBottomCenter()" to alignToBottomCenter(), "alignToBottomEnd()" to alignToBottomEnd())
-                    ).forEach { rowOfAlignments ->
-                        Row(arrangement = arrangeHorizontallySpacedBy(8)) {
-                            rowOfAlignments.forEach { (label, alignmentValue) ->
-                                AlignmentDemoCell(label, alignmentValue)
-                            }
-                        }
-                    }
-                }
-            }
-
-            ShowroomSectionTitle("Code sample")
-            ShowroomCode(
-                """
+                    "it. It doesn't support scrolling.",
+            code = """
                 Box(id = "avatarBox", alignment = alignToCenter()) {
                     AsyncImage(id = "avatar", model = AsyncImageTileSchema.Model.Url(user.avatarUrl))
                     Badge(id = "onlineBadge", content = null, style = { align(alignToBottomEnd()) })
                     Box(style = { matchParentSize(); background(color(themeColorScrim())) }) {}
                 }
-                """
-            )
+                """,
+            related = listOf(
+            tileRelation("Column"),
+            tileRelation("Row"),
+            tileRelation("Badge"),
+            ),
+            variations = {
+                ShowroomSubheading("Real usage: a gradient hero card")
+                ShowroomDemoCard(title = "Background gradient + title anchored to the bottom, in one Box") {
+                    Box(
+                        style = {
+                            size(width = fillHorizontally(), height = fixedVertically(160))
+                            clip(roundedCornerShape(all = 16))
+                            background(
+                                verticalGradient(
+                                    colors = listOf(color(themeColorPrimary()), color(themeColorTertiary()))
+                                )
+                            )
+                        },
+                        alignment = alignToBottomStart()
+                    ) {
+                        Column(
+                            style = { padding(horizontal = 16, vertical = 16) },
+                            arrangement = arrangeVerticallySpacedBy(4)
+                        ) {
+                            SimpleText(text = "Summer collection", typography = typographyTitleLarge(), color = color(themeColorOnTertiary()))
+                            SimpleText(text = "New arrivals every week", typography = typographyBodySmall(), color = color(themeColorOnTertiary()))
+                        }
+                    }
+                }
 
-            ShowroomRelated(
-                names = listOf("Column", "Row", "Badge"),
-                destination = "tileDetails"
-            )
-        }
+                ShowroomSubheading("Real usage: a badge in a corner — style.align")
+                ShowroomDemoCard(title = "The badge aligns itself to the top end of the Box; the icon chip keeps the Box's center") {
+                    Box(
+                        style = { size(width = fixedHorizontally(64), height = fixedVertically(64)) },
+                        alignment = alignToCenter()
+                    ) {
+                        Box(
+                            style = {
+                                size(width = fixedHorizontally(56), height = fixedVertically(56))
+                                clip(roundedCornerShape(all = 16))
+                                background(color(themeColorPrimaryContainer()))
+                            },
+                            alignment = alignToCenter()
+                        ) {
+                            Icon(icon = icon("notifications", size = 28))
+                        }
+                        Badge(
+                            content = "3",
+                            style = { align(alignToTopEnd()) }
+                        )
+                    }
+                }
+
+                ShowroomSubheading("Real usage: a scrim — style.matchParentSize")
+                ShowroomDemoCard(title = "The Box is as big as its title; the translucent scrim takes that size without enlarging it") {
+                    Box(
+                        style = { clip(roundedCornerShape(all = 12)) },
+                        alignment = alignToCenter()
+                    ) {
+                        SimpleText(
+                            text = "Sold out",
+                            typography = typographyTitleLarge(),
+                            style = {
+                                size(width = wrapHorizontally(), height = wrapVertically())
+                                padding(horizontal = 24, vertical = 24)
+                            }
+                        )
+                        Box(
+                            style = {
+                                matchParentSize()
+                                background(color(themeColorPrimaryContainer()), alpha = 0.6f)
+                            }
+                        ) {}
+                    }
+                }
+
+                ShowroomSubheading("alignment — all 9 positions")
+                ShowroomDemoCard(title = "Every AlignmentSchema.TwoDimensional value, same container") {
+                    Column(arrangement = arrangeVerticallySpacedBy(8)) {
+                        listOf(
+                            listOf("alignToTopStart()" to alignToTopStart(), "alignToTopCenter()" to alignToTopCenter(), "alignToTopEnd()" to alignToTopEnd()),
+                            listOf("alignToCenterStart()" to alignToCenterStart(), "alignToCenter()" to alignToCenter(), "alignToCenterEnd()" to alignToCenterEnd()),
+                            listOf("alignToBottomStart()" to alignToBottomStart(), "alignToBottomCenter()" to alignToBottomCenter(), "alignToBottomEnd()" to alignToBottomEnd())
+                        ).forEach { rowOfAlignments ->
+                            Row(arrangement = arrangeHorizontallySpacedBy(8)) {
+                                rowOfAlignments.forEach { (label, alignmentValue) ->
+                                    AlignmentDemoCell(label, alignmentValue)
+                                }
+                            }
+                        }
+                    }
+                }
+
+            
+            }
+        )
     }
 }
 

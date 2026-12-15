@@ -1,14 +1,15 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.server.builder.placement.arrangeVerticallySpacedBy
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.FlowRow
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.tileRelation
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
 import dev.catbit.mosaic.server.builder.tile.builders.badges.Badge
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
 import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
@@ -40,117 +41,14 @@ object IconButtonTileDetailBuilder : TileDetailBuilder {
     override fun canBuild(tileName: String) = tileName == "IconButton"
 
     override fun TileSchemaBuilderScope.buildDetail(tileName: String) {
-        ShowroomScaffold {
-            ShowroomHero(
-                description = "A Material 3 button with no label, just an icon — for toolbar actions and " +
+        ShowroomDetail(
+            name = tileName,
+            kind = ShowroomKind.TILE,
+            overview = "A Material 3 button with no label, just an icon — for toolbar actions and " +
                     "compact controls (back, search, close). Like Button, but without text: only the icon " +
                     "and the buttonType (visual style) matter. Prefer IconButton when the icon's meaning is " +
-                    "already obvious from context — otherwise use Button with icon + text."
-            )
-
-            ShowroomSectionTitle("Interactive demo")
-            ShowroomDemoCard(title = "The 4 buttonType values all update the same label when tapped") {
-                SimpleText(id = "icon_button_counter", text = "Tap any button")
-                Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToCenter()) {
-                    IconButton(
-                        icon = icon("add_circle"),
-                        buttonType = defaultIconButton(),
-                        events = { iconButtonFeedback() }
-                    )
-                    IconButton(
-                        icon = icon("add_circle"),
-                        buttonType = filledIconButton(),
-                        events = { iconButtonFeedback() }
-                    )
-                    IconButton(
-                        icon = icon("add_circle"),
-                        buttonType = filledTonalIconButton(),
-                        events = { iconButtonFeedback() }
-                    )
-                    IconButton(
-                        icon = icon("add_circle"),
-                        buttonType = outlinedIconButton(),
-                        events = { iconButtonFeedback() }
-                    )
-                }
-            }
-
-            ShowroomSectionTitle("enabled / loading")
-            ShowroomDemoCard(title = "enabled = false disables interactivity for real; loading = true forces disabled + spinner") {
-                Row(arrangement = arrangeHorizontallySpacedBy(16), alignment = alignVerticallyToCenter()) {
-                    IconButton(icon = icon("delete"), buttonType = filledIconButton(), enabled = true)
-                    IconButton(icon = icon("delete"), buttonType = filledIconButton(), enabled = false)
-                    IconButton(icon = icon("delete"), buttonType = filledIconButton(), enabled = true, loading = true)
-                }
-            }
-
-            ShowroomSectionTitle("colors — iconButtonColors(...)")
-            ShowroomDemoCard(title = "Each color set replaces that one color of the variant's defaults") {
-                Row(arrangement = arrangeHorizontallySpacedBy(16), alignment = alignVerticallyToCenter()) {
-                    IconButton(
-                        icon = icon("favorite"),
-                        buttonType = filledIconButton(),
-                        enabled = true,
-                        colors = iconButtonColors(
-                            containerColor = color(themeColorTertiary()),
-                            contentColor = color(themeColorOnTertiary())
-                        )
-                    )
-                    IconButton(
-                        icon = icon("favorite"),
-                        buttonType = filledTonalIconButton(),
-                        enabled = true,
-                        colors = iconButtonColors(contentColor = color(themeColorError()))
-                    )
-                    IconButton(
-                        icon = icon("favorite"),
-                        buttonType = outlinedIconButton(),
-                        enabled = true,
-                        colors = iconButtonColors(contentColor = color(themeColorTertiary()))
-                    )
-                }
-            }
-
-            ShowroomSectionTitle("shape — any ShapeSchema, on all four variants")
-            ShowroomDemoCard(title = "null keeps the variant default; here a rectangle, a cut corner, a theme token and a circle") {
-                Row(arrangement = arrangeHorizontallySpacedBy(16), alignment = alignVerticallyToCenter()) {
-                    IconButton(icon = icon("star"), buttonType = filledIconButton(), enabled = true, shape = rectangleShape())
-                    IconButton(icon = icon("star"), buttonType = filledTonalIconButton(), enabled = true, shape = cutCornerShape(all = 10))
-                    IconButton(icon = icon("star"), buttonType = outlinedIconButton(), enabled = true, shape = themeShape(themeShapeLarge()))
-                    IconButton(icon = icon("star"), buttonType = defaultIconButton(), enabled = true, shape = circleShape())
-                }
-            }
-
-            ShowroomSectionTitle("border — borderStroke(color, thickness), outlined only")
-            ShowroomDemoCard(title = "Replaces the outlined default; on the other variants it has no effect, as in Compose") {
-                Row(arrangement = arrangeHorizontallySpacedBy(16), alignment = alignVerticallyToCenter()) {
-                    IconButton(
-                        icon = icon("share"),
-                        buttonType = outlinedIconButton(),
-                        enabled = true,
-                        border = borderStroke(color(themeColorTertiary()), 3)
-                    )
-                    IconButton(
-                        icon = icon("share"),
-                        buttonType = filledIconButton(),
-                        enabled = true,
-                        border = borderStroke(color(themeColorTertiary()), 3)
-                    )
-                }
-            }
-
-            ShowroomSectionTitle("badge")
-            ShowroomNote("A tile drawn at the top end of the button's icon; the button still fires its events and the badge is not drawn while loading.")
-            ShowroomDemoCard(title = "A count badge on a filled icon button and a dot badge on a default one") {
-                Row(arrangement = arrangeHorizontallySpacedBy(24)) {
-                    IconButton(buttonType = filledIconButton(), icon = icon("mail"), badge = { Badge(content = "3") })
-                    IconButton(icon = icon("notifications"), badge = { Badge() })
-                }
-            }
-
-            ShowroomSectionTitle("Code sample")
-            ShowroomCode(
-                """
+                    "already obvious from context — otherwise use Button with icon + text.",
+            code = """
                 IconButton(
                     id = "backButton",
                     icon = icon("arrow_back"),
@@ -161,14 +59,116 @@ object IconButtonTileDetailBuilder : TileDetailBuilder {
                         NavigateUp(trigger = EventTriggers.onClick(), navigatorId = "root")
                     }
                 )
-                """
-            )
+                """,
+            related = listOf(
+            tileRelation("Button"),
+            tileRelation("FloatingActionButton"),
+            tileRelation("Tooltip"),
+            ),
+            variations = {
+                ShowroomSubheading("Interactive demo")
+                ShowroomDemoCard(title = "The 4 buttonType values all update the same label when tapped") {
+                    SimpleText(id = "icon_button_counter", text = "Tap any button")
+                    FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(8), verticalArrangement = arrangeVerticallySpacedBy(8), itemVerticalAlignment = alignVerticallyToCenter()) {
+                        IconButton(
+                            icon = icon("add_circle"),
+                            buttonType = defaultIconButton(),
+                            events = { iconButtonFeedback() }
+                        )
+                        IconButton(
+                            icon = icon("add_circle"),
+                            buttonType = filledIconButton(),
+                            events = { iconButtonFeedback() }
+                        )
+                        IconButton(
+                            icon = icon("add_circle"),
+                            buttonType = filledTonalIconButton(),
+                            events = { iconButtonFeedback() }
+                        )
+                        IconButton(
+                            icon = icon("add_circle"),
+                            buttonType = outlinedIconButton(),
+                            events = { iconButtonFeedback() }
+                        )
+                    }
+                }
 
-            ShowroomRelated(
-                names = listOf("Button", "FloatingActionButton", "Tooltip"),
-                destination = "tileDetails"
-            )
-        }
+                ShowroomSubheading("enabled / loading")
+                ShowroomDemoCard(title = "enabled = false disables interactivity for real; loading = true forces disabled + spinner") {
+                    FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(16), verticalArrangement = arrangeVerticallySpacedBy(8), itemVerticalAlignment = alignVerticallyToCenter()) {
+                        IconButton(icon = icon("delete"), buttonType = filledIconButton(), enabled = true)
+                        IconButton(icon = icon("delete"), buttonType = filledIconButton(), enabled = false)
+                        IconButton(icon = icon("delete"), buttonType = filledIconButton(), enabled = true, loading = true)
+                    }
+                }
+
+                ShowroomSubheading("colors — iconButtonColors(...)")
+                ShowroomDemoCard(title = "Each color set replaces that one color of the variant's defaults") {
+                    FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(16), verticalArrangement = arrangeVerticallySpacedBy(8), itemVerticalAlignment = alignVerticallyToCenter()) {
+                        IconButton(
+                            icon = icon("favorite"),
+                            buttonType = filledIconButton(),
+                            enabled = true,
+                            colors = iconButtonColors(
+                                containerColor = color(themeColorTertiary()),
+                                contentColor = color(themeColorOnTertiary())
+                            )
+                        )
+                        IconButton(
+                            icon = icon("favorite"),
+                            buttonType = filledTonalIconButton(),
+                            enabled = true,
+                            colors = iconButtonColors(contentColor = color(themeColorError()))
+                        )
+                        IconButton(
+                            icon = icon("favorite"),
+                            buttonType = outlinedIconButton(),
+                            enabled = true,
+                            colors = iconButtonColors(contentColor = color(themeColorTertiary()))
+                        )
+                    }
+                }
+
+                ShowroomSubheading("shape — any ShapeSchema, on all four variants")
+                ShowroomDemoCard(title = "null keeps the variant default; here a rectangle, a cut corner, a theme token and a circle") {
+                    FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(16), verticalArrangement = arrangeVerticallySpacedBy(8), itemVerticalAlignment = alignVerticallyToCenter()) {
+                        IconButton(icon = icon("star"), buttonType = filledIconButton(), enabled = true, shape = rectangleShape())
+                        IconButton(icon = icon("star"), buttonType = filledTonalIconButton(), enabled = true, shape = cutCornerShape(all = 10))
+                        IconButton(icon = icon("star"), buttonType = outlinedIconButton(), enabled = true, shape = themeShape(themeShapeLarge()))
+                        IconButton(icon = icon("star"), buttonType = defaultIconButton(), enabled = true, shape = circleShape())
+                    }
+                }
+
+                ShowroomSubheading("border — borderStroke(color, thickness), outlined only")
+                ShowroomDemoCard(title = "Replaces the outlined default; on the other variants it has no effect, as in Compose") {
+                    FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(16), verticalArrangement = arrangeVerticallySpacedBy(8), itemVerticalAlignment = alignVerticallyToCenter()) {
+                        IconButton(
+                            icon = icon("share"),
+                            buttonType = outlinedIconButton(),
+                            enabled = true,
+                            border = borderStroke(color(themeColorTertiary()), 3)
+                        )
+                        IconButton(
+                            icon = icon("share"),
+                            buttonType = filledIconButton(),
+                            enabled = true,
+                            border = borderStroke(color(themeColorTertiary()), 3)
+                        )
+                    }
+                }
+
+                ShowroomSubheading("badge")
+                ShowroomNote("A tile drawn at the top end of the button's icon; the button still fires its events and the badge is not drawn while loading.")
+                ShowroomDemoCard(title = "A count badge on a filled icon button and a dot badge on a default one") {
+                    FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(24), verticalArrangement = arrangeVerticallySpacedBy(8)) {
+                        IconButton(buttonType = filledIconButton(), icon = icon("mail"), badge = { Badge(content = "3") })
+                        IconButton(icon = icon("notifications"), badge = { Badge() })
+                    }
+                }
+
+            
+            }
+        )
     }
 }
 

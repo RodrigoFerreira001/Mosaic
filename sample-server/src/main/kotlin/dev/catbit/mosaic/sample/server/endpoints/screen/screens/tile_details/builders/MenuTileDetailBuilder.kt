@@ -1,5 +1,9 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.tileRelation
 import dev.catbit.mosaic.server.builder.style.paddingValues
 import dev.catbit.mosaic.server.builder.style.menuItemColors
 import dev.catbit.mosaic.server.builder.style.elevation
@@ -16,12 +20,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCode
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHero
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomRelated
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomScaffold
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSectionTitle
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
@@ -36,81 +35,14 @@ object MenuTileDetailBuilder : TileDetailBuilder {
     override fun canBuild(tileName: String) = tileName == "Menu"
 
     override fun TileSchemaBuilderScope.buildDetail(tileName: String) {
-        ShowroomScaffold {
-            ShowroomHero(
-                description = "A box that overlays a DropdownMenu on top of its anchor content — contextual " +
+        ShowroomDetail(
+            name = tileName,
+            kind = ShowroomKind.TILE,
+            overview = "A box that overlays a DropdownMenu on top of its anchor content — contextual " +
                     "action menus, dropdown pickers. expanded is server-controlled: when the user taps outside, " +
                     "the renderer fires a toggle event asking the server to close the menu, and it's your " +
-                    "responsibility to respond with expanded = false."
-            )
-
-            ShowroomSectionTitle("offsetX, offsetY and the popup properties")
-            ShowroomDemoCard(title = "The dropdown opens 24dp to the right and 100dp lower; focusable and dismissOnBackPress are set too, and dismissOnClickOutside = false keeps it open when you tap outside, so close it with an item") {
-                StyledMenu(id = "menu_position_demo", offsetX = 24, offsetY = 100, focusable = true, dismissOnBackPress = false, dismissOnClickOutside = false)
-            }
-
-            ShowroomSectionTitle("Interactive demo")
-            ShowroomDemoCard(title = "Tap the icon, pick an item — fires a real event") {
-                Menu(
-                    id = "menu_demo",
-                    expanded = false,
-                    items = {
-                        addMenuItem(id = "edit", label = "Edit", leadingIcon = icon("edit"))
-                        addMenuItem(id = "share", label = "Share", leadingIcon = icon("share"))
-                        addMenuItem(id = "shortcut", label = "Rename", trailingIcon = icon("keyboard"))
-                        addMenuItem(id = "delete", label = "Delete", leadingIcon = icon("delete"))
-                    },
-                    tiles = {
-                        IconButton(
-                            icon = icon("more_vert"),
-                            events = {
-                                UpdateTiles(
-                                    trigger = EventTriggers.onClick(),
-                                    updates = { update(tileId = "menu_demo", updateData = inlineTileUpdateData("expanded" to true)) }
-                                )
-                            }
-                        )
-                    },
-                    events = {
-                        listOf("edit", "share", "shortcut", "delete").forEach { id ->
-                            UpdateTiles(
-                                trigger = EventTriggers.onMenuItemClick(itemId = id),
-                                updates = { update(tileId = "menu_demo", updateData = inlineTileUpdateData("expanded" to false)) }
-                            )
-                            DisplaySnackbar(
-                                trigger = EventTriggers.onMenuItemClick(itemId = id),
-                                message = "Item \"$id\" clicked"
-                            )
-                        }
-                    }
-                )
-            }
-
-            ShowroomSectionTitle("shape, containerColor, elevations, border")
-            ShowroomDemoCard(title = "A cut-corner dropdown in the tertiary container color, with a 6dp shadow and a border") {
-                StyledMenu(
-                    id = "menu_appearance_demo",
-                    shape = cutCornerShape(all = 12),
-                    containerColor = color(themeColorTertiaryContainer()),
-                    tonalElevation = elevation(2),
-                    shadowElevation = elevation(6),
-                    border = borderStroke(color(themeColorTertiary()), 2)
-                )
-            }
-
-            ShowroomSectionTitle("colors, contentPadding, item enabled")
-            ShowroomDemoCard(title = "Primary item text, 32dp of padding inside every item, and a disabled last item") {
-                StyledMenu(
-                    id = "menu_items_demo",
-                    colors = menuItemColors(textColor = color(themeColorPrimary())),
-                    contentPadding = paddingValues(horizontal = 32, vertical = 12),
-                    disableLast = true
-                )
-            }
-
-            ShowroomSectionTitle("Code sample")
-            ShowroomCode(
-                """
+                    "responsibility to respond with expanded = false.",
+            code = """
                 Menu(
                     id = "actionsMenu",
                     expanded = false,
@@ -135,14 +67,80 @@ object MenuTileDetailBuilder : TileDetailBuilder {
                         )
                     }
                 )
-                """
-            )
+                """,
+            related = listOf(
+            tileRelation("Popup"),
+            tileRelation("DropdownList"),
+            tileRelation("IconButton"),
+            ),
+            variations = {
+                ShowroomSubheading("offsetX, offsetY and the popup properties")
+                ShowroomDemoCard(title = "The dropdown opens 24dp to the right and 100dp lower; focusable and dismissOnBackPress are set too, and dismissOnClickOutside = false keeps it open when you tap outside, so close it with an item") {
+                    StyledMenu(id = "menu_position_demo", offsetX = 24, offsetY = 100, focusable = true, dismissOnBackPress = false, dismissOnClickOutside = false)
+                }
 
-            ShowroomRelated(
-                names = listOf("Popup", "DropdownList", "IconButton"),
-                destination = "tileDetails"
-            )
-        }
+                ShowroomSubheading("Interactive demo")
+                ShowroomDemoCard(title = "Tap the icon, pick an item — fires a real event") {
+                    Menu(
+                        id = "menu_demo",
+                        expanded = false,
+                        items = {
+                            addMenuItem(id = "edit", label = "Edit", leadingIcon = icon("edit"))
+                            addMenuItem(id = "share", label = "Share", leadingIcon = icon("share"))
+                            addMenuItem(id = "shortcut", label = "Rename", trailingIcon = icon("keyboard"))
+                            addMenuItem(id = "delete", label = "Delete", leadingIcon = icon("delete"))
+                        },
+                        tiles = {
+                            IconButton(
+                                icon = icon("more_vert"),
+                                events = {
+                                    UpdateTiles(
+                                        trigger = EventTriggers.onClick(),
+                                        updates = { update(tileId = "menu_demo", updateData = inlineTileUpdateData("expanded" to true)) }
+                                    )
+                                }
+                            )
+                        },
+                        events = {
+                            listOf("edit", "share", "shortcut", "delete").forEach { id ->
+                                UpdateTiles(
+                                    trigger = EventTriggers.onMenuItemClick(itemId = id),
+                                    updates = { update(tileId = "menu_demo", updateData = inlineTileUpdateData("expanded" to false)) }
+                                )
+                                DisplaySnackbar(
+                                    trigger = EventTriggers.onMenuItemClick(itemId = id),
+                                    message = "Item \"$id\" clicked"
+                                )
+                            }
+                        }
+                    )
+                }
+
+                ShowroomSubheading("shape, containerColor, elevations, border")
+                ShowroomDemoCard(title = "A cut-corner dropdown in the tertiary container color, with a 6dp shadow and a border") {
+                    StyledMenu(
+                        id = "menu_appearance_demo",
+                        shape = cutCornerShape(all = 12),
+                        containerColor = color(themeColorTertiaryContainer()),
+                        tonalElevation = elevation(2),
+                        shadowElevation = elevation(6),
+                        border = borderStroke(color(themeColorTertiary()), 2)
+                    )
+                }
+
+                ShowroomSubheading("colors, contentPadding, item enabled")
+                ShowroomDemoCard(title = "Primary item text, 32dp of padding inside every item, and a disabled last item") {
+                    StyledMenu(
+                        id = "menu_items_demo",
+                        colors = menuItemColors(textColor = color(themeColorPrimary())),
+                        contentPadding = paddingValues(horizontal = 32, vertical = 12),
+                        disableLast = true
+                    )
+                }
+
+            
+            }
+        )
     }
 }
 
