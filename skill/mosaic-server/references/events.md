@@ -509,7 +509,7 @@ ToggleMenu(trigger = EventTriggers.onClick(), menuId = "item_menu")
 
 **Triggers fired:** `OnSuccess` (signal reached the tile, no data forwarded), `OnFailure` (no tile with `menuId` currently mounted — `Throwable` as incoming data, logged).
 
-**Notes:** `incomingData` not consumed.
+**Notes:** `incomingData` not consumed. Picking an item does not close the menu: wire a `ToggleMenu` onto the item's click. A tap outside an open menu only dismisses it; in the web client it did not reach the tile underneath. If the id belongs to a tile of another type, the toggle is ignored and `OnSuccess` still fires.
 
 ### `TogglePopup`
 
@@ -528,7 +528,7 @@ TogglePopup(trigger = EventTriggers.onClick(), popupId = "info_popup")
 
 **Triggers fired:** `OnSuccess` (signal reached the tile, no data forwarded), `OnFailure` (no tile with `popupId` currently mounted — `Throwable` as incoming data, logged).
 
-**Notes:** `incomingData` not consumed. Wired to the anchor's click, it needs the `Popup` to be `focusable = true`: with the default `false`, the tap that dismisses an open popup also reaches the anchor and this event reopens it.
+**Notes:** `incomingData` not consumed. Wired to the anchor's click, it needs the `Popup` to be `focusable = true`: with the default `false`, the tap that dismisses an open popup also reaches the anchor and this event reopens it. With `focusable = true`, a tap outside an open popup only dismisses it; in the web client it did not reach the tile underneath. If the id belongs to a tile of another type, the toggle is ignored and `OnSuccess` still fires.
 
 ## Navigation
 

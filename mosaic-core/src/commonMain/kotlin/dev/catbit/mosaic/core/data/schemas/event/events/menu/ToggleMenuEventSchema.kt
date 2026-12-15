@@ -16,6 +16,10 @@ import kotlinx.serialization.Serializable
  * a menu is opened from the server side — and, wired onto a menu item's click, how it is closed
  * after acting on the selection.
  *
+ * Picking an item does not close the menu, so a [ToggleMenuEventSchema] has to be wired onto the
+ * item's click. A tap outside an open menu only dismisses it. If [menuId] belongs to a tile of
+ * another type the toggle is ignored and `OnSuccessEventTrigger` still fires.
+ *
  * **incomingData consumed:** not used.
  *
  * **Triggers fired:**

@@ -17,6 +17,9 @@ import kotlinx.serialization.Serializable
  * must be `focusable`; otherwise the tap that dismisses an open popup also reaches the anchor and
  * this event reopens it.
  *
+ * With `focusable = true`, a tap outside an open popup only dismisses it. If [popupId] belongs to
+ * a tile of another type the toggle is ignored and `OnSuccessEventTrigger` still fires.
+ *
  * **incomingData consumed:** not used.
  *
  * **Triggers fired:**
