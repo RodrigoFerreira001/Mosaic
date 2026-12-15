@@ -30,7 +30,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SnackbarAppearanceSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.BoxTileSchema
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.runBlocking
 import org.koin.dsl.module
 import kotlin.reflect.KClass
@@ -66,7 +66,7 @@ class ScreenOverlayAppearanceTest {
 
     private fun screen(vararg overlays: Pair<String, ScreenTileSchema.StackableOverlay>) = ScreenTileSchema(
         id = "screen", tiles = persistentListOf(), events = null, navigationDrawerTiles = null,
-        state = ScreenTileSchema.State.DISPLAYING, stackableOverlays = persistentMapOf(*overlays)
+        state = ScreenTileSchema.State.DISPLAYING, stackableOverlays = overlays.map { (id, overlay) -> ScreenTileSchema.OverlayEntry(id, overlay) }.toImmutableList()
     )
 
     private fun dialog(a: DialogAppearanceSchema?) =

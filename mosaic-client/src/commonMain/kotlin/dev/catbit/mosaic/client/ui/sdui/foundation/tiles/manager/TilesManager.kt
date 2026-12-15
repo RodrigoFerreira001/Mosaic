@@ -21,6 +21,7 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors.Tiles
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors.TilesOverlaysEditor
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors.TilesStateUpdater
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors.TilesValueProducer
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKind
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen.ScreenTileHolder
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen.ScreenTileSchema
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
@@ -416,7 +417,7 @@ class TilesManager(
         id: String
     ) = runCatching {
         screenTileHolder.apply {
-            dismissOverlay(id)
+            dismissOverlay(id, OverlayKind.BOTTOM_SHEET)
             markAsDirty()
         }
         updateState()
@@ -452,7 +453,7 @@ class TilesManager(
         id: String
     ) = runCatching {
         screenTileHolder.apply {
-            dismissOverlay(id)
+            dismissOverlay(id, OverlayKind.MODAL_BOTTOM_SHEET)
             markAsDirty()
         }
         updateState()
@@ -486,7 +487,7 @@ class TilesManager(
         id: String
     ) = runCatching {
         screenTileHolder.apply {
-            dismissOverlay(id)
+            dismissOverlay(id, OverlayKind.DIALOG)
             markAsDirty()
         }
         updateState()

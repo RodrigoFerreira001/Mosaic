@@ -3,15 +3,16 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.scr
 import dev.catbit.mosaic.core.data.schemas.tile.style.SheetAppearanceSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.DialogAppearanceSchema
 import androidx.compose.runtime.Immutable
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKey
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKind
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSystemBroadcastEventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableList
-import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableMap
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -31,7 +32,7 @@ data class ScreenTileSchema(
     @SerialName("visibility") override val visibility: TileSchema.Visibility = TileSchema.Visibility.VISIBLE,
     @SerialName("navigationDrawerTiles") val navigationDrawerTiles: SerializableImmutableList<TileSchema>?,
     @SerialName("state") val state: State,
-    @SerialName("stackableOverlays") val stackableOverlays: SerializableImmutableMap<String, StackableOverlay> = persistentMapOf(),
+    @SerialName("stackableOverlays") val stackableOverlays: SerializableImmutableList<OverlayEntry> = persistentListOf(),
 ) : TileSchema {
 
     enum class State {
@@ -40,7 +41,18 @@ data class ScreenTileSchema(
 
     @Immutable
     @Serializable
+    data class OverlayEntry(
+        @SerialName("id") val id: String,
+        @SerialName("overlay") val overlay: StackableOverlay
+    ) {
+        val key: OverlayKey get() = OverlayKey(overlay.kind, id)
+    }
+
+    @Immutable
+    @Serializable
     sealed interface StackableOverlay {
+
+        val kind: OverlayKind
 
         val tiles: ImmutableList<TileSchema>
         val isCancellable: Boolean
@@ -55,7 +67,9 @@ data class ScreenTileSchema(
             @SerialName("fill") val fill: Boolean,
             @SerialName("allowsPartialExpansion") val allowsPartialExpansion: Boolean,
             @SerialName("appearance") val appearance: SheetAppearanceSchema? = null
-        ) : StackableOverlay
+        ) : StackableOverlay {
+            override val kind get() = OverlayKind.BOTTOM_SHEET
+        }
 
         @Serializable
         @SerialName("ModalBottomSheet")
@@ -66,7 +80,9 @@ data class ScreenTileSchema(
             @SerialName("fill") val fill: Boolean,
             @SerialName("allowsPartialExpansion") val allowsPartialExpansion: Boolean,
             @SerialName("appearance") val appearance: SheetAppearanceSchema? = null
-        ) : StackableOverlay
+        ) : StackableOverlay {
+            override val kind get() = OverlayKind.MODAL_BOTTOM_SHEET
+        }
 
         @Serializable
         @SerialName("Dialog")
@@ -76,6 +92,8 @@ data class ScreenTileSchema(
             @SerialName("isDismissing") override val isDismissing: Boolean,
             @SerialName("usePlatformDefaultWidth") val usePlatformDefaultWidth: Boolean,
             @SerialName("appearance") val appearance: DialogAppearanceSchema? = null
-        ) : StackableOverlay
+        ) : StackableOverlay {
+            override val kind get() = OverlayKind.DIALOG
+        }
     }
 }

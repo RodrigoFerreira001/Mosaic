@@ -1,0 +1,136 @@
+package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithText
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayDisplayCallbackHolder
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKey
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKind
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
+import dev.catbit.mosaic.client.ui.sdui.foundation.system_broadcast.SystemBroadcastChannel
+import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen.ScreenTileEvents
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen.ScreenTileRenderer
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen.ScreenTileSchema
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.renderTile
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.text.simple_text.SimpleTextTileRenderer
+import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.SimpleTextTileSchema
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
+import org.koin.dsl.module
+import kotlin.reflect.KClass
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalTestApi::class)
+class ScreenOverlayRenderingTest {
+
+    private val holder = OverlayDisplayCallbackHolder()
+
+    private val koin = module {
+        single { SystemBroadcastChannel() }
+        single { holder }
+    }
+
+    private val childRenderers: Map<KClass<out TileSchema>, TileRenderer<*>> = mapOf(SimpleTextTileSchema::class to SimpleTextTileRenderer)
+
+    private fun label(text: String) = SimpleTextTileSchema(
+        id = "label-$text", events = null, style = StyleSchema.default(), searchableTerms = null, visibility = TileSchema.Visibility.VISIBLE,
+        text = text, color = null, typography = null, autoSize = null, fontSize = null, fontStyle = null, fontWeight = null,
+        fontFamily = null, letterSpacing = null, textDecoration = null, textAlign = null, lineHeight = null, overflow = null,
+        softWrap = null, maxLines = null, minLines = null
+    )
+
+    private fun overlay(kind: OverlayKind, text: String, dismissing: Boolean = false): ScreenTileSchema.StackableOverlay = when (kind) {
+        OverlayKind.BOTTOM_SHEET -> ScreenTileSchema.StackableOverlay.BottomSheet(persistentListOf(label(text)), true, dismissing, false, false)
+        OverlayKind.MODAL_BOTTOM_SHEET -> ScreenTileSchema.StackableOverlay.ModalBottomSheet(persistentListOf(label(text)), true, dismissing, false, false)
+        OverlayKind.DIALOG -> ScreenTileSchema.StackableOverlay.Dialog(persistentListOf(label(text)), true, dismissing, false)
+    }
+
+    private fun screen(vararg overlays: Pair<String, ScreenTileSchema.StackableOverlay>) = ScreenTileSchema(
+        id = "screen", tiles = persistentListOf(), events = null, navigationDrawerTiles = null,
+        state = ScreenTileSchema.State.DISPLAYING,
+        stackableOverlays = overlays.map { (id, overlay) -> ScreenTileSchema.OverlayEntry(id, overlay) }.toImmutableList()
+    )
+
+    private fun ComposeUiTest.show(screen: ScreenTileSchema, events: MutableList<UIEvent> = mutableListOf()) {
+        renderTile(ScreenTileRenderer, screen, onEvent = { events += it }, childRenderers = childRenderers, density = 1f, koinModule = koin)
+        mainClock.advanceTimeBy(1_500)
+        waitForIdle()
+    }
+
+    private fun List<UIEvent>.finishedKeys() = filterIsInstance<UIEvent.TileEventHolderUIEvent>()
+        .map { it.event }
+        .filterIsInstance<ScreenTileEvents.OnDismissOverlayFinished>()
+        .map { it.key }
+
+    @Test
+    fun overlaysOfDifferentKindsSharingAnIdAreAllRendered() = runComposeUiTest {
+        show(
+            screen(
+                "x" to overlay(OverlayKind.DIALOG, "in the dialog"),
+                "x" to overlay(OverlayKind.BOTTOM_SHEET, "in the sheet"),
+                "x" to overlay(OverlayKind.MODAL_BOTTOM_SHEET, "in the modal")
+            )
+        )
+
+        onNodeWithText("in the dialog").assertIsDisplayed()
+        onNodeWithText("in the sheet").assertIsDisplayed()
+        onNodeWithText("in the modal").assertIsDisplayed()
+    }
+
+    @Test
+    fun aDismissingOverlayReportsItsOwnKindWhenItsExitIsDoneAndLeavesTheSameIdOfOtherKindsShowing() {
+        OverlayKind.entries.forEach { dismissed ->
+            runComposeUiTest {
+                val events = mutableListOf<UIEvent>()
+                show(
+                    screen(
+                        *OverlayKind.entries.map { it -> "x" to overlay(it, "text of ${it.name}", dismissing = it == dismissed) }.toTypedArray()
+                    ),
+                    events
+                )
+
+                assertEquals(listOf(OverlayKey(dismissed, "x")), events.finishedKeys(), "dismissing $dismissed")
+                OverlayKind.entries.filter { it != dismissed }.forEach {
+                    onNodeWithText("text of ${it.name}").assertIsDisplayed()
+                }
+            }
+        }
+    }
+
+    @Test
+    fun anOverlayThatIsNotDismissingNeverReportsAFinish() = runComposeUiTest {
+        val events = mutableListOf<UIEvent>()
+        show(screen("x" to overlay(OverlayKind.DIALOG, "open"), "y" to overlay(OverlayKind.MODAL_BOTTOM_SHEET, "also open")), events)
+
+        assertTrue(events.finishedKeys().isEmpty())
+    }
+
+    @Test
+    fun theOnDisplayCallbackOfEachKindFiresOnceEvenWithTheSameId() = runComposeUiTest {
+        val fired = mutableListOf<OverlayKind>()
+        OverlayKind.entries.forEach { kind -> holder.register(OverlayKey(kind, "x")) { fired += kind } }
+
+        show(screen(*OverlayKind.entries.map { "x" to overlay(it, "text of ${it.name}") }.toTypedArray()))
+
+        assertEquals(OverlayKind.entries.toSet(), fired.toSet())
+        assertEquals(OverlayKind.entries.size, fired.size)
+    }
+
+    @Test
+    fun theOnDisplayCallbackOfAnOverlayThatIsNotRenderedStaysArmed() = runComposeUiTest {
+        val fired = mutableListOf<OverlayKind>()
+        holder.register(OverlayKey(OverlayKind.DIALOG, "x")) { fired += OverlayKind.DIALOG }
+        holder.register(OverlayKey(OverlayKind.BOTTOM_SHEET, "x")) { fired += OverlayKind.BOTTOM_SHEET }
+
+        show(screen("x" to overlay(OverlayKind.BOTTOM_SHEET, "only the sheet")))
+
+        assertEquals(listOf(OverlayKind.BOTTOM_SHEET), fired)
+    }
+}

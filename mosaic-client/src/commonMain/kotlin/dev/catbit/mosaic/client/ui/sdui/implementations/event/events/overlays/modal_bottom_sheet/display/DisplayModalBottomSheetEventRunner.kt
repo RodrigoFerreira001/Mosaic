@@ -3,13 +3,15 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.event.events.overlays.m
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.EventRunner
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.EventRunningScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayDisplayCallbackHolder
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKey
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKind
 import dev.catbit.mosaic.core.data.schemas.event.events.overlays.modal_bottom_sheet.DisplayModalBottomSheetEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 
 object DisplayModalBottomSheetEventRunner : EventRunner<DisplayModalBottomSheetEventSchema> {
     override suspend fun EventRunningScope.runEvent(event: DisplayModalBottomSheetEventSchema) {
         with(event) {
-            get<OverlayDisplayCallbackHolder>().register(modalBottomSheetId) {
+            get<OverlayDisplayCallbackHolder>().register(OverlayKey(OverlayKind.MODAL_BOTTOM_SHEET, modalBottomSheetId)) {
                 onTrigger(EventTriggers.onDisplay())
             }
             tilesOverlaysEditor.addModalBottomSheet(
@@ -24,7 +26,7 @@ object DisplayModalBottomSheetEventRunner : EventRunner<DisplayModalBottomSheetE
                     onTrigger(EventTriggers.onSuccess())
                 }
                 .onFailure {
-                    get<OverlayDisplayCallbackHolder>().cancel(modalBottomSheetId)
+                    get<OverlayDisplayCallbackHolder>().cancel(OverlayKey(OverlayKind.MODAL_BOTTOM_SHEET, modalBottomSheetId))
                     onTrigger(
                         eventTrigger = EventTriggers.onFailure(),
                         data = it

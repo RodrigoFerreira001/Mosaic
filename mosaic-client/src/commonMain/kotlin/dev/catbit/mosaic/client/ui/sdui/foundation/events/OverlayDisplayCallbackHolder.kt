@@ -7,21 +7,21 @@ import kotlinx.coroutines.launch
 
 class OverlayDisplayCallbackHolder {
 
-    private val callbacks = mutableMapOf<String, suspend () -> Unit>()
+    private val callbacks = mutableMapOf<OverlayKey, suspend () -> Unit>()
 
-    fun register(overlayId: String, callback: suspend () -> Unit) {
-        callbacks[overlayId] = callback
+    fun register(key: OverlayKey, callback: suspend () -> Unit) {
+        callbacks[key] = callback
     }
 
-    fun fire(overlayId: String) {
-        callbacks.remove(overlayId)?.let { callback ->
+    fun fire(key: OverlayKey) {
+        callbacks.remove(key)?.let { callback ->
             CoroutineScope(Dispatchers.Main.immediate + SupervisorJob()).launch {
                 callback()
             }
         }
     }
 
-    fun cancel(overlayId: String) {
-        callbacks.remove(overlayId)
+    fun cancel(key: OverlayKey) {
+        callbacks.remove(key)
     }
 }

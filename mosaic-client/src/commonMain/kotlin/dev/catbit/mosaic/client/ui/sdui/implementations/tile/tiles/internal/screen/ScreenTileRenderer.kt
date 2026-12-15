@@ -72,7 +72,8 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.ImmutableList
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKey
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -194,9 +195,10 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
 
     @Composable
     private fun TileRenderingScope.StackableOverlays(
-        overlays: ImmutableMap<String, ScreenTileSchema.StackableOverlay>,
+        overlays: ImmutableList<ScreenTileSchema.OverlayEntry>,
     ) {
-        overlays.forEach { (instanceKey, overlay) ->
+        overlays.forEach { (id, overlay) ->
+            val instanceKey = OverlayKey(overlay.kind, id)
             key(instanceKey) {
                 when (overlay) {
                     is ScreenTileSchema.StackableOverlay.BottomSheet -> BottomSheetOverlay(
@@ -221,7 +223,7 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
     private fun TileRenderingScope.BottomSheetOverlay(
-        instanceKey: String,
+        instanceKey: OverlayKey,
         overlay: ScreenTileSchema.StackableOverlay.BottomSheet
     ) {
         val sheetState = rememberModalBottomSheetState(
@@ -280,7 +282,7 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
     private fun TileRenderingScope.ModalBottomSheetOverlay(
-        instanceKey: String,
+        instanceKey: OverlayKey,
         overlay: ScreenTileSchema.StackableOverlay.ModalBottomSheet
     ) {
         val sheetState = rememberModalBottomSheetState(
@@ -371,7 +373,7 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
     private fun TileRenderingScope.DialogOverlay(
-        instanceKey: String,
+        instanceKey: OverlayKey,
         overlay: ScreenTileSchema.StackableOverlay.Dialog
     ) {
         val overlayDisplayCallbackHolder = koinInject<OverlayDisplayCallbackHolder>()

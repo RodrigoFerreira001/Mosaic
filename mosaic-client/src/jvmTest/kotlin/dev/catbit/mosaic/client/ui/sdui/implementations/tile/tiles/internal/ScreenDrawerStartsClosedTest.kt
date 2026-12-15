@@ -19,7 +19,6 @@ import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.NavigationDrawerItemTileSchema
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.persistentMapOf
 import org.koin.dsl.module
 import kotlin.reflect.KClass
 import kotlin.test.Test
@@ -44,7 +43,7 @@ class ScreenDrawerStartsClosedTest {
     private fun screen(drawer: Boolean) = ScreenTileSchema(
         id = "screen", tiles = persistentListOf(), events = null,
         navigationDrawerTiles = if (drawer) persistentListOf(item) else null,
-        state = ScreenTileSchema.State.DISPLAYING, stackableOverlays = persistentMapOf()
+        state = ScreenTileSchema.State.DISPLAYING, stackableOverlays = persistentListOf()
     )
 
     private fun ComposeUiTest.show(schema: androidx.compose.runtime.State<ScreenTileSchema>) {

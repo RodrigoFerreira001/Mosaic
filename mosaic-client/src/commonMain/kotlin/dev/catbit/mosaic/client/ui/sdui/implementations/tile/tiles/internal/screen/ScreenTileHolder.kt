@@ -5,6 +5,8 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SheetAppearanceSchema
 import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.client.exceptions.OverlayAlreadyAddedException
 import dev.catbit.mosaic.client.exceptions.OverlayNotExistsException
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKey
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKind
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.TileEvent
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.TileGroupEvent
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.TileEventScope
@@ -13,7 +15,6 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.tile.TileHolder
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 import dev.catbit.mosaic.core.extensions.immutableMapTo
-import dev.catbit.mosaic.core.extensions.immutableMapValuesTo
 
 class ScreenTileHolder(
     override val id: String,
@@ -23,7 +24,7 @@ class ScreenTileHolder(
     private val navigationDrawerTiles: List<TileHolder<*>>?
 ) : TileHolder<ScreenTileSchema>() {
 
-    private val stackableOverlays: LinkedHashMap<String, StackableOverlay> = linkedMapOf()
+    private val stackableOverlays: LinkedHashMap<OverlayKey, StackableOverlay> = linkedMapOf()
 
     private val searchableOverlayTiles: List<TileHolder<*>>
         get() = stackableOverlays.values
@@ -87,7 +88,9 @@ class ScreenTileHolder(
         tiles = tiles.immutableMapTo { it.get() },
         events = events.immutableMapTo { it.get() },
         navigationDrawerTiles = navigationDrawerTiles?.immutableMapTo { it.get() },
-        stackableOverlays = stackableOverlays.immutableMapValuesTo { it.toSchema() }
+        stackableOverlays = stackableOverlays.entries.immutableMapTo { (key, overlay) ->
+            ScreenTileSchema.OverlayEntry(id = key.id, overlay = overlay.toSchema())
+        }
     )
 
     fun addBottomSheet(
@@ -152,24 +155,27 @@ class ScreenTileHolder(
         overlayId: String,
         overlay: StackableOverlay
     ) {
-        if (stackableOverlays.contains(overlayId)) throw OverlayAlreadyAddedException(overlayId)
+        val key = OverlayKey(overlay.kind, overlayId)
+        if (stackableOverlays.contains(key)) throw OverlayAlreadyAddedException(overlayId)
 
-        stackableOverlays[overlayId] = overlay
+        stackableOverlays[key] = overlay
     }
 
     fun dismissOverlay(
-        overlayId: String
+        overlayId: String,
+        kind: OverlayKind
     ) {
-        val overlay = stackableOverlays[overlayId] ?: throw OverlayNotExistsException(overlayId)
+        val key = OverlayKey(kind, overlayId)
+        val overlay = stackableOverlays[key] ?: throw OverlayNotExistsException(overlayId)
 
-        stackableOverlays[overlayId] = overlay.markDismissing()
+        stackableOverlays[key] = overlay.markDismissing()
     }
 
     override fun TileEventScope.onTileEvent(event: TileEvent) {
         if (event is ScreenTileEvents) {
             when (event) {
                 is ScreenTileEvents.OnDismissOverlayFinished -> {
-                    stackableOverlays.remove(event.overlayId)
+                    stackableOverlays.remove(event.key)
                 }
             }
         }
@@ -181,6 +187,7 @@ class ScreenTileHolder(
         abstract val tiles: List<TileHolder<*>>
         abstract val isCancellable: Boolean
         abstract val isDismissing: Boolean
+        abstract val kind: OverlayKind
 
         fun markDismissing(): StackableOverlay = when (this) {
             is BottomSheet -> copy(isDismissing = true)
@@ -195,7 +202,9 @@ class ScreenTileHolder(
             val fill: Boolean,
             val allowsPartialExpansion: Boolean,
             val appearance: SheetAppearanceSchema? = null
-        ) : StackableOverlay()
+        ) : StackableOverlay() {
+            override val kind get() = OverlayKind.BOTTOM_SHEET
+        }
 
         data class ModalBottomSheet(
             override val tiles: List<TileHolder<*>>,
@@ -204,7 +213,9 @@ class ScreenTileHolder(
             val fill: Boolean,
             val allowsPartialExpansion: Boolean,
             val appearance: SheetAppearanceSchema? = null
-        ) : StackableOverlay()
+        ) : StackableOverlay() {
+            override val kind get() = OverlayKind.MODAL_BOTTOM_SHEET
+        }
 
         data class Dialog(
             override val tiles: List<TileHolder<*>>,
@@ -212,7 +223,9 @@ class ScreenTileHolder(
             override val isDismissing: Boolean = false,
             val usePlatformDefaultWidth: Boolean,
             val appearance: DialogAppearanceSchema? = null
-        ) : StackableOverlay()
+        ) : StackableOverlay() {
+            override val kind get() = OverlayKind.DIALOG
+        }
 
         fun toSchema() = when (this) {
             is BottomSheet -> ScreenTileSchema.StackableOverlay.BottomSheet(
