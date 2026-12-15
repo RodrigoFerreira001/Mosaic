@@ -122,8 +122,10 @@ with the full Compose API from the first day.
 
 Kept here so the analysis is not repeated and these do not come back as bug reports.
 
-- **One version for the whole roadmap** — every change in it ships as `2.0.0`. No change bumps `mosaic` in
-  `gradle/libs.versions.toml`, the README or the Get Started snippets; the version stays at `2.0.0`.
+- **One version for the whole roadmap** — every change in it ships as `2.0.0`. The bug fixes made after that
+  (`UpdateTiles`/`UpdateEvents` reporting success for a patch that was not applied, stateful tiles triggering
+  `onCheck`-style events before updating their own state) ship as `2.0.1`, set in `gradle/libs.versions.toml`, the
+  README and the Get Started snippets.
 
 - **Non-lazy containers compose every child eagerly** — `Column`, `Row`, `FlowRow`, `Grid`,
   `FlexBox`, `Card`, `Shimmer`. This is inherent to Compose, not a defect; anything needing

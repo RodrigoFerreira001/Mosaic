@@ -48,7 +48,7 @@ All three modules (and the optional `mosaic-ksp` processor, see [Trigger registr
 **`gradle/libs.versions.toml`**
 ```toml
 [versions]
-mosaic = "2.0.0"
+mosaic = "2.0.1"
 
 [libraries]
 mosaic-core = { module = "dev.catbit:mosaic-core", version.ref = "mosaic" }
@@ -67,8 +67,8 @@ Or with direct coordinates:
 
 ```kotlin
 dependencies {
-    implementation("dev.catbit:mosaic-core:2.0.0")
-    implementation("dev.catbit:mosaic-server:2.0.0")
+    implementation("dev.catbit:mosaic-core:2.0.1")
+    implementation("dev.catbit:mosaic-server:2.0.1")
 }
 ```
 
@@ -79,7 +79,7 @@ That's the whole backend footprint — `mosaic-server` is a plain JVM library, n
 **`gradle/libs.versions.toml`**
 ```toml
 [versions]
-mosaic = "2.0.0"
+mosaic = "2.0.1"
 
 [libraries]
 mosaic-core = { module = "dev.catbit:mosaic-core", version.ref = "mosaic" }
@@ -102,8 +102,8 @@ Or with direct coordinates:
 
 ```kotlin
 commonMain.dependencies {
-    implementation("dev.catbit:mosaic-core:2.0.0")
-    implementation("dev.catbit:mosaic-client:2.0.0")
+    implementation("dev.catbit:mosaic-core:2.0.1")
+    implementation("dev.catbit:mosaic-client:2.0.1")
 }
 ```
 
@@ -132,7 +132,7 @@ ksp {
 }
 
 dependencies {
-    add("kspCommonMainMetadata", "dev.catbit:mosaic-ksp:2.0.0")
+    add("kspCommonMainMetadata", "dev.catbit:mosaic-ksp:2.0.1")
 }
 
 kotlin.sourceSets.commonMain {
@@ -220,11 +220,11 @@ On the web the address bar follows navigation: the URL fragment is the current l
 ## Running the samples
 
 ```bash
-# Ktor backend, serves sample screens on :9090 — this is what powers the showcase
+# Ktor backend, serves sample screens on :5090 — this is what powers the showcase
 ./gradlew sample-server:run
 
 # Desktop client
-./gradlew sample-client:run
+./gradlew :sample-client:desktopApp:run
 
 # Everything
 ./gradlew build
