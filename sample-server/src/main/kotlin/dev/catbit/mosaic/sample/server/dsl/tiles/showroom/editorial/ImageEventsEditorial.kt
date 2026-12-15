@@ -204,7 +204,7 @@ private fun imageEditorial(source: ImageSource): ShowroomEditorial {
 
 private fun imageCallouts(source: ImageSource): List<ShowroomCalloutContent> =
     if (source == ImageSource.Camera) listOf(
-        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "On the web the camera is the browser's: a full-screen preview with Capturar and Cancelar buttons. When the browser has no camera or the permission is refused, the error is swallowed and onCancelled fires, not onFailure."),
+        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "On the web the camera is the browser's: a full-screen preview with Capturar and Cancelar buttons. When the browser has no camera or the permission is refused, onFailure fires with the browser's error as incoming data; only the Cancelar button fires onCancelled."),
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "The incoming data of TakePicture itself is not used."),
     ) else listOf(
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "On the web the picker is the browser's file chooser, filtered by image/*. The incoming data of GetImageFromGallery itself is not used."),

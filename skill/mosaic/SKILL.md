@@ -85,7 +85,7 @@ Each one exists to solve a specific problem — a named class/singleton you can 
 | `OverlayDisplayCallbackHolder` | Firing `OnDisplay` on `DisplayBottomSheet`/`DisplayModalBottomSheet`/`DisplayDialog` at the moment the overlay actually enters composition, not when it's merely registered (that's `OnSuccess`, earlier). |
 | `MosaicSerializer` | Resolving polymorphic JSON to the right concrete type, extensible by third parties. |
 | `DrawableResourcesHolder` | The `Image` tile resolving a name to an app-bundled asset. |
-| `CameraManager` | Abstracting the device camera behind one platform-agnostic `takePicture()`, for `TakePicture`. Bound per-platform, not app-wide. |
+| `CameraManager` | Abstracting the device camera behind one platform-agnostic `takePicture()`, for `TakePicture`. Bound per-platform, not app-wide. Returns null when the user cancels and must throw when the camera cannot be used (missing, permission refused), which `TakePicture` reports as `onFailure`. |
 | `DataProcessor` | Extension point for `ProcessData(processWith = id)` — a Koin-multibound interface (`id` + `process(data)`), resolved via `getAll<DataProcessor>()` and matched by `id`. Third parties add their own via `additionalKoinModule`. |
 | `MosaicHeadersPlugin` | Stamps **every** outgoing request — `SendNetworkRequest`, `UploadFile`, all 3 downloads, `GetScreen`/`RefreshScreen`, the initial-graph fetch, the cache-version check, no exceptions, no opt-out — with 9 `x-mosaic-*` device/platform headers, read live from `Platform`. A backend author can always rely on these being present. |
 | `MosaicColors` | Runtime-swappable theme, driven by `SetTheme`/`ResetTheme`. |

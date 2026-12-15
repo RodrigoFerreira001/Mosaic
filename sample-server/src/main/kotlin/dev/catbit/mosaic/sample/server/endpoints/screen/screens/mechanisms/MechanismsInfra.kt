@@ -130,7 +130,7 @@ private fun resourcesEntry() = DocEntry(
             title = "What they are",
             paragraphs = listOf(
                 "DrawableResourcesHolder resolves the plain name that an Image tile's resourceName references to a drawable the host app bundles. It is a Koin single, built once at startup from MosaicDependencyInjectionConfig.drawableResources. AsyncImage does not need it, because it loads from a URL or bytes.",
-                "CameraManager hides the device camera behind one takePicture, bound once per platform target in that target's platform module. TakePicture reaches it with get<CameraManager>(), so it needs no platform code. Compression and resize are applied afterward by the runner, never by an implementation.",
+                "CameraManager hides the device camera behind one takePicture, bound once per platform target in that target's platform module. TakePicture reaches it with get<CameraManager>(), so it needs no platform code. Compression and resize are applied afterward by the runner, never by an implementation. takePicture returns null when the user cancels and throws when the camera cannot be used, so TakePicture fires onCancelled for the first and onFailure for the second.",
             ),
         ),
     ),

@@ -249,7 +249,7 @@ private fun eventTakePicture() = ShowroomCatalogData(
         ShowroomProperty("outputType", "OutputType (ArrayOfBytes/Base64)", "pictureArrayOfBytes()", "Shape of the emitted image — pictureArrayOfBytes()/pictureBase64()."),
     ),
     triggers = "OnSuccess (image in the chosen shape as incoming data), OnCancelled (camera returned nothing, e.g. user backed out), OnFailure (capturing or compressing threw — Throwable as incoming data).",
-    notes = "incomingData not consumed. resize is silently a no-op if compression is null. On the web the camera is a full-screen browser preview, and a missing camera or a refused permission is swallowed: OnCancelled fires, not OnFailure. byTargetSize only approximates the size.",
+    notes = "incomingData not consumed. resize is silently a no-op if compression is null. On the web the camera is a full-screen browser preview; a missing camera or a refused permission fires OnFailure with the browser's error, and only the Cancelar button fires OnCancelled. byTargetSize only approximates the size.",
 )
 
 private fun eventGetImageFromGallery() = ShowroomCatalogData(

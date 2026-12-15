@@ -9,12 +9,11 @@ import org.khronos.webgl.Int8Array
 import org.khronos.webgl.toByteArray
 
 class WasmJsCameraManager : CameraManager {
-    override suspend fun takePicture(): ByteArray? =
-        runCatching { jsOpenCamera().await()?.toByteArray() }.getOrNull()
+    override suspend fun takePicture(): ByteArray? = jsOpenCamera().await()?.toByteArray()
 }
 
 @JsFun(
-    """() => new Promise((resolve) => {
+    """() => new Promise((resolve, reject) => {
     const overlay = document.createElement('div');
     overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;' +
         'display:flex;flex-direction:column;align-items:center;justify-content:center;';
@@ -49,15 +48,23 @@ class WasmJsCameraManager : CameraManager {
         resolve(value);
     }
 
+    function fail(message) {
+        if (settled) return;
+        settled = true;
+        if (stream) stream.getTracks().forEach((t) => t.stop());
+        overlay.remove();
+        reject(new Error(message));
+    }
+
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        finish(null);
+        fail('Camera is not available in this browser');
     } else {
         navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
             .then((s) => {
                 stream = s;
                 video.srcObject = s;
             })
-            .catch(() => finish(null));
+            .catch((e) => fail((e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : 'Camera could not be opened')));
     }
 
     cancelBtn.onclick = () => finish(null);
@@ -68,10 +75,11 @@ class WasmJsCameraManager : CameraManager {
         canvas.height = video.videoHeight || 720;
         canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
         canvas.toBlob((blob) => {
-            if (!blob) { finish(null); return; }
+            if (!blob) { fail('The captured frame could not be encoded'); return; }
             blob.arrayBuffer().then((buf) => finish(new Int8Array(buf)));
         }, 'image/png');
     };
 })"""
 )
 private external fun jsOpenCamera(): Promise<Int8Array?>
+
