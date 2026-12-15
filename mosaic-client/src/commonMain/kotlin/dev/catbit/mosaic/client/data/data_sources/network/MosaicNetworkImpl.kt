@@ -3,7 +3,7 @@ package dev.catbit.mosaic.client.data.data_sources.network
 import dev.catbit.mosaic.client.data.data_sources.file_system.MosaicFileSystem
 import dev.catbit.mosaic.client.exceptions.GetRequestWithBodyException
 import dev.catbit.mosaic.client.exceptions.InsufficientDiskSpaceException
-import dev.catbit.mosaic.client.exceptions.MissingUploadUrlException
+import dev.catbit.mosaic.client.exceptions.MissingRequestUrlException
 import dev.catbit.mosaic.client.exceptions.NetworkResponseException
 import dev.catbit.mosaic.client.extensions.isInsufficientDiskSpace
 import dev.catbit.mosaic.client.extensions.safeNetworkCall
@@ -90,18 +90,19 @@ class MosaicNetworkImpl(
     }
 
     override suspend fun sendHttpRequest(
-        url: String,
+        url: String?,
         headers: Map<String, String>?,
         body: Any?,
         httpMethod: HttpMethod,
         timeouts: TimeoutsSchema?
     ) = runCatching {
-        httpClient.request(urlString = url) {
+        val networkParams = networkParametersHolder.consume()
+        val targetUrl = url ?: networkParams.url ?: throw MissingRequestUrlException()
+
+        httpClient.request(urlString = targetUrl) {
             method = httpMethod
 
             applyTimeouts(timeouts)
-
-            val networkParams = networkParametersHolder.consume()
 
             (networkParams.headers.orEmpty() + headers.orEmpty()).forEach { (key, value) ->
                 header(key, value)
@@ -112,7 +113,7 @@ class MosaicNetworkImpl(
             }
 
             if (httpMethod == HttpMethod.Get && strBody != null) {
-                throw GetRequestWithBodyException(url)
+                throw GetRequestWithBodyException(targetUrl)
             }
 
             strBody?.let { setBody(TextContent(it, ContentType.Application.Json)) }
@@ -124,7 +125,7 @@ class MosaicNetworkImpl(
     }
 
     override suspend fun downloadFileToMemory(
-        url: String,
+        url: String?,
         headers: Map<String, String>?,
         timeouts: TimeoutsSchema?,
         body: Any?,
@@ -135,18 +136,19 @@ class MosaicNetworkImpl(
     ) = safeResult {
         try {
             val networkParams = networkParametersHolder.consume()
+            val targetUrl = url ?: networkParams.url ?: throw MissingRequestUrlException()
 
             val strBody = (body ?: networkParams.body)?.let { anyBody ->
                 mosaicSerializer.encodeToString(AnySerializer, anyBody)
             }
 
             if (httpMethod == HttpMethod.Get && strBody != null) {
-                throw GetRequestWithBodyException(url)
+                throw GetRequestWithBodyException(targetUrl)
             }
 
             downloadPlatformFileToMemory(
                 httpClient = httpClient,
-                url = url,
+                url = targetUrl,
                 headers = networkParams.headers.orEmpty() + headers.orEmpty(),
                 timeouts = timeouts,
                 body = strBody,
@@ -161,7 +163,7 @@ class MosaicNetworkImpl(
     }
 
     override suspend fun downloadFileToDisk(
-        url: String,
+        url: String?,
         headers: Map<String, String>?,
         timeouts: TimeoutsSchema?,
         body: Any?,
@@ -173,19 +175,20 @@ class MosaicNetworkImpl(
     ) = safeResult {
         try {
             val networkParams = networkParametersHolder.consume()
+            val targetUrl = url ?: networkParams.url ?: throw MissingRequestUrlException()
 
             val strBody = (body ?: networkParams.body)?.let { anyBody ->
                 mosaicSerializer.encodeToString(AnySerializer, anyBody)
             }
 
             if (httpMethod == HttpMethod.Get && strBody != null) {
-                throw GetRequestWithBodyException(url)
+                throw GetRequestWithBodyException(targetUrl)
             }
 
             downloadPlatformFileToDisk(
                 httpClient = httpClient,
                 fileSystem = fileSystem,
-                url = url,
+                url = targetUrl,
                 headers = networkParams.headers.orEmpty() + headers.orEmpty(),
                 timeouts = timeouts,
                 body = strBody,
@@ -201,7 +204,7 @@ class MosaicNetworkImpl(
     }
 
     override suspend fun downloadFile(
-        url: String,
+        url: String?,
         headers: Map<String, String>?,
         timeouts: TimeoutsSchema?,
         body: Any?,
@@ -214,18 +217,19 @@ class MosaicNetworkImpl(
     ) = safeResult {
         try {
             val networkParams = networkParametersHolder.consume()
+            val targetUrl = url ?: networkParams.url ?: throw MissingRequestUrlException()
 
             val strBody = (body ?: networkParams.body)?.let { anyBody ->
                 mosaicSerializer.encodeToString(AnySerializer, anyBody)
             }
 
             if (httpMethod == HttpMethod.Get && strBody != null) {
-                throw GetRequestWithBodyException(url)
+                throw GetRequestWithBodyException(targetUrl)
             }
 
             downloadPlatformFileToPublicStorage(
                 httpClient = httpClient,
-                url = url,
+                url = targetUrl,
                 headers = networkParams.headers.orEmpty() + headers.orEmpty(),
                 timeouts = timeouts,
                 body = strBody,
@@ -252,7 +256,7 @@ class MosaicNetworkImpl(
     ): Result<UploadResult> = runCatching {
 
         val networkParams = networkParametersHolder.consume()
-        val targetUrl = url ?: networkParams.url ?: throw MissingUploadUrlException()
+        val targetUrl = url ?: networkParams.url ?: throw MissingRequestUrlException()
 
         if (httpMethod == HttpMethod.Get) throw GetRequestWithBodyException(targetUrl)
 

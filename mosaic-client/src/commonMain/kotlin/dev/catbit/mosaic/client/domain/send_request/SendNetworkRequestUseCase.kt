@@ -33,7 +33,7 @@ class SendNetworkRequestUseCase(
      * @property timeouts request, connect and socket timeout overrides.
      */
     data class Params(
-        val url: String,
+        val url: String?,
         val headers: Map<String, String>? = null,
         val body: Any?,
         val httpMethod: HttpMethod,

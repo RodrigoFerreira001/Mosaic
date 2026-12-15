@@ -13,7 +13,7 @@ internal class DownloadFileToMemoryEventBuilder(
     private val id: String,
     private val trigger: EventTrigger,
     private val events: EventSchemaBuilderScope.() -> Unit = {},
-    private val url: String,
+    private val url: String?,
     private val method: HttpMethod,
     private val body: AnySerializable?,
     private val headers: Map<String, String>?,
@@ -36,14 +36,14 @@ internal class DownloadFileToMemoryEventBuilder(
  * Downloads [url] without touching the filesystem, keeping the content in memory. [method],
  * [headers] and [body] shape the request. Does not consume `incomingData`. Dispatches `onStart`
  * before the download begins; `onDownloadProgress` repeatedly while downloading (carrying the
- * progress); `onDownloadFinish` then `onSuccess` (both carrying the total byte count) when the
+ * progress); `onDownloadFinish` then `onSuccess` (both carrying the downloaded content as a `ByteArray`) when the
  * download completed; `onDownloadFailure` then `onFailure` (both carrying the `Throwable`,
  * logged) when it failed.
  *
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.
  * @param events Child events chained after this one, wired to its triggers (`onStart`, `onDownloadProgress`, `onDownloadFinish`, `onDownloadFailure`, `onSuccess`, `onFailure`).
- * @param url URL to download.
+ * @param url URL requested. Defaults to none: the URL staged by `SetIncomingDataToNetworkParamsHolderUrl` is used instead, and with neither the event fails with a `MissingRequestUrlException`.
  * @param method HTTP method used for the request, built with [httpGet], [httpPost], [httpPut], [httpDelete], [httpPatch] etc.
  * @param body Request body. Defaults to none.
  * @param headers Request headers. Defaults to none.
@@ -53,7 +53,7 @@ fun EventSchemaBuilderScope.DownloadFileToMemory(
     id: String = randomId(),
     trigger: EventTrigger,
     events: EventSchemaBuilderScope.() -> Unit = {},
-    url: String,
+    url: String? = null,
     method: HttpMethod,
     body: AnySerializable? = null,
     headers: Map<String, String>? = null,

@@ -30,6 +30,12 @@ import kotlinx.serialization.Serializable
  *
  * **incomingData consumed:** required, and must be a `PlatformFile` — it is the file uploaded.
  *
+ * **url:** optional. When it is `null`, the URL staged by `SetIncomingDataToNetworkParamsHolderUrl`
+ * in the client's `NetworkParametersHolder` is used; with neither, the event fails with a
+ * `MissingRequestUrlException` (`onFailure`, or `onDownloadFailure` then `onFailure` for the
+ * downloads). A schema `url` always wins over a staged one, and every network request clears the
+ * staged values, used or not.
+ *
  * **Triggers fired:**
  * - `OnStartEventTrigger` — after incomingData was validated, before the upload begins.
  * - `OnUploadProgressEventTrigger` — repeatedly while uploading, with the progress passed as

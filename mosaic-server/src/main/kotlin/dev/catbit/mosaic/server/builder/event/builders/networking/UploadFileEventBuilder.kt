@@ -49,7 +49,7 @@ internal class UploadFileEventBuilder(
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.
  * @param events Child events chained after this one, wired to its triggers (`onStart`, `onUploadProgress`, `onNetworkResponse`, `onNetworkFailure`, `onSuccess`, `onFailure`).
- * @param url URL the file is uploaded to. Defaults to none (dispatches `onFailure` if left unset by the time the event runs — set via `SetIncomingDataToNetworkParamsHolderUrl` instead if omitted here).
+ * @param url URL the file is uploaded to. Defaults to none: the URL staged by `SetIncomingDataToNetworkParamsHolderUrl` is used instead, and with neither the event fails with a `MissingRequestUrlException`.
  * @param method HTTP method used for the request, built with [httpGet], [httpPost], [httpPut], [httpDelete], [httpPatch] etc. Defaults to PUT.
  * @param headers Request headers. Defaults to none.
  * @param contentType Content type of the uploaded file. Defaults to none.

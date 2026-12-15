@@ -25,12 +25,18 @@ import kotlinx.serialization.Serializable
  *
  * **incomingData consumed:** not used.
  *
+ * **url:** optional. When it is `null`, the URL staged by `SetIncomingDataToNetworkParamsHolderUrl`
+ * in the client's `NetworkParametersHolder` is used; with neither, the event fails with a
+ * `MissingRequestUrlException` (`onFailure`, or `onDownloadFailure` then `onFailure` for the
+ * downloads). A schema `url` always wins over a staged one, and every network request clears the
+ * staged values, used or not.
+ *
  * **Triggers fired:**
  * - `OnStartEventTrigger` — before the download begins.
  * - `OnDownloadProgressEventTrigger` — repeatedly while downloading, with the progress passed as
  *   incomingData.
  * - `OnDownloadFinishEventTrigger` then `OnSuccessEventTrigger` — when the download completed,
- *   both carrying the total byte count as incomingData.
+ *   both carrying the downloaded content, a `ByteArray`, as incomingData.
  * - `OnDownloadFailureEventTrigger` then `OnFailureEventTrigger` — when the download failed, both
  *   carrying the `Throwable`; the error is logged.
  */
@@ -51,7 +57,7 @@ data class DownloadFileToMemoryEventSchema(
     @SerialName("id") override val id: String,
     @SerialName("trigger") override val trigger: EventTrigger,
     @SerialName("events") override val events: SerializableImmutableList<EventSchema>?,
-    @SerialName("url") val url: String,
+    @SerialName("url") val url: String?,
     @SerialName("method") val method: HttpMethod,
     @SerialName("body") val body: AnySerializable?,
     @SerialName("headers") val headers: Map<String, String>?,

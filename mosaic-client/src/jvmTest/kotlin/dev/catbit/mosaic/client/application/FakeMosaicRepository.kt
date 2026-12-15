@@ -20,13 +20,13 @@ internal class FakeMosaicRepository(private val graph: GraphModel) : MosaicRepos
 
     override suspend fun getScreen(screenId: String, headers: Map<String, String>?, body: Any?, httpMethod: HttpMethod, timeouts: TimeoutsSchema?, navigationQueryParameters: Map<String, Any?>?): Result<ScreenModel> = Result.failure(UnsupportedOperationException("getScreen"))
 
-    override suspend fun sendHttpRequest(url: String, headers: Map<String, String>?, body: Any?, httpMethod: HttpMethod, timeouts: TimeoutsSchema?): Result<HttpResponse> = Result.failure(UnsupportedOperationException("sendHttpRequest"))
+    override suspend fun sendHttpRequest(url: String?, headers: Map<String, String>?, body: Any?, httpMethod: HttpMethod, timeouts: TimeoutsSchema?): Result<HttpResponse> = Result.failure(UnsupportedOperationException("sendHttpRequest"))
 
-    override suspend fun downloadFileToMemory(url: String, headers: Map<String, String>?, timeouts: TimeoutsSchema?, body: Any?, httpMethod: HttpMethod, onProgress: suspend (Float) -> Unit, onDownloadFinished: suspend (ByteArray) -> Unit, onDownloadFailure: suspend (Throwable) -> Unit): Result<Unit> = Result.failure(UnsupportedOperationException("downloadFileToMemory"))
+    override suspend fun downloadFileToMemory(url: String?, headers: Map<String, String>?, timeouts: TimeoutsSchema?, body: Any?, httpMethod: HttpMethod, onProgress: suspend (Float) -> Unit, onDownloadFinished: suspend (ByteArray) -> Unit, onDownloadFailure: suspend (Throwable) -> Unit): Result<Unit> = Result.failure(UnsupportedOperationException("downloadFileToMemory"))
 
-    override suspend fun downloadFileToDisk(url: String, headers: Map<String, String>?, timeouts: TimeoutsSchema?, body: Any?, httpMethod: HttpMethod, targetFileName: String, onProgress: suspend (Float) -> Unit, onDownloadFinished: suspend () -> Unit, onDownloadFailure: suspend (Throwable) -> Unit): Result<Unit> = Result.failure(UnsupportedOperationException("downloadFileToDisk"))
+    override suspend fun downloadFileToDisk(url: String?, headers: Map<String, String>?, timeouts: TimeoutsSchema?, body: Any?, httpMethod: HttpMethod, targetFileName: String, onProgress: suspend (Float) -> Unit, onDownloadFinished: suspend () -> Unit, onDownloadFailure: suspend (Throwable) -> Unit): Result<Unit> = Result.failure(UnsupportedOperationException("downloadFileToDisk"))
 
-    override suspend fun downloadFile(url: String, headers: Map<String, String>?, timeouts: TimeoutsSchema?, body: Any?, httpMethod: HttpMethod, targetFileName: String, mimeType: String?, onProgress: suspend (Float) -> Unit, onDownloadFinished: suspend () -> Unit, onDownloadFailure: suspend (Throwable) -> Unit): Result<Unit> = Result.failure(UnsupportedOperationException("downloadFile"))
+    override suspend fun downloadFile(url: String?, headers: Map<String, String>?, timeouts: TimeoutsSchema?, body: Any?, httpMethod: HttpMethod, targetFileName: String, mimeType: String?, onProgress: suspend (Float) -> Unit, onDownloadFinished: suspend () -> Unit, onDownloadFailure: suspend (Throwable) -> Unit): Result<Unit> = Result.failure(UnsupportedOperationException("downloadFile"))
 
     override suspend fun uploadFile(url: String?, headers: Map<String, String>?, timeouts: TimeoutsSchema?, httpMethod: HttpMethod, contentType: String?, platformFile: PlatformFile, onProgress: suspend (Float) -> Unit): Result<UploadResult> = Result.failure(UnsupportedOperationException("uploadFile"))
 

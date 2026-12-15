@@ -40,7 +40,7 @@ class DownloadFileToDiskUseCase(
      * @property onDownloadFailure called if the download fails, with the causing throwable.
      */
     data class Params(
-        val url: String,
+        val url: String?,
         val headers: Map<String, String>?,
         val timeouts: TimeoutsSchema? = null,
         val body: Any?,

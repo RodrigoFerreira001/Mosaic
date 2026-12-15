@@ -11,8 +11,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Stores the event's incomingData as the URL in the client's `NetworkParametersHolder`, so a
- * later request in the chain picks it up instead of carrying the URL on its own schema.
+ * Stores the event's incomingData as the URL in the client's `NetworkParametersHolder`. The next
+ * network event whose own url is null (`SendNetworkRequest`, `DownloadFile`, `DownloadFileToDisk`,
+ * `DownloadFileToMemory` or `UploadFile`) uses it; a request that has its own url ignores it.
  *
  * **incomingData consumed:** required, and must be a `String`.
  *

@@ -13,7 +13,7 @@ internal class SendNetworkRequestEventBuilder(
     private val id: String,
     private val trigger: EventTrigger,
     private val events: EventSchemaBuilderScope.() -> Unit = {},
-    private val url: String,
+    private val url: String?,
     private val method: HttpMethod,
     private val body: AnySerializable?,
     private val headers: Map<String, String>?,
@@ -48,7 +48,7 @@ internal class SendNetworkRequestEventBuilder(
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.
  * @param events Child events chained after this one, wired to its triggers (`onStart`, `onNetworkResponse`, `onNetworkFailure`, `onSuccess`, `onFailure`).
- * @param url URL requested.
+ * @param url URL requested. Defaults to none: the URL staged by `SetIncomingDataToNetworkParamsHolderUrl` is used instead, and with neither the event fails with a `MissingRequestUrlException`.
  * @param method HTTP method used for the request, built with [httpGet], [httpPost], [httpPut], [httpDelete], [httpPatch] etc.
  * @param body Request body. Defaults to none.
  * @param headers Request headers. Defaults to none.
@@ -58,7 +58,7 @@ fun EventSchemaBuilderScope.SendNetworkRequest(
     id: String = randomId(),
     trigger: EventTrigger,
     events: EventSchemaBuilderScope.() -> Unit = {},
-    url: String,
+    url: String? = null,
     method: HttpMethod,
     body: AnySerializable? = null,
     headers: Map<String, String>? = null,

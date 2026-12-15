@@ -140,7 +140,7 @@ class MosaicRepositoryImpl(
     }
 
     override suspend fun sendHttpRequest(
-        url: String,
+        url: String?,
         headers: Map<String, String>?,
         body: Any?,
         httpMethod: HttpMethod,
@@ -154,7 +154,7 @@ class MosaicRepositoryImpl(
     )
 
     override suspend fun downloadFileToMemory(
-        url: String,
+        url: String?,
         headers: Map<String, String>?,
         timeouts: TimeoutsSchema?,
         body: Any?,
@@ -174,7 +174,7 @@ class MosaicRepositoryImpl(
     )
 
     override suspend fun downloadFileToDisk(
-        url: String,
+        url: String?,
         headers: Map<String, String>?,
         timeouts: TimeoutsSchema?,
         body: Any?,
@@ -196,7 +196,7 @@ class MosaicRepositoryImpl(
     )
 
     override suspend fun downloadFile(
-        url: String,
+        url: String?,
         headers: Map<String, String>?,
         timeouts: TimeoutsSchema?,
         body: Any?,

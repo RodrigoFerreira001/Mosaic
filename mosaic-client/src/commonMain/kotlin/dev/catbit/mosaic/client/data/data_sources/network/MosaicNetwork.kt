@@ -25,7 +25,7 @@ interface MosaicNetwork {
     ): Result<ScreenResponse>
 
     suspend fun sendHttpRequest(
-        url: String,
+        url: String?,
         headers: Map<String, String>? = null,
         body: Any?,
         httpMethod: HttpMethod,
@@ -33,7 +33,7 @@ interface MosaicNetwork {
     ): Result<HttpResponse>
 
     suspend fun downloadFileToMemory(
-        url: String,
+        url: String?,
         headers: Map<String, String>? = null,
         timeouts: TimeoutsSchema? = null,
         body: Any?,
@@ -45,7 +45,7 @@ interface MosaicNetwork {
 
     /** Streams the response body straight to [targetFileName], without ever holding the full file in memory. */
     suspend fun downloadFileToDisk(
-        url: String,
+        url: String?,
         headers: Map<String, String>? = null,
         timeouts: TimeoutsSchema? = null,
         body: Any?,
@@ -62,7 +62,7 @@ interface MosaicNetwork {
      * [dev.catbit.mosaic.core.data.schemas.event.events.networking.DownloadFileEventSchema].
      */
     suspend fun downloadFile(
-        url: String,
+        url: String?,
         headers: Map<String, String>? = null,
         timeouts: TimeoutsSchema? = null,
         body: Any?,

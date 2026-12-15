@@ -36,7 +36,7 @@ interface MosaicRepository {
     ): Result<ScreenModel>
 
     suspend fun sendHttpRequest(
-        url: String,
+        url: String?,
         headers: Map<String, String>?,
         body: Any?,
         httpMethod: HttpMethod,
@@ -44,7 +44,7 @@ interface MosaicRepository {
     ): Result<HttpResponse>
 
     suspend fun downloadFileToMemory(
-        url: String,
+        url: String?,
         headers: Map<String, String>?,
         timeouts: TimeoutsSchema? = null,
         body: Any?,
@@ -55,7 +55,7 @@ interface MosaicRepository {
     ): Result<Unit>
 
     suspend fun downloadFileToDisk(
-        url: String,
+        url: String?,
         headers: Map<String, String>?,
         timeouts: TimeoutsSchema? = null,
         body: Any?,
@@ -72,7 +72,7 @@ interface MosaicRepository {
      * for the full per-platform behavior contract.
      */
     suspend fun downloadFile(
-        url: String,
+        url: String?,
         headers: Map<String, String>?,
         timeouts: TimeoutsSchema? = null,
         body: Any?,

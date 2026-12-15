@@ -31,7 +31,7 @@ import org.khronos.webgl.get
         for (const key in headers) xhr.setRequestHeader(key, headers[key]);
         xhr.responseType = 'arraybuffer';
         xhr.onprogress = (event) => {
-            if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
+            if (event.lengthComputable && xhr.status >= 200 && xhr.status < 300) onProgress(Math.round((event.loaded / event.total) * 100));
         };
         xhr.onload = () => resolve(xhr);
         xhr.onerror = () => reject(new Error('Download failed: network error'));
