@@ -9,7 +9,6 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.event.EventHolde
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
-import dev.catbit.mosaic.core.extensions.runSafely
 import dev.catbit.mosaic.core.extensions.toJsonElement
 import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.json.buildJsonObject
@@ -178,7 +177,7 @@ abstract class TileHolder<T : TileSchema> {
      * the encoded tile object. The merged JSON is then decoded back into a fresh [T] instance via the
      * framework's [dev.catbit.mosaic.core.serialization.MosaicSerializer], which is why an update
      * that would leave the tile in an undecodable shape (e.g. a required field turned into the wrong
-     * JSON type) fails and is logged rather than partially applied.
+     * JSON type) fails: it is logged and rethrown, so `UpdateTiles` reports `onFailure`, and the tile keeps its previous state.
      *
      * After decoding, if the tile's own `events` list changed as a result of the patch, [events] is
      * rebuilt from the new list via [BuilderScope.buildEventHolders] — an update that doesn't touch
@@ -190,9 +189,7 @@ abstract class TileHolder<T : TileSchema> {
      */
     @OptIn(InternalSerializationApi::class)
     fun UpdateScope.update(updateData: Map<String, Any?>) {
-        runSafely(
-            onError = { builderScope.logError(tag = "TileHolder.update", throwable = it) }
-        ) {
+        try {
 
             val tileUpdateObject = updateData
                 .filterKeys { it != "style" }
@@ -236,6 +233,9 @@ abstract class TileHolder<T : TileSchema> {
                     }
                 }
             }
+        } catch (throwable: Throwable) {
+            builderScope.logError(tag = "TileHolder.update", throwable = throwable)
+            throw throwable
         }
     }
 
@@ -333,16 +333,21 @@ abstract class TileHolder<T : TileSchema> {
     }
 
     /**
-     * Whether every id in [childrenIds] is currently present among this tile's direct [tiles] — the
-     * mechanism behind `CheckIfTileContainsChildren`. An empty [tiles] (or a holder with no children
-     * list at all) only satisfies this for an empty [childrenIds].
+     * Whether every id in [childrenIds] is currently the id of a direct child in [tiles] — the
+     * mechanism behind `CheckIfTileContainsChildren`. Only direct children count (a nested tile's id
+     * does not match), and children that are not listed do not matter. An empty [childrenIds]
+     * is satisfied by any holder that has a children list, even an empty one; a holder with no
+     * children list at all (a leaf tile) never satisfies it.
      *
-     * @param childrenIds ids that must all be present among the current children.
+     * @param childrenIds ids that must all be present among the current direct children.
      * @return `true` if every id in [childrenIds] is a current direct child's id.
      */
     fun hasChildren(
         childrenIds: List<String>
-    ) = tiles?.all { it.id in childrenIds } == true
+    ) = tiles?.let { children ->
+        val currentIds = children.mapTo(HashSet()) { it.id }
+        childrenIds.all { it in currentIds }
+    } == true
 
     /**
      * Number of direct children currently in [tiles] — the mechanism behind

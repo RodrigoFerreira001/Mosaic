@@ -21,6 +21,7 @@ import dev.catbit.mosaic.core.domain.base.invoke
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DayOfWeek
+import dev.catbit.mosaic.core.extensions.toSafeLocalDateTime
 import kotlinx.datetime.LocalDateTime
 
 object EvaluateDataEventRunner : EventRunner<EvaluateDataEventSchema> {
@@ -259,14 +260,20 @@ object EvaluateDataEventRunner : EventRunner<EvaluateDataEventSchema> {
         is Operation.ListOperation.ContainsAny -> (value as? List<*>)?.let { list -> operation.items.any { list.contains(it) } } ?: false
 
         // LocalDateTime
-        is Operation.LocalDateTimeOperation.IsEqualTo -> (value as? LocalDateTime) == operation.dateTime
-        is Operation.LocalDateTimeOperation.IsBefore -> (value as? LocalDateTime)?.let { it < operation.dateTime } ?: false
-        is Operation.LocalDateTimeOperation.IsAfter -> (value as? LocalDateTime)?.let { it > operation.dateTime } ?: false
-        is Operation.LocalDateTimeOperation.IsWeekend -> (value as? LocalDateTime)?.let {
+        is Operation.LocalDateTimeOperation.IsEqualTo -> value.asLocalDateTime() == operation.dateTime
+        is Operation.LocalDateTimeOperation.IsBefore -> value.asLocalDateTime()?.let { it < operation.dateTime } ?: false
+        is Operation.LocalDateTimeOperation.IsAfter -> value.asLocalDateTime()?.let { it > operation.dateTime } ?: false
+        is Operation.LocalDateTimeOperation.IsWeekend -> value.asLocalDateTime()?.let {
             it.dayOfWeek == DayOfWeek.SATURDAY || it.dayOfWeek == DayOfWeek.SUNDAY
         } ?: false
-        is Operation.LocalDateTimeOperation.IsWeekday -> (value as? LocalDateTime)?.let {
+        is Operation.LocalDateTimeOperation.IsWeekday -> value.asLocalDateTime()?.let {
             it.dayOfWeek != DayOfWeek.SATURDAY && it.dayOfWeek != DayOfWeek.SUNDAY
         } ?: false
     }
+}
+
+private fun Any?.asLocalDateTime(): LocalDateTime? = when (this) {
+    is LocalDateTime -> this
+    is String -> toSafeLocalDateTime()
+    else -> null
 }

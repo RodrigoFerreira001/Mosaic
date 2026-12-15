@@ -9,14 +9,18 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 object NavigateUpEventRunner : EventRunner<NavigateUpEventSchema> {
 
     override suspend fun EventRunningScope.runEvent(event: NavigateUpEventSchema) {
-        get<NavigatorsHolder>()[event.navigatorId]?.goBack()
-            ?.also {
-                onTrigger(EventTriggers.onSuccess())
-            } ?: run {
+        val navigator = get<NavigatorsHolder>()[event.navigatorId]
+        if (navigator != null && navigator.canGoBack()) {
+            navigator.goBack()
+            onTrigger(EventTriggers.onSuccess())
+        } else {
             onTrigger(EventTriggers.onFailure())
             logError(
                 tag = "NavigateUpEventRunner",
-                throwable = Throwable("NavigateUp failed")
+                throwable = Throwable(
+                    if (navigator == null) "No navigator registered under ${event.navigatorId}"
+                    else "Nothing to go back to on ${event.navigatorId}"
+                )
             )
         }
     }

@@ -4,7 +4,6 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.UpdateScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.tile.TileHolder
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
-import dev.catbit.mosaic.core.extensions.runSafely
 import dev.catbit.mosaic.core.extensions.toJsonElement
 import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.json.buildJsonObject
@@ -127,9 +126,7 @@ abstract class EventHolder<T : EventSchema> {
     @OptIn(InternalSerializationApi::class)
     fun UpdateScope.update(updateData: Map<String, Any?>) {
 
-        runSafely(
-            onError = { builderScope.logError(tag = "EventHolder.update", throwable = it) }
-        ) {
+        try {
             val updateObject = updateData.toJsonElement().jsonObject
             val eventObject = serializer.encodeEventToJsonElement(event).jsonObject
 
@@ -142,6 +139,9 @@ abstract class EventHolder<T : EventSchema> {
                 deserializer = event::class.serializer(),
                 element = updatedObject
             )
+        } catch (throwable: Throwable) {
+            builderScope.logError(tag = "EventHolder.update", throwable = throwable)
+            throw throwable
         }
     }
 }

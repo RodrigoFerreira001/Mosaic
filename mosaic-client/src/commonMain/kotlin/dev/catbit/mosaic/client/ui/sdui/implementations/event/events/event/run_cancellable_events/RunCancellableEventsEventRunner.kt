@@ -16,7 +16,7 @@ object RunCancellableEventsEventRunner : EventRunner<RunCancellableEventsEventSc
                 get<CancellableEventsHolder>().runEvents(
                     cancellableEventId = cancellableEventId
                 ) {
-                    this@runEvent.runEventsInline(it)
+                    this@runEvent.runEventsInline(it, incomingData)
                 }
                 onTrigger(EventTriggers.onSuccess())
             } ?: run {

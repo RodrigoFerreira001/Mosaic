@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.foundation.events
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -14,15 +15,19 @@ class CancellableEventsHolder {
         cancellableEventId: String,
         executionBlock: suspend () -> Unit
     ) {
-        runningJobs[cancellableEventId] = CoroutineScope(
+        runningJobs.remove(cancellableEventId)?.cancel()
+        val cancellableJob = CoroutineScope(
             context = Dispatchers.Main.immediate + SupervisorJob()
-        ).launch {
+        ).launch(start = CoroutineStart.LAZY) {
             executionBlock()
-        }.also { cancellableJob ->
-            cancellableJob.invokeOnCompletion {
+        }
+        runningJobs[cancellableEventId] = cancellableJob
+        cancellableJob.invokeOnCompletion {
+            if (runningJobs[cancellableEventId] === cancellableJob) {
                 runningJobs.remove(cancellableEventId)
             }
         }
+        cancellableJob.start()
     }
 
     fun cancelEvents(
