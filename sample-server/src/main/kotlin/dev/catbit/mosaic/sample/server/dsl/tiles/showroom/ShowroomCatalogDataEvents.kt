@@ -524,7 +524,7 @@ private fun eventStopRefreshing() = ShowroomCatalogData(
         ShowroomProperty("tileId", "String", "required", "Id of the target PullToRefresh tile."),
     ),
     triggers = "OnSuccess (signal reached the tile, no data forwarded), OnFailure (no tile with tileId currently mounted — Throwable as incoming data).",
-    notes = "incomingData not consumed. Forgetting to chain this on the failure branch is the single most common way a PullToRefresh spinner gets stuck.",
+    notes = "incomingData not consumed. Forgetting to chain this on the failure branch is the single most common way a PullToRefresh spinner gets stuck. Stopping a tile that is not refreshing changes nothing and OnSuccess still fires. If the id belongs to a tile of another type, the event is ignored and OnSuccess still fires.",
 )
 
 private fun eventGetScreen() = ShowroomCatalogData(

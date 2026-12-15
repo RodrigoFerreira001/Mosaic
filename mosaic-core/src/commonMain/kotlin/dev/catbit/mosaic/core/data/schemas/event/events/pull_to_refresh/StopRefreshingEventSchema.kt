@@ -16,6 +16,10 @@ import kotlinx.serialization.Serializable
  * so this event has to close every refresh flow — on the success branch and on the failure branch
  * alike.
  *
+ * Stopping a tile that is not refreshing changes nothing and `OnSuccessEventTrigger` still fires.
+ * If [tileId] belongs to a tile of another type the event is ignored and `OnSuccessEventTrigger`
+ * still fires.
+ *
  * **incomingData consumed:** not used.
  *
  * **Triggers fired:**
