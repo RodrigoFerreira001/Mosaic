@@ -1,50 +1,50 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tiles
 
-import dev.catbit.mosaic.server.builder.event.builders.data.TransformData
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.core.extensions.randomId
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.UnderConstructionBadge
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomEditorialRegistry
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.HubTone
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHubCard
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHubCards
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHubHero
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHubIllustratedCard
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHubScaffold
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHubTitle
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.editorial.FieldUpdate
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.editorial.hidden
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.editorial.patch
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.editorial.setText
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.editorial.shown
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.goToHomeTab
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.tileCatalogData
 import dev.catbit.mosaic.sample.server.endpoints.screen.ScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.CatalogEntry
 import dev.catbit.mosaic.server.builder.color.color
-import dev.catbit.mosaic.server.builder.color.themeColorErrorContainer
-import dev.catbit.mosaic.server.builder.color.themeColorInverseOnSurface
-import dev.catbit.mosaic.server.builder.color.themeColorInverseSurface
-import dev.catbit.mosaic.server.builder.color.themeColorOnErrorContainer
-import dev.catbit.mosaic.server.builder.color.themeColorOnPrimaryContainer
-import dev.catbit.mosaic.server.builder.color.themeColorOnSecondaryContainer
 import dev.catbit.mosaic.server.builder.color.themeColorOnSurfaceVariant
-import dev.catbit.mosaic.server.builder.color.themeColorOnTertiaryContainer
-import dev.catbit.mosaic.server.builder.color.themeColorPrimaryContainer
-import dev.catbit.mosaic.server.builder.color.themeColorSecondaryContainer
-import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainer
-import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainerLowest
-import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
+import dev.catbit.mosaic.server.builder.event.EventSchemaBuilderScope
+import dev.catbit.mosaic.server.builder.event.builders.data.EvaluateData
+import dev.catbit.mosaic.server.builder.event.builders.data.incomingData
+import dev.catbit.mosaic.server.builder.event.builders.data.isNotBlank
 import dev.catbit.mosaic.server.builder.event.builders.navigation.Navigate
 import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
-import dev.catbit.mosaic.server.builder.event.builders.tiles.incomingTileUpdateData
-import dev.catbit.mosaic.server.builder.icon.icon
-import dev.catbit.mosaic.server.builder.placement.alignToCenter
-import dev.catbit.mosaic.server.builder.placement.alignToTopEnd
+import dev.catbit.mosaic.server.builder.event.builders.time.StartCountdownTimer
+import dev.catbit.mosaic.server.builder.event.builders.time.milliseconds
+import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
+import dev.catbit.mosaic.server.builder.event.builders.tiles.mappedIncomingTileUpdateData
 import dev.catbit.mosaic.server.builder.placement.arrangeHorizontallySpacedBy
 import dev.catbit.mosaic.server.builder.placement.arrangeVerticallySpacedBy
 import dev.catbit.mosaic.server.builder.screen.Screen
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
-import dev.catbit.mosaic.server.builder.tile.builders.grouping.Box
-import dev.catbit.mosaic.server.builder.tile.builders.grouping.Card
+import dev.catbit.mosaic.server.builder.tile.builders.chips.FilterChip
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Row
-import dev.catbit.mosaic.server.builder.tile.builders.image.Icon
 import dev.catbit.mosaic.server.builder.tile.builders.search.SearchBar
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
-import dev.catbit.mosaic.server.builder.typography.typographyBodyLarge
 import dev.catbit.mosaic.server.builder.typography.typographyBodyMedium
-import dev.catbit.mosaic.server.builder.typography.typographyDisplayMedium
-import dev.catbit.mosaic.server.builder.typography.typographyHeadlineSmall
-import dev.catbit.mosaic.server.builder.typography.typographyTitleMedium
+import dev.catbit.mosaic.server.builder.typography.typographyTitleLarge
 import io.ktor.server.routing.RoutingCall
 
-private val tileCatalogEntries = listOf(
+internal val tileCatalogEntries = listOf(
     CatalogEntry("SimpleText", "text_fields", "Text", "Displays a non-interactive text label, with typography and color fully configurable by the server."),
     CatalogEntry("RichText", "format_color_text", "Text", "Text with mixed styling: per-range styles, paragraph formats, superscripts, links that fire events, and inline icons."),
     CatalogEntry("Button", "smart_button", "Buttons", "Material 3 button in five visual styles — filled, elevated, tonal, outlined, or text."),
@@ -133,84 +133,81 @@ private val tileCatalogEntries = listOf(
     CatalogEntry("FlexibleBottomAppBar", "call_to_action", "App Bars", "Material 3 expressive bottom app bar whose content is laid out freely in a row."),
 )
 
-// Preserves first-seen order, same grouping m3.material.io uses to label its component grid
-// ("Buttons", "Navigation", "All other components") above each row of cards.
-private val tileCatalogEntriesByCategory = tileCatalogEntries.groupBy { it.category }
+private class TileCategory(val name: String, val icon: String, val description: String)
 
-// Cycled per card thumbnail — same role as the varied blob/illustration colors on m3.material.io cards.
-private val catalogThumbAccents = listOf(
-    themeColorPrimaryContainer() to themeColorOnPrimaryContainer(),
-    themeColorTertiaryContainer() to themeColorOnTertiaryContainer(),
-    themeColorSecondaryContainer() to themeColorOnSecondaryContainer(),
-    themeColorErrorContainer() to themeColorOnErrorContainer(),
+private val tileCategories = listOf(
+    TileCategory("Text", "text_fields", "Display text, plain or with mixed styles, links and inline icons."),
+    TileCategory("Buttons", "smart_button", "Every action control: buttons, toggles, groups, floating actions and split buttons."),
+    TileCategory("Chips", "label", "Compact elements for filtering, suggesting and collecting small pieces of input."),
+    TileCategory("Inputs", "edit", "Fields and selectors that collect a value: text, choices, sliders, dates and times."),
+    TileCategory("Images & icons", "image", "Icons and pictures, bundled with the app or loaded from the network."),
+    TileCategory("Containers & layout", "view_agenda", "Stack, grid, scroll, page and load content, and decide what shows at each window size."),
+    TileCategory("App bars", "web_asset", "Top and bottom bars that carry a screen's title and its actions."),
+    TileCategory("Navigation", "explore", "Move between destinations with bars, rails, drawers, tabs and nested graphs."),
+    TileCategory("Progress", "progress_activity", "Show that something is loading, or how far it has got."),
+    TileCategory("Dividers", "horizontal_rule", "Thin lines that separate content."),
+    TileCategory("Lists", "list", "Rows with headline, supporting text and leading or trailing content."),
+    TileCategory("Feedback & overlays", "layers", "Badges, search, menus, popups and tooltips: the layers above the content."),
 )
 
-/**
- * A single catalog card in the "Components"-grid style: a full-width colored thumbnail (not a
- * small inline icon), a title, and the tile's actual one-line purpose below — mirrors
- * m3.material.io's `.thumb-container` + `.title`/`.description` card anatomy.
- */
-private fun TileSchemaBuilderScope.TileCatalogCard(
-    entry: CatalogEntry,
-    accentIndex: Int,
-    id: String = randomId(),
-) {
-    val (thumbColor, onThumbColor) = catalogThumbAccents[accentIndex % catalogThumbAccents.size]
-    Card(
-        id = id,
-        style = {
-            size(width = weightHorizontally(1f), height = wrapVertically())
-            clip(roundedCornerShape(all = 20))
-            background(color(themeColorSurfaceContainer()))
+private class TileCard(val name: String, val icon: String, val category: String, val summary: String)
+
+private val tileCards: List<TileCard> = tileCatalogEntries.map { entry ->
+    TileCard(
+        name = entry.name,
+        icon = entry.icon,
+        category = tileCatalogData(entry.name)?.category ?: entry.category,
+        summary = (ShowroomEditorialRegistry.find(ShowroomKind.TILE, entry.name)?.summary ?: entry.description).let { full ->
+            if (full.contains(". ")) full.substringBefore(". ") + "." else full
         },
+    )
+}
+
+private val tileCardsByCategory = tileCategories.associate { category -> category.name to tileCards.filter { it.category == category.name } }
+
+private fun categoryKey(name: String) = "tiles_cat_" + name.lowercase().replace(Regex("[^a-z]+"), "_")
+
+private fun TileSchemaBuilderScope.featured(iconName: String, name: String, why: String, tone: HubTone) {
+    ShowroomHubCard(
+        iconName = iconName,
+        title = name,
+        text = why,
+        tone = tone,
         events = {
-            Navigate(
-                trigger = EventTriggers.onClick(),
-                navigatorId = "root",
-                destination = "tileDetails",
-                data = mapOf("event" to entry.name)
-            )
+            Navigate(trigger = EventTriggers.onClick(), navigatorId = "root", destination = ShowroomKind.TILE.destination, data = mapOf("event" to name))
         }
-    ) {
-        Column(
-            style = {
-                size(width = fillHorizontally(), height = wrapVertically())
-            }
-        ) {
-            Box(
-                alignment = alignToCenter(),
-                style = {
-                    size(width = fillHorizontally(), height = fixedVertically(72))
-                    background(color(thumbColor))
-                }
-            ) {
-                Icon(
-                    icon = icon(
-                        name = entry.icon,
-                        size = 30,
-                        color = color(onThumbColor)
-                    )
-                )
-            }
-            Column(
-                style = {
-                    size(width = fillHorizontally(), height = wrapVertically())
-                    padding(horizontal = 12, vertical = 10)
-                },
-                arrangement = arrangeVerticallySpacedBy(4)
-            ) {
-                SimpleText(
-                    text = entry.name,
-                    typography = typographyTitleMedium()
-                )
-                SimpleText(
-                    text = entry.description,
-                    typography = typographyBodyMedium(),
-                    color = color(themeColorOnSurfaceVariant())
-                )
-            }
+    )
+}
+
+private fun EventSchemaBuilderScope.searchTiles() {
+    val ids = tileCategories.map { categoryKey(it.name) + "_grid" }
+    EvaluateData(
+        trigger = EventTriggers.onQueryChanged(),
+        expression = incomingData().isNotBlank(),
+        events = {
+            UpdateTiles(trigger = EventTriggers.onSuccess(), updates = { ids.forEach { update(it, mappedIncomingTileUpdateData("filterChildrenByTerm" to "<||>")) } })
+            UpdateTiles(trigger = EventTriggers.onFailure(), updates = { ids.forEach { update(it, inlineTileUpdateData("filterChildrenByTerm" to null)) } })
         }
+    )
+    UpdateTiles(trigger = EventTriggers.onQueryCleared(), updates = { ids.forEach { update(it, inlineTileUpdateData("filterChildrenByTerm" to null)) } })
+}
+
+private fun EventSchemaBuilderScope.keepSelected(chipId: String) {
+    StartCountdownTimer(
+        trigger = EventTriggers.onUncheck(),
+        timerData = milliseconds(initial = 300, step = 100),
+        events = { patch(EventTriggers.onTimeFinish(), FieldUpdate(chipId, "selected", true)) }
+    )
+}
+
+private fun chooseCategory(selected: Int?): List<FieldUpdate> {
+    val chips = listOf("tiles_chip_all") + tileCategories.map { categoryKey(it.name) + "_chip" }
+    val chipUpdates = chips.mapIndexed { index, id -> FieldUpdate(id, "selected", index == (selected?.plus(1) ?: 0)) }
+    val sectionUpdates = tileCategories.mapIndexed { index, category ->
+        if (selected == null || selected == index) shown(categoryKey(category.name)) else hidden(categoryKey(category.name))
     }
+    val line = if (selected == null) "Category: all, ${tileCards.size} tiles" else tileCategories[selected].let { "Category: ${it.name}, ${tileCardsByCategory.getValue(it.name).size} tiles" }
+    return chipUpdates + sectionUpdates + FieldUpdate("tiles_filter_line", "text", line)
 }
 
 object TilesScreenBuilder : ScreenBuilder {
@@ -218,129 +215,89 @@ object TilesScreenBuilder : ScreenBuilder {
     override fun canBuild(screenId: String) = screenId == "tiles"
 
     override suspend fun RoutingCall.build() = Screen(id = "tiles") {
-        Column(
-            id = "tiles_screen_root",
-            style = {
-                size(width = fillHorizontally(), height = fillVertically())
-                windowInsets(windowInsetsSystemBars())
-                background(color(themeColorSurfaceContainerLowest()))
-                padding(horizontal = 16, top = 16, bottom = 16)
-            },
-            arrangement = arrangeVerticallySpacedBy(16),
-            scrollable = true
-        ) {
-            // Hero: dark card topped by a big overlapping-blob illustration, same DNA as the
-            // colorful collage that sits beside/behind every m3.material.io hero title.
-            Column(
-                id = "tiles_hero",
-                style = {
-                    size(width = fillHorizontally(), height = wrapVertically())
-                    clip(roundedCornerShape(all = 28))
-                    background(color(themeColorInverseSurface()))
-                }
-            ) {
-                Box(
-                    alignment = alignToTopEnd(),
-                    style = {
-                        size(width = fillHorizontally(), height = fixedVertically(140))
-                        background(color(themeColorTertiaryContainer()))
-                    }
-                ) {
-                    UnderConstructionBadge()
-                }
-                Column(
-                    style = {
-                        size(width = fillHorizontally(), height = wrapVertically())
-                        padding(horizontal = 24, top = 20, bottom = 24)
-                    },
-                    arrangement = arrangeVerticallySpacedBy(8)
-                ) {
-                    SimpleText(
-                        text = "Tiles",
-                        typography = typographyDisplayMedium(),
-                        color = color(themeColorInverseOnSurface())
-                    )
-                    SimpleText(
-                        text = "Tiles are the interactive building blocks used to compose any screen: text, " +
-                            "buttons, inputs, layout containers, navigation and progress indicators. Each one " +
-                            "is described on the server as a typed schema and rendered on the client with Compose Multiplatform.",
-                        typography = typographyBodyLarge(),
-                        color = color(themeColorInverseOnSurface())
-                    )
-                }
+        ShowroomHubScaffold(id = "tiles_screen_root") {
+            ShowroomHubHero(
+                eyebrow = "Catalog",
+                iconName = "widgets",
+                title = "Tiles",
+                text = "A tile is one visual building block of a screen. The server describes it as a typed schema and the client renders it with Compose Multiplatform, " +
+                    "so a screen is a tree of tiles and the tree is data. Every page here lets you use the tile, shows a real scenario, and lists its properties and the triggers it fires.",
+            )
+
+            ShowroomHubTitle("Start here", iconName = "flag", tone = HubTone.PRIMARY, description = "Three pages that show what a tile page gives you, one for each thing you do most: act, lay out and collect input.")
+            ShowroomHubCards(basis = 380) {
+                featured("smart_button", "Button", "The reference page. A checkout flow, a button that guards against double taps and every style, with the whole page structure filled in.", HubTone.PRIMARY)
+                featured("view_agenda", "Column", "The layout tile you use everywhere. A team directory filtered as you type, and how arrangement and alignment really work.", HubTone.SECONDARY)
+                featured("edit", "TextField", "Input that cannot get stuck: values that mirror elsewhere, clear and reset, and validation by trigger.", HubTone.TERTIARY)
             }
 
-            SearchBar(
-                id = "tiles_search",
-                placeholder = "Search tiles",
-                style = {
-                    size(width = fillHorizontally(), height = wrapVertically())
-                },
-                events = {
-                    TransformData(
-                        trigger = EventTriggers.onQueryChanged(),
-                        template = mapOf("filterChildrenByTerm" to "<||>"),
+            ShowroomHubTitle("Browse by category", iconName = "search", tone = HubTone.SECONDARY, description = "Pick a category, or search by name, category or what the tile does. Search narrows the cards, and a category with no match disappears.")
+            Column(arrangement = arrangeVerticallySpacedBy(12), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
+                SearchBar(
+                    id = "tiles_search",
+                    placeholder = "Search tiles, for example chip, list or slider",
+                    style = { size(width = fillHorizontally(), height = wrapVertically()) },
+                    events = { searchTiles() }
+                )
+                Row(arrangement = arrangeHorizontallySpacedBy(8), scrollable = true, style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
+                    FilterChip(
+                        id = "tiles_chip_all",
+                        text = "All " + tileCards.size,
+                        selected = true,
                         events = {
-                            UpdateTiles(
-                                trigger = EventTriggers.onSuccess(),
-                                updates = {
-                                    // filterChildrenByTerm only filters DIRECT children, so it must be
-                                    // pushed to every per-category column, not to the outer list.
-                                    tileCatalogEntriesByCategory.keys.forEach { category ->
-                                        update(
-                                            tileId = "tiles_category_$category",
-                                            updateData = incomingTileUpdateData()
-                                        )
-                                    }
+                            patch(EventTriggers.onCheck(), *chooseCategory(null).toTypedArray())
+                            keepSelected("tiles_chip_all")
+                        }
+                    )
+                    tileCategories.forEachIndexed { index, category ->
+                        FilterChip(
+                            id = categoryKey(category.name) + "_chip",
+                            text = category.name + " " + tileCardsByCategory.getValue(category.name).size,
+                            selected = false,
+                            events = {
+                                patch(EventTriggers.onCheck(), *chooseCategory(index).toTypedArray())
+                                keepSelected(categoryKey(category.name) + "_chip")
+                            }
+                        )
+                    }
+                }
+                SimpleText(id = "tiles_filter_line", text = "Category: all, ${tileCards.size} tiles", typography = typographyBodyMedium(), color = color(themeColorOnSurfaceVariant()))
+            }
+
+            Column(style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
+            tileCategories.forEachIndexed { categoryIndex, category ->
+                val cards = tileCardsByCategory.getValue(category.name)
+                Column(id = categoryKey(category.name), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
+                    ShowroomHubCards(id = categoryKey(category.name) + "_grid", basis = 260) {
+                        Column(
+                            searchableTerms = cards.flatMap { listOf(it.name, it.category, it.summary) },
+                            style = { size(width = flexHorizontally(grow = 1f, basis = flexBasisFraction(1f)), height = wrapVertically()); padding(top = 32) }
+                        ) {
+                            ShowroomHubTitle(category.name + " (" + cards.size + ")", category.description, category.icon, HubTone.cycle(categoryIndex))
+                        }
+                        cards.forEach { card ->
+                            ShowroomHubIllustratedCard(
+                                iconName = card.icon,
+                                title = card.name,
+                                text = card.summary,
+                                tone = HubTone.cycle(categoryIndex),
+                                searchableTerms = listOf(card.name, card.category, card.summary),
+                                events = {
+                                    Navigate(trigger = EventTriggers.onClick(), navigatorId = "root", destination = ShowroomKind.TILE.destination, data = mapOf("event" to card.name))
                                 }
                             )
                         }
-                    )
-                }
-            )
-            Column(
-                id = "tiles_catalog_list",
-                style = {
-                    size(width = fillHorizontally(), height = wrapVertically())
-                }
-            ) {
-                tileCatalogEntriesByCategory.entries.forEachIndexed { categoryIndex, (category, entries) ->
-                    Column(
-                        id = "tiles_category_$category",
-                        style = {
-                            size(width = fillHorizontally(), height = wrapVertically())
-                        }
-                    ) {
-                        SimpleText(
-                            text = category,
-                            typography = typographyHeadlineSmall(),
-                            style = {
-                                size(width = fillHorizontally(), height = wrapVertically())
-                                padding(start = 4, top = if (categoryIndex == 0) 0 else 16, bottom = 12)
-                            }
-                        )
-                        // Two cards per row, mirroring the m3.material.io component grid. Each
-                        // row's searchableTerms combines both cards' terms since
-                        // filterChildrenByTerm only inspects direct children of this column.
-                        entries.chunked(2).forEach { pair ->
-                            Row(
-                                searchableTerms = pair.flatMap { listOfNotNull(it.name, it.category) },
-                                style = {
-                                    size(width = fillHorizontally(), height = wrapVertically())
-                                    padding(bottom = 8)
-                                },
-                                arrangement = arrangeHorizontallySpacedBy(8)
-                            ) {
-                                pair.forEachIndexed { pairIndex, entry ->
-                                    TileCatalogCard(
-                                        entry = entry,
-                                        accentIndex = tileCatalogEntries.indexOf(entry) + pairIndex
-                                    )
-                                }
-                            }
-                        }
                     }
                 }
+            }
+
+            }
+
+            ShowroomHubTitle("Next", iconName = "arrow_forward", tone = HubTone.TERTIARY, description = "Tiles describe what is on screen. Events describe what happens, and Style describes how it looks.")
+            ShowroomHubCards(basis = 380) {
+                ShowroomHubCard(iconName = "bolt", tone = HubTone.PRIMARY, title = "Events", text = "The behavior side: chain events, read data and react to triggers.", events = { goToHomeTab("events") })
+                ShowroomHubCard(iconName = "palette", tone = HubTone.SECONDARY, title = "Style", text = "Size, spacing, color, shape and the order the server applies them in.", events = { goToHomeTab("style") })
+                ShowroomHubCard(iconName = "extension", tone = HubTone.TERTIARY, title = "Extend", text = "Add your own tile or event without touching the framework.", events = { goToHomeTab("extend") })
             }
         }
     }

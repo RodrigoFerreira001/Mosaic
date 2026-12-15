@@ -1,5 +1,17 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.home
 
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
+import dev.catbit.mosaic.server.builder.data.plainDataBase
+import dev.catbit.mosaic.server.builder.data.singleAccessMode
+import dev.catbit.mosaic.server.builder.event.EventSchemaBuilderScope
+import dev.catbit.mosaic.server.builder.event.builders.data.EvaluateData
+import dev.catbit.mosaic.server.builder.event.builders.data.GetData
+import dev.catbit.mosaic.server.builder.event.builders.data.UpdateData
+import dev.catbit.mosaic.server.builder.event.builders.data.explicitUpdateData
+import dev.catbit.mosaic.server.builder.event.builders.data.incomingData
+import dev.catbit.mosaic.server.builder.event.builders.data.isEqualsTo
+import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
+import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.core.schemas.triggers.onAdaptiveNavigationItemClick
 import dev.catbit.mosaic.sample.server.dsl.tiles.navigation.AdaptiveNavigation
@@ -18,7 +30,16 @@ import dev.catbit.mosaic.server.builder.placement.alignVerticallyToCenter
 import dev.catbit.mosaic.server.builder.placement.arrangeVerticallySpacedBy
 import dev.catbit.mosaic.server.builder.screen.Screen
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
-import dev.catbit.mosaic.server.builder.tile.builders.buttons.IconButton
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.IconToggleButton
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.Row
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.AdaptiveVisibility
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.widthVisibleFromMedium
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.heightVisibleFromCompact
+import dev.catbit.mosaic.server.builder.tile.builders.image.Image
+import dev.catbit.mosaic.server.builder.event.builders.theme.SetColorMode
+import dev.catbit.mosaic.server.builder.event.builders.theme.colorModeDark
+import dev.catbit.mosaic.server.builder.event.builders.theme.colorModeLight
+import dev.catbit.mosaic.server.builder.placement.arrangeHorizontallySpacedBy
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
 import dev.catbit.mosaic.server.builder.tile.builders.image.Icon
 import dev.catbit.mosaic.server.builder.tile.builders.progress.CircularProgressIndicator
@@ -29,29 +50,103 @@ import dev.catbit.mosaic.server.builder.typography.typographyTitleMedium
 import dev.catbit.mosaic.server.builder.typography.typographyTitleSmall
 import io.ktor.server.routing.RoutingCall
 
+private const val COLOR_MODE_KEY = "color_mode"
+private val colorModeToggleIds = listOf("home_color_mode", "home_color_mode_rail")
+
+private fun EventSchemaBuilderScope.applyColorMode(trigger: EventTrigger, dark: Boolean) {
+    SetColorMode(trigger = trigger, colorMode = if (dark) colorModeDark() else colorModeLight())
+    UpdateTiles(
+        trigger = trigger,
+        updates = { colorModeToggleIds.forEach { update(it, inlineTileUpdateData("checked" to dark)) } }
+    )
+}
+
+private fun EventSchemaBuilderScope.colorModeToggleEvents(otherToggleId: String) {
+    listOf(true, false).forEach { dark ->
+        val trigger = if (dark) EventTriggers.onCheck() else EventTriggers.onUncheck()
+        SetColorMode(trigger = trigger, colorMode = if (dark) colorModeDark() else colorModeLight())
+        UpdateTiles(
+            trigger = trigger,
+            updates = { update(otherToggleId, inlineTileUpdateData("checked" to dark)) }
+        )
+        UpdateData(
+            trigger = trigger,
+            updates = { update(plainDataBase(), explicitUpdateData(COLOR_MODE_KEY, if (dark) "dark" else "light")) }
+        )
+    }
+}
+
+private fun EventSchemaBuilderScope.restoreColorModeEvents() {
+    GetData(
+        trigger = EventTriggers.onScreenStart(),
+        readings = { reading(dataSource = plainDataBase(), accessMode = singleAccessMode(COLOR_MODE_KEY)) },
+        events = {
+            EvaluateData(
+                trigger = EventTriggers.onSuccess(),
+                expression = incomingData().isEqualsTo("dark"),
+                events = {
+                    applyColorMode(EventTriggers.onSuccess(), dark = true)
+                    applyColorMode(EventTriggers.onFailure(), dark = false)
+                }
+            )
+            applyColorMode(EventTriggers.onFailure(), dark = false)
+        }
+    )
+}
+
 object HomeScreenBuilder : ScreenBuilder {
 
     override fun canBuild(screenId: String) = screenId == "home"
 
-    override suspend fun RoutingCall.build() = Screen(id = "home") {
+    override suspend fun RoutingCall.build() = Screen(id = "home", events = { restoreColorModeEvents() }) {
         AdaptiveNavigation(
             id = "home_adaptive_navigation",
             navigatorId = "home",
             startEntryId = "about",
+            primaryAction = {
+                AdaptiveVisibility(
+                    widthVisibility = widthVisibleFromMedium(),
+                    heightVisibility = heightVisibleFromCompact()
+                ) {
+                    Column(alignment = alignHorizontallyToCenter(), arrangement = arrangeVerticallySpacedBy(8)) {
+                        Image(
+                            style = { size(width = wrapHorizontally(), height = fixedVertically(72)) },
+                            resourceName = "mosaic_logo",
+                            contentDescription = "Mosaic logo"
+                        )
+                        IconToggleButton(
+                            id = "home_color_mode_rail",
+                            icon = icon("dark_mode"),
+                            checkedIcon = icon("light_mode"),
+                            checked = false,
+                            events = { colorModeToggleEvents(otherToggleId = "home_color_mode") }
+                        )
+                    }
+                }
+            },
             topBar = {
                 backgroundColor(color(themeColorSurfaceContainerLowest()))
                 title {
-                    SimpleText(
-                        text = "Mosaic",
-                        typography = typographyTitleMedium()
-                    )
+                    Row(
+                        alignment = alignVerticallyToCenter(),
+                        arrangement = arrangeHorizontallySpacedBy(10)
+                    ) {
+                        Image(
+                            style = {
+                                size(width = wrapHorizontally(), height = fixedVertically(36))
+                            },
+                            resourceName = "mosaic_logo",
+                            contentDescription = "Mosaic logo"
+                        )
+                    }
                 }
                 actions {
-                    IconButton(
-                        icon = icon("search"),
-                        events = {
-
-                        }
+                    IconToggleButton(
+                        id = "home_color_mode",
+                        icon = icon("dark_mode"),
+                        checkedIcon = icon("light_mode"),
+                        checked = false,
+                        events = { colorModeToggleEvents(otherToggleId = "home_color_mode_rail") }
                     )
                 }
             },
