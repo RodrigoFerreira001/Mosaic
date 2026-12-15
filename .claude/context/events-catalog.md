@@ -61,7 +61,7 @@ EvaluateData(
 
 **Triggers fired:** `OnSuccess` (expression is `true`, `incomingData` forwarded unchanged), `OnFailure` (expression is `false`, `incomingData` forwarded — or evaluation threw, in which case the `Throwable` is passed instead and the error is logged).
 
-**Notes:** an operation applied to a value of the wrong runtime type (e.g. `isBiggerThan` on a `String`) evaluates to `false`, it never throws. `incomingData` is read by any `incomingData()` leaf and always forwarded downstream regardless of which branch fires.
+**Notes:** an operation applied to a value of the wrong runtime type (e.g. `isBiggerThan` on a `String`) evaluates to `false`, it never throws. The date operations (`isWeekend`, `isWeekday`, `isBefore`, `isAfter`, `isEqualTo(dateTime)`) read the value as a `LocalDateTime` or as an ISO-8601 local date-time string such as `2026-12-14T10:30:00`; any other text is `false`. `incomingData` is read by any `incomingData()` leaf and always forwarded downstream regardless of which branch fires.
 
 ### `GetData`
 
@@ -86,9 +86,9 @@ GetData(
 )
 ```
 
-**Triggers fired:** `OnStart` (before any reading runs), `OnSuccess` (all readings resolved, assembled result as incoming data), `OnFailure` (aborts on the first problem — a `Single` reading resolving to `null`, a missing `Batch` id with `allowMissingData = false`, or a database error).
+**Triggers fired:** `OnStart` (before any reading runs), `OnSuccess` (all readings resolved, assembled result as incoming data), `OnFailure` (aborts on the first problem — a `Single` reading resolving to `null`, a missing `Batch` id with `allowMissingData = false`, or a `Full` database read error — a failed `Single`/`Batch` database read is treated as a missing value).
 
-**Notes:** result shape depends on the mix of access modes — `Full`, and `Batch` without `unwrapValuesToList`, produce a map keyed by data id; `Batch` with `unwrapValuesToList` produces a list; with only `Single` readings, one reading emits the bare value and several emit a list. A map result wins over a list result when the two mix. `incomingData` not consumed.
+**Notes:** result shape depends on the mix of access modes — `Full`, and `Batch` without `unwrapValuesToList`, produce a map keyed by data id; `Batch` with `unwrapValuesToList` produces a list; with only `Single` readings, one reading emits the bare value and several emit a list. A map result wins over a list result when the two mix. A `Tile` source resolves through its `dataKey`; the id in the access mode only names the entry in the result, and an empty `TextField` exposes nothing, so it reads as missing. `incomingData` not consumed.
 
 ### `ProcessData`
 
@@ -107,7 +107,7 @@ ProcessData(trigger = EventTriggers.onSuccess(), processWith = "EVENT_RUNNER")
 
 **Triggers fired:** `OnSuccess` (processor returned successfully, no data forwarded), `OnFailure` (processor returned failure — `Throwable` as incoming data; or no processor registered under `processWith`; or `incomingData` was `null` — no data in either of those two cases).
 
-**Notes:** `incomingData` is **required** — the event fails immediately if it's `null`, without even looking up the processor.
+**Notes:** `incomingData` is **required** — the event fails immediately if it's `null`, without even looking up the processor. The framework registers one processor, `EVENT_RUNNER`, which decodes `incomingData` as an event (a map) or a list of events and runs them inline, without trigger matching; a map that is not a valid event makes it fail with the decoding exception, and a value that is neither a map nor a list is accepted and ignored (`OnSuccess` still fires).
 
 ### `RemoveData`
 
@@ -177,7 +177,7 @@ TransformData(
 
 **Triggers fired:** `OnSuccess` (template applied, transformed value as incoming data), `OnFailure` (applying the template threw — `Throwable` as incoming data, error logged).
 
-**Notes:** `incomingData` is the input the template is applied to — required for the placeholders to resolve against anything. There are two DSL overloads: one taking a literal `template` value, another taking `eventTemplate` (an `EventSchemaBuilderScope` block) — used when the template itself needs to be built from nested event-builder helpers rather than a plain literal. **`applyPerItem`:** turns one template into a list of results — e.g. a list of file paths into a list of `DeleteFiles` events (`eventTemplate = { DeleteFiles(trigger = EventTriggers.inline(), target = singleFile("<||>")) }`) that `ProcessData(processWith = "EVENT_RUNNER")` then runs.
+**Notes:** `incomingData` is the input the template is applied to — required for the placeholders to resolve against anything. There are two DSL overloads: one taking a literal `template` value, another taking `eventTemplate` (an `EventSchemaBuilderScope` block) — used when the template itself needs to be built from nested event-builder helpers rather than a plain literal. Placeholders: `<|path|>` keeps the native type when it is the whole template string; `</path/>` always yields a string; text around a placeholder yields a string. A path uses dots for map keys and `[n]` for list items, and an empty path is the whole value. A missing key, a key step on a non-map, an index step on a non-list, an index out of range, an invalid index, or a null resolved inside surrounding text throws and fires `OnFailure`. **`applyPerItem`:** turns one template into a list of results — e.g. a list of file paths into a list of `DeleteFiles` events (`eventTemplate = { DeleteFiles(trigger = EventTriggers.inline(), target = singleFile("<||>")) }`) that `ProcessData(processWith = "EVENT_RUNNER")` then runs.
 
 ### `UpdateData`
 
@@ -206,7 +206,7 @@ UpdateData(
 
 **Triggers fired:** `OnSuccess` (every write completed, no data forwarded), `OnFailure` (at least one database write failed — fired once at the end, after every write was attempted, each failure logged).
 
-**Notes:** in-memory data holders accept `null` (clears the entry); the local databases **don't support `null` yet** — entries resolving to `null` are silently skipped there instead of written. Updates targeting navigation data, a tile, or an inline source are silently ignored. `incoming*` variants are the only ones that read `incomingData`. Explicit variants are the only way to write a value that is itself a map/record intact under one key — the other variants would spread its keys instead.
+**Notes:** in-memory data holders accept `null` (stored as a `null` entry: a `Single` read reports it missing, a `Full` read lists it as `null`); the local databases **don't support `null` yet** — entries resolving to `null` are silently skipped there instead of written. Updates targeting navigation data, a tile, or an inline source are silently ignored. `incoming*` variants are the only ones that read `incomingData`. Explicit variants are the only way to write a value that is itself a map/record intact under one key — the other variants would spread its keys instead.
 
 ## Event orchestration
 
@@ -230,11 +230,11 @@ RunEvents(trigger = EventTriggers.onClick()) {
 
 **Triggers fired:** `OnSuccess` (every event in the list ran without throwing, no data forwarded), `OnFailure` (at least one threw — fired once at the end, after all were attempted, each failure logged).
 
-**Notes:** unlike every other event in this catalog, `RunEvents.events` is not filtered by trigger before running — every entry runs, unconditionally, in order. Each one is run guarded, so one failing event doesn't stop the rest.
+**Notes:** unlike every other event in this catalog, `RunEvents.events` is not filtered by trigger before running — every entry runs, unconditionally, in order. Each one is run guarded, so one failing event doesn't stop the rest. The event manager already catches and logs whatever a built-in event throws, so with built-in events `OnFailure` effectively never fires. An entry that itself declares `OnSuccess` or `OnFailure` runs **twice**: once in the list with the incoming data, and once more when `RunEvents` fires that trigger, without data — declare entries with `EventTriggers.inline()`.
 
 ### `RunCancellableEvents`
 
-Runs this event's own `events` list inside a cancellable coroutine job, registered in the client's `CancellableEventsHolder` under `cancellableEventId`. A later `CancelEvents` carrying the same id stops the job mid-flight.
+Runs this event's own `events` list inside a cancellable coroutine job, registered in the client's `CancellableEventsHolder` under `cancellableEventId`. A later `CancelEvents` carrying the same id stops the job mid-flight. Starting a new job under an id that is still running cancels the previous one first, so the id always refers to the latest job.
 
 **Parameters:**
 
@@ -251,7 +251,7 @@ RunCancellableEvents(trigger = EventTriggers.onDisplay(), cancellableEventId = "
 
 **Triggers fired:** `OnSuccess` (as soon as the job is **registered**, not when the events finish — fire-and-forget), `OnFailure` (`events` is `null`, nothing to run).
 
-**Notes:** same "events is the payload, not a chain" behavior as `RunEvents`. Runs in its own coroutine scope, so this event returns immediately after registering the job — it never waits for the wrapped events to complete.
+**Notes:** same "events is the payload, not a chain" behavior as `RunEvents`. Runs in its own coroutine scope, so this event returns immediately after registering the job — it never waits for the wrapped events to complete. An entry that declares `OnSuccess` runs **twice** (at registration without data, and inside the job) — declare entries with `EventTriggers.inline()`. Its own `incomingData` is forwarded to the wrapped events.
 
 ### `CancelEvents`
 
@@ -311,7 +311,7 @@ UpdateEvents(
 )
 ```
 
-**Triggers fired:** `OnSuccess` (every update applied, no data forwarded), `OnFailure` (at least one update failed, typically because no event carries that id — fired once at the end, after all updates were attempted).
+**Triggers fired:** `OnSuccess` (every update applied, no data forwarded), `OnFailure` (at least one update failed — no event carries that id, or the patch produced an event that cannot be decoded (wrong value type) — fired once at the end, after all updates were attempted).
 
 **Notes:** `data` is merged into the target event's own parameters as a shallow JSON patch, the same mechanism `UpdateTiles` uses on tiles. All updates are attempted regardless of earlier failures. `incomingData` not consumed. This is also how infinite-scroll pagination advances the page: a `SendNetworkRequest`'s own `url` gets rewritten to the next page from inside its own success response — see `skill/mosaic-server/SKILL.md` §9.
 
@@ -336,7 +336,7 @@ DeleteFiles(trigger = EventTriggers.onClick(), target = multipleFiles(listOf("a.
 
 **Triggers fired:** `OnSuccess` (every deletion completed, no data forwarded), `OnFailure` (at least one deletion failed — fired once, after all were attempted; the first `Throwable` as incoming data, every error logged).
 
-**Notes:** `incomingData` not consumed. With `multipleFiles` every file is attempted even after one fails. To delete a list only known at runtime (e.g. the result of `ListFiles`), build one `DeleteFiles` per item with `TransformData(applyPerItem = true)` and run them with `ProcessData(processWith = "EVENT_RUNNER")` — see `ListFiles`.
+**Notes:** `incomingData` not consumed. With `multipleFiles` every file is attempted even after one fails. A file that does not exist counts as a failure (`NoSuchElementException`). To delete a list only known at runtime (e.g. the result of `ListFiles`), build one `DeleteFiles` per item with `TransformData(applyPerItem = true)` and run them with `ProcessData(processWith = "EVENT_RUNNER")` — see `ListFiles`. The local database files (`<applicationId>_database.*`) are protected: targeting one fails with a `ProtectedFileException`, and deleting the root (`""` or `/`) deletes the other files and skips them.
 
 ### `GetFile`
 
@@ -360,7 +360,7 @@ GetFile(
 
 **Triggers fired:** `OnSuccess` (content in the chosen shape as incoming data), `OnFailure` (read failed, no file exists under `fileName` — `NoSuchElementException` — or `MapObject` decoding failed; `Throwable` as incoming data, logged).
 
-**Notes:** `incomingData` not consumed.
+**Notes:** `incomingData` not consumed. The local database files (`<applicationId>_database.*`) are protected: reading one fails with a `ProtectedFileException`.
 
 ### `ListFiles`
 
@@ -385,7 +385,7 @@ ListFiles(
 
 **Triggers fired:** `OnSuccess` (the directory holds files — `List<String>` of paths as incoming data), `OnEmptyDir` (the directory exists but holds no files — no data), `OnFailure` (the directory doesn't exist — `DirNotFoundException` — or listing failed; `Throwable` as incoming data, logged).
 
-**Notes:** `incomingData` not consumed. Returned paths are relative to the storage root, so they can be passed directly to `GetFile`/`DeleteFiles` as file names. Typical use: after `DownloadFileToDisk` fires `OnInsufficientDiskSpace`, list the cached files to let the user pick what to clear. To delete all of them at once: `ListFiles` → `TransformData(applyPerItem = true, eventTemplate = { DeleteFiles(trigger = EventTriggers.inline(), target = singleFile("<||>")) })` → `ProcessData(processWith = "EVENT_RUNNER")`.
+**Notes:** `incomingData` not consumed. Returned paths are relative to the storage root, so they can be passed directly to `GetFile`/`DeleteFiles` as file names. The paths are sorted alphabetically, and an empty `directory` or `/` lists the storage root. A directory that only holds subdirectories fires `OnEmptyDir`. Typical use: after `DownloadFileToDisk` fires `OnInsufficientDiskSpace`, list the cached files to let the user pick what to clear. To delete all of them at once: `ListFiles` → `TransformData(applyPerItem = true, eventTemplate = { DeleteFiles(trigger = EventTriggers.inline(), target = singleFile("<||>")) })` → `ProcessData(processWith = "EVENT_RUNNER")`. The local database files (`<applicationId>_database.*`) are never listed.
 
 ### `OpenFilePicker`
 
@@ -411,7 +411,7 @@ OpenFilePicker(
 
 **Triggers fired:** `OnSuccess` (file picked and read, content as incoming data), `OnCancelled` (user dismissed the picker without choosing, no data), `OnFailure` (`MapObject` decoding failed, or the picker itself threw — `Throwable` as incoming data).
 
-**Notes:** default `outputType` is `platformFile()` here, but `arrayOfBytes()` on `GetFile` — the two events share the `FileOutputType` enum but not its default. `incomingData` not consumed.
+**Notes:** on the web `fileType` reaches the browser as its accept list and the chosen file is not checked again. Default `outputType` is `platformFile()` here, but `arrayOfBytes()` on `GetFile` — the two events share the `FileOutputType` enum but not its default. `incomingData` not consumed.
 
 ### `SaveFile`
 
@@ -435,7 +435,7 @@ SaveFile(
 
 **Triggers fired:** `OnSuccess` (written, no data forwarded), `OnFailure` — three distinct causes, all logged: `incomingData` missing or not a `ByteArray` (`IllegalArgumentException`), `overrideIfExists = false` and the file already exists (`IllegalStateException`), or the write itself failed (its own `Throwable`).
 
-**Notes:** `incomingData` is **required** and must be a `ByteArray` — this is the only way content reaches the event, there's no literal-content parameter.
+**Notes:** `incomingData` is **required** and must be a `ByteArray` — this is the only way content reaches the event, there's no literal-content parameter. A blank `fileName` fails with an `IllegalArgumentException`. The local database files (`<applicationId>_database.*`) are protected: writing to one fails with a `ProtectedFileException`.
 
 ## Image
 
@@ -555,7 +555,7 @@ Navigate(
 )
 ```
 
-**Triggers fired:** `OnSuccess` (navigation performed, no data forwarded), `OnFailure` (no navigator registered under `navigatorId`, or the navigator refused the navigation — no data, logged).
+**Triggers fired:** `OnSuccess` (navigation performed, no data forwarded), `OnFailure` (no navigator registered under `navigatorId`, or the navigator's graph does not declare `destination` — nothing is pushed, no data, logged).
 
 **Notes:** navigation arguments the destination receives are `incomingData` merged with `data`, `data` winning on key collision — only map-shaped `incomingData` contributes, and `null` values are dropped from both sides (navigation arguments are never `null`). The destination's `GetScreen`/`RefreshScreen` sends them as query parameters of its request, so values for the next screen go here and are not staged beforehand.
 
@@ -574,7 +574,7 @@ Pops the back stack of the graph registered under `navigatorId`, going back one 
 NavigateUp(trigger = EventTriggers.onClick(), navigatorId = "root")
 ```
 
-**Triggers fired:** `OnSuccess` (entry popped, no data forwarded), `OnFailure` (no navigator registered, or nothing to pop — no data, logged).
+**Triggers fired:** `OnSuccess` (entry popped, no data forwarded), `OnFailure` (no navigator registered, or its back stack has a single entry (the last entry is never popped) — nothing is popped, no data, logged).
 
 **Notes:** `incomingData` not consumed.
 
@@ -600,7 +600,7 @@ NavigateClearingStack(
 )
 ```
 
-**Triggers fired:** `OnSuccess` (navigation performed, no data forwarded), `OnFailure` (no navigator registered, or refused — no data, logged).
+**Triggers fired:** `OnSuccess` (navigation performed, no data forwarded), `OnFailure` (no navigator registered, or the destination is not declared by the graph — nothing is pushed, no data, logged).
 
 **Notes:** the only one of the 3 navigation events with `launchSingleTop`. Same `incomingData`+`data` merge rule as `Navigate`. The destination's `GetScreen`/`RefreshScreen` sends them as query parameters of its request, so values for the next screen go here and are not staged beforehand.
 
@@ -614,7 +614,7 @@ Downloads `url` and hands the result to the platform's own download destination 
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `url` | `String` | required | Endpoint to download from. |
+| `url` | `String?` | `null` | Endpoint — falls back to the URL staged in `NetworkParametersHolder` (see `SetIncomingDataToNetworkParamsHolderUrl`) when omitted; with neither, fails with `MissingRequestUrlException`. |
 | `method` | `HttpMethod` | required | HTTP method — `httpGet()`, `httpPost()`, `httpPut()`, `httpDelete()`, `httpPatch()`, `httpHead()`, `httpOptions()`, `httpTrace()`, `httpQuery()`. |
 | `body` | `AnySerializable?` | `null` | Request body. |
 | `headers` | `Map<String, String>?` | `null` | Request headers. |
@@ -645,7 +645,7 @@ Downloads `url` into the client's own private file storage under `targetFileName
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `url` | `String` | required | Endpoint to download from. |
+| `url` | `String?` | `null` | Endpoint — falls back to the URL staged in `NetworkParametersHolder` (see `SetIncomingDataToNetworkParamsHolderUrl`) when omitted; with neither, fails with `MissingRequestUrlException`. |
 | `method` | `HttpMethod` | required | HTTP method — `httpGet()`, `httpPost()`, `httpPut()`, `httpDelete()`, `httpPatch()`, `httpHead()`, `httpOptions()`, `httpTrace()`, `httpQuery()`. |
 | `body` | `AnySerializable?` | `null` | Request body. |
 | `headers` | `Map<String, String>?` | `null` | Request headers. |
@@ -674,7 +674,7 @@ Downloads `url` without touching the filesystem, keeping the content in memory.
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `url` | `String` | required | Endpoint to download from. |
+| `url` | `String?` | `null` | Endpoint — falls back to the URL staged in `NetworkParametersHolder` (see `SetIncomingDataToNetworkParamsHolderUrl`) when omitted; with neither, fails with `MissingRequestUrlException`. |
 | `method` | `HttpMethod` | required | HTTP method — `httpGet()`, `httpPost()`, `httpPut()`, `httpDelete()`, `httpPatch()`, `httpHead()`, `httpOptions()`, `httpTrace()`, `httpQuery()`. |
 | `body` | `AnySerializable?` | `null` | Request body. |
 | `headers` | `Map<String, String>?` | `null` | Request headers. |
@@ -689,7 +689,7 @@ DownloadFileToMemory(
 )
 ```
 
-**Triggers fired:** `OnStart`, `OnDownloadProgress` (progress as incoming data), then `OnDownloadFinish` + `OnSuccess` (both carrying the total byte count, not a file name) or `OnDownloadFailure` + `OnFailure` (both carrying the `Throwable`, logged).
+**Triggers fired:** `OnStart`, `OnDownloadProgress` (progress as incoming data), then `OnDownloadFinish` + `OnSuccess` (both carrying the downloaded content as a `ByteArray`, not a file name) or `OnDownloadFailure` + `OnFailure` (both carrying the `Throwable`, logged).
 
 **Notes:** the only download event that never touches the filesystem. `incomingData` not consumed. **Timeouts:** same as `UploadFile` — set `timeouts` for large files; on the web only `requestTimeoutMillis` applies, and without it the transfer has no timeout.
 
@@ -701,7 +701,7 @@ Sends an HTTP request to `url` and emits the response downstream — the general
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `url` | `String` | required | Endpoint. |
+| `url` | `String?` | `null` | Endpoint — falls back to the URL staged in `NetworkParametersHolder` (see `SetIncomingDataToNetworkParamsHolderUrl`) when omitted; with neither, fails with `MissingRequestUrlException`. |
 | `method` | `HttpMethod` | required | HTTP method — `httpGet()`, `httpPost()`, `httpPut()`, `httpDelete()`, `httpPatch()`, `httpHead()`, `httpOptions()`, `httpTrace()`, `httpQuery()`. |
 | `body` | `AnySerializable?` | `null` | Request body. |
 | `headers` | `Map<String, String>?` | `null` | Request headers. |
@@ -778,7 +778,7 @@ SetIncomingDataToNetworkParamsHolderUrl(trigger = EventTriggers.onSuccess())
 
 **Triggers fired:** `OnSuccess` (stored, no data forwarded), `OnFailure` (`incomingData` missing or not a `String` — logged).
 
-**Notes:** `UploadFile` is the primary consumer of this one — it's the only network event whose `url` field is nullable, precisely so it can be fed from here instead of a schema literal.
+**Notes:** the next network event whose own `url` is `null` (`SendNetworkRequest`, `DownloadFile`, `DownloadFileToDisk`, `DownloadFileToMemory`, `UploadFile`) uses the staged URL, and one with its own `url` ignores it. With no URL anywhere the event fails with `MissingRequestUrlException`. No data is forwarded after staging, so a `PlatformFile` has to be read again (for example with `GetFile`) before an `UploadFile`.
 
 ### `UploadFile`
 
@@ -788,7 +788,7 @@ Uploads the file carried in the event's `incomingData` to `url`, reporting progr
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `url` | `String?` | `null` | Endpoint — falls back to `NetworkParametersHolder` (see `SetIncomingDataToNetworkParamsHolderUrl`) when omitted. |
+| `url` | `String?` | `null` | Endpoint — falls back to the URL staged in `NetworkParametersHolder` (see `SetIncomingDataToNetworkParamsHolderUrl`) when omitted; with neither, fails with `MissingRequestUrlException`. |
 | `method` | `HttpMethod` | `httpPut()` | HTTP method — the only networking event with a non-required default here. |
 | `headers` | `Map<String, String>?` | `null` | Request headers. |
 | `contentType` | `String?` | `null` | Content type of the uploaded file. |
@@ -840,7 +840,7 @@ DisplayBottomSheet(
 
 **Triggers fired:** `OnSuccess` (added, no data forwarded), `OnFailure` (couldn't be added — typically `bottomSheetId` already in use — `Throwable` as incoming data), `OnDisplay` (fires once, when the sheet actually enters composition on screen — later than `OnSuccess`, which fires as soon as it's registered).
 
-**Notes:** `incomingData` not consumed.
+**Notes:** `incomingData` not consumed. The id is unique per kind: while an overlay of this kind is open or still closing under it, a new display fires `OnFailure` (`OverlayAlreadyAddedException`: `Overlay <id> already added`); a dialog, a bottom sheet and a modal bottom sheet can use the same id at once, each closed by its own Dismiss. An overlay the user closes by gesture, scrim or back is removed with no dismiss event.
 
 ### `DismissBottomSheet`
 
@@ -859,7 +859,7 @@ DismissBottomSheet(trigger = EventTriggers.onClick(), bottomSheetId = "filters")
 
 **Triggers fired:** `OnSuccess` (dismissed, no data forwarded), `OnFailure` (no sheet showing under that id — `Throwable` as incoming data).
 
-**Notes:** dismissal here starts the two-phase animation handshake described in `architecture.md` §5 — the overlay isn't actually gone from the tree the instant this event succeeds.
+**Notes:** dismissal here starts the two-phase animation handshake described in `architecture.md` §5 — the overlay isn't actually gone from the tree the instant this event succeeds. Only an overlay of this event's own kind is found: the id of a dialog, or of the other kind of sheet, fires `OnFailure` (`Overlay <id> not exists`) and leaves that overlay open. Dismissing an overlay that is already closing still succeeds; an overlay the user closed by gesture, scrim or back is removed with no event, so a later dismiss fires `OnFailure` too.
 
 ### `DisplayModalBottomSheet`
 
@@ -890,7 +890,7 @@ DisplayModalBottomSheet(
 
 **Triggers fired:** `OnSuccess` (added, no data forwarded), `OnFailure` (couldn't be added, typically `modalBottomSheetId` already in use — `Throwable` as incoming data), `OnDisplay` (fires once, when the sheet actually enters composition on screen — later than `OnSuccess`, which fires as soon as it's registered).
 
-**Notes:** `incomingData` not consumed.
+**Notes:** `incomingData` not consumed. The id is unique per kind: while an overlay of this kind is open or still closing under it, a new display fires `OnFailure` (`OverlayAlreadyAddedException`: `Overlay <id> already added`); a dialog, a bottom sheet and a modal bottom sheet can use the same id at once, each closed by its own Dismiss. An overlay the user closes by gesture, scrim or back is removed with no dismiss event.
 
 ### `DismissModalBottomSheet`
 
@@ -909,7 +909,7 @@ DismissModalBottomSheet(trigger = EventTriggers.onClick(), modalBottomSheetId = 
 
 **Triggers fired:** `OnSuccess` (dismissed, no data forwarded), `OnFailure` (nothing showing under that id — `Throwable` as incoming data).
 
-**Notes:** same two-phase dismissal handshake as `DismissBottomSheet`.
+**Notes:** same two-phase dismissal handshake as `DismissBottomSheet`. Only an overlay of this event's own kind is found: the id of a dialog, or of the other kind of sheet, fires `OnFailure` (`Overlay <id> not exists`) and leaves that overlay open. Dismissing an overlay that is already closing still succeeds; an overlay the user closed by gesture, scrim or back is removed with no event, so a later dismiss fires `OnFailure` too.
 
 ### `DisplayDialog`
 
@@ -938,7 +938,7 @@ DisplayDialog(
 
 **Triggers fired:** `OnSuccess` (added, no data forwarded), `OnFailure` (couldn't be added, typically `dialogId` already in use — `Throwable` as incoming data), `OnDisplay` (fires once, when the dialog actually enters composition on screen — later than `OnSuccess`, which fires as soon as it's registered).
 
-**Notes:** `incomingData` not consumed. Unlike the two bottom sheet variants, `Dialog`'s dismissal has **no exit animation to wait for** — its two-phase handshake resolves instantly (see `architecture.md` §5).
+**Notes:** `incomingData` not consumed. Unlike the two bottom sheet variants, `Dialog`'s dismissal has **no exit animation to wait for** — its two-phase handshake resolves instantly (see `architecture.md` §5). The id is unique per kind: while an overlay of this kind is open or still closing under it, a new display fires `OnFailure` (`OverlayAlreadyAddedException`: `Overlay <id> already added`); a dialog, a bottom sheet and a modal bottom sheet can use the same id at once, each closed by its own Dismiss. An overlay the user closes by gesture, scrim or back is removed with no dismiss event.
 
 ### `DismissDialog`
 
@@ -957,7 +957,7 @@ DismissDialog(trigger = EventTriggers.onClick(), dialogId = "confirm_delete")
 
 **Triggers fired:** `OnSuccess` (dismissed, no data forwarded), `OnFailure` (nothing showing under that id — `Throwable` as incoming data).
 
-**Notes:** `incomingData` not consumed.
+**Notes:** `incomingData` not consumed. Only an overlay of this event's own kind is found: the id of a dialog, or of the other kind of sheet, fires `OnFailure` (`Overlay <id> not exists`) and leaves that overlay open. Dismissing an overlay that is already closing still succeeds; an overlay the user closed by gesture, scrim or back is removed with no event, so a later dismiss fires `OnFailure` too.
 
 ### `DisplayNavigationDrawer`
 
@@ -1381,7 +1381,7 @@ Appends `tiles` as children of the grouping tile identified by `groupingTileId`,
 |---|---|---|---|
 | `groupingTileId` | `String` | required | Target container tile. |
 | `tiles` | `List<TileSchema>` | required | Tiles to insert. |
-| `position` | `InsertionPosition` — `insertAtStart()`, `insertAtEnd()`, `insertBeforeTile(id)`, `insertAfterTile(id)`, `insertAtIndex(i)` | required | Where to insert. |
+| `position` | `InsertionPosition` — `insertAtStart()`, `insertAtEnd()`, `insertBeforeTile(id)`, `insertAfterTile(id)`, `insertAtIndex(i)` | `insertAtEnd()` | Where to insert. A reference id that is not a child, or an index past the end, inserts at the end; a negative index inserts at the start. |
 
 **DSL example:**
 ```kotlin
@@ -1393,13 +1393,13 @@ AddTiles(
 )
 ```
 
-**Triggers fired:** `OnSuccess` (added, no data forwarded), `OnFailure` (no grouping tile carries `groupingTileId`, or it can't hold children — `Throwable` as incoming data, logged).
+**Triggers fired:** `OnSuccess` (added, no data forwarded), `OnFailure` (no grouping tile carries `groupingTileId` — `Throwable` as incoming data, logged). A tile with no children list (text, button) is not a failure: nothing is inserted and `OnSuccess` still fires.
 
 **Notes:** `incomingData` not consumed. `tiles` is a DSL block, but it's evaluated exactly once, when the screen is built server-side — any `id`/`randomId()` calls inside it resolve to fixed values baked into the served schema. If this same `AddTiles` fires more than once (e.g. a repeatable trigger like `onScrollThresholdReached` firing again after the list grows), it re-inserts the *same* ids, which crashes list renderers that key by id (`LazyColumn`/`LazyRow`). For pagination that needs to fire repeatedly, fetch each page over the network instead (fresh ids generated per response) rather than relying on a single static `AddTiles`, or disable further firing after one page (e.g. patch the source tile's `scrollThreshold` to `null` via `UpdateTiles` once the list is exhausted).
 
 ### `CheckIfTileContainsChildren`
 
-Tests whether the grouping tile identified by `groupingTileId` currently holds every child listed in `childrenIds`.
+Tests whether the grouping tile identified by `groupingTileId` currently has every id listed in `childrenIds` among its direct children.
 
 **Parameters:**
 
@@ -1417,9 +1417,9 @@ CheckIfTileContainsChildren(
 )
 ```
 
-**Triggers fired:** `OnSuccess` (all listed children present, no data), `OnFailure` (at least one missing, or no grouping tile carries `groupingTileId` — no data in either case, so the two failure causes are indistinguishable downstream).
+**Triggers fired:** `OnSuccess` (every listed id is a direct child, no data), `OnFailure` (at least one listed id is not a direct child, no grouping tile carries `groupingTileId`, or the tile has no children list — no data in any case, so the causes are indistinguishable downstream).
 
-**Notes:** `incomingData` not consumed.
+**Notes:** `incomingData` not consumed. Only direct children count: the id of a nested tile does not match. Children that are not listed are ignored, so this tests "contains all", not "contains exactly". An empty `childrenIds` succeeds on any container, even an empty one, and fails on a tile with no children list.
 
 ### `GetTileChildrenCount`
 
@@ -1457,7 +1457,7 @@ ReloadLazyTiles(trigger = EventTriggers.onClick(), lazyTileId = "recommendations
 
 **Triggers fired:** `OnSuccess` (signal reached the tile, no data forwarded), `OnFailure` (no tile with `lazyTileId` currently mounted — `Throwable` as incoming data).
 
-**Notes:** `incomingData` not consumed. `OnSuccess` here reports the reset signal reaching the tile, **not** the outcome of the reload that follows — that arrives later through the `LazyTiles` tile's own `OnLoadTilesSuccess`/`OnLoadTilesFailure` triggers, not through this event.
+**Notes:** `incomingData` not consumed. `OnSuccess` here reports the reset signal reaching the tile, **not** the outcome of the reload that follows — that arrives later through the `LazyTiles` tile's own `OnLoadTilesSuccess`/`OnLoadTilesFailure` triggers, not through this event. A tile that exists but is not a `LazyTiles` ignores the signal and `OnSuccess` still fires.
 
 ### `RemoveTiles`
 
@@ -1529,7 +1529,7 @@ UpdateTiles(
 )
 ```
 
-**Triggers fired:** `OnSuccess` (every update applied, no data forwarded), `OnFailure` (at least one update failed — no tile carries that id, a `Mapped` template threw, or an `Incoming` update got non-map `incomingData` — fired once at the end, each failure logged).
+**Triggers fired:** `OnSuccess` (every update applied, no data forwarded), `OnFailure` (at least one update failed — no tile carries that id, a `Mapped` template threw, an `Incoming` update got non-map `incomingData`, or the patch produced a tile that cannot be decoded (wrong value type, the tile keeps its previous state) — fired once at the end, each failure logged).
 
 **Notes:** the merge is per-field — only listed fields change, and `style` is merged (not replaced wholesale) the same way the rest of the tile is. All updates are attempted regardless of earlier failures.
 
