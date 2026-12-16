@@ -51,8 +51,7 @@ object StartTimeLoopEventDetailBuilder : EventDetailBuilder {
                     }
                 )
 
-                // Stop it later, e.g. when the screen is torn down:
-                CancelEvents(trigger = EventTriggers.onDisplayLeave(), cancellableEventId = "pollingLoop")
+                CancelEvents(trigger = EventTriggers.onClick(), cancellableEventId = "pollingLoop")
                 """,
             related = listOf(
             eventRelation("StartCountdownTimer"),

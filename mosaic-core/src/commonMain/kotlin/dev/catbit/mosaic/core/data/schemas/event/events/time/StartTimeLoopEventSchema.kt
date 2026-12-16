@@ -17,6 +17,8 @@ import kotlinx.serialization.Serializable
  * The event returns as soon as the loop is launched, so the chain continues while it keeps
  * running. The loop runs forever by design: to be able to stop it, launch it from inside a
  * `RunCancellableEvents` and cancel that id with `CancelEvents`.
+ * A plain loop stops with the screen; inside a `RunCancellableEvents` it keeps running after the screen
+ * is left until a `CancelEvents` stops it.
  *
  * **incomingData consumed:** not used.
  *

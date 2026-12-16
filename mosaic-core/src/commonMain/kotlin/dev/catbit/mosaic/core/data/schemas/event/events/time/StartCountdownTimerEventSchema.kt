@@ -19,6 +19,12 @@ import kotlinx.serialization.Serializable
  * keeps running in the background. It stops on its own when the countdown ends; to stop it
  * early, launch it from inside a `RunCancellableEvents` and cancel that id with `CancelEvents`.
  *
+ * The first tick fires at once with `initial`, the last tick is `step` (never 0) and
+ * `OnTimeFinish` fires one step after it. `step` must be at least 1: `0` makes the client throw when
+ * the countdown starts. A plain countdown stops with the screen; inside a `RunCancellableEvents` it
+ * keeps running after the screen is left and still fires `OnTimeFinish`, while a cancelled one fires
+ * no `OnTimeFinish`.
+ *
  * **incomingData consumed:** not used.
  *
  * **Triggers fired:**

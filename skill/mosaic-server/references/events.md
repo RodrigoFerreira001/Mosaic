@@ -1571,7 +1571,7 @@ StartCountdownTimer(trigger = EventTriggers.onDisplay(), timerData = seconds(ini
 
 **Triggers fired:** `OnCountdownTimerTick` (once per tick, remaining amount as incoming data), `OnTimeFinish` (once, after the last tick, no data). **Neither success nor failure is reported.**
 
-**Notes:** the event returns immediately after launching the countdown — the chain continues while the timer runs in the background. It stops on its own when the countdown ends; to stop it early, launch it from inside `RunCancellableEvents` and cancel that id with `CancelEvents` (see the `mosaic-client` skill's explicit-mechanisms table for `CancellableEventsHolder`). `incomingData` not consumed.
+**Notes:** the event returns immediately after launching the countdown — the chain continues while the timer runs in the background. It stops on its own when the countdown ends; to stop it early, launch it from inside `RunCancellableEvents` and cancel that id with `CancelEvents` (see the `mosaic-client` skill's explicit-mechanisms table for `CancellableEventsHolder`). `incomingData` not consumed. The first tick fires at once with `initial`, the last tick is `step` (never 0), and `OnTimeFinish` fires one step after it. `step` must be at least 1: `0` passes the builder but the client throws when the countdown starts. A plain countdown stops with the screen; inside `RunCancellableEvents` it keeps running after the screen is left and still fires `OnTimeFinish`, while a cancelled one fires no `OnTimeFinish`.
 
 ### `StartTimeLoop`
 
@@ -1590,4 +1590,4 @@ StartTimeLoop(trigger = EventTriggers.onDisplay(), timeData = seconds(delay = 30
 
 **Triggers fired:** `OnTimeLoop` — once per period, indefinitely, no data. **Neither success nor failure is reported.**
 
-**Notes:** the first fire happens **after** the first delay, not immediately. Runs forever by design — the only way to stop it is the same `RunCancellableEvents`/`CancelEvents` pairing as `StartCountdownTimer`. `incomingData` not consumed.
+**Notes:** the first fire happens **after** the first delay, not immediately. Runs forever by design — the only way to stop it is the same `RunCancellableEvents`/`CancelEvents` pairing as `StartCountdownTimer`. `incomingData` not consumed. A plain loop stops with the screen; inside `RunCancellableEvents` it keeps running after the screen is left until a `CancelEvents` stops it; `CancelEvents` with nothing running fires `OnFailure`.

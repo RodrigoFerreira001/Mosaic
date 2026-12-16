@@ -24,7 +24,7 @@ internal class StartCountdownTimerEventBuilder(
 
 /**
  * Starts a countdown in a coroutine launched from the running event's context, ticking down from
- * [timerData]'s `initial` toward zero in `step`-sized decrements, waiting one step between ticks
+ * [timerData]'s `initial` to its `step` in `step`-sized decrements, waiting one step between ticks
  * — built with [milliseconds] or [seconds]. The event returns as soon as the countdown is
  * launched, so the chain continues while the timer runs in the background; it stops on its own
  * when the countdown ends. To stop it early, launch it from inside a `RunCancellableEvents` and
@@ -57,7 +57,7 @@ fun EventSchemaBuilderScope.StartCountdownTimer(
  * Countdown expressed in milliseconds, for `StartCountdownTimer`.
  *
  * @param initial Starting value, in milliseconds. Must be positive.
- * @param step Amount subtracted per tick, in milliseconds. Must be non-negative and smaller than [initial].
+ * @param step Amount subtracted per tick, in milliseconds. Must be smaller than [initial] and at least 1 for the countdown to run: 0 is accepted here but the client throws when it starts.
  */
 fun milliseconds(initial: Long, step: Long): TimerData.Milliseconds {
     require(initial > 0) { "initial must be a positive value, was $initial" }
@@ -70,7 +70,7 @@ fun milliseconds(initial: Long, step: Long): TimerData.Milliseconds {
  * Countdown expressed in seconds, for `StartCountdownTimer`.
  *
  * @param initial Starting value, in seconds. Must be positive.
- * @param step Amount subtracted per tick, in seconds. Must be non-negative and smaller than [initial].
+ * @param step Amount subtracted per tick, in seconds. Must be smaller than [initial] and at least 1 for the countdown to run: 0 is accepted here but the client throws when it starts.
  */
 fun seconds(initial: Int, step: Int): TimerData.Seconds {
     require(initial > 0) { "initial must be a positive value, was $initial" }
