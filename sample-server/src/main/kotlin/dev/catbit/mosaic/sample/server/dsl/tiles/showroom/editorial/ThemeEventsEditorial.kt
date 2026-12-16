@@ -92,8 +92,8 @@ private fun EventSchemaBuilderScope.backToDefault(prefix: String) {
         events = {
             SetColorMode(
                 trigger = EventTriggers.onSuccess(),
-                colorMode = colorModeSystemDefault(),
-                events = { setText(EventTriggers.onSuccess(), "${prefix}_result", "Back to the default theme and the system mode") }
+                colorMode = colorModeLight(),
+                events = { setText(EventTriggers.onSuccess(), "${prefix}_result", "Back to the default theme and light mode") }
             )
         }
     )
@@ -435,7 +435,7 @@ private fun resetThemeEditorial() = ShowroomEditorial(
         ShowroomPropertyGuide(
             name = "What it resets",
             signature = "colors only, not the mode",
-            description = "The two color schemes return to the app's defaults. The color mode stays. Press Dark, then Apply ember, then ResetTheme: the swatches lose the ember colors but the app stays dark, now with the default dark scheme. Back to the system mode, and the theme, with the last button.",
+            description = "The two color schemes return to the app's defaults. The color mode stays. Press Dark, then Apply ember, then ResetTheme: the swatches lose the ember colors but the app stays dark, now with the default dark scheme. Back to light mode, and the default theme, with the last button.",
             demo = {
                 themeStage("rst_k", withContainers = true)
                 editButtons {
@@ -444,7 +444,7 @@ private fun resetThemeEditorial() = ShowroomEditorial(
                     editButton("ResetTheme", tonal = false) {
                         ResetTheme(trigger = EventTriggers.onClick(), events = { setText(EventTriggers.onSuccess(), "rst_k_result", "ResetTheme · onSuccess, the mode was not touched") })
                     }
-                    editButton("Back to default and system", tonal = false) { backToDefault("rst_k") }
+                    editButton("Back to default and light", tonal = false) { backToDefault("rst_k") }
                 }
             },
             code = """
@@ -522,7 +522,7 @@ private fun resetThemeEditorial() = ShowroomEditorial(
     ),
     callouts = listOf(
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "It resets to the colors the client app was built with. The server does not know them, which is why this event exists next to SetTheme."),
-        ShowroomCalloutContent(ShowroomCalloutKind.TIP, "To go back to the system mode as well, chain SetColorMode with colorModeSystemDefault() onto its onSuccess, as the Back to default buttons do."),
+        ShowroomCalloutContent(ShowroomCalloutKind.TIP, "To go back to the mode the app starts with as well, chain SetColorMode onto its onSuccess, as the Back to default buttons do. They use colorModeLight(), the mode this showroom starts in."),
     ),
     related = listOf(
         eventRelation("SetTheme", "Installs the colors this one drops"),
@@ -533,7 +533,7 @@ private fun resetThemeEditorial() = ShowroomEditorial(
 private fun setColorModeEditorial() = ShowroomEditorial(
     summary = "Chooses light, dark or the system setting for the whole app.",
     overview = "SetColorMode decides which of the two installed schemes is active: Light, Dark, or SystemDefault, which follows the device or the browser. It does not send colors, which is what separates it from SetTheme: the schemes stay as they are, only the active half changes. It does not read incoming data and fires onSuccess every time, with no data.\n\n" +
-        "The mode is global and lives in memory, like the theme: every screen follows it at once, and a reload or restart goes back to SystemDefault. The parameter has a default of colorModeSystemDefault(), so SetColorMode(trigger = ...) alone hands control back to the system.",
+        "The mode is global and lives in memory, like the theme: every screen follows it at once, and a reload or restart goes back to the mode the app starts with, SystemDefault in the framework and Light in this showroom. The parameter has a default of colorModeSystemDefault(), so SetColorMode(trigger = ...) alone hands control back to the system.",
     use = listOf(
         "A light, dark or automatic choice in settings.",
         "Forcing dark for a screen that only reads well on dark.",
@@ -545,7 +545,7 @@ private fun setColorModeEditorial() = ShowroomEditorial(
         "Switching per tile: the mode is for the whole app.",
     ),
     mainDemo = {
-        themeStage("scm_m", "SystemDefault")
+        themeStage("scm_m", "Light")
         editButtons {
             modeButtons("scm_m")
             editButton("Back to default", tonal = false) { backToDefault("scm_m") }
@@ -558,7 +558,7 @@ private fun setColorModeEditorial() = ShowroomEditorial(
             signature = "colorMode: colorModeLight() | colorModeDark() | colorModeSystemDefault()",
             description = "Three values. Light always uses the light scheme and Dark always uses the dark one, whatever the system says. SystemDefault uses whichever the device or browser reports, and updates with it. The default of the parameter is SystemDefault. Press each button and read the swatches and the page itself: the surfaces go dark and light, and the line says which value was sent. Repeating the same value changes nothing and still fires onSuccess.",
             demo = {
-                themeStage("scm_c", "SystemDefault", withContainers = true)
+                themeStage("scm_c", "Light", withContainers = true)
                 editButtons {
                     modeButtons("scm_c")
                     editButton("Dark again", tonal = false) { modeButtonEvent("scm_c", "Dark") }
@@ -613,7 +613,7 @@ private fun setColorModeEditorial() = ShowroomEditorial(
     useCases = listOf(
         ShowroomUseCase(
             title = "Appearance in settings",
-            scenario = "Three options, Light, Dark and Automatic. Each button sets the mode and the line says which one is active. Automatic hands control back to the system. The line starts on Automatic, so it is never blank.",
+            scenario = "Three options, Light, Dark and Automatic. Each button sets the mode and the line says which one is active. Automatic hands control back to the system. The line starts on Light, so it is never blank.",
             code = """
                 Button(text = "Light", events = {
                     SetColorMode(trigger = EventTriggers.onClick(), colorMode = colorModeLight(), events = {
@@ -627,7 +627,7 @@ private fun setColorModeEditorial() = ShowroomEditorial(
                 })
             """.trimIndent(),
             demo = {
-                SimpleText(id = "scm_u_result", text = "Appearance: Automatic", typography = typographyBodyMedium(), style = editFull)
+                SimpleText(id = "scm_u_result", text = "Appearance: Light", typography = typographyBodyMedium(), style = editFull)
                 editButtons {
                     editButton("Light") {
                         SetColorMode(trigger = EventTriggers.onClick(), colorMode = colorModeLight(), events = { setText(EventTriggers.onSuccess(), "scm_u_result", "Appearance: Light") })
@@ -643,7 +643,7 @@ private fun setColorModeEditorial() = ShowroomEditorial(
         ),
     ),
     callouts = listOf(
-        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "The mode is global and held in memory. It goes back to SystemDefault when the page or the app restarts."),
+        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "The mode is global and held in memory. It goes back to the mode the app starts with when the page or the app restarts: SystemDefault in the framework, Light in this showroom."),
         ShowroomCalloutContent(ShowroomCalloutKind.TIP, "The Home screen of this showroom has its own light and dark buttons, which fire this same event."),
     ),
     related = listOf(

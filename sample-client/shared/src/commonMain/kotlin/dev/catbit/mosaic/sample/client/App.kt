@@ -10,6 +10,7 @@ import dev.catbit.mosaic.client.application.MosaicNavigationConfig
 import dev.catbit.mosaic.client.application.MosaicColorScheme
 import dev.catbit.mosaic.client.application.mosaicDependencyInjectionConfig
 import dev.catbit.mosaic.client.application.mosaicThemeConfig
+import dev.catbit.mosaic.client.ui.theme.MosaicColorMode
 import dev.catbit.mosaic.sample.client.sdui.tiles.code.code_viewer.CodeViewerTileDefinition
 import dev.catbit.mosaic.sample.client.sdui.tiles.navigation.adaptive_navigation.AdaptiveNavigationTileDefinition
 import dev.catbit.mosaic.sample.client.sdui.triggers.OnAdaptiveNavigationItemClickEventTriggerDefinition
@@ -19,6 +20,7 @@ import dev.catbit.mosaic.sample.client.ui.theme.lightColorScheme
 import mosaic.sample_client.shared.generated.resources.Res
 import mosaic.sample_client.shared.generated.resources.ic_mosaic_logo
 import org.jetbrains.compose.resources.vectorResource
+import org.koin.dsl.module
 
 @Composable
 fun App(navigationConfig: MosaicNavigationConfig = MosaicNavigationConfig()) {
@@ -26,6 +28,9 @@ fun App(navigationConfig: MosaicNavigationConfig = MosaicNavigationConfig()) {
         applicationId = "MosaicSample",
         baseUrl = BuildConfig.BASE_URL,
         dependencyInjectionConfig = mosaicDependencyInjectionConfig(
+            additionalKoinModule = module {
+                single { MosaicColorMode().apply { setMode(MosaicColorMode.ColorMode.LIGHT) } }
+            },
             tileDefinitions = listOf(
                 AdaptiveNavigationTileDefinition,
                 CodeViewerTileDefinition,
