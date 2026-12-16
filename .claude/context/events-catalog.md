@@ -1222,7 +1222,7 @@ RequestPermission(
 
 **Triggers fired:** `OnPermissionsAcquired` then `OnSuccess` (every requested permission granted), `OnPermissionsDenied` then `OnFailure` (denied), `OnPermissionRationale` (platform wants a rationale shown before asking again — chain the explanation onto this and request once more). No data passed in any case.
 
-**Notes:** `incomingData` not consumed. `Rationale` is Android-only in practice (per platform permission APIs — see `architecture.md` §7); other platforms only ever produce `Granted`/`Denied`.
+**Notes:** `incomingData` not consumed. `Rationale` is Android-only in practice (per platform permission APIs — see `architecture.md` §7); other platforms only ever produce `Granted`/`Denied`. Permissions are asked in list order and the first one not granted ends the request; an empty list is granted. In the browser client camera, microphone, location and notification open the browser prompt (any error or refusal is denied) while gallery, storage and contacts count as granted without asking; the desktop client grants everything.
 
 ### `BroadcastToSystem`
 
@@ -1246,7 +1246,7 @@ BroadcastToSystem(
 
 **Triggers fired:** `OnSuccess` (published, no data forwarded), `OnFailure` (only in the `incomingBroadcastData()` case, when `incomingData` is `null` — nothing to publish).
 
-**Notes:** app-wide, not screen-scoped — reaches the host application and any mounted `SystemBroadcastListener` tile, on any screen.
+**Notes:** app-wide, not screen-scoped. Only a mounted `SystemBroadcastListener` tile and the events declared on a screen itself receive `OnSystemBroadcast` (an ordinary tile or button never does). The channel has no replay: a listener mounted after the broadcast never sees it, and with no listener the event still ends in `OnSuccess`. `broadcastId` is compared case-sensitively.
 
 ### `CheckIfHasInternetConnection`
 
@@ -1261,7 +1261,7 @@ CheckIfHasInternetConnection(trigger = EventTriggers.onDisplay())
 
 **Triggers fired:** `OnStart` (before the check), `OnSuccess` (connected, no data), `OnFailure` (not connected, no data).
 
-**Notes:** `incomingData` not consumed.
+**Notes:** `incomingData` not consumed. It asks `GET {baseUrl}/version` of the Mosaic server with a 5 s limit: success status is connected, any exception (server down, offline, timeout) is not connected. It does not test the internet in general.
 
 ### `DropCaches`
 
@@ -1287,7 +1287,7 @@ DropCaches(
 
 **Triggers fired:** `OnSuccess` (dropped, no data forwarded), `OnFailure` (dropping failed — `Throwable` as incoming data, logged).
 
-**Notes:** all 3 flags are required, no defaults — forces the author to decide each one explicitly rather than silently clearing everything.
+**Notes:** all 3 flags are required, no defaults — forces the author to decide each one explicitly rather than silently clearing everything. The screens flag is visible at once (a later fetch that fails for a non-HTTP reason has no stored copy to fall back on). The graph and version flags act at the next start: without a stored version the client treats its copies as outdated and refetches; without the stored graph a start without the server has nothing to show. All three false clears nothing and still ends in `OnSuccess`.
 
 ### `OpenExternalLink`
 
@@ -1306,7 +1306,7 @@ OpenExternalLink(trigger = EventTriggers.onClick(), url = "https://example.com/t
 
 **Triggers fired:** `OnSuccess` (platform accepted the request, no data forwarded), `OnFailure` (opening threw, e.g. nothing handles the URL — `Throwable` as incoming data, logged).
 
-**Notes:** `incomingData` not consumed. Accepting the request isn't proof the URL actually opened something meaningful — a scheme with no registered handler can still fail silently depending on the platform.
+**Notes:** `incomingData` not consumed. Accepting the request isn't proof the URL actually opened something meaningful — a scheme with no registered handler can still fail silently depending on the platform. In the browser client the event calls `window.open(url, "_blank")`, which never throws, so even an unreachable host ends in `OnSuccess` (the new tab shows the browser's own error).
 
 ## Theme
 

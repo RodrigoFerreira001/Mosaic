@@ -824,7 +824,7 @@ ScrollColumnTile(
 
 ### System broadcast (app-wide, cross-screen)
 
-Used to trigger events on tiles in **other screens** by a named `broadcastId`:
+Used to trigger events in **other screens** by a named `broadcastId`. Only a `SystemBroadcastListener` tile and a screen's own events receive it, and the channel does not replay:
 
 ```kotlin
 // Emit (from any screen)
@@ -834,15 +834,16 @@ BroadcastToSystem(
     data = incomingBroadcastData()   // or: inlineBroadcastData(mapOf("key" to "value"))
 )
 
-// Receive (on any tile, any screen)
-Column(id = "root") {
+// Receive (inside a SystemBroadcastListener, or in a screen's own events)
+SystemBroadcastListener(
     events = {
         UpdateTiles(
             trigger = EventTriggers.onSystemBroadcast("ENVIRONMENT_CHANGE"),
             updates = { /* ... */ }
         )
-    }
-}
+    },
+    tiles = { /* children */ }
+)
 ```
 
 `onSystemBroadcast` fires only when `broadcastId` matches exactly (structural equality — see the `mosaic` skill's event-chaining mechanism section).

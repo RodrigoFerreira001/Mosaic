@@ -47,10 +47,11 @@ internal fun NestedNavigationGraphEntryBuilderScope.screenEntry(
     screenId: String = SCREEN_DEMO_ID,
     initialTiles: TileSchemaBuilderScope.() -> Unit,
     failureTiles: TileSchemaBuilderScope.() -> Unit = { failurePanel(prefix) },
+    initialEvents: EventSchemaBuilderScope.() -> Unit = {},
 ) {
     entry(
         screenId = screenId,
-        initialEvents = {},
+        initialEvents = initialEvents,
         initialTiles = initialTiles,
         failureTiles = failureTiles
     )
@@ -81,10 +82,11 @@ internal fun TileSchemaBuilderScope.screenFrame(
 internal fun TileSchemaBuilderScope.simpleScreenFrame(
     prefix: String,
     screenId: String = SCREEN_DEMO_ID,
+    initialEvents: EventSchemaBuilderScope.() -> Unit = {},
     initialTiles: TileSchemaBuilderScope.() -> Unit,
 ) {
     screenFrame(prefix, startEntryId = screenId) {
-        screenEntry(prefix, screenId = screenId, initialTiles = initialTiles)
+        screenEntry(prefix, screenId = screenId, initialTiles = initialTiles, initialEvents = initialEvents)
     }
 }
 

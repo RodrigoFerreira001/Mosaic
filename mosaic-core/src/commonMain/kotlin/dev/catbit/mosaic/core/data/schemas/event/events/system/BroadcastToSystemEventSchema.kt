@@ -13,8 +13,10 @@ import kotlinx.serialization.Serializable
 
 /**
  * Publishes a value on the client's system broadcast channel under [broadcastId], where the host
- * application and any mounted `SystemBroadcastListener` tile can pick it up. This is the outbound
- * half of the bridge between server-declared flows and native app code.
+ * application, any mounted `SystemBroadcastListener` tile and the events declared on a screen can
+ * pick it up; an ordinary tile cannot. The channel does not replay, so only receivers present when
+ * it is sent hear it. This is the outbound half of the bridge between server-declared flows and
+ * native app code.
  *
  * [data] chooses the payload: `Inline` publishes a literal declared on the event, `Incoming`
  * publishes the event's incomingData.
