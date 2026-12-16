@@ -490,6 +490,7 @@ private fun cancellableEntry() = DocEntry(
             },
             callouts = listOf(
                 ShowroomCalloutKind.WARNING to "Registering a second job under the same id cancels the first one, so an id always refers to the latest job. Use a different id for each job that has to run at the same time.",
+                ShowroomCalloutKind.INFO to "A job is independent of the screen by default: it keeps running after the user left, until it ends or a CancelEvents stops it. RunCancellableEvents with tieToScreenLifecycle = true ties it to the screen that started it, and the job is cancelled when that screen is removed from the back stack. A screen only covered by another one keeps its jobs.",
                 ShowroomCalloutKind.INFO to "Every countdown ends by itself after 6 seconds, or is cancelled, so the demo never leaves anything running. Reset only rewrites the lines, so press it after the countdowns end.",
             ),
             examples = listOf(

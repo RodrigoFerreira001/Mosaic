@@ -160,9 +160,10 @@ private fun eventRunCancellableEvents() = ShowroomCatalogData(
     category = "Event orchestration",
     properties = listOf(
         ShowroomProperty("cancellableEventId", "String", "required", "Key the job is registered under — a global namespace, not scoped per screen (see architecture.md §4)."),
+        ShowroomProperty("tieToScreenLifecycle", "Boolean", "false", "false: the job keeps running after the user left the screen, until it ends or a CancelEvents stops it. true: it is cancelled and removed when the screen that started it leaves the back stack (a screen only covered by another one keeps its jobs)."),
     ),
     triggers = "OnSuccess (as soon as the job is registered, not when the events finish — fire-and-forget), OnFailure (events is null, nothing to run).",
-    notes = "same \"events is the payload, not a chain\" behavior as RunEvents. Runs in its own coroutine scope, so this event returns immediately after registering the job — it never waits for the wrapped events to complete. An entry that declares OnSuccess runs twice (at registration without data, and inside the job): declare entries with EventTriggers.inline().",
+    notes = "same \"events is the payload, not a chain\" behavior as RunEvents. Runs in its own coroutine scope, so this event returns immediately after registering the job — it never waits for the wrapped events to complete. An entry that declares OnSuccess runs twice (at registration without data, and inside the job): declare entries with EventTriggers.inline(). Without tieToScreenLifecycle a countdown or loop inside the job keeps firing after the user left the screen, and a countdown still fires OnTimeFinish; with it they stop with the screen. Starting the same id again replaces the previous job together with its setting.",
 )
 
 private fun eventCancelEvents() = ShowroomCatalogData(
@@ -747,7 +748,7 @@ private fun eventStartCountdownTimer() = ShowroomCatalogData(
         ShowroomProperty("timerData", "TimerData — milliseconds(initial, step) or seconds(initial, step)", "required", "Countdown range and unit."),
     ),
     triggers = "OnCountdownTimerTick (once per tick, remaining amount as incoming data), OnTimeFinish (once, after the last tick, no data). Neither success nor failure is reported.",
-    notes = "the event returns immediately after launching the countdown — the chain continues while the timer runs in the background. It stops on its own when the countdown ends; to stop it early, launch it from inside RunCancellableEvents and cancel that id with CancelEvents (see architecture.md §4, CancellableEventsHolder). incomingData not consumed. The first tick fires at once with initial, the last tick is step (never 0), and OnTimeFinish fires one step after it. step must be at least 1: 0 passes the builder but the client throws when the countdown starts. A plain countdown stops with the screen; inside RunCancellableEvents it keeps running after the screen is left and still fires OnTimeFinish, while a cancelled one fires no OnTimeFinish.",
+    notes = "the event returns immediately after launching the countdown — the chain continues while the timer runs in the background. It stops on its own when the countdown ends; to stop it early, launch it from inside RunCancellableEvents and cancel that id with CancelEvents (see architecture.md §4, CancellableEventsHolder). incomingData not consumed. The first tick fires at once with initial, the last tick is step (never 0), and OnTimeFinish fires one step after it. step must be positive: milliseconds/seconds reject 0 when the screen is built (a 0 sent by hand makes the client throw when the countdown starts). To show 0 on screen, write it from OnTimeFinish. A plain countdown stops with the screen; inside RunCancellableEvents it keeps running after the screen is left and still fires OnTimeFinish unless the wrapper sets tieToScreenLifecycle = true, while a cancelled one fires no OnTimeFinish.",
 )
 
 private fun eventStartTimeLoop() = ShowroomCatalogData(
@@ -756,5 +757,5 @@ private fun eventStartTimeLoop() = ShowroomCatalogData(
         ShowroomProperty("timeData", "TimeData — milliseconds(delay) or seconds(delay)", "required", "Loop period and unit."),
     ),
     triggers = "OnTimeLoop — once per period, indefinitely, no data. Neither success nor failure is reported.",
-    notes = "the first fire happens after the first delay, not immediately. Runs forever by design — the only way to stop it is the same RunCancellableEvents/CancelEvents pairing as StartCountdownTimer. incomingData not consumed. A plain loop stops with the screen; inside RunCancellableEvents it keeps running after the screen is left until a CancelEvents stops it; CancelEvents with nothing running fires OnFailure.",
+    notes = "the first fire happens after the first delay, not immediately. Runs forever by design — the only way to stop it is the same RunCancellableEvents/CancelEvents pairing as StartCountdownTimer. incomingData not consumed. A plain loop stops with the screen; inside RunCancellableEvents it keeps running after the screen is left until a CancelEvents stops it (or, with tieToScreenLifecycle = true, until the screen leaves the back stack); CancelEvents with nothing running fires OnFailure.",
 )

@@ -12,7 +12,13 @@ import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.eventRelation
 import dev.catbit.mosaic.server.builder.data.fullAccessMode
 import dev.catbit.mosaic.server.builder.data.inlineData
 import dev.catbit.mosaic.server.builder.data.screenPlainData
+import dev.catbit.mosaic.server.builder.data.applicationPlainData
 import dev.catbit.mosaic.server.builder.data.singleAccessMode
+import dev.catbit.mosaic.server.builder.event.builders.navigation.Navigate
+import dev.catbit.mosaic.server.builder.event.builders.navigation.NavigateUp
+import dev.catbit.mosaic.server.builder.event.builders.navigation.poppingUpTo
+import dev.catbit.mosaic.server.builder.event.builders.time.StartCountdownTimer
+import dev.catbit.mosaic.server.builder.event.builders.time.seconds
 import dev.catbit.mosaic.server.builder.event.builders.data.GetData
 import dev.catbit.mosaic.server.builder.event.builders.data.UpdateData
 import dev.catbit.mosaic.server.builder.event.builders.data.explicitIncomingUpdateData
@@ -424,6 +430,7 @@ private fun runCancellableEditorial() = ShowroomEditorial(
     use = listOf(
         "A multi-step flow that takes time and that the user can abandon, such as a sync or an upload.",
         "A new request replaces an old one: cancel the previous job, then start the new one.",
+        "Work that belongs to the screen, such as polling while it is open: tie the job to the screen with tieToScreenLifecycle.",
     ),
     avoid = listOf(
         "The steps are instant, or nothing will ever need to stop them: RunEvents is enough.",
@@ -450,6 +457,10 @@ private fun runCancellableEditorial() = ShowroomEditorial(
         ShowroomCalloutContent(
             ShowroomCalloutKind.INFO,
             "Jobs are kept in memory by the client. They do not survive the app, and a finished job is forgotten."
+        ),
+        ShowroomCalloutContent(
+            ShowroomCalloutKind.WARNING,
+            "By default a job is not tied to the screen: it keeps running after the user left, and a countdown or loop inside it keeps firing its events. Set tieToScreenLifecycle = true for work that must end with the screen, or cancel it with CancelEvents before navigating."
         ),
     ),
     related = listOf(
@@ -485,6 +496,94 @@ private fun runCancellableGuides() = listOf(
             )
 
             CancelEvents(trigger = EventTriggers.onClick(), cancellableEventId = "sync")
+        """.trimIndent()
+    ),
+    ShowroomPropertyGuide(
+        name = "tieToScreenLifecycle",
+        signature = "Boolean · default false",
+        description = "false: the job is independent of the screen that started it and keeps running after the user left, until it ends or a CancelEvents stops it. true: the job belongs to that screen and is cancelled, and forgotten by the client, when the screen is removed from the back stack. Each counter counts down from 120, one per second, into the app's data. Start both on screen A, cover A with B and read them: both keep going, because A is only covered. Replace A with B and read again: the tied counter stopped where it was when A left, and the independent one keeps going down.",
+        points = listOf(
+            "Removed from the back stack means popped or replaced. A screen that is only covered by another one keeps its tied jobs running, because it can be shown again.",
+            "It cancels the whole job, including a StartCountdownTimer or StartTimeLoop inside it, so the onTimeFinish of a tied countdown never fires after the screen is gone.",
+            "A job started with true is still stopped by a CancelEvents with its id, and starting the same id again replaces the previous job together with its setting.",
+            "It is the screen that started the job that owns it, not the one that is on top when it ends.",
+        ),
+        demo = {
+            screenFrame("rcn", startEntryId = "rcn_a", height = 380) {
+                screenEntry("rcn_a", screenId = "rcn_a", initialTiles = {
+                    screenPanel("rcn_a", "Screen A", "Nothing started") {
+                        editButtons {
+                            editButton("Start tied") {
+                                RunCancellableEvents(
+                                    trigger = EventTriggers.onClick(),
+                                    cancellableEventId = "rcn_tied_job",
+                                    tieToScreenLifecycle = true,
+                                    events = { lifecycleCounter("rcn_tied") }
+                                )
+                                setText(EventTriggers.onClick(), "rcn_a_result", "Tied counter started at 120")
+                            }
+                            editButton("Start independent") {
+                                RunCancellableEvents(
+                                    trigger = EventTriggers.onClick(),
+                                    cancellableEventId = "rcn_free_job",
+                                    events = { lifecycleCounter("rcn_free") }
+                                )
+                                setText(EventTriggers.onClick(), "rcn_a_result", "Independent counter started at 120")
+                            }
+                            gdReadButton("rcn_a", "Tied counter", applicationPlainData(), gdSingle("rcn_tied"))
+                            gdReadButton("rcn_a", "Independent counter", applicationPlainData(), gdSingle("rcn_free"))
+                            editButton("Cover A with B", tonal = false) {
+                                Navigate(trigger = EventTriggers.onClick(), navigatorId = "rcn_nav", destination = "rcn_b")
+                            }
+                            editButton("Replace A with B", tonal = false) {
+                                Navigate(
+                                    trigger = EventTriggers.onClick(),
+                                    navigatorId = "rcn_nav",
+                                    destination = "rcn_b",
+                                    popUpTo = poppingUpTo("rcn_a", inclusive = true)
+                                )
+                            }
+                        }
+                    }
+                })
+                screenEntry("rcn_b", screenId = "rcn_b", initialTiles = {
+                    screenPanel("rcn_b", "Screen B", "Read the counters") {
+                        editButtons {
+                            gdReadButton("rcn_b", "Tied counter", applicationPlainData(), gdSingle("rcn_tied"))
+                            gdReadButton("rcn_b", "Independent counter", applicationPlainData(), gdSingle("rcn_free"))
+                            editButton("Back", tonal = false) {
+                                NavigateUp(trigger = EventTriggers.onClick(), navigatorId = "rcn_nav")
+                            }
+                            editButton("Stop both and start over", tonal = false) {
+                                CancelEvents(trigger = EventTriggers.onClick(), cancellableEventId = "rcn_tied_job")
+                                CancelEvents(trigger = EventTriggers.onClick(), cancellableEventId = "rcn_free_job")
+                                Navigate(
+                                    trigger = EventTriggers.onClick(),
+                                    navigatorId = "rcn_nav",
+                                    destination = "rcn_a",
+                                    popUpTo = poppingUpTo("rcn_b", inclusive = true)
+                                )
+                            }
+                        }
+                    }
+                })
+            }
+        },
+        code = """
+            RunCancellableEvents(
+                trigger = EventTriggers.onClick(),
+                cancellableEventId = "poll",
+                tieToScreenLifecycle = true,
+                events = {
+                    StartTimeLoop(
+                        trigger = EventTriggers.inline(),
+                        timeData = seconds(delay = 5),
+                        events = {
+                            CheckIfHasInternetConnection(trigger = EventTriggers.onTimeLoop())
+                        }
+                    )
+                }
+            )
         """.trimIndent()
     ),
     ShowroomPropertyGuide(
@@ -1238,3 +1337,16 @@ private fun stateMessageUseCase() = ShowroomUseCase(
         }
     }
 )
+
+private fun EventSchemaBuilderScope.lifecycleCounter(key: String) {
+    StartCountdownTimer(
+        trigger = EventTriggers.inline(),
+        timerData = seconds(initial = 120, step = 1),
+        events = {
+            UpdateData(
+                trigger = EventTriggers.onTimeTick(),
+                updates = { update(applicationPlainData(), explicitIncomingUpdateData(key)) }
+            )
+        }
+    )
+}

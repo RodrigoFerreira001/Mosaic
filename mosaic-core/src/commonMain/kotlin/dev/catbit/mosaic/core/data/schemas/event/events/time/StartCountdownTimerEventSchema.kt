@@ -20,9 +20,10 @@ import kotlinx.serialization.Serializable
  * early, launch it from inside a `RunCancellableEvents` and cancel that id with `CancelEvents`.
  *
  * The first tick fires at once with `initial`, the last tick is `step` (never 0) and
- * `OnTimeFinish` fires one step after it. `step` must be at least 1: `0` makes the client throw when
- * the countdown starts. A plain countdown stops with the screen; inside a `RunCancellableEvents` it
- * keeps running after the screen is left and still fires `OnTimeFinish`, while a cancelled one fires
+ * `OnTimeFinish` fires one step after it. `step` must be positive: the DSL builders reject `0`, and a `0`
+ * sent by hand makes the client throw when the countdown starts. A plain countdown stops with the screen; inside a `RunCancellableEvents` it
+ * keeps running after the screen is left and still fires `OnTimeFinish` (unless the wrapper sets
+ * `tieToScreenLifecycle`), while a cancelled one fires
  * no `OnTimeFinish`.
  *
  * **incomingData consumed:** not used.

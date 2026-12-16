@@ -85,7 +85,7 @@ private fun countdownEditorial() = ShowroomEditorial(
     avoid = listOf(
         "A repeating task with no end: StartTimeLoop.",
         "Waiting for a server answer: the request events report their own result.",
-        "A countdown that must go on after the screen is left: a plain one stops with the screen.",
+        "A countdown that must go on after the screen is left: a plain one stops with the screen, and a RunCancellableEvents one stops with it only when tieToScreenLifecycle is true.",
     ),
     mainDemo = {
         status("cdt_m", "Not started")
@@ -98,7 +98,7 @@ private fun countdownEditorial() = ShowroomEditorial(
         ShowroomPropertyGuide(
             name = "timerData with seconds",
             signature = "seconds(initial: Int, step: Int)",
-            description = "A countdown in whole seconds. The data of every tick is an integer. Press the button and read the line: 5, 4, 3, 2, 1 and then Finished, one per second. The server checks the numbers when the screen is built: initial has to be positive, step cannot be negative and has to be smaller than initial, or building the screen throws.",
+            description = "A countdown in whole seconds. The data of every tick is an integer. Press the button and read the line: 5, 4, 3, 2, 1 and then Finished, one per second. The server checks the numbers when the screen is built: initial and step have to be positive and step has to be smaller than initial, or building the screen throws.",
             demo = {
                 status("cdt_s", "Not started")
                 editButtons { editButton("Start seconds(5, 1)") { countdown("cdt_s", seconds(initial = 5, step = 1)) } }
@@ -117,7 +117,7 @@ private fun countdownEditorial() = ShowroomEditorial(
         ShowroomPropertyGuide(
             name = "step",
             signature = "step: Int or Long, smaller than initial",
-            description = "How much is taken at each tick, and also how long the timer waits between ticks, in the unit of the timer. Use 1 or more: a step of 0 is accepted when the screen is built but the client throws an error when the countdown starts, and no tick is ever fired. With seconds(10, 3) the ticks are 10, 7 and 4, one every 3 seconds: the next value would be 1, which is below the step, so the countdown stops there. onTimeFinish comes 3 seconds after the 4, at the ninth second. With seconds(6, 2) the ticks are 6, 4 and 2.",
+            description = "How much is taken at each tick, and also how long the timer waits between ticks, in the unit of the timer. It has to be positive: a step of 0 makes building the screen throw. With seconds(10, 3) the ticks are 10, 7 and 4, one every 3 seconds: the next value would be 1, which is below the step, so the countdown stops there. onTimeFinish comes 3 seconds after the 4, at the ninth second. With seconds(6, 2) the ticks are 6, 4 and 2.",
             demo = {
                 status("cdt_p", "Not started")
                 editButtons {
@@ -148,7 +148,7 @@ private fun countdownEditorial() = ShowroomEditorial(
         ShowroomPropertyGuide(
             name = "onTimeTick and onTimeFinish",
             signature = "onTimeTick(data = remaining), onTimeFinish()",
-            description = "onTimeTick fires once per tick with the remaining amount as incoming data, so map it into a tile with the <||> placeholder. onTimeFinish fires once, with no data, when the countdown ends. Nothing is fired for success or failure, and a countdown that is cancelled never fires onTimeFinish. The first line is the last tick received and the second says whether the finish arrived.",
+            description = "onTimeTick fires once per tick with the remaining amount as incoming data, so map it into a tile with the <||> placeholder. onTimeFinish fires once, with no data, when the countdown ends. Nothing is fired for success or failure, and a countdown that is cancelled never fires onTimeFinish. The first line is the last tick received and the second says whether the finish arrived. The last tick is never 0, so onTimeFinish is where a clock writes its 0.",
             demo = {
                 status("cdt_t", "Last tick: none")
                 status("cdt_t_end", "Finish: not fired")
@@ -161,7 +161,7 @@ private fun countdownEditorial() = ShowroomEditorial(
                             timerData = seconds(initial = 3, step = 1),
                             events = {
                                 setTextFromIncoming(EventTriggers.onTimeTick(), "cdt_t_result", "Last tick: <||>")
-                                setText(EventTriggers.onTimeFinish(), "cdt_t_end_result", "Finish: fired")
+                                setText(EventTriggers.onTimeFinish(), "cdt_t_end_result", "Finish: fired, the clock can now show 0")
                             }
                         )
                     }
@@ -173,7 +173,7 @@ private fun countdownEditorial() = ShowroomEditorial(
                     timerData = seconds(initial = 3, step = 1),
                     events = {
                         UpdateTiles(trigger = EventTriggers.onTimeTick(), updates = { update("tick", mappedIncomingTileUpdateData("text" to "Last tick: <||>")) })
-                        UpdateTiles(trigger = EventTriggers.onTimeFinish(), updates = { update("finish", inlineTileUpdateData("text" to "Finish: fired")) })
+                        UpdateTiles(trigger = EventTriggers.onTimeFinish(), updates = { update("finish", inlineTileUpdateData("text" to "Finish: fired, the clock can now show 0")) })
                     }
                 )
             """.trimIndent()
@@ -181,7 +181,7 @@ private fun countdownEditorial() = ShowroomEditorial(
         ShowroomPropertyGuide(
             name = "Stopping and starting twice",
             signature = "RunCancellableEvents { StartCountdownTimer }",
-            description = "A countdown runs by itself until it ends. Started twice, two countdowns run at the same time and both write to the line, so it flickers between their values. Wrapped in a RunCancellableEvents with an id, starting it again cancels the first one, and a CancelEvents with the same id stops it, with no onTimeFinish. Press Start twice a second apart in each row and compare, then stop the second. One more difference, seen by leaving the page while the timer runs: a plain countdown stops with the screen and never fires onTimeFinish, while one inside RunCancellableEvents keeps going and still fires it after the screen was left.",
+            description = "A countdown runs by itself until it ends. Started twice, two countdowns run at the same time and both write to the line, so it flickers between their values. Wrapped in a RunCancellableEvents with an id, starting it again cancels the first one, and a CancelEvents with the same id stops it, with no onTimeFinish. Press Start twice a second apart in each row and compare, then stop the second. One more difference, seen by leaving the page while the timer runs: a plain countdown stops with the screen and never fires onTimeFinish, while one inside RunCancellableEvents keeps going and still fires it after the screen was left, unless that RunCancellableEvents sets tieToScreenLifecycle = true, which stops it with the screen.",
             demo = {
                 status("cdt_c", "Not started")
                 editButtons {
@@ -308,11 +308,11 @@ private fun countdownEditorial() = ShowroomEditorial(
         ),
     ),
     callouts = listOf(
-        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "The first tick fires at once with the initial value, and there is never a tick with zero: the last tick is the step."),
+        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "The first tick fires at once with the initial value, and there is never a tick with zero: the last tick is the step. To show 0, write it from onTimeFinish."),
         ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "A countdown started twice runs twice. Wrap it in RunCancellableEvents with an id when a second press has to replace the first."),
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "Cancelling stops the ticks and the finish: onTimeFinish does not fire for a countdown that was cancelled."),
-        ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "A countdown inside RunCancellableEvents is not tied to the screen: it goes on, and fires onTimeFinish, after the user left. Cancel it before navigating when that is not wanted."),
-        ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "A step of 0 makes the client throw when the countdown starts. Use at least 1."),
+        ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "A countdown inside RunCancellableEvents is not tied to the screen by default: it goes on, and fires onTimeFinish, after the user left. Set tieToScreenLifecycle = true on the RunCancellableEvents, or cancel it before navigating, when that is not wanted."),
+        ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "The step has to be positive: milliseconds and seconds throw when the screen is built with a step of 0."),
     ),
     related = listOf(
         eventRelation("StartTimeLoop", "A timer that never ends"),
@@ -478,7 +478,7 @@ private fun timeLoopEditorial() = ShowroomEditorial(
         ShowroomPropertyGuide(
             name = "Stopping, and starting twice",
             signature = "RunCancellableEvents { StartTimeLoop } and CancelEvents",
-            description = "Start it inside a RunCancellableEvents with an id and stop it with a CancelEvents with the same id. Starting again with the same id cancels the running loop and starts a new one, so pressing Start twice keeps one dot per second. Stop with nothing running makes CancelEvents fire onFailure, and the line says so. Press Start twice, then Stop twice, and read the line. A loop started with the last button, without the wrapper, cannot be stopped from the page: it ends only when the screen is left, and Stop reports that nothing was running. Inside the wrapper the loop is not tied to the screen, so it goes on after the user left until a CancelEvents stops it.",
+            description = "Start it inside a RunCancellableEvents with an id and stop it with a CancelEvents with the same id. Starting again with the same id cancels the running loop and starts a new one, so pressing Start twice keeps one dot per second. Stop with nothing running makes CancelEvents fire onFailure, and the line says so. Press Start twice, then Stop twice, and read the line. A loop started with the last button, without the wrapper, cannot be stopped from the page: it ends only when the screen is left, and Stop reports that nothing was running. Inside the wrapper the loop is not tied to the screen by default, so it goes on after the user left until a CancelEvents stops it; tieToScreenLifecycle = true on the wrapper stops it with the screen.",
             demo = {
                 dots("stl_c")
                 status("stl_c", "Stopped")
@@ -624,7 +624,7 @@ private fun timeLoopEditorial() = ShowroomEditorial(
         ),
     ),
     callouts = listOf(
-        ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "The loop never ends by itself. Inside a RunCancellableEvents it can be stopped, but it is then not tied to the screen: it keeps running after the user left, polling included, until a CancelEvents stops it. Cancel it before navigating."),
+        ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "The loop never ends by itself. Inside a RunCancellableEvents it can be stopped, but by default it is not tied to the screen: it keeps running after the user left, polling included, until a CancelEvents stops it. Set tieToScreenLifecycle = true on the wrapper to stop it with the screen."),
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "Without the wrapper the loop stops when the screen is left, but nothing on the screen can stop it before."),
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "The first tick comes after one period, not at once. Fire the first run yourself if the first answer cannot wait."),
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "onTimeLoop carries no data. A visible count needs its own state, like the dots on this page."),

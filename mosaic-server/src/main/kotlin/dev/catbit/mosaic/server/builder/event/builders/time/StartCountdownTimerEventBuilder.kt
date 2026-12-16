@@ -57,11 +57,11 @@ fun EventSchemaBuilderScope.StartCountdownTimer(
  * Countdown expressed in milliseconds, for `StartCountdownTimer`.
  *
  * @param initial Starting value, in milliseconds. Must be positive.
- * @param step Amount subtracted per tick, in milliseconds. Must be smaller than [initial] and at least 1 for the countdown to run: 0 is accepted here but the client throws when it starts.
+ * @param step Amount subtracted per tick, in milliseconds. Must be positive and smaller than [initial].
  */
 fun milliseconds(initial: Long, step: Long): TimerData.Milliseconds {
     require(initial > 0) { "initial must be a positive value, was $initial" }
-    require(step >= 0) { "step must not be negative, was $step" }
+    require(step > 0) { "step must be a positive value, was $step" }
     require(step < initial) { "step ($step) must be less than initial ($initial)" }
     return TimerData.Milliseconds(initial = initial, step = step)
 }
@@ -70,11 +70,11 @@ fun milliseconds(initial: Long, step: Long): TimerData.Milliseconds {
  * Countdown expressed in seconds, for `StartCountdownTimer`.
  *
  * @param initial Starting value, in seconds. Must be positive.
- * @param step Amount subtracted per tick, in seconds. Must be smaller than [initial] and at least 1 for the countdown to run: 0 is accepted here but the client throws when it starts.
+ * @param step Amount subtracted per tick, in seconds. Must be positive and smaller than [initial].
  */
 fun seconds(initial: Int, step: Int): TimerData.Seconds {
     require(initial > 0) { "initial must be a positive value, was $initial" }
-    require(step >= 0) { "step must not be negative, was $step" }
+    require(step > 0) { "step must be a positive value, was $step" }
     require(step < initial) { "step ($step) must be less than initial ($initial)" }
     return TimerData.Seconds(initial = initial, step = step)
 }

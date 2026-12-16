@@ -72,7 +72,7 @@ Each one exists to solve a specific problem — a named class/singleton you can 
 |---|---|
 | `NetworkParametersHolder` | Carrying a dynamically-computed value (a signed URL, a token) into the *next* network call, when the event issuing it can't know that value ahead of time. |
 | `DataMailer` | Moving a value between two unrelated parts of the app (different screens) without navigation arguments. |
-| `CancellableEventsHolder` | Long-running event chains (timers, polls) that need to be stoppable later, from elsewhere. |
+| `CancellableEventsHolder` | Long-running event chains (timers, polls) that need to be stoppable later, from elsewhere. Jobs outlive the screen unless started with `RunCancellableEvents(tieToScreenLifecycle = true)`, which cancels them when the screen leaves the back stack. |
 | `ApplicationDataHolder` / `ScreenDataHolder` | Two different state lifetimes — survives navigation vs. dies with the screen. |
 | `ScreenExtrasHolder` | Decoupling "the nav graph loaded" from "this screen was actually opened" — kept per navigator, so root and nested graphs may reuse a screen id. |
 | `NavigatorsHolder` | Letting any event, at any tree depth, trigger navigation without the backstack being threaded as a parameter; also captures and applies a snapshot of the whole navigator tree and holds a nested stack requested before its navigator exists. |

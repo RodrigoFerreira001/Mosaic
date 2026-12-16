@@ -60,11 +60,12 @@ internal fun NestedNavigationGraphEntryBuilderScope.screenEntry(
 internal fun TileSchemaBuilderScope.screenFrame(
     prefix: String,
     startEntryId: String = SCREEN_DEMO_ID,
+    height: Int = 240,
     entries: NestedNavigationGraphEntryBuilderScope.() -> Unit,
 ) {
     Column(
         style = {
-            size(width = fillHorizontally(), height = fixedVertically(240))
+            size(width = fillHorizontally(), height = fixedVertically(height))
             background(color(themeColorSurfaceContainerHighest()))
             clip(roundedCornerShape(20))
         }

@@ -442,6 +442,7 @@ internal class MosaicModules(
                 navigationData = navigationData,
                 tilesManager = tilesUIStateManager,
                 eventManager = eventManager,
+                cancellableEventsHolder = get(),
                 tileRendererManager = get(),
             ).also {
                 eventManager.apply {

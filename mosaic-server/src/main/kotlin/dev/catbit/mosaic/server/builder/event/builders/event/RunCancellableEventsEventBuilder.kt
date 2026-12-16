@@ -10,6 +10,7 @@ internal class RunCancellableEventsEventBuilder(
     private val id: String,
     private val trigger: EventTrigger,
     private val cancellableEventId: String,
+    private val tieToScreenLifecycle: Boolean,
     private val events: EventSchemaBuilderScope.() -> Unit = {},
 ) : EventSchemaBuilder<RunCancellableEventsEventSchema>() {
 
@@ -18,6 +19,7 @@ internal class RunCancellableEventsEventBuilder(
         trigger = trigger,
         events = EventSchemaBuilderScope().apply(events).build(),
         cancellableEventId = cancellableEventId,
+        tieToScreenLifecycle = tieToScreenLifecycle,
     )
 }
 
@@ -36,12 +38,14 @@ internal class RunCancellableEventsEventBuilder(
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.
  * @param cancellableEventId Id this cancellable job is registered under, matched by a later `CancelEvents`.
+ * @param tieToScreenLifecycle `false` (default): the job is independent of the screen and keeps running after the user left, until it ends or a `CancelEvents` stops it. `true`: the job is cancelled, and removed from the holder, when this screen is removed from the back stack; a screen only covered by another one keeps its jobs.
  * @param events Events run inline as the cancellable job's payload, receiving this event's `incomingData`.
  */
 fun EventSchemaBuilderScope.RunCancellableEvents(
     id: String = randomId(),
     trigger: EventTrigger,
     cancellableEventId: String,
+    tieToScreenLifecycle: Boolean = false,
     events: EventSchemaBuilderScope.() -> Unit = {},
 ) {
     addBuilder(
@@ -49,6 +53,7 @@ fun EventSchemaBuilderScope.RunCancellableEvents(
             id = id,
             trigger = trigger,
             cancellableEventId = cancellableEventId,
+            tieToScreenLifecycle = tieToScreenLifecycle,
             events = events,
         )
     )

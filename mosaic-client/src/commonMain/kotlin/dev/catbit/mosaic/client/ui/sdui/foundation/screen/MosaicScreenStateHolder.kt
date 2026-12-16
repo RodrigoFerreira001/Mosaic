@@ -3,6 +3,7 @@ package dev.catbit.mosaic.client.ui.sdui.foundation.screen
 import androidx.compose.runtime.Stable
 import dev.catbit.mosaic.client.ui.sdui.foundation.data_holder.DefaultScreenDataHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.data_holder.ScreenDataHolder
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.CancellableEventsHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.EventManager
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
 import dev.catbit.mosaic.client.ui.sdui.foundation.graph.ScreenNavKey
@@ -27,6 +28,7 @@ class MosaicScreenStateHolder(
     private val failureEvents: ImmutableList<EventSchema>,
     private val navigationData: ScreenNavKey.NavigationData,
     private val eventManager: EventManager,
+    private val cancellableEventsHolder: CancellableEventsHolder,
     val tilesManager: TilesManager,
     val tileRendererManager: TileRendererManager
 ) : ScreenStateHolder<State, Event, Effect>(),
@@ -44,6 +46,10 @@ class MosaicScreenStateHolder(
             onUpdateStateRequest = ::onUpdateStateRequest,
             state = ScreenTileSchema.State.INITIAL
         )
+    }
+
+    override fun onStop() {
+        cancellableEventsHolder.cancelEventsOwnedBy(this)
     }
 
     override fun setState(state: ScreenBehaviorsHolder.State) {

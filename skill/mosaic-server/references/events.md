@@ -241,17 +241,18 @@ Runs this event's own `events` list inside a cancellable coroutine job, register
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
 | `cancellableEventId` | `String` | required | Key the job is registered under — a **global namespace**, not scoped per screen — a global `CancellableEventsHolder` keyed by this id, see the `mosaic-client` skill's explicit-mechanisms table. |
+| `tieToScreenLifecycle` | `Boolean` | `false` | `false`: the job is independent of the screen and keeps running after the user left, until it ends or a `CancelEvents` stops it. `true`: the job belongs to the screen that started it and is cancelled, and removed from the holder, when that screen is removed from the back stack (a screen only covered by another one keeps its jobs). |
 
 **DSL example:**
 ```kotlin
-RunCancellableEvents(trigger = EventTriggers.onDisplay(), cancellableEventId = "poll_status") {
+RunCancellableEvents(trigger = EventTriggers.onDisplay(), cancellableEventId = "poll_status", tieToScreenLifecycle = true) {
     StartTimeLoop(trigger = EventTriggers.inline(), timeData = seconds(delay = 5))
 }
 ```
 
 **Triggers fired:** `OnSuccess` (as soon as the job is **registered**, not when the events finish — fire-and-forget), `OnFailure` (`events` is `null`, nothing to run).
 
-**Notes:** same "events is the payload, not a chain" behavior as `RunEvents`. Runs in its own coroutine scope, so this event returns immediately after registering the job — it never waits for the wrapped events to complete. An entry that declares `OnSuccess` runs **twice** (at registration without data, and inside the job) — declare entries with `EventTriggers.inline()`. Its own `incomingData` is forwarded to the wrapped events.
+**Notes:** same "events is the payload, not a chain" behavior as `RunEvents`. Runs in its own coroutine scope, so this event returns immediately after registering the job — it never waits for the wrapped events to complete. An entry that declares `OnSuccess` runs **twice** (at registration without data, and inside the job) — declare entries with `EventTriggers.inline()`. Its own `incomingData` is forwarded to the wrapped events. Without `tieToScreenLifecycle`, a countdown or loop inside the job keeps firing after the user left the screen (and a countdown still fires `OnTimeFinish`); with `tieToScreenLifecycle = true` they stop with the screen and a countdown never fires `OnTimeFinish` afterwards. Starting the same id again replaces the previous job together with its setting.
 
 ### `CancelEvents`
 
@@ -1571,7 +1572,7 @@ StartCountdownTimer(trigger = EventTriggers.onDisplay(), timerData = seconds(ini
 
 **Triggers fired:** `OnCountdownTimerTick` (once per tick, remaining amount as incoming data), `OnTimeFinish` (once, after the last tick, no data). **Neither success nor failure is reported.**
 
-**Notes:** the event returns immediately after launching the countdown — the chain continues while the timer runs in the background. It stops on its own when the countdown ends; to stop it early, launch it from inside `RunCancellableEvents` and cancel that id with `CancelEvents` (see the `mosaic-client` skill's explicit-mechanisms table for `CancellableEventsHolder`). `incomingData` not consumed. The first tick fires at once with `initial`, the last tick is `step` (never 0), and `OnTimeFinish` fires one step after it. `step` must be at least 1: `0` passes the builder but the client throws when the countdown starts. A plain countdown stops with the screen; inside `RunCancellableEvents` it keeps running after the screen is left and still fires `OnTimeFinish`, while a cancelled one fires no `OnTimeFinish`.
+**Notes:** the event returns immediately after launching the countdown — the chain continues while the timer runs in the background. It stops on its own when the countdown ends; to stop it early, launch it from inside `RunCancellableEvents` and cancel that id with `CancelEvents` (see the `mosaic-client` skill's explicit-mechanisms table for `CancellableEventsHolder`). `incomingData` not consumed. The first tick fires at once with `initial`, the last tick is `step` (never 0), and `OnTimeFinish` fires one step after it. `step` must be positive: `milliseconds`/`seconds` reject `0` when the screen is built (a `0` sent by hand makes the client throw when the countdown starts). To show 0 on screen, write it from `OnTimeFinish`. A plain countdown stops with the screen; inside `RunCancellableEvents` it keeps running after the screen is left and still fires `OnTimeFinish` unless the wrapper sets `tieToScreenLifecycle = true`, while a cancelled one fires no `OnTimeFinish`.
 
 ### `StartTimeLoop`
 
@@ -1590,4 +1591,4 @@ StartTimeLoop(trigger = EventTriggers.onDisplay(), timeData = seconds(delay = 30
 
 **Triggers fired:** `OnTimeLoop` — once per period, indefinitely, no data. **Neither success nor failure is reported.**
 
-**Notes:** the first fire happens **after** the first delay, not immediately. Runs forever by design — the only way to stop it is the same `RunCancellableEvents`/`CancelEvents` pairing as `StartCountdownTimer`. `incomingData` not consumed. A plain loop stops with the screen; inside `RunCancellableEvents` it keeps running after the screen is left until a `CancelEvents` stops it; `CancelEvents` with nothing running fires `OnFailure`.
+**Notes:** the first fire happens **after** the first delay, not immediately. Runs forever by design — the only way to stop it is the same `RunCancellableEvents`/`CancelEvents` pairing as `StartCountdownTimer`. `incomingData` not consumed. A plain loop stops with the screen; inside `RunCancellableEvents` it keeps running after the screen is left until a `CancelEvents` stops it (or, with `tieToScreenLifecycle = true`, until the screen leaves the back stack); `CancelEvents` with nothing running fires `OnFailure`.

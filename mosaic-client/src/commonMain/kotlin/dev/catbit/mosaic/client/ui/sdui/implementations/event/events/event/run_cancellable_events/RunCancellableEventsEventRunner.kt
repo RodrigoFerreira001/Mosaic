@@ -14,7 +14,8 @@ object RunCancellableEventsEventRunner : EventRunner<RunCancellableEventsEventSc
         with(event) {
             events?.let {
                 get<CancellableEventsHolder>().runEvents(
-                    cancellableEventId = cancellableEventId
+                    cancellableEventId = cancellableEventId,
+                    screenOwner = screenBehaviorsHolder.takeIf { tieToScreenLifecycle }
                 ) {
                     this@runEvent.runEventsInline(it, incomingData)
                 }

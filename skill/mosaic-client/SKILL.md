@@ -358,7 +358,7 @@ Each of these is a plain public Koin single (or interface) in `mosaic-client` â€
 |---|---|---|
 | `NetworkParametersHolder` | `class` | `get<NetworkParametersHolder>()` |
 | `DataMailer` | `class` | `get<DataMailer>()` |
-| `CancellableEventsHolder` | `class` | `get<CancellableEventsHolder>()` |
+| `CancellableEventsHolder` | `class` | `get<CancellableEventsHolder>()` â€” `runEvents(id, screenOwner, block)` registers a job; a non-null `screenOwner` (what `RunCancellableEvents(tieToScreenLifecycle = true)` passes) ties it to that screen, and `cancelEventsOwnedBy(screenOwner)` cancels and removes the owner's jobs |
 | `OverlayDisplayCallbackHolder` | `class` | `get<OverlayDisplayCallbackHolder>()` from `EventRunningScope`, `koinInject<OverlayDisplayCallbackHolder>()` from a `@Composable` |
 | `ApplicationDataHolder` | `interface` | `get<ApplicationDataHolder>()` |
 | `ScreenDataHolder` | `interface` | already `EventRunningScope.screenDataHolder` |

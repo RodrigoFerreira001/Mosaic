@@ -9,21 +9,24 @@ import kotlinx.coroutines.launch
 
 class CancellableEventsHolder {
 
-    private val runningJobs = mutableMapOf<String, Job>()
+    private class Entry(val job: Job, val screenOwner: Any?)
+
+    private val runningJobs = mutableMapOf<String, Entry>()
 
     fun runEvents(
         cancellableEventId: String,
+        screenOwner: Any? = null,
         executionBlock: suspend () -> Unit
     ) {
-        runningJobs.remove(cancellableEventId)?.cancel()
+        runningJobs.remove(cancellableEventId)?.job?.cancel()
         val cancellableJob = CoroutineScope(
             context = Dispatchers.Main.immediate + SupervisorJob()
         ).launch(start = CoroutineStart.LAZY) {
             executionBlock()
         }
-        runningJobs[cancellableEventId] = cancellableJob
+        runningJobs[cancellableEventId] = Entry(cancellableJob, screenOwner)
         cancellableJob.invokeOnCompletion {
-            if (runningJobs[cancellableEventId] === cancellableJob) {
+            if (runningJobs[cancellableEventId]?.job === cancellableJob) {
                 runningJobs.remove(cancellableEventId)
             }
         }
@@ -32,11 +35,20 @@ class CancellableEventsHolder {
 
     fun cancelEvents(
         cancellableEventId: String
-    ): Result<Unit> = runningJobs[cancellableEventId]?.let { cancellableJob ->
-        cancellableJob.cancel()
+    ): Result<Unit> = runningJobs[cancellableEventId]?.let { entry ->
+        entry.job.cancel()
         runningJobs.remove(cancellableEventId)
         Result.success(Unit)
     } ?: Result.failure(
         NoSuchElementException("No running events registered under '$cancellableEventId'")
     )
+
+    fun cancelEventsOwnedBy(screenOwner: Any) {
+        runningJobs.entries
+            .filter { it.value.screenOwner === screenOwner }
+            .forEach { (id, entry) ->
+                entry.job.cancel()
+                runningJobs.remove(id)
+            }
+    }
 }

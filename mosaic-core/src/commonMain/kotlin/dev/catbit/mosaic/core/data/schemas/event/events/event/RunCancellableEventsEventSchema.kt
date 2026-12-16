@@ -21,6 +21,12 @@ import kotlinx.serialization.Serializable
  * this event returns as soon as the job is registered rather than waiting for the events to
  * finish.
  *
+ * By default the job is independent of the screen that started it: it keeps running after the
+ * user left, until it ends or a `CancelEvents` stops it. With [tieToScreenLifecycle] `true` the job
+ * belongs to that screen and is cancelled, and removed from the holder, when the screen is removed
+ * from the back stack (its state holder is cleared); a screen that is only covered by another one
+ * keeps its jobs running.
+ *
  * **incomingData consumed:** forwarded to the events being run.
  *
  * **Triggers fired:**
@@ -43,5 +49,6 @@ data class RunCancellableEventsEventSchema(
     @SerialName("id") override val id: String,
     @SerialName("trigger") override val trigger: EventTrigger,
     @SerialName("events") override val events: SerializableImmutableList<EventSchema>?,
-    @SerialName("cancellableEventId") val cancellableEventId: String
+    @SerialName("cancellableEventId") val cancellableEventId: String,
+    @SerialName("tieToScreenLifecycle") val tieToScreenLifecycle: Boolean = false
 ) : EventSchema
