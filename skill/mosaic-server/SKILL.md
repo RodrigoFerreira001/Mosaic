@@ -17,7 +17,7 @@ Mosaic is a Server-Driven UI (SDUI) framework for Kotlin Multiplatform. The **se
 
 The server DSL is the only thing you write as a backend developer. Never import client-side types.
 
-For the conceptual "why" behind the framework (module split, mechanisms that make it work), see the `mosaic` skill. For the exhaustive field-by-field reference of every tile/event — full parameter tables, DSL snippets, triggers fired, behavioral notes, for all 86 tiles and 67 events — see `references/tiles.md` and `references/events.md`, bundled alongside this file. This skill teaches the *patterns*; those two files are the *dictionary*.
+For the conceptual "why" behind the framework (module split, mechanisms that make it work), see the `mosaic` skill. For the exhaustive field-by-field reference of every tile/event — full parameter tables, DSL snippets, triggers fired, behavioral notes, for all 86 tiles and 69 events — see `references/tiles.md` and `references/events.md`, bundled alongside this file. This skill teaches the *patterns*; those two files are the *dictionary*.
 
 ---
 

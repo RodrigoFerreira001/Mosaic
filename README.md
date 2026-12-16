@@ -209,7 +209,7 @@ MosaicApplication(
 
 ## What can I display with Mosaic?
 
-Everything you'd expect from a Material 3 app: text, buttons, chips, inputs, images, cards, grids, tabs, navigation bars, dialogs, snackbars, progress indicators, and more — 86 components in total, all driven entirely by the server. Browse the full catalog live in the [showcase](https://rodrigoferreira001.github.io/Mosaic/showroom/).
+Everything you'd expect from a Material 3 app: text, buttons, chips, inputs, images, cards, grids, tabs, navigation bars, dialogs, snackbars, progress indicators, and more — 86 components in total, all driven entirely by the server. Browse the full catalog live in the [showcase](https://rodrigoferreira001.github.io/Mosaic/showroom/#home/tiles).
 
 <p align="center">
   <img src="docs/assets/showcase/components.png" alt="The Button page of the showroom on Web, Desktop, Android and iOS" width="100%" />
@@ -217,17 +217,11 @@ Everything you'd expect from a Material 3 app: text, buttons, chips, inputs, ima
 
 ## What can I do with Mosaic?
 
-API calls, reading and writing data, navigation, permissions, camera/gallery access, file uploads and downloads, timers, theming — chained together declaratively from the backend, no client-side glue code. 67 events in total, also browsable live in the showcase.
+API calls, reading and writing data, navigation, permissions, camera/gallery access, file uploads and downloads, timers, theming — chained together declaratively from the backend, no client-side glue code. 69 events in total, also browsable live in the [showcase](https://rodrigoferreira001.github.io/Mosaic/showroom/#home/events).
 
 <p align="center">
   <img src="docs/assets/showcase/mechanisms.png" alt="The Mechanisms reference of the showroom on Web, Desktop, Android and iOS" width="100%" />
 </p>
-
-### Deep links
-
-The backend declares the URLs that open each screen, with the back stack they build — `entry("tileDetails", deepLinks = { deepLink("tiles/{event}") { step("home"); step("tileDetails") } })` — and the app opens any screen, at any depth of its navigator tree, from a URL: an Android intent, the first command-line argument on Desktop, or `MosaicNavigationConfig(initialDeepLink = ..., deepLinks = ...)` on any platform. Arguments a screen is opened with travel with the entry and are sent to the server as query parameters when the screen loads.
-
-On the web the address bar follows navigation: the URL fragment is the current location, typed and shared links open the right screen, and a reload returns to the same place. `MosaicNavigationConfig(browserMode = ...)` chooses `Hierarchical` (default: Back goes up, history does not grow) or `Chronological` (every location is a history entry). After a kill or reload, screens come back with their arguments and load again; screen data, `DataMailer` and application data are not restored.
 
 ## Running the samples
 
