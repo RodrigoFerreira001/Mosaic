@@ -23,6 +23,10 @@
   <sub>The real framework, running live — click through every tile and event yourself</sub>
 </p>
 
+<p align="center">
+  <img src="docs/assets/showcase/home.png" alt="The Mosaic showroom running on Web, Desktop, Android and iOS from the same server" width="100%" />
+</p>
+
 ---
 
 Mosaic is a **Server-Driven UI framework**: the backend describes a screen — its components, layout, styling, data bindings and interaction logic — as a serialized tree, and the client (Android, iOS, Desktop, Web) deserializes and renders it live with Compose Multiplatform. There is no per-platform UI code to write for a new screen, and no client build to ship when a screen changes.
@@ -207,9 +211,17 @@ MosaicApplication(
 
 Everything you'd expect from a Material 3 app: text, buttons, chips, inputs, images, cards, grids, tabs, navigation bars, dialogs, snackbars, progress indicators, and more — 86 components in total, all driven entirely by the server. Browse the full catalog live in the [showcase](https://rodrigoferreira001.github.io/Mosaic/showroom/).
 
+<p align="center">
+  <img src="docs/assets/showcase/components.png" alt="The Button page of the showroom on Web, Desktop, Android and iOS" width="100%" />
+</p>
+
 ## What can I do with Mosaic?
 
 API calls, reading and writing data, navigation, permissions, camera/gallery access, file uploads and downloads, timers, theming — chained together declaratively from the backend, no client-side glue code. 67 events in total, also browsable live in the showcase.
+
+<p align="center">
+  <img src="docs/assets/showcase/mechanisms.png" alt="The Mechanisms reference of the showroom on Web, Desktop, Android and iOS" width="100%" />
+</p>
 
 ### Deep links
 
