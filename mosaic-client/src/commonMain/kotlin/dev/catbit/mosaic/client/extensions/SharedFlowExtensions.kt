@@ -10,6 +10,7 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.system_broadcast.SystemBroadc
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 import org.koin.compose.koinInject
 
 /**
@@ -46,6 +47,10 @@ fun <T> SharedFlow<T>.consume(
  * Pass `false` for a tile that should react to every [T] on the channel regardless of which tile it
  * was addressed to (e.g. `SystemBroadcastListener`, which listens for events by `broadcastId`, not by
  * `tileId`).
+ * Values of another type or addressed to another tile are dropped before collection, so a broadcast
+ * meant for a different tile never interrupts an [action] still running here (an animated scroll, for
+ * instance). A newer matching value still cancels the running [action].
+ *
  * @param action run for each matching broadcast value.
  */
 @Composable
@@ -53,16 +58,11 @@ inline fun <reified T : ScreenTilesBroadcastData> TileSchema.observeScreenTileBr
     filterByTileId: Boolean = true,
     crossinline action: suspend (value: T) -> Unit
 ) {
-    LocalScreenTilesBroadcastChannel.current.channel.consume(id) { data ->
-        if (data is T) {
-            if (filterByTileId) {
-                if (data.tileId == id) {
-                    action(data)
-                }
-            } else {
-                action(data)
-            }
-        }
+    val channel = LocalScreenTilesBroadcastChannel.current.channel
+    LaunchedEffect(id) {
+        channel
+            .filter { data -> data is T && (!filterByTileId || data.tileId == id) }
+            .collectLatest { data -> action(data as T) }
     }
 }
 

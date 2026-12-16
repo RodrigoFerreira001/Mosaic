@@ -68,10 +68,10 @@ private fun EventSchemaBuilderScope.scroll(
     target: Target,
     smoothly: Boolean = true,
     onDone: String,
-    resultId: String,
+    resultId: String?,
 ) {
     val trigger = EventTriggers.onClick()
-    val events: EventSchemaBuilderScope.() -> Unit = { setText(EventTriggers.onSuccess(), resultId, onDone) }
+    val events: EventSchemaBuilderScope.() -> Unit = { if (resultId != null) setText(EventTriggers.onSuccess(), resultId, onDone) }
     if (vertical) {
         ScrollColumn(
             trigger = trigger,
@@ -186,17 +186,18 @@ private fun scrollListEditorial(vertical: Boolean): ShowroomEditorial {
                 description = "The id of the $plain or $lazyName to scroll. An id that is on the screen but belongs to something that cannot scroll (a $plain with scrollable = false, or a text) moves nothing, and an id that is not on the screen moves nothing either. All of them fire onSuccess, so check the result line and the lists.",
                 demo = {
                     editResult("${p}_i")
-                    SimpleText(id = "${p}_i_label", text = "A plain text tile", typography = typographyBodyMedium())
+                    SimpleText(id = "${p}_i_label", text = "This text tile has the id ${p}_i_label", typography = typographyBodyMedium())
+                    fun EventSchemaBuilderScope.backToStart() = scroll(vertical, "${p}_i_list", Target.Start, false, "", null)
                     editButtons {
-                        editButton("Its own id") { scroll(vertical, "${p}_i_list", Target.End, true, "Own id · onSuccess", "${p}_i_result") }
-                        editButton("Unknown id", tonal = false) { scroll(vertical, "${p}_i_missing", Target.End, true, "Unknown id · onSuccess", "${p}_i_result") }
-                        editButton("A text tile's id", tonal = false) { scroll(vertical, "${p}_i_label", Target.End, true, "Text tile's id · onSuccess", "${p}_i_result") }
-                        editButton("A $plain that does not scroll", tonal = false) { scroll(vertical, "${p}_i_still", Target.End, true, "Not scrollable · onSuccess", "${p}_i_result") }
-                        editButton("Back to the $start", tonal = false) {
-                            scroll(vertical, "${p}_i_list", Target.Start, false, "Back to the $start · onSuccess", "${p}_i_result")
-                        }
+                        editButton("Its own id") { scroll(vertical, "${p}_i_list", Target.End, true, "Id ${p}_i_list · the first list scrolled to the $end · onSuccess", "${p}_i_result") }
+                        editButton("Unknown id", tonal = false) { backToStart(); scroll(vertical, "${p}_i_missing", Target.End, true, "Id ${p}_i_missing, no such tile · the first list stayed at the $start · onSuccess", "${p}_i_result") }
+                        editButton("A text tile's id", tonal = false) { backToStart(); scroll(vertical, "${p}_i_label", Target.End, true, "Id ${p}_i_label, a text · the first list stayed at the $start · onSuccess", "${p}_i_result") }
+                        editButton("A $plain that does not scroll", tonal = false) { backToStart(); scroll(vertical, "${p}_i_still", Target.End, true, "Id ${p}_i_still, scrollable = false · the second list did not move · onSuccess", "${p}_i_result") }
+                        editButton("Back to the $start", tonal = false) { scroll(vertical, "${p}_i_list", Target.Start, false, "First list back to the $start", "${p}_i_result") }
                     }
+                    SimpleText(text = "First list, id ${p}_i_list, scrollable", typography = typographyBodyMedium(), color = color(themeColorOnSurfaceVariant()))
                     scroller("${p}_i_list", vertical, lazy = false)
+                    SimpleText(text = "Second list, id ${p}_i_still, scrollable = false", typography = typographyBodyMedium(), color = color(themeColorOnSurfaceVariant()))
                     scroller("${p}_i_still", vertical, lazy = false, scrollable = false)
                 },
                 code = """
@@ -381,14 +382,15 @@ private fun scrollPagerEditorial() = ShowroomEditorial(
             description = "The id of the Pager, VerticalPager, Carousel or HorizontalCenteredHeroCarousel to move. An id that is not on the screen, or that belongs to another kind of tile, moves nothing, and onSuccess still fires.",
             demo = {
                 editResult("sp_i")
-                SimpleText(id = "sp_i_label", text = "A plain text tile", typography = typographyBodyMedium())
+                SimpleText(id = "sp_i_label", text = "This text tile has the id sp_i_label", typography = typographyBodyMedium())
                 editButtons {
-                    editButton("Its own id") { page("sp_i_pager", scrollPageToNextPage(), true, "sp_i_result", "Own id · onSuccess") }
-                    editButton("Unknown id", tonal = false) { page("sp_i_missing", scrollPageToNextPage(), true, "sp_i_result", "Unknown id · onSuccess") }
-                    editButton("A text tile's id", tonal = false) { page("sp_i_label", scrollPageToNextPage(), true, "sp_i_result", "Text tile's id · onSuccess") }
+                    editButton("Its own id") { page("sp_i_pager", scrollPageToNextPage(), true, "sp_i_result", "Id sp_i_pager · the pager moved to the next page · onSuccess") }
+                    editButton("Unknown id", tonal = false) { page("sp_i_missing", scrollPageToNextPage(), true, "sp_i_result", "Id sp_i_missing, no such tile · the pager did not move · onSuccess") }
+                    editButton("A text tile's id", tonal = false) { page("sp_i_label", scrollPageToNextPage(), true, "sp_i_result", "Id sp_i_label, a text · the pager did not move · onSuccess") }
+                    editButton("Back to the beginning", tonal = false) { page("sp_i_pager", scrollPageToBegin(), false, "sp_i_result", "Pager back to the beginning") }
                 }
-                SimpleText(id = "sp_i_line", text = "Page index (starts at 0): 0", typography = typographyBodyMedium(), color = color(themeColorOnSurfaceVariant()))
-                paged(PagerKind.PAGER, "sp_i_pager", "sp_i_line")
+                SimpleText(id = "sp_i_line", text = "Pager sp_i_pager · page index (starts at 0): 0", typography = typographyBodyMedium(), color = color(themeColorOnSurfaceVariant()))
+                paged(PagerKind.PAGER, "sp_i_pager", "sp_i_line", lineLabel = "Pager sp_i_pager · page index (starts at 0)")
             },
             code = """
                 ScrollPager(trigger = EventTriggers.onClick(), tileId = "onboarding", where = scrollPageToNextPage())
@@ -434,7 +436,7 @@ private fun scrollPagerEditorial() = ShowroomEditorial(
         ShowroomPropertyGuide(
             name = "Which tiles obey",
             signature = "Pager · VerticalPager · Carousel · HorizontalCenteredHeroCarousel",
-            description = "The four tiles listen for the same command, each by its own id. The jump button sends Next to all four: the two pagers report their new index, and each carousel moves one item, which shows as the first slide partly out of view. The animated button sends the same four commands with an animation, and because a new broadcast interrupts an animation still running, some of the tiles can stay where they were.",
+            description = "The four tiles listen for the same command, each by its own id, and each button here sends four events, one per tile. The two pagers report their new index; each carousel moves until its content ends: with five slides in a wide box a carousel is already near its end, so one Next brings it to the last position and the first slide shows partly out of view. Animated and jump both move all four, because a command addressed to another tile never interrupts the animation of this one.",
             demo = {
                 editResult("sp_k")
                 editButtons {
@@ -499,7 +501,6 @@ private fun scrollPagerEditorial() = ShowroomEditorial(
     callouts = listOf(
         ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "onSuccess fires even when the page did not change. Listen to OnPageChanged on the pager to know where it is."),
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "There is no option for a page by number, only begin, end, next and previous."),
-        ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "Several animated scroll commands sent together cancel each other: a new broadcast on the screen interrupts an animation still running. Use smoothly = false when one click scrolls several tiles."),
     ),
     related = listOf(
         tileRelation("Pager", "A horizontal pager"),
