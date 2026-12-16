@@ -69,7 +69,7 @@ object SetThemeEventDetailBuilder : EventDetailBuilder {
                     "— until ResetTheme is fired or the app restarts. Use it for server-controlled " +
                     "theming/branding, multi-tenant white-labeling, or accent themes chosen by the user. " +
                     "colorsScheme(lightColorScheme, darkColorScheme) requires a complete colorScheme(...) for " +
-                    "each mode — all 46 roles of Compose Material3's ColorScheme, each as a hex String (e.g. " +
+                    "each mode — all 48 roles of Compose Material3's ColorScheme, each as a hex String (e.g. " +
                     "\"#006874\"), with no default values.",
             code = """
                 SetTheme(

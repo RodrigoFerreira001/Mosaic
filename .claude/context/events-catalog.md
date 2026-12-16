@@ -1325,15 +1325,15 @@ Overrides the app's Material color schemes at runtime — every Material 3 color
 SetTheme(
     trigger = EventTriggers.onSuccess(),
     colorsScheme = colorsScheme(
-        light = colorScheme(primary = "#6750A4", onPrimary = "#FFFFFF", /* ...45 more roles */),
-        dark = colorScheme(primary = "#D0BCFF", onPrimary = "#381E72", /* ...45 more roles */)
+        lightColorScheme = colorScheme(primary = "#6750A4", onPrimary = "#FFFFFF", primaryContainer = "#EADDFF", ...),
+        darkColorScheme = colorScheme(primary = "#D0BCFF", onPrimary = "#381E72", primaryContainer = "#4F378B", ...)
     )
 )
 ```
 
 **Triggers fired:** `OnSuccess` — always, after both schemes are applied. No `OnFailure` exists.
 
-**Notes:** `incomingData` not consumed. Both light and dark are always applied together in one call — there's no way to override just one; the app keeps following the system's light/dark setting, only the values each mode resolves to change. There's no partial/incremental theming — every one of the 48 roles must be supplied on every call.
+**Notes:** `incomingData` not consumed. Both light and dark are always applied together in one call — there's no way to override just one; the app keeps following the system's light/dark setting, only the values each mode resolves to change. There's no partial/incremental theming — every one of the 48 roles must be supplied on every call. Each role is a hex string (`#` optional; 6 digits opaque, 8 digits `AARRGGBB`); text that does not parse becomes an unspecified color with no error and `OnSuccess` still fires, and other lengths are read as a raw number (`"FFF"` is fully transparent). Applying a second pair replaces the first completely. The theme is held in memory: it survives navigation and is gone on reload or restart.
 
 ### `ResetTheme`
 
@@ -1348,7 +1348,7 @@ ResetTheme(trigger = EventTriggers.onClick())
 
 **Triggers fired:** `OnSuccess` — always, after the reset. No `OnFailure` exists.
 
-**Notes:** `incomingData` not consumed.
+**Notes:** `incomingData` not consumed. Only the colors are reset: a color mode set by `SetColorMode` stays (chain `SetColorMode(colorModeSystemDefault())` onto `OnSuccess` to reset both). With no earlier `SetTheme` it changes nothing and still fires `OnSuccess`. It restores the colors the client app was built with, which the server does not know.
 
 ### `SetColorMode`
 
@@ -1367,7 +1367,7 @@ SetColorMode(trigger = EventTriggers.onClick(), colorMode = colorModeDark())
 
 **Triggers fired:** `OnSuccess` — always, after the color mode is applied. No `OnFailure` exists.
 
-**Notes:** `incomingData` not consumed.
+**Notes:** `incomingData` not consumed. The mode is global and held in memory (back to `SystemDefault` on reload or restart). `Light`/`Dark` ignore the system; `SystemDefault` follows it live. Only the active half of the `SetTheme` pair changes: the colors are not touched.
 
 ## Tile management
 

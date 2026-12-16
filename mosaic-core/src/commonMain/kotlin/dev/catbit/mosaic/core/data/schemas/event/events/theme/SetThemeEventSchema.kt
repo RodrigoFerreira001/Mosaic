@@ -13,7 +13,9 @@ import kotlinx.serialization.Serializable
  * Overrides the app's Material color schemes at runtime with [colorsScheme], which carries a full
  * light and a full dark scheme — every Material 3 role, from `primary` through the surface
  * container and fixed-accent families. Both are applied at once, so the app keeps following the
- * system's light/dark setting.
+ * system's light/dark setting. Each role is a hex string (`#` optional, 6 digits opaque, 8 digits
+ * `AARRGGBB`); text that does not parse becomes an unspecified color without failing the event.
+ * The theme is held in memory and is gone when the app restarts.
  *
  * **incomingData consumed:** not used.
  *

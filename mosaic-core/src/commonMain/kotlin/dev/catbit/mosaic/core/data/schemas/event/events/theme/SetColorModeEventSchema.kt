@@ -12,7 +12,8 @@ import kotlinx.serialization.Serializable
 /**
  * Sets the app's color mode — light, dark, or following the system setting — overriding whatever
  * was set before. Unlike `SetTheme`, which swaps the Material color roles themselves, this only
- * decides which of the already-installed light/dark schemes is active.
+ * decides which of the already-installed light/dark schemes is active. The mode is global and
+ * held in memory, so it returns to `SystemDefault` when the app restarts.
  *
  * **incomingData consumed:** not used.
  *

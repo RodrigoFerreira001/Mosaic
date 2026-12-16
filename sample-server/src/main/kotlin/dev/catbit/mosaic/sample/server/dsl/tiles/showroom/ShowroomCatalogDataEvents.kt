@@ -644,7 +644,7 @@ private fun eventSetTheme() = ShowroomCatalogData(
         ShowroomProperty("colorsScheme", "ColorsScheme — colorsScheme(light, dark)", "required", "A full light and full dark ColorScheme, each built via colorScheme(...) (48 hex-string parameters, one per Material 3 role — no partial overrides, every role must be specified)."),
     ),
     triggers = "OnSuccess — always, after both schemes are applied. No OnFailure exists.",
-    notes = "incomingData not consumed. Both light and dark are always applied together in one call — there's no way to override just one; the app keeps following the system's light/dark setting, only the values each mode resolves to change. There's no partial/incremental theming — every one of the 48 roles must be supplied on every call.",
+    notes = "incomingData not consumed. Both light and dark are always applied together in one call — there's no way to override just one; the app keeps following the system's light/dark setting, only the values each mode resolves to change. There's no partial/incremental theming — every one of the 48 roles must be supplied on every call. Each role is a hex string (# optional; 6 digits opaque, 8 digits AARRGGBB); text that does not parse becomes an unspecified color with no error and OnSuccess still fires, and other lengths are read as a raw number (\"FFF\" is fully transparent). Applying a second pair replaces the first completely. The theme is held in memory: it survives navigation and is gone on reload or restart.",
 )
 
 private fun eventResetTheme() = ShowroomCatalogData(
@@ -652,7 +652,7 @@ private fun eventResetTheme() = ShowroomCatalogData(
     properties = listOf(
     ),
     triggers = "OnSuccess — always, after the reset. No OnFailure exists.",
-    notes = "incomingData not consumed.",
+    notes = "incomingData not consumed. Only the colors are reset: a color mode set by SetColorMode stays. With no earlier SetTheme it changes nothing and still fires OnSuccess. It restores the colors the client app was built with, which the server does not know.",
 )
 
 private fun eventSetColorMode() = ShowroomCatalogData(
@@ -661,7 +661,7 @@ private fun eventSetColorMode() = ShowroomCatalogData(
         ShowroomProperty("colorMode", "SetColorModeEventSchema.ColorMode — colorModeLight() / colorModeDark() / colorModeSystemDefault()", "colorModeSystemDefault()", "Which color mode to apply."),
     ),
     triggers = "OnSuccess — always, after the color mode is applied. No OnFailure exists.",
-    notes = "incomingData not consumed.",
+    notes = "incomingData not consumed. The mode is global and held in memory (back to SystemDefault on reload or restart). Light and Dark ignore the system; SystemDefault follows it live. Only the active half of the SetTheme pair changes: the colors are not touched.",
 )
 
 private fun eventAddTiles() = ShowroomCatalogData(

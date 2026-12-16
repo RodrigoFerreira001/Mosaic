@@ -11,7 +11,8 @@ import kotlinx.serialization.Serializable
 
 /**
  * Drops any color scheme previously installed by `SetTheme`, putting the app back on the color
- * scheme it was built with.
+ * scheme it was built with. Only the colors are reset: a color mode set by `SetColorMode` stays.
+ * With no earlier `SetTheme` nothing changes.
  *
  * **incomingData consumed:** not used.
  *
