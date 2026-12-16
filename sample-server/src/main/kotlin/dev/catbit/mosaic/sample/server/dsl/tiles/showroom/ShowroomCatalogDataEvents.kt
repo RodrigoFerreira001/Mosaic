@@ -566,7 +566,7 @@ private fun eventScrollColumnTile() = ShowroomCatalogData(
         ShowroomProperty("smoothly", "Boolean", "required", "Animated vs. immediate jump."),
     ),
     triggers = "OnSuccess — always, fire-and-forget, fires even when no tile carries tileId.",
-    notes = "where's To(index) is read as a pixel offset by a plain Column and as a child index by a LazyColumn — same field, different meaning depending on which tile receives it. incomingData not consumed, no OnFailure exists.",
+    notes = "where's To(index) is read as a pixel offset by a plain Column and as a child index by a LazyColumn — same field, different meaning depending on which tile receives it. incomingData not consumed, no OnFailure exists. A LazyColumn clamps an index past its end to the last child; a Column clamps the pixel offset to its scroll range. Does nothing on a Column built with scrollable = false.",
 )
 
 private fun eventScrollRowTile() = ShowroomCatalogData(
@@ -577,7 +577,7 @@ private fun eventScrollRowTile() = ShowroomCatalogData(
         ShowroomProperty("smoothly", "Boolean", "required", "Animated vs. immediate jump."),
     ),
     triggers = "OnSuccess — always, fire-and-forget.",
-    notes = "same pixel-offset-vs-index distinction as ScrollColumnTile, on the horizontal axis. No OnFailure.",
+    notes = "same pixel-offset-vs-index distinction as ScrollColumnTile, on the horizontal axis. No OnFailure. A LazyRow clamps an index past its end to the last child; a Row clamps the pixel offset to its scroll range. Does nothing on a Row built with scrollable = false.",
 )
 
 private fun eventScrollPagerTile() = ShowroomCatalogData(
@@ -588,7 +588,7 @@ private fun eventScrollPagerTile() = ShowroomCatalogData(
         ShowroomProperty("smoothly", "Boolean", "required", "Animated vs. immediate jump."),
     ),
     triggers = "OnSuccess — always, fire-and-forget.",
-    notes = "unlike the other two, there's no To(index) variant — only relative navigation (begin/end/next/previous). The receiving tile clamps the result, so requesting the next page on the last one is a no-op, not an error. Shared by both Pager and Carousel (they use the same broadcast). No OnFailure.",
+    notes = "unlike the other two, there's no To(index) variant — only relative navigation (begin/end/next/previous). The receiving tile clamps the result, so requesting the next page on the last one is a no-op, not an error. Shared by both Pager and Carousel (they use the same broadcast). No OnFailure. Obeyed by Pager, VerticalPager, Carousel and HorizontalCenteredHeroCarousel; Previous on the first page and Next on the last leave the tile where it is and onSuccess fires anyway.",
 )
 
 private fun eventRequestPermission() = ShowroomCatalogData(

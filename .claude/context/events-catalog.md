@@ -1146,7 +1146,7 @@ ScrollColumnTile(
 
 **Triggers fired:** `OnSuccess` — always, fire-and-forget, fires even when no tile carries `tileId`.
 
-**Notes:** `where`'s `To(index)` is read as a **pixel offset** by a plain `Column` and as a **child index** by a `LazyColumn` — same field, different meaning depending on which tile receives it. `incomingData` not consumed, no `OnFailure` exists.
+**Notes:** `where`'s `To(index)` is read as a **pixel offset** by a plain `Column` and as a **child index** by a `LazyColumn` — same field, different meaning depending on which tile receives it. `incomingData` not consumed, no `OnFailure` exists. A LazyColumn clamps an index past its end to the last child (scrollColumnTo(200) over 20 children lands on the last one); a Column clamps the pixel offset to its scroll range. Does nothing on a Column built with scrollable = false.
 
 ### `ScrollRowTile`
 
@@ -1172,7 +1172,7 @@ ScrollRowTile(
 
 **Triggers fired:** `OnSuccess` — always, fire-and-forget.
 
-**Notes:** same pixel-offset-vs-index distinction as `ScrollColumnTile`, on the horizontal axis. No `OnFailure`.
+**Notes:** same pixel-offset-vs-index distinction as `ScrollColumnTile`, on the horizontal axis. No `OnFailure`. A LazyRow clamps an index past its end to the last child; a Row clamps the pixel offset to its scroll range. Does nothing on a Row built with scrollable = false.
 
 ### `ScrollPagerTile`
 
@@ -1198,7 +1198,7 @@ ScrollPagerTile(
 
 **Triggers fired:** `OnSuccess` — always, fire-and-forget.
 
-**Notes:** unlike the other two, there's no `To(index)` variant — only relative navigation (begin/end/next/previous). The receiving tile clamps the result, so requesting the next page on the last one is a no-op, not an error. Shared by both `Pager` and `Carousel` (they use the same broadcast). No `OnFailure`.
+**Notes:** unlike the other two, there's no `To(index)` variant — only relative navigation (begin/end/next/previous). The receiving tile clamps the result, so requesting the next page on the last one is a no-op, not an error. Shared by both `Pager` and `Carousel` (they use the same broadcast). No `OnFailure`. Obeyed by Pager, VerticalPager, Carousel and HorizontalCenteredHeroCarousel; a Previous on the first page and a Next on the last leave the tile where it is and onSuccess fires anyway.
 
 ## Security & system
 
