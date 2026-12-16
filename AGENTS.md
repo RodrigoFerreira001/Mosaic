@@ -21,7 +21,7 @@ Para o mapa completo de arquitetura (mecanismos explícitos e implícitos, pipel
 | `mosaic-ksp` | Processador KSP (JVM) que lê `@Triggers`/`@ItemTrigger` nos schemas de um módulo e gera um `TriggerRegistry` (nome de wire do nó → tipo e triggers que dispara). `mosaic-core` o aplica a si mesmo e publica `BuiltInTriggerRegistry`; um host pode aplicá-lo ao módulo dos seus schemas. |
 | `mosaic-client` | Engine de renderização de UI para apps cliente. Deserializa JSON em árvores `TileSchema` e renderiza como Composables. Executa lógica `EventSchema` via `EventRunner`s. |
 | `sample-server` | Implementação Ktor de referência. Mostra como servir telas SDUI usando `mosaic-server` — também é o showroom interativo do framework. |
-| `sample-client` | App cliente de referência (Android + Desktop). Bootstrap via `MosaicApplication(applicationId, baseUrl, ...)`. |
+| `sample-client` | App cliente de referência (Android, iOS, Desktop e Web). Bootstrap via `MosaicApplication(applicationId, baseUrl, ...)`. |
 
 ---
 
@@ -679,6 +679,12 @@ make publish-local
 
 # Rodar o sample client (JVM Desktop)
 ./gradlew :sample-client:desktopApp:run
+
+# Instalar o sample client no emulador Android
+./gradlew :sample-client:androidApp:installDebug -Pmosaic.environment=emulator
+
+# Compilar o framework do sample client para o simulador iOS (o app roda abrindo sample-client/iosApp/iosApp.xcodeproj no Xcode)
+./gradlew :sample-client:shared:linkDebugFrameworkIosSimulatorArm64
 
 # Build de todos os módulos
 ./gradlew build

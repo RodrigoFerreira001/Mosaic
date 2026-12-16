@@ -30,7 +30,8 @@ private val prerequisitesGroup = DocGroup(
         DocEntry(
             title = "A target to run the client on",
             text = "Desktop needs nothing else. The web client needs a modern browser. Android needs an emulator or a " +
-                "device; an emulator reaches the server on the host machine through a dedicated environment, shown below."
+                "device; an emulator reaches the server on the host machine through a dedicated environment, shown below. " +
+                "iOS needs a Mac with Xcode and a simulator."
         ),
     )
 )
@@ -178,13 +179,14 @@ private val runGroup = DocGroup(
             title = "Choose where the client points",
             text = "The base URL comes from the mosaic.environment Gradle property: local (localhost:5090), emulator " +
                 "(10.0.2.2:5090, the host machine as seen by an Android emulator) or remote (the hosted sample server). " +
-                "A physical Android device needs your machine's LAN address, added as a new named entry in the build plugin.",
+                "A physical Android device needs your machine's LAN address, added as a new named entry in the build plugin. " +
+                "The iOS app lives in sample-client/iosApp: open iosApp.xcodeproj in Xcode and run it on a simulator, which reaches localhost:5090 with the default local environment.",
             code = """
                 ./gradlew :sample-client:androidApp:installDebug -Pmosaic.environment=emulator
             """.trimIndent(),
             language = shell,
             callouts = listOf(
-                ShowroomCalloutKind.INFO to "Open a screen directly with a deep link: on Desktop pass the link as the first argument, for example --args=\"tiles/Button\"."
+                ShowroomCalloutKind.INFO to "Open a screen directly with a deep link: on Desktop pass the link as the first argument, for example --args=\"tiles/Button\"; on iOS the mosaic:// scheme opens it."
             )
         ),
     )
@@ -200,7 +202,7 @@ private val structureGroup = DocGroup(
         DocEntry("mosaic-ksp", "A KSP processor that turns the triggers annotations of a module into a trigger registry."),
         DocEntry("mosaic-client", "Deserializes the schemas, renders them with Compose Multiplatform and runs the events."),
         DocEntry("sample-server", "The Ktor backend you are browsing right now, and the interactive showroom of the framework."),
-        DocEntry("sample-client", "The reference client for Android, Desktop and Web, plus sample-core with the custom schemas it adds."),
+        DocEntry("sample-client", "The reference client for Android, iOS, Desktop and Web, plus sample-core with the custom schemas it adds."),
     )
 )
 

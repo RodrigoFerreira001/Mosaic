@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -238,7 +241,8 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                                     NavDisplay(
                                         modifier = Modifier
                                             .weight(1f)
-                                            .fillMaxWidth(),
+                                            .fillMaxWidth()
+                                            .consumeWindowInsets(WindowInsets.statusBars),
                                         backStack = navigationController.backStack,
                                         onBack = { navigationController.goBack() },
                                         transitionSpec = {
@@ -329,7 +333,9 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
 
                             key(Unit) {
                                 NavDisplay(
-                                    modifier = Modifier.fillMaxSize(),
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .consumeWindowInsets(WindowInsets.statusBars),
                                     backStack = navigationController.backStack,
                                     onBack = { navigationController.goBack() },
                                     transitionSpec = {

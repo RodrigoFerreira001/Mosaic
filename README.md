@@ -232,6 +232,11 @@ API calls, reading and writing data, navigation, permissions, camera/gallery acc
 # Desktop client
 ./gradlew :sample-client:desktopApp:run
 
+# Android client (emulator)
+./gradlew :sample-client:androidApp:installDebug -Pmosaic.environment=emulator
+
+# iOS client: open sample-client/iosApp/iosApp.xcodeproj in Xcode and run on a simulator
+
 # Server (:5090) and web client (:5080) together, in the background
 make dev-up
 make dev-down

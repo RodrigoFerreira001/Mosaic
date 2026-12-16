@@ -95,6 +95,7 @@ private fun deepLinksEntry() = DocEntry(
                         deepLink("lab/b/detail")
 
                         Android  adb shell am start -a android.intent.action.VIEW -d "mosaic://sample/tiles/Button" dev.catbit.mosaic.sample
+                        iOS      xcrun simctl openurl booted "mosaic://sample/tiles/Button"
                         Desktop  ./gradlew :sample-client:desktopApp:run --args="tiles/Button"
                         App      MosaicApplication(navigationConfig = MosaicNavigationConfig(initialDeepLink = ..., deepLinks = flow))
                     """.trimIndent(),
