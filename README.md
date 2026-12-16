@@ -226,6 +226,10 @@ On the web the address bar follows navigation: the URL fragment is the current l
 # Desktop client
 ./gradlew :sample-client:desktopApp:run
 
+# Server (:5090) and web client (:5080) together, in the background
+make dev-up
+make dev-down
+
 # Everything
 ./gradlew build
 ```

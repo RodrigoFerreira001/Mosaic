@@ -668,6 +668,12 @@ RenderChildren(tileSchemas)                     // renderiza lista de filhos
 # Rodar o sample server (Ktor, porta 5090)
 ./gradlew sample-server:run
 
+# Subir sample server (:5090) e sample client web (:5080) em background; logs em build/dev-logs/
+make dev-up
+
+# Parar os dois (só os processos deste repositório)
+make dev-down
+
 # Publicar mosaic-core, mosaic-ksp, mosaic-server e mosaic-client no Maven local (para consumir antes do release)
 make publish-local
 
