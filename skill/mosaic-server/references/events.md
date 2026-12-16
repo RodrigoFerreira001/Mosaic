@@ -1084,7 +1084,7 @@ GetScreen(
 
 **Triggers fired:** `OnStart` (before the request), `OnSuccess` (the fetched `ScreenModel` as incoming data, ready for `ChangeScreenState`), `OnNetworkFailure` (only if this event has a child wired to the exact HTTP status of the failure), otherwise `OnFailure` (every other failure — `Throwable` as incoming data, logged).
 
-**Notes:** the request always targets **this screen's own id** — there's no way to fetch a different screen's content through this event; fetching another screen is always navigation (`Navigate`/`NavigateClearingStack`). This is exactly the pair the `initialEvents` default of every `entry{}` uses. `incomingData` not consumed. **Navigation arguments:** the arguments the screen was opened with (the `data` of the `Navigate` that opened it, or values captured by a deep link) are sent as query parameters, so the same screen id and arguments always produce the same request however the entry was created — no staging before `Navigate` is needed. Only strings, booleans and numbers are sent (lists and maps are skipped); parameters staged by the `SetIncomingDataToNetworkParamsHolder*` events are applied on top and win on a shared key.
+**Notes:** the request always targets **this screen's own id** — there's no way to fetch a different screen's content through this event; fetching another screen is always navigation (`Navigate`/`NavigateClearingStack`). This is exactly the pair the `initialEvents` default of every `entry{}` uses. `incomingData` not consumed. **Navigation arguments:** the arguments the screen was opened with (the `data` of the `Navigate` that opened it, or values captured by a deep link) are sent as query parameters, so the same screen id and arguments always produce the same request however the entry was created — no staging before `Navigate` is needed. Only strings, booleans and numbers are sent (lists and maps are skipped); parameters staged by the `SetIncomingDataToNetworkParamsHolder*` events are applied on top and win on a shared key. **Cache:** the client keeps the last response of each screen. When a request fails for a reason other than an HTTP error (a timeout, being offline) and a copy is cached, that copy is returned and `OnSuccess` fires with it; the failure only reaches `OnFailure` when that screen was never fetched with the same arguments and body. An HTTP error is never replaced by the cache.
 
 ### `RefreshScreen`
 
@@ -1099,7 +1099,7 @@ RefreshScreen(trigger = EventTriggers.onPull())
 
 **Triggers fired:** `OnSuccess` (fetched and applied, `ScreenModel` as incoming data), `OnNetworkFailure` (status-specific child exists), otherwise `OnFailure` (every other failure — `Throwable` as incoming data, logged; the screen is left in its failure state either way).
 
-**Notes:** unlike `GetScreen`, no extra event is needed to install what came back — but that also means it always flashes the screen back to its loading state first, even if the previous content is still valid. `incomingData` not consumed.
+**Notes:** unlike `GetScreen`, no extra event is needed to install what came back — but that also means it always flashes the screen back to its loading state first, even if the previous content is still valid. `incomingData` not consumed. **Cache:** the client keeps the last response of each screen. When a request fails for a reason other than an HTTP error (a timeout, being offline) and a copy is cached, that copy is returned and `OnSuccess` fires with it; the failure only reaches `OnFailure` when that screen was never fetched with the same arguments and body. An HTTP error is never replaced by the cache. The screen is moved to its new state (Success or Failure) before the child events run, so a child can update the tiles of the new state.
 
 ### `ChangeScreenState`
 
@@ -1118,7 +1118,7 @@ ChangeScreenState(trigger = EventTriggers.onSuccess(), state = successState())
 
 **Triggers fired:** `OnSuccess` (state applied, no data forwarded), `OnFailure` (applying the state threw — including `Success` with no declared data and no `ScreenModel` in `incomingData` — no data, logged).
 
-**Notes:** for `Success`, content comes from `state`'s own `data` when passed to `successState(data)`, otherwise from `incomingData`, which must then be a `ScreenModel` — typically the one produced by a preceding `GetScreen`. `successState()` with no argument (the default used by every `entry{}`) always relies on `incomingData`.
+**Notes:** for `Success`, content comes from `state`'s own `data` when passed to `successState(data)`, otherwise from `incomingData`, which must then be a `ScreenModel` — typically the one produced by a preceding `GetScreen`. `successState()` with no argument (the default used by every `entry{}`) always relies on `incomingData`. Every state change rebuilds the screen's tiles from scratch, also when the state is the one the screen is already in, so anything set on the tiles is lost. The `ScreenData.events` of a `Success` are the screen's own events: their `OnDisplay` events run each time the screen displays a state, and `navigationDrawerTiles` becomes the screen's drawer. The event acts on the screen that holds it, never on another one. A child event runs after the state is applied, so it can update the tiles of the new state.
 
 ## Scroll
 

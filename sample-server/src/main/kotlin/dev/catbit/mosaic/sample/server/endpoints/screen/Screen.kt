@@ -10,6 +10,8 @@ import dev.catbit.mosaic.sample.server.endpoints.screen.screens.mechanisms.Mecha
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.navigation_lab.NavigationLabScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.overlay_drawer_demo.OverlayDrawerDemoScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.pagination_sample.PaginationSampleScreenBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.screen_demo.ScreenBrokenBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.screen_demo.ScreenDemoBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.docs.DocPageScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.style.StyleScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailsScreenBuilder
@@ -18,7 +20,9 @@ import dev.catbit.mosaic.sample.server.exceptions.UnknownScreenException
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.RoutingCall
 import io.ktor.server.routing.get
+import io.ktor.server.routing.post
 
 private val screenBuilderManager = ScreenBuilderManager(
     builders = listOf(
@@ -36,21 +40,26 @@ private val screenBuilderManager = ScreenBuilderManager(
         PaginationSampleScreenBuilder,
         NavigationLabScreenBuilder,
         OverlayDrawerDemoScreenBuilder,
+        ScreenDemoBuilder,
+        ScreenBrokenBuilder,
     )
 )
 
 fun Route.screen() {
-    get("screens/{screenId}") {
-        val screenId = call.pathParameters["screenId"] ?: return@get
+    get("screens/{screenId}") { respondScreen(call) }
+    post("screens/{screenId}") { respondScreen(call) }
+}
 
-        try {
-            call.respond(
-                with(screenBuilderManager) {
-                    call.build(screenId)
-                }
-            )
-        } catch (_: UnknownScreenException) {
-            call.respond(HttpStatusCode.NotFound)
-        }
+private suspend fun respondScreen(call: RoutingCall) {
+    val screenId = call.pathParameters["screenId"] ?: return
+
+    try {
+        call.respond(
+            with(screenBuilderManager) {
+                call.build(screenId)
+            }
+        )
+    } catch (_: UnknownScreenException) {
+        call.respond(HttpStatusCode.NotFound)
     }
 }

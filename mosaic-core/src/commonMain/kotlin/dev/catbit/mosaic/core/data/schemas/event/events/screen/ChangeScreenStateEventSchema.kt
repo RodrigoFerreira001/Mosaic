@@ -19,6 +19,12 @@ import kotlinx.serialization.Serializable
  * event's incomingData, which must be a `ScreenModel` — typically the one produced by a preceding
  * `GetScreen`.
  *
+ * Every state change rebuilds the screen's tiles from scratch, also when the state is the one the
+ * screen is already in. The [State.Success.ScreenData.events] of a `Success` are the screen's own
+ * events: their `OnDisplay` events run each time the screen displays a state, and
+ * [State.Success.ScreenData.navigationDrawerTiles] becomes the screen's drawer. The event acts on the
+ * screen that holds it, never on another one, and its child events run after the state is applied.
+ *
  * **incomingData consumed:** used as the screen content when `Success` declares no data of its
  * own.
  *

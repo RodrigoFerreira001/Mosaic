@@ -538,7 +538,7 @@ private fun eventGetScreen() = ShowroomCatalogData(
         ShowroomProperty("navigationDataKeys", "List<String>?", "null", "When set, only these navigation argument keys are sent."),
     ),
     triggers = "OnStart (before the request), OnSuccess (the fetched ScreenModel as incoming data, ready for ChangeScreenState), OnNetworkFailure (only if this event has a child wired to the exact HTTP status of the failure), otherwise OnFailure (every other failure — Throwable as incoming data, logged).",
-    notes = "the request always targets this screen's own id — there's no way to fetch a different screen's content through this event; fetching another screen is always navigation (Navigate/NavigateClearingStack). This is exactly the pair the initialEvents default of every entry{} uses (see architecture.md §5). incomingData not consumed. Navigation arguments: the arguments the screen was opened with (the data of the Navigate that opened it, or values captured by a deep link) are sent as query parameters, so the same screen id and arguments always produce the same request however the entry was created — no staging before Navigate is needed. Only strings, booleans and numbers are sent (lists and maps are skipped); parameters staged by the SetIncomingDataToNetworkParamsHolder* events are applied on top and win on a shared key.",
+    notes = "the request always targets this screen's own id — there's no way to fetch a different screen's content through this event; fetching another screen is always navigation (Navigate/NavigateClearingStack). This is exactly the pair the initialEvents default of every entry{} uses (see architecture.md §5). incomingData not consumed. Navigation arguments: the arguments the screen was opened with (the data of the Navigate that opened it, or values captured by a deep link) are sent as query parameters, so the same screen id and arguments always produce the same request however the entry was created — no staging before Navigate is needed. Only strings, booleans and numbers are sent (lists and maps are skipped); parameters staged by the SetIncomingDataToNetworkParamsHolder* events are applied on top and win on a shared key. Cache: when a request fails for a reason other than an HTTP error (a timeout, being offline) and a copy of the screen is cached, that copy is returned and OnSuccess fires with it. An HTTP error is never replaced by the cache.",
 )
 
 private fun eventRefreshScreen() = ShowroomCatalogData(
@@ -546,16 +546,16 @@ private fun eventRefreshScreen() = ShowroomCatalogData(
     properties = listOf(
     ),
     triggers = "OnSuccess (fetched and applied, ScreenModel as incoming data), OnNetworkFailure (status-specific child exists), otherwise OnFailure (every other failure — Throwable as incoming data, logged; the screen is left in its failure state either way).",
-    notes = "unlike GetScreen, no extra event is needed to install what came back — but that also means it always flashes the screen back to its loading state first, even if the previous content is still valid. incomingData not consumed.",
+    notes = "unlike GetScreen, no extra event is needed to install what came back — but that also means it always flashes the screen back to its loading state first, even if the previous content is still valid. incomingData not consumed. Cache: when a request fails for a reason other than an HTTP error (a timeout, being offline) and a copy of the screen is cached, that copy is returned and OnSuccess fires with it. An HTTP error is never replaced by the cache.",
 )
 
 private fun eventChangeScreenState() = ShowroomCatalogData(
     category = "Screen",
     properties = listOf(
-        ShowroomProperty("state", "State — initialState(), failureState(), or successState(data?)", "required", "Target state. Success.data (tiles/navigationDrawerTiles/events) is optional."),
+        ShowroomProperty("state", "State — initialState(), failureState(), or successState(data?)", "required", "Target state. Success.data (tiles, navigationDrawerTiles, events) is optional."),
     ),
     triggers = "OnSuccess (state applied, no data forwarded), OnFailure (applying the state threw — including Success with no declared data and no ScreenModel in incomingData — no data, logged).",
-    notes = "for Success, content comes from state's own data when passed to successState(data), otherwise from incomingData, which must then be a ScreenModel — typically the one produced by a preceding GetScreen. successState() with no argument (the default used by every entry{}) always relies on incomingData.",
+    notes = "for Success, content comes from state's own data when passed to successState(data), otherwise from incomingData, which must then be a ScreenModel — typically the one produced by a preceding GetScreen. successState() with no argument (the default used by every entry{}) always relies on incomingData. Every state change rebuilds the screen's tiles from scratch, also when the state is the one the screen is already in. The events of a Success's data are the screen's own events: their OnDisplay events run each time the screen displays a state. The event acts on the screen that holds it.",
 )
 
 private fun eventScrollColumnTile() = ShowroomCatalogData(

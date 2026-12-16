@@ -30,6 +30,12 @@ import kotlinx.serialization.Serializable
  * [sendNavigationData] to `false` to send none, or name the keys to send in [navigationDataKeys].
  * Parameters staged by the network-parameter events are applied on top and win on a shared key.
  *
+ * **Cache:** the client keeps the last response of each screen. When a request fails for a reason
+ * other than an HTTP error (a timeout, being offline) and a copy is cached, that copy is returned and
+ * `OnSuccessEventTrigger` fires with it; the failure only reaches `OnFailureEventTrigger` when the
+ * screen was never fetched with the same arguments and body. An HTTP error is never replaced by the
+ * cache.
+ *
  * **incomingData consumed:** not used.
  *
  * **Triggers fired:**

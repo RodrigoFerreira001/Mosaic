@@ -60,7 +60,7 @@ class MosaicNetworkImpl(
         navigationQueryParameters: Map<String, Any?>?
     ): Result<ScreenResponse> = safeNetworkCall {
         val screenUrl = "$baseUrl/screens/$screenId"
-        httpClient.get(urlString = screenUrl) {
+        httpClient.request(urlString = screenUrl) {
             method = httpMethod
 
             applyTimeouts(timeouts)
