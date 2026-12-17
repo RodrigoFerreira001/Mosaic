@@ -34,6 +34,10 @@ import org.gradle.api.provider.Property
  * `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` response headers, which
  * `SharedArrayBuffer` — and with it the OPFS SQLite driver of the Wasm target — needs on hosts that
  * cannot set them. It replaces the registration of `coi-serviceworker.js` in the `index.html`.
+ * @property edgeToEdge when `true`, the `viewport` meta of the `index.html` gets `viewport-fit=cover`, which
+ * lets the page extend under the system bars and the display cutout. Experimental: the page then has to
+ * keep its own content clear of the bars with `env(safe-area-inset-*)`, and it is not confirmed that the
+ * Compose Web target does that. Defaults to `false`.
  * @property distributionDirectory folder the Wasm distribution is written to, and the one that
  * gets turned into a PWA. Defaults to `build/dist/wasmJs/productionExecutable`.
  */
@@ -47,5 +51,6 @@ abstract class MosaicPwaExtension {
     abstract val display: Property<String>
     abstract val icon: RegularFileProperty
     abstract val crossOriginIsolation: Property<Boolean>
+    abstract val edgeToEdge: Property<Boolean>
     abstract val distributionDirectory: DirectoryProperty
 }

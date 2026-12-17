@@ -8,7 +8,8 @@ import org.gradle.api.Project
  * the `wasmJsBrowserDistribution` task of the project and turns its output into a Progressive Web
  * App. The task is skipped while `mosaicPwa.enabled` is `false`, so a build that does not opt in
  * produces exactly the same distribution as without the plugin. The flag is also an input of the
- * distribution task, so switching it re-runs that task and drops the files of the other mode.
+ * distribution task, as is `mosaicPwa.edgeToEdge`, so switching either re-runs that task and drops what the
+ * other setting had written.
  */
 class MosaicPwaPlugin : Plugin<Project> {
 
@@ -20,6 +21,7 @@ class MosaicPwaPlugin : Plugin<Project> {
         extension.themeColor.convention("#FFFFFF")
         extension.backgroundColor.convention("#FFFFFF")
         extension.crossOriginIsolation.convention(true)
+        extension.edgeToEdge.convention(false)
         extension.distributionDirectory.convention(
             project.layout.buildDirectory.dir("dist/wasmJs/productionExecutable")
         )
@@ -36,6 +38,7 @@ class MosaicPwaPlugin : Plugin<Project> {
             task.display.set(extension.display)
             task.icon.set(extension.icon)
             task.crossOriginIsolation.set(extension.crossOriginIsolation)
+            task.edgeToEdge.set(extension.edgeToEdge)
             task.distributionDirectory.set(extension.distributionDirectory)
             task.onlyIf { task.pwaEnabled.get() }
             task.outputs.upToDateWhen { false }
@@ -43,6 +46,7 @@ class MosaicPwaPlugin : Plugin<Project> {
 
         project.tasks.matching { it.name == DISTRIBUTION_TASK }.configureEach { distribution ->
             distribution.inputs.property("mosaicPwaEnabled", extension.enabled)
+            distribution.inputs.property("mosaicPwaEdgeToEdge", extension.edgeToEdge)
             distribution.finalizedBy(assets)
         }
     }

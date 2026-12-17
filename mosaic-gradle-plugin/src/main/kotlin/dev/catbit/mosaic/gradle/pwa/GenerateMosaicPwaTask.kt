@@ -52,6 +52,9 @@ abstract class GenerateMosaicPwaTask : DefaultTask() {
     @get:Input
     abstract val crossOriginIsolation: Property<Boolean>
 
+    @get:Input
+    abstract val edgeToEdge: Property<Boolean>
+
     @get:Internal
     abstract val distributionDirectory: DirectoryProperty
 
@@ -73,6 +76,7 @@ abstract class GenerateMosaicPwaTask : DefaultTask() {
                 backgroundColor = backgroundColor.get(),
                 display = display.get(),
                 crossOriginIsolation = crossOriginIsolation.get(),
+                edgeToEdge = edgeToEdge.get(),
             ),
         )
     }

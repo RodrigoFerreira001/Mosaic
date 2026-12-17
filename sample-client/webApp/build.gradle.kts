@@ -28,7 +28,8 @@ mosaicPwa {
     name = "Mosaic Showroom"
     shortName = "Mosaic"
     description = "Interactive showroom of the Mosaic server-driven UI framework."
-    themeColor = "#6750A4"
-    backgroundColor = "#FFFFFF"
+    themeColor = "#F8F9FF"
+    backgroundColor = "#F8F9FF"
     icon = file("pwa/icon.png")
+    edgeToEdge = true
 }

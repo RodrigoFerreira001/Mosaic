@@ -142,7 +142,8 @@ private val dependenciesGroup = DocGroup(
                 ./gradlew :webApp:wasmJsBrowserDistribution -Pmosaic.pwa=true
             """.trimIndent(),
             callouts = listOf(
-                ShowroomCalloutKind.INFO to "The icon is a square PNG of at least 512x512; the 192, 512 and maskable icons are generated from it. Without -Pmosaic.pwa=true the plugin does nothing."
+                ShowroomCalloutKind.INFO to "The icon is a square PNG of at least 512x512; the 192, 512 and maskable icons are generated from it. Without -Pmosaic.pwa=true the plugin does nothing.",
+                ShowroomCalloutKind.TIP to "The installed app paints the status and navigation bars with themeColor, so set it to the background of your app. edgeToEdge = true, experimental, adds viewport-fit=cover so the page can extend under the bars; the page then has to keep its content clear of them."
             )
         ),
         DocEntry(

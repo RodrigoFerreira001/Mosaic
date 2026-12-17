@@ -16,6 +16,7 @@ internal data class PwaOptions(
     val backgroundColor: String,
     val display: String,
     val crossOriginIsolation: Boolean,
+    val edgeToEdge: Boolean = false,
 )
 
 internal object MosaicPwaGenerator {
@@ -153,7 +154,7 @@ internal object MosaicPwaGenerator {
 
     private fun wireIndex(index: File, options: PwaOptions) {
         val withoutPreviousRun = removePreviousInjection(index.readText())
-        val withoutIsolationWorker = withoutPreviousRun.replace(COI_REGISTRATION, "")
+        val withoutIsolationWorker = withViewport(withoutPreviousRun.replace(COI_REGISTRATION, ""), options.edgeToEdge)
         val headEnd = withoutIsolationWorker.indexOf("</head>", ignoreCase = true)
         if (headEnd < 0) {
             throw GradleException("${index.path} has no </head> to add the manifest and the service worker to.")
@@ -163,6 +164,19 @@ internal object MosaicPwaGenerator {
             headInjection(options) +
             withoutIsolationWorker.substring(headEnd)
         index.writeText(injected)
+    }
+
+    private fun withViewport(html: String, edgeToEdge: Boolean): String {
+        if (!edgeToEdge) return html
+        return VIEWPORT_META.replace(html) { match ->
+            val content = match.groupValues[4]
+            val updated = if (content.contains("viewport-fit")) {
+                content.replace(Regex("viewport-fit\\s*=\\s*[a-z-]+"), "viewport-fit=cover")
+            } else {
+                "$content, viewport-fit=cover"
+            }
+            match.groupValues[1] + updated + match.groupValues[5]
+        }
     }
 
     private fun removePreviousInjection(html: String): String {
@@ -228,6 +242,11 @@ internal object MosaicPwaGenerator {
             .replace("__ISOLATE__", isolate.toString())
             .replace("__SHELL__", shell.joinToString(",\n    ", prefix = "[\n    ", postfix = "\n]") { json(it) })
     }
+
+    private val VIEWPORT_META = Regex(
+        "(<meta\\s+name=([\"'])viewport\\2\\s+content=([\"']))([^\"']*)([\"'][^>]*>)",
+        RegexOption.IGNORE_CASE
+    )
 
     private val COI_REGISTRATION = Regex(
         "<script(?![^>]*\\bsrc=)[^>]*>(?:(?!</script>).)*coi-serviceworker\\.js(?:(?!</script>).)*</script>\\s*",

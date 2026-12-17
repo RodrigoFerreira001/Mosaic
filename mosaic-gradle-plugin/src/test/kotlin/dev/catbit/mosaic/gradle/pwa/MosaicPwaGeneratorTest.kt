@@ -39,6 +39,37 @@ class MosaicPwaGeneratorTest {
         assertTrue(index.contains("<title>x</title>"))
     }
 
+    private fun generated(viewport: String, edgeToEdge: Boolean): String {
+        val distribution = createTempDirectory("pwa-viewport").toFile()
+        File(distribution, "index.html").writeText("<html><head>$viewport</head><body></body></html>")
+        val icon = File(distribution.parentFile, "pwa-viewport-icon.png")
+        ImageIO.write(BufferedImage(512, 512, BufferedImage.TYPE_INT_ARGB), "png", icon)
+        MosaicPwaGenerator.generate(distribution, icon, options("#111111").copy(edgeToEdge = edgeToEdge))
+        return File(distribution, "index.html").readText()
+    }
+
+    @Test
+    fun edgeToEdgeAddsViewportFitCoverToTheViewportMeta() {
+        val index = generated("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">", edgeToEdge = true)
+
+        assertTrue(index.contains("content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\""))
+    }
+
+    @Test
+    fun edgeToEdgeReplacesAnExistingViewportFit() {
+        val index = generated("<meta name='viewport' content='width=device-width, viewport-fit=auto'>", edgeToEdge = true)
+
+        assertTrue(index.contains("viewport-fit=cover"))
+        assertFalse(index.contains("viewport-fit=auto"))
+    }
+
+    @Test
+    fun viewportIsLeftAloneWithoutEdgeToEdge() {
+        val index = generated("<meta name=\"viewport\" content=\"width=device-width\">", edgeToEdge = false)
+
+        assertFalse(index.contains("viewport-fit"))
+    }
+
     @Test
     fun rejectsAnInvalidDisplayModeAndColor() {
         val distribution = createTempDirectory("pwa-generator-invalid").toFile()
