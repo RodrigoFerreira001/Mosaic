@@ -4,8 +4,20 @@ import dev.catbit.mosaic.client.platform.Platform
 import io.ktor.client.plugins.api.createClientPlugin
 
 /**
+ * Configuration of [MosaicHeadersPlugin].
+ *
+ * @property appVersion version of the host app, as the app itself defines it (`"1.4.2"`, `"2026.12"`…).
+ * `MosaicApplication` forwards its own `appVersion` parameter here. When `null` or blank, the
+ * `x-mosaic-app-version` header is not sent at all.
+ */
+class MosaicHeadersConfig {
+    var appVersion: String? = null
+}
+
+/**
  * Ktor client plugin that stamps every outgoing request with 9 `x-mosaic-*` headers describing the
- * current device/platform, read live from [Platform] on each request. Installed exactly once, on the
+ * current device/platform, read live from [Platform] on each request, plus a tenth,
+ * `x-mosaic-app-version`, when the host app supplied one. Installed exactly once, on the
  * single `HttpClient` `MosaicModules.dataModule` builds for `MosaicNetworkImpl` — since every Mosaic
  * network operation (`SendNetworkRequest`, `UploadFile`, all 3 download events, `GetScreen`/
  * `RefreshScreen`, the initial-graph fetch, the cache-version check) goes through that one client,
@@ -25,8 +37,12 @@ import io.ktor.client.plugins.api.createClientPlugin
  * - `x-mosaic-locale` ← [Platform.locale]
  * - `x-mosaic-timezone` ← [Platform.timezone]
  * - `x-mosaic-dark-mode` ← [Platform.darkMode]
+ * - `x-mosaic-app-version` ← [MosaicHeadersConfig.appVersion], the `appVersion` passed to
+ *   `MosaicApplication`. Sent only when it is neither `null` nor blank; unlike the other 9, it is
+ *   absent from the request when the app did not supply it.
  */
-val MosaicHeadersPlugin = createClientPlugin("MosaicHeadersPlugin") {
+val MosaicHeadersPlugin = createClientPlugin("MosaicHeadersPlugin", ::MosaicHeadersConfig) {
+    val appVersion = pluginConfig.appVersion?.takeIf { it.isNotBlank() }
     onRequest { request, _ ->
         with(request.headers) {
             append("x-mosaic-platform-name", Platform.name)
@@ -41,6 +57,7 @@ val MosaicHeadersPlugin = createClientPlugin("MosaicHeadersPlugin") {
             append("x-mosaic-locale", Platform.locale)
             append("x-mosaic-timezone", Platform.timezone)
             append("x-mosaic-dark-mode", Platform.darkMode)
+            appVersion?.let { append("x-mosaic-app-version", it) }
         }
     }
 }

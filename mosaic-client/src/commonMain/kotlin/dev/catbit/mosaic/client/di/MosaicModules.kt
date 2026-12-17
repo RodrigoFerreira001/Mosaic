@@ -248,6 +248,7 @@ import org.koin.dsl.module
 internal class MosaicModules(
     applicationId: String,
     baseUrl: String,
+    appVersion: String? = null,
     additionalModule: Module,
     logger: MosaicLogger,
     colorScheme: MosaicColorScheme,
@@ -317,7 +318,9 @@ internal class MosaicModules(
                     install(ContentNegotiation) {
                         json(get<MosaicSerializer>().json)
                     }
-                    install(MosaicHeadersPlugin)
+                    install(MosaicHeadersPlugin) {
+                        this.appVersion = appVersion
+                    }
                 },
                 networkParametersHolder = get(),
                 mosaicSerializer = get(),

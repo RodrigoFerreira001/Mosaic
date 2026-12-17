@@ -881,7 +881,7 @@ SendNetworkRequest(
 
 ### Headers every request arrives with
 
-The client stamps **every** outgoing request — `SendNetworkRequest`, `UploadFile`, all 3 download events, `GetScreen`/`RefreshScreen`, the initial-graph fetch, the cache-version check, with no exceptions and no way for the DSL author to opt out — with 9 `x-mosaic-*` headers describing the device/platform, via a Ktor client plugin installed once on the single `HttpClient` every one of those operations shares:
+The client stamps **every** outgoing request — `SendNetworkRequest`, `UploadFile`, all 3 download events, `GetScreen`/`RefreshScreen`, the initial-graph fetch, the cache-version check, with no exceptions and no way for the DSL author to opt out — with 9 `x-mosaic-*` headers describing the device/platform (plus an optional tenth, the app version), via a Ktor client plugin installed once on the single `HttpClient` every one of those operations shares:
 
 | Header | Content |
 |---|---|
@@ -894,6 +894,7 @@ The client stamps **every** outgoing request — `SendNetworkRequest`, `UploadFi
 | `x-mosaic-locale` | Current locale, e.g. `"pt-BR"`. |
 | `x-mosaic-timezone` | `"offset\|timezoneId"`, e.g. `"GMT+09:30\|Australia/Darwin"`. |
 | `x-mosaic-dark-mode` | `"true"`/`"false"` string. |
+| `x-mosaic-app-version` | The `appVersion` the host app passed to `MosaicApplication`, e.g. `"1.4.2"`. Unlike the 9 above, it is **optional**: absent from the request when the app did not supply one, so read it as nullable. |
 
 Because these arrive on literally every request — including the very first one, the initial-graph fetch, before any DSL-authored logic runs — a backend can branch on device/platform/locale/theme (serve a different `Screen` payload per locale, adapt copy for dark mode, gate a feature by OS version, etc.) without the DSL author ever declaring that intent explicitly. There's no DSL-level representation of these headers on the server side (no `EventTrigger`/data source reads them) — they're a pure backend-side concern, read directly off the HTTP request the same way any other header would be.
 

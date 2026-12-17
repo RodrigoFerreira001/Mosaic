@@ -116,6 +116,9 @@ import org.koin.dsl.module
  * qualifier (`named("APPLICATION_ID")`).
  * @param baseUrl base URL every relative network call (`SendNetworkRequest`, `GetScreen`, etc.)
  * resolves against.
+ * @param appVersion version of the host app (`"1.4.2"`…). When not `null` or blank, it is sent on
+ * every request as the `x-mosaic-app-version` header, next to the other `x-mosaic-*` headers; when
+ * absent, the header is omitted.
  * @param themeConfig color scheme, shapes, typography and Material Symbol font config. Defaults to
  * [mosaicThemeConfig]'s own Material defaults.
  * @param dependencyInjectionConfig custom tile/event/trigger definitions, logger, Koin module and
@@ -132,6 +135,7 @@ import org.koin.dsl.module
 fun MosaicApplication(
     applicationId: String,
     baseUrl: String,
+    appVersion: String? = null,
     themeConfig: MosaicThemeConfig = mosaicThemeConfig(),
     dependencyInjectionConfig: MosaicDependencyInjectionConfig = mosaicDependencyInjectionConfig(),
     navigationConfig: MosaicNavigationConfig = MosaicNavigationConfig(),
@@ -144,6 +148,7 @@ fun MosaicApplication(
                     MosaicModules(
                         applicationId = applicationId,
                         baseUrl = baseUrl,
+                        appVersion = appVersion,
                         additionalModule = dependencyInjectionConfig.additionalKoinModule,
                         logger = dependencyInjectionConfig.logger,
                         colorScheme = themeConfig.colorScheme,

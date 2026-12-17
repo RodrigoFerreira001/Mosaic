@@ -75,6 +75,9 @@ private fun headersEntry() = DocEntry(
                     listOf("x-mosaic-dark-mode", "Platform.darkMode"),
                 ),
             ),
+            paragraphs = listOf(
+                "A tenth header, x-mosaic-app-version, carries the version of the host app. It is sent only when the app passes appVersion to MosaicApplication, as in MosaicApplication(applicationId = \"MyApp\", baseUrl = url, appVersion = \"1.4.2\"). A null or blank appVersion omits the header, so a backend must read it as nullable.",
+            ),
             callouts = listOf(
                 ShowroomCalloutKind.WARNING to "A custom event that opens its own HttpClient instead of using MosaicNetwork does not get these headers.",
             ),
