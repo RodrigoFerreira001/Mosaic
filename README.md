@@ -138,10 +138,6 @@ With the PWA on, the plugin adds to the distribution a `manifest.webmanifest`, t
 
 `mavenCentral()` must be in the `pluginManagement` repositories of your `settings.gradle.kts`.
 
-## Web on Safari 27.2
-
-Safari 27.2 (macOS and iOS, and every browser on iOS) shows a blank page for Compose Multiplatform web apps, with no error in the console: its JIT passes `0` and `1` as `NaN` to Wasm functions reached through a JavaScript tail call, which is how Skiko's `skiko.mjs` calls into Skia (WebKit bug 329421, tracked by JetBrains as CMP-10986). The fix is on WebKit main but not in a released Safari, and Compose 1.13.0 does not carry one. The sample web app works around it with a webpack loader, `sample-client/webApp/webpack/skiko-no-tail-call.cjs`, registered in `sample-client/webApp/webpack.config.d/skiko-no-tail-call.js`, that moves each Skiko wrapper's call into a `try` block, which is never a tail call. The registration also fails the build if a tail-call wrapper survives or if the loader matches nothing. Copy both files into your own web app's module; delete them once a Safari or Skiko release fixes it.
-
 ## Trigger registry (optional)
 
 Every tile and event declares the triggers it fires with `@Triggers`, in the order they are documented (`@Triggers([])` when it fires none). A trigger that carries the id of an item of the schema's own list, such as `OnMenuItemClick`, also names that list: `@Triggers([OnMenuItemClickEventTrigger::class], itemTriggers = [ItemTrigger(OnMenuItemClickEventTrigger::class, "items")])`.
