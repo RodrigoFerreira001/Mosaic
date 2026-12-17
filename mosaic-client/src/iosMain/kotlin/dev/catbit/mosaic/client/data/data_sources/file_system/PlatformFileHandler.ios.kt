@@ -1,13 +1,10 @@
 package dev.catbit.mosaic.client.data.data_sources.file_system
 
-import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.createDirectories
 import io.github.vinceglb.filekit.delete
 import io.github.vinceglb.filekit.exists
-import io.github.vinceglb.filekit.filesDir
 import io.github.vinceglb.filekit.parent
-import io.github.vinceglb.filekit.path
 import io.github.vinceglb.filekit.readBytes
 import io.github.vinceglb.filekit.sink
 import io.github.vinceglb.filekit.source
@@ -22,6 +19,8 @@ actual object PlatformFileHandler {
 
     private const val STREAM_CHUNK_SIZE = 64 * 1024
 
+    private val root: PlatformFile get() = PlatformFile(StorageLayout.filesRootPath)
+
     private suspend fun ensureParentExists(file: PlatformFile) {
         file.parent()?.takeIf { !it.exists() }?.createDirectories()
     }
@@ -30,7 +29,7 @@ actual object PlatformFileHandler {
         fileName: String,
         data: ByteArray
     ) {
-        val file = PlatformFile(FileKit.filesDir, fileName)
+        val file = PlatformFile(root, fileName)
         ensureParentExists(file)
         file.write(data)
     }
@@ -38,33 +37,34 @@ actual object PlatformFileHandler {
     actual suspend fun getFile(
         fileName: String
     ): ByteArray? {
-        val file = PlatformFile(FileKit.filesDir, fileName)
+        val file = PlatformFile(root, fileName)
         return if (file.exists()) file.readBytes() else null
     }
 
     actual suspend fun getFilePlatformFile(fileName: String): PlatformFile? {
-        val file = PlatformFile(FileKit.filesDir, fileName)
+        val file = PlatformFile(root, fileName)
         return file.takeIf { it.exists() }
     }
 
     actual suspend fun listFiles(directory: String): List<String>? {
-        val root = Path(FileKit.filesDir.path)
-        val target = Path(root, directory)
+        val rootPath = Path(StorageLayout.filesRootPath)
+        SystemFileSystem.createDirectories(rootPath)
+        val target = Path(rootPath, directory)
         if (SystemFileSystem.metadataOrNull(target)?.isDirectory != true) return null
         return SystemFileSystem.list(target)
             .filter { SystemFileSystem.metadataOrNull(it)?.isRegularFile == true }
-            .map { it.toString().removePrefix(root.toString()).replace('\\', '/').trimStart('/') }
+            .map { it.toString().removePrefix(rootPath.toString()).replace('\\', '/').trimStart('/') }
     }
 
     actual suspend fun deleteFile(fileName: String) {
-        PlatformFile(FileKit.filesDir, fileName).delete(mustExist = false)
+        PlatformFile(root, fileName).delete(mustExist = false)
     }
 
     actual suspend fun fileExists(fileName: String): Boolean =
-        PlatformFile(FileKit.filesDir, fileName).exists()
+        PlatformFile(root, fileName).exists()
 
     actual suspend fun saveFileStreaming(fileName: String, data: Flow<ByteArray>) {
-        val file = PlatformFile(FileKit.filesDir, fileName)
+        val file = PlatformFile(root, fileName)
         ensureParentExists(file)
         file.sink().buffered().use { sink ->
             data.collect { chunk -> sink.write(chunk) }
@@ -72,7 +72,7 @@ actual object PlatformFileHandler {
     }
 
     actual suspend fun getFileStreaming(fileName: String): Flow<ByteArray>? {
-        val file = PlatformFile(FileKit.filesDir, fileName)
+        val file = PlatformFile(root, fileName)
         if (!file.exists()) return null
         return flow {
             file.source().buffered().use { src ->

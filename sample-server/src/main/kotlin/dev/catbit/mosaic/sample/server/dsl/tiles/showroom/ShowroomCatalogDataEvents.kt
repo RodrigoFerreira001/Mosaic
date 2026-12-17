@@ -199,7 +199,7 @@ private fun eventDeleteFiles() = ShowroomCatalogData(
         ShowroomProperty("target", "DeleteTarget", "required", "Which files to delete — singleFile(fileName) for one, multipleFiles(fileNames) for a list."),
     ),
     triggers = "OnSuccess (every deletion completed, no data forwarded), OnFailure (at least one deletion failed — fired once, after all were attempted; the first Throwable as incoming data, every error logged).",
-    notes = "incomingData not consumed. With multipleFiles every file is attempted even after one fails. A file that does not exist counts as a failure (NoSuchElementException). The local database files (<applicationId>_database.*) are protected: targeting one fails with a ProtectedFileException, and deleting the root (an empty name or /) deletes the other files and skips them. To delete a list only known at runtime (e.g. the result of ListFiles), build one DeleteFiles per item with TransformData(applyPerItem = true) and run them with ProcessData(processWith = \"EVENT_RUNNER\") — see ListFiles.",
+    notes = "incomingData not consumed. With multipleFiles every file is attempted even after one fails. A file that does not exist counts as a failure (NoSuchElementException). Deleting the root (an empty name or /) deletes every file in the storage but keeps the root. Paths are relative to the storage root and normalised (a backslash counts as a slash, \"..\" never climbs above the root); the app's local database lives in a separate directory that no path reaches. To delete a list only known at runtime (e.g. the result of ListFiles), build one DeleteFiles per item with TransformData(applyPerItem = true) and run them with ProcessData(processWith = \"EVENT_RUNNER\") — see ListFiles.",
 )
 
 private fun eventGetFile() = ShowroomCatalogData(
@@ -218,7 +218,7 @@ private fun eventListFiles() = ShowroomCatalogData(
         ShowroomProperty("directory", "String", "required", "Directory to list, relative to the storage root."),
     ),
     triggers = "OnSuccess (the directory holds files — List<String> of paths as incoming data), OnEmptyDir (the directory exists but holds no files — no data), OnFailure (the directory doesn't exist — DirNotFoundException — or listing failed; Throwable as incoming data, logged).",
-    notes = "incomingData not consumed. Returned paths are relative to the storage root, so they can be passed directly to GetFile/DeleteFiles as file names. The paths are sorted alphabetically, and an empty directory or / lists the storage root. A directory that only holds subdirectories fires OnEmptyDir. The local database files (<applicationId>_database.*) are never listed. Typical use: after DownloadFileToDisk fires OnInsufficientDiskSpace, list the cached files to let the user pick what to clear. To delete all of them at once: ListFiles → TransformData(applyPerItem = true, eventTemplate = { DeleteFiles(trigger = EventTriggers.inline(), target = singleFile(\"<||>\")) }) → ProcessData(processWith = \"EVENT_RUNNER\").",
+    notes = "incomingData not consumed. Returned paths are relative to the storage root, so they can be passed directly to GetFile/DeleteFiles as file names. The paths are sorted alphabetically, and an empty directory or / lists the storage root. A directory that only holds subdirectories fires OnEmptyDir. Paths are normalised like any other (\"..\" never climbs above the root) and the app's local database lives in a separate directory, so it is never listed. Typical use: after DownloadFileToDisk fires OnInsufficientDiskSpace, list the cached files to let the user pick what to clear. To delete all of them at once: ListFiles → TransformData(applyPerItem = true, eventTemplate = { DeleteFiles(trigger = EventTriggers.inline(), target = singleFile(\"<||>\")) }) → ProcessData(processWith = \"EVENT_RUNNER\").",
 )
 
 private fun eventOpenFilePicker() = ShowroomCatalogData(
@@ -239,7 +239,7 @@ private fun eventSaveFile() = ShowroomCatalogData(
         ShowroomProperty("overrideIfExists", "Boolean", "required (no default)", "When false, the event first checks whether fileName already exists and refuses to write if so."),
     ),
     triggers = "OnSuccess (written, no data forwarded), OnFailure — three distinct causes, all logged: incomingData missing or not a ByteArray (IllegalArgumentException), overrideIfExists = false and the file already exists (IllegalStateException), or the write itself failed (its own Throwable).",
-    notes = "incomingData is required and must be a ByteArray — this is the only way content reaches the event, there's no literal-content parameter. A blank fileName fails with an IllegalArgumentException. The local database files (<applicationId>_database.*) are protected: writing to one fails with a ProtectedFileException.",
+    notes = "incomingData is required and must be a ByteArray — this is the only way content reaches the event, there's no literal-content parameter. A blank fileName fails with an IllegalArgumentException. Paths are relative to the storage root and normalised (a backslash counts as a slash, \"..\" never climbs above the root); the app's local database lives in a separate directory that no path reaches.",
 )
 
 private fun eventTakePicture() = ShowroomCatalogData(

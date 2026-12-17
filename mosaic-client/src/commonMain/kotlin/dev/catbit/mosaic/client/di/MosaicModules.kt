@@ -6,6 +6,8 @@ import dev.catbit.mosaic.client.data.data_sources.database.MosaicDatabase
 import dev.catbit.mosaic.client.data.data_sources.database.MosaicDatabaseImpl
 import dev.catbit.mosaic.client.data.data_sources.file_system.MosaicFileSystem
 import dev.catbit.mosaic.client.data.data_sources.file_system.MosaicFileSystemImpl
+import dev.catbit.mosaic.client.data.data_sources.file_system.StorageMigration
+import dev.catbit.mosaic.client.data.data_sources.file_system.createStorageBackend
 import dev.catbit.mosaic.client.data.data_sources.network.MosaicNetwork
 import dev.catbit.mosaic.client.data.data_sources.network.MosaicNetworkImpl
 import dev.catbit.mosaic.client.data.data_sources.network.NetworkParametersHolder
@@ -301,8 +303,17 @@ internal class MosaicModules(
 
         single { NetworkParametersHolder() }
 
+        single {
+            StorageMigration(
+                applicationId = get(named("APPLICATION_ID")),
+                backend = createStorageBackend(),
+                logger = get()
+            )
+        }
+
         single<MosaicFileSystem> {
-            MosaicFileSystemImpl(applicationId = get(named("APPLICATION_ID")))
+            val migration = get<StorageMigration>()
+            MosaicFileSystemImpl(awaitStorageReady = migration::awaitReady)
         }
 
         single<MosaicNetwork> {

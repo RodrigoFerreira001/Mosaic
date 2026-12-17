@@ -13,9 +13,10 @@ import kotlinx.serialization.Serializable
 /**
  * Deletes the file or files selected by [target] from the client's own file storage. With a
  * [DeleteTarget.Multiple] every file is attempted, even after one fails. A file that does not exist counts as
- * a failure (`NoSuchElementException`). The local database files (`<applicationId>_database.*`) are
- * protected: targeting one fails with a `ProtectedFileException`, and deleting the root (`""` or `/`)
- * deletes the other files and skips them.
+ * a failure (`NoSuchElementException`). Paths are relative to the storage root `/` and normalised
+ * (`\` counts as `/`, `.` and empty segments are dropped, `..` never climbs above the root). Deleting the
+ * root (`""` or `/`) deletes every file in the storage but keeps the root itself. The app's local
+ * database lives in a separate directory and is not affected.
  *
  * **incomingData consumed:** not used.
  *

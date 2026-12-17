@@ -337,7 +337,7 @@ DeleteFiles(trigger = EventTriggers.onClick(), target = multipleFiles(listOf("a.
 
 **Triggers fired:** `OnSuccess` (every deletion completed, no data forwarded), `OnFailure` (at least one deletion failed — fired once, after all were attempted; the first `Throwable` as incoming data, every error logged).
 
-**Notes:** `incomingData` not consumed. With `multipleFiles` every file is attempted even after one fails. A file that does not exist counts as a failure (`NoSuchElementException`). To delete a list only known at runtime (e.g. the result of `ListFiles`), build one `DeleteFiles` per item with `TransformData(applyPerItem = true)` and run them with `ProcessData(processWith = "EVENT_RUNNER")` — see `ListFiles`. The local database files (`<applicationId>_database.*`) are protected: targeting one fails with a `ProtectedFileException`, and deleting the root (`""` or `/`) deletes the other files and skips them.
+**Notes:** `incomingData` not consumed. With `multipleFiles` every file is attempted even after one fails. A file that does not exist counts as a failure (`NoSuchElementException`). To delete a list only known at runtime (e.g. the result of `ListFiles`), build one `DeleteFiles` per item with `TransformData(applyPerItem = true)` and run them with `ProcessData(processWith = "EVENT_RUNNER")` — see `ListFiles`. Deleting the root (`""` or `/`) deletes every file in the storage but keeps the root. Paths are relative to the storage root `/` and normalised (`\` counts as `/`, `..` never climbs above the root); the app's local database lives in a separate directory that no path reaches.
 
 ### `GetFile`
 
@@ -361,7 +361,7 @@ GetFile(
 
 **Triggers fired:** `OnSuccess` (content in the chosen shape as incoming data), `OnFailure` (read failed, no file exists under `fileName` — `NoSuchElementException` — or `MapObject` decoding failed; `Throwable` as incoming data, logged).
 
-**Notes:** `incomingData` not consumed. The local database files (`<applicationId>_database.*`) are protected: reading one fails with a `ProtectedFileException`.
+**Notes:** `incomingData` not consumed. Paths are relative to the storage root `/` and normalised (`\` counts as `/`, `..` never climbs above the root); the app's local database lives in a separate directory that no path reaches.
 
 ### `ListFiles`
 
@@ -386,7 +386,7 @@ ListFiles(
 
 **Triggers fired:** `OnSuccess` (the directory holds files — `List<String>` of paths as incoming data), `OnEmptyDir` (the directory exists but holds no files — no data), `OnFailure` (the directory doesn't exist — `DirNotFoundException` — or listing failed; `Throwable` as incoming data, logged).
 
-**Notes:** `incomingData` not consumed. Returned paths are relative to the storage root, so they can be passed directly to `GetFile`/`DeleteFiles` as file names. The paths are sorted alphabetically, and an empty `directory` or `/` lists the storage root. A directory that only holds subdirectories fires `OnEmptyDir`. Typical use: after `DownloadFileToDisk` fires `OnInsufficientDiskSpace`, list the cached files to let the user pick what to clear. To delete all of them at once: `ListFiles` → `TransformData(applyPerItem = true, eventTemplate = { DeleteFiles(trigger = EventTriggers.inline(), target = singleFile("<||>")) })` → `ProcessData(processWith = "EVENT_RUNNER")`. The local database files (`<applicationId>_database.*`) are never listed.
+**Notes:** `incomingData` not consumed. Returned paths are relative to the storage root, so they can be passed directly to `GetFile`/`DeleteFiles` as file names. The paths are sorted alphabetically, and an empty `directory` or `/` lists the storage root. A directory that only holds subdirectories fires `OnEmptyDir`. Typical use: after `DownloadFileToDisk` fires `OnInsufficientDiskSpace`, list the cached files to let the user pick what to clear. To delete all of them at once: `ListFiles` → `TransformData(applyPerItem = true, eventTemplate = { DeleteFiles(trigger = EventTriggers.inline(), target = singleFile("<||>")) })` → `ProcessData(processWith = "EVENT_RUNNER")`. Paths are relative to the storage root `/` and normalised (`\` counts as `/`, `..` never climbs above the root); the app's local database lives in a separate directory that no path reaches.
 
 ### `OpenFilePicker`
 
@@ -436,7 +436,7 @@ SaveFile(
 
 **Triggers fired:** `OnSuccess` (written, no data forwarded), `OnFailure` — three distinct causes, all logged: `incomingData` missing or not a `ByteArray` (`IllegalArgumentException`), `overrideIfExists = false` and the file already exists (`IllegalStateException`), or the write itself failed (its own `Throwable`).
 
-**Notes:** `incomingData` is **required** and must be a `ByteArray` — this is the only way content reaches the event, there's no literal-content parameter. A blank `fileName` fails with an `IllegalArgumentException`. The local database files (`<applicationId>_database.*`) are protected: writing to one fails with a `ProtectedFileException`.
+**Notes:** `incomingData` is **required** and must be a `ByteArray` — this is the only way content reaches the event, there's no literal-content parameter. A blank `fileName` fails with an `IllegalArgumentException`. Paths are relative to the storage root `/` and normalised (`\` counts as `/`, `..` never climbs above the root); the app's local database lives in a separate directory that no path reaches.
 
 ## Image
 

@@ -11,8 +11,10 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Writes the event's incomingData to [fileName] in the client's own file storage. The local database
- * files (`<applicationId>_database.*`) are protected: writing to one fails with a `ProtectedFileException`.
+ * Writes the event's incomingData to [fileName] in the client's own file storage. Paths are
+ * relative to the storage root `/`: `\` counts as `/`, `.` and empty segments are dropped and `..` never
+ * climbs above the root, so `a/../../x` is the same file as `x`. The app's local database lives in a
+ * separate directory and is not reachable through any path.
  *
  * When [overrideIfExists] is `false` the runner first reads [fileName] and refuses to write if
  * something is already there.

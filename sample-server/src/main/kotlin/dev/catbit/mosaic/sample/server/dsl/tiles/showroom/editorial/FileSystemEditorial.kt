@@ -900,40 +900,20 @@ private fun deleteFilesGuides() = listOf(
         """.trimIndent()
     ),
     ShowroomPropertyGuide(
-        name = "Protected files",
-        signature = "<applicationId>_database.*",
-        description = "The files of the framework's local database are protected: they never appear in a listing, and any event that targets one fails with a ProtectedFileException, whether it reads, writes, replaces or deletes. Deleting the root with an empty name or a slash deletes every file listed there and skips the protected ones. The demo uses the sample app's database, MosaicSample_database.db.",
+        name = "Paths stay inside the root",
+        signature = "../  \\  ./",
+        description = "Every event resolves its path against the storage root, which is the folder the app owns. A backslash counts as a slash, dots and empty segments are dropped, and \"..\" never climbs above the root, so \"a/../../x\" is the file \"x\". Nothing can reach outside the root, and the framework's local database lives in a separate folder, so no path names it: asking for a file called like the database just means a file that does not exist.",
         demo = {
             editResult("dlp")
             editButtons {
-                editButton("Delete the database") {
-                    DeleteFiles(
-                        trigger = EventTriggers.onClick(),
-                        target = singleFile("MosaicSample_database.db"),
-                        events = {
-                            setText(EventTriggers.onSuccess(), "dlp_result", "onSuccess")
-                            failureShown("dlp")
-                        }
-                    )
-                }
-                editButton("Read the database", tonal = false) {
-                    GetFile(
-                        trigger = EventTriggers.onClick(),
-                        fileName = "MosaicSample_database.db",
-                        events = {
-                            setText(EventTriggers.onSuccess(), "dlp_result", "onSuccess")
-                            failureShown("dlp")
-                        }
-                    )
-                }
-                editButton("Overwrite the database", tonal = false) {
+                editButton("Save ../../fs_demo_escaped.json") {
                     noteBytes("x") {
                         SaveFile(
                             trigger = EventTriggers.onSuccess(),
-                            fileName = "MosaicSample_database.db",
+                            fileName = "../../fs_demo_escaped.json",
                             overrideIfExists = true,
                             events = {
-                                setText(EventTriggers.onSuccess(), "dlp_result", "onSuccess")
+                                listLeft("dlp", "", EventTriggers.onSuccess(), "Saved, the root holds")
                                 failureShown("dlp")
                             }
                         )
@@ -949,6 +929,26 @@ private fun deleteFilesGuides() = listOf(
                         )
                     }
                 }
+                editButton("Read a/../fs_demo_root.json", tonal = false) {
+                    GetFile(
+                        trigger = EventTriggers.onClick(),
+                        fileName = "a/../fs_demo_root.json",
+                        events = {
+                            setText(EventTriggers.onSuccess(), "dlp_result", "onSuccess, the same file as fs_demo_root.json")
+                            failureShown("dlp")
+                        }
+                    )
+                }
+                editButton("Read the database name", tonal = false) {
+                    GetFile(
+                        trigger = EventTriggers.onClick(),
+                        fileName = "MosaicSample_database.db",
+                        events = {
+                            setText(EventTriggers.onSuccess(), "dlp_result", "onSuccess")
+                            failureShown("dlp")
+                        }
+                    )
+                }
                 editButton("Delete the root", tonal = false) {
                     DeleteFiles(
                         trigger = EventTriggers.onClick(),
@@ -960,11 +960,12 @@ private fun deleteFilesGuides() = listOf(
                     )
                 }
                 editButton("List the root", tonal = false) { listLeft("dlp", "", EventTriggers.onClick(), "Root") }
-                cleanButton("dlp", listOf("fs_demo_root.json"))
+                cleanButton("dlp", listOf("fs_demo_root.json", "fs_demo_escaped.json"))
             }
         },
         code = """
-            DeleteFiles(trigger = EventTriggers.onClick(), target = singleFile("/"))
+            SaveFile(trigger = EventTriggers.onSuccess(), fileName = "../../x.json", overrideIfExists = true)
+            GetFile(trigger = EventTriggers.onClick(), fileName = "a/../x.json")
         """.trimIndent()
     ),
 )
@@ -1141,7 +1142,7 @@ private fun listFilesGuides() = listOf(
     ShowroomPropertyGuide(
         name = "The root and the empty name",
         signature = "\"\" or \"/\"",
-        description = "An empty name or a slash lists the storage root. On the web the root also holds files that the app keeps for itself, such as the local database, so do not delete what you did not create.",
+        description = "An empty name or a slash lists the storage root. The root holds only the files the app saved; the local database is kept in a separate folder and never shows up. Deleting the root removes every file the app saved, including those other demos created.",
         demo = {
             editResult("lsr")
             editButtons {

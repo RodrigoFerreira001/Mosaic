@@ -162,7 +162,7 @@ MosaicRepository (interface, ~30 methods) — the ONLY thing use cases talk to
        ├─ MosaicNetwork   → MosaicNetworkImpl (Ktor)
        ├─ MosaicDatabase  → MosaicDatabaseImpl → MosaicRoomDatabase (Room; 3 DAOs/entities:
        │                    generic cache key-value, plain data, segmented data)
-       ├─ MosaicFileSystem → MosaicFileSystemImpl → PlatformFileHandler (expect/actual); protects the local database files (`<applicationId>_database.*`): never listed, any other access throws `ProtectedFileException`
+       ├─ MosaicFileSystem → MosaicFileSystemImpl → PlatformFileHandler (expect/actual); path containment: every path is normalised against the root `files/` (`..` never climbs above it) and the Room database lives in the sibling `databases/` directory (Android layout on every platform), so no path reaches it; `StorageMigration` moves pre-2.x layouts once at startup, before the app body is composed
        └─ NetworkParametersHolder (§4)
 ```
 

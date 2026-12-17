@@ -59,6 +59,7 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import dev.catbit.material_symbols.MaterialSymbol
 import dev.catbit.material_symbols.MaterialSymbolFontsConfig
+import dev.catbit.mosaic.client.data.data_sources.file_system.StorageMigration
 import dev.catbit.mosaic.client.di.MosaicModules
 import dev.catbit.mosaic.client.extensions.toContentTransform
 import dev.catbit.mosaic.client.generated.resources.Res
@@ -141,7 +142,7 @@ fun MosaicApplication(
     navigationConfig: MosaicNavigationConfig = MosaicNavigationConfig(),
     appSplash: @Composable BoxScope.() -> Unit
 ) {
-    PlatformWrapper {
+    PlatformWrapper(applicationId = applicationId) {
         KoinApplication(
             configuration = koinConfiguration {
                 modules(
@@ -162,32 +163,65 @@ fun MosaicApplication(
             },
             logLevel = Level.INFO
         ) {
-            val stateHolder = koinViewModel<MosaicApplicationStateHolder>()
-            val colors = koinInject<MosaicColors>()
-
-            stateHolder.bindScreenLifecycle()
-
-            val linkHandler = koinInject<NavigationLinkHandler>()
-            LaunchedEffect(navigationConfig.deepLinks) {
-                navigationConfig.deepLinks.collect { linkHandler.receive(it) }
+            val storageMigration = koinInject<StorageMigration>()
+            var storageReady by remember { mutableStateOf(false) }
+            LaunchedEffect(storageMigration) {
+                storageMigration.run()
+                storageReady = true
             }
 
-            MosaicTheme(
-                colors = colors,
-                shapes = themeConfig.shapes,
-                typography = themeConfig.typography,
-                materialSymbolFontsConfig = themeConfig.materialSymbolFontsConfig
-            ) {
-                val uiState by stateHolder.uiState.collectAsState()
-
-                MosaicApplicationContent(
-                    uiState = uiState,
-                    onEvent = { stateHolder.onEvent(it) },
+            if (storageReady) {
+                MosaicApplicationBody(
+                    themeConfig = themeConfig,
                     navigationConfig = navigationConfig,
                     appSplash = appSplash
                 )
+            } else {
+                MosaicTheme(
+                    colors = koinInject<MosaicColors>(),
+                    shapes = themeConfig.shapes,
+                    typography = themeConfig.typography,
+                    materialSymbolFontsConfig = themeConfig.materialSymbolFontsConfig
+                ) {
+                    MosaicApplicationLoadingContent(appSplash = appSplash)
+                }
             }
         }
+    }
+}
+
+/** The app once the storage migration has finished: only from here on may anything open the local
+ * database, because the migration decides where it lives. */
+@Composable
+private fun MosaicApplicationBody(
+    themeConfig: MosaicThemeConfig,
+    navigationConfig: MosaicNavigationConfig,
+    appSplash: @Composable BoxScope.() -> Unit
+) {
+    val stateHolder = koinViewModel<MosaicApplicationStateHolder>()
+    val colors = koinInject<MosaicColors>()
+
+    stateHolder.bindScreenLifecycle()
+
+    val linkHandler = koinInject<NavigationLinkHandler>()
+    LaunchedEffect(navigationConfig.deepLinks) {
+        navigationConfig.deepLinks.collect { linkHandler.receive(it) }
+    }
+
+    MosaicTheme(
+        colors = colors,
+        shapes = themeConfig.shapes,
+        typography = themeConfig.typography,
+        materialSymbolFontsConfig = themeConfig.materialSymbolFontsConfig
+    ) {
+        val uiState by stateHolder.uiState.collectAsState()
+
+        MosaicApplicationContent(
+            uiState = uiState,
+            onEvent = { stateHolder.onEvent(it) },
+            navigationConfig = navigationConfig,
+            appSplash = appSplash
+        )
     }
 }
 
@@ -602,8 +636,10 @@ private fun MosaicApplicationFailureContentPreview() {
 }
 
 /** Platform-specific root wrapping (`expect`/`actual`) — e.g. installing platform-required
- * ambient providers before the rest of [MosaicApplication] composes. */
+ * ambient providers before the rest of [MosaicApplication] composes, or initialising the platform
+ * storage for [applicationId]. */
 @Composable
 internal expect fun PlatformWrapper(
+    applicationId: String,
     content: @Composable () -> Unit
 )

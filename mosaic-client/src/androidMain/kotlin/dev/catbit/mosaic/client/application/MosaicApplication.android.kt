@@ -13,6 +13,7 @@ import org.koin.mp.KoinPlatform
 
 @Composable
 internal actual fun PlatformWrapper(
+    applicationId: String,
     content: @Composable (() -> Unit)
 ) {
     val activity = LocalActivity.current as ComponentActivity

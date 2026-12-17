@@ -4,6 +4,7 @@ import androidx.room3.Room
 import androidx.sqlite.driver.web.WebWorkerSQLiteDriver
 import dev.catbit.mosaic.client.camera.WasmJsCameraManager
 import dev.catbit.mosaic.client.data.data_sources.database.MosaicRoomDatabase
+import dev.catbit.mosaic.client.data.data_sources.file_system.StorageMigration
 import dev.catbit.mosaic.client.permission.WasmJsPermissionManager
 import dev.catbit.mosaic.client.ui.sdui.foundation.camera.CameraManager
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationStateStore
@@ -29,9 +30,7 @@ internal actual val platformModule = module {
 
     single<MosaicRoomDatabase> {
 
-        val applicationId: String = get(named("APPLICATION_ID"))
-
-        Room.databaseBuilder<MosaicRoomDatabase>(name = "${applicationId}_database.db")
+        Room.databaseBuilder<MosaicRoomDatabase>(name = get<StorageMigration>().databasePath())
             .setDriver(WebWorkerSQLiteDriver(jsWorker()))
             .setQueryCoroutineContext(Dispatchers.IO)
             .build()

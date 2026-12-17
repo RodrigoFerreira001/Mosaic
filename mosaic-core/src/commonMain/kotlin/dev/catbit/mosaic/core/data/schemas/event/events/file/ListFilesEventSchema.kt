@@ -15,8 +15,9 @@ import kotlinx.serialization.Serializable
  * Lists the files directly inside [directory] in the client's own file storage; subdirectories and
  * the files inside them are skipped. Each returned path is relative to the storage root — the same form
  * `GetFile` and `DeleteFiles` take as `fileName` — so it can be passed straight to them. Not recursive,
- * and the paths are sorted alphabetically. An empty [directory] or `/` lists the storage root. The local
- * database files (`<applicationId>_database.*`) are never listed.
+ * and the paths are sorted alphabetically. An empty [directory] or `/` lists the storage root. The directory
+ * is normalised like any other path (`\` counts as `/`, `..` never climbs above the root), and the app's
+ * local database lives in a separate directory, so it is never listed.
  *
  * **incomingData consumed:** not used.
  *
