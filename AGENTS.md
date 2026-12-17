@@ -20,6 +20,7 @@ Para o mapa completo de arquitetura (mecanismos explícitos e implícitos, pipel
 | `mosaic-server` | DSL Kotlin type-safe para construir árvores de UI no backend. Contém Builders para Tiles, Events, Screens e Graphs. |
 | `mosaic-ksp` | Processador KSP (JVM) que lê `@Triggers`/`@ItemTrigger` nos schemas de um módulo e gera um `TriggerRegistry` (nome de wire do nó → tipo e triggers que dispara). `mosaic-core` o aplica a si mesmo e publica `BuiltInTriggerRegistry`; um host pode aplicá-lo ao módulo dos seus schemas. |
 | `mosaic-client` | Engine de renderização de UI para apps cliente. Deserializa JSON em árvores `TileSchema` e renderiza como Composables. Executa lógica `EventSchema` via `EventRunner`s. |
+| `mosaic-gradle-plugin` | Plugin Gradle (`dev.catbit.mosaic.pwa`), build incluído via `pluginManagement`. Opcional: transforma a distribuição Wasm de um app web em PWA (manifest, ícones, service worker com precache e COOP/COEP, `index.html` ajustado). Desligado por padrão. |
 | `sample-server` | Implementação Ktor de referência. Mostra como servir telas SDUI usando `mosaic-server` — também é o showroom interativo do framework. |
 | `sample-client` | App cliente de referência (Android, iOS, Desktop e Web). Bootstrap via `MosaicApplication(applicationId, baseUrl, ...)`. |
 
@@ -674,7 +675,7 @@ make dev-up
 # Parar os dois (só os processos deste repositório)
 make dev-down
 
-# Publicar mosaic-core, mosaic-ksp, mosaic-server e mosaic-client no Maven local (para consumir antes do release)
+# Publicar mosaic-core, mosaic-ksp, mosaic-server, mosaic-client e mosaic-gradle-plugin no Maven local (para consumir antes do release)
 make publish-local
 
 # Rodar o sample client (JVM Desktop)
@@ -685,6 +686,12 @@ make publish-local
 
 # Compilar o framework do sample client para o simulador iOS (o app roda abrindo sample-client/iosApp/iosApp.xcodeproj no Xcode)
 ./gradlew :sample-client:shared:linkDebugFrameworkIosSimulatorArm64
+
+# Distribuição web do sample como PWA (sem -Pmosaic.pwa=true sai um app web comum)
+./gradlew :sample-client:webApp:wasmJsBrowserDistribution -Pmosaic.pwa=true
+
+# Testes do plugin Gradle
+./gradlew -p mosaic-gradle-plugin test
 
 # Build de todos os módulos
 ./gradlew build

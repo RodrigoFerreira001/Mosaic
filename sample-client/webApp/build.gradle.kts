@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
+    id("dev.catbit.mosaic.pwa")
 }
 
 kotlin {
@@ -20,4 +21,14 @@ kotlin {
             implementation(libs.compose.ui)
         }
     }
+}
+
+mosaicPwa {
+    enabled = providers.gradleProperty("mosaic.pwa").map(String::toBoolean).orElse(false)
+    name = "Mosaic Showroom"
+    shortName = "Mosaic"
+    description = "Interactive showroom of the Mosaic server-driven UI framework."
+    themeColor = "#6750A4"
+    backgroundColor = "#FFFFFF"
+    icon = file("pwa/icon.png")
 }

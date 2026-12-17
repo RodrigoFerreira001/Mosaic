@@ -2,6 +2,7 @@ package dev.catbit.mosaic.sample.server.endpoints.screen.screens.get_started
 
 import dev.catbit.mosaic.sample.core.schemas.tiles.code.CodeViewerTileSchema
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.DocEntry
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.DocExample
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.DocGroup
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCalloutKind
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDocScreenContent
@@ -121,6 +122,30 @@ private val dependenciesGroup = DocGroup(
             )
         ),
         DocEntry(
+            title = "Web as a PWA (optional)",
+            text = "A web build is a plain web app by default. Apply the dev.catbit.mosaic.pwa plugin, with mavenCentral() in " +
+                "the pluginManagement repositories, and turn it on to make the distribution installable and its shell " +
+                "available offline. The plugin writes the manifest, the icons, a service worker with precache and the " +
+                "COOP/COEP headers the OPFS SQLite driver needs, and edits the index.html. Paths are relative, so it works " +
+                "under a sub-path too. This showroom is published with it.",
+            code = """
+                plugins {
+                    id("dev.catbit.mosaic.pwa") version "2.0.1"
+                }
+
+                mosaicPwa {
+                    enabled = providers.gradleProperty("mosaic.pwa").map(String::toBoolean).orElse(false)
+                    name = "My App"
+                    icon = file("pwa/icon.png")
+                }
+
+                ./gradlew :webApp:wasmJsBrowserDistribution -Pmosaic.pwa=true
+            """.trimIndent(),
+            callouts = listOf(
+                ShowroomCalloutKind.INFO to "The icon is a square PNG of at least 512x512; the 192, 512 and maskable icons are generated from it. Without -Pmosaic.pwa=true the plugin does nothing."
+            )
+        ),
+        DocEntry(
             title = "Trigger registry (optional)",
             text = "Every tile and event declares the triggers it fires. mosaic-core publishes them as " +
                 "BuiltInTriggerRegistry, readable on every target. A host with its own schemas applies the mosaic-ksp " +
@@ -192,21 +217,147 @@ private val runGroup = DocGroup(
     )
 )
 
+private val versioningGroup = DocGroup(
+    iconName = "update",
+    title = "Versioning",
+    description = "Serving two releases of the same app from one backend, and making the app drop what it cached for the old one.",
+    entries = listOf(
+        DocEntry(
+            title = "Two values, two jobs",
+            text = "Versioning uses two values that travel in opposite directions. appVersion goes from the app to the " +
+                "server and says who is asking. version goes from the server to the app and says whether what the app " +
+                "cached is still good. With both, one backend serves different screens to different releases, and an " +
+                "app that has just been updated discards what it cached for the previous release.",
+            more = listOf(
+                "appVersion is a String the app chooses and passes to MosaicApplication. It is sent on every request as the x-mosaic-app-version header, next to the other x-mosaic-* headers. When it is null or blank, no header is sent.",
+                "version is a Long the server returns from GET /version, as {\"version\": 7}. The client compares it with the last one it stored.",
+            ),
+        ),
+        DocEntry(
+            title = "1. Send the app version",
+            text = "Pass it to MosaicApplication. The framework never derives it: the app decides what its version string " +
+                "is, for example from its build configuration.",
+            code = """
+                MosaicApplication(
+                    applicationId = "MyApp",
+                    baseUrl = "https://api.example.com",
+                    appVersion = "2.0.0",
+                    appSplash = { Text("Loading") }
+                )
+            """.trimIndent(),
+            callouts = listOf(
+                ShowroomCalloutKind.INFO to "Every request carries the header, including the initial graph and /version, before any screen exists. The values of the other nine x-mosaic-* headers come from the device."
+            )
+        ),
+        DocEntry(
+            title = "2. Choose the screen by version",
+            text = "A ScreenBuilder reads the header from the request and returns the tree that release understands. The " +
+                "same screen id can mean a different tree per release. The comparison is yours to write: the header is " +
+                "only a string.",
+            examples = listOf(
+                DocExample(
+                    title = "Comparing versions",
+                    intro = "A small helper. A null header, which is what an app that predates appVersion sends, is never at least any version, so it falls on the legacy branch.",
+                    code = """
+                        fun String?.isAtLeast(minimum: String): Boolean {
+                            val current = this?.split(".")?.map { it.toIntOrNull() ?: 0 } ?: return false
+                            val required = minimum.split(".").map { it.toInt() }
+                            for (index in 0 until maxOf(current.size, required.size)) {
+                                val actual = current.getOrElse(index) { 0 }
+                                val needed = required.getOrElse(index) { 0 }
+                                if (actual != needed) return actual > needed
+                            }
+                            return true
+                        }
+                    """.trimIndent(),
+                ),
+                DocExample(
+                    title = "One screen id, two trees",
+                    intro = "The 2.x apps get the new checkout, everyone else keeps the old one.",
+                    code = """
+                        object CheckoutScreenBuilder : ScreenBuilder {
+
+                            override fun canBuild(screenId: String) = screenId == "checkout"
+
+                            override suspend fun RoutingCall.build() =
+                                if (request.headers["x-mosaic-app-version"].isAtLeast("2.0.0")) checkoutV2() else checkoutV1()
+                        }
+
+                        private fun checkoutV1() = Screen(id = "checkout") {
+                            SimpleText(text = "Checkout, the layout 1.x knows")
+                        }
+
+                        private fun checkoutV2() = Screen(id = "checkout") {
+                            SimpleText(text = "Checkout, the new layout")
+                        }
+                    """.trimIndent(),
+                ),
+            ),
+            callouts = listOf(
+                ShowroomCalloutKind.WARNING to "Send a new tile or event only to the releases that ship it: a client renders only the tiles and events it was built with.",
+                ShowroomCalloutKind.TIP to "If a CDN or proxy caches responses in front of the server, make it vary on x-mosaic-app-version, or a 1.x app can be handed the answer cached for 2.x."
+            )
+        ),
+        DocEntry(
+            title = "3. Answer /version by release",
+            text = "The number the server returns is what tells the client to drop its cache. Because /version also " +
+                "receives the header, the answer can depend on the release.",
+            code = """
+                fun Route.version() {
+                    get("/version") {
+                        val isNewRelease = call.request.headers["x-mosaic-app-version"].isAtLeast("2.0.0")
+                        call.respond(VersionResponse(version = if (isNewRelease) 1000L else 3L))
+                    }
+                }
+            """.trimIndent(),
+            callouts = listOf(
+                ShowroomCalloutKind.WARNING to "The comparison on the client is strictly greater. The number a newer release receives must be greater than any number an older release ever received, or an updated user keeps the old screens. A counter that only goes up, or separate ranges per release as above, both work."
+            )
+        ),
+        DocEntry(
+            title = "What the client does with it",
+            text = "On every cold start, after the splash and before it fetches the initial graph, the client calls " +
+                "GET /version. If the number is greater than the stored one, or none is stored, it drops the cached " +
+                "screens and the cached initial graph and stores the new number. Equal or lower, nothing changes. If the " +
+                "call fails, the check is skipped and the app starts with what it has cached.",
+            more = listOf(
+                "Only the screens cache and the initial graph cache are dropped. Data the app saved with the data events is untouched.",
+                "The check runs once per app start. A new number takes effect the next time the app is opened, not while it is running.",
+            ),
+            callouts = listOf(
+                ShowroomCalloutKind.INFO to "The same check, and the DropCaches event that clears the cache on demand, are described in the Mechanisms page, under the cache."
+            )
+        ),
+        DocEntry(
+            title = "Releasing 2.0 without breaking 1.x",
+            text = "The whole flow, with the numbers of the examples above.",
+            more = listOf(
+                "1. Ship app 2.0.0 with appVersion = \"2.0.0\".",
+                "2. On the server, branch the screens that changed on isAtLeast(\"2.0.0\"); the 1.x apps keep getting the old trees.",
+                "3. Make /version answer 1000 to 2.0.0 and above, and a number below 1000 to everything else.",
+                "4. A user who updates from 1.x has 3 stored. At the first start of 2.0.0 the server answers 1000, so the client drops its cached screens and graph and loads the 2.0 ones. A fresh install has nothing stored and loads them too.",
+                "5. Users still on 1.x keep getting 3, so their cache stays valid. To change 1.x content, raise its number to 4, 5 and so on, as long as it stays below 1000.",
+            ),
+        ),
+    )
+)
+
 private val structureGroup = DocGroup(
     iconName = "account_tree",
     title = "Project structure",
-    description = "Six modules. The first four are published, the last two are the reference implementation.",
+    description = "Seven modules. The first five are published, the last two are the reference implementation.",
     entries = listOf(
         DocEntry("mosaic-core", "Shared schemas and the polymorphic MosaicSerializer. The contract between server and client."),
         DocEntry("mosaic-server", "The type-safe Kotlin DSL a backend developer writes screens, tiles and events with."),
         DocEntry("mosaic-ksp", "A KSP processor that turns the triggers annotations of a module into a trigger registry."),
         DocEntry("mosaic-client", "Deserializes the schemas, renders them with Compose Multiplatform and runs the events."),
+        DocEntry("mosaic-gradle-plugin", "Optional Gradle plugin that turns the Wasm build of a web app into an installable PWA."),
         DocEntry("sample-server", "The Ktor backend you are browsing right now, and the interactive showroom of the framework."),
         DocEntry("sample-client", "The reference client for Android, iOS, Desktop and Web, plus sample-core with the custom schemas it adds."),
     )
 )
 
-private val groups = listOf(prerequisitesGroup, dependenciesGroup, runGroup, structureGroup)
+private val groups = listOf(prerequisitesGroup, dependenciesGroup, runGroup, versioningGroup, structureGroup)
 
 object GetStartedScreenBuilder : ScreenBuilder {
 

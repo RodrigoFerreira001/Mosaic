@@ -57,6 +57,8 @@ mosaic-client:  TileHolderBuilderManager/EventHolderBuilderManager build a live 
                 tree → TileRendererManager renders it via Compose → user taps something →
                 EventManager runs the matching EventRunner → mutates the tree → recomposes
 
+mosaic-gradle-plugin: (build time, optional) dev.catbit.mosaic.pwa — turns the wasmJs distribution into an installable PWA when `mosaicPwa.enabled`
+
 mosaic-ksp:     (build time) reads @Triggers/@ItemTrigger on the schemas and generates a TriggerRegistry — node wire name → kind + fired triggers; mosaic-core ships BuiltInTriggerRegistry
 ```
 
@@ -87,7 +89,7 @@ Each one exists to solve a specific problem — a named class/singleton you can 
 | `DrawableResourcesHolder` | The `Image` tile resolving a name to an app-bundled asset. |
 | `CameraManager` | Abstracting the device camera behind one platform-agnostic `takePicture()`, for `TakePicture`. Bound per-platform, not app-wide. Returns null when the user cancels and must throw when the camera cannot be used (missing, permission refused), which `TakePicture` reports as `onFailure`. |
 | `DataProcessor` | Extension point for `ProcessData(processWith = id)` — a Koin-multibound interface (`id` + `process(data)`), resolved via `getAll<DataProcessor>()` and matched by `id`. Third parties add their own via `additionalKoinModule`. |
-| `MosaicHeadersPlugin` | Stamps **every** outgoing request — `SendNetworkRequest`, `UploadFile`, all 3 downloads, `GetScreen`/`RefreshScreen`, the initial-graph fetch, the cache-version check, no exceptions, no opt-out — with 9 `x-mosaic-*` device/platform headers, read live from `Platform`. A backend author can always rely on these being present. |
+| `MosaicHeadersPlugin` | Stamps **every** outgoing request — `SendNetworkRequest`, `UploadFile`, all 3 downloads, `GetScreen`/`RefreshScreen`, the initial-graph fetch, the cache-version check, no exceptions, no opt-out — with 9 `x-mosaic-*` device/platform headers, read live from `Platform`. A backend author can always rely on these being present. A tenth, `x-mosaic-app-version`, goes along only when the app passed `appVersion` to `MosaicApplication`. |
 | `MosaicColors` | Runtime-swappable theme, driven by `SetTheme`/`ResetTheme`. |
 | `MosaicColorMode` | Runtime-swappable light/dark/system color mode, driven by `SetColorMode`. |
 | Cache TTL + fallback | Staying usable offline without every load blocking on network. |

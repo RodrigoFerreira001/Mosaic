@@ -21,6 +21,7 @@ This skill is self-contained: everything needed to bootstrap a client app and bu
 MosaicApplication(
     applicationId = "MyApp",
     baseUrl = "https://api.example.com",
+    appVersion = "1.4.2",                                           // optional — sent as the x-mosaic-app-version header
     themeConfig = mosaicThemeConfig(
         colorScheme = MosaicColorScheme(
             lightColorScheme = lightColorScheme(),
@@ -385,9 +386,25 @@ Client internals that are `internal` to the `mosaic-client` module (e.g. `Mosaic
 
 `x-mosaic-platform-name`, `x-mosaic-device`, `x-mosaic-os-version`, `x-mosaic-extra-info` (flattened `key=value` list, not JSON), `x-mosaic-screen-size`, `x-mosaic-screen-density`, `x-mosaic-locale`, `x-mosaic-timezone`, `x-mosaic-dark-mode`.
 
+A tenth header, `x-mosaic-app-version`, is sent **only** when the host app passes `appVersion = "1.4.2"` to `MosaicApplication` (a `String?`, default `null`); a `null` or blank value omits the header entirely. It is the app's own version — the framework never derives it.
+
 There is no per-request opt-out, no DSL flag to suppress this, and no way to intercept/rewrite it from a custom `EventRunner` — it's not part of the request pipeline any event or use case touches; it's a Ktor plugin sitting below all of them, on the one shared client. A custom `EventRunner` that issues its own HTTP calls outside `MosaicNetwork`/`MosaicRepository` (e.g. via its own injected `HttpClient`) does **not** get these headers for free — only requests that actually go through `MosaicNetwork` do. Read `Platform` directly (§8 above) if a custom event needs the same device info for its own purposes.
 
 ---
+
+### Shipping the web target as a PWA
+
+The `wasmJs` build is a plain web app by default. The optional `dev.catbit.mosaic.pwa` Gradle plugin (published as `dev.catbit:mosaic-gradle-plugin`, `mavenCentral()` in `pluginManagement`) turns its distribution into a Progressive Web App when `mosaicPwa.enabled` is true: `manifest.webmanifest`, 192/512/maskable icons generated from a square PNG of at least 512x512 (`icon`), a `sw.js` that precaches the shell and applies the COOP/COEP headers the OPFS SQLite driver needs (it replaces the `coi-serviceworker.js` registration in `index.html`), and the matching tags. `name` and `icon` are required when enabled; `shortName`, `description`, `themeColor`, `backgroundColor`, `display`, `crossOriginIsolation` and `distributionDirectory` are optional. Paths are relative, so it works at a root or under a sub-path. Offline covers the shell only; screens and data come from Mosaic's own cache.
+
+```kotlin
+plugins { id("dev.catbit.mosaic.pwa") version "2.0.1" }
+
+mosaicPwa {
+    enabled = providers.gradleProperty("mosaic.pwa").map(String::toBoolean).orElse(false)
+    name = "My App"
+    icon = file("pwa/icon.png")
+}
+```
 
 ## 9. Implicit patterns worth replicating in a custom Tile/Event
 

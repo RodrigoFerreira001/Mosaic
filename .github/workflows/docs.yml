@@ -8,6 +8,7 @@ on:
       - 'mosaic-core/**'
       - 'mosaic-client/**'
       - 'mosaic-server/**'
+      - 'mosaic-gradle-plugin/**'
       - 'sample-core/**'
       - 'sample-client/**'
       - 'sample-buildSrc/**'
@@ -48,7 +49,7 @@ jobs:
         run: ./gradlew dokkaGeneratePublicationHtml
 
       - name: Build sample-client wasmJs distribution
-        run: ./gradlew :sample-client:webApp:wasmJsBrowserDistribution -Pmosaic.environment=remote
+        run: ./gradlew :sample-client:webApp:wasmJsBrowserDistribution -Pmosaic.environment=remote -Pmosaic.pwa=true
 
       # GitHub Pages serves a single artifact per site: docs at the root (preserving today's
       # https://<user>.github.io/Mosaic/ link), the live showroom demo nested under /showroom/.

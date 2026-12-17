@@ -45,7 +45,7 @@ Mosaic is a full implementation of that idea: a shared type-safe contract (`mosa
 
 ## Setup
 
-All three modules (and the optional `mosaic-ksp` processor, see [Trigger registry](#trigger-registry-optional)) are published to Maven Central under `dev.catbit`. `mosaic-core` holds the shared Schemas that both the server DSL and the client renderer are built on, and it's declared as an `implementation` (not `api`) dependency on both sides — add it explicitly alongside whichever module you're pulling in.
+All three modules (and the optional `mosaic-ksp` processor, see [Trigger registry](#trigger-registry-optional)) are published to Maven Central under `dev.catbit`, together with the optional `mosaic-gradle-plugin` for [web apps that should be installable](#web-as-a-pwa-optional). `mosaic-core` holds the shared Schemas that both the server DSL and the client renderer are built on, and it's declared as an `implementation` (not `api`) dependency on both sides — add it explicitly alongside whichever module you're pulling in.
 
 ### Server setup
 
@@ -112,6 +112,31 @@ commonMain.dependencies {
 ```
 
 `mosaic-client` targets Android, iOS (`iosArm64`/`iosSimulatorArm64`), Desktop (`jvm`) and Web (`wasmJs`) — pick whichever of those your Compose Multiplatform module already targets, nothing extra to configure per-platform. `mavenCentral()` needs to be in your `dependencyResolutionManagement`/`repositories` block, same as any other Central-hosted dependency.
+
+## Web as a PWA (optional)
+
+A Mosaic web app (the `wasmJs` target) is a plain web app by default. The `dev.catbit.mosaic.pwa` Gradle plugin turns its distribution into a [Progressive Web App](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps) when you ask for it, so the app can be installed and its shell opens offline. Screens and data are still cached by Mosaic itself.
+
+```kotlin
+plugins {
+    id("dev.catbit.mosaic.pwa") version "2.0.1"
+}
+
+mosaicPwa {
+    enabled = providers.gradleProperty("mosaic.pwa").map(String::toBoolean).orElse(false)
+    name = "My App"
+    icon = file("pwa/icon.png")   // square PNG, at least 512x512
+}
+```
+
+```bash
+./gradlew :webApp:wasmJsBrowserDistribution                     # plain web app
+./gradlew :webApp:wasmJsBrowserDistribution -Pmosaic.pwa=true   # PWA
+```
+
+With the PWA on, the plugin adds to the distribution a `manifest.webmanifest`, the 192/512/maskable icons generated from your PNG, a `sw.js` service worker that precaches the app shell and applies the `Cross-Origin-Opener-Policy`/`Cross-Origin-Embedder-Policy` headers the OPFS SQLite driver needs (it replaces the `coi-serviceworker.js` registration), and the matching tags in `index.html`. Paths are relative, so the app works at the root of a host or under a sub-path such as GitHub Pages. A new build installs in the background and takes over the next time the app is opened. Optional settings: `shortName`, `description`, `themeColor`, `backgroundColor`, `display`, `crossOriginIsolation` and `distributionDirectory`. The [showcase](https://rodrigoferreira001.github.io/Mosaic/showroom/) is published this way.
+
+`mavenCentral()` must be in the `pluginManagement` repositories of your `settings.gradle.kts`.
 
 ## Trigger registry (optional)
 
@@ -236,6 +261,9 @@ API calls, reading and writing data, navigation, permissions, camera/gallery acc
 ./gradlew :sample-client:androidApp:installDebug -Pmosaic.environment=emulator
 
 # iOS client: open sample-client/iosApp/iosApp.xcodeproj in Xcode and run on a simulator
+
+# Web client as a PWA (a plain web app without the property)
+./gradlew :sample-client:webApp:wasmJsBrowserDistribution -Pmosaic.pwa=true
 
 # Server (:5090) and web client (:5080) together, in the background
 make dev-up

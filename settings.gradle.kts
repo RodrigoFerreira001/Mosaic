@@ -4,6 +4,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
     includeBuild("sample-buildSrc")
+    includeBuild("mosaic-gradle-plugin")
 
     repositories {
         google {

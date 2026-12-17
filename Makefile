@@ -5,7 +5,7 @@ install-skill:
 	cp -r skill/. ~/.claude/skills/
 
 publish-local:
-	./gradlew :mosaic-core:publishToMavenLocal :mosaic-ksp:publishToMavenLocal :mosaic-server:publishToMavenLocal :mosaic-client:publishToMavenLocal
+	./gradlew :mosaic-core:publishToMavenLocal :mosaic-ksp:publishToMavenLocal :mosaic-server:publishToMavenLocal :mosaic-client:publishToMavenLocal publishMosaicGradlePluginToMavenLocal
 
 run-sample-server:
 	./gradlew :sample-server:run

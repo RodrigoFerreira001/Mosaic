@@ -18,3 +18,15 @@ dependencies {
     dokka(project(":mosaic-client"))
     dokka(project(":mosaic-server"))
 }
+
+tasks.register("publishMosaicGradlePlugin") {
+    group = "publishing"
+    description = "Publishes the mosaic-gradle-plugin build, which is an included build and so has no root project task."
+    dependsOn(gradle.includedBuild("mosaic-gradle-plugin").task(":publish"))
+}
+
+tasks.register("publishMosaicGradlePluginToMavenLocal") {
+    group = "publishing"
+    description = "Publishes the mosaic-gradle-plugin build to the local Maven repository."
+    dependsOn(gradle.includedBuild("mosaic-gradle-plugin").task(":publishToMavenLocal"))
+}
