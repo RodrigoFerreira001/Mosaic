@@ -1847,6 +1847,104 @@ HorizontalCenteredHeroCarousel(
 
 **Notes:** `maxItemWidth` caps the width of the focused item in dp (unbounded when `null`) and `minSmallItemWidth` and `maxSmallItemWidth` bound the shrunken side items in dp (the `CarouselDefaults` values when `null`). `itemSpacing` and `contentPadding` are dp values (the padding is horizontal only) and `userScrollEnabled` toggles manual swiping. like `Carousel`, the tile reacts to the pager scroll commands (to begin, to end, next, previous, each optionally animated) addressed to its `id`, with the item clamped to the valid range.
 
+## Animation
+
+### `AnimatedTransform`
+
+Animates alpha, rotation, scale and translation of `tiles` between a `from` and a `to` set of values, optionally through `keyframes`. It is time-driven: it starts when a `PlayAnimation` event addressed to its `id` arrives (or on first composition when `autoPlay` is `true`), and can be paused, resumed, stopped and sought by the other animation events. With `iterations = infiniteIterations()` it covers spin, pulse and shake loops. Renders a `Box` whose content is drawn through `Modifier.graphicsLayer`, so the children keep their measured size and are not recomposed on every frame.
+
+**Parameters** (beyond the 5 base fields):
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `from` | `AnimatedValuesSchema` (`animatedValues(alpha, rotationX, rotationY, rotationZ, scaleX, scaleY, translationX, translationY)`, all nullable) | empty | Values at progress 0 of a normal iteration. |
+| `to` | `AnimatedValuesSchema` | empty | Values at progress 1. |
+| `keyframes` | `List<AnimationKeyframeSchema>?` (`animationKeyframe(fraction, values)`) | `null` | Intermediate sets, each at a fraction strictly between 0 and 1; a fraction at or outside 0 or 1 is ignored. |
+| `spec` | `AnimationSpecSchema` (`Tween`/`Spring`) | `Tween()` | Timing of one iteration. A tween honours the `speed` of `PlayAnimation`; a spring does not. |
+| `iterations` | `AnimationIterations` — `finiteIterations(n)`, `infiniteIterations()` | `finiteIterations(1)` | How many iterations to run; a finite count of 0 or less runs once. |
+| `direction` | `AnimationDirection` — `normalDirection()`, `reverseDirection()`, `alternateDirection()` | normal | Which way each iteration runs; alternate runs every second one backwards. |
+| `delayMillis` | `Int` | `0` | Wait before the first iteration of a run, in ms. |
+| `autoPlay` | `Boolean` | `false` | Start on first composition. |
+| `transformOriginX` / `transformOriginY` | `Float` | `0.5f` | Pivot of rotation and scale as a fraction of the width/height. |
+| `tiles` | `List<TileSchema>` | required | The animated children. |
+
+**DSL example:**
+```kotlin
+AnimatedTransform(
+    id = "badge",
+    from = animatedValues(scaleX = 1f, scaleY = 1f),
+    to = animatedValues(scaleX = 1.3f, scaleY = 1.3f),
+    iterations = infiniteIterations(),
+    direction = alternateDirection(),
+    autoPlay = true
+) {
+    Icon(/* ... */)
+}
+
+AnimatedTransform(preset = spin(), autoPlay = true) { Icon(/* ... */) }
+```
+Presets `pulse()`, `spin()` and `shake()` return an `AnimationPreset` accepted by a second `AnimatedTransform` overload.
+
+**Triggers fired:** `OnDisplay` (once, on first composition), `OnAnimationStart` (when a run starts — a play event or `autoPlay`; not on resume), `OnAnimationRepeat` (start of every iteration after the first; the iteration number is the incoming data), `OnAnimationEnd` (a finite animation completes its last iteration), `OnAnimationCancel` (a running animation is stopped, or the tile leaves composition while running). A pause fires none.
+
+**Notes:** each property interpolates linearly in progress between consecutive sets (`from`, the sorted keyframes that set it, `to`); a property absent from a set takes its neutral value there (alpha 1, rotation 0, scale 1, translation 0) and one absent from every set is never touched. Translation is in dp, rotation in degrees, alpha is clamped to 0..1. `PlayAnimation` with its defaults restarts in every state. `SeekAnimation` sets the time position and leaves the animation paused. A `speed` of 0, negative or NaN counts as 1. Pause when idle, resume when not paused and stop when not running do nothing. Compare the static `alpha`/`rotate`/`scale`/`translate` of `StyleSchema`, which do not animate.
+
+### `AnimatedVisibility`
+
+Shows or hides `tiles` with enter and exit transitions, like Compose's `AnimatedVisibility`. While `visible` is `true` the children are composed, while `false` they are not.
+
+**Parameters** (beyond the 5 base fields):
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `visible` | `Boolean` | `true` | Whether the children are shown. |
+| `enter` | `List<EnterTransitionSchema>` | `emptyList()` | Transitions combined with `+` when the children appear (`FadeIn`, `SlideInHorizontally`, `SlideInVertically`, `ScaleIn`, `ExpandIn`, …). |
+| `exit` | `List<ExitTransitionSchema>` | `emptyList()` | Same for disappearing (`FadeOut`, `SlideOut…`, `ScaleOut`, `ShrinkOut`, …). |
+| `animateSize` | `AnimationSpecSchema?` | `null` | When set, the tile's measured height grows from zero on show and shrinks to zero on hide along this spec, in parallel with `enter`/`exit`, so the tiles below and the parent container move progressively. Without it (or an explicit `ExpandIn`/`ShrinkOut`) fade, slide and scale only change the drawing and the layout takes the final size on the first frame. |
+| `tiles` | `List<TileSchema>` | required | The children shown and hidden. |
+
+**DSL example:**
+```kotlin
+AnimatedVisibility(
+    id = "details",
+    visible = false,
+    enter = listOf(fadeIn(), scaleIn()),
+    exit = listOf(fadeOut(), shrinkOut()),
+    animateSize = AnimationSpecSchema.Tween(durationMillis = 300, delayMillis = 0, easing = EasingType.FAST_OUT_SLOW_IN)
+) {
+    SimpleText(text = "Details")
+}
+```
+
+**Triggers fired:** `OnDisplay` (once), `OnAnimationStart` (an enter or exit transition starts), `OnAnimationEnd` (it finishes), `OnAnimationCancel` (interrupted by another change of the flag, or the tile leaves composition mid-transition).
+
+**Notes:** a tile first composed with `visible = true` shows its children at once, without running `enter`. An empty list means no animation in that direction. The tile keeps a local copy of the flag seeded from `visible`: a screen update that changes `visible` replaces it, and `PlayAnimation` addressed to the tile sets it to `true` (or `false` when the event has `reverse = true`). `PauseAnimation`, `ResumeAnimation`, `StopAnimation` and `SeekAnimation` do nothing on this tile.
+
+### `AnimatedContent`
+
+Swaps its content by key with a transition, like Compose's `AnimatedContent`: renders the entry of `contents` whose key equals `currentKey`.
+
+**Parameters** (beyond the 5 base fields):
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `currentKey` | `String` | required | Key of the entry to show. |
+| `contents` | `AnimatedContentScope.() -> Unit` with `content(key) { tiles }` per entry | required | The keyed entries. |
+| `transition` | `ContentTransitionSchema` (`enter`, `exit`) | `ContentTransitionSchema()`; `fadeThrough(durationMillis)` is a ready crossfade | Transitions of the swap. |
+| `animateSize` | `AnimationSpecSchema?` | `null` | When set, the tile's measured size animates along this spec from the outgoing entry's size to the incoming one's, so the tiles below follow progressively. Without it the size changes at once even if `transition` fades or slides. |
+
+**DSL example:**
+```kotlin
+AnimatedContent(currentKey = "loading", transition = fadeThrough()) {
+    content("loading") { CircularProgressIndicator() }
+    content("done") { SimpleText(text = "Done") }
+}
+```
+
+**Triggers fired:** `OnDisplay` (once), `OnAnimationStart` (a swap starts), `OnAnimationEnd` (it finishes), `OnAnimationCancel` (interrupted by another change of `currentKey`).
+
+**Notes:** a `currentKey` that matches no entry renders nothing and logs a warning; with two entries on the same key the first is used. A screen update that sets `currentKey` to the value it already has runs no transition. Empty enter and exit lists replace the content at once. The animation control events do nothing on this tile.
+
 ## App bars
 
 ### `TopAppBar`

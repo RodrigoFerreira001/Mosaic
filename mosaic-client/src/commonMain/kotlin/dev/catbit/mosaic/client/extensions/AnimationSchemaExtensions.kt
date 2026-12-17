@@ -13,10 +13,19 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.expandIn
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.shrinkOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.IntSize
 import dev.catbit.mosaic.core.data.schemas.animation.AnimationSpecSchema
 import dev.catbit.mosaic.core.data.schemas.animation.ContentTransitionSchema
 import dev.catbit.mosaic.core.data.schemas.animation.EasingType
@@ -70,6 +79,15 @@ fun EnterTransitionSchema.toEnterTransition(): EnterTransition = when (this) {
         initialOffsetY = { initialOffset.resolve(it) }
     )
 
+    is EnterTransitionSchema.ScaleIn -> scaleIn(
+        animationSpec = animationSpec.toTweenOrSpring(),
+        initialScale = initialScale
+    )
+
+    is EnterTransitionSchema.ExpandIn -> expandIn(
+        animationSpec = animationSpec.toTweenOrSpring()
+    )
+
     EnterTransitionSchema.None -> EnterTransition.None
 }
 
@@ -95,6 +113,15 @@ fun ExitTransitionSchema.toExitTransition(): ExitTransition = when (this) {
         targetOffsetY = { targetOffset.resolve(it) }
     )
 
+    is ExitTransitionSchema.ScaleOut -> scaleOut(
+        animationSpec = animationSpec.toTweenOrSpring(),
+        targetScale = targetScale
+    )
+
+    is ExitTransitionSchema.ShrinkOut -> shrinkOut(
+        animationSpec = animationSpec.toTweenOrSpring()
+    )
+
     // TODO Replace with ExitTransition.KeepUntilTransitionsFinished when it becomes public API
     ExitTransitionSchema.KeepUntilTransitionsFinished -> ExitTransition.None
     ExitTransitionSchema.None -> ExitTransition.None
@@ -109,6 +136,32 @@ fun List<EnterTransitionSchema>.toCombinedEnterTransition(): EnterTransition =
  * empty list resolves to [ExitTransition.None]. */
 fun List<ExitTransitionSchema>.toCombinedExitTransition(): ExitTransition =
     fold(ExitTransition.None) { acc, schema -> acc + schema.toExitTransition() }
+
+/**
+ * Like [toCombinedEnterTransition], plus an `expandVertically` with [animateSize] so the measured
+ * height grows along the enter. Nothing is added when [animateSize] is `null` or the list already
+ * holds an [EnterTransitionSchema.ExpandIn].
+ */
+fun List<EnterTransitionSchema>.toCombinedEnterTransition(animateSize: AnimationSpecSchema?): EnterTransition {
+    val combined = toCombinedEnterTransition()
+    if (animateSize == null || any { it is EnterTransitionSchema.ExpandIn }) return combined
+    return combined + expandVertically(animationSpec = animateSize.toTweenOrSpring<IntSize>(), expandFrom = Alignment.Top)
+}
+
+/**
+ * Like [toCombinedExitTransition], plus a `shrinkVertically` with [animateSize] so the measured
+ * height shrinks along the exit. Nothing is added when [animateSize] is `null` or the list already
+ * holds an [ExitTransitionSchema.ShrinkOut].
+ */
+fun List<ExitTransitionSchema>.toCombinedExitTransition(animateSize: AnimationSpecSchema?): ExitTransition {
+    val combined = toCombinedExitTransition()
+    if (animateSize == null || any { it is ExitTransitionSchema.ShrinkOut }) return combined
+    return combined + shrinkVertically(animationSpec = animateSize.toTweenOrSpring<IntSize>(), shrinkTowards = Alignment.Top)
+}
+
+/** The [SizeTransform] that animates a content swap's size along this spec, clipping the content to the animated size. */
+fun AnimationSpecSchema.toSizeTransform(): SizeTransform =
+    SizeTransform { _, _ -> toTweenOrSpring<IntSize>() }
 
 /** Converts a [ContentTransitionSchema] (a screen/entry's declared `transition`/`popTransition`/
  * `predictivePopTransition`) into the Compose [ContentTransform] `NavDisplay`'s `transitionSpec`

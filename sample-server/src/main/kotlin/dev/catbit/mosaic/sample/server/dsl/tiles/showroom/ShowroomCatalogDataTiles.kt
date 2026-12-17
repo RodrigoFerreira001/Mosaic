@@ -34,6 +34,9 @@ fun tileCatalogData(name: String): ShowroomCatalogData? = when (name) {
     "Image" -> tileImage()
     "AsyncImage" -> tileAsyncImage()
     "AdaptiveVisibility" -> tileAdaptiveVisibility()
+    "AnimatedTransform" -> tileAnimatedTransform()
+    "AnimatedVisibility" -> tileAnimatedVisibility()
+    "AnimatedContent" -> tileAnimatedContent()
     "Box" -> tileBox()
     "Card" -> tileCard()
     "Surface" -> tileSurface()
@@ -1456,4 +1459,45 @@ private fun tileTooltip() = ShowroomCatalogData(
     ),
     triggers = "OnTooltipDismiss — when the user taps outside the shown tooltip, which dismisses it, and only if an event for it is declared (a tooltip that goes away on its own does not fire it). Other events declared on this tile are never fired — wire events on the wrapped tiles.",
     notes = "style/visibility apply to the TooltipBox (the anchor), not to the tooltip surface — that's controlled by shape/contentColor/containerColor above. Only plain tooltips are supported, no rich variant with a title/actions.",
+)
+
+private fun tileAnimatedTransform() = ShowroomCatalogData(
+    category = "Animation",
+    properties = listOf(
+        ShowroomProperty("from", "AnimatedValuesSchema", "empty", "Values at progress 0 of a normal iteration."),
+        ShowroomProperty("to", "AnimatedValuesSchema", "empty", "Values at progress 1."),
+        ShowroomProperty("keyframes", "List<AnimationKeyframeSchema>?", "null", "Intermediate sets, each at a fraction strictly between 0 and 1."),
+        ShowroomProperty("spec", "AnimationSpecSchema (Tween/Spring)", "Tween()", "Timing of one iteration; a tween honours the speed of PlayAnimation, a spring does not."),
+        ShowroomProperty("iterations", "AnimationIterations — finiteIterations(n), infiniteIterations()", "finiteIterations(1)", "How many iterations to run; a finite count of 0 or less runs once."),
+        ShowroomProperty("direction", "AnimationDirection — normalDirection(), reverseDirection(), alternateDirection()", "normal", "Which way each iteration runs."),
+        ShowroomProperty("delayMillis", "Int", "0", "Wait before the first iteration of a run, in ms."),
+        ShowroomProperty("autoPlay", "Boolean", "false", "Start on first composition."),
+        ShowroomProperty("transformOriginX / transformOriginY", "Float", "0.5f", "Pivot of rotation and scale as a fraction of the width and height."),
+        ShowroomProperty("tiles", "List<TileSchema>", "required", "The animated children."),
+    ),
+    triggers = "OnDisplay (once, on first composition), OnAnimationStart (a run starts — a play event or autoPlay; not on resume), OnAnimationRepeat (start of every iteration after the first; the iteration number is the incoming data), OnAnimationEnd (a finite animation completes its last iteration), OnAnimationCancel (a running animation is stopped, or the tile leaves composition while running). A pause fires none.",
+    notes = "Each property interpolates linearly in progress between consecutive sets (from, the sorted keyframes that set it, to); a property absent from a set takes its neutral value there and one absent from every set is never touched. Translation is in dp, rotation in degrees, alpha is clamped to 0..1. PlayAnimation with its defaults restarts in every state. SeekAnimation sets the time position and leaves the animation paused. A speed of 0, negative or NaN counts as 1.",
+)
+
+private fun tileAnimatedVisibility() = ShowroomCatalogData(
+    category = "Animation",
+    properties = listOf(
+        ShowroomProperty("visible", "Boolean", "true", "Whether the children are shown."),
+        ShowroomProperty("enter", "List<EnterTransitionSchema>", "emptyList()", "Transitions combined when the children appear."),
+        ShowroomProperty("exit", "List<ExitTransitionSchema>", "emptyList()", "Transitions combined when the children disappear."),
+        ShowroomProperty("tiles", "List<TileSchema>", "required", "The children shown and hidden."),
+    ),
+    triggers = "OnDisplay (once), OnAnimationStart (an enter or exit transition starts), OnAnimationEnd (it finishes), OnAnimationCancel (interrupted by another change of the flag, or the tile leaves composition mid-transition).",
+    notes = "A tile first composed with visible = true shows its children at once, without running enter. An empty list means no animation in that direction. PlayAnimation addressed to the tile sets the flag to true (or false with reverse = true); the other animation events do nothing here.",
+)
+
+private fun tileAnimatedContent() = ShowroomCatalogData(
+    category = "Animation",
+    properties = listOf(
+        ShowroomProperty("currentKey", "String", "required", "Key of the entry to show."),
+        ShowroomProperty("contents", "AnimatedContentScope.() -> Unit — content(key) { tiles }", "required", "The keyed entries."),
+        ShowroomProperty("transition", "ContentTransitionSchema", "ContentTransitionSchema()", "Enter and exit transitions of the swap; fadeThrough() is a ready crossfade."),
+    ),
+    triggers = "OnDisplay (once), OnAnimationStart (a swap starts), OnAnimationEnd (it finishes), OnAnimationCancel (interrupted by another change of currentKey).",
+    notes = "A currentKey that matches no entry renders nothing and logs a warning; with two entries on the same key the first is used. Setting currentKey to the value it already has runs no transition. The animation control events do nothing on this tile.",
 )

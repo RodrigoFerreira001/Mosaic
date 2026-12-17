@@ -17,7 +17,7 @@ Mosaic is a Server-Driven UI (SDUI) framework for Kotlin Multiplatform. The **se
 
 The server DSL is the only thing you write as a backend developer. Never import client-side types.
 
-For the conceptual "why" behind the framework (module split, mechanisms that make it work), see the `mosaic` skill. For the exhaustive field-by-field reference of every tile/event — full parameter tables, DSL snippets, triggers fired, behavioral notes, for all 86 tiles and 69 events — see `references/tiles.md` and `references/events.md`, bundled alongside this file. This skill teaches the *patterns*; those two files are the *dictionary*.
+For the conceptual "why" behind the framework (module split, mechanisms that make it work), see the `mosaic` skill. For the exhaustive field-by-field reference of every tile/event — full parameter tables, DSL snippets, triggers fired, behavioral notes, for all 89 tiles and 74 events — see `references/tiles.md` and `references/events.md`, bundled alongside this file. This skill teaches the *patterns*; those two files are the *dictionary*.
 
 ---
 
@@ -311,6 +311,24 @@ fadeTransition()               fadeAndSlideHorizontalTransition()
 slideOverTransition()          // new screen slides over previous (previous stays; exit uses KeepUntilTransitionsFinished)
 // Each accepts optional: animationSpec = AnimationSpecSchema.Tween() or AnimationSpecSchema.Spring()
 ```
+
+### Animation tiles and helpers (`dev.catbit.mosaic.server.builder.animation`)
+
+Three tiles animate content, five events control them (addressed by `tileId`, broadcast on the screen like `ScrollColumnTile`):
+
+```kotlin
+AnimatedTransform(id = "badge", autoPlay = true,
+    from = animatedValues(scaleX = 1f, scaleY = 1f), to = animatedValues(scaleX = 1.3f, scaleY = 1.3f),
+    iterations = infiniteIterations(), direction = alternateDirection()) { /* children */ }
+AnimatedTransform(preset = spin()) { /* children */ }          // also pulse(), shake()
+AnimatedVisibility(id = "box", visible = false, enter = listOf(fadeIn(), scaleIn()), exit = listOf(fadeOut(), shrinkOut()), animateSize = AnimationSpecSchema.Tween(300, 0, EasingType.LINEAR)) { }   // animateSize: layout grows/shrinks with it
+AnimatedContent(currentKey = "a", transition = fadeThrough(), animateSize = AnimationSpecSchema.Tween(300, 0, EasingType.LINEAR)) { content("a") { }; content("b") { } }
+
+PlayAnimation(trigger = EventTriggers.onClick(), tileId = "badge", fromStart = true, reverse = false, speed = 1f)
+PauseAnimation(...)  ResumeAnimation(...)  StopAnimation(..., reset = true)  SeekAnimation(..., fraction = 0.5f)
+// triggers fired by the tiles: onAnimationStart() / onAnimationRepeat() (iteration number as incoming data) / onAnimationEnd() / onAnimationCancel()
+```
+Details of every parameter and edge case: `references/tiles.md` (Animation) and `references/events.md` (Animation).
 
 ### Visibility (`dev.catbit.mosaic.server.builder.tile`)
 
@@ -1200,7 +1218,7 @@ shadow(elevation(8)); blur(8); aspectRatio(ratio = 1f); zIndex(1f)
 
 For exhaustive field lists, DSL snippets and full trigger tables — the source of truth this skill's examples are drawn from:
 
-- **`references/tiles.md`** (bundled with this skill) — every one of the 86 tile schemas: parameters, defaults, DSL snippet, triggers fired, behavioral notes.
+- **`references/tiles.md`** (bundled with this skill) — every one of the 89 tile schemas: parameters, defaults, DSL snippet, triggers fired, behavioral notes.
 - **`references/events.md`** (bundled with this skill) — every one of the 67 event schemas: parameters, defaults, DSL snippet, triggers fired, behavioral notes.
 - **`mosaic` skill** — the mechanics behind everything in this skill (trigger matching, the data/cache layer, explicit/implicit mechanisms) — read this when you need to know *why*, not just *how*.
 - **`mosaic-client` skill** — the client side of the framework: custom `TileRenderer`/`EventRunner`, and which of the mechanisms referenced above are actually reachable from third-party client code.

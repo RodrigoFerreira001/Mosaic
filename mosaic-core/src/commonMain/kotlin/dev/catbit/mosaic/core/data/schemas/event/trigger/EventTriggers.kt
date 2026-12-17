@@ -4,6 +4,10 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSearchBarExp
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSearchBarCollapseEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTooltipDismissEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.InlineEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAnimationCancelEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAnimationEndEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAnimationRepeatEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAnimationStartEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAsyncImageLoadFailureEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAsyncImageLoadStartEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAsyncImageLoadSuccessEventTrigger
@@ -107,6 +111,10 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnWidthBreakpo
 object EventTriggers {
     fun inline() = InlineEventTrigger
     fun onAsyncImageLoadStart() = OnAsyncImageLoadStartEventTrigger
+    fun onAnimationStart() = OnAnimationStartEventTrigger
+    fun onAnimationEnd() = OnAnimationEndEventTrigger
+    fun onAnimationRepeat() = OnAnimationRepeatEventTrigger
+    fun onAnimationCancel() = OnAnimationCancelEventTrigger
     fun onAsyncImageLoadFailure() = OnAsyncImageLoadFailureEventTrigger
     fun onAsyncImageLoadSuccess() = OnAsyncImageLoadSuccessEventTrigger
     fun onClick() = OnClickEventTrigger

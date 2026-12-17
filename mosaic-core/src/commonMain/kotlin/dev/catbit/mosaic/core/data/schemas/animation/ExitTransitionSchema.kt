@@ -16,6 +16,9 @@ import kotlinx.serialization.Serializable
  *   Default offset: [OffsetType.NegativeFull] (slides out to the left).
  * - [SlideOutVertically] — `slideOutVertically(animationSpec, targetOffsetY)`.
  *   Default offset: [OffsetType.NegativeFull] (slides out upward).
+ * - [ScaleOut] — `scaleOut(animationSpec, targetScale)`. Default: scale `1f → 0f` from the center.
+ * - [ShrinkOut] — `shrinkOut(animationSpec)`. Default: shrinks toward the bottom end corner,
+ *   clipped.
  * - [KeepUntilTransitionsFinished] — **currently maps to `ExitTransition.None`** in the client
  *   (`AnimationSchemaExtensions`). The TODO comment indicates this should use
  *   `ExitTransition.KeepUntilTransitionsFinished` once it becomes stable public API.
@@ -50,6 +53,19 @@ sealed interface ExitTransitionSchema {
     data class SlideOutVertically(
         @SerialName("animationSpec") val animationSpec: AnimationSpecSchema = AnimationSpecSchema.Tween(),
         @SerialName("targetOffset") val targetOffset: OffsetType = OffsetType.NegativeFull
+    ) : ExitTransitionSchema
+
+    @Serializable
+    @SerialName("scaleOut")
+    data class ScaleOut(
+        @SerialName("animationSpec") val animationSpec: AnimationSpecSchema = AnimationSpecSchema.Tween(),
+        @SerialName("targetScale") val targetScale: Float = 0f
+    ) : ExitTransitionSchema
+
+    @Serializable
+    @SerialName("shrinkOut")
+    data class ShrinkOut(
+        @SerialName("animationSpec") val animationSpec: AnimationSpecSchema = AnimationSpecSchema.Tween()
     ) : ExitTransitionSchema
 
     @Serializable

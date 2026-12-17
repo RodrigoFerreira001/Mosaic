@@ -55,6 +55,11 @@ import dev.catbit.mosaic.core.data.schemas.event.events.pull_to_refresh.StopRefr
 import dev.catbit.mosaic.core.data.schemas.event.events.screen.ChangeScreenStateEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.screen.GetScreenEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.screen.RefreshScreenEventSchema
+import dev.catbit.mosaic.core.data.schemas.event.events.animation.PauseAnimationEventSchema
+import dev.catbit.mosaic.core.data.schemas.event.events.animation.PlayAnimationEventSchema
+import dev.catbit.mosaic.core.data.schemas.event.events.animation.ResumeAnimationEventSchema
+import dev.catbit.mosaic.core.data.schemas.event.events.animation.SeekAnimationEventSchema
+import dev.catbit.mosaic.core.data.schemas.event.events.animation.StopAnimationEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.scroll.column.ScrollColumnTileEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.scroll.pager.ScrollPagerTileEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.scroll.row.ScrollRowTileEventSchema
@@ -87,6 +92,10 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnCheckEventTr
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnClickEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnCountdownTimerTickEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDataReceivedEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAnimationCancelEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAnimationEndEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAnimationRepeatEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAnimationStartEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDisplayEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDatePickerCloseEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDatePickerOpenEventTrigger
@@ -201,6 +210,9 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.chips.AssistChipTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.chips.FilterChipTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.chips.InputChipTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.chips.SuggestionChipTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.animation.AnimatedContentTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.animation.AnimatedTransformTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.animation.AnimatedVisibilityTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.AdaptiveVisibilityTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.BoxTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.SelectionContainerTileSchema
@@ -1166,6 +1178,10 @@ class MosaicSerializer(
                 OnCheckChangedEventTrigger::class to OnCheckChangedEventTrigger.serializer(),
                 OnCheckEventTrigger::class to OnCheckEventTrigger.serializer(),
                 OnCountdownTimerTickEventTrigger::class to OnCountdownTimerTickEventTrigger.serializer(),
+                OnAnimationCancelEventTrigger::class to OnAnimationCancelEventTrigger.serializer(),
+                OnAnimationEndEventTrigger::class to OnAnimationEndEventTrigger.serializer(),
+                OnAnimationRepeatEventTrigger::class to OnAnimationRepeatEventTrigger.serializer(),
+                OnAnimationStartEventTrigger::class to OnAnimationStartEventTrigger.serializer(),
                 OnDisplayEventTrigger::class to OnDisplayEventTrigger.serializer(),
                 OnDropdownListCloseEventTrigger::class to OnDropdownListCloseEventTrigger.serializer(),
                 OnDropdownListItemSelectedEventTrigger::class to OnDropdownListItemSelectedEventTrigger.serializer(),
@@ -1251,6 +1267,9 @@ class MosaicSerializer(
          * the constructor's `tileSerializers` parameter. */
         val defaultTileSerializers: Map<KClass<out TileSchema>, KSerializer<out TileSchema>>
             get() = mapOf(
+                AnimatedContentTileSchema::class to AnimatedContentTileSchema.serializer(),
+                AnimatedTransformTileSchema::class to AnimatedTransformTileSchema.serializer(),
+                AnimatedVisibilityTileSchema::class to AnimatedVisibilityTileSchema.serializer(),
                 AdaptiveVisibilityTileSchema::class to AdaptiveVisibilityTileSchema.serializer(),
                 ButtonTileSchema::class to ButtonTileSchema.serializer(),
                 BoxTileSchema::class to BoxTileSchema.serializer(),
@@ -1391,6 +1410,11 @@ class MosaicSerializer(
                 ChangeScreenStateEventSchema::class to ChangeScreenStateEventSchema.serializer(),
                 GetScreenEventSchema::class to GetScreenEventSchema.serializer(),
                 RefreshScreenEventSchema::class to RefreshScreenEventSchema.serializer(),
+                PauseAnimationEventSchema::class to PauseAnimationEventSchema.serializer(),
+                PlayAnimationEventSchema::class to PlayAnimationEventSchema.serializer(),
+                ResumeAnimationEventSchema::class to ResumeAnimationEventSchema.serializer(),
+                SeekAnimationEventSchema::class to SeekAnimationEventSchema.serializer(),
+                StopAnimationEventSchema::class to StopAnimationEventSchema.serializer(),
                 ScrollColumnTileEventSchema::class to ScrollColumnTileEventSchema.serializer(),
                 ScrollPagerTileEventSchema::class to ScrollPagerTileEventSchema.serializer(),
                 ScrollRowTileEventSchema::class to ScrollRowTileEventSchema.serializer(),

@@ -14,6 +14,102 @@ For the underlying mechanics — trigger matching, `incomingData` propagation, t
 
 ---
 
+## Animation
+
+All five events below address a tile by `tileId` through the screen's broadcast channel, the same fire-and-forget mechanism as `ScrollColumnTile`: each broadcasts its command, then fires `OnSuccess`, and does nothing visible when no tile with that id is mounted. `AnimatedTransform` reacts to all five; `AnimatedVisibility` reacts only to `PlayAnimation`; `AnimatedContent` to none.
+
+### `PlayAnimation`
+
+Starts the `AnimatedTransform` identified by `tileId`, or shows (`reverse = false`) or hides (`reverse = true`) an `AnimatedVisibility`.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `tileId` | `String` | required | Target tile. |
+| `fromStart` | `Boolean` | `true` | `true` restarts from the beginning in every state. `false`: a running animation is left alone, a paused one resumes, an idle one continues from its current progress and a finished one restarts. |
+| `reverse` | `Boolean` | `false` | Runs backwards; on an `AnimatedVisibility` hides instead of showing. |
+| `speed` | `Float` | `1f` | Multiplier of a tween's timing; ignored by a spring; 0, negative or NaN counts as 1. |
+
+**DSL example:**
+```kotlin
+PlayAnimation(trigger = EventTriggers.onClick(), tileId = "badge", reverse = false, speed = 2f)
+```
+
+**Triggers fired:** `OnSuccess` — always, fire-and-forget, fires even when no tile carries `tileId`.
+
+**Notes:** the target tile fires `OnAnimationStart` when a run starts.
+
+### `PauseAnimation`
+
+Freezes the `AnimatedTransform` `tileId` at its current progress.
+
+**Parameters:** `tileId` (`String`, required).
+
+**DSL example:**
+```kotlin
+PauseAnimation(trigger = EventTriggers.onClick(), tileId = "badge")
+```
+
+**Triggers fired:** `OnSuccess` — always.
+
+**Notes:** does nothing unless the animation is running; fires no animation trigger on the tile.
+
+### `ResumeAnimation`
+
+Continues a paused `AnimatedTransform` from where it stopped, with the time it had left.
+
+**Parameters:** `tileId` (`String`, required).
+
+**DSL example:**
+```kotlin
+ResumeAnimation(trigger = EventTriggers.onClick(), tileId = "badge")
+```
+
+**Triggers fired:** `OnSuccess` — always.
+
+**Notes:** does nothing unless the animation is paused; does not fire `OnAnimationStart`. A paused state also results from a `SeekAnimation`.
+
+### `StopAnimation`
+
+Stops a running or paused `AnimatedTransform`.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `tileId` | `String` | required | Target tile. |
+| `reset` | `Boolean` | `true` | `true` returns to the `from` values; `false` keeps the progress reached. |
+
+**DSL example:**
+```kotlin
+StopAnimation(trigger = EventTriggers.onClick(), tileId = "badge", reset = false)
+```
+
+**Triggers fired:** `OnSuccess` — always.
+
+**Notes:** the tile fires `OnAnimationCancel` when it was running or paused; a second stop does nothing.
+
+### `SeekAnimation`
+
+Moves an `AnimatedTransform` to a point of the iteration without playing it.
+
+**Parameters:**
+
+| Parameter | Type | Default | What it's for |
+|---|---|---|---|
+| `tileId` | `String` | required | Target tile. |
+| `fraction` | `Float` | required | Time position within the iteration, clamped to 0..1 (NaN counts as 0). The easing of the spec still shapes the drawn progress. |
+
+**DSL example:**
+```kotlin
+SeekAnimation(trigger = EventTriggers.onClick(), tileId = "badge", fraction = 0.5f)
+```
+
+**Triggers fired:** `OnSuccess` — always.
+
+**Notes:** leaves the animation paused, so `ResumeAnimation` continues from there; fires no animation trigger on the tile.
+
 ## Data
 
 ### `CheckForReceivedData`

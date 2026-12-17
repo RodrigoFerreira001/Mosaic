@@ -16,6 +16,10 @@ import kotlinx.serialization.Serializable
  *   Default offset: [OffsetType.Full] (slides in from fully off-screen right).
  * - [SlideInVertically] — `slideInVertically(animationSpec, initialOffsetY)`.
  *   Default offset: [OffsetType.Full] (slides in from below).
+ * - [ScaleIn] — `scaleIn(animationSpec, initialScale, transformOrigin)`. Default: scale `0f → 1f`
+ *   from the center.
+ * - [ExpandIn] — `expandIn(animationSpec, expandFrom, clip)`. Default: grows from the bottom end
+ *   corner, clipped.
  * - [None] — `EnterTransition.None` (no animation; use to disable enter on one side of a pair).
  *
  * **How [OffsetType] maps to pixel offset (lambda `{ fullSize }`)**:
@@ -47,6 +51,19 @@ sealed interface EnterTransitionSchema {
     data class SlideInVertically(
         @SerialName("animationSpec") val animationSpec: AnimationSpecSchema = AnimationSpecSchema.Tween(),
         @SerialName("initialOffset") val initialOffset: OffsetType = OffsetType.Full
+    ) : EnterTransitionSchema
+
+    @Serializable
+    @SerialName("scaleIn")
+    data class ScaleIn(
+        @SerialName("animationSpec") val animationSpec: AnimationSpecSchema = AnimationSpecSchema.Tween(),
+        @SerialName("initialScale") val initialScale: Float = 0f
+    ) : EnterTransitionSchema
+
+    @Serializable
+    @SerialName("expandIn")
+    data class ExpandIn(
+        @SerialName("animationSpec") val animationSpec: AnimationSpecSchema = AnimationSpecSchema.Tween()
     ) : EnterTransitionSchema
 
     @Serializable

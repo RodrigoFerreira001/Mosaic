@@ -94,10 +94,13 @@ Parameters shared by every composable are listed once here and not repeated: `mo
 | ShortNavigationBar | navigation-bars | 14 | 0 | 1 | parity-front-b-rest |
 | WideNavigationRail | navigation-bars | 18 | 1 | 1 | parity-front-b-rest |
 | FlexibleBottomAppBar | navigation-bars | 8 | 1 | 0 | parity-front-b-rest |
+| AnimatedTransform | animation | 11 | 8 | 1 | animation-tiles |
+| AnimatedVisibility | animation | 5 | 0 | 1 | animation-tiles, animate-size |
+| AnimatedContent | animation | 5 | 2 | 1 | animation-tiles, animate-size |
 | NestedNavigationGraph | feedback | 0 | 0 | 0 | Mosaic-only |
 | SystemBroadcastListener | feedback | 0 | 0 | 0 | Mosaic-only |
 | Screen overlays (not a tile) | feedback | 10 | 14 | 3 | parity-feedback |
-| **Total (86 tiles)** | | 944 | 62 | 105 | |
+| **Total (89 tiles)** | | 965 | 72 | 108 | |
 
 Counts for `Box`, `Column`, `Row`, `FlowRow`, `Grid`, `FlexBox`, `LazyColumn`, `LazyRow`, `HorizontalPager`, `Image`, `AsyncImage`, `SelectionContainer` and `Popup` come from parameter lists that were not read from sources (foundation, foundation-layout, ui and Coil jars were not opened), so they can only be trusted after those sources are checked. Counts for Material 3 composables come from the `material3-1.12.0-alpha03` sources. `Grid` and `FlexBox` need no opt-in since Compose Multiplatform `1.13.0`; their real signature may still differ from the listed `config` lambda, because the foundation sources were not read.
 
@@ -2325,6 +2328,78 @@ Experimental: `@ExperimentalMaterial3ExpressiveApi`; the API can change with the
 | `scrollBehavior` | `BottomAppBarScrollBehavior?` | missing | later change |
 | `content` | `@Composable RowScope.() -> Unit` | mapped | content |
 
+## AnimatedTransform
+
+Schema `AnimatedTransformTileSchema`, serial name `AnimatedTransform`, package `animation`. Fields: `from`, `to`, `keyframes`, `spec`, `iterations`, `direction`, `delayMillis`, `autoPlay`, `transformOriginX`, `transformOriginY`, `tiles`.
+
+The progress is driven by the client's own `AnimationController` (Compose's `animate`, one iteration from 0 to 1, with pause, resume, seek, iterations and direction); the drawn values come from `resolveTransform`, which interpolates the `from`, `keyframes` and `to` sets, and are applied in the draw phase of `Modifier.graphicsLayer`. Translation is multiplied by the density, so the schema value is dp.
+
+### `Box`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `modifier` | `Modifier` | mapped | style (after the graphics layer) |
+| `contentAlignment` | `Alignment` | missing | not carried: the children sit at the top start, as in a `Box` with no alignment |
+| `content` | `@Composable BoxScope.() -> Unit` | mapped | tiles (`LocalBoxScope` is published) |
+
+### `Modifier.graphicsLayer`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `alpha` | `Float` | mapped | from, to, keyframes (`alpha`, clamped to 0..1) |
+| `rotationX` | `Float` | mapped | `rotationX` |
+| `rotationY` | `Float` | mapped | `rotationY` |
+| `rotationZ` | `Float` | mapped | `rotationZ` |
+| `scaleX` | `Float` | mapped | `scaleX` |
+| `scaleY` | `Float` | mapped | `scaleY` |
+| `translationX` | `Float` | mapped | `translationX` (dp, multiplied by the density) |
+| `translationY` | `Float` | mapped | `translationY` (dp, multiplied by the density) |
+| `transformOrigin` | `TransformOrigin` | mapped | transformOriginX, transformOriginY |
+| `cameraDistance` | `Float` | missing | not carried: rotation on X and Y uses the default camera distance |
+| `shadowElevation` | `Float` | missing | not carried: the style's `shadow` applies to the whole tile, not to the animated layer |
+| `shape` | `Shape` | missing | not carried: the style's `clip` applies to the whole tile |
+| `clip` | `Boolean` | missing | not carried, same as `shape` |
+| `ambientShadowColor` | `Color` | missing | not carried, same as `shadowElevation` |
+| `spotShadowColor` | `Color` | missing | not carried, same as `shadowElevation` |
+| `compositingStrategy` | `CompositingStrategy` | missing | not carried: the default strategy is used |
+| `renderEffect` | `RenderEffect?` | not-serializable | platform object; the style's `blur` covers the blur case |
+
+## AnimatedVisibility
+
+Schema `AnimatedVisibilityTileSchema`, serial name `AnimatedVisibility`, package `animation`. Fields: `visible`, `enter`, `exit`, `animateSize`, `tiles`.
+
+The tile renders its own `Box` carrying `style`, `visibility` and `events`, with the Compose `AnimatedVisibility` inside it driven by a `MutableTransitionState` (so a tile first composed visible does not run `enter`). `animateSize` adds `expandVertically` to `enter` and `shrinkVertically` to `exit` with the given spec anchored to the top, clipping the content to the animated height, unless the list already holds an `ExpandIn`/`ShrinkOut`.
+
+### `AnimatedVisibility`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `visibleState` | `MutableTransitionState<Boolean>` | mapped | visible (seeded from the schema; `PlayAnimation` and `reverse` change it) |
+| `modifier` | `Modifier` | mapped | style, on the surrounding `Box` |
+| `enter` | `EnterTransition` | mapped | enter (the list combined with `+`, plus `expandVertically` when `animateSize` is set) |
+| `exit` | `ExitTransition` | mapped | exit (the list combined with `+`, plus `shrinkVertically` when `animateSize` is set) |
+| `label` | `String` | not-serializable | tooling label, no visible effect |
+| `content` | `@Composable AnimatedVisibilityScope.() -> Unit` | mapped | tiles (the scope is not exposed to children) |
+
+## AnimatedContent
+
+Schema `AnimatedContentTileSchema`, serial name `AnimatedContent`, package `animation`. Fields: `currentKey`, `contents`, `transition`, `animateSize`.
+
+The tile renders its own `Box` carrying `style`, `visibility` and `events`, and inside it `Transition<String>.AnimatedContent` over a `MutableTransitionState` of `currentKey`. The content size animation is off (`using(null)`) unless `animateSize` is set, which passes a `SizeTransform` with that spec (clipped to the animated size).
+
+### `Transition.AnimatedContent`  ·  source: unverified
+
+| Parameter | Type | Status | Carried by / planned change |
+|---|---|---|---|
+| `targetState` (the `Transition` receiver) | `Transition<S>` | mapped | currentKey |
+| `modifier` | `Modifier` | mapped | style, on the surrounding `Box` |
+| `transitionSpec` | `AnimatedContentTransitionScope<S>.() -> ContentTransform` | mapped | transition (`enter` + `exit` through `togetherWith`) |
+| `contentAlignment` | `Alignment` | missing | not carried: the default alignment is used |
+| `label` | `String` | not-serializable | tooling label, no visible effect |
+| `contentKey` | `(S) -> Any?` | missing | not carried: the key string itself is the identity |
+| `content` | `@Composable AnimatedContentScope.(S) -> Unit` | mapped | contents (the entry whose key equals the state) |
+| `ContentTransform.sizeTransform` | `SizeTransform?` | mapped | animateSize (a `SizeTransform` with that spec, clipped to the animated size; `null` when the field is absent) |
+
 ## NestedNavigationGraph
 
 Schema `NestedNavigationGraphTileSchema`, serial name `NestedNavigationGraph`, package `navigation`. Fields: `navigatorId`, `entries`, `startEntryId`, `defaultTransition`, `defaultPopTransition`, `defaultPredictivePopTransition`.
@@ -2341,7 +2416,7 @@ Mosaic-only: listens to system broadcasts; renders a `Box` for its `tiles`.
 
 Renderer `ScreenTileRenderer` (internal).
 
-Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss* events drive them. Counts below are not part of the 86 tiles.
+Not tiles: `ScreenTileRenderer` composes these overlays and the Display*/Dismiss* events drive them. Counts below are not part of the 89 tiles.
 
 ### `BasicAlertDialog`  ·  source: AlertDialog.kt:139
 

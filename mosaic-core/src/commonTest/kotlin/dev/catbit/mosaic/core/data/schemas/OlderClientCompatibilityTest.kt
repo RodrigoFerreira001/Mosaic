@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas
 
+import dev.catbit.mosaic.core.data.schemas.animation.EnterTransitionSchema
+import dev.catbit.mosaic.core.data.schemas.animation.ExitTransitionSchema
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
@@ -51,6 +53,28 @@ class OlderClientCompatibilityTest {
         val wire = json.encodeToString(ShapeSchema.serializer(), ShapeSchema.Theme(ShapeSchema.Theme.Shape.MEDIUM))
 
         val failed = runCatching { json.decodeFromString(ShapeSchema.serializer(), wire.replace("\"theme\"", "\"unknown_shape\"")) }.isFailure
+
+        assertTrue(failed)
+    }
+
+    @Test
+    fun theExistingTransitionVariantsKeepTheirWireNamesAndFields() {
+        val enter = json.encodeToString(EnterTransitionSchema.serializer(), EnterTransitionSchema.FadeIn(initialAlpha = 0.25f))
+        val exit = json.encodeToString(ExitTransitionSchema.serializer(), ExitTransitionSchema.SlideOutHorizontally())
+
+        assertTrue(enter.startsWith("""{"type":"fadeIn","animationSpec":"""))
+        assertTrue(enter.endsWith(""","initialAlpha":0.25}"""))
+        assertTrue(exit.startsWith("""{"type":"slideOutHorizontally","animationSpec":"""))
+        assertTrue(exit.contains(""""targetOffset":"""))
+    }
+
+    @Test
+    fun aClientThatDoesNotKnowTheNewTransitionVariantsFailsToDecodeThem() {
+        val wire = json.encodeToString(EnterTransitionSchema.serializer(), EnterTransitionSchema.ScaleIn())
+
+        val failed = runCatching {
+            json.decodeFromString(EnterTransitionSchema.serializer(), wire.replace("\"scaleIn\"", "\"unknown_enter\""))
+        }.isFailure
 
         assertTrue(failed)
     }

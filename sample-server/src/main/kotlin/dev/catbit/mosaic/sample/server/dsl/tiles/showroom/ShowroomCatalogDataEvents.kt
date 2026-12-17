@@ -49,6 +49,11 @@ fun eventCatalogData(name: String): ShowroomCatalogData? = when (name) {
     "GetScreen" -> eventGetScreen()
     "RefreshScreen" -> eventRefreshScreen()
     "ChangeScreenState" -> eventChangeScreenState()
+    "PlayAnimation" -> eventPlayAnimation()
+    "PauseAnimation" -> eventPauseAnimation()
+    "ResumeAnimation" -> eventResumeAnimation()
+    "StopAnimation" -> eventStopAnimation()
+    "SeekAnimation" -> eventSeekAnimation()
     "ScrollColumnTile" -> eventScrollColumnTile()
     "ScrollRowTile" -> eventScrollRowTile()
     "ScrollPagerTile" -> eventScrollPagerTile()
@@ -758,4 +763,54 @@ private fun eventStartTimeLoop() = ShowroomCatalogData(
     ),
     triggers = "OnTimeLoop — once per period, indefinitely, no data. Neither success nor failure is reported.",
     notes = "the first fire happens after the first delay, not immediately. Runs forever by design — the only way to stop it is the same RunCancellableEvents/CancelEvents pairing as StartCountdownTimer. incomingData not consumed. A plain loop stops with the screen; inside RunCancellableEvents it keeps running after the screen is left until a CancelEvents stops it (or, with tieToScreenLifecycle = true, until the screen leaves the back stack); CancelEvents with nothing running fires OnFailure.",
+)
+
+private fun eventPlayAnimation() = ShowroomCatalogData(
+    category = "Animation",
+    properties = listOf(
+        ShowroomProperty("tileId", "String", "required", "Target tile."),
+        ShowroomProperty("fromStart", "Boolean", "true", "true restarts from the beginning in every state; false leaves a running animation alone, resumes a paused one, continues an idle one from its progress and restarts a finished one."),
+        ShowroomProperty("reverse", "Boolean", "false", "Runs backwards; on an AnimatedVisibility hides instead of showing."),
+        ShowroomProperty("speed", "Float", "1f", "Multiplier of a tween's timing; ignored by a spring; 0, negative or NaN counts as 1."),
+    ),
+    triggers = "OnSuccess — always, fire-and-forget, fires even when no tile carries tileId.",
+    notes = "The target tile fires OnAnimationStart when a run starts.",
+)
+
+private fun eventPauseAnimation() = ShowroomCatalogData(
+    category = "Animation",
+    properties = listOf(
+        ShowroomProperty("tileId", "String", "required", "Target tile."),
+    ),
+    triggers = "OnSuccess — always, fire-and-forget, fires even when no tile carries tileId.",
+    notes = "Does nothing unless the animation is running; fires no animation trigger on the tile.",
+)
+
+private fun eventResumeAnimation() = ShowroomCatalogData(
+    category = "Animation",
+    properties = listOf(
+        ShowroomProperty("tileId", "String", "required", "Target tile."),
+    ),
+    triggers = "OnSuccess — always, fire-and-forget, fires even when no tile carries tileId.",
+    notes = "Does nothing unless the animation is paused; does not fire OnAnimationStart. A paused state also results from a SeekAnimation.",
+)
+
+private fun eventStopAnimation() = ShowroomCatalogData(
+    category = "Animation",
+    properties = listOf(
+        ShowroomProperty("tileId", "String", "required", "Target tile."),
+        ShowroomProperty("reset", "Boolean", "true", "true returns to the from values; false keeps the progress reached."),
+    ),
+    triggers = "OnSuccess — always, fire-and-forget, fires even when no tile carries tileId.",
+    notes = "The tile fires OnAnimationCancel when it was running or paused; a second stop does nothing.",
+)
+
+private fun eventSeekAnimation() = ShowroomCatalogData(
+    category = "Animation",
+    properties = listOf(
+        ShowroomProperty("tileId", "String", "required", "Target tile."),
+        ShowroomProperty("fraction", "Float", "required", "Time position within the iteration, clamped to 0..1 (NaN counts as 0)."),
+    ),
+    triggers = "OnSuccess — always, fire-and-forget, fires even when no tile carries tileId.",
+    notes = "Leaves the animation paused, so ResumeAnimation continues from there; fires no animation trigger on the tile.",
 )

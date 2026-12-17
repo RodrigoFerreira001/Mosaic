@@ -49,6 +49,11 @@ import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.bu
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders.RunCancellableEventsEventDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders.RunEventsEventDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders.SaveFileEventDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders.PlayAnimationEventDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders.PauseAnimationEventDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders.ResumeAnimationEventDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders.StopAnimationEventDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders.SeekAnimationEventDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders.ScrollColumnTileEventDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders.ScrollPagerTileEventDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.event_details.builders.ScrollRowTileEventDetailBuilder
@@ -154,6 +159,11 @@ private val eventDetailBuilderManager = EventDetailBuilderManager(
         TogglePopupEventDetailBuilder,
         StartCountdownTimerEventDetailBuilder,
         StartTimeLoopEventDetailBuilder,
+        PlayAnimationEventDetailBuilder,
+        PauseAnimationEventDetailBuilder,
+        ResumeAnimationEventDetailBuilder,
+        StopAnimationEventDetailBuilder,
+        SeekAnimationEventDetailBuilder,
         ScrollColumnTileEventDetailBuilder,
         ScrollRowTileEventDetailBuilder,
         ScrollPagerTileEventDetailBuilder,

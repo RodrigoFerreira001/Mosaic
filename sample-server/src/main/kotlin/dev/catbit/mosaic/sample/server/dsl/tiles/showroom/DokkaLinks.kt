@@ -27,6 +27,7 @@ private const val TILE_PROGRESS = "dev.catbit.mosaic.server.builder.tile.builder
 private const val TILE_DIVIDER = "dev.catbit.mosaic.server.builder.tile.builders.divider"
 private const val TILE_LIST = "dev.catbit.mosaic.server.builder.tile.builders.list"
 private const val TILE_CHIPS = "dev.catbit.mosaic.server.builder.tile.builders.chips"
+private const val TILE_ANIMATION = "dev.catbit.mosaic.server.builder.tile.builders.animation"
 private const val TILE_GROUPING = "dev.catbit.mosaic.server.builder.tile.builders.grouping"
 private const val TILE_APP_BARS = "dev.catbit.mosaic.server.builder.tile.builders.app_bars"
 private const val TILE_NAVIGATION = "dev.catbit.mosaic.server.builder.tile.builders.navigation"
@@ -64,6 +65,9 @@ private val TILE_PACKAGES: Map<String, String> = mapOf(
     "LazyColumn" to TILE_GROUPING,
     "Card" to TILE_GROUPING,
     "AdaptiveVisibility" to TILE_GROUPING,
+    "AnimatedTransform" to TILE_ANIMATION,
+    "AnimatedVisibility" to TILE_ANIMATION,
+    "AnimatedContent" to TILE_ANIMATION,
     "LazyTiles" to TILE_GROUPING,
     "SelectionContainer" to TILE_GROUPING,
     "Column" to TILE_GROUPING,
@@ -145,6 +149,7 @@ private const val EVENT_SCREEN = "dev.catbit.mosaic.server.builder.event.builder
 private const val EVENT_MENU = "dev.catbit.mosaic.server.builder.event.builders.menu"
 private const val EVENT_DATA = "dev.catbit.mosaic.server.builder.event.builders.data"
 private const val EVENT_EVENT = "dev.catbit.mosaic.server.builder.event.builders.event"
+private const val EVENT_ANIMATION = "dev.catbit.mosaic.server.builder.event.builders.animation"
 private const val EVENT_SCROLL_COLUMN = "dev.catbit.mosaic.server.builder.event.builders.scroll.column"
 private const val EVENT_SCROLL_ROW = "dev.catbit.mosaic.server.builder.event.builders.scroll.row"
 private const val EVENT_SCROLL_PAGER = "dev.catbit.mosaic.server.builder.event.builders.scroll.pager"
@@ -216,6 +221,11 @@ private val EVENT_LINKS: Map<String, Pair<String, String>> = mapOf(
     "UpdateEvents" to (EVENT_EVENT to "UpdateEvents"),
     "CancelEvents" to (EVENT_EVENT to "CancelEvents"),
     "TriggerEvent" to (EVENT_EVENT to "TriggerEvent"),
+    "PlayAnimation" to (EVENT_ANIMATION to "PlayAnimation"),
+    "PauseAnimation" to (EVENT_ANIMATION to "PauseAnimation"),
+    "ResumeAnimation" to (EVENT_ANIMATION to "ResumeAnimation"),
+    "StopAnimation" to (EVENT_ANIMATION to "StopAnimation"),
+    "SeekAnimation" to (EVENT_ANIMATION to "SeekAnimation"),
     "ScrollColumnTile" to (EVENT_SCROLL_COLUMN to "ScrollColumn"),
     "ScrollRowTile" to (EVENT_SCROLL_ROW to "ScrollRow"),
     "ScrollPagerTile" to (EVENT_SCROLL_PAGER to "ScrollPager"),

@@ -234,7 +234,7 @@ MosaicApplication(
 
 ## What can I display with Mosaic?
 
-Everything you'd expect from a Material 3 app: text, buttons, chips, inputs, images, cards, grids, tabs, navigation bars, dialogs, snackbars, progress indicators, and more — 86 components in total, all driven entirely by the server. Browse the full catalog live in the [showcase](https://rodrigoferreira001.github.io/Mosaic/showroom/#home/tiles).
+Everything you'd expect from a Material 3 app: text, buttons, chips, inputs, images, cards, grids, tabs, navigation bars, dialogs, snackbars, progress indicators, and more — 89 components in total, all driven entirely by the server. Browse the full catalog live in the [showcase](https://rodrigoferreira001.github.io/Mosaic/showroom/#home/tiles).
 
 <p align="center">
   <img src="docs/assets/showcase/components.png" alt="The Button page of the showroom on Web, Desktop, Android and iOS" width="100%" />
@@ -242,7 +242,7 @@ Everything you'd expect from a Material 3 app: text, buttons, chips, inputs, ima
 
 ## What can I do with Mosaic?
 
-API calls, reading and writing data, navigation, permissions, camera/gallery access, file uploads and downloads, timers, theming — chained together declaratively from the backend, no client-side glue code. 69 events in total, also browsable live in the [showcase](https://rodrigoferreira001.github.io/Mosaic/showroom/#home/events).
+API calls, reading and writing data, navigation, permissions, camera/gallery access, file uploads and downloads, timers, theming — chained together declaratively from the backend, no client-side glue code. 74 events in total, also browsable live in the [showcase](https://rodrigoferreira001.github.io/Mosaic/showroom/#home/events).
 
 <p align="center">
   <img src="docs/assets/showcase/mechanisms.png" alt="The Mechanisms reference of the showroom on Web, Desktop, Android and iOS" width="100%" />

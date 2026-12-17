@@ -118,6 +118,11 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.event.events.pull_to_ref
 import dev.catbit.mosaic.client.ui.sdui.implementations.event.events.screen.change_screen_state.ChangeScreenStateEventDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.event.events.screen.get_screen.GetScreenEventDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.event.events.screen.refresh_screen.RefreshScreenEventDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.event.events.animation.play.PlayAnimationEventDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.event.events.animation.pause.PauseAnimationEventDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.event.events.animation.resume.ResumeAnimationEventDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.event.events.animation.stop.StopAnimationEventDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.event.events.animation.seek.SeekAnimationEventDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.event.events.scroll.column.ScrollColumnTileEventDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.event.events.scroll.pager.ScrollPagerTileEventDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.event.events.scroll.row.ScrollRowTileEventDefinition
@@ -178,6 +183,9 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.chips.assist_
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.chips.filter_chip.FilterChipTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.chips.input_chip.InputChipTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.chips.suggestion_chip.SuggestionChipTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.animation.animated_content.AnimatedContentTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.animation.animated_transform.AnimatedTransformTileDefinition
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.animation.animated_visibility.AnimatedVisibilityTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.adaptive_visibility.AdaptiveVisibilityTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.box.BoxTileDefinition
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.selection_container.SelectionContainerTileDefinition
@@ -500,6 +508,9 @@ internal class MosaicModules(
     }
 
     private val baseTilesDefinitions = listOf(
+        AnimatedContentTileDefinition,
+        AnimatedTransformTileDefinition,
+        AnimatedVisibilityTileDefinition,
         ScreenTileDefinition,
         AdaptiveVisibilityTileDefinition,
         ColumnTileDefinition,
@@ -590,6 +601,11 @@ internal class MosaicModules(
     )
 
     private val baseEventsDefinitions = listOf(
+        PlayAnimationEventDefinition,
+        PauseAnimationEventDefinition,
+        ResumeAnimationEventDefinition,
+        StopAnimationEventDefinition,
+        SeekAnimationEventDefinition,
         DownloadFileEventDefinition,
         DownloadFileToMemoryEventDefinition,
         DownloadFileToDiskEventDefinition,

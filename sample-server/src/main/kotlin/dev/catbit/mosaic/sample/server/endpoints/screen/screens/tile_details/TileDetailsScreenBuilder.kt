@@ -10,6 +10,9 @@ import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.bui
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.BadgeTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.BottomAppBarTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.BoxTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.AnimatedTransformTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.AnimatedVisibilityTileDetailBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.AnimatedContentTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.ButtonTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.CardTileDetailBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders.CarouselTileDetailBuilder
@@ -113,6 +116,9 @@ import io.ktor.server.routing.RoutingCall
 private val tileDetailBuilderManager = TileDetailBuilderManager(
     builders = listOf(
         AdaptiveVisibilityTileDetailBuilder,
+        AnimatedTransformTileDetailBuilder,
+        AnimatedVisibilityTileDetailBuilder,
+        AnimatedContentTileDetailBuilder,
                 AssistChipTileDetailBuilder,
                 AsyncImageTileDetailBuilder,
                 BadgeTileDetailBuilder,

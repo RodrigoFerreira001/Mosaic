@@ -358,6 +358,7 @@ Each of these is a plain public Koin single (or interface) in `mosaic-client` â€
 | Mechanism | Type | How to reach it |
 |---|---|---|
 | `NetworkParametersHolder` | `class` | `get<NetworkParametersHolder>()` |
+| `AnimationController` | `class` (not a Koin single; created in a renderer) | `AnimationController(scope, config, onStart, onRepeat, onEnd, onCancel)` from `foundation/animation`: play/pause/resume/stop/seek over a 0..1 time position, with iterations, direction and speed. The built-in `AnimatedTransform` uses it, and a custom tile can listen to `AnimationScreenTilesBroadcastData` (the commands of `PlayAnimation`, `PauseAnimation`, `ResumeAnimation`, `StopAnimation` and `SeekAnimation`) on the screen broadcast channel to be driven by the same events. |
 | `DataMailer` | `class` | `get<DataMailer>()` |
 | `CancellableEventsHolder` | `class` | `get<CancellableEventsHolder>()` â€” `runEvents(id, screenOwner, block)` registers a job; a non-null `screenOwner` (what `RunCancellableEvents(tieToScreenLifecycle = true)` passes) ties it to that screen, and `cancelEventsOwnedBy(screenOwner)` cancels and removes the owner's jobs |
 | `OverlayDisplayCallbackHolder` | `class` | `get<OverlayDisplayCallbackHolder>()` from `EventRunningScope`, `koinInject<OverlayDisplayCallbackHolder>()` from a `@Composable` |
