@@ -71,6 +71,23 @@ class MosaicPwaGeneratorTest {
     }
 
     @Test
+    fun firstInstallActivatesAtOnceAndPrecachesAfterwards() {
+        val distribution = createTempDirectory("pwa-worker").toFile()
+        File(distribution, "index.html").writeText("<html><head></head><body></body></html>")
+        val icon = File(distribution.parentFile, "pwa-worker-icon.png")
+        ImageIO.write(BufferedImage(512, 512, BufferedImage.TYPE_INT_ARGB), "png", icon)
+
+        MosaicPwaGenerator.generate(distribution, icon, options("#111111"))
+
+        val worker = File(distribution, "sw.js").readText()
+        assertTrue(worker.contains("self.registration.active ? precache() : self.skipWaiting()"))
+        assertTrue(worker.contains("event.data === 'mosaic-pwa-precache'"))
+        val index = File(distribution, "index.html").readText()
+        assertTrue(index.contains("window.stop()"))
+        assertTrue(index.contains("postMessage('mosaic-pwa-precache')"))
+    }
+
+    @Test
     fun rejectsAnInvalidDisplayModeAndColor() {
         val distribution = createTempDirectory("pwa-generator-invalid").toFile()
         File(distribution, "index.html").writeText("<html><head></head></html>")

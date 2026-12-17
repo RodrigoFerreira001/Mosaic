@@ -24,6 +24,7 @@ internal object MosaicPwaGenerator {
     const val SERVICE_WORKER = "sw.js"
     const val MANIFEST = "manifest.webmanifest"
     const val ICONS_DIRECTORY = "pwa"
+    const val PRECACHE_MESSAGE = "mosaic-pwa-precache"
     const val INJECTION_START = "<!--mosaic-pwa:start-->"
     const val INJECTION_END = "<!--mosaic-pwa:end-->"
 
@@ -197,16 +198,46 @@ internal object MosaicPwaGenerator {
     <script>
         (function () {
             if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
-            var reloadForIsolation = ${options.crossOriginIsolation} && !self.crossOriginIsolated && !sessionStorage.getItem('mosaicPwaReloaded');
-            navigator.serviceWorker.register('$SERVICE_WORKER').then(function () {
-                return navigator.serviceWorker.ready;
-            }).then(function () {
-                if (reloadForIsolation) {
-                    sessionStorage.setItem('mosaicPwaReloaded', '1');
-                    window.location.reload();
+            var key = 'mosaicPwaReloadedAt';
+            if (self.crossOriginIsolated) sessionStorage.removeItem(key);
+            var pending = ${options.crossOriginIsolation} && !self.crossOriginIsolated && Date.now() - Number(sessionStorage.getItem(key) || 0) > 10000;
+            function reload() {
+                sessionStorage.setItem(key, String(Date.now()));
+                window.location.reload();
+            }
+            function whenControlled(callback) {
+                if (navigator.serviceWorker.controller) callback();
+                else navigator.serviceWorker.addEventListener('controllerchange', callback, { once: true });
+            }
+            var registration = navigator.serviceWorker.register('$SERVICE_WORKER');
+            if (!pending) {
+                registration.then(function () {
+                    return navigator.serviceWorker.ready;
+                }).then(function () {
+                    whenControlled(function () {
+                        navigator.serviceWorker.controller.postMessage('$PRECACHE_MESSAGE');
+                    });
+                }).catch(function (error) {
+                    console.error('Failed to register $SERVICE_WORKER', error);
+                });
+                return;
+            }
+            document.documentElement.style.background = '${options.backgroundColor}';
+            window.stop();
+            var timer = setTimeout(reload, 15000);
+            registration.then(function (current) {
+                if (navigator.serviceWorker.controller || current.active) {
+                    clearTimeout(timer);
+                    reload();
+                } else {
+                    whenControlled(function () {
+                        clearTimeout(timer);
+                        reload();
+                    });
                 }
             }).catch(function (error) {
                 console.error('Failed to register $SERVICE_WORKER', error);
+                reload();
             });
         })();
     </script>
@@ -239,6 +270,7 @@ internal object MosaicPwaGenerator {
 
         return SERVICE_WORKER_TEMPLATE
             .replace("__HASH__", hash)
+            .replace("__PRECACHE_MESSAGE__", PRECACHE_MESSAGE)
             .replace("__ISOLATE__", isolate.toString())
             .replace("__SHELL__", shell.joinToString(",\n    ", prefix = "[\n    ", postfix = "\n]") { json(it) })
     }
@@ -273,6 +305,12 @@ function isolated(response) {
     });
 }
 
+async function precache() {
+    const cache = await caches.open(CACHE);
+    if (await cache.match(indexUrl)) return;
+    await cache.addAll(shellUrls.map((url) => new Request(url, { cache: 'reload' })));
+}
+
 async function fromShell(request) {
     const cached = await caches.match(request, { ignoreSearch: true, cacheName: CACHE });
     if (cached) return isolated(cached);
@@ -288,11 +326,7 @@ async function fromShell(request) {
 }
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE).then((cache) =>
-            cache.addAll(shellUrls.map((url) => new Request(url, { cache: 'reload' })))
-        )
-    );
+    event.waitUntil(self.registration.active ? precache() : self.skipWaiting());
 });
 
 self.addEventListener('activate', (event) => {
@@ -303,6 +337,10 @@ self.addEventListener('activate', (event) => {
             ))
             .then(() => self.clients.claim())
     );
+});
+
+self.addEventListener('message', (event) => {
+    if (event.data === '__PRECACHE_MESSAGE__') event.waitUntil(precache().catch(() => {}));
 });
 
 self.addEventListener('fetch', (event) => {
