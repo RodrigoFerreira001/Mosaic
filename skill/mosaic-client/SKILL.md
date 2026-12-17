@@ -392,6 +392,10 @@ There is no per-request opt-out, no DSL flag to suppress this, and no way to int
 
 ---
 
+### Safari 27.2 shows a blank page (web target)
+
+Safari 27.2 (macOS, iOS and every iOS browser) renders a blank page for a Compose `wasmJs` app and logs no error: its JIT turns float arguments of `0`/`1` into `NaN` when Skiko's `skiko.mjs` wrappers tail-call into Wasm (WebKit bug 329421, CMP-10986). Mosaic cannot fix it from the library; the app's own webpack does. Copy `sample-client/webApp/webpack/skiko-no-tail-call.cjs` (a loader that wraps each wrapper's call in `try`, which is never a tail call) and `sample-client/webApp/webpack.config.d/skiko-no-tail-call.js` (registers it and fails the build if a tail-call wrapper survives or none matched) into the web module. Remove both once Safari or Skiko ships the fix; Compose 1.13.0 does not.
+
 ### Shipping the web target as a PWA
 
 The `wasmJs` build is a plain web app by default. The optional `dev.catbit.mosaic.pwa` Gradle plugin (published as `dev.catbit:mosaic-gradle-plugin`, `mavenCentral()` in `pluginManagement`) turns its distribution into a Progressive Web App when `mosaicPwa.enabled` is true: `manifest.webmanifest`, 192/512/maskable icons generated from a square PNG of at least 512x512 (`icon`), a `sw.js` that precaches the shell and applies the COOP/COEP headers the OPFS SQLite driver needs (it replaces the `coi-serviceworker.js` registration in `index.html`), and the matching tags. `name` and `icon` are required when enabled; `shortName`, `description`, `themeColor`, `backgroundColor`, `display`, `crossOriginIsolation`, `edgeToEdge` (experimental: `viewport-fit=cover`, so the page can extend under the system bars; the page must then keep its content clear of them with `env(safe-area-inset-*)`, and it is not confirmed that Compose Web does) and `distributionDirectory` are optional. The installed app paints the system bars with `themeColor`, so set it to the app background to avoid a colored band. Paths are relative, so it works at a root or under a sub-path. Offline covers the shell only; screens and data come from Mosaic's own cache.
