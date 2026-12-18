@@ -907,8 +907,8 @@ The client stamps **every** outgoing request — `SendNetworkRequest`, `UploadFi
 | `x-mosaic-device` | Device model identifier, platform-specific format. |
 | `x-mosaic-os-version` | Operating system version string. |
 | `x-mosaic-extra-info` | Extra platform-specific key-value pairs, flattened to a comma-separated `key=value` list — not JSON; parse by splitting the string. |
-| `x-mosaic-screen-size` | `"WIDTHxHEIGHT"`, e.g. `"1920x1080"`. |
-| `x-mosaic-screen-density` | Screen density as a decimal string, e.g. `"1.0"`. |
+| `x-mosaic-screen-size` | `"WIDTHxHEIGHT"`, e.g. `"1920x1080"`. `"unknown"` from a JVM client without a display (`java.awt.headless=true`). |
+| `x-mosaic-screen-density` | Screen density as a decimal string, e.g. `"1.0"`. `"unknown"` from a JVM client without a display. |
 | `x-mosaic-locale` | Current locale, e.g. `"pt-BR"`. |
 | `x-mosaic-timezone` | `"offset\|timezoneId"`, e.g. `"GMT+09:30\|Australia/Darwin"`. |
 | `x-mosaic-dark-mode` | `"true"`/`"false"` string. |
@@ -1219,8 +1219,9 @@ shadow(elevation(8)); blur(8); aspectRatio(ratio = 1f); zIndex(1f)
 For exhaustive field lists, DSL snippets and full trigger tables — the source of truth this skill's examples are drawn from:
 
 - **`references/tiles.md`** (bundled with this skill) — every one of the 89 tile schemas: parameters, defaults, DSL snippet, triggers fired, behavioral notes.
-- **`references/events.md`** (bundled with this skill) — every one of the 67 event schemas: parameters, defaults, DSL snippet, triggers fired, behavioral notes.
+- **`references/events.md`** (bundled with this skill) — every one of the 74 event schemas: parameters, defaults, DSL snippet, triggers fired, behavioral notes.
 - **`mosaic` skill** — the mechanics behind everything in this skill (trigger matching, the data/cache layer, explicit/implicit mechanisms) — read this when you need to know *why*, not just *how*.
 - **`mosaic-client` skill** — the client side of the framework: custom `TileRenderer`/`EventRunner`, and which of the mechanisms referenced above are actually reachable from third-party client code.
+- **`mosaic-server-test` skill** — testing the screens this skill builds: run the real client offscreen against your Ktor module (`mosaicTest(ktorServer { module() }) { tile("save").click() ... }`), simulate devices, slow or offline networks and full disks, compare screenshots, and validate a `Screen` without a client (`assertValid()`: JSON round trip, duplicate ids, events waiting for triggers their parent never fires).
 
 **Keeping this skill in sync:** any change to a Tile/Event's schema, builder, or behavior must update this file's affected example/table **and** the matching entry in `references/tiles.md` or `references/events.md` **and** the schema's own KDoc, in the same change — never just one of the three.

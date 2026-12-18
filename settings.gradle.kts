@@ -42,6 +42,7 @@ include(":mosaic-client")
 include(":mosaic-server")
 include(":mosaic-core")
 include(":mosaic-ksp")
+include(":mosaic-server-test")
 
 // Sample
 include(":sample-client:shared")

@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.top_app_bar
 
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalTopAppBarScrollBehaviorHolder
 import androidx.compose.runtime.DisposableEffect
 import dev.catbit.mosaic.client.extensions.toPaddingValues
@@ -35,6 +36,7 @@ object TopAppBarTileRenderer : TileRenderer<TopAppBarTileSchema> {
 
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(style)
 
             val titleComposition: @Composable () -> Unit = { RenderChild(title) }

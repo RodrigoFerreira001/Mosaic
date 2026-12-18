@@ -14,7 +14,7 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingS
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen.ScreenTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen.ScreenTileSchema
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.navigation_drawer_item.NavigationDrawerItemTileRenderer
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.renderTile
+import dev.catbit.mosaic.server.test.support.renderTile
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.NavigationDrawerItemTileSchema

@@ -32,10 +32,10 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.tile.TileHolderB
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRendererManager
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.at
+import dev.catbit.mosaic.server.test.support.at
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.box.BoxTileHolderBuilder
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.box.BoxTileRenderer
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.renderTile
+import dev.catbit.mosaic.server.test.support.renderTile
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.search.search_bar.SearchBarTileHolderBuilder
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.search.search_bar.SearchBarTileRenderer
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema

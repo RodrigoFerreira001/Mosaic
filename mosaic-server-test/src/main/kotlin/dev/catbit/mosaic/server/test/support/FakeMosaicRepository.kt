@@ -1,4 +1,4 @@
-package dev.catbit.mosaic.client.application
+package dev.catbit.mosaic.server.test.support
 
 import dev.catbit.mosaic.client.data.data_sources.network.UploadResult
 import dev.catbit.mosaic.client.data.repository.MosaicRepository
@@ -10,7 +10,12 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpMethod
 import kotlinx.coroutines.flow.Flow
 
-internal class FakeMosaicRepository(private val graph: GraphModel) : MosaicRepository {
+/**
+ * A [MosaicRepository] for client tests that need an app with a fixed graph and no network: it
+ * returns [graph] as the initial graph and succeeds the version check; every other operation fails
+ * with [UnsupportedOperationException] naming the method. Used by [mosaicContent].
+ */
+class FakeMosaicRepository(private val graph: GraphModel) : MosaicRepository {
 
     override suspend fun getInitialGraph(): Result<GraphModel> = Result.success(graph)
 

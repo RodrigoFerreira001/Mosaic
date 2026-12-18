@@ -13,6 +13,10 @@ buildConfig {
     packageName.set("dev.catbit.mosaic.sample.server")
 }
 
+tasks.test {
+    systemProperty("java.awt.headless", "true")
+}
+
 kotlin {
     // mosaic-core's jvm target compiles at JvmTarget.JVM_21 (unlike its android target, pinned
     // at 11) — sample-server has to run on a JDK that can load that bytecode, and the Dockerfile
@@ -32,6 +36,8 @@ sourceSets {
 
 dependencies {
     testImplementation(libs.kotlin.test)
+    testImplementation(projects.mosaicServerTest)
+    testImplementation(projects.sampleClient.shared)
 
     implementation(projects.sampleCore)
     implementation(projects.mosaicCore)

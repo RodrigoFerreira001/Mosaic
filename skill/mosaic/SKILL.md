@@ -6,7 +6,7 @@ description: |
   goes from DSL call to rendered UI, or how a specific runtime mechanism (event chaining, trigger
   matching, data holders, broadcasts, navigation, overlays) actually works. Trigger for
   architecture questions, "how does X work under the hood", or when picking which of the other
-  two Mosaic skills (mosaic-client, mosaic-server) actually applies to the task at hand. Not for
+  Mosaic skills (mosaic-client, mosaic-server, mosaic-server-test) actually applies to the task at hand. Not for
   writing DSL code (use mosaic-server) or extending the client (use mosaic-client) directly —
   this is the conceptual map that points to both.
 ---
@@ -26,6 +26,8 @@ mosaic-core     — shared, @Serializable Schemas + the polymorphic serializer (
     ├── mosaic-server   — a type-safe Kotlin DSL that builds Schemas and serializes them to JSON.
     ├── mosaic-client   — Kotlin Multiplatform. Deserializes Schemas, renders them with Compose
     │                     Multiplatform, and executes Events.
+    ├── mosaic-server-test — JVM, a backend's test dependency: runs the real mosaic-client offscreen
+    │                     against the backend in memory, with simulated devices, networks and resources.
     ├── sample-server   — a Ktor backend using mosaic-server; also the framework's interactive showcase.
     └── sample-client   — a reference client app consuming sample-server via mosaic-client.
 ```
@@ -40,6 +42,7 @@ Neither `mosaic-server` nor `mosaic-client` needs to know about the other's exis
 
 - **Writing/composing a screen in the backend DSL** (`Screen{}`, `Button{}`, event chains, `Navigate`, etc.) → load `mosaic-server`.
 - **Writing a custom `TileRenderer`/`EventRunner`, or bootstrapping `MosaicApplication`** → load `mosaic-client`.
+- **Testing a backend end to end (flows, requests, navigation, screenshots, offline/3G, devices) or validating screens without a client** → load `mosaic-server-test`.
 - **Understanding how something works, deciding where a bug or a new mechanism belongs, or picking between the two skills above** → you're in the right place, keep reading.
 
 ---
@@ -96,6 +99,7 @@ Each one exists to solve a specific problem — a named class/singleton you can 
 | `BuildContext` (server) | Propagating a DSL-authored ambient value through nested builders without explicit parameters. |
 | `TemplateProcessor` | The `<\|path\|>` template engine behind `TransformData`/`UpdateTiles`. |
 | `ThresholdReachedEffect` | Infinite-scroll pagination's "don't re-fire until the list grows" guard. |
+| `MosaicRuntimeObserver` | Optional Koin binding told, in order, when a tile fires a trigger, an event starts/finishes and an event fires a trigger; absent by default, used by `mosaic-server-test` for its timeline. |
 | `GenericBuilder`/`GenericBuilderScope` (server) | Shared machinery every tile/event builder needs. |
 
 ---
@@ -119,6 +123,7 @@ No dedicated class enforces these — a typo or a missed step fails silently (it
 - **Screen-level `TopAppBar` scroll behavior** — a `TopAppBar` with `scrollBehavior` (`pinned`, `enterAlways`, `exitUntilCollapsed`) collapses or hides as any vertical scrollable tile of the same screen scrolls: the screen applies the bar's `nestedScrollConnection` to its content area through `LocalTopAppBarScrollBehaviorHolder`, so no scrollable tile needs a field; the last bar wins.
 - **`Modifier.size()` + `LocalXScope` availability** — `weight`/`span` sizing, `style.align` and `style.matchParentSize` only work inside the matching container type (`Box` for a 2D `align` and `matchParentSize`, `Column` for a horizontal `align`, `Row` for a vertical `align`); otherwise they're silently ignored.
 - **Component appearance schemas** — `*ColorsSchema`/`*ElevationSchema` mirror Compose's own `colors`/`elevation` types (one schema per Compose type), every field nullable and absent from the JSON until set; the client applies them over the variant's own Material 3 default, so a field left out keeps the Compose default. Elevation recipes are the one place Material defaults are copied, guarded by a test that compares them with Compose.
+- **Test tags** — every built-in renderer tags its root with `.testTag(tileSchema.id)` (right before `styledWith`), and tiles with id-carrying items (`Menu`, `DropdownList`, `Tabs`, navigation bars/rails, segmented buttons, `SplitButton`, `FloatingActionButtonMenu`) tag each item with `itemTestTag(tileId, itemId)` = `"<tileId>/<itemId>"`. Exceptions: `ButtonGroup` items (no `modifier` in Compose's API) and `RichText` links (text ranges). Required for every new tile (Rule 12 of `AGENTS.md`); it is how `mosaic-server-test` finds things by id.
 - **`@Triggers` annotation** — declares the triggers a schema fires (`AnnotationRetention.BINARY`), visible to humans and read by the `mosaic-ksp` processor, which generates `BuiltInTriggerRegistry` (node wire name to its fired triggers, plus the item list of an item trigger via `@ItemTrigger`) for backends and tools; nothing reads it at runtime inside `mosaic-client`.
 
 ---
@@ -127,7 +132,8 @@ No dedicated class enforces these — a typo or a missed step fails silently (it
 
 - **`skill/mosaic-server`** — writing screens with the DSL: the complete, self-contained catalog of every tile and event (parameters, DSL snippets, triggers, behavior), plus imports, style utilities, event-chaining patterns, data flow, broadcasts, network requests, and reusable compositions.
 - **`skill/mosaic-client`** — bootstrapping a client app, and extending it with custom tiles/events: full file-by-file templates, and exactly which of the mechanisms in §4/§5 above a third party can actually reach.
+- **`skill/mosaic-server-test`** — testing a backend with the real client running offscreen: `mosaicTest`, `ktorServer`/`lambdaServer`, tiles by id, requests, timeline, saved data, goldens, simulated devices/networks/resources, the screen validators, custom tiles/events/triggers and single renderers; with its pitfalls and limitations.
 
-In the repository, `.claude/context/parity-matrix.md` maps every tile to the Compose/Material 3 composables it renders and the status of each parameter.
+In the repository, `.agents/context/parity-matrix.md` maps every tile to the Compose/Material 3 composables it renders and the status of each parameter.
 
 Both of those skills are self-contained — they don't require this one to be loaded, but this one is the fastest way to understand *why* something in either of them works the way it does.

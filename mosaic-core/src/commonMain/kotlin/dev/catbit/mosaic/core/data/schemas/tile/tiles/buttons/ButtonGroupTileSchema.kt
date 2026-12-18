@@ -36,6 +36,9 @@ import kotlinx.serialization.Serializable
  * - `OnCheckEventTrigger` and `OnUncheckEventTrigger` — when a toggleable item becomes checked or unchecked, carrying
  *   the item id as incoming data.
  * - `OnCheckChangedEventTrigger` — right after one of the two above, carrying the item id as incoming data.
+ *
+ * **Test tags:** the tile carries its [id] as its `testTag`. Its items carry no tag of their own, because
+ * Compose's `clickableItem`/`toggleableItem` take no `modifier`; a test finds an item by its [ButtonGroupItem.label].
  */
 @Immutable
 @Triggers(

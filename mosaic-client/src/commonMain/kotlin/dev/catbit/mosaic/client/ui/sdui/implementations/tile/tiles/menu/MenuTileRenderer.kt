@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.menu
 
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toPaddingValues
 import dev.catbit.mosaic.client.extensions.toDp
 import dev.catbit.mosaic.client.extensions.toComposeShape
@@ -21,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.client.ui.composables.icon.Icon
+import dev.catbit.mosaic.client.ui.modifiers.itemTestTag
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
@@ -37,6 +39,7 @@ object MenuTileRenderer : TileRenderer<MenuTileSchema> {
             Box(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style)
             ) {
                 CompositionLocalProvider(LocalBoxScope provides this) {
@@ -66,6 +69,7 @@ object MenuTileRenderer : TileRenderer<MenuTileSchema> {
                 ) {
                     items.forEach { item ->
                         DropdownMenuItem(
+                            modifier = Modifier.testTag(itemTestTag(tileId, item.id)),
                             text = {
                                 Text(item.label)
                             },

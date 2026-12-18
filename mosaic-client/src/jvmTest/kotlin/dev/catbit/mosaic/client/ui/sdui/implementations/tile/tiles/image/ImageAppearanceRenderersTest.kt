@@ -11,12 +11,12 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.catbit.mosaic.client.generated.resources.Res
 import dev.catbit.mosaic.client.generated.resources.ic_mosaic_logo
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.at
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.blueColor
+import dev.catbit.mosaic.server.test.support.at
+import dev.catbit.mosaic.server.test.support.blueColor
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.image.async_image.AsyncImageTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.image.image.ImageTileRenderer
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.redColor
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.renderTile
+import dev.catbit.mosaic.server.test.support.redColor
+import dev.catbit.mosaic.server.test.support.renderTile
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.event.TriggerEventEventSchema

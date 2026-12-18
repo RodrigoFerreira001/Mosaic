@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.lazy_row
 
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toPaddingValues
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.PaddingValues
@@ -88,6 +89,7 @@ object LazyRowTileRenderer : TileRenderer<LazyRowTileSchema> {
                 LazyRow(
                     modifier = Modifier
                         .visible(isVisible())
+                        .testTag(tileSchema.id)
                         .styledWith(
                             style = style,
                             onClick = onClick(events),

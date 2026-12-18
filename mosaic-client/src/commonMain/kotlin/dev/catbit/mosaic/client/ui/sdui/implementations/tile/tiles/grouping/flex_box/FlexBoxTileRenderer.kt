@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.visible
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.client.extensions.filteredBy
 import dev.catbit.mosaic.client.extensions.onClick
@@ -36,6 +37,7 @@ object FlexBoxTileRenderer : TileRenderer<FlexBoxTileSchema> {
             FlexBox(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(
                         style = style,
                         onClick = onClick(events),

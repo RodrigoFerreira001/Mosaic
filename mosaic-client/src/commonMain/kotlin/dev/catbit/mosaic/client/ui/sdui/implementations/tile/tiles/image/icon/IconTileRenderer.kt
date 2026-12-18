@@ -4,6 +4,7 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.foundation.layout.visible
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.ui.composables.icon.Icon
 import dev.catbit.mosaic.client.extensions.onClick
 import dev.catbit.mosaic.client.extensions.onLongPress
@@ -21,6 +22,7 @@ object IconTileRenderer : TileRenderer<IconTileSchema> {
         with(tileSchema) {
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(
                     style = style,
                     onClick = onClick(events),

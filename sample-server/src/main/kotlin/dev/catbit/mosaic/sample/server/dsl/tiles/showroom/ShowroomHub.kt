@@ -270,6 +270,7 @@ fun TileSchemaBuilderScope.ShowroomHubCard(
 }
 
 fun TileSchemaBuilderScope.ShowroomHubIllustratedCard(
+    id: String = dev.catbit.mosaic.core.extensions.randomId(),
     iconName: String,
     title: String,
     text: String,
@@ -279,6 +280,7 @@ fun TileSchemaBuilderScope.ShowroomHubIllustratedCard(
     events: EventSchemaBuilderScope.() -> Unit = {},
 ) {
     Column(
+        id = id,
         searchableTerms = searchableTerms,
         style = {
             size(width = flexHorizontally(grow = 1f, basis = flexBasisFixed(basis), alignSelf = flexAlignSelfStretch()), height = wrapVertically())

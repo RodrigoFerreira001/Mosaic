@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import kotlinx.coroutines.flow.drop
 import dev.catbit.mosaic.client.extensions.toComposeColor
@@ -66,6 +67,7 @@ object DismissibleNavigationDrawerTileRenderer : TileRenderer<DismissibleNavigat
                 },
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 drawerState = drawerState,
                 gesturesEnabled = gesturesEnabled ?: true,

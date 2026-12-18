@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.visible
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.observeSystemBroadcastChannel
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
@@ -31,6 +32,7 @@ object SystemBroadcastListenerTileRenderer : TileRenderer<SystemBroadcastListene
             Box(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style)
             ) {
                 CompositionLocalProvider(LocalBoxScope provides this) {

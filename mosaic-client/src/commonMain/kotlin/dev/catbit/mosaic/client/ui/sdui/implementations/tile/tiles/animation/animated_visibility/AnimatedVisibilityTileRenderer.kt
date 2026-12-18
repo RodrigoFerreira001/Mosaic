@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.OnDisplayEffect
 import dev.catbit.mosaic.client.extensions.observeScreenTileBroadcastChannel
 import dev.catbit.mosaic.client.extensions.onClick
@@ -59,6 +60,7 @@ object AnimatedVisibilityTileRenderer : TileRenderer<AnimatedVisibilityTileSchem
             Box(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(
                         style = style,
                         onClick = onClick(events),

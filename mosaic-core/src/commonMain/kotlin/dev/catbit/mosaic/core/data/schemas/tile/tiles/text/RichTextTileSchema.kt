@@ -55,6 +55,9 @@ import kotlinx.serialization.Serializable
  * - `OnTextLinkClickEventTrigger` — when a [TextSpan.Clickable] link is activated or a [TextSpan.InlineIcon] with a tag is tapped; the trigger carries the
  *   link's tag, so an event is wired to one tag (two links with one tag run the same events).
  *
+ * **Test tags:** the tile carries its [id] as its `testTag`. A link or a tagged icon is a range of the text, not a
+ * node of its own, so it has no tag; a test reaches it through the text it covers.
+ *
  * A tile is interactive only when it declares an event for the matching trigger, so a tile with neither
  * `OnClick` nor `OnLongPress` has no click target of its own; its links are always active.
  *

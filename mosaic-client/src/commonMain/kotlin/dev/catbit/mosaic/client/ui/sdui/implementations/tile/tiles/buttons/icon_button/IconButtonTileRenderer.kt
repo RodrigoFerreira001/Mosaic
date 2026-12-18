@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.icon_button
 
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.badgedWithTile
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.visible
@@ -33,6 +34,7 @@ object IconButtonTileRenderer : TileRenderer<IconButtonTileSchema> {
         with(tileSchema) {
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(tileSchema.style)
 
             val onClick = { triggerEvent(EventTriggers.onClick()) }

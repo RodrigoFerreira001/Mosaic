@@ -37,6 +37,7 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -75,6 +76,7 @@ object CodeViewerTileRenderer : TileRenderer<CodeViewerTileSchema> {
             ZeroMinIntrinsicWidth(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style)
             ) {
                 Column(modifier = Modifier.background(scheme.surfaceContainerHighest.copy(alpha = 0.6f))) {

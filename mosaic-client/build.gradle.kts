@@ -185,6 +185,7 @@ kotlin {
         jvmTest.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.ktor.client.mock)
+            implementation(projects.mosaicServerTest)
             @OptIn(ExperimentalComposeLibrary::class)
             implementation(compose.uiTest)
         }

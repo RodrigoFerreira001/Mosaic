@@ -9,6 +9,8 @@ import androidx.compose.material3.ShortNavigationBarDefaults
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.testTag
+import dev.catbit.mosaic.client.ui.modifiers.itemTestTag
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationBoundItem
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.resolveNavigationBoundSelection
 import androidx.compose.ui.Modifier
@@ -47,6 +49,7 @@ object ShortNavigationBarTileRenderer : TileRenderer<ShortNavigationBarTileSchem
             ShortNavigationBar(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 containerColor = containerColor?.toComposeColor() ?: ShortNavigationBarDefaults.containerColor,
                 contentColor = contentColor?.toComposeColor() ?: ShortNavigationBarDefaults.contentColor,
@@ -68,6 +71,7 @@ object ShortNavigationBarTileRenderer : TileRenderer<ShortNavigationBarTileSchem
                         }
 
                         ShortNavigationBarItem(
+                            modifier = Modifier.testTag(itemTestTag(tileId, id)),
                             selected = selected,
                             onClick = {
                                 triggerEvent(EventTriggers.onNavigationBarItemClick(id))

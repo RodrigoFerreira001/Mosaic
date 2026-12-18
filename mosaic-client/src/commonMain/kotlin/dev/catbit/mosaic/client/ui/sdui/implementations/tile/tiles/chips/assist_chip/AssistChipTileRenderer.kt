@@ -7,6 +7,7 @@ import androidx.compose.material3.ElevatedAssistChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.iconOrNull
 import dev.catbit.mosaic.client.extensions.resolve
 import dev.catbit.mosaic.client.extensions.resolveAssist
@@ -30,6 +31,7 @@ object AssistChipTileRenderer : TileRenderer<AssistChipTileSchema> {
         with(tileSchema) {
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(style)
 
             val label: @Composable () -> Unit = { Text(text) }

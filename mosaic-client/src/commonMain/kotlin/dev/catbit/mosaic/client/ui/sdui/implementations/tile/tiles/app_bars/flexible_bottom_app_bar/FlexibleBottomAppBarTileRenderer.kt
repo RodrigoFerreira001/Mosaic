@@ -9,6 +9,7 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.client.extensions.toArrangement
 import dev.catbit.mosaic.client.extensions.toComposeColor
@@ -37,6 +38,7 @@ object FlexibleBottomAppBarTileRenderer : TileRenderer<FlexibleBottomAppBarTileS
             FlexibleBottomAppBar(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 containerColor = container,
                 contentColor = contentColor?.toComposeColor() ?: contentColorFor(container),

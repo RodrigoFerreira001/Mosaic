@@ -1,4 +1,4 @@
-package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles
+package dev.catbit.mosaic.server.test.support
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -41,18 +41,35 @@ import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import kotlin.reflect.KClass
 
-internal val wrapStyle = StyleSchema(
+/** A style whose width and height wrap the content, so a capture holds only the tile. */
+val wrapStyle = StyleSchema(
     size = SizeSchema(
         width = SizeSchema.Behavior.Horizontal.Wrap,
         height = SizeSchema.Behavior.Vertical.Wrap
     )
 )
 
-internal val redColor = Color(0xFFFF0000)
-internal val blueColor = Color(0xFF0000FF)
+/** Pure red, for colors a test sets and then finds in a capture. */
+val redColor = Color(0xFFFF0000)
 
+/** Pure blue, for colors a test sets and then finds in a capture. */
+val blueColor = Color(0xFF0000FF)
+
+/**
+ * Renders [tile] with [renderer] alone, without an app: inside a `MaterialTheme`, the Material
+ * Symbols scope and a white box with 8 dp of padding, in a [TileRenderingScope] whose UI events go
+ * to [onEvent].
+ *
+ * @param childRenderers renderers for the tile's children, by schema class.
+ * @param drawables resources an `Image` resolves its `resourceName` to.
+ * @param density overrides `LocalDensity` when not `null`.
+ * @param broadcastChannel the screen's broadcast channel the tile listens to.
+ * @param koinModule bindings the renderer gets through Koin; with it or [drawables], the content
+ * runs in an isolated Koin context.
+ * @param providers extra composition locals.
+ */
 @OptIn(ExperimentalTestApi::class)
-internal fun <T : TileSchema> ComposeUiTest.renderTile(
+fun <T : TileSchema> ComposeUiTest.renderTile(
     renderer: TileRenderer<T>,
     tile: T,
     onEvent: (UIEvent) -> Unit = {},
@@ -94,13 +111,16 @@ internal fun <T : TileSchema> ComposeUiTest.renderTile(
     }
 }
 
+/** Captures the only clickable node as pixels; fails when there is none or more than one. */
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.clickablePixels(): PixelMap = onNode(hasClickAction()).captureToImage().toPixelMap()
+fun ComposeUiTest.clickablePixels(): PixelMap = onNode(hasClickAction()).captureToImage().toPixelMap()
 
-internal fun PixelMap.at(x: Int, y: Int): Color = this[x, y].convert(ColorSpaces.Srgb)
+/** The pixel at [x], [y], converted to sRGB. */
+fun PixelMap.at(x: Int, y: Int): Color = this[x, y].convert(ColorSpaces.Srgb)
 
+/** A color of the default light `MaterialTheme` color scheme, read in a throwaway composition. */
 @OptIn(ExperimentalTestApi::class)
-internal fun themeColor(select: androidx.compose.material3.ColorScheme.() -> Color): Color {
+fun themeColor(select: androidx.compose.material3.ColorScheme.() -> Color): Color {
     var color = Color.Unspecified
     runComposeUiTest { setContent { MaterialTheme { color = MaterialTheme.colorScheme.select() } } }
     return color

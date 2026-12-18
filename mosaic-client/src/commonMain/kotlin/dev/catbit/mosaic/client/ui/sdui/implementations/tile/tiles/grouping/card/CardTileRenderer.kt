@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.OnDisplayEffect
 import dev.catbit.mosaic.client.extensions.onClick
 import dev.catbit.mosaic.client.extensions.onLongPress
@@ -55,6 +56,7 @@ object CardTileRenderer : TileRenderer<CardTileSchema> {
 
             val baseModifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(style)
 
             val modifier = if (onLongClick != null) {

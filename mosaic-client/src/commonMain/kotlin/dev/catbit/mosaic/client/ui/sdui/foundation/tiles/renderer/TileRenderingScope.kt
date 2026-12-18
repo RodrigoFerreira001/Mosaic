@@ -96,7 +96,8 @@ data class TileRenderingScope(
                 onEvent(
                     UIEvent.EventSchemaHolderUIEvent(
                         events = it,
-                        data = data
+                        data = data,
+                        originTileId = tileId
                     )
                 )
             }

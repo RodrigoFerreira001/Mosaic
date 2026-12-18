@@ -10,6 +10,7 @@ import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.resolve
 import dev.catbit.mosaic.client.extensions.toComposeColor
 import dev.catbit.mosaic.client.extensions.toComposeShape
@@ -30,6 +31,7 @@ object FloatingActionButtonTileRenderer : TileRenderer<FloatingActionButtonTileS
         with(tileSchema) {
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(tileSchema.style)
 
             val onClick = { triggerEvent(EventTriggers.onClick()) }

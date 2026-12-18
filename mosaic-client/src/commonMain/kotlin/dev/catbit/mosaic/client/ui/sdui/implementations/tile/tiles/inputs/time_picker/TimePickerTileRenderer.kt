@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import dev.catbit.material_symbols.MaterialSymbolStyle
 import dev.catbit.mosaic.client.extensions.dialogProperties
 import dev.catbit.mosaic.client.extensions.hasErrorState
@@ -50,6 +51,7 @@ object TimePickerTileRenderer : TileRenderer<TimePickerTileSchema> {
 
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(style)
 
             val interactionSource = remember { MutableInteractionSource() }

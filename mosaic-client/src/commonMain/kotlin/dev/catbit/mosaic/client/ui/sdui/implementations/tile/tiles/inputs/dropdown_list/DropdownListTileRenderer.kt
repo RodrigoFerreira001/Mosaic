@@ -15,6 +15,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.hasErrorState
 import dev.catbit.mosaic.client.extensions.iconOrNull
 import dev.catbit.mosaic.client.extensions.resolve
@@ -24,6 +25,7 @@ import dev.catbit.mosaic.client.extensions.toComposeShape
 import dev.catbit.mosaic.client.extensions.toDp
 import dev.catbit.mosaic.client.extensions.toPaddingValues
 import dev.catbit.mosaic.client.extensions.textOrNull
+import dev.catbit.mosaic.client.ui.modifiers.itemTestTag
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
@@ -41,6 +43,7 @@ object DropdownListTileRenderer : TileRenderer<DropdownListTileSchema> {
 
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(style)
 
             val selectedOptionLabel = options
@@ -118,7 +121,9 @@ object DropdownListTileRenderer : TileRenderer<DropdownListTileSchema> {
                                 triggerEvent(EventTriggers.onDropdownListItemSelected(option.id))
                                 triggerEvent(EventTriggers.onDropdownListClose())
                             },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag(itemTestTag(tileId, option.id)),
                             leadingIcon = option.leadingIcon.iconOrNull(),
                             trailingIcon = option.trailingIcon.iconOrNull(),
                             colors = itemColors.resolve(MenuDefaults.itemColors()),

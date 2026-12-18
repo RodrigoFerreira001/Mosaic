@@ -13,8 +13,8 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.box.BoxTileRenderer
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.renderTile
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.wrapStyle
+import dev.catbit.mosaic.server.test.support.renderTile
+import dev.catbit.mosaic.server.test.support.wrapStyle
 import dev.catbit.mosaic.core.data.schemas.event.events.event.TriggerEventEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema

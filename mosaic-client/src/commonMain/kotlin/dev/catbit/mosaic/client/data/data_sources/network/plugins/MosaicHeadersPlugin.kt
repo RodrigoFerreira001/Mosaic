@@ -32,8 +32,9 @@ class MosaicHeadersConfig {
  * - `x-mosaic-extra-info` ← [Platform.extraInfo], flattened to a single comma-separated
  *   `key=value` list via `Map.toString()`-style `joinToString()` — not JSON, not individually
  *   parseable back into typed key-value pairs without splitting the string yourself.
- * - `x-mosaic-screen-size` ← [Platform.screenSize]
- * - `x-mosaic-screen-density` ← [Platform.screenDensity]
+ * - `x-mosaic-screen-size` ← [Platform.screenSize]; `unknown` on a JVM without a display
+ *   (`java.awt.headless=true`)
+ * - `x-mosaic-screen-density` ← [Platform.screenDensity]; `unknown` on a JVM without a display
  * - `x-mosaic-locale` ← [Platform.locale]
  * - `x-mosaic-timezone` ← [Platform.timezone]
  * - `x-mosaic-dark-mode` ← [Platform.darkMode]

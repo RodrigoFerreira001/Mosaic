@@ -19,6 +19,7 @@ import org.koin.core.context.stopKoin
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import dev.catbit.mosaic.server.test.support.FakeMosaicRepository
 
 @OptIn(ExperimentalTestApi::class)
 class DeepLinkNavigationTest {

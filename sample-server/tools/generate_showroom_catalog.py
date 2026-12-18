@@ -52,7 +52,7 @@ def parse(path):
 
 
 def generate(kind, catalog, function):
-    entries = parse(ROOT / ".claude/context" / catalog)
+    entries = parse(ROOT / ".agents/context" / catalog)
     out = [f"package {PACKAGE}", ""]
     out.append(f"fun {function}(name: String): ShowroomCatalogData? = when (name) {{")
     for name in entries:

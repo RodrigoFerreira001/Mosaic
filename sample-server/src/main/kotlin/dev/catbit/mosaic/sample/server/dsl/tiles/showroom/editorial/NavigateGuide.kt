@@ -450,20 +450,20 @@ private fun navChainGuide() = ShowroomPropertyGuide(
     """.trimIndent()
 )
 
-internal fun TileSchemaBuilderScope.navigateUpLastEntryDemo() {
-    flowBox("nul", listOf("a", "b"))
-    SimpleText(id = "nul_result", text = "Nothing sent yet", typography = typographyBodyMedium(), style = navFull)
+internal fun TileSchemaBuilderScope.navigateUpLastEntryDemo(prefix: String = "nul") {
+    flowBox(prefix, listOf("a", "b"))
+    SimpleText(id = "${prefix}_result", text = "Nothing sent yet", typography = typographyBodyMedium(), style = navFull)
     navButtons {
         navButton("Open b") {
-            Navigate(trigger = EventTriggers.onClick(), navigatorId = "nul_nav", destination = "nul_b")
+            Navigate(trigger = EventTriggers.onClick(), navigatorId = "${prefix}_nav", destination = "${prefix}_b")
         }
         navButton("NavigateUp") {
             NavigateUp(
                 trigger = EventTriggers.onClick(),
-                navigatorId = "nul_nav",
+                navigatorId = "${prefix}_nav",
                 events = {
-                    setText(EventTriggers.onSuccess(), "nul_result", "onSuccess: an entry was popped")
-                    setText(EventTriggers.onFailure(), "nul_result", "onFailure: there is no entry to go back to")
+                    setText(EventTriggers.onSuccess(), "${prefix}_result", "onSuccess: an entry was popped")
+                    setText(EventTriggers.onFailure(), "${prefix}_result", "onFailure: there is no entry to go back to")
                 }
             )
         }

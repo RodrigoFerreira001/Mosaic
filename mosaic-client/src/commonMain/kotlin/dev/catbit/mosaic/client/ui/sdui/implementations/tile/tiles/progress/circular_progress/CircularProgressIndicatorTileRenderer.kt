@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.progress.circular_progress
 
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toStrokeCap
 import dev.catbit.mosaic.client.extensions.toComposeColor
 import androidx.compose.ui.unit.dp
@@ -22,6 +23,7 @@ object CircularProgressIndicatorTileRenderer : TileRenderer<CircularProgressIndi
         with(tileSchema) {
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(style)
 
             val indicatorColor = color?.toComposeColor() ?: ProgressIndicatorDefaults.circularColor

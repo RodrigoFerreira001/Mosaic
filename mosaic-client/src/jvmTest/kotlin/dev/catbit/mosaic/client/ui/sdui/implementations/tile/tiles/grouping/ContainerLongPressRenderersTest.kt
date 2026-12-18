@@ -19,7 +19,7 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.flow
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.lazy_column.LazyColumnTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.lazy_row.LazyRowTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.pager.PagerTileRenderer
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.renderTile
+import dev.catbit.mosaic.server.test.support.renderTile
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.event.TriggerEventEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger

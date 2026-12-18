@@ -268,6 +268,7 @@ object EventsScreenBuilder : ScreenBuilder {
                             }
                             cards.forEach { card ->
                                 ShowroomHubIllustratedCard(
+                                    id = "event_card_${card.name}",
                                     iconName = card.icon,
                                     title = card.name,
                                     text = card.summary,

@@ -3,6 +3,7 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.radio
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.resolve
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,6 +23,7 @@ object RadioButtonTileRenderer : TileRenderer<RadioButtonTileSchema> {
             RadioButton(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 selected = selected,
                 enabled = enabled,

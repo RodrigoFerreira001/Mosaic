@@ -13,7 +13,7 @@ context: |
   sample-client (Android + Desktop).
   Stack: Kotlin 2.x, Compose Multiplatform, Ktor, kotlinx.serialization, Koin, Coroutines, Room, Coil 3, Navigation 3.
   Core pattern: Schema -> Builder -> Renderer/Runner. Source of truth for rules is AGENTS.md;
-  architecture map is .claude/context/architecture.md.
+  architecture map is .agents/context/architecture.md.
 
 rules:
   proposal:
@@ -28,7 +28,7 @@ rules:
     - Non-obvious scenarios (nested builder scopes, extra holder state, sealed subtypes) must be flagged for developer approval
   tasks:
     - Every task touching a Tile or Event must include a final group that syncs the schema KDoc, the catalog
-      (.claude/context/tiles-catalog.md or events-catalog.md), the relevant skill (skill/mosaic*) and the sample-server showroom detail page
+      (.agents/context/tiles-catalog.md or events-catalog.md), the relevant skill (skill/mosaic*) and the sample-server showroom detail page
     - New Schemas must include registration in MosaicSerializer; new Definitions must include registration in MosaicModules.kt
     - Do not add code comments (//) unless explicitly requested
 

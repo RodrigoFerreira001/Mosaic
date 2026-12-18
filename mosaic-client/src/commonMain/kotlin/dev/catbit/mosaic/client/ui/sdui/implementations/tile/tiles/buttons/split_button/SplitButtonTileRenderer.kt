@@ -18,8 +18,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import dev.catbit.mosaic.client.ui.composables.icon.Icon
+import dev.catbit.mosaic.client.ui.modifiers.itemTestTag
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
@@ -109,6 +111,7 @@ object SplitButtonTileRenderer : TileRenderer<SplitButtonTileSchema> {
                     DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                         items.forEach { item ->
                             DropdownMenuItem(
+                                modifier = Modifier.testTag(itemTestTag(tileId, item.id)),
                                 text = { Text(item.label) },
                                 leadingIcon = item.icon?.let { schema -> { Icon(schema.copy(size = schema.size ?: 24)) } },
                                 enabled = item.enabled ?: true,
@@ -122,6 +125,7 @@ object SplitButtonTileRenderer : TileRenderer<SplitButtonTileSchema> {
                 },
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style)
             )
         }

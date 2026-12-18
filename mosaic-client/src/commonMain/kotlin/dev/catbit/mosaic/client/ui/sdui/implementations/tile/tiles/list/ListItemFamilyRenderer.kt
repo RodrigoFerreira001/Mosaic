@@ -7,6 +7,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.onClick
 import dev.catbit.mosaic.client.extensions.onLongPress
 import dev.catbit.mosaic.client.extensions.resolve
@@ -53,6 +54,7 @@ internal fun TileRenderingScope.RenderListItemFamily(
 ) {
     val modifier = Modifier
         .visible(isVisible)
+        .testTag(tileId)
         .styledWith(style)
     val headlineContent: @Composable () -> Unit = { RenderChild(headline) }
     val overlineContent: (@Composable () -> Unit)? = overline?.let { { RenderChild(it) } }

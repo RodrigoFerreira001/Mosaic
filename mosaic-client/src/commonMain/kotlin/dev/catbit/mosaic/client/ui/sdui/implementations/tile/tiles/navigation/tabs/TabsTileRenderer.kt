@@ -14,6 +14,8 @@ import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.testTag
+import dev.catbit.mosaic.client.ui.modifiers.itemTestTag
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationBoundItem
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.resolveNavigationBoundSelection
 import androidx.compose.ui.Modifier
@@ -46,6 +48,7 @@ object TabsTileRenderer : TileRenderer<TabsTileSchema> {
 
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(style)
 
             val tabs: @Composable () -> Unit = {
@@ -65,6 +68,7 @@ object TabsTileRenderer : TileRenderer<TabsTileSchema> {
 
                     if (iconPosition == TabsTileSchema.IconPosition.START && text != null && iconContent != null) {
                         LeadingIconTab(
+                            modifier = Modifier.testTag(itemTestTag(tileId, tab.id)),
                             selected = tab.id == highlightedTabId,
                             onClick = onClick,
                             text = text,
@@ -75,6 +79,7 @@ object TabsTileRenderer : TileRenderer<TabsTileSchema> {
                         )
                     } else {
                         Tab(
+                            modifier = Modifier.testTag(itemTestTag(tileId, tab.id)),
                             selected = tab.id == highlightedTabId,
                             onClick = onClick,
                             enabled = tab.enabled ?: true,

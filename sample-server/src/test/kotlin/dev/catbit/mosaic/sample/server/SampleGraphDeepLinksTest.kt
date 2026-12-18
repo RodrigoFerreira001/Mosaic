@@ -3,6 +3,7 @@ package dev.catbit.mosaic.sample.server
 import dev.catbit.mosaic.core.data.schemas.navigation.DeepLinkSchema
 import dev.catbit.mosaic.sample.server.endpoints.initial_graph.sampleInitialGraph
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.home.HomeEntries
+import dev.catbit.mosaic.server.test.assertRoundTrip
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -14,6 +15,9 @@ class SampleGraphDeepLinksTest {
     private val deepLinks: List<DeepLinkSchema> = graph.entries.flatMap { it.deepLinks }
 
     private fun link(pattern: String) = deepLinks.single { it.pattern == pattern }
+
+    @Test
+    fun `the graph survives the trip to the client`() = graph.assertRoundTrip(sampleMosaicSerializer())
 
     @Test
     fun `every route opens a declared root screen`() {
@@ -33,28 +37,44 @@ class SampleGraphDeepLinksTest {
     }
 
     @Test
-    fun `every home tab has a link that opens home then the tab`() {
+    fun `every home tab link opens home with the tab on the home navigator`() = sampleTest {
+        start()
         HomeEntries.entries.forEach { tab ->
-            val route = link("home/${tab.id}").route
-
-            assertEquals(listOf("root" to "home", "home" to tab.id), route.map { it.navigatorId to it.screenId })
+            openDeepLink("home/${tab.id}")
+            waitForIdle()
+            assertEquals(listOf("home"), backStack, tab.id)
+            assertEquals(tab.id, backStack("home").last(), "home/${tab.id} -> ${backStack("home")}")
         }
     }
 
     @Test
-    fun `tile and event details open home on their catalog tab with the detail as target`() {
-        assertEquals(
-            listOf("root" to "home", "home" to "tiles", "root" to "tileDetails"),
-            link("tiles/{event}").route.map { it.navigatorId to it.screenId }
-        )
-        assertEquals(
-            listOf("root" to "home", "home" to "events", "root" to "eventDetails"),
-            link("events/{event}").route.map { it.navigatorId to it.screenId }
-        )
+    fun `a tile detail link opens home on the tiles tab with the detail on top, the tab shown on back`() = sampleTest {
+        start()
+        openDeepLink("tiles/Button")
+        waitForIdle()
+        assertEquals(listOf("home", "tileDetails"), backStack)
+        assertEquals("Button", requests.toScreen("tileDetails").last().queryParameter("event"))
+        tile("button_loading_demo").assertExists()
+        assertTrue(back())
+        waitForIdle()
+        assertEquals(listOf("tiles"), backStack("home"))
     }
 
     @Test
-    fun `the pagination sample opens above home`() {
-        assertEquals(listOf("home", "paginationSample"), link("pagination").route.map { it.screenId })
+    fun `an event detail link opens home on the events tab with the detail on top, the tab shown on back`() = sampleTest {
+        start()
+        openDeepLink("events/Navigate")
+        waitForIdle()
+        assertEquals(listOf("home", "eventDetails"), backStack)
+        assertEquals("Navigate", requests.toScreen("eventDetails").last().queryParameter("event"))
+        assertTrue(back())
+        waitForIdle()
+        assertEquals(listOf("events"), backStack("home"))
+    }
+
+    @Test
+    fun `the pagination sample opens above home`() = sampleTest(initialDeepLink = "pagination") {
+        start()
+        assertEquals(listOf("home", "paginationSample"), backStack)
     }
 }

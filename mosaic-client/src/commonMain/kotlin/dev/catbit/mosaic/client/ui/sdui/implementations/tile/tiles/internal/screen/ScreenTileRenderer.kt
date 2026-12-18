@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen
 
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.core.data.schemas.tile.style.SnackbarAppearanceSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SheetAppearanceSchema
 import dev.catbit.mosaic.client.extensions.toDp
@@ -163,7 +164,9 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
             }
 
             ModalNavigationDrawer(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag(tileSchema.id),
                 drawerState = navigationDrawerState,
                 gesturesEnabled = navigationDrawerTiles != null,
                 drawerContent = {

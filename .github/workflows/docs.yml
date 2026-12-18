@@ -8,6 +8,7 @@ on:
       - 'mosaic-core/**'
       - 'mosaic-client/**'
       - 'mosaic-server/**'
+      - 'mosaic-server-test/**'
       - 'mosaic-gradle-plugin/**'
       - 'sample-core/**'
       - 'sample-client/**'

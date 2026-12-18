@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.resolve
 import dev.catbit.mosaic.client.extensions.resolveElevated
 import dev.catbit.mosaic.client.extensions.resolveFilled
@@ -37,6 +38,7 @@ object ToggleButtonTileRenderer : TileRenderer<ToggleButtonTileSchema> {
         with(tileSchema) {
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(style)
 
             val isEnabled = enabled ?: true

@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.pull_to_refresh
 
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toAlignment
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
@@ -34,6 +35,7 @@ object PullToRefreshTileRenderer : TileRenderer<PullToRefreshTileSchema> {
             PullToRefreshBox(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 isRefreshing = isRefreshing,
                 contentAlignment = contentAlignment?.toAlignment() ?: Alignment.TopStart,

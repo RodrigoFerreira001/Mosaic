@@ -3,6 +3,7 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.check
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.resolve
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,6 +23,7 @@ object CheckboxTileRenderer : TileRenderer<CheckboxTileSchema> {
             Checkbox(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 enabled = enabled,
                 checked = checked,

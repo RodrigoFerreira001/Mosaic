@@ -109,6 +109,11 @@ class MosaicScreenStateHolder(
                 )
 
             is UIEvent.EventSchemaHolderUIEvent -> {
+                val originTileId = event.event.originTileId
+                val trigger = event.event.events.firstOrNull()?.trigger
+                if (originTileId != null && trigger != null) {
+                    eventManager.notifyTileTriggered(originTileId, trigger)
+                }
                 stateHolderScope.launch {
                     eventManager.runEvents(
                         eventSchemas = event.event.events,

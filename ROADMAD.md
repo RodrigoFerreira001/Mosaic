@@ -5,7 +5,7 @@ Open work only. Completed items are tracked in the git history, not here.
 ## Parity, observability and tests
 
 Run through OpenSpec, one change per line, in this order. The Compose/Material 3 mapping of every tile lives in
-`.claude/context/parity-matrix.md`; each `parity-*` change flips its `missing` rows to `mapped`.
+`.agents/context/parity-matrix.md`; each `parity-*` change flips its `missing` rows to `mapped`.
 
 ### A. Compose parity of the existing tiles
 
@@ -88,21 +88,37 @@ with the full Compose API from the first day.
 
 ### D. Unit tests with full coverage
 
+Runs after E, so the tests are not written twice. Details and decisions in `.agents/context/handoff.md`.
+
 - [ ] **`test-foundation`**, **`test-core`**, **`test-server`**, **`test-client-engine`**, **`test-client-runners`**,
   **`test-client-data-network`**, **`test-client-renderers`**, **`test-sample`** — Kover with 100% on common logic and
   compose ui-test on Desktop for the renderers; a PR workflow that runs `allTests` and `koverVerify`.
 
 ### E. Test framework for server developers
 
-- [ ] **`mosaic-server-test`** — a published module with assertions over the built tile and event tree, a trigger-chain
-  simulator that needs no UI, and contract checks.
+Delivered by the change `mosaic-server-test` (archived 2026-12-18). How it works, its
+limitations and the findings it produced are in `.agents/context/handoff.md` and `skill/mosaic-server-test/`.
+
+- [x] **`mosaic-server-test`** — a published JVM module that runs the real client offscreen (compose ui-test on Desktop)
+  against the backend in memory (`ktorServer`, `lambdaServer`), with device, network and resource profiles in virtual
+  time, tiles found by id, a request log, an event timeline, saved data, lifecycle and process death, golden
+  screenshots, and server-only checks (JSON round trip, duplicate ids, event chains against the trigger registry).
+
+### F. Showroom: Testing topic
+
+A new entry in the showroom navigation rail, at the level of Tiles, Events and Mechanisms, about testing a Mosaic
+app. Complex enough to be a change of its own, after `mosaic-server-test`.
+
+- [ ] **`showroom-testing`** — pages for `mosaic-server-test` (sessions, device and network profiles, resources,
+  timeline, screenshots, server-only checks) and for the test tags every tile and id-carrying item carries
+  (`testTag(id)`, `itemTestTag(tileId, itemId)`, the `ButtonGroup` and `RichText` exceptions, Rule 12 of
+  `AGENTS.md`), with demos where a page can show one.
 
 ## Platform
 
-- [ ] **AnimatedTile** — a tile that animates its own enter/exit and content changes, so screens
-  can express motion without the server pushing intermediate states. Needs a serializable
-  animation spec (the `ContentTransitionSchema` used by `NestedNavigationGraph` is the closest
-  existing model) and a decision on whether it wraps children or replaces them.
+- [x] **Animation tiles** — done in `animation-tiles` and `animate-size`: `AnimatedTransform`, `AnimatedVisibility` and
+  `AnimatedContent`, the `PlayAnimation`/`PauseAnimation`/`ResumeAnimation`/`StopAnimation`/`SeekAnimation` events,
+  the `OnAnimation*` triggers and `animateSize`.
 
 - [ ] **Compress traffic between client and server** — screen payloads are sent uncompressed.
   `mosaic-client/.../extensions/CompressionSchemeExtensions.kt` already exists as a starting

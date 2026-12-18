@@ -46,6 +46,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -60,6 +61,7 @@ import dev.catbit.material_symbols.MaterialSymbol
 import dev.catbit.mosaic.client.extensions.textOrNull
 import dev.catbit.mosaic.client.extensions.toComposeColor
 import dev.catbit.mosaic.client.extensions.toContentTransform
+import dev.catbit.mosaic.client.ui.modifiers.itemTestTag
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.graph.ScreenNavKey
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalTilesManager
@@ -160,6 +162,7 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
             val outerModifier = Modifier
                 .fillMaxSize()
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(style)
 
             when {
@@ -178,6 +181,7 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                                 entries.forEach { entry ->
                                     NavigationDrawerItem(
                                         modifier = Modifier
+                                            .testTag(itemTestTag(tileSchema.id, entry.id))
                                             .padding(horizontal = 16.dp)
                                             .height(56.dp),
                                         selected = currentEntryId == entry.id,
@@ -400,6 +404,7 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                         ) {
                             entries.forEach { entry ->
                                 NavigationBarItem(
+                                    modifier = Modifier.testTag(itemTestTag(tileSchema.id, entry.id)),
                                     selected = currentEntryId == entry.id,
                                     onClick = {
                                         triggerEvent(
@@ -425,7 +430,7 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                 }
 
                 else -> {
-                    Row {
+                    Row(modifier = outerModifier) {
 
                         NavigationRail(
                             modifier = Modifier
@@ -446,6 +451,7 @@ object AdaptiveNavigationTileRenderer : TileRenderer<AdaptiveNavigationTileSchem
                             ) {
                                 entries.forEach { entry ->
                                     NavigationRailItem(
+                                        modifier = Modifier.testTag(itemTestTag(tileSchema.id, entry.id)),
                                         selected = currentEntryId == entry.id,
                                         onClick = {
                                             triggerEvent(

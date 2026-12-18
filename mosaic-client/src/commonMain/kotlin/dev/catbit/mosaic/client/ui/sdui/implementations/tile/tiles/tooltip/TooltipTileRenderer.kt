@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.tooltip
 
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.client.extensions.toDp
 import dev.catbit.mosaic.client.extensions.callbackFor
@@ -43,6 +44,7 @@ object TooltipTileRenderer : TileRenderer<TooltipTileSchema> {
             TooltipBox(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 positionProvider = positionProvider,
                 state = tooltipState,

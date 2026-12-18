@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.platform
 
+import java.awt.GraphicsEnvironment
 import java.awt.Toolkit
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -11,6 +12,7 @@ import kotlinx.datetime.offsetIn
 actual object Platform {
 
     private const val SCREEN_DENSITY_CONSTANT = 96.0
+    private const val UNKNOWN = "unknown"
 
     actual val name: String = "Jvm"
     actual val device: String
@@ -45,14 +47,14 @@ actual object Platform {
     actual val osVersion: String = System.getProperty("os.version") ?: "unknown"
     actual val extraInfo: Map<String, String> = emptyMap()
     actual val screenSize: String
-        get() {
+        get() = if (GraphicsEnvironment.isHeadless()) UNKNOWN else {
             val size = Toolkit.getDefaultToolkit().screenSize
-            return "${size.width}x${size.height}"
+            "${size.width}x${size.height}"
         }
     actual val screenDensity: String
-        get() {
+        get() = if (GraphicsEnvironment.isHeadless()) UNKNOWN else {
             val dpi = Toolkit.getDefaultToolkit().screenResolution
-            return (dpi / SCREEN_DENSITY_CONSTANT).toString()
+            (dpi / SCREEN_DENSITY_CONSTANT).toString()
         }
     actual val locale: String
         get() = Locale.getDefault().toLanguageTag()

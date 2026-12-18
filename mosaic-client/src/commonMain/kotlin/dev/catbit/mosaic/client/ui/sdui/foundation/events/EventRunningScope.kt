@@ -95,6 +95,7 @@ data class EventRunningScope(
                 <===============@
             """.trimIndent()
         )
+        eventManager.notifyTriggerFired(triggerOwner.id, eventTrigger)
         triggerOwner.events
             ?.filter { it.trigger == eventTrigger }
             ?.forEach { eventSchema ->

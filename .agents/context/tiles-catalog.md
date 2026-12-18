@@ -109,6 +109,8 @@ RichText(text = "Read the terms", spans = listOf(TextSpan.Clickable(start = 9, e
 
 **Triggers fired:** `OnClick` (tapped) and `OnLongPress` (long pressed), each only when the tile declares an event for it, and `OnTextLinkClick(tag)` when a clickable link is activated or a tagged inline icon is tapped, so an event is wired to one tag; two links with one tag run the same events. A tile with neither `OnClick` nor `OnLongPress` has no click target of its own, but its links are always active.
 
+**Test tags:** the tile carries its `id` as `testTag`; a link or a tagged icon is a range of the text, not a node, so it has no tag and a test reaches it through its text.
+
 **Notes:** a span that breaks `0 <= start < end <= text.length`, or a second icon that overlaps an earlier one, fails when the server DSL builds the tile and is ignored by a client. The text of an inline icon span is kept in the string (the span replaces it visually), so every other index stays where the server put it. `SpanStyle` and `ParagraphStyle` properties not listed above (`brush`, `shadow`, `fontFeatureSettings`, `fontSynthesis`, `textGeometricTransform`, `localeList`, `drawStyle`, `textDirection`, `lineBreak`, `hyphens`) and `onTextLayout` are not carried. `style` defaults to wrap-content on both axes.
 
 ## Buttons
@@ -344,6 +346,8 @@ ButtonGroup {
 ```
 
 **Triggers fired:** `OnButtonGroupItemClickEventTrigger` — when an item is tapped, carrying that item's `ButtonGroupItem.id`; a disabled item fires nothing. `OnCheckEventTrigger` and `OnUncheckEventTrigger` — when a toggleable item becomes checked or unchecked, carrying the item id as incoming data. `OnCheckChangedEventTrigger` — right after one of the two above, carrying the item id as incoming data.
+
+**Test tags:** the tile carries its `id` as `testTag`; its items have no tag (Compose's `clickableItem`/`toggleableItem` take no `modifier`), so a test finds an item by its label.
 
 **Notes:** each `ButtonGroupItem` is a button with a `ButtonGroupItem.label` and an optional icon. An item with `ButtonGroupItem.checked` `null` is clickable (`clickableItem`); one with a `ButtonGroupItem.checked` value is toggleable (`toggleableItem`) and keeps that state in the client, flipping on each tap without a server round trip. `expandedRatio` is how much the pressed item grows (the Compose default `0.15f` when `null`; `0f` disables the animation), `arrangement` places the items horizontally and `verticalAlignment` aligns them vertically (the Compose defaults when `null`).
 

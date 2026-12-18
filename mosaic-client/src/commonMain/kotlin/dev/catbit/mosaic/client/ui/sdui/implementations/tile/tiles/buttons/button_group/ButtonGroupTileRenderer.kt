@@ -8,6 +8,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toAlignment
 import dev.catbit.mosaic.client.extensions.toArrangement
 import dev.catbit.mosaic.client.ui.composables.icon.Icon
@@ -34,6 +35,7 @@ object ButtonGroupTileRenderer : TileRenderer<ButtonGroupTileSchema> {
                 },
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 expandedRatio = expandedRatio ?: ButtonGroupDefaults.ExpandedRatio,
                 horizontalArrangement = arrangement?.toArrangement() ?: ButtonGroupDefaults.HorizontalArrangement,

@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.search.search_bar
 
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalRowScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalLazyItemScope
@@ -116,6 +117,7 @@ object SearchBarTileRenderer : TileRenderer<SearchBarTileSchema> {
             SearchBar(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 shape = shape?.toComposeShape(),
                 color = containerColor?.toComposeColor(),

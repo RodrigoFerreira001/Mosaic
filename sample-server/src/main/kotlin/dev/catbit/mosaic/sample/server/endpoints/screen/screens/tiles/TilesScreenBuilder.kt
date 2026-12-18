@@ -281,6 +281,7 @@ object TilesScreenBuilder : ScreenBuilder {
                         }
                         cards.forEach { card ->
                             ShowroomHubIllustratedCard(
+                                id = "tile_card_${card.name}",
                                 iconName = card.icon,
                                 title = card.name,
                                 text = card.summary,

@@ -11,6 +11,8 @@ import androidx.compose.material3.WideNavigationRailItemDefaults
 import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.testTag
+import dev.catbit.mosaic.client.ui.modifiers.itemTestTag
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationBoundItem
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.resolveNavigationBoundSelection
 import androidx.compose.runtime.LaunchedEffect
@@ -55,6 +57,7 @@ object WideNavigationRailTileRenderer : TileRenderer<WideNavigationRailTileSchem
             WideNavigationRail(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 state = state,
                 shape = shape?.toComposeShape() ?: WideNavigationRailDefaults.shape,
@@ -75,6 +78,7 @@ object WideNavigationRailTileRenderer : TileRenderer<WideNavigationRailTileSchem
                         }
 
                         WideNavigationRailItem(
+                            modifier = Modifier.testTag(itemTestTag(tileId, id)),
                             selected = selected,
                             onClick = {
                                 triggerEvent(EventTriggers.onNavigationRailItemClick(id))

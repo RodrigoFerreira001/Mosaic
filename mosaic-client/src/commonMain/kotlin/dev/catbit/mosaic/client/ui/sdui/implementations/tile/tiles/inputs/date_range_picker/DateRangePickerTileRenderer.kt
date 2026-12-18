@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.client.extensions.epochMillisToIsoDate
 import dev.catbit.mosaic.client.extensions.isoDateToEpochMillis
@@ -67,6 +68,7 @@ object DateRangePickerTileRenderer : TileRenderer<DateRangePickerTileSchema> {
                 state = state,
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 dateFormatter = dateFormatter,
                 colors = resolvedColors,

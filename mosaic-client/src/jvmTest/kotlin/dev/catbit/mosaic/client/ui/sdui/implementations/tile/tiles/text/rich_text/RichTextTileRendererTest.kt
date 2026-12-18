@@ -28,10 +28,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.redColor
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.renderTile
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.wrapStyle
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.blueColor
+import dev.catbit.mosaic.server.test.support.redColor
+import dev.catbit.mosaic.server.test.support.renderTile
+import dev.catbit.mosaic.server.test.support.wrapStyle
+import dev.catbit.mosaic.server.test.support.blueColor
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.event.TriggerEventEventSchema

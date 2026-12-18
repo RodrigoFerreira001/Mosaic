@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.resolve
 import dev.catbit.mosaic.client.extensions.toValueRange
 import androidx.compose.runtime.Composable
@@ -29,6 +30,7 @@ object SliderTileRenderer : TileRenderer<SliderTileSchema> {
             Slider(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 enabled = enabled ?: true,
                 value = value.coerceIn(range),

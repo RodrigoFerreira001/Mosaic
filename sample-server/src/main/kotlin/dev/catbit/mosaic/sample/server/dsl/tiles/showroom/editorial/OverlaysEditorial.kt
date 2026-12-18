@@ -590,11 +590,11 @@ private fun searchBarEditorial() = ShowroomEditorial(
 private fun panelSearchEditorial(docked: Boolean): ShowroomEditorial {
     val name = if (docked) "DockedSearchBar" else "ExpandedFullScreenSearchBar"
     val key = if (docked) "docked" else "fullscreen"
-    val tileId = "${key}_search"
-    val lineId = "${key}_search_line"
     val start = "Pick a fruit"
     val fruits = listOf("Apple", "Banana", "Cherry")
-    val draw: TileSchemaBuilderScope.(EventSchemaBuilderScope.() -> Unit) -> Unit = { events ->
+    val demo: TileSchemaBuilderScope.(String) -> Unit = { prefix ->
+        val tileId = "${prefix}_search"
+        val lineId = "${prefix}_search_line"
         val suggestions: TileSchemaBuilderScope.() -> Unit = {
             fruits.forEach { fruit ->
                 ListItem(
@@ -604,15 +604,17 @@ private fun panelSearchEditorial(docked: Boolean): ShowroomEditorial {
                 ) { SimpleText(text = fruit) }
             }
         }
-        if (docked) {
-            DockedSearchBar(id = tileId, query = "", placeholder = "Search fruit", leadingIcon = { Icon(icon = icon("search")) }, style = wideBox, suggestions = suggestions, events = events)
-        } else {
-            ExpandedFullScreenSearchBar(id = tileId, query = "", placeholder = "Search fruit", leadingIcon = { Icon(icon = icon("search")) }, style = wideBox, suggestions = suggestions, events = events)
+        val reactions: EventSchemaBuilderScope.() -> Unit = {
+            mirrorText(EventTriggers.onQueryChanged(), lineId, "Searching: <||>", start)
+            setText(EventTriggers.onQueryCleared(), lineId, start)
         }
-    }
-    val reactions: EventSchemaBuilderScope.() -> Unit = {
-        mirrorText(EventTriggers.onQueryChanged(), lineId, "Searching: <||>", start)
-        setText(EventTriggers.onQueryCleared(), lineId, start)
+        if (docked) {
+            DockedSearchBar(id = tileId, query = "", placeholder = "Search fruit", leadingIcon = { Icon(icon = icon("search")) }, style = wideBox, suggestions = suggestions, events = reactions)
+        } else {
+            ExpandedFullScreenSearchBar(id = tileId, query = "", placeholder = "Search fruit", leadingIcon = { Icon(icon = icon("search")) }, style = wideBox, suggestions = suggestions, events = reactions)
+        }
+        SimpleText(id = lineId, text = start, typography = typographyBodyLarge())
+        Button(text = "Reset", buttonType = textButton(), events = { patch(EventTriggers.onClick(), FieldUpdate(tileId, "query", ""), FieldUpdate(tileId, "expanded", false), FieldUpdate(lineId, "text", start)) })
     }
     return ShowroomEditorial(
         summary = if (docked) "The native Material 3 docked search bar: an input with a suggestions panel docked right under it." else "The native Material 3 search bar that takes over the whole screen when expanded.",
@@ -629,9 +631,7 @@ private fun panelSearchEditorial(docked: Boolean): ShowroomEditorial {
         use = listOf("A native Material search with an expanded panel.", "Suggestions that fill the query and close the panel.", "A search that runs on the keyboard's search key.", if (docked) "A search where the results stay on the same screen." else "A search that deserves the whole screen."),
         avoid = listOf("A plain filter over a list: SearchBar and `filterChildrenByTerm`.", "A free text input: TextField.", if (docked) "A search that needs the whole screen: ExpandedFullScreenSearchBar." else "A small embedded search: DockedSearchBar.", "A panel that cannot be closed."),
         mainDemo = {
-            draw(reactions)
-            SimpleText(id = lineId, text = start, typography = typographyBodyLarge())
-            Button(text = "Reset", buttonType = textButton(), events = { patch(EventTriggers.onClick(), FieldUpdate(tileId, "query", ""), FieldUpdate(tileId, "expanded", false), FieldUpdate(lineId, "text", start)) })
+            demo(key)
         },
         useCases = listOf(
             ShowroomUseCase(
@@ -657,9 +657,7 @@ private fun panelSearchEditorial(docked: Boolean): ShowroomEditorial {
                     )
                 """,
                 demo = {
-                    draw(reactions)
-                    SimpleText(id = lineId, text = start, typography = typographyBodyLarge())
-                    Button(text = "Reset", buttonType = textButton(), events = { patch(EventTriggers.onClick(), FieldUpdate(tileId, "query", ""), FieldUpdate(tileId, "expanded", false), FieldUpdate(lineId, "text", start)) })
+                    demo("${key}_case")
                 }
             ),
         ),

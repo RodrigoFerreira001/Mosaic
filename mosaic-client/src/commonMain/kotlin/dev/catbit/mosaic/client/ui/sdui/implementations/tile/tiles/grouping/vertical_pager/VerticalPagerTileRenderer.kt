@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.vertical_pager
 
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.PaddingValues
@@ -65,6 +66,7 @@ object VerticalPagerTileRenderer : TileRenderer<VerticalPagerTileSchema> {
                 state = pagerState,
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style = style, onLongClick = onLongPress(events)),
                 pageSize = pageSize.toPageSize(),
                 pageSpacing = pageSpacing.dp,

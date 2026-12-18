@@ -1,6 +1,6 @@
 # Mosaic — Project Rules & Context
 
-> Este arquivo substitui `CLAUDE.md`. É a fonte de verdade para AI agents trabalhando neste repositório.
+> Fonte de verdade para qualquer AI agent (Claude, Codex, Gemini, etc.) trabalhando neste repositório. O `CLAUDE.md` da raiz só importa este arquivo (`@AGENTS.md`), porque o Claude Code não lê `AGENTS.md` sozinho; a documentação de apoio fica em `.agents/context/`.
 
 ## Project Overview
 
@@ -8,7 +8,7 @@
 
 O backend descreve uma tela como uma árvore de componentes tipados (Tiles) e interações (Events), serializa para JSON e envia via HTTP. O cliente deserializa esse JSON e renderiza a UI dinamicamente usando **Compose Multiplatform** — sem necessitar de uma nova release.
 
-Para o mapa completo de arquitetura (mecanismos explícitos e implícitos, pipelines de Tile/Event, camada de dados), veja [`.claude/context/architecture.md`](.claude/context/architecture.md).
+Para o mapa completo de arquitetura (mecanismos explícitos e implícitos, pipelines de Tile/Event, camada de dados), veja [`.agents/context/architecture.md`](.agents/context/architecture.md).
 
 ---
 
@@ -20,6 +20,7 @@ Para o mapa completo de arquitetura (mecanismos explícitos e implícitos, pipel
 | `mosaic-server` | DSL Kotlin type-safe para construir árvores de UI no backend. Contém Builders para Tiles, Events, Screens e Graphs. |
 | `mosaic-ksp` | Processador KSP (JVM) que lê `@Triggers`/`@ItemTrigger` nos schemas de um módulo e gera um `TriggerRegistry` (nome de wire do nó → tipo e triggers que dispara). `mosaic-core` o aplica a si mesmo e publica `BuiltInTriggerRegistry`; um host pode aplicá-lo ao módulo dos seus schemas. |
 | `mosaic-client` | Engine de renderização de UI para apps cliente. Deserializa JSON em árvores `TileSchema` e renderiza como Composables. Executa lógica `EventSchema` via `EventRunner`s. |
+| `mosaic-server-test` | Módulo JVM que o backend adiciona como `testImplementation`. Roda o `mosaic-client` real offscreen (compose ui-test no Desktop) contra o backend em memória (`ktorServer`/`lambdaServer`), com JSON real dos dois lados, tempo virtual e `DeviceProfile`/`NetworkProfile`/`DeviceResources` simulados; acha tiles pelo id (Regra 12), registra requests e a timeline de events, compara screenshots com goldens e valida telas sem client (`assertValid`). Skill: `skill/mosaic-server-test/`. |
 | `mosaic-gradle-plugin` | Plugin Gradle (`dev.catbit.mosaic.pwa`), build incluído via `pluginManagement`. Opcional: transforma a distribuição Wasm de um app web em PWA (manifest, ícones, service worker com precache e COOP/COEP, `index.html` ajustado). Desligado por padrão. |
 | `sample-server` | Implementação Ktor de referência. Mostra como servir telas SDUI usando `mosaic-server` — também é o showroom interativo do framework. |
 | `sample-client` | App cliente de referência (Android, iOS, Desktop e Web). Bootstrap via `MosaicApplication(applicationId, baseUrl, ...)`. |
@@ -46,7 +47,7 @@ Para o mapa completo de arquitetura (mecanismos explícitos e implícitos, pipel
 Todo componente visual ou interação no Mosaic segue um padrão de três camadas.
 
 ### Em `mosaic-core`
-- **Schema**: O contrato tipado. Anotado com `@Serializable` e `@SerialName`. Registrado em `MosaicSerializer` para encoding/decoding polimórfico de JSON. O KDoc do schema é a **fonte primária** de toda a documentação — os catálogos em `.claude/context/` são escritos a partir dele, nunca o contrário.
+- **Schema**: O contrato tipado. Anotado com `@Serializable` e `@SerialName`. Registrado em `MosaicSerializer` para encoding/decoding polimórfico de JSON. O KDoc do schema é a **fonte primária** de toda a documentação — os catálogos em `.agents/context/` são escritos a partir dele, nunca o contrário.
 
 ### Em `mosaic-server`
 - **Builder**: Classe DSL que constrói um Schema com type safety. Exposta como função de extensão em um scope (ex: `TileSchemaBuilderScope`).
@@ -92,10 +93,10 @@ Subclasses de `TileSchema` e `EventSchema` devem ser adicionadas ao bloco polim�
 Isso vale para **qualquer** mudança relacionada a um Tile ou Event — schema, builder, holder, holderBuilder, definition, renderer, runner — seja criação, modificação de campo, mudança de comportamento/trigger disparado, renomeação, ou remoção. Nenhuma alteração, inserção ou deleção pode ficar sem reflexo em **todos** os lugares abaixo, na mesma tarefa (o quinto vale só para Tiles):
 
 1. **O KDoc do schema** em `mosaic-core` — é a fonte primária, atualizado primeiro e com precisão (parâmetros, triggers disparados, comportamento). Os triggers disparados também vão em `@Triggers` (e `@ItemTrigger`), que o `mosaic-ksp` transforma no `BuiltInTriggerRegistry`: KDoc e anotação precisam concordar. Os catálogos são escritos a partir dele, nunca o contrário — se o KDoc estiver desatualizado, tudo que vem depois também estará.
-2. **A entrada correspondente no catálogo** — `.claude/context/tiles-catalog.md` (Tiles) ou `.claude/context/events-catalog.md` (Events). Formato de cada entrada: descrição, tabela de parâmetros (nome, tipo, default, para que serve), snippet de DSL real, triggers disparados, observações de comportamento não-óbvio. **Nunca inventar campos ou comportamento** — reler o schema e o builder reais para extrair as informações.
+2. **A entrada correspondente no catálogo** — `.agents/context/tiles-catalog.md` (Tiles) ou `.agents/context/events-catalog.md` (Events). Formato de cada entrada: descrição, tabela de parâmetros (nome, tipo, default, para que serve), snippet de DSL real, triggers disparados, observações de comportamento não-óbvio. **Nunca inventar campos ou comportamento** — reler o schema e o builder reais para extrair as informações.
 3. **A skill relevante** — `skill/mosaic-server/` (catálogo usado para autoria de telas via DSL), `skill/mosaic-client/` (se a mudança afeta o que um `TileRenderer`/`EventRunner` customizado pode fazer), `skill/mosaic/` (se a mudança afeta arquitetura ou um mecanismo explícito/implícito descrito em `architecture.md`).
 4. **O exemplo correspondente no showroom** (`sample-server`/`sample-client`) — a página de detalhe do tile/event em `sample-server/.../screens/tile_details/builders/*.kt` ou `.../event_details/builders/*.kt` precisa demonstrar o comportamento real, atualizado: parâmetro novo ganha uma variação na demo, comportamento alterado corrige o texto/`ShowroomNote` que o descreve, campo removido é removido de qualquer exemplo que ainda o use. Um tile/event novo **precisa** de uma página de detalhe nova, registrada no manager correspondente e com um card no catálogo (`TilesScreenBuilder.kt`/`EventsScreenBuilder.kt`) — sem isso ele fica inacessível na UI mesmo já fazendo parte do framework.
-5. **A matriz de paridade** (apenas Tiles) — `.claude/context/parity-matrix.md` tem uma entrada por Tile, com os composables Compose/Material 3 que o renderer chama e o status de cada parâmetro (`mapped`, `missing`, `not-serializable`). Tile novo ganha uma entrada, tile removido perde a sua, e um campo novo ou removido muda o status da linha do parâmetro correspondente. Os parâmetros do Compose vêm das fontes da versão do Material 3 em uso (`gradle/libs.versions.toml`), nunca de memória; se a versão mudar, a matriz é reverificada na mesma tarefa.
+5. **A matriz de paridade** (apenas Tiles) — `.agents/context/parity-matrix.md` tem uma entrada por Tile, com os composables Compose/Material 3 que o renderer chama e o status de cada parâmetro (`mapped`, `missing`, `not-serializable`). Tile novo ganha uma entrada, tile removido perde a sua, e um campo novo ou removido muda o status da linha do parâmetro correspondente. Os parâmetros do Compose vêm das fontes da versão do Material 3 em uso (`gradle/libs.versions.toml`), nunca de memória; se a versão mudar, a matriz é reverificada na mesma tarefa.
 
 Uma tarefa que cria, modifica ou remove um Tile/Event **só está concluída** quando KDoc, catálogo, skill, o exemplo no showroom e (para Tiles) a matriz de paridade estiverem sincronizados entre si — isso não é um passo opcional "se der tempo", é parte da definição de "terminado" para esse tipo de tarefa.
 
@@ -107,7 +108,7 @@ Isso **não** se aplica ao KDoc de `Schema`/`Builder`/mecanismos públicos exigi
 
 **Regra 10. Toda alteração no Mosaic — de código, de build, de versão ou de publicação — atualiza, na mesma tarefa, documentação, sample, README e skills em todos os lugares que a referenciam.**
 
-Isso não se limita a Tile ou Event (Regra 8): cobre qualquer mudança no repositório. Antes de dar a tarefa por concluída, procure no repositório **todos** os lugares que mencionam o que mudou e corrija cada um — documentação em `.claude/context/`, skills em `skill/`, `README.md`, `AGENTS.md`, KDoc, o showroom do `sample-server` e os samples (`sample-core`, `sample-client`), scripts de build e publicação (`Makefile`, `.github/workflows/`). Um `grep` do valor antigo, sem resultado restante, é parte da verificação.
+Isso não se limita a Tile ou Event (Regra 8): cobre qualquer mudança no repositório. Antes de dar a tarefa por concluída, procure no repositório **todos** os lugares que mencionam o que mudou e corrija cada um — documentação em `.agents/context/`, skills em `skill/`, `README.md`, `AGENTS.md`, KDoc, o showroom do `sample-server` e os samples (`sample-core`, `sample-client`), scripts de build e publicação (`Makefile`, `.github/workflows/`). Um `grep` do valor antigo, sem resultado restante, é parte da verificação.
 
 Exemplo — **bump de versão**: `mosaic` em `gradle/libs.versions.toml`; os seis exemplos de dependência do `README.md`; os snippets de "Adding Mosaic to your project" em `sample-server/.../get_started/GetStartedScreenBuilder.kt`; a lista de módulos publicados em `.github/workflows/publish.yml` e no alvo `publish-local` do `Makefile` (um módulo novo entra nos dois); as skills e catálogos que citem a versão. Exemplo — **módulo ou artefato novo**: a tabela "Module Structure" deste arquivo, o README, as skills, `architecture.md`, o `settings.gradle.kts`, a publicação e um uso no sample.
 
@@ -119,6 +120,15 @@ O padrão de rigor são as páginas de `UpdateTiles`, `EvaluateData` e `Navigate
 2. **Toda demo é testada** no cliente Wasm (Playwright), em 1440x900 e 390x844, cobrindo o caso feliz, o vazio/em branco, a repetição e o reset; só se reporta o que foi realmente visto. Achado que contradiz o texto corrige o texto, e achado que revela bug do framework é reportado ao Rodrigo, nunca escondido nem contornado em silêncio.
 3. **Tipos internos** (Expression, UpdateData, PopUpTo…) ganham o card próprio; "a propriedade é do tipo X" não é documentação.
 4. **Mecanismos** seguem o mesmo critério: o que é, quando importa, como funciona lendo o código, exemplo servidor + cliente com demo quando possível, armadilhas confirmadas.
+
+**Regra 12. Todo tile renderizado leva o próprio id como `testTag`, e todo item com id próprio leva `itemTestTag(tileId, itemId)` — sem exceção.**
+
+É assim que o `mosaic-server-test` (e qualquer teste com compose ui-test) acha um tile ou um item pelo id que o servidor declarou. Um tile sem a tag fica inalcançável nos testes do dev, mesmo renderizando certo.
+
+1. **O tile:** o `Modifier` raiz do renderer recebe `.testTag(tileSchema.id)` imediatamente antes de `.styledWith(...)` (no mesmo nó que recebe o estilo e o clique). Um renderer que não usa `styledWith` põe a tag no composable raiz (ver `ScreenTileRenderer` e `ListItemFamilyRenderer`, que usa `tileId` do `TileRenderingScope`).
+2. **Os itens:** um tile que renderiza uma lista de itens com id próprio — o mesmo critério do `itemTriggers` de `@Triggers` (itens de `Menu`, `DropdownList`, `Tabs`, barras e rails de navegação, `SegmentedButtonRow`, `SplitButton`, `FloatingActionButtonMenu`) — põe `Modifier.testTag(itemTestTag(tileId, item.id))` no composable de cada item. A tag é `"<tileId>/<itemId>"` e vem sempre de `itemTestTag` (`mosaic-client/.../ui/modifiers/TileTestTags.kt`), nunca montada à mão.
+3. **Quando não dá:** se o composable do Material 3 não aceita `modifier` no item (hoje: `clickableItem`/`toggleableItem` do `ButtonGroup`) ou o item não é um nó próprio na semântica (spans de link do `RichText`), registre a exceção no KDoc do schema, na entrada do catálogo e na seção de limitações da skill `mosaic-server-test`, e o teste acha o item pelo texto.
+4. **Revisão:** tile novo, item novo ou renderer reescrito sem a tag não está pronto (Regra 8).
 
 ---
 
@@ -142,7 +152,7 @@ O padrão de rigor são as páginas de `UpdateTiles`, `EvaluateData` e `Navigate
 2. **`mosaic-server`** — Criar o `TileSchemaBuilder` e a função DSL de extensão correspondente (ver template abaixo).
 3. **`mosaic-client`** — Em `ui/sdui/implementations/tile/tiles/`, criar:
    - `[Name]TileDefinition` (object)
-   - `[Name]TileRenderer` (object, com placeholder `TODO()`)
+   - `[Name]TileRenderer` (object, com placeholder `TODO()`; quando implementado, com `.testTag(tileSchema.id)` no modificador raiz e `itemTestTag` nos itens com id — Regra 12)
    - `[Name]TileHolder` (class)
    - `[Name]TileHolderBuilder` (object)
 4. Registrar o `TileDefinition` na lista `baseTilesDefinitions` em `MosaicModules.kt`.
@@ -173,7 +183,7 @@ Templates de referência para geração de código de novo Tile/Event. Usar este
 Substitua `[Name]` pelo nome do componente (ex: `TransformData`), `[name]` pela variante snake_case do pacote (ex: `transform_data`), e `[package]` pelo subpacote (`data`, `event`, `navigation`, `grouping`, etc.).
 
 > Templates validados contra `TriggerEventEvent*` e `ColumnTile*`/`ButtonTile*`. Se algo não compilar, confira essas implementações reais primeiro.
-> Para a API completa de `EventRunningScope`, `TileRenderingScope` e `BuilderScope`, veja [`architecture.md`](.claude/context/architecture.md) §3–§4.
+> Para a API completa de `EventRunningScope`, `TileRenderingScope` e `BuilderScope`, veja [`architecture.md`](.agents/context/architecture.md) §3–§4.
 
 ### Regras de uso
 
@@ -277,6 +287,7 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.event.EventHolde
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.tile.TileHolder
 import dev.catbit.mosaic.core.data.schemas.event.events.[package].[Name]EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
+import dev.catbit.mosaic.core.extensions.immutableMapTo
 
 class [Name]EventHolder(
     override val id: String,
@@ -286,8 +297,8 @@ class [Name]EventHolder(
     override val tiles: List<TileHolder<*>>? = null
 ) : EventHolder<[Name]EventSchema>() {
 
-    override fun get() = event.copy(
-        events = events?.map { it.get() }
+    override fun getEventSchema() = event.copy(
+        events = events?.immutableMapTo { it.get() }
     )
 }
 ```
@@ -499,6 +510,7 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.[package].[n
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.event.EventHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.tile.TileHolder
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.[package].[Name]TileSchema
+import dev.catbit.mosaic.core.extensions.immutableMapTo
 
 class [Name]TileHolder(
     override val id: String,
@@ -507,17 +519,17 @@ class [Name]TileHolder(
     override val tiles: MutableList<TileHolder<*>>? = null
 ) : TileHolder<[Name]TileSchema>() {
 
-    override fun get() = tile.copy(
-        events = events?.map { it.get() }
+    override fun getTileSchema() = tile.copy(
+        events = events.immutableMapTo { it.get() }
     )
 }
 ```
 
-> **Tile container:** `override val tiles: MutableList<TileHolder<*>>` (não-nulo, sem default) e `get()` também copia os filhos:
+> **Tile container:** `override val tiles: MutableList<TileHolder<*>>` (não-nulo, sem default) e `getTileSchema()` também copia os filhos:
 > ```kotlin
-> override fun get() = tile.copy(
->     tiles = tiles.map { it.get() },
->     events = events?.map { it.get() }
+> override fun getTileSchema() = tile.copy(
+>     tiles = tiles.immutableMapTo { it.get() },
+>     events = events.immutableMapTo { it.get() }
 > )
 > ```
 
@@ -575,6 +587,7 @@ object [Name]TileRenderer : TileRenderer<[Name]TileSchema> {
 > with(tileSchema) {
 >     val modifier = Modifier
 >         .visible(isVisible())                      // androidx.compose.foundation.layout.visible
+>         .testTag(tileSchema.id)                    // androidx.compose.ui.platform.testTag — Regra 12
 >         .styledWith(style = style, onClick = onClick(events))
 >
 >     /* composable raiz */ {
@@ -675,7 +688,7 @@ make dev-up
 # Parar os dois (só os processos deste repositório)
 make dev-down
 
-# Publicar mosaic-core, mosaic-ksp, mosaic-server, mosaic-client e mosaic-gradle-plugin no Maven local (para consumir antes do release)
+# Publicar mosaic-core, mosaic-ksp, mosaic-server, mosaic-client, mosaic-server-test e mosaic-gradle-plugin no Maven local (para consumir antes do release)
 make publish-local
 
 # Rodar o sample client (JVM Desktop)
@@ -693,6 +706,10 @@ make publish-local
 # Testes do plugin Gradle
 ./gradlew -p mosaic-gradle-plugin test
 
+# Testes do mosaic-server-test e dos fluxos do sample com ele (headless; sessões rodam uma de cada vez)
+./gradlew :mosaic-server-test:test
+./gradlew :sample-server:test
+
 # Build de todos os módulos
 ./gradlew build
 
@@ -701,13 +718,14 @@ make publish-local
 ./gradlew mosaic-client:build
 ./gradlew mosaic-server:build
 ./gradlew mosaic-ksp:build
+./gradlew mosaic-server-test:build
 ```
 
 ---
 
 ## Extended Reference
 
-Documentação detalhada em `.claude/context/`:
+Documentação detalhada em `.agents/context/`:
 
 | File | Content |
 |---|---|
@@ -715,5 +733,6 @@ Documentação detalhada em `.claude/context/`:
 | `tiles-catalog.md` | Catálogo completo dos 89 `TileSchema`s: parâmetros, snippet de DSL, triggers disparados, notas de comportamento. |
 | `events-catalog.md` | Catálogo completo dos 74 `EventSchema`s: parâmetros, snippet de DSL, triggers disparados, notas de comportamento. |
 | `parity-matrix.md` | Matriz de paridade dos 89 Tiles com Compose/Material 3: composables usados, status de cada parâmetro, catálogo dos não serializáveis, componentes M3 sem tile e schemas de aparência prontos para uso. |
+| `handoff.md` | Handoff: o que já foi entregue (incluindo o `mosaic-server-test`), a próxima change (`kover-coverage`) com as decisões tomadas, pendências, regras de conduta do mantenedor, como verificar o showroom no browser e armadilhas já descobertas. **Leia antes de começar qualquer trabalho novo.** |
 
-E as 3 skills (`skill/mosaic/`, `skill/mosaic-client/`, `skill/mosaic-server/`) — ver "Extensão por Bibliotecas Externas" acima para quando usar cada uma.
+E as 4 skills (`skill/mosaic/`, `skill/mosaic-client/`, `skill/mosaic-server/`, `skill/mosaic-server-test/`) — ver "Extensão por Bibliotecas Externas" acima para quando usar `mosaic-client`, e `skill/mosaic-server-test/` para testar um backend de ponta a ponta.

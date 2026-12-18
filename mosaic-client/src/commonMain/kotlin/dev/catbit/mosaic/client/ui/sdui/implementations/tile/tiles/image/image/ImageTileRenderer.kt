@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.visible
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toAlignment
 import dev.catbit.mosaic.client.extensions.toContentScale
 import dev.catbit.mosaic.client.extensions.onClick
@@ -28,6 +29,7 @@ object ImageTileRenderer : TileRenderer<ImageTileSchema> {
                 Image(
                     modifier = Modifier
                         .visible(isVisible())
+                        .testTag(tileSchema.id)
                         .styledWith(
                             style = style,
                             onClick = onClick(events),

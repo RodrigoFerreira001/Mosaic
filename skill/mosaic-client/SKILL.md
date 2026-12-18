@@ -179,6 +179,7 @@ object CheckboxTileRenderer : TileRenderer<CheckboxTileSchema> {
             Checkbox(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 enabled = enabled,
                 checked = checked,
@@ -193,7 +194,7 @@ object CheckboxTileRenderer : TileRenderer<CheckboxTileSchema> {
 }
 ```
 
-`TileRenderer<T>` requires one `@Composable` function: `TileRenderingScope.Render(tileSchema: T)`. `Modifier.styledWith(style, onClick, onLongClick)` (`mosaic-client/.../ui/modifiers/StyledWith.kt`) is the real helper every built-in tile uses to apply a `StyleSchema` — it installs, in this fixed order, `windowInsets → margin → size(style.size) → aspectRatio → position (align/matchParentSize) → zIndex → graphicsLayer (alpha, rotate, scale, translate) → blur → shadow → clip → background → combinedClickable + hand pointer (only if onClick/onLongClick is non-null) → border → padding`. Always reach for it instead of hand-rolling the chain — it's what keeps every tile's spacing/click/border stacking behavior consistent. For a container tile, call `RenderChild(tileSchema)`/`RenderChildren(tileSchemas)` (both defined on `TileRenderingScope`, both `@Composable`) inside your layout composable instead of writing your own `Definition` lookup.
+`TileRenderer<T>` requires one `@Composable` function: `TileRenderingScope.Render(tileSchema: T)`. `Modifier.styledWith(style, onClick, onLongClick)` (`mosaic-client/.../ui/modifiers/StyledWith.kt`) is the real helper every built-in tile uses to apply a `StyleSchema` — it installs, in this fixed order, `windowInsets → margin → size(style.size) → aspectRatio → position (align/matchParentSize) → zIndex → graphicsLayer (alpha, rotate, scale, translate) → blur → shadow → clip → background → combinedClickable + hand pointer (only if onClick/onLongClick is non-null) → border → padding`. Always reach for it instead of hand-rolling the chain — it's what keeps every tile's spacing/click/border stacking behavior consistent. Put `.testTag(tileSchema.id)` (`androidx.compose.ui.platform.testTag`) right before it, as every built-in tile does: it is how `mosaic-server-test` and any compose ui-test find your tile by the id the server gave it. If your tile renders a list of items with ids of their own (the ones an item trigger carries), tag each item's composable with `Modifier.testTag(itemTestTag(tileId, item.id))` (`dev.catbit.mosaic.client.ui.modifiers.itemTestTag`, tag `"<tileId>/<itemId>"`). For a container tile, call `RenderChild(tileSchema)`/`RenderChildren(tileSchemas)` (both defined on `TileRenderingScope`, both `@Composable`) inside your layout composable instead of writing your own `Definition` lookup.
 
 ---
 
@@ -423,3 +424,4 @@ These aren't APIs to call — they're conventions every built-in tile/event foll
 
 - **`mosaic` skill** — the conceptual map: what each mechanism above is *for*, and how the whole request-to-pixels pipeline works.
 - **`mosaic-server` skill** — if the task turns out to be about *using* the DSL to compose a screen, not extending the client.
+- **`mosaic-server-test` skill** — testing a custom Tile/Event/trigger: on the real client in a session (`MosaicTestOptions(tileDefinitions, eventDefinitions, eventTriggerDefinitions, additionalKoinModule)`), against the screens with your serializer and registry, or one renderer alone with `support.renderTile`. Its "Custom components" recipe is a complete, compiled example.

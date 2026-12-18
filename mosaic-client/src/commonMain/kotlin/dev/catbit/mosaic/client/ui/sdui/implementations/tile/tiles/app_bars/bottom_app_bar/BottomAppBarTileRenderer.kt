@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.bottom_app_bar
 
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toPaddingValues
 import dev.catbit.mosaic.client.extensions.toDp
 import dev.catbit.mosaic.client.extensions.toComposeWindowInsets
@@ -32,6 +33,7 @@ object BottomAppBarTileRenderer : TileRenderer<BottomAppBarTileSchema> {
                 windowInsets = containerInsets?.toComposeWindowInsets() ?: BottomAppBarDefaults.windowInsets,
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(tileSchema.style),
                 floatingActionButton = floatingActionButton?.let { fab ->
                     @Composable {

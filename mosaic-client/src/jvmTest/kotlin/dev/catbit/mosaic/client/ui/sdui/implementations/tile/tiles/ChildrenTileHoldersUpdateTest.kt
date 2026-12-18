@@ -69,6 +69,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.collections.immutable.persistentListOf
 import org.koin.dsl.koinApplication
+import dev.catbit.mosaic.server.test.support.wrapStyle
 
 class ChildrenTileHoldersUpdateTest {
 

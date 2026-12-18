@@ -11,6 +11,7 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.resolve
@@ -32,6 +33,7 @@ object ExtendedFloatingActionButtonTileRenderer : TileRenderer<ExtendedFloatingA
         with(tileSchema) {
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(tileSchema.style)
 
             val onClick = { triggerEvent(EventTriggers.onClick()) }

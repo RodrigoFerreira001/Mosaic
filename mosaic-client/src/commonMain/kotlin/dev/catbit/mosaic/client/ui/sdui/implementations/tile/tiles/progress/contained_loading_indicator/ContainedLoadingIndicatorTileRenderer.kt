@@ -6,6 +6,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toComposeColor
 import dev.catbit.mosaic.client.extensions.toComposeShape
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
@@ -23,6 +24,7 @@ object ContainedLoadingIndicatorTileRenderer : TileRenderer<ContainedLoadingIndi
         with(tileSchema) {
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(style)
             val container = containerColor?.toComposeColor() ?: LoadingIndicatorDefaults.containedContainerColor
             val indicator = indicatorColor?.toComposeColor() ?: LoadingIndicatorDefaults.containedIndicatorColor

@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.material3.DrawerDefaults
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toComposeColor
 import dev.catbit.mosaic.client.extensions.toComposeShape
 import dev.catbit.mosaic.client.extensions.toDp
@@ -41,6 +42,7 @@ object PermanentNavigationDrawerTileRenderer : TileRenderer<PermanentNavigationD
                 },
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 content = {
                     Column(Modifier.fillMaxSize()) {

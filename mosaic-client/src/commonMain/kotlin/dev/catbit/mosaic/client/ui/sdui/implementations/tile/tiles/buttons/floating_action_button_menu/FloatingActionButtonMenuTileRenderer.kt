@@ -19,9 +19,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toAlignment
 import dev.catbit.mosaic.client.extensions.toComposeColor
 import dev.catbit.mosaic.client.ui.composables.icon.Icon
+import dev.catbit.mosaic.client.ui.modifiers.itemTestTag
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
@@ -73,6 +75,7 @@ object FloatingActionButtonMenuTileRenderer : TileRenderer<FloatingActionButtonM
             Box(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 contentAlignment = when (menuAlignment) {
                     Alignment.Start -> Alignment.BottomStart
@@ -114,6 +117,7 @@ object FloatingActionButtonMenuTileRenderer : TileRenderer<FloatingActionButtonM
                     with(item) {
                         val container = containerColor?.toComposeColor() ?: colorScheme.primaryContainer
                         FloatingActionButtonMenuItem(
+                            modifier = Modifier.testTag(itemTestTag(tileId, id)),
                             onClick = {
                                 setExpanded(false)
                                 triggerEvent(EventTriggers.onFabMenuItemClick(id))

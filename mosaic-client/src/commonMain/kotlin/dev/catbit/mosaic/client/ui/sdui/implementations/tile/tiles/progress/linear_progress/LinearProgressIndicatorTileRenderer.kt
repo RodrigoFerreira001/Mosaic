@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.progress.linear_progress
 
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toStrokeCap
 import dev.catbit.mosaic.client.extensions.toComposeColor
 import androidx.compose.material3.ProgressIndicatorDefaults
@@ -21,6 +22,7 @@ object LinearProgressIndicatorTileRenderer : TileRenderer<LinearProgressIndicato
         with(tileSchema) {
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(style)
 
             val indicatorColor = color?.toComposeColor() ?: ProgressIndicatorDefaults.linearColor

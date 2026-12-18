@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.catbit.material_symbols.MaterialSymbolStyle
 import dev.catbit.mosaic.client.extensions.toComposeColor
@@ -95,6 +96,7 @@ object DockedSearchBarTileRenderer : TileRenderer<DockedSearchBarTileSchema> {
                 onExpandedChange = setExpanded,
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 shape = shape?.toComposeShape() ?: SearchBarDefaults.dockedShape,
                 colors = colors,

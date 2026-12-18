@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.navigation_bar
 
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toDp
 import dev.catbit.mosaic.client.extensions.toComposeWindowInsets
 import dev.catbit.mosaic.client.extensions.toComposeColor
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.runtime.Composable
+import dev.catbit.mosaic.client.ui.modifiers.itemTestTag
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationBoundItem
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.resolveNavigationBoundSelection
 import androidx.compose.ui.Modifier
@@ -41,6 +43,7 @@ object NavigationBarTileRenderer : TileRenderer<NavigationBarTileSchema> {
             NavigationBar(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 containerColor = barContainer,
                 contentColor = contentColor?.toComposeColor() ?: MaterialTheme.colorScheme.contentColorFor(barContainer),
@@ -58,6 +61,7 @@ object NavigationBarTileRenderer : TileRenderer<NavigationBarTileSchema> {
                         }
 
                         NavigationBarItem(
+                            modifier = Modifier.testTag(itemTestTag(tileId, id)),
                             selected = selected,
                             onClick = {
                                 triggerEvent(EventTriggers.onNavigationBarItemClick(id))

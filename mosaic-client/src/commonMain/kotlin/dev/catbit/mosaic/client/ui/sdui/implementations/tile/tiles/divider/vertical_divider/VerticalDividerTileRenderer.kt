@@ -5,6 +5,7 @@ import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.client.extensions.toComposeColor
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
@@ -22,6 +23,7 @@ object VerticalDividerTileRenderer : TileRenderer<VerticalDividerTileSchema> {
             VerticalDivider(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 thickness = thickness?.dp ?: DividerDefaults.Thickness,
                 color = color?.toComposeColor() ?: DividerDefaults.color

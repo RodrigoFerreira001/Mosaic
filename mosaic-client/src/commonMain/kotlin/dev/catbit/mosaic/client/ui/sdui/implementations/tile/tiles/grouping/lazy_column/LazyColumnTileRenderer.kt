@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.lazy_column
 
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toPaddingValues
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
@@ -90,6 +91,7 @@ object LazyColumnTileRenderer : TileRenderer<LazyColumnTileSchema> {
                 LazyColumn(
                     modifier = Modifier
                         .visible(isVisible())
+                        .testTag(tileSchema.id)
                         .styledWith(
                             style = style,
                             onClick = onClick(events),

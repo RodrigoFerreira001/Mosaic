@@ -17,6 +17,7 @@ dependencies {
     dokka(project(":mosaic-core"))
     dokka(project(":mosaic-client"))
     dokka(project(":mosaic-server"))
+    dokka(project(":mosaic-server-test"))
 }
 
 tasks.register("publishMosaicGradlePlugin") {

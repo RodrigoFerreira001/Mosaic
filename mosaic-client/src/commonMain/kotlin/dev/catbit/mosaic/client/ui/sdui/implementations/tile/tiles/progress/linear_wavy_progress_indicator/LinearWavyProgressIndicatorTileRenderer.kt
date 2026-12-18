@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.client.extensions.toComposeColor
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
@@ -25,6 +26,7 @@ object LinearWavyProgressIndicatorTileRenderer : TileRenderer<LinearWavyProgress
         with(tileSchema) {
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(style)
             val density = LocalDensity.current
             val defaults = WavyProgressIndicatorDefaults

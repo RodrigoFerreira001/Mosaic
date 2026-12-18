@@ -45,7 +45,7 @@ Mosaic is a full implementation of that idea: a shared type-safe contract (`mosa
 
 ## Setup
 
-All three modules (and the optional `mosaic-ksp` processor, see [Trigger registry](#trigger-registry-optional)) are published to Maven Central under `dev.catbit`, together with the optional `mosaic-gradle-plugin` for [web apps that should be installable](#web-as-a-pwa-optional). `mosaic-core` holds the shared Schemas that both the server DSL and the client renderer are built on, and it's declared as an `implementation` (not `api`) dependency on both sides — add it explicitly alongside whichever module you're pulling in.
+All three modules (and the optional `mosaic-ksp` processor, see [Trigger registry](#trigger-registry-optional), and the optional `mosaic-server-test` test library, see [Testing your backend](#testing-your-backend-optional)) are published to Maven Central under `dev.catbit`, together with the optional `mosaic-gradle-plugin` for [web apps that should be installable](#web-as-a-pwa-optional). `mosaic-core` holds the shared Schemas that both the server DSL and the client renderer are built on, and it's declared as an `implementation` (not `api`) dependency on both sides — add it explicitly alongside whichever module you're pulling in.
 
 ### Server setup
 
@@ -179,6 +179,45 @@ val registry = BuiltInTriggerRegistry + AppTriggerRegistry
 ```
 
 The build fails, naming the class, for a schema with `@Triggers` but no `@SerialName`, one that is neither a tile nor an event, a trigger without `@SerialName`, or an item trigger that is not in the trigger list. `sample-core` applies the processor and `GET /triggers` on `sample-server` serves the combined registry.
+
+## Testing your backend (optional)
+
+`mosaic-server-test` runs the **real** Mosaic client offscreen, in a plain JVM unit test, against your backend in memory: your Ktor module (`ktorServer { module() }`) or routes written as lambdas (`lambdaServer { ... }`). The test clicks and types on tiles by their id, and asserts the requests the client made, the navigation, the events that ran, what was saved and how the screen looks. Devices (`DeviceProfile.phone()`, `tablet()`, dark mode, locale, rotation), networks (`NetworkProfile.threeG`, `offline`, `flaky`) and resources (disk quota, permissions, camera) are simulated, and time is virtual: a 3G request never sleeps.
+
+```toml
+[libraries]
+mosaic-server-test = { module = "dev.catbit:mosaic-server-test", version.ref = "mosaic" }
+```
+
+```kotlin
+dependencies {
+    testImplementation(libs.mosaic.server.test)
+    // or: testImplementation("dev.catbit:mosaic-server-test:2.0.1")
+}
+
+tasks.test {
+    systemProperty("java.awt.headless", "true")
+}
+```
+
+```kotlin
+@Test
+fun `checkout places the order and shows the confirmation`() = mosaicTest(checkoutServer()) {
+    start()
+    assertEquals("cart", currentScreen)
+
+    tile("checkout").click()
+    waitForIdle()
+
+    requests.assertRequested("/orders", times = 1)
+    assertEquals("""{"items":2}""", requests.to("/orders").single().bodyText)
+    assertEquals(listOf("cart", "done"), backStack)
+    tile("thanks").assertText("Thank you!")
+    timeline.assertInOrder("tile:checkout:OnClick", "start:place_order", "trigger:place_order:OnSuccess")
+}
+```
+
+It also validates a screen with no client at all: `Screen(id = "home") { ... }.assertValid()` checks the JSON round trip, duplicate ids and events waiting for a trigger their parent never fires. Screenshots compare against goldens recorded with `MOSAIC_RECORD=true ./gradlew test`. The full API, recipes (offline, 3G, tablets, full disk, process death, goldens) and known limitations are in [`skill/mosaic-server-test/SKILL.md`](skill/mosaic-server-test/SKILL.md); `sample-server`'s tests use it for a home → detail → demo → back flow on Wi-Fi, 3G and offline.
 
 ## A screen, in the DSL
 

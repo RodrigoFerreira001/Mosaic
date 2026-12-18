@@ -14,13 +14,13 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.animation.AnimationScreenTile
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
 import dev.catbit.mosaic.client.ui.sdui.foundation.screen_tiles_broadcast.ScreenTilesBroadcastChannel
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.at
+import dev.catbit.mosaic.server.test.support.at
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.animation.animated_content.AnimatedContentTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.animation.animated_transform.AnimatedTransformTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.animation.animated_visibility.AnimatedVisibilityTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.box.BoxTileRenderer
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.renderTile
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.wrapStyle
+import dev.catbit.mosaic.server.test.support.renderTile
+import dev.catbit.mosaic.server.test.support.wrapStyle
 import dev.catbit.mosaic.core.data.schemas.animation.AnimatedValuesSchema
 import dev.catbit.mosaic.core.data.schemas.animation.AnimationIterations
 import dev.catbit.mosaic.core.data.schemas.animation.AnimationSpecSchema

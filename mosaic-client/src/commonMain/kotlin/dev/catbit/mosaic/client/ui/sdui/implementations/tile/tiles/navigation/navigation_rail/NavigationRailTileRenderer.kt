@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.navigation_rail
 
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toComposeWindowInsets
 import dev.catbit.mosaic.client.extensions.toComposeColor
 import dev.catbit.mosaic.client.extensions.resolve
@@ -15,6 +16,7 @@ import androidx.compose.material3.ModalWideNavigationRail
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.runtime.Composable
+import dev.catbit.mosaic.client.ui.modifiers.itemTestTag
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationBoundItem
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.resolveNavigationBoundSelection
 import androidx.compose.runtime.key
@@ -45,6 +47,7 @@ object NavigationRailTileRenderer : TileRenderer<NavigationRailTileSchema> {
             NavigationRail(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style)
                     .padding(horizontal = 4.dp, vertical = 8.dp),
                 containerColor = railContainer,
@@ -68,6 +71,7 @@ object NavigationRailTileRenderer : TileRenderer<NavigationRailTileSchema> {
                             }
 
                             NavigationRailItem(
+                                modifier = Modifier.testTag(itemTestTag(tileId, id)),
                                 selected = selected,
                                 onClick = {
                                     triggerEvent(EventTriggers.onNavigationRailItemClick(id))

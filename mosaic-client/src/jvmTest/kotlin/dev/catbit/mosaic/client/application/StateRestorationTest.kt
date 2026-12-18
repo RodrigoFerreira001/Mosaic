@@ -32,6 +32,10 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import dev.catbit.mosaic.server.test.support.Recreation
+import dev.catbit.mosaic.server.test.support.mosaicContent
+import dev.catbit.mosaic.server.test.support.recreate
+import dev.catbit.mosaic.server.test.support.awaitText
 
 @OptIn(ExperimentalTestApi::class)
 class StateRestorationTest {

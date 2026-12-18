@@ -10,12 +10,14 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.client.extensions.borderColorFor
 import dev.catbit.mosaic.client.extensions.resolve
 import dev.catbit.mosaic.client.extensions.toBorderStroke
 import dev.catbit.mosaic.client.extensions.toPaddingValues
 import dev.catbit.mosaic.client.ui.composables.icon.Icon
+import dev.catbit.mosaic.client.ui.modifiers.itemTestTag
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
@@ -32,6 +34,7 @@ object SingleChoiceSegmentedButtonRowTileRenderer : TileRenderer<SingleChoiceSeg
             SingleChoiceSegmentedButtonRow(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 space = space?.dp ?: SegmentedButtonDefaults.BorderWidth
             ) {
@@ -40,6 +43,7 @@ object SingleChoiceSegmentedButtonRowTileRenderer : TileRenderer<SingleChoiceSeg
                     val isEnabled = item.enabled ?: true
                     val colors = item.colors.resolve(SegmentedButtonDefaults.colors())
                     SegmentedButton(
+                        modifier = Modifier.testTag(itemTestTag(tileId, item.id)),
                         selected = selected,
                         onClick = {
                             triggerEvent(EventTriggers.onSegmentedButtonItemClick(item.id))

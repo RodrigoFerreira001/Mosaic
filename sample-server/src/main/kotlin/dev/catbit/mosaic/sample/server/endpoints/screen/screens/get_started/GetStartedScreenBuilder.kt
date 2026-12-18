@@ -176,6 +176,36 @@ private val dependenciesGroup = DocGroup(
                 val registry = BuiltInTriggerRegistry + AppTriggerRegistry
             """.trimIndent()
         ),
+        DocEntry(
+            title = "Testing your backend (optional)",
+            text = "mosaic-server-test runs the real Mosaic client offscreen in a JVM unit test, against your Ktor module or " +
+                "routes written as lambdas. The test clicks and types on tiles by id and asserts the requests, the navigation, " +
+                "the events that ran, what was saved and how the screen looks, on simulated devices and networks (3G, offline, " +
+                "flaky) in virtual time. It also validates a screen without a client: JSON round trip, duplicate ids and " +
+                "events waiting for a trigger their parent never fires.",
+            code = """
+                dependencies {
+                    testImplementation("dev.catbit:mosaic-server-test:2.0.1")
+                }
+
+                tasks.test {
+                    systemProperty("java.awt.headless", "true")
+                }
+
+                @Test
+                fun `checkout shows the confirmation`() = mosaicTest(ktorServer { module() }) {
+                    start()
+                    tile("checkout").click()
+                    waitForIdle()
+                    requests.assertRequested("/orders", times = 1)
+                    tile("thanks").assertText("Thank you!")
+                }
+            """.trimIndent(),
+            callouts = listOf(
+                ShowroomCalloutKind.INFO to "Tiles are found by the test tag every renderer puts on them: the tile's id. Give the tiles and events your tests use an explicit id.",
+                ShowroomCalloutKind.TIP to "Record screenshot goldens with MOSAIC_RECORD=true ./gradlew test, on the operating system that compares them (usually CI)."
+            )
+        ),
     )
 )
 
@@ -346,12 +376,13 @@ private val versioningGroup = DocGroup(
 private val structureGroup = DocGroup(
     iconName = "account_tree",
     title = "Project structure",
-    description = "Seven modules. The first five are published, the last two are the reference implementation.",
+    description = "Eight modules. The first six are published, the last two are the reference implementation.",
     entries = listOf(
         DocEntry("mosaic-core", "Shared schemas and the polymorphic MosaicSerializer. The contract between server and client."),
         DocEntry("mosaic-server", "The type-safe Kotlin DSL a backend developer writes screens, tiles and events with."),
         DocEntry("mosaic-ksp", "A KSP processor that turns the triggers annotations of a module into a trigger registry."),
         DocEntry("mosaic-client", "Deserializes the schemas, renders them with Compose Multiplatform and runs the events."),
+        DocEntry("mosaic-server-test", "Optional test library: runs the real client offscreen against your backend, with simulated devices and networks."),
         DocEntry("mosaic-gradle-plugin", "Optional Gradle plugin that turns the Wasm build of a web app into an installable PWA."),
         DocEntry("sample-server", "The Ktor backend you are browsing right now, and the interactive showroom of the framework."),
         DocEntry("sample-client", "The reference client for Android, iOS, Desktop and Web, plus sample-core with the custom schemas it adds."),

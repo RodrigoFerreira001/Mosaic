@@ -1,11 +1,11 @@
 .PHONY: install-skill publish-local run-sample-server dev-up dev-down
 
 install-skill:
-	rm -rf ~/.claude/skills/mosaic ~/.claude/skills/mosaic-server ~/.claude/skills/mosaic-client
+	rm -rf ~/.claude/skills/mosaic ~/.claude/skills/mosaic-server ~/.claude/skills/mosaic-client ~/.claude/skills/mosaic-server-test
 	cp -r skill/. ~/.claude/skills/
 
 publish-local:
-	./gradlew :mosaic-core:publishToMavenLocal :mosaic-ksp:publishToMavenLocal :mosaic-server:publishToMavenLocal :mosaic-client:publishToMavenLocal publishMosaicGradlePluginToMavenLocal
+	./gradlew :mosaic-core:publishToMavenLocal :mosaic-ksp:publishToMavenLocal :mosaic-server:publishToMavenLocal :mosaic-client:publishToMavenLocal :mosaic-server-test:publishToMavenLocal publishMosaicGradlePluginToMavenLocal
 
 run-sample-server:
 	./gradlew :sample-server:run

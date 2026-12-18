@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.client.extensions.OnDisplayEffect
@@ -36,6 +37,7 @@ object HorizontalCenteredHeroCarouselTileRenderer : TileRenderer<HorizontalCente
         with(tileSchema) {
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(style = style, onLongClick = onLongPress(events))
 
             val padding = remember { PaddingValues(horizontal = contentPadding.dp) }

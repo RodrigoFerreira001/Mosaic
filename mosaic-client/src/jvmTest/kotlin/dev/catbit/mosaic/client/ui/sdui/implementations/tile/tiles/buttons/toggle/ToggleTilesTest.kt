@@ -22,8 +22,8 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.singl
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.single_choice_segmented_button_row.SingleChoiceSegmentedButtonRowTileHolderBuilder
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.toggle_button.ToggleButtonTileEvents
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.toggle_button.ToggleButtonTileHolderBuilder
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.renderTile
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.wrapStyle
+import dev.catbit.mosaic.server.test.support.renderTile
+import dev.catbit.mosaic.server.test.support.wrapStyle
 import dev.catbit.mosaic.core.data.schemas.event.events.event.TriggerEventEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema

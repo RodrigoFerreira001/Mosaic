@@ -202,7 +202,7 @@ private fun triggersUpGuide() = ShowroomPropertyGuide(
         "Use onFailure to explain why nothing happened, or to take another route.",
     ),
     demo = {
-        navigateUpLastEntryDemo()
+        navigateUpLastEntryDemo(prefix = "nuo")
     },
     code = """
         NavigateUp(

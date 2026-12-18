@@ -3,6 +3,7 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.switc
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.resolve
 import dev.catbit.mosaic.client.extensions.iconOrNull
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ object SwitchTileRenderer : TileRenderer<SwitchTileSchema> {
             Switch(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 enabled = enabled,
                 checked = checked,

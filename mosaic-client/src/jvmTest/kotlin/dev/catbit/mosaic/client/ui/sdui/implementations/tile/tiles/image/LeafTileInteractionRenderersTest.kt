@@ -19,8 +19,8 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.badges.badge.
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.image.async_image.AsyncImageTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.image.icon.IconTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.image.image.ImageTileRenderer
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.renderTile
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.wrapStyle
+import dev.catbit.mosaic.server.test.support.renderTile
+import dev.catbit.mosaic.server.test.support.wrapStyle
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.event.TriggerEventEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger

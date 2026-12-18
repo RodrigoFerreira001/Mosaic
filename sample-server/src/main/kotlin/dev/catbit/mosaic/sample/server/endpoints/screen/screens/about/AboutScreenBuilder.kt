@@ -49,6 +49,7 @@ private val modules = listOf(
     AboutModule("code", "mosaic-server", "The backend DSL. Type-safe builders for tiles, events, screens and navigation graphs. A plain JVM library, with no HTTP server of its own."),
     AboutModule("devices", "mosaic-client", "The engine. It deserializes schemas, renders them with Compose Multiplatform on Android, iOS, Desktop and Web, and runs the events."),
     AboutModule("rule", "mosaic-ksp", "Optional. Reads the trigger annotations on schemas and generates a registry of which node fires which trigger, for tooling and tests."),
+    AboutModule("science", "mosaic-server-test", "Optional. Runs the real client offscreen against your backend in a unit test, on simulated devices and networks, and validates screens without a client."),
 )
 
 private class AboutStrength(val icon: String, val title: String, val text: String)

@@ -6,6 +6,7 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.WindowSizeClass.Companion.HEIGHT_DP_EXPANDED_LOWER_BOUND
 import androidx.window.core.layout.WindowSizeClass.Companion.HEIGHT_DP_MEDIUM_LOWER_BOUND
@@ -58,6 +59,7 @@ object AdaptiveVisibilityTileRenderer : TileRenderer<AdaptiveVisibilityTileSchem
                 Box(
                     modifier = Modifier
                         .visible(isVisible())
+                        .testTag(tileSchema.id)
                         .styledWith(style)
                 ) {
                     CompositionLocalProvider(LocalBoxScope provides this) {

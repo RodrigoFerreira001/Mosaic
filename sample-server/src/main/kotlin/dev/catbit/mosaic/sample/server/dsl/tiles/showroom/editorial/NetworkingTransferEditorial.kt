@@ -795,7 +795,7 @@ private fun uploadFileEditorial() = ShowroomEditorial(
                 UploadFile(trigger = EventTriggers.onClick(), url = uploadSinkUrl, events = uploadOutcome("ulp"))
             }
             editButton("Reset", tonal = false) {
-                DeleteFiles(trigger = EventTriggers.onClick(), target = singleFile(UPLOAD_SOURCE_FILE), events = { setText(EventTriggers.inline(), "ulp_result", "Nothing sent yet") })
+                DeleteFiles(trigger = EventTriggers.onClick(), target = singleFile(UPLOAD_SOURCE_FILE))
                 setText(EventTriggers.onClick(), "ulp_result", "Nothing sent yet")
             }
         }

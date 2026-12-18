@@ -3,6 +3,7 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs.tri_s
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.TriStateCheckbox
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.resolve
 import dev.catbit.mosaic.client.extensions.toComposeState
 import dev.catbit.mosaic.client.extensions.wireName
@@ -25,6 +26,7 @@ object TriStateCheckboxTileRenderer : TileRenderer<TriStateCheckboxTileSchema> {
             TriStateCheckbox(
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 enabled = enabled ?: true,
                 state = state.toComposeState(),

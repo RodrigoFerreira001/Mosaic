@@ -1,0 +1,127 @@
+package dev.catbit.mosaic.server.test
+
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.server.builder.event.builders.navigation.Navigate
+import dev.catbit.mosaic.server.builder.event.builders.networking.SendNetworkRequest
+import dev.catbit.mosaic.server.builder.event.builders.networking.httpPost
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
+import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class RequestLogTest {
+
+    private fun server() = lambdaServer {
+        graph { graphOf("home", "detail", "missing") }
+        screen("home") {
+            screenOf("home") {
+                Button(
+                    id = "open",
+                    text = "Open",
+                    events = {
+                        Navigate(
+                            trigger = EventTriggers.onClick(),
+                            destination = "detail",
+                            navigatorId = "root",
+                            data = mapOf("productId" to 42, "tab" to "reviews")
+                        )
+                    }
+                )
+                Button(
+                    id = "save",
+                    text = "Save",
+                    events = {
+                        SendNetworkRequest(
+                            trigger = EventTriggers.onClick(),
+                            url = "https://api.example.com/api/save?source=home",
+                            method = httpPost(),
+                            body = mapOf("name" to "Ada")
+                        )
+                    }
+                )
+                Button(
+                    id = "broken",
+                    text = "Broken",
+                    events = { Navigate(trigger = EventTriggers.onClick(), destination = "missing", navigatorId = "root") }
+                )
+            }
+        }
+        screen("detail") { screenOf("detail") { SimpleText(id = "detail_title", text = "Detail") } }
+        route("POST", "/api/save") { TestResponse.json("""{"saved":true}""") }
+    }
+
+    @Test
+    fun `the app's requests are recorded in the order they were sent`() = mosaicTest(server()) {
+        start()
+        tile("open").click()
+        waitForIdle()
+        assertEquals(listOf("/version", "/initialGraph", "/screens/home", "/screens/detail"), requests.all.map { it.path })
+        assertEquals((0..3).toList(), requests.all.map { it.index })
+    }
+
+    @Test
+    fun `a navigation request carries the navigation data as query and the standard headers`() = mosaicTest(server()) {
+        start()
+        tile("open").click()
+        waitForIdle()
+        val request = requests.assertRequested("/screens/detail", times = 1)
+        assertEquals("GET", request.method)
+        assertEquals("42", request.queryParameter("productId"))
+        assertEquals("reviews", request.queryParameter("tab"))
+        request.assertMosaicHeaders()
+        request.assertHeader("x-mosaic-platform-name", "Android")
+        assertEquals(200, request.status)
+        assertTrue(request.matched)
+        assertEquals("detail", currentScreen)
+    }
+
+    @Test
+    fun `a request the app sends to its own API is recorded with its body and query`() = mosaicTest(server()) {
+        start()
+        tile("save").click()
+        waitForIdle()
+        val request = requests.assertRequested("/api/save")
+        assertEquals("POST", request.method)
+        assertEquals("home", request.queryParameter("source"))
+        assertEquals("""{"name":"Ada"}""", request.bodyText)
+        assertTrue(request.matched)
+    }
+
+    @Test
+    fun `a screen the server does not define is answered with an error and marked unmatched`() = mosaicTest(server()) {
+        start()
+        tile("broken").click()
+        waitForIdle()
+        val request = requests.assertRequested("/screens/missing")
+        assertEquals(404, request.status)
+        assertFalse(request.matched)
+        assertEquals(listOf(request), requests.unmatched)
+    }
+
+    @Test
+    fun `assertRequested fails listing the requests that were made`() = mosaicTest(server()) {
+        start()
+        val error = assertFailsWith<AssertionError> { requests.assertRequested("/screens/nowhere") }
+        assertTrue("/screens/nowhere" in error.message!!, error.message)
+        assertTrue("/screens/home" in error.message!!, error.message)
+    }
+
+    @Test
+    fun `assertHeader fails naming the header and both values`() = mosaicTest(server()) {
+        start()
+        val error = assertFailsWith<AssertionError> {
+            requests.assertRequested("/screens/home").assertHeader("x-mosaic-locale", "pt-BR")
+        }
+        assertTrue("x-mosaic-locale" in error.message!! && "pt-BR" in error.message!! && "en-US" in error.message!!, error.message)
+    }
+
+    @Test
+    fun `assertNotRequested fails when the path was requested`() = mosaicTest(server()) {
+        start()
+        assertFailsWith<AssertionError> { requests.assertNotRequested("/screens/home") }
+        requests.assertNotRequested("/screens/detail")
+    }
+}

@@ -149,12 +149,38 @@ class EventManager(
      * screen or abort whatever chain called it.
      *
      * @param eventSchema the event to run.
+     * When the app binds a [MosaicRuntimeObserver], it is told when the event starts and when it
+     * finishes (including when the runner threw).
+     *
      * @param data value passed as [eventSchema]'s own `incomingData`. `null` when nothing is
      * forwarded.
      */
     suspend fun runEvent(
         eventSchema: EventSchema,
         data: Any? = null
+    ) {
+        val observer = observer()
+        observer?.onEventStarted(screenId, eventSchema)
+        try {
+            runEventSafely(eventSchema, data)
+        } finally {
+            observer?.onEventFinished(screenId, eventSchema)
+        }
+    }
+
+    internal fun notifyTileTriggered(tileId: String, trigger: EventTrigger) {
+        observer()?.onTileTriggered(screenId, tileId, trigger)
+    }
+
+    internal fun notifyTriggerFired(eventId: String, trigger: EventTrigger) {
+        observer()?.onTriggerFired(screenId, eventId, trigger)
+    }
+
+    private fun observer() = koinScope.getOrNull<MosaicRuntimeObserver>()
+
+    private suspend fun runEventSafely(
+        eventSchema: EventSchema,
+        data: Any?
     ) {
         runSafely(
             onError = {

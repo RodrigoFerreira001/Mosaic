@@ -11,10 +11,13 @@ import dev.catbit.mosaic.core.data.schemas.event.EventSchema
  */
 sealed interface UIEvent {
     /** Emitted by `TileRenderingScope.triggerEvent` — run every entry in [events] (already filtered
-     * to the ones whose `trigger` matched), each with [data] as its `incomingData`. */
+     * to the ones whose `trigger` matched), each with [data] as its `incomingData`. [originTileId] is
+     * the tile whose interaction emitted it, reported to a bound `MosaicRuntimeObserver`; `null` when
+     * the emitter is not a tile. */
     data class EventSchemaHolderUIEvent(
         val events: List<EventSchema>,
-        val data: Any?
+        val data: Any?,
+        val originTileId: String? = null
     ) : UIEvent
 
     /** Emitted by `TileRenderingScope.dispatchEvent` — deliver [event] to the `TileHolder` whose id

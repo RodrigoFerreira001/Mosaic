@@ -9,18 +9,18 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 
+fun sampleMosaicSerializer() = MosaicSerializer(
+    tileSerializers = mapOf(
+        AdaptiveNavigationTileSchema::class to AdaptiveNavigationTileSchema.serializer(),
+        CodeViewerTileSchema::class to CodeViewerTileSchema.serializer(),
+    ),
+    eventTriggerSerializers = mapOf(
+        OnAdaptiveNavigationItemClickEventTrigger::class to OnAdaptiveNavigationItemClickEventTrigger.serializer()
+    )
+)
+
 fun Application.configureSerialization() {
     install(ContentNegotiation) {
-        json(
-            MosaicSerializer(
-                tileSerializers = mapOf(
-                    AdaptiveNavigationTileSchema::class to AdaptiveNavigationTileSchema.serializer(),
-                    CodeViewerTileSchema::class to CodeViewerTileSchema.serializer(),
-                ),
-                eventTriggerSerializers = mapOf(
-                    OnAdaptiveNavigationItemClickEventTrigger::class to OnAdaptiveNavigationItemClickEventTrigger.serializer()
-                )
-            ).json
-        )
+        json(sampleMosaicSerializer().json)
     }
 }

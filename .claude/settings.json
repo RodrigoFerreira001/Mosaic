@@ -1,22 +1,12 @@
 {
   "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "AGENTS_MD=\"$(git rev-parse --show-toplevel 2>/dev/null)/AGENTS.md\"; if [ -f \"$AGENTS_MD\" ]; then jq -Rs '{hookSpecificOutput:{hookEventName:\"SessionStart\",additionalContext: (\"# AGENTS.md - project rules (this project uses AGENTS.md instead of CLAUDE.md, so it is NOT auto-loaded like a normal CLAUDE.md would be; read it in FULL below before any code change in this repo). Rule 8 in particular requires KDoc + catalog (.claude/context) + skill (skill/mosaic*) + showroom (sample-server event_details/tile_details builders) to ALL be updated together, in the same task, for any Tile/Event change - no exceptions:\\n\\n\" + .)}}' \"$AGENTS_MD\"; fi"
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -c \"\nimport sys, json\ntry:\n    d = json.load(sys.stdin)\n    f = d.get('tool_input', {}).get('file_path', '')\n    patterns = ['Schema.kt', 'EventRunner.kt', 'TileRenderer.kt', 'Builder.kt']\n    if any(p in f for p in patterns):\n        print('REMINDER (Rule 8): You modified a Schema, EventRunner, TileRenderer, or Builder file.')\n        print('Update the corresponding catalog in .claude/context/ before finishing:')\n        print('  - *Schema.kt       → tiles-catalog.md or events-catalog.md')\n        print('  - *EventRunner.kt  → events-catalog.md (implementation status)')\n        print('  - *TileRenderer.kt → tiles-catalog.md (implementation status)')\n        print('  - *Builder.kt      → no catalog update needed unless new schema fields')\nexcept Exception:\n    pass\n\""
+            "command": "python3 -c \"\nimport sys, json\ntry:\n    d = json.load(sys.stdin)\n    f = d.get('tool_input', {}).get('file_path', '')\n    patterns = ['Schema.kt', 'EventRunner.kt', 'TileRenderer.kt', 'Builder.kt']\n    if any(p in f for p in patterns):\n        print('REMINDER (Rule 8): You modified a Schema, EventRunner, TileRenderer, or Builder file.')\n        print('Update the corresponding catalog in .agents/context/ before finishing:')\n        print('  - *Schema.kt       \u2192 tiles-catalog.md or events-catalog.md')\n        print('  - *EventRunner.kt  \u2192 events-catalog.md (implementation status)')\n        print('  - *TileRenderer.kt \u2192 tiles-catalog.md (implementation status)')\n        print('  - *Builder.kt      \u2192 no catalog update needed unless new schema fields')\nexcept Exception:\n    pass\n\""
           }
         ]
       }

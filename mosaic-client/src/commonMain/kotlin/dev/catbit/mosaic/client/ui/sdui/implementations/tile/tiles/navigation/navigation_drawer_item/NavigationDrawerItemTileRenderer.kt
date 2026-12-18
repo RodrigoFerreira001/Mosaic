@@ -5,6 +5,7 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.resolveNavigationBoundSelected
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.resolve
@@ -26,6 +27,7 @@ object NavigationDrawerItemTileRenderer : TileRenderer<NavigationDrawerItemTileS
             val isSelected = resolveNavigationBoundSelected(screenId, navigatorId, selected)
             val modifier = Modifier
                 .visible(isVisible())
+                .testTag(tileSchema.id)
                 .styledWith(style)
             val resolvedColors = colors.resolve(NavigationDrawerItemDefaults.colors())
             val labelContent: @Composable () -> Unit = { Text(label) }

@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.hourMinuteToIsoTime
 import dev.catbit.mosaic.client.extensions.isoTimeToHourMinute
 import dev.catbit.mosaic.client.extensions.resolve
@@ -54,6 +55,7 @@ object TimeInputTileRenderer : TileRenderer<TimeInputTileSchema> {
                 state = state,
                 modifier = Modifier
                     .visible(isVisible())
+                    .testTag(tileSchema.id)
                     .styledWith(style),
                 colors = colors.resolve(TimePickerDefaults.colors())
             )
