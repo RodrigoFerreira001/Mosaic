@@ -1,3 +1,5 @@
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
@@ -15,6 +17,26 @@ buildConfig {
 
 tasks.test {
     systemProperty("java.awt.headless", "true")
+}
+
+// org.jetbrains.compose.runtime:runtime-desktop is a shim with no classes that depends on
+// androidx.compose.runtime:runtime-desktop; both jars are named runtime-desktop-<version>.jar
+// and would collide in the distribution's lib/, so the empty one is left out.
+distributions {
+    main {
+        contents {
+            val composeRuntimeShims = configurations.runtimeClasspath.map { classpath ->
+                classpath.incoming.artifacts.artifacts
+                    .filter { artifact ->
+                        val id = artifact.id.componentIdentifier as? ModuleComponentIdentifier
+                        id?.group == "org.jetbrains.compose.runtime" && id.module == "runtime-desktop"
+                    }
+                    .map { it.file }
+                    .toSet()
+            }
+            exclude { it.file in composeRuntimeShims.get() }
+        }
+    }
 }
 
 kotlin {

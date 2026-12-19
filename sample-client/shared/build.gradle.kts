@@ -111,3 +111,8 @@ kotlin {
         }
     }
 }
+
+tasks.matching { it.name == "checkComposeUiTestConfigurationForWasmJs" }.configureEach {
+    // This module has no tests; the guard is for wasmJs UI tests, and the executable is webApp
+    enabled = false
+}
