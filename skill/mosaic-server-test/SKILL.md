@@ -35,7 +35,7 @@ A human-readable guide with the same content, every snippet compiled and run, li
 ```kotlin
 // build.gradle.kts of the backend
 dependencies {
-    testImplementation("dev.catbit:mosaic-server-test:2.0.1")
+    testImplementation("dev.catbit:mosaic-server-test:2.1.0")
 }
 
 tasks.test {

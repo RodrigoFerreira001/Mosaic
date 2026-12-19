@@ -15,7 +15,7 @@ mosaic-server-test = { module = "dev.catbit:mosaic-server-test", version.ref = "
 val GRADLE_SETUP_KTS = """
 dependencies {
     testImplementation(libs.mosaic.server.test)
-    // or: testImplementation("dev.catbit:mosaic-server-test:2.0.1")
+    // or: testImplementation("dev.catbit:mosaic-server-test:2.1.0")
 }
 
 tasks.test {

@@ -14,7 +14,7 @@ Fluxo de trabalho: cada item abaixo é uma change do OpenSpec (`openspec/`). `op
 | `mosaic-server-test` | Módulo JVM de testes de backend: o `mosaic-client` real offscreen contra o servidor em memória, perfis de device/rede/recursos em tempo virtual, timeline, goldens e validadores sem client. Também: `MosaicRuntimeObserver`, test tags em todos os renderers (Regra 12) e a skill `skill/mosaic-server-test/`. Specs `server-test-session`, `test-device-profile`, `test-device-resources`, `test-network-profile`, `test-screenshots`, `test-server-assertions`. Detalhes na seção abaixo. |
 | `showroom-testing` | Aba Testing no showroom: 16 páginas de guia do `mosaic-server-test` com snippets compilados de testes reais. Junto, correções no framework achadas ao escrevê-la: tempo virtual para timers (`MosaicEventClock`), insets do device, nomes de wire normalizados, origem por tile e triggers sem ouvinte na timeline, ids fixos do `GetScreen` default, host da URL, tela de falha em `start()`, headers `osVersion`/`timezone`/`extraInfo`. |
 
-Versão do projeto: **2.0.1**. Não subir sem pedido explícito.
+Versão do projeto: **2.1.0** (bump em 2026-12-19). Não subir sem pedido explícito.
 
 ### Pendências das changes concluídas
 

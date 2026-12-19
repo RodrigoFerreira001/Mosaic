@@ -50,7 +50,7 @@ private val dependenciesGroup = DocGroup(
             text = "A plain JVM library with no HTTP server of its own. The sample uses Ktor only to expose the DSL over the network.",
             code = """
                 [versions]
-                mosaic = "2.0.1"
+                mosaic = "2.1.0"
 
                 [libraries]
                 mosaic-core = { module = "dev.catbit:mosaic-core", version.ref = "mosaic" }
@@ -132,7 +132,7 @@ private val dependenciesGroup = DocGroup(
                 "under a sub-path too. This showroom is published with it.",
             code = """
                 plugins {
-                    id("dev.catbit.mosaic.pwa") version "2.0.1"
+                    id("dev.catbit.mosaic.pwa") version "2.1.0"
                 }
 
                 mosaicPwa {
@@ -163,7 +163,7 @@ private val dependenciesGroup = DocGroup(
                 }
 
                 dependencies {
-                    add("kspCommonMainMetadata", "dev.catbit:mosaic-ksp:2.0.1")
+                    add("kspCommonMainMetadata", "dev.catbit:mosaic-ksp:2.1.0")
                 }
 
                 kotlin.sourceSets.commonMain {
@@ -187,7 +187,7 @@ private val dependenciesGroup = DocGroup(
                 "events waiting for a trigger their parent never fires.",
             code = """
                 dependencies {
-                    testImplementation("dev.catbit:mosaic-server-test:2.0.1")
+                    testImplementation("dev.catbit:mosaic-server-test:2.1.0")
                 }
 
                 tasks.test {

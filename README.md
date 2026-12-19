@@ -52,7 +52,7 @@ All three modules (and the optional `mosaic-ksp` processor, see [Trigger registr
 **`gradle/libs.versions.toml`**
 ```toml
 [versions]
-mosaic = "2.0.1"
+mosaic = "2.1.0"
 
 [libraries]
 mosaic-core = { module = "dev.catbit:mosaic-core", version.ref = "mosaic" }
@@ -71,8 +71,8 @@ Or with direct coordinates:
 
 ```kotlin
 dependencies {
-    implementation("dev.catbit:mosaic-core:2.0.1")
-    implementation("dev.catbit:mosaic-server:2.0.1")
+    implementation("dev.catbit:mosaic-core:2.1.0")
+    implementation("dev.catbit:mosaic-server:2.1.0")
 }
 ```
 
@@ -83,7 +83,7 @@ That's the whole backend footprint — `mosaic-server` is a plain JVM library, n
 **`gradle/libs.versions.toml`**
 ```toml
 [versions]
-mosaic = "2.0.1"
+mosaic = "2.1.0"
 
 [libraries]
 mosaic-core = { module = "dev.catbit:mosaic-core", version.ref = "mosaic" }
@@ -106,8 +106,8 @@ Or with direct coordinates:
 
 ```kotlin
 commonMain.dependencies {
-    implementation("dev.catbit:mosaic-core:2.0.1")
-    implementation("dev.catbit:mosaic-client:2.0.1")
+    implementation("dev.catbit:mosaic-core:2.1.0")
+    implementation("dev.catbit:mosaic-client:2.1.0")
 }
 ```
 
@@ -121,7 +121,7 @@ A Mosaic web app (the `wasmJs` target) is a plain web app by default. The `dev.c
 
 ```kotlin
 plugins {
-    id("dev.catbit.mosaic.pwa") version "2.0.1"
+    id("dev.catbit.mosaic.pwa") version "2.1.0"
 }
 
 mosaicPwa {
@@ -163,7 +163,7 @@ ksp {
 }
 
 dependencies {
-    add("kspCommonMainMetadata", "dev.catbit:mosaic-ksp:2.0.1")
+    add("kspCommonMainMetadata", "dev.catbit:mosaic-ksp:2.1.0")
 }
 
 kotlin.sourceSets.commonMain {
@@ -194,7 +194,7 @@ mosaic-server-test = { module = "dev.catbit:mosaic-server-test", version.ref = "
 ```kotlin
 dependencies {
     testImplementation(libs.mosaic.server.test)
-    // or: testImplementation("dev.catbit:mosaic-server-test:2.0.1")
+    // or: testImplementation("dev.catbit:mosaic-server-test:2.1.0")
 }
 
 tasks.test {
