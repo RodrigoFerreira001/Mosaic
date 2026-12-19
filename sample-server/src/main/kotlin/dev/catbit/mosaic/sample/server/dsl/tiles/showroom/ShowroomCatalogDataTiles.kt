@@ -1076,7 +1076,7 @@ private fun tileNestedNavigationGraph() = ShowroomCatalogData(
     properties = listOf(
         ShowroomProperty("navigatorId", "String", "required", "Id under which this graph's NavigationController is registered — Navigate/NavigateUp/NavigateClearingStack events target it by this id."),
         ShowroomProperty("startEntryId", "String", "required", "screenId of the entry shown first."),
-        ShowroomProperty("entries", "NestedNavigationGraphEntryBuilderScope.() -> Unit — built via entry(screenId, initialTiles?, initialEvents?, failureTiles?, failureEvents?, transition?, popTransition?, predictivePopTransition?)", "required", "Every screen this graph can show."),
+        ShowroomProperty("entries", "NestedNavigationGraphEntryBuilderScope.() -> Unit — built via entry(screenId, initialTiles?, initialEvents?, failureTiles?, failureEvents?, transition?, popTransition?, predictivePopTransition?)", "required", "Every screen this graph can show. An entry's initialEvents defaults to GetScreen on display followed by ChangeScreenState to success, with the fixed ids \"<screenId>::getScreen\" and \"<screenId>::changeScreenState\"."),
         ShowroomProperty("defaultTransition", "ContentTransitionSchema?", "null", "Fallback enter/exit transition for entries that don't declare their own."),
         ShowroomProperty("defaultPopTransition", "ContentTransitionSchema?", "null", "Fallback transition for popping back."),
         ShowroomProperty("defaultPredictivePopTransition", "ContentTransitionSchema?", "null", "Fallback transition for the predictive-back gesture."),

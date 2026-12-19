@@ -2171,7 +2171,7 @@ Hosts a self-contained Navigation 3 `NavDisplay` inside a tile — a region of a
 |---|---|---|---|
 | `navigatorId` | `String` | required | Id under which this graph's `NavigationController` is registered — `Navigate`/`NavigateUp`/`NavigateClearingStack` events target it by this id. |
 | `startEntryId` | `String` | required | `screenId` of the entry shown first. |
-| `entries` | `NestedNavigationGraphEntryBuilderScope.() -> Unit` — built via `entry(screenId, initialTiles?, initialEvents?, failureTiles?, failureEvents?, transition?, popTransition?, predictivePopTransition?)` | required | Every screen this graph can show. |
+| `entries` | `NestedNavigationGraphEntryBuilderScope.() -> Unit` — built via `entry(screenId, initialTiles?, initialEvents?, failureTiles?, failureEvents?, transition?, popTransition?, predictivePopTransition?)` | required | Every screen this graph can show. An entry's `initialEvents` defaults to `GetScreen` on display followed by `ChangeScreenState` to success, with the fixed ids `"<screenId>::getScreen"` and `"<screenId>::changeScreenState"`. |
 | `defaultTransition` | `ContentTransitionSchema?` | `null` | Fallback enter/exit transition for entries that don't declare their own. |
 | `defaultPopTransition` | `ContentTransitionSchema?` | `null` | Fallback transition for popping back. |
 | `defaultPredictivePopTransition` | `ContentTransitionSchema?` | `null` | Fallback transition for the predictive-back gesture. |

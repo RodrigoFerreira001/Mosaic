@@ -178,7 +178,7 @@ private fun nestedNavigationGraphEditorial() = ShowroomEditorial(
             rows = listOf(
                 ShowroomProperty("screenId", "String", "required", "Identifies the entry. Matches `startEntryId` and the `destination` of Navigate events."),
                 ShowroomProperty("initialTiles", "TileSchemaBuilderScope.() -> Unit", "{}", "Tiles shown for this entry, and while its data loads."),
-                ShowroomProperty("initialEvents", "EventSchemaBuilderScope.() -> Unit", "GetScreen on display, then ChangeScreenState to success", "Events run when the entry is displayed. Pass an empty block for static content."),
+                ShowroomProperty("initialEvents", "EventSchemaBuilderScope.() -> Unit", "GetScreen on display, then ChangeScreenState to success", "Events run when the entry is displayed. The default events have the fixed ids <screenId>::getScreen and <screenId>::changeScreenState. Pass an empty block for static content."),
                 ShowroomProperty("failureTiles", "TileSchemaBuilderScope.() -> Unit", "{}", "Tiles shown if loading the entry fails."),
                 ShowroomProperty("failureEvents", "EventSchemaBuilderScope.() -> Unit", "{}", "Events run when loading fails, such as a retry."),
                 ShowroomProperty("transition", "ContentTransitionSchema?", "null", "Enter and exit transition for this entry. `null` uses the graph's `defaultTransition`."),

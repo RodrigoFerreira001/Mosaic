@@ -65,7 +65,7 @@ private fun renderingScopeEntry() = DocEntry(
             table = table(
                 "Member" to 4, "What it does" to 6,
                 rows = listOf(
-                    listOf("triggerEvent(trigger, data)", "Keeps the tile's own events whose trigger equals the one given and emits them with data as an EventSchemaHolderUIEvent. It emits even when no event matches, with an empty list."),
+                    listOf("triggerEvent(trigger, data)", "Keeps the tile's own events whose trigger equals the one given and emits them with data, the trigger and the tile's id as an EventSchemaHolderUIEvent. It emits on every call: with an empty list when no event matches, a tile with no events included, so nothing runs but a MosaicRuntimeObserver still hears of the trigger."),
                     listOf("dispatchEvent(tileEvent)", "Emits a TileEventHolderUIEvent for this tile. The holder applies it through onTileEvent, so the tile's own state changes."),
                     listOf("dispatchGroupEvent(event)", "Emits a TileGroupEventHolderUIEvent. Every holder that handles that event applies it."),
                     listOf("RenderChild(tile) and RenderChildren(tiles)", "Render children through the renderer registry, with the same onEvent, so their events reach the same screen."),

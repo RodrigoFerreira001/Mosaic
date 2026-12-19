@@ -58,7 +58,8 @@ val blueColor = Color(0xFF0000FF)
 /**
  * Renders [tile] with [renderer] alone, without an app: inside a `MaterialTheme`, the Material
  * Symbols scope and a white box with 8 dp of padding, in a [TileRenderingScope] whose UI events go
- * to [onEvent].
+ * to [onEvent]. Every `triggerEvent` call reaches [onEvent] as an `EventSchemaHolderUIEvent`, with an
+ * empty `events` list when none of the tile's events listens to the trigger.
  *
  * @param childRenderers renderers for the tile's children, by schema class.
  * @param drawables resources an `Image` resolves its `resourceName` to.

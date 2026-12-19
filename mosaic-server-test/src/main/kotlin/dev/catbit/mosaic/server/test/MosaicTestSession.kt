@@ -496,9 +496,11 @@ class MosaicTestSession internal constructor(
 
     /**
      * Kills the process and restores it the way the system does: the app first goes to the
-     * background (`OnPause`, `OnScreenStop`), its saved state is kept, everything in memory (Koin graph, view models, in-memory holders) is lost, and the app is
-     * recreated from the saved state and brought to the foreground. Files and the local database
-     * survive, as on a device. Waits for idle afterwards.
+     * background (`OnPause`, `OnScreenStop`), its saved state is kept, everything in memory (Koin
+     * graph, view models, in-memory holders) is lost, and the app is recreated from the saved state
+     * and brought to the foreground. Files and the local database survive, as on a device. Waits for
+     * idle afterwards; if the app gives up starting again, it returns on the failure screen, as
+     * [start] does.
      */
     fun killAndRestore() {
         check(started) { "Start the app before killing it" }

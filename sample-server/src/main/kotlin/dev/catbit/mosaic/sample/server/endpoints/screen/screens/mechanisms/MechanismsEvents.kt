@@ -531,7 +531,7 @@ private fun screenStateEntry() = DocEntry(
             title = "What it is",
             paragraphs = listOf(
                 "GetScreen fetches the screen the event lives in and hands the result to its onSuccess children as incomingData, without applying it. ChangeScreenState moves the screen to a state: Initial (the loading state), Failure, or Success with content. For Success the content is the state's own data when declared, otherwise the incomingData, which has to be a ScreenModel.",
-                "Most screens want exactly that pair, so it is the default initialEvents of every entry. RefreshScreen fuses both: it moves the screen to Initial, refetches, and applies the result or the failure state.",
+                "Most screens want exactly that pair, so it is the default initialEvents of every entry, of the root graph and of a NestedNavigationGraph alike, with the fixed ids <screenId>::getScreen and <screenId>::changeScreenState. RefreshScreen fuses both: it moves the screen to Initial, refetches, and applies the result or the failure state.",
             ),
         ),
         DocPageSection(

@@ -21,6 +21,9 @@ private const val MATCHED_HEADER = "x-mosaic-test-route-matched"
  * `TestApplication`: real routing, real plugins and real JSON, with no port opened. The application
  * starts on the first request and stops when the session closes the server.
  *
+ * The request reaches the module with the host of the URL the client called as its `Host` header,
+ * so routes inside `host("api.example.com") { ... }` answer only that host.
+ *
  * A request is recorded as matched when Ktor's routing resolved a route for it and the answer is
  * not `404`, so a route like `screens/{screenId}` that answers `404` for an unknown id counts as
  * unmatched.

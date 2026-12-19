@@ -77,10 +77,11 @@ data class TileRenderingScope(
      * the *remote* half of a tile's interaction, and the primary way a [TileRenderer] starts a
      * server-declared event chain.
      *
-     * Filtering is a plain equality check against [events], with no listener registry involved; when
-     * no declared event matches, this call is a silent no-op (no [UIEvent] is emitted at all). When at
-     * least one matches, a single [UIEvent.EventSchemaHolderUIEvent] carrying every match plus [data]
-     * is emitted, and each matching event runs with [data] as its `incomingData`.
+     * Filtering is a plain equality check against [events], with no listener registry involved. Every
+     * call emits one [UIEvent.EventSchemaHolderUIEvent] carrying the matches (an empty list when none
+     * matches, including a tile with no events), [data], [trigger] and this tile's id as
+     * `originTileId`. Each matching event runs with [data] as its `incomingData`; with no match nothing
+     * runs, but a bound `MosaicRuntimeObserver` still hears of the trigger.
      *
      * @param trigger the [EventTrigger] to match this tile's declared events against.
      * @param data value passed downstream as the matching event's `incomingData`. `null` when the

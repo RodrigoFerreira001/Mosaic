@@ -832,8 +832,10 @@ fun `the renderer alone fires OnRated with the star as data`() = runComposeUiTes
 
 `renderTile(renderer, tile, onEvent, childRenderers, drawables, density, broadcastChannel,
 koinModule, providers)` draws inside `MaterialTheme` on a white box with 8 dp of padding;
-`onEvent` receives the `UIEvent`s (`EventSchemaHolderUIEvent` carries `events`, `data`,
-`originTileId`). Also there: `wrapStyle`, `clickablePixels()`, `PixelMap.at(x, y)`,
+`onEvent` receives the `UIEvent`s. `triggerEvent` emits an `EventSchemaHolderUIEvent` on every
+call, carrying `events` (the tile's events that listen to the trigger, an empty list when none
+does), `data`, `originTileId` and `trigger`; to assert that nothing would run, check `events`, not
+the number of UI events. Also there: `wrapStyle`, `clickablePixels()`, `PixelMap.at(x, y)`,
 `themeColor { primary }`, and for restoration tests `Recreation`, `mosaicContent`, `recreate` and
 `awaitText`, with a `FakeMosaicRepository` serving a fixed graph.
 
