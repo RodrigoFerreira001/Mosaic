@@ -15,7 +15,6 @@ internal class TimelineRecorder(
 
     private val entries = mutableListOf<TimelineEntry>()
     private val parentOf = mutableMapOf<String, String>()
-    private val lastTileFor = mutableMapOf<Pair<String, EventTrigger>, String>()
     private val running = mutableMapOf<String, Int>()
 
     fun snapshot(): List<TimelineEntry> = synchronized(this) { entries.toList() }
@@ -28,16 +27,15 @@ internal class TimelineRecorder(
     }
 
     override fun onTileTriggered(screenId: String, tileId: String, trigger: EventTrigger) {
-        synchronized(this) { lastTileFor[screenId to trigger] = tileId }
         add(TimelineEntry.TileTriggered(screenId, clock.now, tileId, trigger))
     }
 
-    override fun onEventStarted(screenId: String, event: EventSchema) {
+    override fun onEventStarted(screenId: String, event: EventSchema, originTileId: String?) {
         val origin = synchronized(this) {
             event.events?.forEach { child -> parentOf[child.id] = event.id }
             running[event.id] = (running[event.id] ?: 0) + 1
             parentOf[event.id]?.let { Origin.Event(it) }
-                ?: lastTileFor[screenId to event.trigger]?.let { Origin.Tile(it) }
+                ?: originTileId?.let { Origin.Tile(it) }
                 ?: Origin.Screen
         }
         add(TimelineEntry.EventStarted(screenId, clock.now, event.id, event.typeName(), origin))

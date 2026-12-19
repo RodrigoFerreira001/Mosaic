@@ -15,7 +15,7 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnCancelledEve
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnCheckChangedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnCheckEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnClickEventTrigger
-import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnCountdownTimerTickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTimeTickEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDataReceivedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDatePickerCloseEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDatePickerOpenEventTrigger
@@ -120,7 +120,7 @@ object EventTriggers {
     fun onClick() = OnClickEventTrigger
     fun onCheckChanged() = OnCheckChangedEventTrigger
     fun onCheck() = OnCheckEventTrigger
-    fun onTimeTick() = OnCountdownTimerTickEventTrigger
+    fun onTimeTick() = OnTimeTickEventTrigger
     fun onTimeFinish() = OnTimeFinishEventTrigger
     fun onDisplay() = OnDisplayEventTrigger
     fun onDownloadFailure() = OnDownloadFailureEventTrigger

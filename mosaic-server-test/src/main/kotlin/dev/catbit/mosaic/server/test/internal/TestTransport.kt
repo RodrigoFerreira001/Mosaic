@@ -25,6 +25,8 @@ import io.ktor.utils.io.writeFully
 import io.ktor.utils.io.writer
 import java.io.IOException
 import java.net.ConnectException
+import java.time.Instant
+import java.time.ZoneId
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
@@ -89,6 +91,7 @@ internal class TestTransport(
             RecordedRequest(
                 index = index,
                 method = request.method.value,
+                host = request.url.host,
                 path = request.url.encodedPath.ifEmpty { "/" },
                 query = request.url.parameters.entries().associate { it.key to it.value },
                 headers = headers,
@@ -133,7 +136,8 @@ internal class TestTransport(
                     path = recorded.path,
                     query = recorded.query,
                     headers = headers,
-                    body = body
+                    body = body,
+                    host = recorded.host
                 )
             )
         }
@@ -192,6 +196,13 @@ internal class TestTransport(
             "x-mosaic-screen-density" to profile.density.toDouble().toString(),
             "x-mosaic-locale" to profile.locale,
             "x-mosaic-dark-mode" to profile.darkMode.toString()
+        ) + listOfNotNull(
+            profile.osVersion?.let { "x-mosaic-os-version" to it },
+            profile.timezone?.let { id ->
+                val zone = ZoneId.of(id)
+                "x-mosaic-timezone" to "${zone.rules.getOffset(Instant.now())}|${zone.id}"
+            },
+            profile.extraInfo?.let { info -> "x-mosaic-extra-info" to info.map { it.key to it.value }.joinToString() }
         )
         val headers = request.headers.entries().associate { it.key.lowercase() to it.value }.toMutableMap()
         replaced.forEach { (name, value) -> headers[name] = listOf(value) }

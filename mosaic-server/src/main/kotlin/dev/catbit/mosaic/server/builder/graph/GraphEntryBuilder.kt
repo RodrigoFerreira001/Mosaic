@@ -45,7 +45,7 @@ class GraphEntryBuilderScope : GenericBuilderScope<Entry, GraphEntryBuilder>() {
      *
      * @param screenId Identifier of this entry, matched against the graph's `startEntryId` and against `Navigate` destinations.
      * @param initialTiles Tiles shown while this entry's initial data is loading. Defaults to none.
-     * @param initialEvents Events run when this entry becomes displayed. Defaults to `GetScreen` on display, followed by `ChangeScreenState` to success on success.
+     * @param initialEvents Events run when this entry becomes displayed. Defaults to `GetScreen` on display (id `"<screenId>::getScreen"`), followed by `ChangeScreenState` to success on success (id `"<screenId>::changeScreenState"`); the ids are fixed, so they are the same in every build.
      * @param failureTiles Tiles shown if loading this entry fails. Defaults to none.
      * @param failureEvents Events run when loading this entry fails (e.g. a retry action). Defaults to none.
      * @param transition Enter/exit transition used when navigating to this entry. Defaults to none (falls back to the graph's `defaultTransition`).
@@ -58,9 +58,11 @@ class GraphEntryBuilderScope : GenericBuilderScope<Entry, GraphEntryBuilder>() {
         initialTiles: TileSchemaBuilderScope.() -> Unit = {},
         initialEvents: EventSchemaBuilderScope.() -> Unit = {
             GetScreen(
+                id = "$screenId::getScreen",
                 trigger = EventTriggers.onDisplay(),
                 events = {
                     ChangeScreenState(
+                        id = "$screenId::changeScreenState",
                         trigger = EventTriggers.onSuccess(),
                         state = successState()
                     )

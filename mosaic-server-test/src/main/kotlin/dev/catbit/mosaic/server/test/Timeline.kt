@@ -5,21 +5,24 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 import kotlin.test.fail
 
 /**
- * What originated something in the [Timeline]: a tile interaction, a running event, or the screen
- * itself (lifecycle triggers such as `OnDisplay`, and events started by the framework).
+ * What started an event in the [Timeline]: a tile's trigger (the screen's lifecycle triggers, such
+ * as `OnDisplay`, are fired by its root tile, `mosaic::root`), a running event, or neither.
  */
 sealed interface Origin {
     /**
-     * The event matched the trigger that the tile [tileId] last fired on the same screen. The
-     * attribution goes by screen and trigger: when two tiles fire the same trigger, the event is
-     * credited to the one that fired it last.
+     * The tile [tileId] started the event: it is one of the tile's own events, matched by the
+     * trigger the tile fired. The client reports the tile itself, so two tiles firing the same
+     * trigger are told apart.
      */
     data class Tile(val tileId: String) : Origin
 
     /** The event is a child of the event [eventId], started by one of its triggers. */
     data class Event(val eventId: String) : Origin
 
-    /** Neither of the above: no parent event, and no tile on the screen fired the event's trigger. */
+    /**
+     * Neither of the above: an event run inline that is not a child of the event running it, such
+     * as the target a `TriggerEvent` looks up by id.
+     */
     data object Screen : Origin
 }
 
@@ -31,7 +34,10 @@ sealed interface TimelineEntry {
     /** The session's virtual time, in milliseconds, when the entry was recorded. */
     val at: Long
 
-    /** A tile's interaction fired [triggerName] and matched at least one of its events. */
+    /**
+     * The tile [tileId] fired [triggerName], whether or not one of its events listens to it. Every
+     * screen's root tile, `mosaic::root`, fires the screen's lifecycle triggers.
+     */
     data class TileTriggered(override val screenId: String, override val at: Long, val tileId: String, val trigger: EventTrigger) : TimelineEntry {
         /** The trigger's class name without the `EventTrigger` suffix, as in the timeline steps (`OnClick`). */
         val triggerName: String get() = trigger.name()

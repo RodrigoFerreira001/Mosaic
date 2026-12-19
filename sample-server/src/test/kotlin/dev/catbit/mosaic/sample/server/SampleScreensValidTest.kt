@@ -5,6 +5,7 @@ import dev.catbit.mosaic.core.triggers.BuiltInTriggerRegistry
 import dev.catbit.mosaic.sample.core.triggers.SampleTriggerRegistry
 import dev.catbit.mosaic.sample.server.endpoints.initial_graph.sampleInitialGraph
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.events.eventCatalogEntries
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.testing.testingPages
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tiles.tileCatalogEntries
 import dev.catbit.mosaic.server.test.SchemaNode
 import dev.catbit.mosaic.server.test.TestRequest
@@ -32,7 +33,9 @@ class SampleScreensValidTest {
             .filter { it !in DETAIL_SCREENS }
             .map { it to emptyMap<String, List<String>>() } +
             tileCatalogEntries.map { "tileDetails" to mapOf("event" to listOf(it.name)) } +
-            eventCatalogEntries.map { "eventDetails" to mapOf("event" to listOf(it.name)) }
+            eventCatalogEntries.map { "eventDetails" to mapOf("event" to listOf(it.name)) } +
+            listOf("testing" to emptyMap<String, List<String>>()) +
+            testingPages.map { "docPage" to mapOf("page" to listOf(it.id)) }
 
     @Test
     fun `every screen of the showroom round-trips, has unique ids and only listens to triggers its parents fire`() {

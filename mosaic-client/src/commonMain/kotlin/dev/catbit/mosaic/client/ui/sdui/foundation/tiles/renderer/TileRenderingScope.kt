@@ -90,17 +90,14 @@ data class TileRenderingScope(
         trigger: EventTrigger,
         data: Any? = null
     ) {
-        events
-            ?.filter { it.trigger == trigger }
-            ?.let {
-                onEvent(
-                    UIEvent.EventSchemaHolderUIEvent(
-                        events = it,
-                        data = data,
-                        originTileId = tileId
-                    )
-                )
-            }
+        onEvent(
+            UIEvent.EventSchemaHolderUIEvent(
+                events = events?.filter { it.trigger == trigger }.orEmpty(),
+                data = data,
+                originTileId = tileId,
+                trigger = trigger
+            )
+        )
     }
 
     /**

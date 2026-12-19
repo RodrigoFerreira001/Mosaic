@@ -226,6 +226,7 @@ private fun TileSchemaBuilderScope.badge(iconName: String, tone: HubTone, size: 
 }
 
 fun TileSchemaBuilderScope.ShowroomHubCard(
+    id: String = dev.catbit.mosaic.core.extensions.randomId(),
     iconName: String,
     title: String,
     text: String,
@@ -236,6 +237,7 @@ fun TileSchemaBuilderScope.ShowroomHubCard(
     events: EventSchemaBuilderScope.() -> Unit = {},
 ) {
     Column(
+        id = id,
         searchableTerms = searchableTerms,
         style = {
             size(width = flexHorizontally(grow = 1f, basis = flexBasisFixed(basis), alignSelf = flexAlignSelfStretch()), height = fillVertically())

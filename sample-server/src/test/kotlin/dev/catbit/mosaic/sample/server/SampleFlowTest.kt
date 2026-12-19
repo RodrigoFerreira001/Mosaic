@@ -23,7 +23,8 @@ class SampleFlowTest {
         assertEquals("Button", requests.toScreen("tileDetails").last().queryParameter("event"))
 
         tile("button_loading_demo").scrollTo().click()
-        waitUntil("the loading demo's countdown to finish") { fired("OnTimeFinish") == 1 }
+        advanceTimeBy(5_000)
+        assertEquals(1, fired("OnTimeFinish"))
         timeline.assertInOrder("tile:button_loading_demo:OnClick")
 
         assertTrue(back())

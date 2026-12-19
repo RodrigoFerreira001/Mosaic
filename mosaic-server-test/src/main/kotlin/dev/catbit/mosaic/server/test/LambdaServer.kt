@@ -14,7 +14,7 @@ class LambdaServerScope internal constructor() {
     internal var graph: ((TestRequest) -> GraphResponse)? = null
     internal var version: (TestRequest) -> VersionResponse = { VersionResponse(version = 1) }
     internal val screens = mutableMapOf<String, (TestRequest) -> ScreenResponse>()
-    internal val routes = mutableMapOf<Pair<String, String>, suspend (TestRequest) -> TestResponse>()
+    internal val routes = mutableMapOf<Triple<String, String, String?>, suspend (TestRequest) -> TestResponse>()
 
     /** Answers `GET /initialGraph`, typically with the `Graph(...)` DSL of `mosaic-server`. */
     fun graph(build: (TestRequest) -> GraphResponse) {
@@ -34,9 +34,11 @@ class LambdaServerScope internal constructor() {
     /**
      * Answers [method] [path] with whatever [handle] returns, for the requests a screen's own events
      * send (`SendNetworkRequest`, downloads, uploads). [path] is matched exactly, without the query.
+     * With [host] (`"cdn.example.com"`) the route answers only requests to that host; without it, it
+     * answers any host. A route for the request's host wins over one without a host.
      */
-    fun route(method: String, path: String, handle: suspend (TestRequest) -> TestResponse) {
-        routes[method.uppercase() to path] = handle
+    fun route(method: String, path: String, host: String? = null, handle: suspend (TestRequest) -> TestResponse) {
+        routes[Triple(method.uppercase(), path, host)] = handle
     }
 }
 
@@ -70,7 +72,8 @@ private class LambdaServer(
 ) : MosaicTestServer {
 
     override suspend fun handle(request: TestRequest): TestResponse {
-        scope.routes[request.method to request.path]?.let { return it(request) }
+        (scope.routes[Triple(request.method, request.path, request.host)] ?: scope.routes[Triple(request.method, request.path, null)])
+            ?.let { return it(request) }
         val graph = scope.graph
         return when {
             request.path == "/initialGraph" && request.method == "GET" && graph != null ->

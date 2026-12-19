@@ -19,7 +19,7 @@ class ScreenNavKeyTest {
     }
 
     @Test
-    fun `the instance id is always written, even though it has a default`() {
+    fun `the instance id is always written even though it has a default`() {
         val key = ScreenNavKey(id = "detail")
 
         val text = Json.encodeToString(ScreenNavKey.serializer(), key)

@@ -42,14 +42,14 @@ private val journey = listOf(
     AboutStep("Events run", "A tap, a typed value or a network answer fires a trigger. The events wired to it run in a chain and can update tiles, call the server or navigate."),
 )
 
-private class AboutModule(val icon: String, val name: String, val text: String)
+private class AboutModule(val icon: String, val name: String, val text: String, val tab: String? = null)
 
 private val modules = listOf(
     AboutModule("data_object", "mosaic-core", "The contract. Every tile and event schema, the polymorphic serializer and the responses. Server and client both depend on it, and only on it."),
     AboutModule("code", "mosaic-server", "The backend DSL. Type-safe builders for tiles, events, screens and navigation graphs. A plain JVM library, with no HTTP server of its own."),
     AboutModule("devices", "mosaic-client", "The engine. It deserializes schemas, renders them with Compose Multiplatform on Android, iOS, Desktop and Web, and runs the events."),
     AboutModule("rule", "mosaic-ksp", "Optional. Reads the trigger annotations on schemas and generates a registry of which node fires which trigger, for tooling and tests."),
-    AboutModule("science", "mosaic-server-test", "Optional. Runs the real client offscreen against your backend in a unit test, on simulated devices and networks, and validates screens without a client."),
+    AboutModule("science", "mosaic-server-test", "Optional. Runs the real client offscreen against your backend in a unit test, on simulated devices and networks, and validates screens without a client.", tab = "testing"),
 )
 
 private class AboutStrength(val icon: String, val title: String, val text: String)
@@ -102,7 +102,7 @@ object AboutScreenBuilder : ScreenBuilder {
 
             ShowroomHubTitle("The modules", iconName = "deployed_code", tone = HubTone.PRIMARY, description = "Server and client never depend on each other, only on the shared contract.")
             ShowroomHubCards(basis = 280) {
-                modules.forEachIndexed { i, it -> ShowroomHubCard(iconName = it.icon, title = it.name, text = it.text, tone = HubTone.cycle(i)) }
+                modules.forEachIndexed { i, it -> ShowroomHubCard(iconName = it.icon, title = it.name, text = it.text, tone = HubTone.cycle(i), events = { it.tab?.let { tab -> goToHomeTab(tab) } }) }
             }
 
             ShowroomHubTitle("Know before you adopt", iconName = "info", tone = HubTone.SECONDARY)

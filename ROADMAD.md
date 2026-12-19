@@ -109,7 +109,7 @@ limitations and the findings it produced are in `.agents/context/handoff.md` and
 A new entry in the showroom navigation rail, at the level of Tiles, Events and Mechanisms, about testing a Mosaic
 app. Complex enough to be a change of its own, after `mosaic-server-test`.
 
-- [ ] **`showroom-testing`** — pages for `mosaic-server-test` (sessions, device and network profiles, resources,
+- [x] **`showroom-testing`** — pages for `mosaic-server-test` (sessions, device and network profiles, resources,
   timeline, screenshots, server-only checks) and for the test tags every tile and id-carrying item carries
   (`testTag(id)`, `itemTestTag(tileId, itemId)`, the `ButtonGroup` and `RichText` exceptions, Rule 12 of
   `AGENTS.md`), with demos where a page can show one.

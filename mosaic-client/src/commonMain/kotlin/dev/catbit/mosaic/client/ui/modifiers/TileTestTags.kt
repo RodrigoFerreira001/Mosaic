@@ -15,3 +15,16 @@ package dev.catbit.mosaic.client.ui.modifiers
  * @param itemId id of the item, as the tile's schema declares it.
  */
 fun itemTestTag(tileId: String, itemId: String) = "$tileId/$itemId"
+
+/**
+ * Test tag of the app-level failure screen `MosaicApplication` shows when it cannot start: the
+ * initial graph could not be loaded, or anything else on the way to the first screen failed.
+ */
+const val APP_FAILURE_TEST_TAG = "mosaic::failure"
+
+/**
+ * Test tag of the failure screen's retry button ("Try again"). The button is disabled while a retry
+ * is in flight. `mosaic-server-test` takes an enabled button with this tag as the sign that the app
+ * gave up starting.
+ */
+const val APP_FAILURE_RETRY_TEST_TAG = "mosaic::failure/retry"

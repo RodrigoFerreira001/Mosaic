@@ -122,15 +122,19 @@ class EventManager(
      *
      * @param eventSchemas the events to run, in order.
      * @param data value passed as every entry's `incomingData`. `null` when nothing is forwarded.
+     * @param originTileId the tile whose interaction started these events, reported to a bound
+     * [MosaicRuntimeObserver]; `null` when they were not started by a tile.
      */
     suspend fun runEvents(
         eventSchemas: List<EventSchema>,
-        data: Any? = null
+        data: Any? = null,
+        originTileId: String? = null
     ) {
         eventSchemas.forEach { eventSchema ->
             runEvent(
                 eventSchema = eventSchema,
-                data = data
+                data = data,
+                originTileId = originTileId
             )
         }
     }
@@ -154,13 +158,16 @@ class EventManager(
      *
      * @param data value passed as [eventSchema]'s own `incomingData`. `null` when nothing is
      * forwarded.
+     * @param originTileId the tile whose interaction started [eventSchema], reported to a bound
+     * [MosaicRuntimeObserver]; `null` when it was not started by a tile.
      */
     suspend fun runEvent(
         eventSchema: EventSchema,
-        data: Any? = null
+        data: Any? = null,
+        originTileId: String? = null
     ) {
         val observer = observer()
-        observer?.onEventStarted(screenId, eventSchema)
+        observer?.onEventStarted(screenId, eventSchema, originTileId)
         try {
             runEventSafely(eventSchema, data)
         } finally {

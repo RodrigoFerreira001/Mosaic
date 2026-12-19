@@ -71,7 +71,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertTrue
 
-// region custom-shared
+// region custom/schemas
 @Immutable
 @Serializable
 @SerialName("OnRated")
@@ -102,7 +102,7 @@ data class SubmitRatingEventSchema(
 ) : EventSchema
 // endregion
 
-// region custom-server
+// region custom/server
 internal class RatingTileSchemaBuilder(
     private val id: String,
     private val max: Int,
@@ -162,11 +162,13 @@ val ratingSerializer = MosaicSerializer(
 )
 // endregion
 
-// region custom-client
+// region custom/gateway
 fun interface RatingGateway {
     suspend fun submit(productId: String, stars: Int)
 }
+// endregion
 
+// region custom/renderer
 object RatingTileRenderer : TileRenderer<RatingTileSchema> {
     @Composable
     override fun TileRenderingScope.Render(tileSchema: RatingTileSchema) {
@@ -187,7 +189,9 @@ object RatingTileRenderer : TileRenderer<RatingTileSchema> {
         }
     }
 }
+// endregion
 
+// region custom/tile-client
 class RatingTileHolder(
     override val id: String,
     override var tile: RatingTileSchema,
@@ -208,7 +212,9 @@ object RatingTileDefinition : TileDefinition<RatingTileSchema> {
     override val tileRenderer = RatingTileRenderer
     override val tileHolderBuilder = RatingTileHolderBuilder
 }
+// endregion
 
+// region custom/event-client
 object SubmitRatingEventRunner : EventRunner<SubmitRatingEventSchema> {
     override suspend fun EventRunningScope.runEvent(event: SubmitRatingEventSchema) {
         runSafely(onError = { onTrigger(EventTriggers.onFailure(), data = it) }) {
@@ -247,7 +253,7 @@ object OnRatedEventTriggerDefinition : EventTriggerDefinition<OnRatedEventTrigge
 
 class CustomComponentsSnippetsTest {
 
-    // region custom-session
+    // region custom/session
     private fun productScreen() = Screen(id = "product") {
         Rating(
             id = "rating",
@@ -295,7 +301,7 @@ class CustomComponentsSnippetsTest {
     }
     // endregion
 
-    // region custom-validation
+    // region custom/validation
     private val ratingRegistry = TriggerRegistry(
         mapOf(
             "Rating" to NodeTriggers(NodeKind.TILE, listOf(FiredTrigger("OnRated"))),
@@ -317,7 +323,7 @@ class CustomComponentsSnippetsTest {
     }
     // endregion
 
-    // region custom-renderer
+    // region renderer/alone
     @OptIn(ExperimentalTestApi::class)
     @Test
     fun `the renderer alone fires OnRated with the star as data`() = runComposeUiTest {

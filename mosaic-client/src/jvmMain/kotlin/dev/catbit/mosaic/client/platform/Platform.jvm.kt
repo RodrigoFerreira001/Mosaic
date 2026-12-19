@@ -13,6 +13,7 @@ actual object Platform {
 
     private const val SCREEN_DENSITY_CONSTANT = 96.0
     private const val UNKNOWN = "unknown"
+    private const val UNKNOWN_DEVICE = "Unknown JVM Device"
 
     actual val name: String = "Jvm"
     actual val device: String
@@ -23,26 +24,27 @@ actual object Platform {
         return try {
             when {
                 os.contains("mac") -> {
-                    executeCommand("sysctl -n hw.model")
+                    executeCommand("sysctl", "-n", "hw.model")
                 }
                 os.contains("win") -> {
-                    executeCommand("wmic csproduct get name")
+                    executeCommand("wmic", "csproduct", "get", "name")
                         .replace("Name", "").trim()
                 }
                 os.contains("linux") -> {
-                    executeCommand("cat /sys/devices/virtual/dmi/id/product_name")
+                    executeCommand("cat", "/sys/devices/virtual/dmi/id/product_name")
                 }
-                else -> "Unknown JVM Device"
-            }
+                else -> UNKNOWN_DEVICE
+            }.ifBlank { UNKNOWN_DEVICE }
         } catch (e: Exception) {
-            "Unknown JVM Device"
+            UNKNOWN_DEVICE
         }
     }
 
-    private fun executeCommand(command: String): String {
-        val process = Runtime.getRuntime().exec(listOf(command).toTypedArray())
+    private fun executeCommand(vararg command: String): String {
+        val process = ProcessBuilder(*command).redirectError(ProcessBuilder.Redirect.DISCARD).start()
+        val output = BufferedReader(InputStreamReader(process.inputStream)).use { it.readText() }.trim()
         process.waitFor()
-        return BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        return output
     }
     actual val osVersion: String = System.getProperty("os.version") ?: "unknown"
     actual val extraInfo: Map<String, String> = emptyMap()
@@ -73,16 +75,16 @@ actual object Platform {
         val os = System.getProperty("os.name").lowercase()
         return when {
             os.contains("mac") ->
-                executeCommand("defaults read -g AppleInterfaceStyle")
+                executeCommand("defaults", "read", "-g", "AppleInterfaceStyle")
                     .contains("dark", ignoreCase = true)
 
             os.contains("win") ->
                 executeCommand(
-                    "reg query HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize /v AppsUseLightTheme"
+                    "reg", "query", "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "/v", "AppsUseLightTheme"
                 ).contains("0x0")
 
             os.contains("linux") ->
-                executeCommand("gsettings get org.gnome.desktop.interface color-scheme")
+                executeCommand("gsettings", "get", "org.gnome.desktop.interface", "color-scheme")
                     .contains("dark", ignoreCase = true)
 
             else -> false

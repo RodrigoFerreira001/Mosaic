@@ -116,8 +116,8 @@ class ServerAssertionsTest {
         assertEquals(
             "Screen 'dup' has duplicate ids:\n" +
                 "  tile 'title' at:\n" +
-                "    screen 'dup' > Column 'root' > Text 'title'\n" +
-                "    screen 'dup' > Column 'root' > Row 'row' > Text 'title'",
+                "    screen 'dup' > Column 'root' > SimpleText 'title'\n" +
+                "    screen 'dup' > Column 'root' > Row 'row' > SimpleText 'title'",
             message { duplicated.assertNoDuplicateIds() }
         )
         screen.assertNoDuplicateIds()
@@ -175,6 +175,47 @@ class ServerAssertionsTest {
         val text = message { broken.assertValidEventChains() }
         assertTrue(text.startsWith("Screen 'broken' has events that never run:\n  Navigate 'go' waits for OnSuccess, which Button 'save' never fires"), text)
         assertTrue("at screen 'broken' > Button 'save' > Navigate 'go'" in text, text)
+    }
+
+    @Test
+    fun `the screen's own events and a nested entry's events are checked against the screen tile's triggers`() {
+        val valid = Screen(
+            id = "lifecycle",
+            events = {
+                Navigate(id = "on_display", trigger = EventTriggers.onDisplay(), destination = "a", navigatorId = "root")
+                Navigate(id = "on_resume", trigger = EventTriggers.onResume(), destination = "a", navigatorId = "root")
+                Navigate(id = "on_pause", trigger = EventTriggers.onPause(), destination = "a", navigatorId = "root")
+                Navigate(id = "on_start", trigger = EventTriggers.onScreenStart(), destination = "a", navigatorId = "root")
+                Navigate(id = "on_stop", trigger = EventTriggers.onScreenStop(), destination = "a", navigatorId = "root")
+            }
+        ) {
+            NestedNavigationGraph(id = "inner", navigatorId = "inner", startEntryId = "a", entries = { entry("a") })
+        }
+        valid.assertValidEventChains()
+
+        val broken = Screen(
+            id = "lifecycle",
+            events = { Navigate(id = "on_click", trigger = EventTriggers.onClick(), destination = "a", navigatorId = "root") }
+        ) {
+            NestedNavigationGraph(id = "inner", navigatorId = "inner", startEntryId = "a", entries = {
+                entry(
+                    "a",
+                    failureEvents = { Navigate(id = "retry", trigger = EventTriggers.onSuccess(), destination = "a", navigatorId = "inner") }
+                )
+            })
+        }
+        val text = message { broken.assertValidEventChains() }
+        assertEquals(
+            "Screen 'lifecycle' has events that never run:\n" +
+                "  Navigate 'retry' waits for OnSuccess, which the screen never fires " +
+                "(it fires [OnDisplay, OnScreenStart, OnScreenStop, OnResume, OnPause, OnSystemBroadcast])\n" +
+                "    at screen 'lifecycle' > NestedNavigationGraph 'inner' > entry 'a' > Navigate 'retry'\n" +
+                "  Navigate 'on_click' waits for OnClick, which the screen never fires " +
+                "(it fires [OnDisplay, OnScreenStart, OnScreenStop, OnResume, OnPause, OnSystemBroadcast])\n" +
+                "    at screen 'lifecycle' > Navigate 'on_click'",
+            text
+        )
+        broken.assertValidEventChains { it.id in setOf("on_click", "retry") }
     }
 
     @Test

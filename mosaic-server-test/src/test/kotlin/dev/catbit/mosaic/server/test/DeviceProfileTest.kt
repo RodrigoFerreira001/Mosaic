@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.AdaptiveVisibility
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.widthVisibleFromCompact
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.widthVisibleUntilCompact
 import dev.catbit.mosaic.server.builder.tile.builders.inputs.TextField
@@ -116,5 +117,89 @@ class DeviceProfileTest {
         waitForIdle()
         tile("name").assertText("Ada")
         tile("phone_layout").assertVisible()
+    }
+
+    @Test
+    fun `a device larger than the one the session started with still fits the window`() = mosaicTest(server()) {
+        start()
+        tile("name").type("Ada")
+        device = DeviceProfile.tablet()
+        waitForIdle()
+        tile("title").assertVisible()
+        tile("wide_layout").assertVisible()
+        tile("name").assertVisible()
+        tile("name").assertText("Ada")
+        val screen = capture()
+        assertEquals(device.widthPx to device.heightPx, screen.width to screen.height)
+        device = DeviceProfile.phone()
+        waitForIdle()
+        tile("phone_layout").assertVisible()
+    }
+
+    @Test
+    fun `a device larger than every preset is laid out, and capturing it fails with the reason`() = mosaicTest(server()) {
+        start()
+        device = DeviceProfile.tablet().copy(widthDp = 2000, heightDp = 1200)
+        waitForIdle()
+        tile("wide_layout").assertVisible()
+        tile("name").assertVisible()
+        val failure = runCatching { capture() }.exceptionOrNull()
+        assertEquals(
+            "Cannot capture a 4000x2400 px device: the test window was sized to 2560x2560 px when the session " +
+                "started, and captures are cut to it. Start the session with this device to capture it.",
+            failure?.message
+        )
+    }
+
+    private fun insetsServer() = lambdaServer {
+        graph { graphOf("home") }
+        screen("home") {
+            screenOf("home") {
+                Column(id = "safe_area", style = { size(width = fillHorizontally(), height = fillVertically()); windowInsets(windowInsetsSystemBars()) }) {
+                    SimpleText(id = "first_line", text = "First")
+                }
+            }
+        }
+    }
+
+    private fun MosaicTestSession.offsetInDevice(id: String): Pair<Float, Float> {
+        val device = ui.onNode(hasTestTag(DEVICE_TAG), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val node = tile(id).requireInteraction().fetchSemanticsNode().boundsInRoot
+        return (node.left - device.left) to (node.top - device.top)
+    }
+
+    @Test
+    fun `the device's insets reach the app as system bars and turn with the device`() = mosaicTest(insetsServer()) {
+        start()
+        assertEquals(0f to 48f, offsetInDevice("first_line"))
+        rotate()
+        waitForIdle()
+        assertEquals(96f to 0f, offsetInDevice("first_line"))
+        device = device.copy(insets = DeviceProfile.Insets.None)
+        waitForIdle()
+        assertEquals(0f to 0f, offsetInDevice("first_line"))
+    }
+
+    @Test
+    fun `the os version, time zone and extra info come from the profile when it sets them`() {
+        val before = java.util.TimeZone.getDefault()
+        mosaicTest(
+            server(),
+            device = DeviceProfile.phone().copy(osVersion = "15", timezone = "America/Sao_Paulo", extraInfo = mapOf("model" to "Pixel 9"))
+        ) {
+            start()
+            val request = requests.all.last()
+            request.assertHeader("x-mosaic-os-version", "15")
+            request.assertHeader("x-mosaic-timezone", "-03:00|America/Sao_Paulo")
+            request.assertHeader("x-mosaic-extra-info", "(model, Pixel 9)")
+            assertEquals("America/Sao_Paulo", java.util.TimeZone.getDefault().id)
+        }
+        assertEquals(before, java.util.TimeZone.getDefault())
+    }
+
+    @Test
+    fun `an unknown time zone id is rejected`() {
+        val error = kotlin.runCatching { DeviceProfile.phone().copy(timezone = "Mars/Olympus") }.exceptionOrNull()
+        assertEquals("Unknown time zone id: Mars/Olympus", error?.message)
     }
 }

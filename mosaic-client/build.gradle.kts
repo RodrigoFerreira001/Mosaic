@@ -99,9 +99,9 @@ kotlin {
             // Compose
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
-            implementation(libs.compose.material3)
+            api(libs.compose.material3)
             implementation(libs.compose.ui)
-            implementation(libs.compose.components.resources)
+            api(libs.compose.components.resources)
             implementation(libs.compose.components.ui.tooling.preview)
             implementation(libs.compose.ui.tooling.preview)
 
@@ -117,7 +117,7 @@ kotlin {
             implementation(libs.compose.lifecycle.runtime.compose)
 
             // Koin
-            implementation(libs.koin.core)
+            api(libs.koin.core)
             implementation(libs.koin.core.viewmodel)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
@@ -145,7 +145,7 @@ kotlin {
             implementation(libs.kotlinx.collections.immutable)
 
             // FileKit
-            implementation(libs.filekit.core)
+            api(libs.filekit.core)
             implementation(libs.filekit.dialogs)
             implementation(libs.filekit.dialogs.compose)
 
@@ -226,6 +226,26 @@ dependencies {
 
 room3 {
     schemaDirectory("$projectDir/schemas")
+}
+
+ksp {
+    arg("mosaic.triggers.package", "dev.catbit.mosaic.client.triggers")
+    arg("mosaic.triggers.name", "ClientTriggerRegistry")
+}
+
+dependencies {
+    add("kspCommonMainMetadata", projects.mosaicKsp)
+}
+
+kotlin.sourceSets.commonMain {
+    kotlin.srcDir(layout.buildDirectory.dir("generated/ksp/metadata/commonMain/kotlin"))
+}
+
+tasks.configureEach {
+    val readsGeneratedSources = name.startsWith("ksp") || name.startsWith("compile") && name.contains("Kotlin") || name.endsWith("ourcesJar")
+    if (name != "kspCommonMainKotlinMetadata" && readsGeneratedSources) {
+        dependsOn("kspCommonMainKotlinMetadata")
+    }
 }
 
 compose {

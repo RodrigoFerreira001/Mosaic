@@ -24,6 +24,8 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isEnabled
+import dev.catbit.mosaic.client.ui.modifiers.APP_FAILURE_RETRY_TEST_TAG
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
@@ -41,6 +43,7 @@ import dev.catbit.mosaic.client.data.data_sources.database.MosaicRoomDatabase
 import dev.catbit.mosaic.client.data.data_sources.file_system.MosaicFileSystem
 import dev.catbit.mosaic.client.data.repository.MosaicRepository
 import dev.catbit.mosaic.client.ui.sdui.foundation.camera.CameraManager
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.MosaicEventClock
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.MosaicRuntimeObserver
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigatorsHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.permission.PermissionManager
@@ -58,6 +61,7 @@ import dev.catbit.mosaic.server.test.internal.TimelineRecorder
 import io.ktor.client.HttpClient
 import java.io.File
 import java.util.Locale
+import java.util.TimeZone
 import java.util.UUID
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
@@ -70,6 +74,9 @@ import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 
 internal const val DEVICE_TAG = "mosaic-test-device"
+
+private val PRESET_WINDOW_SIDE = listOf(DeviceProfile.phone(), DeviceProfile.tablet(), DeviceProfile.desktop())
+    .maxOf { maxOf(it.widthPx, it.heightPx) }
 
 private val sessionLock = ReentrantLock()
 
@@ -113,9 +120,10 @@ fun mosaicTest(
     options: MosaicTestOptions = MosaicTestOptions(),
     block: MosaicTestSession.() -> Unit
 ) = sessionLock.withLock {
-    val side = maxOf(device.widthPx, device.heightPx)
-    runSessionUiTest(side) {
-        val session = MosaicTestSession(this, server, device, network, resources, options)
+    val side = maxOf(device.widthPx, device.heightPx, PRESET_WINDOW_SIDE)
+    val insets = SessionWindowInsets(device)
+    runSessionUiTest(side, insets) {
+        val session = MosaicTestSession(this, server, device, network, resources, options, side, insets)
         try {
             session.block()
         } finally {
@@ -139,7 +147,9 @@ class MosaicTestSession internal constructor(
     initialDevice: DeviceProfile,
     initialNetwork: NetworkProfile,
     initialResources: DeviceResources,
-    private val options: MosaicTestOptions
+    private val options: MosaicTestOptions,
+    private val windowSide: Int,
+    private val windowInsets: SessionWindowInsets
 ) {
     /** The virtual clock behind the network and the timeouts. */
     val clock = VirtualClock()
@@ -158,6 +168,7 @@ class MosaicTestSession internal constructor(
     )
 
     private val previousLocale: Locale = Locale.getDefault()
+    private val previousTimeZone: TimeZone = TimeZone.getDefault()
     private val deepLinks = MutableSharedFlow<String>(extraBufferCapacity = 16)
     private val lifecycle = TestLifecycle()
     private val seeds = mutableListOf<suspend (MosaicRepository) -> Unit>()
@@ -183,14 +194,24 @@ class MosaicTestSession internal constructor(
             transport.network = value
         }
 
-    /** The current device. Assign to change it while the app runs (the composition is kept). */
+    /**
+     * The current device. Assign to change it while the app runs (the composition is kept).
+     *
+     * The test window is a square sized when the session starts, to the larger of the starting
+     * device's longest side and the presets' (so any preset fits, rotated or not). A larger device
+     * grows the window: layout and interactions follow it, but [capture] and goldens fail for it,
+     * because Compose cuts captures to the window's starting size.
+     */
     var device: DeviceProfile
         get() = deviceState
         set(value) {
             ui.runOnIdle {
+                ui.fitWindow(maxOf(value.widthPx, value.heightPx))
                 deviceState = value
+                windowInsets.device = value
                 transport.device = value
                 Locale.setDefault(Locale.forLanguageTag(value.locale))
+                TimeZone.setDefault(value.timezone?.let(TimeZone::getTimeZone) ?: previousTimeZone)
             }
             ui.waitForIdle()
         }
@@ -200,6 +221,7 @@ class MosaicTestSession internal constructor(
 
     init {
         Locale.setDefault(Locale.forLanguageTag(initialDevice.locale))
+        initialDevice.timezone?.let { TimeZone.setDefault(TimeZone.getTimeZone(it)) }
         transport.beforeFirstRequest {
             val repository = koin().get<MosaicRepository>()
             seeds.forEach { it(repository) }
@@ -258,24 +280,25 @@ class MosaicTestSession internal constructor(
     /**
      * Starts the app: mounts `MosaicApplication`, which loads the initial graph from the server.
      * With [waitForIdle] (the default) it returns once the first screen has loaded and every event it
-     * started has settled, advancing virtual time as needed. When the initial graph cannot be loaded
-     * (offline, or the server answers an error) it returns on the client's failure screen, whose
-     * retry button [clickText] can press: `clickText("Try again")`.
+     * started has settled, advancing virtual time as needed. When the app gives up starting it returns on
+     * the client's failure screen, whatever the cause (offline, the server answers an error, the
+     * client cannot write its caches), as soon as the screen's retry button is enabled; [clickText]
+     * can press it: `clickText("Try again")`.
      */
     fun start(waitForIdle: Boolean = true) {
         check(!started) { "The session has already started" }
         started = true
         lifecycle.resume()
         ui.runOnIdle { shown = true }
-        awaitAppStarted(requestsBefore = 0)
+        awaitAppStarted()
         if (waitForIdle) waitForIdle() else ui.waitForIdle()
     }
 
-    private fun awaitAppStarted(requestsBefore: Int) {
+    private fun awaitAppStarted() {
         val deadline = System.currentTimeMillis() + options.idleTimeoutMillis
-        fun failedSinceStart() = requests.all.drop(requestsBefore)
-            .any { it.path == INITIAL_GRAPH_PATH && (it.failure != null || (it.status ?: 0) >= 400) }
-        while (currentScreen == null && !failedSinceStart()) {
+        fun showsFailureScreen() = ui.onAllNodes(hasTestTag(APP_FAILURE_RETRY_TEST_TAG) and isEnabled(), useUnmergedTree = true)
+            .fetchSemanticsNodes().isNotEmpty()
+        while (currentScreen == null && !showsFailureScreen()) {
             if (System.currentTimeMillis() > deadline) {
                 fail("The app showed no screen within ${options.idleTimeoutMillis} ms of starting.\nRequests:\n${requests.describe()}")
             }
@@ -330,9 +353,9 @@ class MosaicTestSession internal constructor(
 
     /**
      * Waits, letting the app run, until [condition] holds, and fails after [timeoutMillis] of real
-     * time naming [description]. For what [waitForIdle] cannot see coming: the time events
-     * (`StartCountdownTimer`, `StartTimeLoop`) wait in real time in a job of their own, so their
-     * ticks arrive after the app is already idle.
+     * time naming [description]. For what [waitForIdle] cannot see coming, such as work a custom
+     * runner does in real time in a job of its own. It does not move virtual time: the time events
+     * (`StartCountdownTimer`, `StartTimeLoop`) advance only with [advanceTimeBy].
      */
     fun waitUntil(
         description: String,
@@ -352,21 +375,37 @@ class MosaicTestSession internal constructor(
 
     /**
      * Moves virtual time forward by [millis]: first lets the app reach the point where it only waits
-     * on time (a click's request has reached the network), then completes the network waits due by
-     * then and advances Compose's frame clock by the same amount. Waits due later stay pending.
+     * on time (a click's request has reached the network), then walks the clock from one pending wait
+     * to the next, network and time events alike, letting the app settle after each one so a wait it
+     * starts in response (the next tick of a countdown) is timed from that moment. Compose's frame
+     * clock moves by the same amounts. Waits due after [millis] stay pending.
      */
     fun advanceTimeBy(millis: Long) {
+        require(millis >= 0) { "Time cannot go back ($millis ms)" }
+        val target = clock.now + millis
         settle(advanceClock = false)
+        while (true) {
+            val due = clock.nextDueOfAny ?: break
+            if (due > target) break
+            moveClocks(due - clock.now)
+            settle(advanceClock = false)
+        }
+        moveClocks(target - clock.now)
+        ui.waitForIdle()
+    }
+
+    private fun moveClocks(millis: Long) {
         clock.advanceBy(millis)
         ui.mainClock.advanceTimeBy(millis)
-        ui.waitForIdle()
     }
 
     /**
      * The whole screen as an image, at the device's size in pixels ([DeviceProfile.widthPx] by
-     * [DeviceProfile.heightPx]). Waits until Compose is idle first.
+     * [DeviceProfile.heightPx]). Waits until Compose is idle first. Fails for a device assigned after
+     * start that is larger than the test window; see [device].
      */
     fun capture(): ImageBitmap {
+        requireCapturable()
         ui.waitForIdle()
         return ui.onNode(hasTestTag(DEVICE_TAG), useUnmergedTree = true).captureToImage()
     }
@@ -474,13 +513,12 @@ class MosaicTestSession internal constructor(
         stopKoin()
         viewModelOwner.viewModelStore.clear()
         viewModelOwner = newViewModelOwner()
-        val requestsBefore = requests.all.size
         ui.runOnIdle {
             generation++
             shown = true
             lifecycle.resume()
         }
-        awaitAppStarted(requestsBefore)
+        awaitAppStarted()
         waitForIdle()
     }
 
@@ -505,6 +543,18 @@ class MosaicTestSession internal constructor(
         runCatching { server.close() }
         runCatching { storage.delete() }
         Locale.setDefault(previousLocale)
+        TimeZone.setDefault(previousTimeZone)
+    }
+
+    internal fun requireCapturable() {
+        val side = maxOf(device.widthPx, device.heightPx)
+        if (side > windowSide) {
+            fail(
+                "Cannot capture a ${device.widthPx}x${device.heightPx} px device: the test window was sized to " +
+                    "${windowSide}x$windowSide px when the session started, and captures are cut to it. " +
+                    "Start the session with this device to capture it."
+            )
+        }
     }
 
     internal fun koin(): Koin = KoinPlatform.getKoin()
@@ -581,18 +631,19 @@ class MosaicTestSession internal constructor(
         single<MosaicFileSystem> { QuotaFileSystem(storage.root, storage.filesRoot, resourcesState) }
         single<MosaicRoomDatabase> { database.open() }
         single<MosaicRuntimeObserver> { recorder }
+        single<MosaicEventClock> { MosaicEventClock { clock.delayTimeEvent(it.inWholeMilliseconds) } }
     }
 
     private class TestLifecycle : LifecycleOwner {
-        private val registry = LifecycleRegistry.createUnsafe(this)
-        override val lifecycle: Lifecycle get() = registry
+        override val lifecycle: Lifecycle
+            field = LifecycleRegistry.createUnsafe(this)
 
         fun resume() {
-            registry.currentState = Lifecycle.State.RESUMED
+            lifecycle.currentState = Lifecycle.State.RESUMED
         }
 
         fun stop() {
-            registry.currentState = Lifecycle.State.CREATED
+            lifecycle.currentState = Lifecycle.State.CREATED
         }
     }
 
@@ -601,6 +652,5 @@ class MosaicTestSession internal constructor(
         const val QUIET_MILLIS = 20L
         const val IDLE_MILLIS = 100L
         const val UNTIL_POLL_MILLIS = 20L
-        const val INITIAL_GRAPH_PATH = "/initialGraph"
     }
 }

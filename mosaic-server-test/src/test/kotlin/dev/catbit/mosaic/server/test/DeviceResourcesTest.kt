@@ -195,4 +195,16 @@ class DeviceResourcesTest {
         tap("ping")
         assertTrue("OnSuccess" in fired("ping"))
     }
+
+    @Test
+    fun `a quota too small to start returns from start on the failure screen at once`() {
+        val startedAt = System.currentTimeMillis()
+        mosaicTest(server(), resources = DeviceResources(diskQuotaBytes = 20_000)) {
+            start()
+            assertNull(currentScreen)
+            assertTrue(requests.all.none { it.path == "/initialGraph" })
+        }
+        val real = System.currentTimeMillis() - startedAt
+        assertTrue(real < 10_000, "took $real ms; the idle timeout is 15 000 ms")
+    }
 }

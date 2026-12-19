@@ -3,10 +3,13 @@ package dev.catbit.mosaic.server.test
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.server.builder.data.plainDataBase
 import dev.catbit.mosaic.server.builder.event.builders.data.UpdateData
+import dev.catbit.mosaic.server.builder.event.builders.data.explicitUpdateData
 import dev.catbit.mosaic.server.builder.event.builders.data.incomingUpdateData
+import dev.catbit.mosaic.server.builder.event.builders.event.TriggerEvent
 import dev.catbit.mosaic.server.builder.event.builders.networking.SendNetworkRequest
 import dev.catbit.mosaic.server.builder.event.builders.networking.httpGet
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -74,5 +77,65 @@ class TimelineTest {
         val error = assertFailsWith<AssertionError> { timeline.assertInOrder("start:store", "start:fetch") }
         assertTrue("start:fetch" in error.message!! && "Timeline:" in error.message!!, error.message)
         assertIs<TimelineEntry>(timeline.entries.first())
+    }
+
+    private fun twoButtonsServer() = lambdaServer {
+        graph { graphOf("home") }
+        screen("home") {
+            screenOf("home") {
+                Column(id = "root") {
+                    Button(id = "first", text = "First", events = {
+                        UpdateData(id = "first_save", trigger = EventTriggers.onClick(), updates = { update(plainDataBase(), explicitUpdateData("clicked", "first")) })
+                    })
+                    Button(id = "second", text = "Second", events = {
+                        UpdateData(id = "second_save", trigger = EventTriggers.onClick(), updates = { update(plainDataBase(), explicitUpdateData("clicked", "second")) })
+                    })
+                    Button(id = "silent", text = "Silent")
+                    Button(id = "relay", text = "Relay", events = {
+                        TriggerEvent(id = "relay_first", trigger = EventTriggers.onClick(), eventId = "first_save")
+                    })
+                }
+            }
+        }
+    }
+
+    private fun Timeline.originOf(eventId: String) =
+        entries.filterIsInstance<TimelineEntry.EventStarted>().last { it.eventId == eventId }.origin
+
+    @Test
+    fun `two tiles firing the same trigger are each credited with their own events`() = mosaicTest(twoButtonsServer()) {
+        start()
+        tile("second").click()
+        waitForIdle()
+        tile("first").click()
+        waitForIdle()
+        assertEquals(Origin.Tile("second"), timeline.originOf("second_save"))
+        assertEquals(Origin.Tile("first"), timeline.originOf("first_save"))
+    }
+
+    @Test
+    fun `a tile trigger no event listens to is still recorded`() = mosaicTest(twoButtonsServer()) {
+        start()
+        tile("silent").click()
+        waitForIdle()
+        val entry = timeline.entries.filterIsInstance<TimelineEntry.TileTriggered>().single { it.tileId == "silent" }
+        assertEquals("OnClick", entry.triggerName)
+        timeline.assertInOrder("tile:silent:OnClick")
+    }
+
+    @Test
+    fun `the target a TriggerEvent runs has the screen as its origin`() = mosaicTest(twoButtonsServer()) {
+        start()
+        tile("relay").click()
+        waitForIdle()
+        assertEquals(Origin.Tile("relay"), timeline.originOf("relay_first"))
+        assertEquals(Origin.Screen, timeline.originOf("first_save"))
+    }
+
+    @Test
+    fun `the screen's own events are credited to its root tile`() = mosaicTest(twoButtonsServer()) {
+        start()
+        assertEquals(Origin.Tile("mosaic::root"), timeline.originOf("home::getScreen"))
+        assertEquals(Origin.Event("home::getScreen"), timeline.originOf("home::changeScreenState"))
     }
 }

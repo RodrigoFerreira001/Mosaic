@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
-import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnCountdownTimerTickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTimeTickEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTimeFinishEventTrigger
 import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableList
 import kotlinx.serialization.SerialName
@@ -26,10 +26,13 @@ import kotlinx.serialization.Serializable
  * `tieToScreenLifecycle`), while a cancelled one fires
  * no `OnTimeFinish`.
  *
+ * The waits use the client's `MosaicEventClock` when the host binds one (`mosaic-server-test` binds
+ * its virtual clock); otherwise they are the coroutine `delay`, in real time.
+ *
  * **incomingData consumed:** not used.
  *
  * **Triggers fired:**
- * - `OnCountdownTimerTickEventTrigger` — once per tick, with the remaining amount passed as
+ * - `OnTimeTickEventTrigger` — once per tick, with the remaining amount passed as
  *   incomingData.
  * - `OnTimeFinishEventTrigger` — once, after the last tick. No data is passed downstream.
  *
@@ -38,7 +41,7 @@ import kotlinx.serialization.Serializable
 @Immutable
 @Triggers(
     [
-        OnCountdownTimerTickEventTrigger::class,
+        OnTimeTickEventTrigger::class,
         OnTimeFinishEventTrigger::class,
     ]
 )

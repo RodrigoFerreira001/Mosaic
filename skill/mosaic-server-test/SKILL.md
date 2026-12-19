@@ -24,6 +24,10 @@ Everything below was read from `mosaic-server-test/src/main` and every snippet i
 wins: re-read it. For the DSL that builds the screens see the `mosaic-server` skill; for the client
 runtime the tests exercise see `mosaic` and `mosaic-client`.
 
+A human-readable guide with the same content, every snippet compiled and run, lives in the showroom's
+**Testing** tab (`sample-server/.../screens/testing/`, snippets in
+`sample-server/src/test/.../testing_guide/`).
+
 ---
 
 ## 1. Setup
@@ -111,9 +115,12 @@ fun `checkout places the order and shows the confirmation`() = mosaicTest(checko
 }
 ```
 
-Every request the client makes goes to the session's server, whatever host the URL names: the
-server sees only the method, path, query, headers and body. `/orders` above is the path of
-`https://api.example.com/orders`.
+Every request the client makes goes to the session's server, whatever host the URL names.
+`/orders` above is the path of `https://api.example.com/orders`; the server also receives the host
+(`TestRequest.host`), so two services that share a path are told apart:
+`route("GET", "/orders", host = "cdn.example.com") { ... }` answers only that host (a route without
+`host` answers the rest), and `ktorServer` receives it as the `Host` header, so Ktor's
+`host("cdn.example.com") { ... }` routing works.
 
 ## 4. The API
 
@@ -158,17 +165,17 @@ database, permissions, camera, the runtime observer) always win over it.
 
 | Member | What it does |
 |---|---|
-| `start(waitForIdle = true)` | Mounts the app. Returns once the first screen has loaded and settled, or on the client's failure screen when the initial graph cannot be loaded (offline, server error). |
-| `waitForIdle()` | Waits until nothing runs, no request is pending and nothing changed for a short while, jumping virtual time to each pending wait (latency, transfer, timeout). Fails after `idleTimeoutMillis` of real time listing the events still running and the requests. |
-| `waitUntil(description, timeoutMillis) { condition }` | Polls until `condition` holds, waiting for idle between polls. For what `waitForIdle` cannot see coming (see §7). |
-| `advanceTimeBy(millis)` | Moves virtual time and Compose's frame clock by `millis`; waits due later stay pending. |
+| `start(waitForIdle = true)` | Mounts the app. Returns once the first screen has loaded and settled, or on the client's failure screen as soon as its retry button is enabled, whatever made the app give up starting (offline, server error, a disk quota too small for the client's caches). |
+| `waitForIdle()` | Waits until nothing runs, no request is pending and nothing changed for a short while, jumping virtual time to each pending network wait (latency, transfer, timeout); never to a time event's wait, so a `StartTimeLoop` that never ends does not keep it busy. Fails after `idleTimeoutMillis` of real time listing the events still running and the requests. |
+| `waitUntil(description, timeoutMillis) { condition }` | Polls until `condition` holds, waiting for idle between polls. For what `waitForIdle` cannot see coming, such as work a custom runner does in real time. It does not move virtual time. |
+| `advanceTimeBy(millis)` | Moves virtual time and Compose's frame clock by `millis`, from one pending wait to the next (network and time events), letting the app settle after each, so a countdown's next tick is timed from the previous one. The only way the time events (`StartCountdownTimer`, `StartTimeLoop`) move. Waits due later stay pending. Each wait passed costs about 0.2 s of real time: a 60-tick countdown took 13.5 s. |
 | `clock` | The virtual clock: `clock.now` in virtual milliseconds. |
 | `tile(id)` / `item(tileId, itemId)` | A handle on a tile or on an item of a tile (menu entry, tab, navigation item...). Looked up when a verb runs. |
 | `clickText(text, substring = false)` | Clicks client UI that is not a tile, such as the failure screen's "Try again". |
 | `currentScreen`, `backStack`, `backStack(navigatorId)` | Navigation state: the top screen id of the root navigator, the root stack, a nested navigator's stack. |
 | `back()` | System back on the innermost navigator; returns whether something was popped. |
 | `openDeepLink(link)` | Opens a deep link as the platform would (`"home/tiles"`, `"tiles/Button"`). |
-| `requests` | Every request: `all`, `to(path)`, `toScreen(id)`, `unmatched`, `assertRequested(path, times)`, `assertNotRequested(path)`, `describe()`. Each `RecordedRequest` has `method`, `path`, `query`, `headers`, `bodyText`, `status`, `failure`, `sentAt`, `finishedAt`, `header(name)`, `queryParameter(name)`, `assertHeader`, `assertMosaicHeaders`. |
+| `requests` | Every request: `all`, `to(path)`, `toScreen(id)`, `unmatched`, `assertRequested(path, times)`, `assertNotRequested(path)`, `describe()`. Each `RecordedRequest` has `method`, `host`, `path`, `query`, `headers`, `bodyText`, `status`, `failure`, `sentAt`, `finishedAt`, `header(name)`, `queryParameter(name)`, `assertHeader`, `assertMosaicHeaders`. |
 | `timeline` | Tile triggers, event starts and finishes and event triggers, in order: `entries`, `steps()`, `assertInOrder(...)`, `describe()`. |
 | `network`, `device` | Writable mid-test: the next request uses the new network; a new device re-lays out the app. |
 | `resources` | `diskQuota(bytes)`, `diskUsedBytes`, `grant`/`deny`/`revoke(permission)`, `camera(available, image)`, `connectivity(connected)`. |
@@ -201,7 +208,8 @@ renderers must follow it too to be reachable.
 | `darkMode` | `false` | What `isSystemInDarkTheme()` returns; a `SYSTEM_DEFAULT` color mode resolves to the dark scheme. Sent as `x-mosaic-dark-mode`. |
 | `locale` | `"en-US"` | JVM default locale for the session (date formatting in Compose components) and `x-mosaic-locale`. |
 | `platformName`, `deviceName`, `appVersion` | per preset; `appVersion = null` | `x-mosaic-platform-name`, `x-mosaic-device`, `x-mosaic-app-version`. |
-| `insets` | `Insets.None` | Kept and turned by `rotated()`, **not applied** (§7). |
+| `osVersion`, `timezone`, `extraInfo` | `null` | `x-mosaic-os-version`, `x-mosaic-timezone` (`"<offset>|<id>"`, as the client writes it) and `x-mosaic-extra-info` (`"(key, value), (key, value)"`, as the client writes it). `timezone` (an id like `"America/Sao_Paulo"`, rejected when unknown) also becomes the JVM default time zone for the session. `null` keeps what the JVM running the test reports. |
+| `insets` | `Insets.None` | Safe-area insets in dp, given to the app as window insets: `top` is the status bar, `bottom`/`start`/`end` the navigation bar, all four the system bars; the IME, cutout and waterfall insets stay zero. Turned by `rotated()`; no header carries them. |
 
 `rotated()` swaps width and height and turns the insets; `session.rotate()` uses it. Presets:
 `phone()` (412x915, density 2, `"Android"`), `tablet()` (1280x800, density 2, `"Android"`),
@@ -212,7 +220,9 @@ renderers must follow it too to be reachable.
 (`ConnectException`, the server never sees it), `failureRate` 0.0–1.0 (`IOException`, connection
 reset) drawn from `seed`. `transferMillis(bytes)` gives the virtual time a body takes. A total above
 the request's timeout (its `TimeoutsSchema`, or the client's 20 s default) fails with
-`HttpRequestTimeoutException` without reaching the server.
+`HttpRequestTimeoutException` when the timeout passes: before the server sees the request if latency
+and the request body alone exceed it, otherwise after the server answered, while the response body
+is still arriving.
 
 **`DeviceResources`** — the session starts with it; `session.resources` changes it while the app runs:
 
@@ -224,7 +234,9 @@ the request's timeout (its `TimeoutsSchema`, or the client's 20 s default) fails
 | `connectivity` | `true` | `connectivity(connected)` | `false`: every request fails as a refused connection, `CheckIfHasInternetConnection` included, whatever the `NetworkProfile`. |
 
 **`VirtualClock`** (`session.clock`) — `now` (virtual ms since the session started), `pendingWaits`
-(waits not yet due), `delay(millis)` (suspends in virtual time).
+(waits not yet due, network and time events), `delay(millis)` (suspends in virtual time, as a network
+wait). The session binds it as the client's `MosaicEventClock`, the clock `StartCountdownTimer` and
+`StartTimeLoop` wait on.
 
 ### Timeline entries
 
@@ -238,17 +250,19 @@ the request's timeout (its `TimeoutsSchema`, or the client's 20 s default) fails
 | `TimelineEntry.TriggerFired` | `screenId`, `at`, `eventId`, `trigger`, `triggerName` |
 
 `at` is virtual time. `origin` says who started the event: `Origin.Event(parentId)` for a child of a
-running event, `Origin.Tile(tileId)` when a tile on the screen fired the event's trigger,
-`Origin.Screen` otherwise (lifecycle triggers such as `OnDisplay`, events the framework starts). The
-tile is the **last** one on that screen that fired the same trigger: two tiles firing `OnClick` are
-told apart by order, not by ownership. `timeline.startedEventIds` lists the ids of started events.
+running event, `Origin.Tile(tileId)` for one of a tile's own events, started by the trigger that tile fired (the
+client reports the tile, so two tiles firing `OnClick` are told apart; the screen's lifecycle
+triggers, `OnDisplay` included, come from its root tile `mosaic::root`), and `Origin.Screen` for an
+event run inline that is not a child of the event running it, such as the target of a
+`TriggerEvent`. Every trigger a tile fires is recorded, whether or not an event listens, so the
+root's `OnScreenStart`, `OnResume`, `OnPause` and `OnScreenStop` are always there. `timeline.startedEventIds` lists the ids of started events.
 
 ### Your own server adapter
 
 `ktorServer` and `lambdaServer` implement `MosaicTestServer`: `suspend fun handle(request:
 TestRequest): TestResponse` plus `close()`. A backend that is neither (Spring, a recorded fixture)
-implements it directly. `TestRequest` has `method`, `path` (relative to the client's base URL,
-starting with `/`), `query`, `headers` (lower-case names), `body`, `bodyText`, `header(name)`,
+implements it directly. `TestRequest` has `method`, `host` (the URL's host, `mosaic.test` for the
+client's own requests), `path` (relative to the client's base URL, starting with `/`), `query`, `headers` (lower-case names), `body`, `bodyText`, `header(name)`,
 `queryParameter(name)`. Answer with `TestResponse(status, body, contentType, headers)` or
 `TestResponse.json(text)`; return `TestResponse.unmatched(request)` (404, `matched = false`) for what
 you do not handle, and the session lists it in `requests.unmatched`. `handle` runs on the client's
@@ -260,13 +274,14 @@ IO threads, possibly concurrently.
 
 | Step | Entry |
 |---|---|
-| `tile:<tileId>:<Trigger>` | a tile interaction fired `<Trigger>` and matched at least one of its events |
+| `tile:<tileId>:<Trigger>` | a tile interaction fired `<Trigger>`, whether or not one of its events listens to it |
 | `start:<eventId>` | the event started |
 | `trigger:<eventId>:<Trigger>` | the running event fired `<Trigger>`, whether or not a child listens |
 | `end:<eventId>` | the event finished (only with `steps(includeFinished = true)`) |
 
 Trigger names drop the `EventTrigger` suffix (`OnClick`, `OnSuccess`). Give the events you assert
-on an explicit `id`; generated ids are random.
+on an explicit `id`; generated ids are random. The default `GetScreen` and `ChangeScreenState` of a
+graph entry have fixed ids: `"<screenId>::getScreen"` and `"<screenId>::changeScreenState"`.
 
 ## 5. Recipes
 
@@ -350,8 +365,8 @@ fun `a dark tablet in Portuguese, turned to portrait`() = mosaicTest(
 }
 ```
 
-Presets: `phone()` 412x915 dp (compact), `tablet()` 1280x800 dp (expanded, landscape), `desktop()`
-1440x900 dp. `widthClass`/`heightClass` follow Material's breakpoints, so `AdaptiveVisibility` and
+Presets: `phone()` 412x915 dp (compact width), `tablet()` 1280x800 dp (large width, landscape),
+`desktop()` 1440x900 dp (large width). `widthClass`/`heightClass` follow Material's breakpoints, so `AdaptiveVisibility` and
 adaptive layouts react as on a device of that size.
 
 ### Resources
@@ -488,9 +503,11 @@ fun `every screen and the graph are valid`() {
   screen. Each graph entry nested in a navigation tile is a screen of its own (its initial and
   failure content too), and content an event carries (`AddTiles`, `ReplaceTiles`…) is not counted.
 - `assertValidEventChains(serializer, registry, allowed)` — an event waiting for a trigger its parent
-  never fires, according to the `@Triggers` registry. Not checked: entries of `RunEvents`/
-  `RunCancellableEvents`, events a `TriggerEvent` targets, the screen's own events, a nested entry's
-  `initialEvents`/`failureEvents`, and nodes the registry does not know. `allowed` accepts a chain
+  never fires, according to the `@Triggers` registry. The screen's own events and a nested entry's
+  `initialEvents`/`failureEvents` are checked against the triggers a screen fires:
+  `OnDisplay`, `OnScreenStart`, `OnScreenStop`, `OnResume`, `OnPause` and `OnSystemBroadcast`. Not
+  checked: entries of `RunEvents`/`RunCancellableEvents`, events a `TriggerEvent` targets, and nodes
+  the registry does not know. `allowed` accepts a chain
   wired on purpose (a demo showing that `OnFailure` never comes).
 - `assertValid(serializer, registry, allowedChains)` — all three.
 - `tree(serializer, registry)` — the schema tree (`node(id)`, `tile<T>(id)`, `event<T>(id)`,
@@ -828,38 +845,34 @@ koinModule, providers)` draws inside `MaterialTheme` on a white box with 8 dp of
   its screen request is still pending; its content appears only after the request completes.
 - **Give asserted events an `id`.** `timeline` steps and `requests` use ids; generated ones change
   every run.
-- **Wire names differ from DSL names**: `SimpleText` is `Text` on the wire, which is what
-  `SchemaNode.type` and error paths show.
 - **`TriggerEvent` runs its target inline whatever the target's trigger**, and `RunEvents`/
   `RunCancellableEvents` run their whole list: that is why the chain check skips them.
-- **The screen cache counts against the disk quota.** A tiny `diskQuota` can make the client fail to
-  cache a screen, and the screen then fails to load.
+- **A tight disk quota from the start.** The client's caches count against `diskQuota`. With
+  20 000 bytes from the start, the client shows its failure screen right after `/version` and never
+  asks for `/initialGraph`; `start()` returns there, with `currentScreen` null. 40 000 bytes was
+  enough. To test a full disk on a running app, set the quota with `resources.diskQuota(bytes)` after
+  `start()`.
 - **Offline start**: `start()` returns on the failure screen (no `currentScreen`); press its retry
   with `clickText("Try again")` after restoring the network.
 
 ## 7. Limitations (read in the code, as of this version)
 
-- **Time events run in real time.** `StartCountdownTimer` and `StartTimeLoop` wait with a real
-  `delay` in a job of their own, so their ticks arrive after the app looks idle: use
-  `waitUntil("the countdown to finish") { "trigger:<id>:OnTimeFinish" in timeline.steps() }`.
 - **Ktor server timeouts are real.** `ktorServer` answers through `ktor-server-test-host`; anything
   the module itself waits for (a `delay` in a route) takes real time. The client's
   `TimeoutsSchema` and the simulated network are virtual.
-- **Insets are not applied.** Compose for desktop gives the app window no insets, so layout always
-  sees none; `DeviceProfile.insets` is kept and rotates, but has no effect, and no header carries it.
 - **Platform headers come from the profile, not from the client.** The session rewrites
   `x-mosaic-platform-name`, `-device`, `-screen-size`, `-screen-density`, `-locale` and `-dark-mode`
-  from the `DeviceProfile` on every request. The JVM client's own readings would be wrong in a test
-  (headless it reports the screen as `unknown`, and its dark mode and device name readings always
-  give `false` and `Unknown JVM Device`), so a test never sees them. `x-mosaic-os-version`,
-  `-extra-info` and `-timezone` are the host's.
+  from the `DeviceProfile` on every request, so a test never sees the host's readings (headless,
+  the JVM client reports the screen as `unknown`, and its device name and dark mode are the host
+  machine's). `x-mosaic-os-version`, `-extra-info` and `-timezone` come from the profile when it
+  sets `osVersion`, `extraInfo` and `timezone`, and are the host's otherwise.
 - **Items without a tag.** `ButtonGroup` items (Material 3's `clickableItem`/`toggleableItem` take no
   `modifier`) and `RichText` link spans (text ranges, not nodes) have no `itemTestTag`: find them by
   text (`clickText`) or click the tile.
-- **The screen tile's own triggers are not in the registry.** The client's `ScreenTileSchema`
-  declares only `OnSystemBroadcast` in `@Triggers` while its renderer also fires `OnDisplay`,
-  `OnScreenStart`, `OnScreenStop`, `OnResume` and `OnPause`, and it is not part of
-  `BuiltInTriggerRegistry`; this is why screen-level events are not chain-checked.
-- **Tile attribution is by trigger.** `Origin.Tile` credits an event to the last tile on the screen
-  that fired the same trigger; the client does not report which tile owned the event.
+- **Capturing a device larger than every preset, assigned after start.** The test window is a
+  square sized when the session starts, for the starting device and every preset (rotated or not),
+  so switching among `phone()`, `tablet()` and `desktop()` works fully. A larger custom device
+  assigned later grows the window, so layout and interactions follow it, but Compose cuts captures
+  to the starting size: `capture()`, `tile(id).capture()` and the goldens fail saying so. Start the
+  session with that device to capture it.
 - **One session at a time.** Sessions are serialized across the JVM; parallel test classes queue.

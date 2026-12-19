@@ -750,7 +750,6 @@ fun TileSchemaBuilderScope.ShowroomDetail(
 }
 
 private val wireNameOverrides = mapOf(
-    "SimpleText" to "Text",
     "ScrollColumnTile" to "ScrollColumn",
     "ScrollRowTile" to "ScrollRow",
     "ScrollPagerTile" to "ScrollPager",

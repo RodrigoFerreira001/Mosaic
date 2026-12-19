@@ -36,7 +36,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * it in a `SelectionContainer` to make the text selectable.
  */
 @Serializable
-@SerialName("Text")
+@SerialName("SimpleText")
 @Immutable
 @Triggers([])
 data class SimpleTextTileSchema(

@@ -113,6 +113,8 @@ commonMain.dependencies {
 
 `mosaic-client` targets Android, iOS (`iosArm64`/`iosSimulatorArm64`), Desktop (`jvm`) and Web (`wasmJs`) — pick whichever of those your Compose Multiplatform module already targets, nothing extra to configure per-platform. `mavenCentral()` needs to be in your `dependencyResolutionManagement`/`repositories` block, same as any other Central-hosted dependency.
 
+`mosaic-client` exposes the libraries that appear in its public API as `api` dependencies, so they come with it: Koin core (`additionalKoinModule`), Material 3 (the color schemes, typography and shapes `MosaicApplication` takes), Compose resources (`drawableResources`) and FileKit core (`PlatformFile`). Koin's Compose and ViewModel artifacts are not among them: add them yourself if your own code uses them.
+
 ## Web as a PWA (optional)
 
 A Mosaic web app (the `wasmJs` target) is a plain web app by default. The `dev.catbit.mosaic.pwa` Gradle plugin turns its distribution into a [Progressive Web App](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps) when you ask for it, so the app can be installed and its shell opens offline. Screens and data are still cached by Mosaic itself.
@@ -217,7 +219,7 @@ fun `checkout places the order and shows the confirmation`() = mosaicTest(checko
 }
 ```
 
-It also validates a screen with no client at all: `Screen(id = "home") { ... }.assertValid()` checks the JSON round trip, duplicate ids and events waiting for a trigger their parent never fires. Screenshots compare against goldens recorded with `MOSAIC_RECORD=true ./gradlew test`. The full API, recipes (offline, 3G, tablets, full disk, process death, goldens) and known limitations are in [`skill/mosaic-server-test/SKILL.md`](skill/mosaic-server-test/SKILL.md); `sample-server`'s tests use it for a home → detail → demo → back flow on Wi-Fi, 3G and offline.
+It also validates a screen with no client at all: `Screen(id = "home") { ... }.assertValid()` checks the JSON round trip, duplicate ids and events waiting for a trigger their parent never fires. Screenshots compare against goldens recorded with `MOSAIC_RECORD=true ./gradlew test`. The full API, recipes (offline, 3G, tablets, full disk, process death, goldens) and known limitations are in [`skill/mosaic-server-test/SKILL.md`](skill/mosaic-server-test/SKILL.md) and, as a guide with every snippet compiled and run, in the showroom's [Testing](https://rodrigoferreira001.github.io/Mosaic/showroom/#home/testing) tab; `sample-server`'s tests use it for a home → detail → demo → back flow on Wi-Fi, 3G and offline.
 
 ## A screen, in the DSL
 

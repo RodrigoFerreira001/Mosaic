@@ -12,6 +12,7 @@ Fluxo de trabalho: cada item abaixo é uma change do OpenSpec (`openspec/`). `op
 | `animation-tiles` | Tiles `AnimatedTransform`, `AnimatedVisibility`, `AnimatedContent`; events `PlayAnimation`, `PauseAnimation`, `ResumeAnimation`, `StopAnimation`, `SeekAnimation`; triggers `OnAnimationStart/End/Repeat/Cancel`; helpers `pulse()`, `spin()`, `shake()`, `fadeThrough()`. Contagens: 89 tiles e 74 events. |
 | `animate-size` | Campo `animateSize` (spec) em `AnimatedVisibility` e `AnimatedContent`: o tamanho medido anima e empurra os tiles vizinhos. Vertical, ancorado no topo, com clip. |
 | `mosaic-server-test` | Módulo JVM de testes de backend: o `mosaic-client` real offscreen contra o servidor em memória, perfis de device/rede/recursos em tempo virtual, timeline, goldens e validadores sem client. Também: `MosaicRuntimeObserver`, test tags em todos os renderers (Regra 12) e a skill `skill/mosaic-server-test/`. Specs `server-test-session`, `test-device-profile`, `test-device-resources`, `test-network-profile`, `test-screenshots`, `test-server-assertions`. Detalhes na seção abaixo. |
+| `showroom-testing` | Aba Testing no showroom: 16 páginas de guia do `mosaic-server-test` com snippets compilados de testes reais. Junto, correções no framework achadas ao escrevê-la: tempo virtual para timers (`MosaicEventClock`), insets do device, nomes de wire normalizados, origem por tile e triggers sem ouvinte na timeline, ids fixos do `GetScreen` default, host da URL, tela de falha em `start()`, headers `osVersion`/`timezone`/`extraInfo`. |
 
 Versão do projeto: **2.0.1**. Não subir sem pedido explícito.
 
@@ -29,7 +30,7 @@ O que é: módulo JVM `mosaic-server-test`, `testImplementation` do backend, que
 
 Decisões que não estão óbvias no código:
 
-- **Tempo virtual**: `VirtualClock` só governa a rede simulada (latência, banda em blocos, `TimeoutsSchema`); o `waitForIdle` pula de uma espera pendente para a próxima. Coisas que usam `delay` real (o atraso de 1 s antes do grafo inicial, `StartCountdownTimer`, `StartTimeLoop`, rotas do Ktor) levam tempo real: por isso existe `waitUntil`.
+- **Tempo virtual**: `VirtualClock` governa a rede simulada (latência, banda em blocos, `TimeoutsSchema`) e, desde 2026-12-19, `StartCountdownTimer`/`StartTimeLoop`, via o binding `MosaicEventClock` do client. O `waitForIdle` pula só as esperas de rede; as dos timers andam só com `advanceTimeBy`, que caminha de espera em espera assentando o app (~0,2 s real por espera). Ainda levam tempo real: o atraso de 1 s antes do grafo inicial e as rotas do Ktor; para isso existe `waitUntil`.
 - **Ociosidade**: sem eventos rodando (vindos do `MosaicRuntimeObserver`), sem request pendente, e nada mudou por 100 ms; teto de tempo real `idleTimeoutMillis` (15 s) que falha listando eventos e requests.
 - **Headers de plataforma** vêm do `DeviceProfile`: o transporte reescreve os `x-mosaic-*` de tela, densidade, plataforma, device, locale e dark mode em cada request.
 - **Sessões serializadas** na JVM por um lock global; `close()` manda o app para o background antes de desmontar (evita evento rodando depois do `stopKoin`).
@@ -38,20 +39,34 @@ Decisões que não estão óbvias no código:
 
 Achados (reportados, não contornados):
 
-- `Platform.device` e `Platform.darkMode` no JVM usam `Runtime.exec` com o comando inteiro como programa: sempre "Unknown JVM Device" e `false`. Não corrigido.
-- `ScreenTileSchema` declara só `OnSystemBroadcast` em `@Triggers`, mas o renderer dispara `OnDisplay`, `OnScreenStart`, `OnScreenStop`, `OnResume` e `OnPause`, e o schema não está no `BuiltInTriggerRegistry`. Não corrigido; por isso o validador não checa eventos da tela.
+- `Platform.device` e `Platform.darkMode` no JVM usavam `Runtime.exec` com o comando inteiro como programa: sempre "Unknown JVM Device" e `false`. Corrigido (2026-12-18): `ProcessBuilder` com os argumentos separados; `PlatformJvmTest` compara com `sysctl`/`defaults` no macOS.
+- `ScreenTileSchema` declara só `OnSystemBroadcast` em `@Triggers`, mas o renderer dispara `OnDisplay`, `OnScreenStart`, `OnScreenStop`, `OnResume` e `OnPause`, e o schema não está no `BuiltInTriggerRegistry`. Corrigido (2026-12-18): `@Triggers` completo e `@SerialName("Screen")`; o `mosaic-client` aplica o `mosaic-ksp` a si mesmo e gera `ClientTriggerRegistry`, que o `assertValidEventChains` usa para checar os eventos da tela e os `initialEvents`/`failureEvents` de uma entry aninhada.
+- Nomes de wire normalizados para o nome da DSL (2026-12-19), só nos nós de topo: tile `SimpleText` (era `"Text"`), trigger `OnSelect` (era `"OnSelected"`) e `OnTimeTick` (classe e wire eram `OnCountdownTimerTick`; a factory já era `onTimeTick()`). Os ~200 subtipos internos (`"solid_color"`, `"fadeIn"`…) ficaram como estão, por decisão do Rodrigo. Quebra o wire com clientes 2.0.1 publicados.
+- `ScreenTileSchema` segue interno: não aparece em docs públicas nem no showroom; o `ClientTriggerRegistry` gerado é `public` só porque o `mosaic-server-test`, outro módulo, o lê.
 - `CancelEvents` disparava `OnFailure` sem declarar em `@Triggers` (KDoc e catálogo já diziam). Corrigido.
 - Showroom: demos duplicadas na mesma página (`DockedSearchBar`, `ExpandedFullScreenSearchBar`, `NavigateUp` com dois navigators `nul_nav`) e um ramo `inline()` morto no reset do `UploadFile`. Corrigidos e vistos no Wasm em 1440x900 e 390x844.
-- O cache de telas no Room conta contra a cota de disco: uma cota pequena faz a tela falhar ao carregar.
-- Insets não se aplicam no Desktop; itens de `ButtonGroup` e links de `RichText` não têm tag (exceções da Regra 12).
+- Insets: corrigido (2026-12-18). A sessão roda num `SkikoComposeUiTest` construído com um `PlatformWindowInsets` (API interna do Compose, `@InternalComposeUiApi`/`@InternalTestApi`) que lê `DeviceProfile.insets`: topo = status bar, base/início/fim = navigation bar, os quatro = system bars; segue a troca de device e o `rotate()`. Ao subir o Compose, rever esse construtor.
+- Pitfalls que eram limitações do framework, corrigidos no Mosaic em 2026-12-19 (aprovados pelo Rodrigo; o comportamento visível de um app não muda):
+  - **Origem por tile**: o client informa o tile dono de cada evento (`EventSchemaHolderUIEvent.originTileId` → `EventManager.runEvents(originTileId)` → `MosaicRuntimeObserver.onEventStarted(screenId, event, originTileId)`, sobrecarga com default). Antes a timeline creditava ao último tile que disparou o mesmo trigger. Os eventos da própria tela vêm do tile raiz `mosaic::root`; `Origin.Screen` só sobra para um evento rodado inline que não é filho de quem o roda (alvo de `TriggerEvent`).
+  - **Trigger sem ouvinte**: `TileRenderingScope.triggerEvent` emite o `EventSchemaHolderUIEvent` sempre (com `trigger`, e `events` possivelmente vazio); o holder só roda eventos se houver algum, mas o observer sempre ouve. A timeline agora mostra todo `OnScreenStart`/`OnResume`/`OnPause`/`OnScreenStop` do `mosaic::root`, inclusive a troca da tela de carregamento pela de conteúdo (Pause, ScreenStop, Display, ScreenStart, Resume no meio do start de uma tela).
+  - **Ids fixos** no `GetScreen`/`ChangeScreenState` default de `entry` (raiz e `NestedNavigationGraph`): `"<screenId>::getScreen"` e `"<screenId>::changeScreenState"`.
+  - **Host da URL**: `RecordedRequest.host`/`TestRequest.host`; `lambdaServer.route(method, path, host)`; o `ktorServer` repassa o `Host`, então `host(...)` do Ktor funciona. Os requests do próprio client têm host `mosaic.test`.
+  - **Tela de falha em `start()`**: `MosaicApplication` marca a tela de falha com `APP_FAILURE_TEST_TAG` e o botão com `APP_FAILURE_RETRY_TEST_TAG` (`TileTestTags.kt`); `start()`/`killAndRestore()` param quando o botão habilitado aparece, qualquer que seja a causa (cota de 20 000 bytes incluída).
+  - **Headers do host**: `DeviceProfile.osVersion`, `timezone` (vira também o fuso padrão da JVM na sessão; id desconhecido é rejeitado) e `extraInfo` escrevem `x-mosaic-os-version`, `x-mosaic-timezone` (`"<offset>|<id>"`) e `x-mosaic-extra-info` (`"(k, v), (k, v)"`); `null` mantém o valor da JVM.
+- Itens de `ButtonGroup` e links de `RichText` não têm tag (exceções da Regra 12).
 - Telas de detalhe do sample chamadas sem `?event=` respondem 500 (o app sempre manda o parâmetro).
 - Os renderers customizados do sample (`CodeViewer`, `AdaptiveNavigation`) não tinham test tags (Regra 12). Corrigido, com teste no `SampleFlowTest`.
 - No layout de rail (janela larga) o `AdaptiveNavigation` do sample não aplicava `style` nem `visibility`: o `Row` raiz não recebia o `outerModifier` que os outros dois layouts recebem. Corrigido (2026-12-18), visto no Wasm em 1440x900 e 390x844.
 - Os templates de Holder do `AGENTS.md` usavam `override fun get()`, mas o contrato real é `getTileSchema()`/`getEventSchema()` (com `immutableMapTo`). Corrigido; os holders do `CustomComponentsSnippetsTest` seguem o template e compilam.
 
-## Futuro: tópico "Testing" no showroom
+## Tópico "Testing" no showroom (`showroom-testing`, arquivada em 2026-12-19)
 
-Pedido do mantenedor (2026-12-17): uma entrada nova no navrail do showroom, no nível de Tiles/Events/Mechanisms, só sobre testes. É complexa e vira uma change própria (`showroom-testing`, no `ROADMAD.md`), depois de `mosaic-server-test`; a skill `skill/mosaic-server-test/` é o ponto de partida do conteúdo. Precisa cobrir o `mosaic-server-test` e as test tags: todo tile leva `testTag(id)` e todo item com id leva `itemTestTag(tileId, itemId)` (Regra 12 do `AGENTS.md`), com as exceções de `ButtonGroup` (itens sem `modifier` no M3) e `RichText` (links são trechos de texto).
+Aba **Testing** no navrail do showroom (`HomeEntries.Testing`), com 16 páginas de guia em `sample-server/.../screens/testing/` (hub com grupos Start here, Driving the app, The simulated device, Observing, Without the app, Extending). Não roda teste nenhum no app: cada snippet de código das páginas é uma região `// region <página>/<nome>` de um teste real em `sample-server/src/test/.../testing_guide/` (ou do `CustomComponentsSnippetsTest` do `mosaic-server-test`, que precisa do plugin do Compose), copiada para `TestingSnippets.kt` por `python3 sample-server/tools/generate_testing_snippets.py`. O `TestingGuideSnippetsSyncTest` falha se uma região mudar sem regenerar, se um snippet ficar sem página ou se o setup divergir do README. Saídas mostradas (`TestingOutputs.kt`) são asseridas pelos testes. Ao mudar a API do `mosaic-server-test`: ajustar o teste da região, regenerar e reler a página.
+
+- O cache de telas e o banco contam contra a cota de disco: com 20 000 bytes desde o início o app mostra a tela de falha logo após `/version`, e desde 2026-12-19 `start()` volta nela; 40 000 já basta. Documentado em Pitfalls.
+- Corrigido (2026-12-18): a janela de teste nasce com o maior lado entre o device inicial e os presets, e cresce (`ComposeScene.size`) para um device maior atribuído depois. A surface de captura do Compose não cresce, então `capture()`/goldens de um device maior que a janela inicial falham com mensagem clara.
+- Corrigido (2026-12-18): `koin-core`, `filekit-core`, `material3` e `components-resources` são `api` no `mosaic-client` (aparecem em `MosaicApplication`, `PlatformFile` do `MosaicFileSystem`, `DrawableResourcesHolder`).
+- Corrigido (2026-12-18): `koin-core`, `material3` e `components-resources` são `api` no `mosaic-server-test` (aparecem em `additionalKoinModule`/`koinModule`, `themeColor` e `drawableResources`/`drawables`).
 
 ## Próxima change: `kover-coverage`
 
@@ -79,7 +94,7 @@ Plugin `org.jetbrains.kotlinx.kover` (conferir a versão na fonte oficial) em `m
 ## Armadilhas já pagas
 
 - **Deadlock em teste com compose ui-test**: com `mainClock.autoAdvance = false`, `runBlocking { channel.broadcast(...) }` na thread de teste trava (o `MutableSharedFlow` sem buffer suspende o `emit` até o coletor receber, e o coletor só roda quando essa mesma thread avança o relógio). Dispare o broadcast de outra thread (`CoroutineScope(Dispatchers.Default).launch { ... }`) e espere um instante.
-- `onEvent` recebe eventos com lista vazia (`EventSchemaHolderUIEvent(events=[])`) mesmo sem filhos; filtre antes de afirmar.
+- `onEvent` recebe `EventSchemaHolderUIEvent` a cada trigger de um tile, com `events` vazio quando nenhum evento ouve; filtre antes de afirmar.
 - `./gradlew ... -q | grep` que não imprime nada **não prova** que os testes passaram: confira os XMLs em `build/test-results/`.
 - zsh: globs sem aspas (`--include=*.kt`) falham; no macOS `sed -i ''`.
 - O log do showroom de uma transição mostra só o último trigger; `cancel` seguido de `start` é invisível. Para observar cancelamento, use uma linha própria ("Cancelled: yes").

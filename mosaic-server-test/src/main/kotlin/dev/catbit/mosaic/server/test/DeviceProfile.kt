@@ -6,6 +6,7 @@ import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_EXPANDED_L
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_EXTRA_LARGE_LOWER_BOUND
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_LARGE_LOWER_BOUND
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_MEDIUM_LOWER_BOUND
+import java.time.ZoneId
 
 /**
  * The simulated device a session runs the client on. Every field is applied to the running client:
@@ -21,9 +22,15 @@ import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_MEDIUM_LOW
  * - [platformName], [deviceName] and [appVersion] are sent in the `x-mosaic-platform-name`,
  *   `x-mosaic-device` and `x-mosaic-app-version` headers; screen size, density and dark mode
  *   headers follow the fields above.
- * - [insets] are not applied: Compose for desktop has no public way to give the app window insets,
- *   so layout always sees none, and no `x-mosaic-*` header carries them. They are kept on the
- *   profile and turn with [rotated].
+ * - [insets] become the app's window insets: [Insets.top] is the status bar, [Insets.bottom],
+ *   [Insets.start] and [Insets.end] the navigation bar, all four the system bars (what a tile's
+ *   `windowInsets` style reads). The IME, cutout and waterfall insets
+ *   stay zero, and no `x-mosaic-*` header carries them. They turn with [rotated].
+ * - [osVersion], [timezone] and [extraInfo] are sent in `x-mosaic-os-version`, `x-mosaic-timezone`
+ *   (`"<offset>|<id>"`, the offset at the moment of the request, as the client writes it) and
+ *   `x-mosaic-extra-info` (`"(key, value), (key, value)"`, as the client writes it). [timezone] also
+ *   becomes the JVM default time zone for the session. Each one left `null` keeps what the JVM
+ *   running the test reports.
  *
  * Start from [phone], [tablet] or [desktop] and override with `copy`.
  */
@@ -37,10 +44,14 @@ data class DeviceProfile(
     val platformName: String,
     val deviceName: String,
     val appVersion: String? = null,
-    val insets: Insets = Insets.None
+    val insets: Insets = Insets.None,
+    val osVersion: String? = null,
+    val timezone: String? = null,
+    val extraInfo: Map<String, String>? = null
 ) {
     init {
         require(widthDp > 0 && heightDp > 0) { "The screen size must be positive" }
+        timezone?.let { id -> require(runCatching { ZoneId.of(id) }.isSuccess) { "Unknown time zone id: $id" } }
         require(density > 0f) { "density must be positive" }
         require(fontScale > 0f) { "fontScale must be positive" }
     }
@@ -104,7 +115,7 @@ data class DeviceProfile(
             insets = Insets(top = 24, bottom = 48)
         )
 
-        /** 1280 x 800 dp at density 2, Android, landscape (expanded width). */
+        /** 1280 x 800 dp at density 2, Android, landscape (large width, medium height). */
         fun tablet() = DeviceProfile(
             widthDp = 1280, heightDp = 800, density = 2f,
             platformName = "Android", deviceName = "Mosaic test tablet",

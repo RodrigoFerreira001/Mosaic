@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.docs
 
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.testing.testingHubGroups
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.DocEntry
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.DocExample
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.DocGroup
@@ -85,4 +86,4 @@ val mechanismHubGroups: List<DocHubGroup> = mechanismGroups.map { group ->
 }
 
 val docPagesById: Map<String, DocPage> =
-    (styleHubGroups + mechanismHubGroups).flatMap { it.pages }.associateBy { it.id }
+    (styleHubGroups + mechanismHubGroups + testingHubGroups).flatMap { it.pages }.associateBy { it.id }

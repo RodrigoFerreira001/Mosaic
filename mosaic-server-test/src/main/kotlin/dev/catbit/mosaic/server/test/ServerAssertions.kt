@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.server.test
 
 import dev.catbit.mosaic.core.data.responses.graph.GraphResponse
+import dev.catbit.mosaic.client.triggers.ClientTriggerRegistry
 import dev.catbit.mosaic.core.data.responses.screen.ScreenResponse
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
@@ -153,10 +154,11 @@ fun ScreenResponse.assertNoDuplicateIds(
  *
  * Not checked, because the client runs them without matching their trigger: the entries of
  * `RunEvents` and `RunCancellableEvents` (their list is the payload they run), and events that a
- * `TriggerEvent` of the same screen targets by id. The screen's own events, and a nested graph
- * entry's `initialEvents`/`failureEvents`, are not checked either: the screen tile lives in the
- * client and is not in the registry. Only events in their parent's `events` list are checked, and
- * nodes the registry does not know are skipped; pass a registry with your schemas to cover them.
+ * `TriggerEvent` of the same screen targets by id. The screen's own `events`, and a nested graph
+ * entry's `initialEvents`/`failureEvents`, are checked against the triggers a screen fires:
+ * `OnDisplay`, `OnScreenStart`, `OnScreenStop`, `OnResume`, `OnPause` and `OnSystemBroadcast`. Only events in their parent's `events`
+ * list are checked, and nodes the registry does not know are skipped; pass a registry with your
+ * schemas to cover them.
  *
  * @param allowed accepts an event that waits for a trigger its parent never fires on purpose, a demo
  * showing that `OnFailure` never comes, for instance. It receives the event, whose `parent` is set.
@@ -171,12 +173,15 @@ fun ScreenResponse.assertValidEventChains(
         .filter { it.type == TRIGGER_EVENT }
         .mapNotNull { it.json["eventId"]?.jsonPrimitive?.contentOrNull }
         .toSet()
+    val screenTriggers = ClientTriggerRegistry[SCREEN_NODE]?.fired?.map { it.trigger }.orEmpty()
     val problems = tree.events.mapNotNull { event ->
-        val parent = event.parent ?: return@mapNotNull null
         val trigger = event.trigger ?: return@mapNotNull null
+        if (event.id in targetedByTriggerEvent) return@mapNotNull null
+        val parent = event.parent ?: return@mapNotNull if (SCREEN_EVENT.matches(event.field) && trigger !in screenTriggers && !allowed(event)) {
+            "  ${event.type} '${event.id}' waits for $trigger, which the screen never fires (it fires $screenTriggers)\n    at ${event.path}"
+        } else null
         if (!DIRECT_EVENT.matches(event.field)) return@mapNotNull null
         if (parent.type in PAYLOAD_RUNNERS) return@mapNotNull null
-        if (event.id in targetedByTriggerEvent) return@mapNotNull null
         val fired = registry[parent.type]?.fired?.map { it.trigger } ?: return@mapNotNull null
         if (trigger in fired || allowed(event)) null
         else "  ${event.type} '${event.id}' waits for $trigger, which ${parent.type} '${parent.id}' never fires " +
@@ -201,6 +206,8 @@ fun ScreenResponse.assertValid(
 
 private const val TRIGGER_EVENT = "TriggerEvent"
 private val DIRECT_EVENT = Regex("""events\[\d+]""")
+private val SCREEN_EVENT = Regex("""(events|initialEvents|failureEvents)\[\d+]""")
+private const val SCREEN_NODE = "Screen"
 private val PAYLOAD_RUNNERS = setOf("RunEvents", "RunCancellableEvents")
 
 private fun <T> encode(value: T, strategy: KSerializer<T>, serializer: MosaicSerializer, what: String): JsonElement =

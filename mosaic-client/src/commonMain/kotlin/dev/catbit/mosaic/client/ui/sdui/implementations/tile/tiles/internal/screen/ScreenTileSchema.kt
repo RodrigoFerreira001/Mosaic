@@ -7,6 +7,11 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKey
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKind
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDisplayEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPauseEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnResumeEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnScreenStartEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnScreenStopEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSystemBroadcastEventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
@@ -16,13 +21,37 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+/**
+ * The root tile of every screen the client shows, built by the client itself (never sent by a
+ * server): its tiles and events are the screen's `tiles`/`events` while it displays, and the graph
+ * entry's `initialTiles`/`initialEvents` or `failureTiles`/`failureEvents` while it loads or after it
+ * failed. Its id is `mosaic::root`.
+ *
+ * Triggers fired, read in `ScreenTileRenderer`:
+ * - `OnDisplayEventTrigger` — when the screen enters composition and again each time its [state]
+ *   changes, so once for the initial content and once for the displayed (or failure) content.
+ * - `OnScreenStartEventTrigger` / `OnScreenStopEventTrigger` — when the screen's lifecycle starts and
+ *   stops (the app comes to the foreground or goes to the background), and around each [state] change.
+ * - `OnResumeEventTrigger` / `OnPauseEventTrigger` — when the lifecycle resumes and pauses, and around
+ *   each [state] change.
+ * - `OnSystemBroadcastEventTrigger` — when a system broadcast reaches the screen, carrying its
+ *   broadcast id, with the broadcast's data as incoming data.
+ *
+ * The wire name `Screen` names the node in a trigger registry; the schema itself is never encoded.
+ */
 @Triggers(
     [
+        OnDisplayEventTrigger::class,
+        OnScreenStartEventTrigger::class,
+        OnScreenStopEventTrigger::class,
+        OnResumeEventTrigger::class,
+        OnPauseEventTrigger::class,
         OnSystemBroadcastEventTrigger::class
     ]
 )
 @Immutable
 @Serializable
+@SerialName("Screen")
 data class ScreenTileSchema(
     @SerialName("id") override val id: String,
     @SerialName("tiles") val tiles: SerializableImmutableList<TileSchema>,

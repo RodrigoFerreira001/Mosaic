@@ -1,12 +1,14 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.get_started
 
 import dev.catbit.mosaic.sample.core.schemas.tiles.code.CodeViewerTileSchema
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.DocAction
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.DocEntry
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.DocExample
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.DocGroup
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCalloutKind
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDocScreenContent
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomHubScaffold
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.testing.testingPageId
 import dev.catbit.mosaic.sample.server.endpoints.screen.ScreenBuilder
 import dev.catbit.mosaic.server.builder.screen.Screen
 import io.ktor.server.routing.RoutingCall
@@ -204,7 +206,8 @@ private val dependenciesGroup = DocGroup(
             callouts = listOf(
                 ShowroomCalloutKind.INFO to "Tiles are found by the test tag every renderer puts on them: the tile's id. Give the tiles and events your tests use an explicit id.",
                 ShowroomCalloutKind.TIP to "Record screenshot goldens with MOSAIC_RECORD=true ./gradlew test, on the operating system that compares them (usually CI)."
-            )
+            ),
+            action = DocAction("Read the testing guide", "docPage", mapOf("page" to testingPageId("Overview and setup")))
         ),
     )
 )

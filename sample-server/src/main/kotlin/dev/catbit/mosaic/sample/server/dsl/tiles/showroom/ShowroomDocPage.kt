@@ -16,6 +16,7 @@ import dev.catbit.mosaic.server.builder.tile.builders.divider.HorizontalDivider
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.FlexBox
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.flexAlignItemsStart
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.flexWrap
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.FlowRow
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Row
 import dev.catbit.mosaic.server.builder.tile.builders.image.Icon
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
@@ -86,6 +87,7 @@ fun TileSchemaBuilderScope.ShowroomDocHub(groups: List<DocHubGroup>) {
             ShowroomHubCards(basis = 300) {
                 group.pages.forEach { page ->
                     ShowroomHubCard(
+                        id = "doc_card_${page.id}",
                         iconName = group.iconName,
                         title = page.title,
                         text = page.summary,
@@ -157,9 +159,10 @@ private fun TileSchemaBuilderScope.ShowroomDocPageBody(page: DocPage) {
         }
         if (page.pageLinks.isNotEmpty()) {
             DocPageHeading("Continue in this reference")
-            Row(
+            FlowRow(
                 style = { size(width = fillHorizontally(), height = wrapVertically()) },
-                arrangement = arrangeHorizontallySpacedBy(8)
+                horizontalArrangement = arrangeHorizontallySpacedBy(8),
+                verticalArrangement = arrangeVerticallySpacedBy(8)
             ) {
                 page.pageLinks.forEach { link ->
                     Button(
@@ -185,7 +188,8 @@ private fun TileSchemaBuilderScope.ShowroomDocPageBody(page: DocPage) {
                     Navigate(
                         trigger = EventTriggers.onClick(),
                         destination = action.destination,
-                        navigatorId = "root"
+                        navigatorId = "root",
+                        data = action.data
                     )
                 }
             )

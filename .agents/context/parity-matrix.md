@@ -506,7 +506,7 @@ Creation parameters of the hoisted `TimePickerState` the tile remembers.
 
 ## SimpleText
 
-Schema `SimpleTextTileSchema`, serial name `Text`, package `text`. Fields: `text`, `color`, `typography`, `autoSize`, `fontSize`, `fontStyle`, `fontWeight`, `fontFamily`, `letterSpacing`, `textDecoration`, `textAlign`, `lineHeight`, `overflow`, `softWrap`, `maxLines`, `minLines`.
+Schema `SimpleTextTileSchema`, serial name `SimpleText`, package `text`. Fields: `text`, `color`, `typography`, `autoSize`, `fontSize`, `fontStyle`, `fontWeight`, `fontFamily`, `letterSpacing`, `textDecoration`, `textAlign`, `lineHeight`, `overflow`, `softWrap`, `maxLines`, `minLines`.
 
 SimpleText is the single tile behind every `Text` the renderers use for labels.
 

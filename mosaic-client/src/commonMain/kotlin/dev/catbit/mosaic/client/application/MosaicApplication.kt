@@ -35,6 +35,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.testTag
+import dev.catbit.mosaic.client.ui.modifiers.APP_FAILURE_RETRY_TEST_TAG
+import dev.catbit.mosaic.client.ui.modifiers.APP_FAILURE_TEST_TAG
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.deeplink.NavigationLinkHandler
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
@@ -543,6 +546,7 @@ private fun MosaicApplicationFailureContent(
 ) {
     Column(
         modifier = Modifier
+            .testTag(APP_FAILURE_TEST_TAG)
             .background(MaterialTheme.colorScheme.background)
             .systemBarsPadding()
             .padding(horizontal = 24.dp)
@@ -580,6 +584,7 @@ private fun MosaicApplicationFailureContent(
 
         Button(
             modifier = Modifier
+                .testTag(APP_FAILURE_RETRY_TEST_TAG)
                 .widthIn(max = 400.dp)
                 .fillMaxWidth(),
             onClick = {

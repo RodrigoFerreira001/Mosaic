@@ -7,6 +7,8 @@ import kotlin.test.fail
  *
  * @property index position in the session's request log, from 0.
  * @property method HTTP method, upper case.
+ * @property host host of the URL the client called (`api.example.com`), so two services that share
+ * a path are told apart.
  * @property path path relative to the client's base URL, starting with `/`.
  * @property query query parameters.
  * @property headers request headers as the server received them, names in lower case; the
@@ -24,6 +26,7 @@ import kotlin.test.fail
 class RecordedRequest internal constructor(
     val index: Int,
     val method: String,
+    val host: String,
     val path: String,
     val query: Map<String, List<String>>,
     val headers: Map<String, List<String>>,
@@ -62,7 +65,8 @@ class RecordedRequest internal constructor(
 
     /**
      * Fails unless every standard `x-mosaic-*` header is present and the ones given match: the
-     * platform name, the device, the app version (`null` asserts it is absent) and the locale.
+     * platform name, the device, the app version and the locale. A `null` argument skips that check;
+     * the app version is not a standard header, since the client sends it only when the app has one.
      */
     fun assertMosaicHeaders(
         platformName: String? = null,

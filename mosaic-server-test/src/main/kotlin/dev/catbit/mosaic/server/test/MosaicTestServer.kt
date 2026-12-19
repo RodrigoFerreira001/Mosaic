@@ -7,6 +7,8 @@ package dev.catbit.mosaic.server.test
  *
  * @property method HTTP method, upper case (`GET`, `POST`…).
  * @property path path of the request, always starting with `/`.
+ * @property host host of the URL the client called (`api.example.com`); `null` only for a request
+ * built by hand without one.
  * @property query query parameters, each with every value it was sent with.
  * @property headers request headers, each with every value it was sent with; names are lower case.
  * @property body raw body, `null` when the request had none.
@@ -16,7 +18,8 @@ class TestRequest(
     val path: String,
     val query: Map<String, List<String>>,
     val headers: Map<String, List<String>>,
-    val body: ByteArray?
+    val body: ByteArray?,
+    val host: String? = null
 ) {
     /** The body decoded as UTF-8 text, `null` when the request had none. */
     val bodyText: String? get() = body?.decodeToString()

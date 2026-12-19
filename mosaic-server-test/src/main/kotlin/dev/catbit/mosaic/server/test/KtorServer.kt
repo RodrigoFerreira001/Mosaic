@@ -59,6 +59,7 @@ private class KtorServer(private val module: Application.() -> Unit) : MosaicTes
             request.headers
                 .filterKeys { it !in setOf(HttpHeaders.ContentType.lowercase(), HttpHeaders.ContentLength.lowercase(), HttpHeaders.Host.lowercase()) }
                 .forEach { (name, values) -> values.forEach { headers.append(name, it) } }
+            request.host?.let { headers[HttpHeaders.Host] = it }
             request.body?.let { body ->
                 val contentType = request.header(HttpHeaders.ContentType)?.let(ContentType::parse) ?: ContentType.Application.Json
                 setBody(ByteArrayContent(body, contentType))

@@ -183,8 +183,9 @@ class MosaicTile internal constructor(
         ui.waitForIdle()
     }
 
-    /** The tile as an image, at its bounds on screen. */
+    /** The tile as an image, at its bounds on screen. Fails like [MosaicTestSession.capture] for a device larger than the test window. */
     fun capture(): ImageBitmap {
+        session.requireCapturable()
         ui.waitForIdle()
         return interaction().captureToImage()
     }

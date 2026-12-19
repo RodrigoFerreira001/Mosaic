@@ -15,7 +15,7 @@ class NavigationQueryParametersTest {
     )
 
     @Test
-    fun `strings booleans and numbers are sent, lists and maps are not`() {
+    fun `strings booleans and numbers are sent but lists and maps are not`() {
         val sent = arguments.toNavigationQueryParameters(send = true, keys = null)
 
         assertEquals(setOf("event", "id", "price", "premium"), sent.keys)

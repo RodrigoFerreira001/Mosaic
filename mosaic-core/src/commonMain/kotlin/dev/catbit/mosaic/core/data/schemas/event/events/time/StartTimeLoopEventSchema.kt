@@ -21,6 +21,9 @@ import kotlinx.serialization.Serializable
  * is left until a `CancelEvents` stops it,
  * or the screen leaves the back stack when the wrapper sets `tieToScreenLifecycle`.
  *
+ * The waits use the client's `MosaicEventClock` when the host binds one (`mosaic-server-test` binds
+ * its virtual clock); otherwise they are the coroutine `delay`, in real time.
+ *
  * **incomingData consumed:** not used.
  *
  * **Triggers fired:**

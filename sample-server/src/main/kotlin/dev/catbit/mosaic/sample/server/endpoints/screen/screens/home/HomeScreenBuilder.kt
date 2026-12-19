@@ -313,4 +313,9 @@ internal enum class HomeEntries(
         label = "Mechanisms",
         iconName = "architecture",
     ),
+    Testing(
+        id = "testing",
+        label = "Testing",
+        iconName = "science",
+    ),
 }

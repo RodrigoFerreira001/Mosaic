@@ -21,7 +21,7 @@ import dev.catbit.mosaic.server.builder.typography.typographyTitleMedium
 
 const val DOC_ENTRY_BASIS = 560
 
-class DocAction(val label: String, val destination: String)
+class DocAction(val label: String, val destination: String, val data: Map<String, String>? = null)
 
 class DocExample(
     val title: String,
@@ -114,7 +114,8 @@ fun TileSchemaBuilderScope.ShowroomDocEntryCard(entry: DocEntry, basis: Int = DO
                     Navigate(
                         trigger = EventTriggers.onClick(),
                         destination = action.destination,
-                        navigatorId = "root"
+                        navigatorId = "root",
+                        data = action.data
                     )
                 }
             )

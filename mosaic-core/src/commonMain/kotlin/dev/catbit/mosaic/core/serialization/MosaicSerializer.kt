@@ -90,7 +90,7 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnCancelledEve
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnCheckChangedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnCheckEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnClickEventTrigger
-import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnCountdownTimerTickEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTimeTickEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDataReceivedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAnimationCancelEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAnimationEndEventTrigger
@@ -1177,7 +1177,7 @@ class MosaicSerializer(
                 OnClickEventTrigger::class to OnClickEventTrigger.serializer(),
                 OnCheckChangedEventTrigger::class to OnCheckChangedEventTrigger.serializer(),
                 OnCheckEventTrigger::class to OnCheckEventTrigger.serializer(),
-                OnCountdownTimerTickEventTrigger::class to OnCountdownTimerTickEventTrigger.serializer(),
+                OnTimeTickEventTrigger::class to OnTimeTickEventTrigger.serializer(),
                 OnAnimationCancelEventTrigger::class to OnAnimationCancelEventTrigger.serializer(),
                 OnAnimationEndEventTrigger::class to OnAnimationEndEventTrigger.serializer(),
                 OnAnimationRepeatEventTrigger::class to OnAnimationRepeatEventTrigger.serializer(),

@@ -15,6 +15,7 @@ import dev.catbit.mosaic.sample.server.endpoints.screen.screens.screen_demo.Scre
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.docs.DocPageScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.style.StyleScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailsScreenBuilder
+import dev.catbit.mosaic.sample.server.endpoints.screen.screens.testing.TestingScreenBuilder
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tiles.TilesScreenBuilder
 import dev.catbit.mosaic.sample.server.exceptions.UnknownScreenException
 import io.ktor.http.HttpStatusCode
@@ -37,6 +38,7 @@ private val screenBuilderManager = ScreenBuilderManager(
         GetStartedScreenBuilder,
         ExtendScreenBuilder,
         MechanismsScreenBuilder,
+        TestingScreenBuilder,
         PaginationSampleScreenBuilder,
         NavigationLabScreenBuilder,
         OverlayDrawerDemoScreenBuilder,

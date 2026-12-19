@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.foundation.events
 
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 
 /**
  * The 3 commands a [TileRenderingScope][dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope]
@@ -10,14 +11,16 @@ import dev.catbit.mosaic.core.data.schemas.event.EventSchema
  * one of these.
  */
 sealed interface UIEvent {
-    /** Emitted by `TileRenderingScope.triggerEvent` — run every entry in [events] (already filtered
-     * to the ones whose `trigger` matched), each with [data] as its `incomingData`. [originTileId] is
-     * the tile whose interaction emitted it, reported to a bound `MosaicRuntimeObserver`; `null` when
-     * the emitter is not a tile. */
+    /** Emitted by `TileRenderingScope.triggerEvent` every time a tile fires a trigger — run every
+     * entry in [events] (already filtered to the ones whose `trigger` matched, empty when none did),
+     * each with [data] as its `incomingData`. [originTileId] is the tile whose interaction emitted it
+     * and [trigger] the trigger it fired; both are reported to a bound `MosaicRuntimeObserver`, even
+     * when [events] is empty. `null` when the emitter is not a tile. */
     data class EventSchemaHolderUIEvent(
         val events: List<EventSchema>,
         val data: Any?,
-        val originTileId: String? = null
+        val originTileId: String? = null,
+        val trigger: EventTrigger? = null
     ) : UIEvent
 
     /** Emitted by `TileRenderingScope.dispatchEvent` — deliver [event] to the `TileHolder` whose id
