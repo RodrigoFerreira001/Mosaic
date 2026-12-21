@@ -121,7 +121,7 @@ val networkProfilePage = testingPage(
     ),
         described(
             "Timeouts",
-            "A request's timeout is the requestTimeoutMillis of the TimeoutsSchema its event declared, or the client's 20 s default. When the latency and both transfers add up to more, the request fails with Ktor's HttpRequestTimeoutException once the timeout has passed, in virtual time.",
+            "A request's timeout is the requestTimeoutMillis of the TimeoutsSchema its event declared, or the client's 20 s default. Long.MAX_VALUE, Ktor's infinite timeout, never expires, as on the real client. When the latency and both transfers add up to more, the request fails with Ktor's HttpRequestTimeoutException once the timeout has passed, in virtual time.",
             headers = "Setting" to "Effect",
             "Latency and request body exceed the timeout" to "The request fails at the timeout without reaching the server.",
             "The response body would arrive after the timeout" to "The server is called and answers, but the request fails at the timeout while the body is on its way. Its status stays null.",

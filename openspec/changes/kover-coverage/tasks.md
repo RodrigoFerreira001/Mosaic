@@ -13,7 +13,7 @@
 - [x] 2.1 `mosaic-core`: schemas, serialization round trips, extensions and the four `actual`s, on the four platforms; coverage gate met
 - [x] 2.2 `mosaic-ksp`: the processor tested through compiled fixtures (library chosen from its documentation for the KSP version in use); coverage gate met
 - [x] 2.3 `mosaic-server`: every builder and DSL helper, asserting the built schema; coverage gate met
-- [ ] 2.4 `mosaic-server-test` and the Gradle plugin (TestKit); coverage gate met
+- [x] 2.4 `mosaic-server-test` and the Gradle plugin (TestKit); coverage gate met
 
 ## 3. mosaic-client
 

@@ -67,12 +67,8 @@ internal class SessionWindowInsets(initial: DeviceProfile) : PlatformWindowInset
 
 /** Grows the test window to a square of [side] pixels when it is smaller, so a larger device still fits. */
 @OptIn(ExperimentalTestApi::class, InternalTestApi::class, InternalComposeUiApi::class)
-internal fun ComposeUiTest.fitWindow(side: Int) {
-    val scene = (this as SkikoComposeUiTest).scene
-    val current = scene.size
-    if (current == null || current.width < side || current.height < side) {
-        scene.size = IntSize(maxOf(side, current?.width ?: 0), maxOf(side, current?.height ?: 0))
-    }
+internal fun ComposeUiTest.resizeWindow(side: Int) {
+    (this as SkikoComposeUiTest).scene.size = IntSize(side, side)
 }
 
 @OptIn(InternalComposeUiApi::class, ExperimentalComposeUiApi::class)

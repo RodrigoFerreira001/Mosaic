@@ -132,7 +132,7 @@ Every request the client makes goes to the session's server, whatever host the U
 | `device` | `DeviceProfile.phone()` | Screen, density, font scale, dark mode, locale, platform headers, insets. |
 | `network` | `NetworkProfile.wifi` | Latency, bandwidth, offline, failure rate with a seed. |
 | `resources` | `DeviceResources()` | Disk quota, denied permissions, camera, connectivity. |
-| `options` | `MosaicTestOptions()` | Custom tile/event/trigger definitions, serializers, an extra Koin module, drawable resources, an initial deep link, the idle timeout (15 s of real time). |
+| `options` | `MosaicTestOptions()` | Custom tile/event/trigger definitions, serializers, an extra Koin module, drawable resources, an initial deep link, the idle timeout (15 s of real time, on the monotonic clock: a jump of the wall clock, such as waking from sleep, does not expire it). |
 
 A backend with custom schemas passes the client side of them, exactly as its app does. This is the
 helper the sample backend's own tests use (`sample-server/src/test/.../SampleSession.kt`):
@@ -219,7 +219,8 @@ renderers must follow it too to be reachable.
 (`null` = instant; both bodies, the response in chunks so download progress moves), `offline`
 (`ConnectException`, the server never sees it), `failureRate` 0.0–1.0 (`IOException`, connection
 reset) drawn from `seed`. `transferMillis(bytes)` gives the virtual time a body takes. A total above
-the request's timeout (its `TimeoutsSchema`, or the client's 20 s default) fails with
+the request's timeout (its `TimeoutsSchema`, or the client's 20 s default; `Long.MAX_VALUE`, Ktor's
+infinite timeout, never expires, as on the real client) fails with
 `HttpRequestTimeoutException` when the timeout passes: before the server sees the request if latency
 and the request body alone exceed it, otherwise after the server answered, while the response body
 is still arriving.

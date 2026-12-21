@@ -75,7 +75,7 @@ val sessionPage = testingPage(
             listOf("additionalKoinModule", "Module?", "Extra Koin bindings a custom renderer or runner needs. It is loaded before the session's own bindings (HTTP client, file system, database, permissions, camera, observer), which always win. Default: null."),
             listOf("drawableResources", "Map<String, DrawableResource>", "Names an Image tile's resourceName resolves to, as in the app. Default: empty."),
             listOf("initialDeepLink", "String?", "Link the app opens on start, as MosaicNavigationConfig.initialDeepLink. Default: null."),
-            listOf("idleTimeoutMillis", "Long", "Real milliseconds waitForIdle (and start) wait for the app to settle before failing. Default: 15000."),
+            listOf("idleTimeoutMillis", "Long", "Real milliseconds waitForIdle (and start) wait for the app to settle before failing, measured on the monotonic clock, so a jump of the wall clock (waking from sleep, a clock adjustment) does not expire them. Default: 15000."),
         ),
         outputSection(
             title = "When the app never settles",
@@ -205,7 +205,7 @@ val tilesPage = testingPage(
             listOf("assertVisible()", "—", "Fails unless the tile is on screen and displayed: not invisible(), not clipped away, not scrolled out."),
             listOf("assertHidden()", "—", "Fails if the tile is displayed. A tile that is not on screen at all counts as hidden."),
             listOf("assertText(expected, substring)", "substring = false", "Fails unless one of texts equals expected or, with substring, contains it. The message lists the texts found."),
-            listOf("assertEnabled() / assertDisabled()", "—", "Reads the first clickable or editable node inside the tile (the tile itself when it is one) and checks its disabled state."),
+            listOf("assertEnabled() / assertDisabled()", "—", "Reads the first clickable node inside the tile (the tile itself when it is one; text fields are clickable too) and checks its disabled state."),
         ),
         members(
             "Reading, in code",

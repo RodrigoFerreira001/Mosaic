@@ -62,8 +62,8 @@ abstract class GenerateMosaicPwaTask : DefaultTask() {
     fun generate() {
         val name = appName.orNull
             ?: throw GradleException("mosaicPwa.name is required when mosaicPwa.enabled is true.")
-        val iconFile = icon.orNull?.asFile
-            ?: throw GradleException("mosaicPwa.icon is required when mosaicPwa.enabled is true.")
+        val iconFile = (icon.orNull ?: throw GradleException("mosaicPwa.icon is required when mosaicPwa.enabled is true."))
+            .asFile
 
         MosaicPwaGenerator.generate(
             distribution = distributionDirectory.get().asFile,

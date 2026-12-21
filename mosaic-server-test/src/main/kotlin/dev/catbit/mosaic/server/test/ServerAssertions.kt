@@ -18,6 +18,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
@@ -49,7 +50,7 @@ class SchemaNode internal constructor(
 ) {
     /** For an event, the wire name of the trigger it waits for (`OnClick`); `null` for a tile. */
     val trigger: String?
-        get() = (json["trigger"] as? JsonObject)?.get("type")?.jsonPrimitive?.contentOrNull
+        get() = ((json["trigger"] as? JsonObject)?.get("type") as? JsonPrimitive)?.contentOrNull
 
     override fun toString() = path
 }
@@ -171,18 +172,18 @@ fun ScreenResponse.assertValidEventChains(
     val tree = tree(serializer, registry)
     val targetedByTriggerEvent = tree.events
         .filter { it.type == TRIGGER_EVENT }
-        .mapNotNull { it.json["eventId"]?.jsonPrimitive?.contentOrNull }
+        .map { it.json.getValue("eventId").jsonPrimitive.content }
         .toSet()
-    val screenTriggers = ClientTriggerRegistry[SCREEN_NODE]?.fired?.map { it.trigger }.orEmpty()
+    val screenTriggers = ClientTriggerRegistry.nodes.getValue(SCREEN_NODE).fired.map { it.trigger }
     val problems = tree.events.mapNotNull { event ->
-        val trigger = event.trigger ?: return@mapNotNull null
+        val trigger = event.json.getValue("trigger").jsonObject.getValue("type").jsonPrimitive.content
         if (event.id in targetedByTriggerEvent) return@mapNotNull null
         val parent = event.parent ?: return@mapNotNull if (SCREEN_EVENT.matches(event.field) && trigger !in screenTriggers && !allowed(event)) {
             "  ${event.type} '${event.id}' waits for $trigger, which the screen never fires (it fires $screenTriggers)\n    at ${event.path}"
         } else null
         if (!DIRECT_EVENT.matches(event.field)) return@mapNotNull null
         if (parent.type in PAYLOAD_RUNNERS) return@mapNotNull null
-        val fired = registry[parent.type]?.fired?.map { it.trigger } ?: return@mapNotNull null
+        val fired = registry.nodes.getValue(parent.type).fired.map { it.trigger }
         if (trigger in fired || allowed(event)) null
         else "  ${event.type} '${event.id}' waits for $trigger, which ${parent.type} '${parent.id}' never fires " +
             "(it fires ${fired.ifEmpty { listOf("nothing") }})\n    at ${event.path}"
@@ -253,7 +254,11 @@ private fun collect(
                 val inPayload = parent != null && ((parent.kind == NodeKind.EVENT && known.kind == NodeKind.TILE) || parent.inPayload)
                 SchemaNode(type, known.kind, id, "$path > $type '$id'", field, parent, scope, inPayload, element).also { into += it }
             } else null
-            val childPath = node?.path ?: entryScreen?.let { "$path > entry '$it'" } ?: path
+            val childPath = when {
+                node != null -> node.path
+                entryScreen != null -> "$path > entry '$entryScreen'"
+                else -> path
+            }
             val childScope = if (entryScreen != null) childPath else scope
             val childParent = if (entryScreen != null) null else node ?: parent
             element.forEach { (key, child) ->

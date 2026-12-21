@@ -7,7 +7,8 @@ package dev.catbit.mosaic.server.test
  * A request takes [latencyMillis], plus the time its request body and its response body need at
  * [bandwidthBytesPerSecond]. The response body arrives in chunks over that time, so download
  * progress moves the way it would on a real link. When that total exceeds the request's timeout
- * (the `TimeoutsSchema` the event declared, or the client's 20 s default), the request fails with
+ * (the `TimeoutsSchema` the event declared, or the client's 20 s default; `Long.MAX_VALUE`, Ktor's
+ * infinite timeout, never expires, as on the real client), the request fails with
  * Ktor's `HttpRequestTimeoutException` once the timeout has passed: before reaching the server when
  * the latency and the request body alone exceed it, otherwise after the server has answered, while
  * the response body is still on its way.

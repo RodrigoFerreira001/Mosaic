@@ -76,7 +76,8 @@ import org.koin.mp.KoinPlatform
 internal const val DEVICE_TAG = "mosaic-test-device"
 
 private val PRESET_WINDOW_SIDE = listOf(DeviceProfile.phone(), DeviceProfile.tablet(), DeviceProfile.desktop())
-    .maxOf { maxOf(it.widthPx, it.heightPx) }
+    .map { maxOf(it.widthPx, it.heightPx) }
+    .max()
 
 private val sessionLock = ReentrantLock()
 
@@ -177,7 +178,8 @@ class MosaicTestSession internal constructor(
     private var shown by mutableStateOf(false)
     private var generation by mutableStateOf(0)
     private var savedState: Map<String, List<Any?>>? = null
-    private var registry: SaveableStateRegistry? = null
+    private lateinit var registry: SaveableStateRegistry
+    private var grownWindowSide = windowSide
     private var viewModelOwner = newViewModelOwner()
     private var started = false
 
@@ -206,12 +208,16 @@ class MosaicTestSession internal constructor(
         get() = deviceState
         set(value) {
             ui.runOnIdle {
-                ui.fitWindow(maxOf(value.widthPx, value.heightPx))
+                val needed = maxOf(value.widthPx, value.heightPx)
+                if (needed > grownWindowSide) {
+                    grownWindowSide = needed
+                    ui.resizeWindow(needed)
+                }
                 deviceState = value
                 windowInsets.device = value
                 transport.device = value
                 Locale.setDefault(Locale.forLanguageTag(value.locale))
-                TimeZone.setDefault(value.timezone?.let(TimeZone::getTimeZone) ?: previousTimeZone)
+                TimeZone.setDefault(value.timezone.let { if (it == null) previousTimeZone else TimeZone.getTimeZone(it) })
             }
             ui.waitForIdle()
         }
@@ -295,11 +301,11 @@ class MosaicTestSession internal constructor(
     }
 
     private fun awaitAppStarted() {
-        val deadline = System.currentTimeMillis() + options.idleTimeoutMillis
+        val deadline = realMillis() + options.idleTimeoutMillis
         fun showsFailureScreen() = ui.onAllNodes(hasTestTag(APP_FAILURE_RETRY_TEST_TAG) and isEnabled(), useUnmergedTree = true)
             .fetchSemanticsNodes().isNotEmpty()
         while (currentScreen == null && !showsFailureScreen()) {
-            if (System.currentTimeMillis() > deadline) {
+            if (realMillis() > deadline) {
                 fail("The app showed no screen within ${options.idleTimeoutMillis} ms of starting.\nRequests:\n${requests.describe()}")
             }
             ui.waitForIdle()
@@ -319,11 +325,11 @@ class MosaicTestSession internal constructor(
     fun waitForIdle() = settle(advanceClock = true)
 
     private fun settle(advanceClock: Boolean) {
-        val deadline = System.currentTimeMillis() + options.idleTimeoutMillis
+        val deadline = realMillis() + options.idleTimeoutMillis
         var lastVersion = -1L
-        var quietSince = System.currentTimeMillis()
+        var quietSince = realMillis()
         while (true) {
-            if (System.currentTimeMillis() > deadline) {
+            if (realMillis() > deadline) {
                 fail(
                     "The app did not become idle within ${options.idleTimeoutMillis} ms.\n" +
                         "Events running: ${recorder.runningEvents}\nRequests:\n${requests.describe()}"
@@ -331,7 +337,7 @@ class MosaicTestSession internal constructor(
             }
             ui.waitForIdle()
             val version = activity.current
-            val now = System.currentTimeMillis()
+            val now = realMillis()
             if (version != lastVersion || activity.isBusy) {
                 lastVersion = version
                 quietSince = now
@@ -362,11 +368,11 @@ class MosaicTestSession internal constructor(
         timeoutMillis: Long = options.idleTimeoutMillis,
         condition: MosaicTestSession.() -> Boolean
     ) {
-        val deadline = System.currentTimeMillis() + timeoutMillis
+        val deadline = realMillis() + timeoutMillis
         while (true) {
             waitForIdle()
             if (condition()) return
-            if (System.currentTimeMillis() > deadline) {
+            if (realMillis() > deadline) {
                 fail("Timed out after $timeoutMillis ms waiting for $description.\nTimeline:\n${timeline.describe()}")
             }
             Thread.sleep(UNTIL_POLL_MILLIS)
@@ -418,11 +424,11 @@ class MosaicTestSession internal constructor(
     ) = capture().assertMatchesGolden(name, tolerance, config)
 
     /** The tile with id [id] on the screen as it is now. Nothing is looked up until a verb runs. */
-    fun tile(id: String) = MosaicTile(this, id, id)
+    fun tile(id: String) = MosaicTile(this, id, "Tile '$id'")
 
     /** The item [itemId] of the tile [tileId] (a menu entry, a tab, a navigation bar item…). */
     fun item(tileId: String, itemId: String) =
-        MosaicTile(this, dev.catbit.mosaic.client.ui.modifiers.itemTestTag(tileId, itemId), "item '$itemId' of '$tileId'")
+        MosaicTile(this, dev.catbit.mosaic.client.ui.modifiers.itemTestTag(tileId, itemId), "Item '$itemId' of '$tileId'")
 
     /**
      * Clicks the node that shows [text], for client UI that is not a tile and so has no id: the
@@ -450,7 +456,7 @@ class MosaicTestSession internal constructor(
 
     /** Screen ids of the stack of [navigatorId] (a nested graph's navigator id), bottom first. */
     fun backStack(navigatorId: String): List<String> = ui.runOnIdle {
-        navigators()?.screenIdsFromTop(navigatorId)?.reversed().orEmpty()
+        navigators()?.screenIdsFromTop(navigatorId).orEmpty().reversed()
     }
 
     /**
@@ -465,7 +471,7 @@ class MosaicTestSession internal constructor(
 
     /** Opens [link] the way a link received while the app runs is, through the graph's deep links. */
     fun openDeepLink(link: String) {
-        check(deepLinks.tryEmit(link)) { "Could not deliver the link $link" }
+        runBlocking { deepLinks.emit(link) }
         ui.waitForIdle()
     }
 
@@ -507,7 +513,7 @@ class MosaicTestSession internal constructor(
         sendToBackground()
         waitForIdle()
         ui.runOnIdle {
-            savedState = registry?.performSave()
+            savedState = registry.performSave()
             shown = false
         }
         ui.waitForIdle()
@@ -560,6 +566,10 @@ class MosaicTestSession internal constructor(
     }
 
     internal fun koin(): Koin = KoinPlatform.getKoin()
+
+    // The waits measure real time on the monotonic clock: a jump of the wall clock (the machine
+    // waking from sleep, a clock adjustment) must not expire them while the app was not running.
+    private fun realMillis() = System.nanoTime() / 1_000_000
 
     private fun navigators(): NavigatorsHolder? = runCatching { koin().get<NavigatorsHolder>() }.getOrNull()
 

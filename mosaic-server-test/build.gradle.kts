@@ -55,6 +55,20 @@ kotlin {
 
 tasks.test {
     systemProperty("java.awt.headless", "true")
+    filter { excludeTestsMatching("*RecordEnvironmentTest") }
+}
+
+val recordEnvironmentTest by tasks.registering(Test::class) {
+    description = "Runs the test that needs MOSAIC_RECORD=true in the environment of the test JVM."
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    environment("MOSAIC_RECORD", "true")
+    filter { includeTestsMatching("*RecordEnvironmentTest") }
+}
+
+tasks.check {
+    dependsOn(recordEnvironmentTest)
 }
 
 dependencies {
@@ -98,12 +112,16 @@ dependencies {
     testImplementation(libs.ktor.serialization.kotlinx.json)
 }
 
+compose.resources {
+    generateResClass = never
+}
+
 kover {
     reports {
         verify {
             rule {
-                minBound(86)
-                minBound(69, CoverageUnit.BRANCH)
+                minBound(100)
+                minBound(98, CoverageUnit.BRANCH)
             }
         }
     }

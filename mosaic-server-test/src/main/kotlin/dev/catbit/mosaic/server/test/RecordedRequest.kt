@@ -60,7 +60,7 @@ class RecordedRequest internal constructor(
     /** Fails unless the header [name] has [value]. */
     fun assertHeader(name: String, value: String) {
         val actual = header(name)
-        if (actual != value) fail("Request #$index $method $path: header '$name' expected '$value' but was ${actual?.let { "'$it'" } ?: "absent"}")
+        if (actual != value) fail("Request #$index $method $path: header '$name' expected '$value' but was ${if (actual == null) "absent" else "'$actual'"}")
     }
 
     /**

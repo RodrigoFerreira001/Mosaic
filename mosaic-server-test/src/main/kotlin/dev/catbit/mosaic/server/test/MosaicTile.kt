@@ -38,11 +38,9 @@ import kotlin.test.fail
 class MosaicTile internal constructor(
     private val session: MosaicTestSession,
     private val tag: String,
-    private val label: String
+    private val name: String
 ) {
     private val ui get() = session.ui
-
-    private val name get() = if (label == tag) "Tile '$tag'" else label.replaceFirstChar { it.uppercase() }
 
     private fun nodes(): List<SemanticsNode> =
         ui.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)
@@ -56,7 +54,7 @@ class MosaicTile internal constructor(
 
     private fun node(): SemanticsNode = interaction().fetchSemanticsNode()
 
-    private fun screenName() = session.currentScreen?.let { "'$it'" } ?: "(no screen yet)"
+    private fun screenName() = session.currentScreen.let { if (it == null) "(no screen yet)" else "'$it'" }
 
     private fun presentIds(): List<String> =
         ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.TestTag), useUnmergedTree = true)
@@ -121,8 +119,8 @@ class MosaicTile internal constructor(
 
     private fun enabled(): Boolean {
         fun interactive(node: SemanticsNode): SemanticsNode? =
-            if (SemanticsActions.OnClick in node.config || SemanticsActions.SetText in node.config) node
-            else node.children.firstNotNullOfOrNull(::interactive)
+            if (SemanticsActions.OnClick in node.config) node
+            else node.children.asSequence().mapNotNull(::interactive).firstOrNull()
         val target = interactive(node()) ?: node()
         return SemanticsProperties.Disabled !in target.config
     }
@@ -196,8 +194,4 @@ class MosaicTile internal constructor(
         tolerance: GoldenTolerance = GoldenTolerance(),
         config: GoldenConfig = GoldenConfig()
     ): MosaicTile = apply { capture().assertMatchesGolden(name, tolerance, config) }
-
-    internal fun requireInteraction(): SemanticsNodeInteraction = interaction()
-
-    internal val id: String get() = tag
 }

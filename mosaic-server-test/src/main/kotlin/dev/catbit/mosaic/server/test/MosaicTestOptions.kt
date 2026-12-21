@@ -24,8 +24,9 @@ import org.koin.core.module.Module
  * observer), which always win.
  * @property drawableResources names an `Image` tile's `resourceName` resolves to, as in the app.
  * @property initialDeepLink link the app opens on start, as `MosaicNavigationConfig.initialDeepLink`.
- * @property idleTimeoutMillis real milliseconds [MosaicTestSession.waitForIdle] waits for the app to
- * settle before failing.
+ * @property idleTimeoutMillis real milliseconds [MosaicTestSession.waitForIdle] (and
+ * [MosaicTestSession.start]) waits for the app to settle before failing, measured on the monotonic
+ * clock, so a jump of the wall clock (waking from sleep, a clock adjustment) does not expire it.
  */
 data class MosaicTestOptions(
     val tileDefinitions: List<TileDefinition<out TileSchema>> = emptyList(),

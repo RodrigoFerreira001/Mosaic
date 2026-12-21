@@ -722,6 +722,7 @@ make publish-local
 
 # Testes do mosaic-server-test e dos fluxos do sample com ele (headless; sessões rodam uma de cada vez)
 ./gradlew :mosaic-server-test:test
+./gradlew :mosaic-server-test:recordEnvironmentTest   # o teste que precisa de MOSAIC_RECORD=true no ambiente; também roda no check
 ./gradlew :sample-server:test
 
 # Build de todos os módulos

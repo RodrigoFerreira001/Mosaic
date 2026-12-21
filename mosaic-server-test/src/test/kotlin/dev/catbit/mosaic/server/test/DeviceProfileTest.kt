@@ -40,7 +40,7 @@ class DeviceProfileTest {
     }
 
     private fun MosaicTestSession.titleHeight() =
-        tile("title").requireInteraction().fetchSemanticsNode().size.height
+        ui.onNode(hasTestTag("title"), useUnmergedTree = true).fetchSemanticsNode().size.height
 
     @Test
     fun `the window size class selects the adaptive branch on a phone`() = mosaicTest(server(), device = DeviceProfile.phone()) {
@@ -164,7 +164,7 @@ class DeviceProfileTest {
 
     private fun MosaicTestSession.offsetInDevice(id: String): Pair<Float, Float> {
         val device = ui.onNode(hasTestTag(DEVICE_TAG), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-        val node = tile(id).requireInteraction().fetchSemanticsNode().boundsInRoot
+        val node = ui.onNode(hasTestTag(id), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         return (node.left - device.left) to (node.top - device.top)
     }
 

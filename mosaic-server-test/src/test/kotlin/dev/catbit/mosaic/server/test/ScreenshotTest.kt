@@ -2,6 +2,7 @@ package dev.catbit.mosaic.server.test
 
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.test.hasTestTag
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 import java.awt.image.BufferedImage
@@ -55,7 +56,7 @@ class ScreenshotTest {
     @Test
     fun `a tile capture has the tile's bounds`() = mosaicTest(server()) {
         start()
-        val bounds = tile("save").requireInteraction().fetchSemanticsNode().size
+        val bounds = ui.onNode(hasTestTag("save"), useUnmergedTree = true).fetchSemanticsNode().size
         val capture = tile("save").capture()
         assertEquals(bounds.width, capture.width)
         assertEquals(bounds.height, capture.height)

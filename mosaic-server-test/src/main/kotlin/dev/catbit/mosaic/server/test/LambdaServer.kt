@@ -82,10 +82,10 @@ private class LambdaServer(
             request.path == "/version" && request.method == "GET" ->
                 encode(VersionResponse.serializer(), scope.version(request))
 
-            request.path.startsWith("/screens/") && request.method in setOf("GET", "POST") ->
-                scope.screens[request.path.removePrefix("/screens/")]
-                    ?.let { encode(ScreenResponse.serializer(), it(request)) }
-                    ?: TestResponse.unmatched(request)
+            request.path.startsWith("/screens/") && request.method in setOf("GET", "POST") -> {
+                val screen = scope.screens[request.path.removePrefix("/screens/")] ?: return TestResponse.unmatched(request)
+                encode(ScreenResponse.serializer(), screen(request))
+            }
 
             else -> TestResponse.unmatched(request)
         }

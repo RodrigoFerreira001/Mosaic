@@ -37,7 +37,6 @@ import kotlinx.coroutines.CompletableDeferred
 
 internal const val TEST_BASE_URL = "http://mosaic.test"
 
-private const val DEFAULT_TIMEOUT_MILLIS = 20_000L
 private const val MIN_CHUNK_BYTES = 8 * 1024
 private const val MAX_CHUNKS = 20
 
@@ -63,7 +62,7 @@ internal class TestTransport(
     private val bodyScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val gate = CompletableDeferred<Unit>()
-    private var beforeFirstRequest: (suspend () -> Unit)? = null
+    private lateinit var beforeFirstRequest: suspend () -> Unit
     private val firstRequestSeen = AtomicInteger(0)
 
     /** Runs [block] once, before the first request is answered; other requests wait for it. */
@@ -76,7 +75,7 @@ internal class TestTransport(
     private suspend fun MockRequestHandleScope.answer(request: HttpRequestData): HttpResponseData {
         if (firstRequestSeen.getAndIncrement() == 0) {
             try {
-                beforeFirstRequest?.invoke()
+                beforeFirstRequest()
             } finally {
                 gate.complete(Unit)
             }
@@ -101,8 +100,7 @@ internal class TestTransport(
         }
         activity.changed()
 
-        val timeout = request.getCapabilityOrNull(HttpTimeoutCapability)?.requestTimeoutMillis
-            ?.takeIf { it > 0 && it != Long.MAX_VALUE } ?: DEFAULT_TIMEOUT_MILLIS
+        val timeout = request.getCapabilityOrNull(HttpTimeoutCapability)?.requestTimeoutMillis ?: Long.MAX_VALUE
 
         var elapsed = 0L
         suspend fun waitFor(millis: Long) {
@@ -175,11 +173,13 @@ internal class TestTransport(
             try {
                 val body = response.body
                 val chunkBytes = maxOf(MIN_CHUNK_BYTES, (body.size + MAX_CHUNKS - 1) / MAX_CHUNKS)
-                for (start in body.indices step chunkBytes) {
+                var start = 0
+                while (start < body.size) {
                     val end = minOf(start + chunkBytes, body.size)
                     clock.delayUntil(startAt + profile.transferMillis(end.toLong()))
                     channel.writeFully(body, start, end)
                     channel.flush()
+                    start = end
                 }
             } finally {
                 onDone()

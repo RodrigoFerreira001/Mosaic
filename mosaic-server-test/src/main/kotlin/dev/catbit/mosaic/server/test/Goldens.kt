@@ -57,7 +57,8 @@ data class GoldenConfig(
         const val RECORD_ENVIRONMENT = "MOSAIC_RECORD"
 
         private fun recordRequested() =
-            System.getProperty(RECORD_PROPERTY)?.toBoolean() == true || System.getenv(RECORD_ENVIRONMENT)?.toBoolean() == true
+            System.getProperty(RECORD_PROPERTY).equals("true", ignoreCase = true) ||
+                System.getenv(RECORD_ENVIRONMENT).equals("true", ignoreCase = true)
 
         private fun osFolder(): String {
             val os = System.getProperty("os.name").lowercase()
