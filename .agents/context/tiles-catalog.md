@@ -204,7 +204,7 @@ Renders a Material 3 icon-only button. The concrete composable is picked by `but
 | `enabled` | `Boolean` | required (no default) | Whether the button is interactive. Ignored (treated as disabled) while `loading` is `true`. |
 | `colors` | `IconButtonColorsSchema?` | `null` | Container, content, disabled container and disabled content colors — `iconButtonColors(...)`. Each color set replaces the matching color of the variant's own default colors; the rest keep it. |
 | `shape` | `ShapeSchema?` | `null` | Shape of the container, any shape schema, for all four variants. `null` keeps the variant default (`standardShape`, `filledShape` or `outlinedShape`). |
-| `badge` | tile block? | `null` | A tile (typically a `Badge`) drawn at the top end of the button's icon, overlapping it without enlarging the button; tapping the button still fires its events. Not drawn while `loading`. A child tile: findable by id and updatable with `UpdateTiles`. |
+| `badge` | tile block? | `null` | A tile (typically a `Badge`) drawn at the top end of the button's icon, overlapping it without enlarging the button; tapping the button still fires its events. Not drawn while `loading`. A child tile: findable by id and updatable with `UpdateTiles`. Only the last tile of the block is used. |
 | `border` | `BorderStrokeSchema?` | `null` | The button's own border — `borderStroke(color, thickness)`, drawn along `shape`. Only the outlined variant takes one in Compose: it replaces that variant's default outline and has no effect on the other three. Not `style { border(...) }`, which wraps the whole tile box. |
 
 **DSL example:**
@@ -603,7 +603,7 @@ Renders a Material 3 `InputChip` with a toggleable `selected` state — represen
 | `border` | `BorderStrokeSchema?` | `null` | The chip's own border — `borderStroke(color, thickness)`, drawn along `shape`. Absent: the border for the current `enabled` and `selected` state. Not `style { border(...) }`, which wraps the whole tile box. |
 | `horizontalArrangement` | `ArrangementSchema.Horizontal?` | `null` | How the icons and the label are laid out (`arrangeHorizontallySpacedBy(...)` and the like). `null` keeps `InputChipDefaults.horizontalArrangement()`. |
 | `contentPadding` | `PaddingSchema?` | `null` | Space between the container edge and the content — `paddingValues(...)`. Absent: the Compose padding for whether the chip has an avatar and icons. Not `style { padding(...) }`, which sits outside the container. |
-| `avatar` | `TileSchema?` | `null` | A child tile rendered at the start of the chip in the position of the leading icon, typically a round image. A full tile with its own events and style; it can be updated by its id. Built in the DSL with a block: `avatar = { AsyncImage(...) }` (only the first tile of the block is used). |
+| `avatar` | `TileSchema?` | `null` | A child tile rendered at the start of the chip in the position of the leading icon, typically a round image. A full tile with its own events and style; it can be updated by its id. Built in the DSL with a block: `avatar = { AsyncImage(...) }` (only the first tile of the block is used). Only the last tile of the block is used. |
 
 **DSL example:**
 ```kotlin
@@ -1643,11 +1643,12 @@ Renders a Material 3 `PullToRefreshBox` wrapping `tiles`, showing the refresh in
 
 **DSL example:**
 ```kotlin
-PullToRefresh(isRefreshing = false, events = {
+PullToRefresh(id = "feed", isRefreshing = false, events = {
     RefreshScreen(
         trigger = EventTriggers.onPull(),
         events = {
-            StopRefreshing(trigger = EventTriggers.onSuccess(), tileId = "list")
+            StopRefreshing(trigger = EventTriggers.onSuccess(), tileId = "feed")
+            StopRefreshing(trigger = EventTriggers.onFailure(), tileId = "feed")
         }
     )
 }) {
@@ -1959,8 +1960,8 @@ Renders a Material 3 top app bar. `barStyle` picks the composable: `DEFAULT` →
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `title` | tile block | required | Fills the title slot — most often a `SimpleText`. |
-| `navigationIcon` | tile block? | `null` | Fills the leading slot — typically an `IconButton`. Empty slot when omitted. |
+| `title` | tile block | required | Fills the title slot — most often a `SimpleText`. Only the last tile of the block is used. |
+| `navigationIcon` | tile block? | `null` | Fills the leading slot — typically an `IconButton`. Empty slot when omitted. Only the last tile of the block is used. |
 | `actions` | tile block? | `null` | Fills the trailing slot (`RowScope`). Empty slot when omitted. |
 | `barStyle` | `TopAppBarStyle` (`DEFAULT`/`CENTER_ALIGNED`/`MEDIUM`/`LARGE`) | `defaultTopAppBar()` | Visual variant — `defaultTopAppBar()`, `centerAlignedTopAppBar()`, `mediumTopAppBar()`, `largeTopAppBar()`. |
 | `colors` | `TopAppBarColorsSchema?` | `null` | `topAppBarColors(containerColor, scrolledContainerColor, navigationIconContentColor, titleContentColor, actionIconContentColor, subtitleContentColor)`, applied over the defaults of the bar; a color left out keeps its default. |
@@ -1968,7 +1969,7 @@ Renders a Material 3 top app bar. `barStyle` picks the composable: `DEFAULT` →
 | `expandedHeight` | `Int?` | `null` | Height of the expanded bar, dp. |
 | `collapsedHeight` | `Int?` | `null` | Height of the collapsed bar, dp. `MEDIUM` and `LARGE` only. |
 | `contentPadding` | `PaddingSchema?` | `null` | Padding around the content, `paddingValues(...)`. `DEFAULT` and `CENTER_ALIGNED` only. |
-| `subtitle` | tile block? | `null` | Tile drawn under the title. `DEFAULT` only; uses the Material 3 Expressive overload, experimental. |
+| `subtitle` | tile block? | `null` | Tile drawn under the title. `DEFAULT` only; uses the Material 3 Expressive overload, experimental. Only the last tile of the block is used. |
 | `titleHorizontalAlignment` | `AlignmentSchema.Horizontal?` | `null` (start) | Alignment of the title, `alignHorizontallyTo…()`. `DEFAULT` only; Expressive overload, experimental. |
 | `scrollBehavior` | `TopAppBarScrollBehaviorSchema?` | `null` (the bar does not react) | `pinnedScrollBehavior()`, `enterAlwaysScrollBehavior()` or `exitUntilCollapsedScrollBehavior()`: how the bar reacts to the **vertical** scrolling of the screen's content. `PINNED` keeps it in place and applies its scrolled container color, `ENTER_ALWAYS` hides it on scroll down and shows it on scroll up, `EXIT_UNTIL_COLLAPSED` collapses `MEDIUM`/`LARGE` bars. |
 
@@ -1994,7 +1995,7 @@ Renders a Material 3 `BottomAppBar` with `actions` laid out on the leading side 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
 | `actions` | `List<TileSchema>` | required | Tiles laid out in a `RowScope` on the leading side. |
-| `floatingActionButton` | tile block? | `null` | Any tile docked at the trailing edge, typically a `FloatingActionButton`. |
+| `floatingActionButton` | tile block? | `null` | Any tile docked at the trailing edge, typically a `FloatingActionButton`. Only the last tile of the block is used. |
 | `containerColor` | `ColorSchema?` | `null` | Color of the bar. |
 | `contentColor` | `ColorSchema?` | `null` (follows `containerColor`) | Color of the bar's content. |
 | `tonalElevation` | `ElevationSchema?` | `null` | Elevation of the bar, `elevation(...)`. |
@@ -2097,8 +2098,8 @@ Side-rail counterpart of `NavigationBar` — same selection mechanism, plus opti
 |---|---|---|---|
 | `items` | `List<NavigationRailItem>` (`id`, `icon`, `label?`, `enabled?`, `badgeText?`, `selectedIcon?`) — built via `addItem(id, icon, label?, enabled?, badgeText?, selectedIcon?)` | required | Entries, one per rail item. Items also take `enabled` (`false`: no click trigger, no selection change, disabled colors), `badgeText` (`null` none, `""` the dot, other text as the badge's text, the rule of `TabItem.badgeText`) and `selectedIcon` (drawn instead of `icon` while selected; absent, `icon` is drawn filled). |
 | `selectedItemId` | `String` | required | Id of the currently highlighted item. |
-| `header` | tile block? | `null` | Rendered above the items. |
-| `footer` | tile block? | `null` | Rendered at the bottom, pushed down by a weighted spacer. |
+| `header` | tile block? | `null` | Rendered above the items. Only the last tile of the block is used. |
+| `footer` | tile block? | `null` | Rendered at the bottom, pushed down by a weighted spacer. Only the last tile of the block is used. |
 | `containerColor` | `ColorSchema?` | `null` | Color of the rail. |
 | `contentColor` | `ColorSchema?` | `null` (follows `containerColor`) | Color of the rail's content. |
 | `containerInsets` | `WindowInsetsSchema?` | `null` (the default) | The rail's own window insets, `containerInsets…()`: the background extends under the system area. Not `style { windowInsets(...) }`, which pads outside the tile. |
@@ -2204,7 +2205,7 @@ Renders a Material 3 `NavigationDrawerItem`: a destination of a navigation drawe
 | `label` | `String` | `required` | Text of the item. |
 | `selected` | `Boolean` | `required` | Whether the item is drawn selected. The server drives it; a tap fires `onClick`. |
 | `icon` | `IconSchema?` | `null` | Icon drawn before the label. Defaults to none. |
-| `badge` | `TileSchema?` | `null` | Declares the tile drawn as the badge at the end. Defaults to none. |
+| `badge` | `TileSchema?` | `null` | Declares the tile drawn as the badge at the end. Defaults to none. Only the last tile of the block is used. |
 | `shape` | `ShapeSchema?` | `null` | Shape of the item and its selection indicator. Defaults to the Compose indicator shape. |
 | `colors` | `NavigationDrawerItemColorsSchema?` | `null` | Color overrides; see `navigationDrawerItemColors`. Defaults to the Compose colors. |
 | `screenId` | `String?` | `null` | Screen the item stands for; the item is selected while it is on top of `navigatorId`'s back stack, whatever `selected` says. |
@@ -2383,7 +2384,7 @@ expanded to a wide one, with one `WideNavigationRailItem` per entry in `items`. 
 | `items` | `List<WideNavigationRailItem>` | `required` | Declares the entries with `addItem`. |
 | `selectedItemId` | `String` | `required` | Id of the selected item. A tap on an item moves it in the client and fires `onNavigationRailItemClick`. |
 | `expanded` | `Boolean?` | `null` | `true` shows the wide rail, `false` or `null` the collapsed one. |
-| `header` | `TileSchema?` | `null` | Declares the tile drawn above the items. Defaults to none. |
+| `header` | `TileSchema?` | `null` | Declares the tile drawn above the items. Defaults to none. Only the last tile of the block is used. |
 | `shape` | `ShapeSchema?` | `null` | Shape of the rail. Defaults to the Compose default. |
 | `colors` | `WideNavigationRailColorsSchema?` | `null` | Rail colors, built with `wideNavigationRailColors`. Defaults to the Compose colors. |
 | `itemColors` | `NavigationItemColorsSchema?` | `null` | Color overrides for every item, built with `navigationItemColors`. Defaults to none. |
@@ -2624,10 +2625,10 @@ Renders a Material 3 `ListItem`: a list row with a headline and optional overlin
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
 | `headline` | `TileSchema` | required | The main content. In the DSL, the trailing block; the last tile it adds is used. |
-| `overline` | `TileSchema?` | `null` | Content above the headline. |
-| `supporting` | `TileSchema?` | `null` | Content below the headline. |
-| `leading` | `TileSchema?` | `null` | Content at the start of the row. |
-| `trailing` | `TileSchema?` | `null` | Content at the end of the row. |
+| `overline` | `TileSchema?` | `null` | Content above the headline. Only the last tile of the block is used. |
+| `supporting` | `TileSchema?` | `null` | Content below the headline. Only the last tile of the block is used. |
+| `leading` | `TileSchema?` | `null` | Content at the start of the row. Only the last tile of the block is used. |
+| `trailing` | `TileSchema?` | `null` | Content at the end of the row. Only the last tile of the block is used. |
 | `colors` | `ListItemColorsSchema?` | `null` | `listItemColors(...)`: container, content, leading, trailing, overline and supporting colors, each in its default, `disabled`, `selected` and `dragged` state, applied over the defaults of the form; a color left out keeps its default. |
 | `tonalElevation` | `ElevationSchema?` | `null` | `elevation(...)` that tints the container. Stable form only. |
 | `shadowElevation` | `ElevationSchema?` | `null` | `elevation(...)` of the shadow. Stable form only. |
@@ -2799,8 +2800,8 @@ Renders a search field — a `Surface` (extra-large shape, high surface-containe
 |---|---|---|---|
 | `query` | `String` | `""` | Current search text. |
 | `placeholder` | `String?` | `null` | Shown when `query` is empty. |
-| `leadingIcon` | tile block? | `null` | **Any tile** in the leading slot (not just `IconSchema`). |
-| `trailingIcon` | tile block? | `null` | **Any tile** in the trailing slot — cross-fades out for a built-in clear button once `query` has text, see Notes. |
+| `leadingIcon` | tile block? | `null` | **Any tile** in the leading slot (not just `IconSchema`). Only the last tile of the block is used. |
+| `trailingIcon` | tile block? | `null` | **Any tile** in the trailing slot — cross-fades out for a built-in clear button once `query` has text, see Notes. Only the last tile of the block is used. |
 | `clearIconStyle` | `Style` (`OUTLINED`/`ROUNDED`/`SHARP`) | `outlinedSearchBarClearIcon()` | Glyph style variant of the built-in `clear` icon shown once `query` has text. |
 | `shape` | `ShapeSchema?` | `null` (extra-large theme shape) | Shape of the field's surface and of the dropdown. |
 | `containerColor` | `ColorSchema?` | `null` | Color of the surface (default `surfaceContainerHigh`). |
@@ -2840,8 +2841,8 @@ Renders a native Material 3 `DockedSearchBar`: a search input that, when `expand
 |---|---|---|---|
 | `query` | `String` | `""` | Text in the input. Defaults to empty; typing keeps it in the client. |
 | `placeholder` | `String?` | `null` | Text shown while the query is empty. Defaults to none. |
-| `leadingIcon` | `TileSchema?` | `null` | Declares the tile drawn in the leading slot. Defaults to none. |
-| `trailingIcon` | `TileSchema?` | `null` | Declares the tile drawn in the trailing slot while the query is empty. Defaults to none. |
+| `leadingIcon` | `TileSchema?` | `null` | Declares the tile drawn in the leading slot. Defaults to none. Only the last tile of the block is used. |
+| `trailingIcon` | `TileSchema?` | `null` | Declares the tile drawn in the trailing slot while the query is empty. Defaults to none. Only the last tile of the block is used. |
 | `clearIconStyle` | `SearchBarTileSchema.Style` | `SearchBarTileSchema.Style.OUTLINED` | Glyph style of the clear button; see `outlinedSearchBarClearIcon`. Defaults to outlined. |
 | `containerColor` | `ColorSchema?` | `null` | Container color. Defaults to the Compose default. |
 | `dividerColor` | `ColorSchema?` | `null` | Divider color between input and panel. Defaults to the Compose default. |
@@ -2880,8 +2881,8 @@ Renders a native Material 3 search bar that takes over the screen when expanded:
 |---|---|---|---|
 | `query` | `String` | `""` | Text in the input. Defaults to empty; typing keeps it in the client. |
 | `placeholder` | `String?` | `null` | Text shown while the query is empty. Defaults to none. |
-| `leadingIcon` | `TileSchema?` | `null` | Declares the tile drawn in the leading slot. Defaults to none. |
-| `trailingIcon` | `TileSchema?` | `null` | Declares the tile drawn in the trailing slot while the query is empty. Defaults to none. |
+| `leadingIcon` | `TileSchema?` | `null` | Declares the tile drawn in the leading slot. Defaults to none. Only the last tile of the block is used. |
+| `trailingIcon` | `TileSchema?` | `null` | Declares the tile drawn in the trailing slot while the query is empty. Defaults to none. Only the last tile of the block is used. |
 | `clearIconStyle` | `SearchBarTileSchema.Style` | `SearchBarTileSchema.Style.OUTLINED` | Glyph style of the clear button; see `outlinedSearchBarClearIcon`. Defaults to outlined. |
 | `containerColor` | `ColorSchema?` | `null` | Container color. Defaults to the Compose default. |
 | `dividerColor` | `ColorSchema?` | `null` | Divider color between input and panel. Defaults to the Compose default. |

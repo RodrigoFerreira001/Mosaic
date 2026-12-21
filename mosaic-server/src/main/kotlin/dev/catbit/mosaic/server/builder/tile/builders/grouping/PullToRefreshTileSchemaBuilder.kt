@@ -51,7 +51,6 @@ internal class PullToRefreshTileSchemaBuilder(
  * feel natural. Dispatches `onDisplay` once when composed.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.
- * @param tiles Child tiles wrapped by the pull-to-refresh container.
  * @param events Events owned by this tile, wired to its triggers (`onDisplay`, `onPull`).
  * @param style Layout/appearance modifiers (size, padding, background, etc).
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
@@ -61,10 +60,10 @@ internal class PullToRefreshTileSchemaBuilder(
  * @param threshold Distance in dp the user must pull before the refresh starts. Defaults to `null`, which is the Material 3 default.
  * @param contentAlignment Alignment of [tiles] inside the container, built with `alignTo…()`. Defaults to `null`, which is the top start.
  * @param indicator Tile drawn at the top center instead of the default spinner while refreshing; it gets no pull progress, so use a static or self-animated tile. Only the last tile of the block is used. Defaults to none.
+ * @param tiles Child tiles wrapped by the pull-to-refresh container; the trailing lambda.
  */
 fun TileSchemaBuilderScope.PullToRefresh(
     id: String = randomId(),
-    tiles: TileSchemaBuilderScope.() -> Unit,
     events: EventSchemaBuilderScope.() -> Unit = {},
     style: StyleSchemaBuilderScope.() -> Unit = {},
     visibility: TileSchema.Visibility = visible(),
@@ -73,7 +72,8 @@ fun TileSchemaBuilderScope.PullToRefresh(
     enabled: Boolean? = null,
     threshold: Int? = null,
     contentAlignment: AlignmentSchema.TwoDimensional? = null,
-    indicator: (TileSchemaBuilderScope.() -> Unit)? = null
+    indicator: (TileSchemaBuilderScope.() -> Unit)? = null,
+    tiles: TileSchemaBuilderScope.() -> Unit
 ) {
     addBuilder(
         PullToRefreshTileSchemaBuilder(

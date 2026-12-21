@@ -79,10 +79,10 @@ internal class SegmentedListItemTileSchemaBuilder(
  * @param verticalAlignment How the parts are aligned vertically, any `alignVerticallyTo...()`. Defaults to `null`, which keeps the Compose default.
  * @param contentPadding Padding inside the row built with `paddingValues(...)`. Defaults to `null`, which keeps the Material 3 list item padding.
  * @param onLongClickLabel Accessibility label of the long-press action. Defaults to none.
- * @param overline Block that fills the overline slot above the headline. Defaults to none.
- * @param supporting Block that fills the supporting slot below the headline. Defaults to none.
- * @param leading Block that fills the leading slot at the start of the row. Defaults to none.
- * @param trailing Block that fills the trailing slot at the end of the row. Defaults to none.
+ * @param overline Block that fills the overline slot above the headline. Only the last tile of the block is used. Defaults to none.
+ * @param supporting Block that fills the supporting slot below the headline. Only the last tile of the block is used. Defaults to none.
+ * @param leading Block that fills the leading slot at the start of the row. Only the last tile of the block is used. Defaults to none.
+ * @param trailing Block that fills the trailing slot at the end of the row. Only the last tile of the block is used. Defaults to none.
  * @param headline Block that fills the headline slot; the last tile it adds is used and one is required.
  */
 fun TileSchemaBuilderScope.SegmentedListItem(

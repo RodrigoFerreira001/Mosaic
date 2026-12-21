@@ -43,10 +43,8 @@ internal class SearchBarTileSchemaBuilder(
         visibility = visibility,
         query = query,
         placeholder = placeholder,
-        leadingIcon = leadingIcon?.let { TileSchemaBuilderScope().apply(it).build() }
-            ?.firstOrNull(),
-        trailingIcon = trailingIcon?.let { TileSchemaBuilderScope().apply(it).build() }
-            ?.firstOrNull(),
+        leadingIcon = leadingIcon?.let { TileSchemaBuilderScope().apply(it).build().lastOrNull() },
+        trailingIcon = trailingIcon?.let { TileSchemaBuilderScope().apply(it).build().lastOrNull() },
         clearIconStyle = clearIconStyle,
         shape = shape,
         containerColor = containerColor,
@@ -81,8 +79,8 @@ internal class SearchBarTileSchemaBuilder(
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.
  * @param query Current text shown in the field. Defaults to empty.
  * @param placeholder Text shown when the field is empty. Defaults to none.
- * @param leadingIcon Tile rendered in the leading slot. Defaults to none.
- * @param trailingIcon Tile rendered in the trailing slot while [query] is empty; replaced by a clear button once it has text. Defaults to none.
+ * @param leadingIcon Tile rendered in the leading slot. Only the last tile of the block is used. Defaults to none.
+ * @param trailingIcon Tile rendered in the trailing slot while [query] is empty; replaced by a clear button once it has text. Only the last tile of the block is used. Defaults to none.
  * @param clearIconStyle Glyph style variant of the built-in `clear` icon — outlined, rounded, or sharp. Defaults to outlined.
  * @param shape Shape of the field's surface and of the dropdown, any shape schema. Defaults to `null`, which keeps the extra-large theme shape.
  * @param containerColor Color of the surface. Defaults to `null`, which keeps the `surfaceContainerHigh` color.

@@ -54,7 +54,7 @@ internal class InputChipTileSchemaBuilder(
         border = border,
         horizontalArrangement = horizontalArrangement,
         contentPadding = contentPadding,
-        avatar = avatar?.let { TileSchemaBuilderScope().apply(it).build().firstOrNull() }
+        avatar = avatar?.let { TileSchemaBuilderScope().apply(it).build().lastOrNull() }
     )
 }
 
@@ -82,7 +82,7 @@ internal class InputChipTileSchemaBuilder(
  * @param border The chip's own border built with `borderStroke(...)`, drawn along its shape. Defaults to the chip's own default border (an outline on the default variant, none on the elevated one). Not `style { border(...) }`, which wraps the whole tile box.
  * @param horizontalArrangement How the icons and the label are laid out, built with the `arrangeHorizontally...` helpers. Defaults to the chip's own arrangement.
  * @param contentPadding Padding between the chip's container edge and its content, built with `paddingValues(...)`; not `style { padding(...) }`, which sits outside the container. Defaults to the chip's own.
- * @param avatar Tile rendered at the start of the chip in place of the leading icon, typically a round `AsyncImage`; it is a full tile with its own events and style. Defaults to none.
+ * @param avatar Tile rendered at the start of the chip in place of the leading icon, typically a round `AsyncImage`; it is a full tile with its own events and style. Only the last tile of the block is used. Defaults to none.
  */
 fun TileSchemaBuilderScope.InputChip(
     id: String = randomId(),

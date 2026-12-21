@@ -248,20 +248,20 @@ fun errorTextField() = TextFieldTileSchema.State.ERROR
  * Builds the keyboard configuration for a `TextField`.
  *
  * @param autoCorrectEnabled Whether autocorrect is enabled. Defaults to none (platform default).
- * @param howKeyboardOnFocus Whether the keyboard is shown automatically on focus. Defaults to none (platform default).
+ * @param showKeyboardOnFocus Whether the keyboard is shown automatically on focus. Defaults to none (platform default).
  * @param capitalization Auto-capitalization strategy. Defaults to unspecified.
  * @param keyboardType Keyboard layout shown (text, number, email, phone, etc). Defaults to unspecified.
  * @param imeAction IME action shown on the keyboard, which determines which keyboard trigger can fire. Defaults to unspecified.
  */
 fun keyboardOptions(
     autoCorrectEnabled: Boolean? = null,
-    howKeyboardOnFocus: Boolean? = null,
+    showKeyboardOnFocus: Boolean? = null,
     capitalization: TextFieldTileSchema.KeyboardOptions.KeyboardCapitalization = keyboardCapitalizationUnspecified(),
     keyboardType: TextFieldTileSchema.KeyboardOptions.KeyboardType = keyboardTypeUnspecified(),
     imeAction: TextFieldTileSchema.KeyboardOptions.ImeAction = keyboardImeActionUnspecified()
 ) = TextFieldTileSchema.KeyboardOptions(
     autoCorrectEnabled = autoCorrectEnabled,
-    showKeyboardOnFocus = howKeyboardOnFocus,
+    showKeyboardOnFocus = showKeyboardOnFocus,
     capitalization = capitalization,
     keyboardType = keyboardType,
     imeAction = imeAction,

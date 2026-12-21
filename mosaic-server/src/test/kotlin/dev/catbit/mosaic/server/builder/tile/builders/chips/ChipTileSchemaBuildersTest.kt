@@ -135,7 +135,7 @@ class ChipTileSchemaBuildersTest {
     }
 
     @Test
-    fun onlyTheFirstTileOfTheAvatarBlockIsUsed() {
+    fun onlyTheLastTileOfTheAvatarBlockIsUsed() {
         val chip = build<InputChipTileSchema> {
             InputChip(
                 text = "i", selected = false,
@@ -146,6 +146,6 @@ class ChipTileSchemaBuildersTest {
             )
         }
 
-        assertEquals("first", chip.avatar?.id)
+        assertEquals("second", chip.avatar?.id)
     }
 }

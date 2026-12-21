@@ -51,7 +51,7 @@ internal class WideNavigationRailTileSchemaBuilder(
         containerInsets = containerInsets,
         iconPosition = iconPosition,
         expanded = expanded,
-        header = header?.let { TileSchemaBuilderScope().apply(it).build().firstOrNull() },
+        header = header?.let { TileSchemaBuilderScope().apply(it).build().lastOrNull() },
         shape = shape,
         colors = colors,
         arrangement = arrangement,
@@ -67,7 +67,7 @@ internal class WideNavigationRailTileSchemaBuilder(
  * @param containerInsets The component's own window insets. Defaults to the Compose default.
  * @param iconPosition Icon above or before the label; use `navigationItemIconPositionTop()` or `navigationItemIconPositionStart()`. Defaults to the Compose default.
  * @param expanded `true` shows the wide rail, `false` or `null` the collapsed one.
- * @param header Declares the tile drawn above the items. Defaults to none.
+ * @param header Declares the tile drawn above the items. Only the last tile of the block is used. Defaults to none.
  * @param shape Shape of the rail. Defaults to the Compose default.
  * @param colors Rail colors, built with `wideNavigationRailColors`. Defaults to the Compose colors.
  * @param arrangement Vertical placement of the items. Defaults to the Compose default.

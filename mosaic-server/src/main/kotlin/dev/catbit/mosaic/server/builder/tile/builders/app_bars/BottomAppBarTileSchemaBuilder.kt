@@ -57,7 +57,7 @@ internal class BottomAppBarTileSchemaBuilder(
  * @param style Layout/appearance modifiers (size, padding, background, etc).
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.
- * @param floatingActionButton Tile (typically a `FloatingActionButton`) docked at the trailing edge. Defaults to none.
+ * @param floatingActionButton Tile (typically a `FloatingActionButton`) docked at the trailing edge. Only the last tile of the block is used. Defaults to none.
  * @param containerColor Color of the bar. Defaults to `null`, which keeps the Material 3 default.
  * @param contentColor Color of the bar's content. Defaults to `null`, which follows [containerColor].
  * @param tonalElevation Elevation of the bar built with `elevation(...)`. Defaults to the Material 3 default.

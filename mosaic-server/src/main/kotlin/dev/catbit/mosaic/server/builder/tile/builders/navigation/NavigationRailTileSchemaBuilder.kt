@@ -41,8 +41,8 @@ internal class NavigationRailTileSchemaBuilder(
         visibility = visibility,
         items = NavigationRailItemSchemaBuilderScope().apply(items).build(),
         selectedItemId = selectedItemId,
-        header = header?.let { TileSchemaBuilderScope().apply(it).build().firstOrNull() },
-        footer = footer?.let { TileSchemaBuilderScope().apply(it).build().firstOrNull() },
+        header = header?.let { TileSchemaBuilderScope().apply(it).build().lastOrNull() },
+        footer = footer?.let { TileSchemaBuilderScope().apply(it).build().lastOrNull() },
         containerColor = containerColor,
         contentColor = contentColor,
         containerInsets = containerInsets,
@@ -70,8 +70,8 @@ internal class NavigationRailTileSchemaBuilder(
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.
  * @param selectedItemId Id of the currently selected item.
- * @param header Tile rendered in the rail's header slot, above the items. Defaults to none.
- * @param footer Tile rendered at the bottom of the rail. Defaults to none.
+ * @param header Tile rendered in the rail's header slot, above the items. Only the last tile of the block is used. Defaults to none.
+ * @param footer Tile rendered at the bottom of the rail. Only the last tile of the block is used. Defaults to none.
  * @param containerColor Color of the rail. Defaults to `null`, which keeps the Material 3 default.
  * @param contentColor Color of the rail's content. Defaults to `null`, which follows [containerColor].
  * @param containerInsets The rail's own window insets, built with `containerInsets…()` (e.g. `containerInsetsStatusBar()`): the background extends under the system area. Not `style { windowInsets(...) }`, which pads outside the tile. Defaults to the default insets.

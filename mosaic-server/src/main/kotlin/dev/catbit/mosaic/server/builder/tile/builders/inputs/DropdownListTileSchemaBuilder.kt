@@ -47,7 +47,7 @@ internal class DropdownListTileSchemaBuilder(
     override fun build(): DropdownListTileSchema {
 
         require(options.any {it.id == selectedOptionId}) {
-          "The list of SelectOption must contains an option with id equals to $selectedOptionId"
+          "The list of SelectOption must contain an option with id equals to $selectedOptionId"
         }
 
         return DropdownListTileSchema(

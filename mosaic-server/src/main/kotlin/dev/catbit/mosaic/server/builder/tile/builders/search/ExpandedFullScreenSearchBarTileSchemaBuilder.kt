@@ -45,8 +45,8 @@ internal class ExpandedFullScreenSearchBarTileSchemaBuilder(
         visibility = visibility,
         query = query,
         placeholder = placeholder,
-        leadingIcon = leadingIcon?.let { TileSchemaBuilderScope().apply(it).build() }?.firstOrNull(),
-        trailingIcon = trailingIcon?.let { TileSchemaBuilderScope().apply(it).build() }?.firstOrNull(),
+        leadingIcon = leadingIcon?.let { TileSchemaBuilderScope().apply(it).build().lastOrNull() },
+        trailingIcon = trailingIcon?.let { TileSchemaBuilderScope().apply(it).build().lastOrNull() },
         clearIconStyle = clearIconStyle,
         containerColor = containerColor,
         dividerColor = dividerColor,
@@ -67,8 +67,8 @@ internal class ExpandedFullScreenSearchBarTileSchemaBuilder(
  *
  * @param query Text in the input. Defaults to empty; typing keeps it in the client.
  * @param placeholder Text shown while the query is empty. Defaults to none.
- * @param leadingIcon Declares the tile drawn in the leading slot. Defaults to none.
- * @param trailingIcon Declares the tile drawn in the trailing slot while the query is empty. Defaults to none.
+ * @param leadingIcon Declares the tile drawn in the leading slot. Only the last tile of the block is used. Defaults to none.
+ * @param trailingIcon Declares the tile drawn in the trailing slot while the query is empty. Only the last tile of the block is used. Defaults to none.
  * @param clearIconStyle Glyph style of the clear button; see `outlinedSearchBarClearIcon`. Defaults to outlined.
  * @param containerColor Container color. Defaults to the Compose default.
  * @param dividerColor Divider color between input and panel. Defaults to the Compose default.

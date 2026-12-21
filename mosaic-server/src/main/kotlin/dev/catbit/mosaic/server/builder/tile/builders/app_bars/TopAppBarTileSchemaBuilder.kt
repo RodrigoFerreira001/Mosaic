@@ -41,7 +41,7 @@ internal class TopAppBarTileSchemaBuilder(
         searchableTerms = searchableTerms?.toImmutableList(),
         visibility = visibility,
         title = TileSchemaBuilderScope().apply(title).build().lastOrNull()
-            ?: throw IllegalArgumentException("TopAppBar requires at least on title"),
+            ?: throw IllegalArgumentException("TopAppBar requires at least one title"),
         navigationIcon = navigationIcon?.let { TileSchemaBuilderScope().apply(it).build().lastOrNull() },
         actions = actions?.let { TileSchemaBuilderScope().apply(it).build() },
         barStyle = barStyle,
@@ -68,7 +68,7 @@ internal class TopAppBarTileSchemaBuilder(
  * @param style Layout/appearance modifiers (size, padding, background, etc).
  * @param visibility Whether the tile is shown, hidden but occupies space, or removed from layout. Defaults to visible.
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.
- * @param navigationIcon Tile rendered in the leading slot (typically an `IconButton`). Defaults to none.
+ * @param navigationIcon Tile rendered in the leading slot (typically an `IconButton`). Only the last tile of the block is used. Defaults to none.
  * @param actions Tiles rendered in the trailing slot. Defaults to none.
  * @param barStyle Visual variant of the bar — [defaultTopAppBar], [centerAlignedTopAppBar], [mediumTopAppBar] or [largeTopAppBar]. Defaults to default.
  * @param colors Color overrides built with `topAppBarColors(...)`; each color left out keeps the default of the bar. Defaults to none.
@@ -76,10 +76,10 @@ internal class TopAppBarTileSchemaBuilder(
  * @param expandedHeight Height of the expanded bar in dp. Defaults to the bar's default.
  * @param collapsedHeight Height of the collapsed bar in dp; only the medium and large bars take it, others ignore it. Defaults to the bar's default.
  * @param contentPadding Padding around the bar's content built with `paddingValues(...)`; only the default and center-aligned bars take it. Defaults to the bar's default.
- * @param subtitle Tile drawn under the title; only the default bar takes it, and it uses the Material 3 Expressive overload, which is experimental. Defaults to none.
+ * @param subtitle Tile drawn under the title; only the default bar takes it, and it uses the Material 3 Expressive overload, which is experimental. Only the last tile of the block is used. Defaults to none.
  * @param titleHorizontalAlignment Horizontal alignment of the title, `alignHorizontallyTo…()`; only the default bar takes it, and it uses the Material 3 Expressive overload, which is experimental. Defaults to the start.
  * @param scrollBehavior How the bar reacts to the vertical scrolling of the screen's content: [pinnedScrollBehavior], [enterAlwaysScrollBehavior] or [exitUntilCollapsedScrollBehavior]. Defaults to none, so the bar does not react. With several bars that set it, the last wins.
- * @param title Tile rendered in the title slot (most often a `SimpleText`). Required.
+ * @param title Tile rendered in the title slot (most often a `SimpleText`). Only the last tile of the block is used; required.
  */
 fun TileSchemaBuilderScope.TopAppBar(
     id: String = randomId(),

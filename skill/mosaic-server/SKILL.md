@@ -382,7 +382,7 @@ outlinedDatePicker()   outlinedTimePicker()
 // Keyboard options (TextField only)
 keyboardOptions(
     autoCorrectEnabled = true,
-    howKeyboardOnFocus = true,             // real param name in the framework (typo: "how", not "show")
+    showKeyboardOnFocus = true,
     keyboardType = keyboardTypeEmail(),    // keyboardTypeText/Number/Phone/Password/…
     imeAction = keyboardImeActionDone(),   // keyboardImeActionGo/Search/Send/Next/…
     capitalization = keyboardCapitalizationSentences() // None/Words/Characters/Unspecified

@@ -1,0 +1,88 @@
+package dev.catbit.mosaic.server.builder.tile.builders
+
+import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.BottomAppBarTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.TopAppBarTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.IconButtonTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.chips.InputChipTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.PullToRefreshTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.IconTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.list.ListItemTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.list.SegmentedListItemTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.NavigationDrawerItemTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.NavigationRailTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.WideNavigationRailTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.search.DockedSearchBarTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.search.ExpandedFullScreenSearchBarTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.search.SearchBarTileSchema
+import dev.catbit.mosaic.server.builder.icon.icon
+import dev.catbit.mosaic.server.builder.style.listItemShapes
+import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
+import dev.catbit.mosaic.server.builder.tile.builders.app_bars.BottomAppBar
+import dev.catbit.mosaic.server.builder.tile.builders.app_bars.TopAppBar
+import dev.catbit.mosaic.server.builder.tile.builders.buttons.IconButton
+import dev.catbit.mosaic.server.builder.tile.builders.chips.InputChip
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.PullToRefresh
+import dev.catbit.mosaic.server.builder.tile.builders.image.Icon
+import dev.catbit.mosaic.server.builder.tile.builders.list.ListItem
+import dev.catbit.mosaic.server.builder.tile.builders.list.SegmentedListItem
+import dev.catbit.mosaic.server.builder.tile.builders.navigation.NavigationDrawerItem
+import dev.catbit.mosaic.server.builder.tile.builders.navigation.NavigationRail
+import dev.catbit.mosaic.server.builder.tile.builders.navigation.WideNavigationRail
+import dev.catbit.mosaic.server.builder.tile.builders.search.DockedSearchBar
+import dev.catbit.mosaic.server.builder.tile.builders.search.ExpandedFullScreenSearchBar
+import dev.catbit.mosaic.server.builder.tile.builders.search.SearchBar
+import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class SlotBlocksTest {
+
+    private val twoTiles: TileSchemaBuilderScope.() -> Unit = {
+        SimpleText(id = "first", text = "first")
+        SimpleText(id = "last", text = "last")
+    }
+
+    private inline fun <reified T : TileSchema> single(block: TileSchemaBuilderScope.() -> Unit) =
+        TileSchemaBuilderScope().apply(block).build().single() as T
+
+    @Test
+    fun aSlotGivenSeveralTilesKeepsTheLastOneOnEveryTile() {
+        val topAppBar = single<TopAppBarTileSchema> { TopAppBar(title = twoTiles, navigationIcon = twoTiles, subtitle = twoTiles) }
+        val bottomAppBar = single<BottomAppBarTileSchema> { BottomAppBar(floatingActionButton = twoTiles) }
+        val iconButton = single<IconButtonTileSchema> { IconButton(icon = icon("add"), badge = twoTiles) }
+        val iconTile = single<IconTileSchema> { Icon(icon = icon("add"), badge = twoTiles) }
+        val inputChip = single<InputChipTileSchema> { InputChip(text = "Chip", avatar = twoTiles) }
+        val pullToRefresh = single<PullToRefreshTileSchema> { PullToRefresh(indicator = twoTiles) {} }
+        val listItem = single<ListItemTileSchema> {
+            ListItem(overline = twoTiles, supporting = twoTiles, leading = twoTiles, trailing = twoTiles, headline = twoTiles)
+        }
+        val segmented = single<SegmentedListItemTileSchema> {
+            SegmentedListItem(shapes = listItemShapes(), overline = twoTiles, supporting = twoTiles, leading = twoTiles, trailing = twoTiles, headline = twoTiles)
+        }
+        val drawerItem = single<NavigationDrawerItemTileSchema> { NavigationDrawerItem(label = "Inbox", selected = false, badge = twoTiles) }
+        val rail = single<NavigationRailTileSchema> { NavigationRail(selectedItemId = "a", header = twoTiles, footer = twoTiles, items = {}) }
+        val wideRail = single<WideNavigationRailTileSchema> { WideNavigationRail(selectedItemId = "a", header = twoTiles, items = {}) }
+        val search = single<SearchBarTileSchema> { SearchBar(leadingIcon = twoTiles, trailingIcon = twoTiles) }
+        val docked = single<DockedSearchBarTileSchema> { DockedSearchBar(leadingIcon = twoTiles, trailingIcon = twoTiles) }
+        val fullScreen = single<ExpandedFullScreenSearchBarTileSchema> { ExpandedFullScreenSearchBar(leadingIcon = twoTiles, trailingIcon = twoTiles) }
+
+        val slots = listOf(
+            topAppBar.title, topAppBar.navigationIcon, topAppBar.subtitle, bottomAppBar.floatingActionButton,
+            iconButton.badge, iconTile.badge, inputChip.avatar, pullToRefresh.indicator,
+            listItem.headline, listItem.overline, listItem.supporting, listItem.leading, listItem.trailing,
+            segmented.headline, segmented.overline, segmented.supporting, segmented.leading, segmented.trailing,
+            drawerItem.badge, rail.header, rail.footer, wideRail.header,
+            search.leadingIcon, search.trailingIcon, docked.leadingIcon, docked.trailingIcon,
+            fullScreen.leadingIcon, fullScreen.trailingIcon
+        )
+        assertEquals(List(slots.size) { "last" }, slots.map { it?.id })
+    }
+
+    @Test
+    fun theTrailingBlockOfAPullToRefreshIsItsContent() {
+        val tile = single<PullToRefreshTileSchema> { PullToRefresh { SimpleText(id = "content", text = "content") } }
+        assertEquals(listOf("content"), tile.tiles.map { it.id })
+        assertEquals(null, tile.indicator)
+    }
+}

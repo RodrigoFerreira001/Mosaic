@@ -72,6 +72,12 @@ class FloatingActionButtonTileSchemaBuilderTest {
         }
     }
 
+    @Test
+    fun theOriginalSizesScaleTheIconLikeTheirMaterial3Twins() {
+        assertEquals(24, build { FloatingActionButton(icon = add, size = FloatingActionButtonTileSchema.Size.DEFAULT) }.icon.size)
+        assertEquals(28, build { FloatingActionButton(icon = add, size = FloatingActionButtonTileSchema.Size.MEDIUM) }.icon.size)
+    }
+
     @Suppress("DEPRECATION")
     @Test
     fun theMisspelledHelpersStillReturnTheOriginalSizes() {

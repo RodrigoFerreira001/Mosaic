@@ -38,7 +38,7 @@ internal class NavigationDrawerItemTileSchemaBuilder(
         label = label,
         selected = selected,
         icon = icon,
-        badge = badge?.let { TileSchemaBuilderScope().apply(it).build() }?.firstOrNull(),
+        badge = badge?.let { TileSchemaBuilderScope().apply(it).build().lastOrNull() },
         shape = shape,
         colors = colors,
         screenId = screenId,
@@ -52,7 +52,7 @@ internal class NavigationDrawerItemTileSchemaBuilder(
  * @param label Text of the item.
  * @param selected Whether the item is drawn selected. The server drives it; a tap fires `onClick`.
  * @param icon Icon drawn before the label. Defaults to none.
- * @param badge Declares the tile drawn as the badge at the end. Defaults to none.
+ * @param badge Declares the tile drawn as the badge at the end. Only the last tile of the block is used. Defaults to none.
  * @param shape Shape of the item and its selection indicator. Defaults to the Compose indicator shape.
  * @param colors Color overrides; see `navigationDrawerItemColors`. Defaults to the Compose colors.
  * @param screenId Screen this item stands for. When set, the item is selected while that screen is on top of [navigatorId]'s back stack, whatever [selected] says. Defaults to `null`: only [selected] applies.
