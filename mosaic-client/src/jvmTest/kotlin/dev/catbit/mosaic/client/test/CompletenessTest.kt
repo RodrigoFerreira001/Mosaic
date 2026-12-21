@@ -65,7 +65,7 @@ class CompletenessTest {
                 val testNames = File(repository, "$module/src/$testSourceSet").walkTopDown().filter { it.isFile }.map { it.name }.toSet()
                 File(repository, "$module/src/$mainSourceSet").walkTopDown()
                     .filter { it.isFile && it.extension == "kt" && Regex("""\bactual\b""").containsMatchIn(it.readText()) }
-                    .map { it.name.substringBefore('.') + "Test.kt" }
+                    .map { it.name.substringBefore('.') + mainSourceSet.removeSuffix("Main").replaceFirstChar { c -> c.uppercase() } + "Test.kt" }
                     .filterNot { it in testNames }
                     .map { "$module/src/$testSourceSet/$it" }
                     .toList()

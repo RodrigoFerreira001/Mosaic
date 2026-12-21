@@ -64,7 +64,7 @@ How the suites are set up:
 `CompletenessTest`, a JVM test in `mosaic-client`, checks names; no annotations and no new module:
 - **Tiles and events:** every schema in `MosaicSerializer`'s default tile and event maps must have its own behavior test class named after it (`ButtonTileSchema` → `ButtonTileTest`, `TriggerEventEventSchema` → `TriggerEventEventTest`) somewhere in the framework's test sources. That class holds the component checklist.
 - **Triggers:** every trigger in the default trigger map must be used by at least one test, by class name or by its `EventTriggers` factory. A trigger is fired by tiles and events, and that is where firing it is asserted; a class per trigger would add files without adding checks.
-- **Platform code:** every platform source file with an `actual` must have a test file `<base name>Test.kt` in its platform's test source set (`jvmTest`, `androidHostTest`, `iosTest`, `wasmJsTest`).
+- **Platform code:** every platform source file with an `actual` must have a test file `<base name><Platform>Test.kt` in its platform's test source set: `UseCase.jvm.kt` is tested by `UseCaseJvmTest.kt` in `jvmTest`, and likewise `Android` in `androidHostTest`, `Ios` in `iosTest` and `WasmJs` in `wasmJsTest`. The platform suffix keeps the class apart from a common test of the same base name, since both compile into the same platform test.
 
 While the work is in progress the check prints what is missing and passes; task 5.1 makes it fail.
 
@@ -106,5 +106,5 @@ Each step can be committed on its own.
 
 ## Decisions taken during apply
 
-- **Branch gate (2026-12-21):** branch coverage is a hard gate at 100%, like lines. The uncovered branches in `mosaic-core` are mostly the compiler-generated constructors (one branch per defaulted parameter, in the defaults constructor and in the deserialization constructor). They are reachable and encode real behavior, so each schema gets deserialization tests with and without each field.
+- **Branch gate (2026-12-21, revised the same day):** lines are a hard gate at 100% everywhere. Branches are a hard gate at 100% in `mosaic-server`, `mosaic-ksp`, `mosaic-server-test` and the Gradle plugin. In `mosaic-core` and `mosaic-client` the branch minimum is the value the behavior tests reach with Mosaic's own JSON, set at the end of the burn-down and never lowered. Measured on `ButtonColorsSchema`: behavior tests with Mosaic's JSON (each field present and absent, round trip) take 17 of its 34 branches; 16 more are only taken by encoding with `Json { encodeDefaults = false }`, a configuration `MosaicSerializer` never uses (it encodes with `encodeDefaults = true`). They belong to the write code kotlinx.serialization generates, and Kover filters by class, not by branch. No test is written only to take them.
 - **Mutation testing (2026-12-21):** left out for now. The PIT Gradle plugin needs Java source sets, which the multiplatform modules do not have.

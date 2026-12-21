@@ -39,8 +39,10 @@ import kotlinx.serialization.Serializable
  *
  * **Notes:** `Horizontal.Start` and `Vertical.Top` are the fallback when the `when` branch
  * hits an `else` in the client extensions — unknown arrangements default to Start/Top.
+ * `ArrangementSchema` itself has no serializer, since [Horizontal] and [Vertical] share wire names
+ * (`SpacedBy`): a field is always typed [Horizontal], [Vertical] or [HorizontalOrVertical], and
+ * each of those carries its own serializer.
  */
-@Serializable
 @Immutable
 sealed interface ArrangementSchema {
 

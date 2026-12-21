@@ -92,5 +92,6 @@ class TriggerRegistryTest {
         assertNotNull(both["HostTile"])
         assertNotNull(both["Button"])
         assertEquals(BuiltInTriggerRegistry.nodes.size + 1, both.nodes.size)
+        assertEquals("TriggerRegistry(1 nodes)", host.toString())
     }
 }

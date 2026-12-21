@@ -52,9 +52,10 @@ data class SizeSchema(
     @SerialName("width") val width: Behavior.Horizontal,
     @SerialName("height") val height: Behavior.Vertical
 ) {
+    /** Groups the width ([Horizontal]) and height ([Vertical]) behaviors. It has no serializer of
+     * its own, since both families use the same wire names (`fill`, `wrap`, `fixed`...): a field is
+     * always typed [Horizontal] or [Vertical], and each of those carries its own serializer. */
     @Immutable
-    @Serializable
-    @SerialName("behavior")
     sealed interface Behavior {
 
         @Immutable

@@ -47,6 +47,8 @@ val coverageExclusions: KoverReportFiltersConfig.() -> Unit = {
     excludes {
         // Room generates the database and DAO implementations; the DAOs' behavior is tested through the repository
         classes("*_Impl", "*_Impl$*")
+        // Kotlin generates DefaultImpls for Java and older Kotlin callers of interface methods with a body; Kotlin code calls the interface method itself
+        classes("*\$DefaultImpls")
         // Compose resources generates the Res accessors and collectors from the resource files
         classes("dev.catbit.mosaic.*.generated.resources.*")
         // mosaic-ksp generates these registries; the processor is tested in mosaic-ksp

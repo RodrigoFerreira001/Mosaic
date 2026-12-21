@@ -18,15 +18,23 @@ The build SHALL measure line and branch coverage of `mosaic-core`, `mosaic-serve
 - **THEN** common code is counted from the JVM tests and the Android host tests together
 
 ### Requirement: Threshold fails the build
-The build SHALL fail when line or branch coverage of the measured code of any module is below 100%.
+The build SHALL fail when line coverage of the measured code of any module is below 100%, or when branch coverage is below the module's branch minimum. The branch minimum SHALL be 100% for `mosaic-server`, `mosaic-ksp`, `mosaic-server-test` and the Gradle plugin. For `mosaic-core` and `mosaic-client` it SHALL be the value their behavior tests reach with Mosaic's own JSON configuration, and it SHALL only go up.
 
-#### Scenario: Uncovered line or branch
-- **WHEN** a measured line, or one outcome of a measured condition, is never reached by a test
+#### Scenario: Uncovered line
+- **WHEN** a measured line is never reached by a test
 - **THEN** verification fails and names the module and the shortfall
 
+#### Scenario: Branch below the minimum
+- **WHEN** a change lowers a module's branch coverage below its minimum
+- **THEN** verification fails
+
 #### Scenario: Full coverage
-- **WHEN** every measured line and branch is covered
+- **WHEN** every measured line is covered and branch coverage meets each module's minimum
 - **THEN** verification passes
+
+#### Scenario: Branches only another JSON configuration reaches
+- **WHEN** a branch of serialization code generated for a schema is only taken with a JSON configuration Mosaic never uses
+- **THEN** no test is written only to take it, and the module's branch minimum is set below 100% instead
 
 ### Requirement: Exclusions are justified and in one place
 Every exclusion SHALL be declared in one place with a written reason, and only generated code, preview functions and compiler-generated branches that no source can reach SHALL be excluded.
