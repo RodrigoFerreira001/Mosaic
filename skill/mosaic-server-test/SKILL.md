@@ -798,7 +798,7 @@ MosaicSerializer the server uses".
 
 ### A renderer alone (`support` package)
 
-`dev.catbit.mosaic.server.test.support` holds the harness the client's own renderer tests use. It
+`dev.catbit.mosaic.server.test.support` holds a harness for testing a renderer on its own. It
 renders one tile with its renderer, without an app, a server or a session: the fastest way to test
 what a custom renderer draws and which UI event it emits. It runs in a plain `runComposeUiTest`,
 not inside `mosaicTest`:

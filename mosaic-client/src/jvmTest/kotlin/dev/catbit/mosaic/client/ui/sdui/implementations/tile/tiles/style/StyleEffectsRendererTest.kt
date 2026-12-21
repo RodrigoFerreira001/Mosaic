@@ -16,10 +16,10 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
-import dev.catbit.mosaic.server.test.support.at
+import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.box.BoxTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.row.RowTileRenderer
-import dev.catbit.mosaic.server.test.support.renderTile
+import dev.catbit.mosaic.client.test.support.renderTile
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.event.TriggerEventEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
@@ -77,7 +77,7 @@ class StyleEffectsRendererTest {
         arrangement = ArrangementSchema.Horizontal.Start, alignment = AlignmentSchema.Vertical.Center
     )
 
-    private fun ComposeUiTest.show(tile: TileSchema, onEvent: (UIEvent) -> Unit = {}, providers: Array<ProvidedValue<*>> = emptyArray()) {
+    private suspend fun ComposeUiTest.show(tile: TileSchema, onEvent: (UIEvent) -> Unit = {}, providers: Array<ProvidedValue<*>> = emptyArray()) {
         @Suppress("UNCHECKED_CAST")
         val renderer = (if (tile is RowTileSchema) RowTileRenderer else BoxTileRenderer) as TileRenderer<TileSchema>
         renderTile(renderer, tile, onEvent = onEvent, childRenderers = children, density = 1f, providers = providers)

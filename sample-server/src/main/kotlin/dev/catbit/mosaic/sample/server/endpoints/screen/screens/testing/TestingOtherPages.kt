@@ -130,7 +130,7 @@ val rendererAlonePage = testingPage(
     sections = listOf(
         paragraphs(
             "When to use it",
-            "The support package (dev.catbit.mosaic.server.test.support) holds the harness the client's own renderer tests use. renderTile draws one tile inside a MaterialTheme and hands every UI event the renderer emits to a lambda. It runs in a plain runComposeUiTest, not inside mosaicTest: no graph, no requests, no events running.",
+            "The support package (dev.catbit.mosaic.server.test.support) holds a harness for testing a renderer on its own. renderTile draws one tile inside a MaterialTheme and hands every UI event the renderer emits to a lambda. It runs in a plain runComposeUiTest, not inside mosaicTest: no graph, no requests, no events running.",
             "Use it for what a renderer alone decides: what it draws, its colors and sizes, and which trigger it fires with which data. Use a session for everything that needs the rest of the client: holders, runners, navigation, saved data.",
         ),
         reference(
@@ -164,7 +164,7 @@ val rendererAlonePage = testingPage(
         ),
         described(
             "Restoration helpers",
-            "For tests of the client's own restoration, the package also has a small app harness. A backend rarely needs it: killAndRestore() does the same inside a session.",
+            "For restoration tests, the package also has a small app harness. A backend rarely needs it: killAndRestore() does the same inside a session.",
             headers = "Helper" to "What it does",
             "Recreation(processDeath)" to "State shared by mosaicContent and recreate. With processDeath, a recreate also drops the ViewModels and stops Koin, so only the saved state survives.",
             "mosaicContent(recreation, graph, holder, config)" to "Sets a MosaicApplication as the test's content, served by a FakeMosaicRepository over graph.",

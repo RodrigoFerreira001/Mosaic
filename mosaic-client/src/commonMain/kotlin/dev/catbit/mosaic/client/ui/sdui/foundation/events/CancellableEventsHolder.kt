@@ -44,8 +44,8 @@ class CancellableEventsHolder {
     )
 
     fun cancelEventsOwnedBy(screenOwner: Any) {
-        runningJobs.entries
-            .filter { it.value.screenOwner === screenOwner }
+        runningJobs
+            .filterValues { it.screenOwner === screenOwner }
             .forEach { (id, entry) ->
                 entry.job.cancel()
                 runningJobs.remove(id)

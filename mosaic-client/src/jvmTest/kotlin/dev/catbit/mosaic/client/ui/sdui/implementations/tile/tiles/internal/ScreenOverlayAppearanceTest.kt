@@ -14,12 +14,12 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayDisplayCallback
 import dev.catbit.mosaic.client.ui.sdui.foundation.screen_tiles_broadcast.ScreenTilesBroadcastChannel
 import dev.catbit.mosaic.client.ui.sdui.foundation.system_broadcast.SystemBroadcastChannel
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
-import dev.catbit.mosaic.server.test.support.at
+import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.box.BoxTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen.ScreenTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen.ScreenTileScreenTilesBroadcastData
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen.ScreenTileSchema
-import dev.catbit.mosaic.server.test.support.renderTile
+import dev.catbit.mosaic.client.test.support.renderTile
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
@@ -75,7 +75,7 @@ class ScreenOverlayAppearanceTest {
     private fun modal(a: SheetAppearanceSchema?, cancellable: Boolean = true) =
         "m" to ScreenTileSchema.StackableOverlay.ModalBottomSheet(persistentListOf(content), cancellable, false, true, false, a)
 
-    private fun ComposeUiTest.show(screen: ScreenTileSchema, channel: ScreenTilesBroadcastChannel = ScreenTilesBroadcastChannel()) =
+    private suspend fun ComposeUiTest.show(screen: ScreenTileSchema, channel: ScreenTilesBroadcastChannel = ScreenTilesBroadcastChannel()) =
         renderTile(ScreenTileRenderer, screen, childRenderers = childRenderers, density = 1f, koinModule = koin, broadcastChannel = channel)
 
     private fun ComposeUiTest.shot(): PixelMap {

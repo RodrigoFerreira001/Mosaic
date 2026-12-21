@@ -188,12 +188,11 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.compose.ui.test)
+            implementation(libs.ktor.client.mock)
         }
 
         jvmTest.dependencies {
             implementation(compose.desktop.currentOs)
-            implementation(libs.ktor.client.mock)
-            implementation(projects.mosaicServerTest)
         }
 
         getByName("androidHostTest").dependencies {
@@ -275,4 +274,10 @@ kover {
             }
         }
     }
+}
+
+tasks.matching { it.name == "wasmJsBrowserTest" }.withType<org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest>().configureEach {
+    // These tests start the whole MosaicApplication and wait for it with waitUntil, which in the
+    // browser blocks the only thread the app needs to load its storage and its graph.
+    filter.excludeTestsMatching("dev.catbit.mosaic.client.application.*")
 }
