@@ -11,7 +11,7 @@
 ## 2. Small modules
 
 - [x] 2.1 `mosaic-core`: schemas, serialization round trips, extensions and the four `actual`s, on the four platforms; coverage gate met
-- [ ] 2.2 `mosaic-ksp`: the processor tested through compiled fixtures (library chosen from its documentation for the KSP version in use); coverage gate met
+- [x] 2.2 `mosaic-ksp`: the processor tested through compiled fixtures (library chosen from its documentation for the KSP version in use); coverage gate met
 - [ ] 2.3 `mosaic-server`: every builder and DSL helper, asserting the built schema; coverage gate met
 - [ ] 2.4 `mosaic-server-test` and the Gradle plugin (TestKit); coverage gate met
 
@@ -32,7 +32,7 @@
 
 ## 5. Gates, automation and docs
 
-- [ ] 5.1 Set the line minimums to 100 and the branch minimums as decided in 1.4 (100 for server, ksp, server-test and the Gradle plugin; the reached value for core and client), make the completeness check fail, and verify each gate fails when a test is removed
+- [ ] 5.1 Set the line minimums to 100 and the branch minimums as decided in 1.4 (100 for server, server-test and the Gradle plugin; the reached value for core, client and ksp), make the completeness check fail, and verify each gate fails when a test is removed
 - [ ] 5.2 Add `.github/workflows/tests.yml` (Linux and macOS jobs) and the `make` targets; verify a run on a branch passes
 - [ ] 5.3 Update `README.md`, `AGENTS.md`, `architecture.md`, the skills, the handoff and `ROADMAD.md`; verify with `grep` that nothing still calls coverage pending
 - [ ] 5.4 Run everything once more, one module at a time, and list for the maintainer every defect found with its failing test

@@ -18,7 +18,7 @@ The build SHALL measure line and branch coverage of `mosaic-core`, `mosaic-serve
 - **THEN** common code is counted from the JVM tests and the Android host tests together
 
 ### Requirement: Threshold fails the build
-The build SHALL fail when line coverage of the measured code of any module is below 100%, or when branch coverage is below the module's branch minimum. The branch minimum SHALL be 100% for `mosaic-server`, `mosaic-ksp`, `mosaic-server-test` and the Gradle plugin. For `mosaic-core` and `mosaic-client` it SHALL be the value their behavior tests reach with Mosaic's own JSON configuration, and it SHALL only go up.
+The build SHALL fail when line coverage of the measured code of any module is below 100%, or when branch coverage is below the module's branch minimum. The branch minimum SHALL be 100% for `mosaic-server`, `mosaic-server-test` and the Gradle plugin. For `mosaic-core`, `mosaic-client` and `mosaic-ksp` it SHALL be the value their behavior tests reach (with Mosaic's own JSON configuration, for the schemas), and it SHALL only go up.
 
 #### Scenario: Uncovered line
 - **WHEN** a measured line is never reached by a test

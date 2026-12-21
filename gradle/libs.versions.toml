@@ -11,6 +11,7 @@ compose = "1.13.0"
 androidx-compose = "1.13.0"
 robolectric = "4.18.1"
 kover = "0.9.11"
+kctfork = "0.14.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.12.0"
 koin = "4.2.2"
@@ -45,6 +46,7 @@ kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotl
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose" }
 androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "androidx-compose" }
+kctfork-ksp = { module = "dev.zacsweers.kctfork:ksp", version.ref = "kctfork" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 
 # Compose

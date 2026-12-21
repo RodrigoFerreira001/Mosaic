@@ -12,6 +12,7 @@ import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFile
 import com.google.devtools.ksp.symbol.KSType
+import com.google.devtools.ksp.symbol.KSTypeAlias
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.FileSpec
@@ -38,7 +39,7 @@ class TriggerRegistryProcessorProvider : SymbolProcessorProvider {
 
 /**
  * Reads `@Triggers` and `@ItemTrigger` on the tile and event schemas of the module it runs on and generates one object, a `TriggerRegistry` keyed by wire name (the schema's `@SerialName`), with the kind of each node and its triggers by wire name in declaration order.
- * It refers to the annotations and to the base schema types by qualified name, so it does not depend on `mosaic-core`. The object is named by the options `mosaic.triggers.package` and `mosaic.triggers.name`.
+ * It refers to the annotations and to the base schema types by qualified name, so it does not depend on `mosaic-core`. A trigger is named by its own class: one named through a `typealias` fails the build. The object is named by the options `mosaic.triggers.package` and `mosaic.triggers.name`.
  */
 class TriggerRegistryProcessor(
     private val codeGenerator: CodeGenerator,
@@ -72,11 +73,14 @@ class TriggerRegistryProcessor(
         val kind = declaration.kind() ?: return fail("$name has @Triggers but is neither a tile nor an event schema", declaration)
         val annotation = declaration.annotations.first { it.qualifiedName() == TRIGGERS }
         val triggers = annotation.list("triggers").filterIsInstance<KSType>().map { type ->
+            if (type.declaration is KSTypeAlias) return fail(aliasMessage(name, type), declaration)
             val triggerDeclaration = type.declaration as? KSClassDeclaration
             triggerDeclaration?.serialName() ?: return fail("$name declares the trigger ${type.declaration.qualifiedName?.asString()}, which has no @SerialName", declaration)
         }
         val items = annotation.list("itemTriggers").filterIsInstance<KSAnnotation>().associate { item ->
-            val trigger = (item.argument("trigger") as? KSType)?.declaration?.let { it as? KSClassDeclaration }?.serialName()
+            val type = item.argument("trigger") as? KSType
+            if (type?.declaration is KSTypeAlias) return fail(aliasMessage(name, type), declaration)
+            val trigger = type?.declaration?.let { it as? KSClassDeclaration }?.serialName()
             val list = item.argument("itemList") as? String
             if (trigger == null || list == null) return fail("$name has an @ItemTrigger that cannot be read", declaration)
             if (trigger !in triggers) return fail("$name has an @ItemTrigger for $trigger, which is not in its @Triggers list", declaration)
@@ -86,6 +90,9 @@ class TriggerRegistryProcessor(
         nodes[wireName] = Node(kind, triggers.map { it to items[it] })
         declaration.containingFile?.let(sources::add)
     }
+
+    private fun aliasMessage(name: String, type: KSType) =
+        "$name names the trigger ${type.declaration.qualifiedName?.asString()} through a typealias; @Triggers takes the trigger class itself"
 
     private fun fail(message: String, symbol: KSAnnotated) {
         failed = true

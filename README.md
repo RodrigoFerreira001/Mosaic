@@ -180,7 +180,7 @@ tasks.configureEach {
 val registry = BuiltInTriggerRegistry + AppTriggerRegistry
 ```
 
-The build fails, naming the class, for a schema with `@Triggers` but no `@SerialName`, one that is neither a tile nor an event, a trigger without `@SerialName`, or an item trigger that is not in the trigger list. `sample-core` applies the processor and `GET /triggers` on `sample-server` serves the combined registry.
+The build fails, naming the class, for a schema with `@Triggers` but no `@SerialName`, one that is neither a tile nor an event, a trigger without `@SerialName`, a trigger named through a `typealias` instead of its own class, an item trigger that is not in the trigger list, or two schemas with the same wire name. `sample-core` applies the processor and `GET /triggers` on `sample-server` serves the combined registry.
 
 ## Testing your backend (optional)
 

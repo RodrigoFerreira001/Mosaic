@@ -14,7 +14,8 @@ import kotlin.reflect.KClass
  * `AnnotationRetention.BINARY` keeps the annotation in the compiled class, so a processor can also read
  * the schemas of a library a host depends on. Every built-in tile/event declares it, and a custom one
  * must too; a schema that fires nothing declares `@Triggers([])`, so a missing annotation always means a
- * forgotten one.
+ * forgotten one. Each trigger is named by its own class: `mosaic-ksp` fails the build for one named
+ * through a `typealias`.
  *
  * @property triggers every [EventTrigger] subtype the annotated schema can fire, in the order they are
  *   documented.

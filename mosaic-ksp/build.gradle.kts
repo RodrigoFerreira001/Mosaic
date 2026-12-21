@@ -55,14 +55,21 @@ dependencies {
     implementation(libs.kotlinpoet.ksp)
 
     testImplementation(libs.kotlin.test)
+    testImplementation(libs.kctfork.ksp)
+    testImplementation(projects.mosaicCore)
+}
+
+tasks.test {
+    // kotlin-compile-testing runs on Java 17 or later, and mosaic-core's JVM classes target Java 21
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 
 kover {
     reports {
         verify {
             rule {
-                minBound(0)
-                minBound(0, CoverageUnit.BRANCH)
+                minBound(100)
+                minBound(71, CoverageUnit.BRANCH)
             }
         }
     }
