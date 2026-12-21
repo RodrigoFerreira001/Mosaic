@@ -1,8 +1,11 @@
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.vanniktech.mavenPublish)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.dokka)
+    alias(libs.plugins.kover)
 }
 
 mavenPublishing {
@@ -74,4 +77,15 @@ dependencies {
 
     // Kotlinx Collections Immutable
     implementation(libs.kotlinx.collections.immutable)
+}
+
+kover {
+    reports {
+        verify {
+            rule {
+                minBound(67)
+                minBound(55, CoverageUnit.BRANCH)
+            }
+        }
+    }
 }

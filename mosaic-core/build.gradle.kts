@@ -2,6 +2,7 @@
 
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 
 plugins {
     alias(libs.plugins.android.multiplatform.library)
@@ -9,6 +10,7 @@ plugins {
     alias(libs.plugins.vanniktech.mavenPublish)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.dokka)
+    alias(libs.plugins.kover)
     alias(libs.plugins.ksp)
 }
 
@@ -58,6 +60,8 @@ kotlin {
 
         withJava() // enable java compilation support
 
+        withHostTest {}
+
         compilations.configureEach {
             compileTaskProvider.configure {
                 compilerOptions.jvmTarget = JvmTarget.JVM_11
@@ -102,6 +106,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
         }
         androidMain.dependencies {
             // Coroutines
@@ -131,5 +136,16 @@ tasks.configureEach {
     val readsGeneratedSources = name.startsWith("ksp") || name.startsWith("compile") && name.contains("Kotlin") || name.endsWith("ourcesJar")
     if (name != "kspCommonMainKotlinMetadata" && readsGeneratedSources) {
         dependsOn("kspCommonMainKotlinMetadata")
+    }
+}
+
+kover {
+    reports {
+        verify {
+            rule {
+                minBound(63)
+                minBound(29, CoverageUnit.BRANCH)
+            }
+        }
     }
 }

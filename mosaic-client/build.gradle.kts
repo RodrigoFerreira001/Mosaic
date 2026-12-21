@@ -1,9 +1,9 @@
 @file:OptIn(ExperimentalWasmDsl::class)
 @file:Suppress("UnstableApiUsage")
 
-import org.jetbrains.compose.ExperimentalComposeLibrary
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -15,6 +15,7 @@ plugins {
     alias(libs.plugins.room3)
     alias(libs.plugins.ksp)
     alias(libs.plugins.dokka)
+    alias(libs.plugins.kover)
 }
 
 mavenPublishing {
@@ -73,6 +74,10 @@ kotlin {
         androidResources {
             enable = true
         }
+
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
     }
 
     iosArm64()
@@ -86,6 +91,7 @@ kotlin {
 
     wasmJs {
         browser()
+        binaries.executable()
     }
 
     sourceSets {
@@ -180,14 +186,19 @@ kotlin {
 
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.compose.ui.test)
         }
 
         jvmTest.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.ktor.client.mock)
             implementation(projects.mosaicServerTest)
-            @OptIn(ExperimentalComposeLibrary::class)
-            implementation(compose.uiTest)
+        }
+
+        getByName("androidHostTest").dependencies {
+            implementation(libs.robolectric)
+            implementation(libs.androidx.compose.ui.test.manifest)
         }
 
         wasmJsMain.dependencies {
@@ -255,7 +266,13 @@ compose {
     }
 }
 
-tasks.matching { it.name == "checkComposeUiTestConfigurationForWasmJs" }.configureEach {
-    // Compose UI tests exist only on the JVM target (jvmTest); this guard targets wasmJs UI tests this module does not have
-    enabled = false
+kover {
+    reports {
+        verify {
+            rule {
+                minBound(50)
+                minBound(37, CoverageUnit.BRANCH)
+            }
+        }
+    }
 }

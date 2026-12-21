@@ -1,4 +1,5 @@
 import org.jetbrains.compose.ExperimentalComposeLibrary
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -7,6 +8,7 @@ plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.dokka)
+    alias(libs.plugins.kover)
 }
 
 mavenPublishing {
@@ -94,4 +96,15 @@ dependencies {
     testImplementation(libs.kotlin.test)
     testImplementation(libs.ktor.server.content.negotiation)
     testImplementation(libs.ktor.serialization.kotlinx.json)
+}
+
+kover {
+    reports {
+        verify {
+            rule {
+                minBound(86)
+                minBound(69, CoverageUnit.BRANCH)
+            }
+        }
+    }
 }

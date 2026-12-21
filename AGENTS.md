@@ -130,6 +130,20 @@ O padrão de rigor são as páginas de `UpdateTiles`, `EvaluateData` e `Navigate
 3. **Quando não dá:** se o composable do Material 3 não aceita `modifier` no item (hoje: `clickableItem`/`toggleableItem` do `ButtonGroup`) ou o item não é um nó próprio na semântica (spans de link do `RichText`), registre a exceção no KDoc do schema, na entrada do catálogo e na seção de limitações da skill `mosaic-server-test`, e o teste acha o item pelo texto.
 4. **Revisão:** tile novo, item novo ou renderer reescrito sem a tag não está pronto (Regra 8).
 
+**Regra 13. Todo teste verifica comportamento real e precisa ter sido visto falhando — teste "feito para passar" não conta.**
+
+O Mosaic é testado nas quatro plataformas (JVM, Android via Robolectric, simulador iOS, Wasm) além do código comum, com cobertura de 100% de linha e branch (Kover) como piso, não como objetivo. Para um teste valer:
+
+1. **Comportamento observável:** afirma o que o framework entrega — nó renderizado, evento disparado e seu dado, estado, request enviado, dado gravado. Nunca afirma que um mock foi chamado.
+2. **Colaboradores reais primeiro:** `EventManager`, holders, `MosaicSerializer` e o grafo Koin reais; depois fakes (`MockEngine` do Ktor, `mosaic-server-test`). Mock só na fronteira do processo.
+3. **Nada de código de produção só para teste:** nenhum método, flag ou mudança de visibilidade. Se um teste precisa de uma costura, ela é proposta ao Rodrigo.
+4. **Tempo virtual:** `runTest`, `mainClock`, `VirtualClock`. Nunca `sleep` ou `delay` real.
+5. **Visto falhando:** antes de aceitar, o teste é visto falhando contra código errado (asserção ou linha quebrada de propósito).
+6. **Teste comum roda nas quatro plataformas:** fica em `commonTest` tudo que não precisa de ferramenta exclusiva da JVM; teste de UI comum estende `PlatformUiTest`. Código de plataforma (`actual`) é testado no source set de teste da própria plataforma (`jvmTest`, `androidHostTest`, `iosTest`, `wasmJsTest`).
+7. **Componente completo:** tile ou event novo ganha a própria classe de teste (`<Nome>TileTest`, `<Nome>EventTest`) cobrindo cada parâmetro, default, caso-limite documentado, trigger disparado com seu dado e, para tiles, as test tags. O `CompletenessTest` do `mosaic-client` confere.
+8. **Intermitente é defeito:** teste que falha às vezes é corrigido ou reportado, nunca repetido até passar.
+9. **Bug encontrado é reportado:** comportamento que contradiz schema, KDoc, catálogo ou spec é reportado ao Rodrigo com o teste que falha; o teste nunca é enfraquecido para passar.
+
 ---
 
 ## Workflow: Adding a New Event

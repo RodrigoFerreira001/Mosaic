@@ -24,7 +24,7 @@ Versão do projeto: **2.1.0** (bump em 2026-12-19). Não subir sem pedido explí
 
 ## Notas de `mosaic-server-test` (arquivada em 2026-12-18)
 
-Change arquivada em `openspec/changes/archive/2026-12-18-mosaic-server-test/`. A próxima change é `kover-coverage` (abaixo).
+Change arquivada em `openspec/changes/archive/2026-12-18-mosaic-server-test/`. A change em andamento é `kover-coverage` (abaixo).
 
 O que é: módulo JVM `mosaic-server-test`, `testImplementation` do backend, que roda o `mosaic-client` real offscreen (compose ui-test no Desktop, `java.awt.headless=true`) contra o backend em memória (`ktorServer { module() }` via `ktor-server-test-host`, ou `lambdaServer { ... }`), com JSON real dos dois lados. API completa, receitas, fluxo de goldens, armadilhas e limitações: `skill/mosaic-server-test/SKILL.md` (todo snippet dela roda em `SkillSnippetsTest`). O `sample-server` usa o módulo nos próprios testes (`SampleFlowTest`, `SampleGraphDeepLinksTest`, `SampleScreensValidTest`, que valida todas as telas do showroom).
 
@@ -68,9 +68,40 @@ Aba **Testing** no navrail do showroom (`HomeEntries.Testing`), com 16 páginas 
 - Corrigido (2026-12-18): `koin-core`, `filekit-core`, `material3` e `components-resources` são `api` no `mosaic-client` (aparecem em `MosaicApplication`, `PlatformFile` do `MosaicFileSystem`, `DrawableResourcesHolder`).
 - Corrigido (2026-12-18): `koin-core`, `material3` e `components-resources` são `api` no `mosaic-server-test` (aparecem em `additionalKoinModule`/`koinModule`, `themeColor` e `drawableResources`/`drawables`).
 
-## Próxima change: `kover-coverage`
+## Change em andamento: `kover-coverage`
 
-Plugin `org.jetbrains.kotlinx.kover` (conferir a versão na fonte oficial) em `mosaic-core`, `mosaic-server`, `mosaic-ksp`, `mosaic-client` e `mosaic-server-test`; `mosaic-gradle-plugin` se couber. Meta: **100% da lógica comum e dos Composables**. Fora da conta, com lista justificada num único lugar: `expect/actual` de plataforma (`iosMain`, `wasmJsMain`, `androidMain`, `PlatformFileHandler`, `MosaicRoomDatabaseConstructor`), código gerado (`$serializer`, KSP, Room) e `@Preview`. Primeiro um relatório de baseline por módulo para dimensionar; depois burn-down na ordem core, server, ksp, client (lógica), client (renderers/events). Gate `koverVerify` no CI e `make coverage`. Vem depois de `mosaic-server-test` para não escrever teste duas vezes.
+Artefatos em `openspec/changes/kover-coverage/`. Objetivo: o framework inteiro testado nas quatro plataformas (JVM, Android, iOS, Wasm) além do código comum; cobertura com Kover e checagem de completude por nome. Teste de mutação ficou fora por decisão do Rodrigo (2026-12-21): o plugin Gradle do PIT exige os source sets Java, que os módulos KMP não têm. Sem device físico nem emulador: Android roda no Robolectric, iOS no simulador. KISS: nada de infraestrutura além do necessário; o que não souber, perguntar ao Rodrigo.
+
+**Plataformas (2026-12-20).** O runtime do simulador iOS foi instalado com `xcodebuild -downloadPlatform iOS` (iOS 26.3). Tarefas por plataforma, confirmadas rodando:
+
+| Plataforma | Tarefa | Onde ficam os testes próprios |
+|---|---|---|
+| JVM | `jvmTest` | `src/jvmTest` |
+| Android (Robolectric) | `testAndroidHostTest` | `src/androidHostTest` |
+| iOS simulador | `iosSimulatorArm64Test` | `src/iosTest` |
+| Wasm (Chrome headless) | `wasmJsTest` (resultados em `wasmJsBrowserTest`) | `src/wasmJsTest` |
+
+Os testes de UI comuns estendem `dev.catbit.mosaic.client.test.PlatformUiTest` (`expect abstract class`, com o `@RunWith(RobolectricTestRunner::class)` só no `actual` do Android host), como manda a doc do Compose Multiplatform. O `mosaic-client` declara `binaries.executable()` no `wasmJs`: é o que o guard `checkComposeUiTestConfigurationForWasmJs` exige para empacotar o Skiko com os testes de UI (CMP-4906); os metadados de publicação do `wasmJs` ficaram idênticos antes e depois.
+
+Primeira rodada nas quatro plataformas: `mosaic-core` 206/206 em cada; `mosaic-client` 686 no JVM (comum + JVM) e 130/130 no Android host, iOS e Wasm.
+
+**Kover 0.9.11.** Plugin nos seis módulos (o `mosaic-gradle-plugin` no build dele) e a raiz agregando os cinco do build principal. Variantes por módulo KMP: `Jvm`, `Android` e o total (sem sufixo), que soma `jvmTest` e `testAndroidHostTest`. O `koverVerify` roda no `check`. Exclusões numa lista só, em `build.gradle.kts` da raiz (`coverageExclusions`): `_Impl` do Room, `generated.resources` do Compose, os dois registries gerados pelo KSP e `@Preview` (incluindo `Preview$Container`, que é onde o compilador guarda um `@Preview` repetido). Os `$$serializer` o Kover já ignora sozinho.
+
+**Baseline de cobertura (2026-12-20, com as exclusões):**
+
+| Módulo | Linha | Branch | Mínimo fixado (linha / branch) |
+|---|---|---|---|
+| `mosaic-core` | 63,6% (3150/4953) | 29,7% (2756/9284) | 63 / 29 |
+| `mosaic-ksp` | 0% (0/67) | 0% (0/72) | 0 / 0 |
+| `mosaic-server` | 67,4% (6337/9409) | 55,5% (193/348) | 67 / 55 |
+| `mosaic-client` | 50,7% (7603/15002) | 37,9% (2861/7542) | 50 / 37 |
+| `mosaic-server-test` | 86,2% (1056/1225) | 69,3% (445/642) | 86 / 69 |
+| `mosaic-gradle-plugin` | 70,1% (136/194) | 53,3% (24/45) | 70 / 53 |
+| agregado | 67,6% (20734/30660) | 41,9% (7529/17916) | 67 / 41 |
+
+Branches do `mosaic-core`: quase todos estão nos construtores que o compilador gera, um branch por parâmetro com default, no construtor de defaults e no de desserialização ("campo ausente no JSON → default"). São alcançáveis por teste (desserializar cada schema com e sem cada campo) e correspondem a comportamento real, então não entram na lista de exclusões. Decisão do Rodrigo (2026-12-21): branch é gate rígido em 100%, igual a linha.
+
+Os 20 pacotes com mais linhas descobertas: `client/extensions` (496), `server/builder/event/builders/data` (391), `server/builder/style` (357), `server/builder/tile/builders/grouping` (338), `client/ui/composables/scrollbar` (301), `client/.../events/data/evaluate_data` (184), `client/ui/sdui/foundation/tiles/manager` (176), `server/builder/event/builders/networking` (174), `core/data/schemas/event/events/data` (160), `server/builder/event/builders/tiles` (153), `client/data/data_sources/network` (142), `client/.../tiles/search/expanded_full_screen_search_bar` (116), `client/.../events/theme/set_theme` (116), `server/builder/animation` (113), `core/data/schemas/tile/style` (105), `server/builder/event/builders/theme` (104), `client/data/repository` (93), `client/.../tiles/buttons/split_button` (89), `client/.../events/data/get_data` (85), `client/.../tiles/buttons/extended_fab` (84).
 
 ## Regras de conduta combinadas com o mantenedor (Rodrigo, pt-BR)
 

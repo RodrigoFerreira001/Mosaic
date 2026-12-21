@@ -2,61 +2,109 @@
 
 ## Context
 
-See proposal.md for the motivation. Observed state: `mosaic-core` (46 test files), `mosaic-server` (42) and `mosaic-client` (78, in `jvmTest` and `commonTest`) have tests; `mosaic-ksp` has none; `mosaic-gradle-plugin` is an included build with its own tests. No coverage plugin exists in `gradle/libs.versions.toml`, and `.github/workflows/` holds only deploy, publish and docs workflows. `mosaic-core` and `mosaic-client` are Kotlin Multiplatform; the tests that run are JVM (`jvmTest`, compose ui-test on Desktop). `mosaic-server` is a JVM module that runs its tests on JDK 21 because `mosaic-core` publishes a Java 21 target. `@Preview` functions live in `commonMain` (for example in `MosaicApplication.kt`).
+State on 2026-12-20:
+- **`mosaic-core`:** 378 common files; one small `actual` per platform; 46 common tests, run today on the JVM and Wasm.
+- **`mosaic-client`:** 962 common files; 13–14 platform files per target (~3.2k lines); 12 common tests and 68 JVM tests; no Android, iOS or Wasm tests.
+- **The other modules:** `mosaic-server` has 209 files and 43 tests, `mosaic-ksp` has 1 file and no tests, `mosaic-server-test` has 23 files and 20 tests, and the Gradle plugin has 11 tests.
+- **Build stack:** Kotlin 2.4.21, AGP 9.3.2, Compose 1.13.0, coroutines 1.11.0, Xcode 26.2. The KMP modules use `com.android.kotlin.multiplatform.library`.
+- **Compose UI tests** already use the v2 API.
+
+Facts from the official documentation (read 2026-12-20):
+- **Kover 0.9.11:**
+  - It measures JVM and Android host tests only.
+  - It supports `com.android.kotlin.multiplatform.library`.
+  - It aggregates with `dependencies { kover(project(...)) }`.
+  - It verifies with `kover { reports { verify { rule { minBound(…) } } } }` over `LINE` and `BRANCH`.
+- **Android KMP plugin:**
+  - Host tests are enabled with `android { withHostTest { isIncludeAndroidResources = true } }`, source set `androidHostTest`.
+- **Compose Multiplatform testing:**
+  - `org.jetbrains.compose.ui:ui-test` goes in `commonTest`, and the test runs `runComposeUiTest` from the `v2` package.
+  - Tasks: `jvmTest`, `testAndroidHostTest`, `iosSimulatorArm64Test`, `wasmJsTest`.
+  - Robolectric needs `@RunWith(RobolectricTestRunner::class)`, which common code cannot carry. The documented way is an `expect abstract class` base test whose Android host `actual` carries the runner; this needs `-Xexpect-actual-classes`.
+- **kotlinx-coroutines-test** is multiplatform and gives virtual time.
 
 ## Goals / Non-Goals
 
 **Goals:**
-- A measurable, enforced 100% over the code the JVM test run can reach, with the unreachable remainder listed and justified.
-- One baseline first, so effort and order come from data.
+- The common suite runs on the four platforms.
+- Every `actual` is tested on its platform.
+- 100% line and branch coverage on what Kover measures.
+- Nothing registered is left without its test.
 
 **Non-Goals:**
-- Running Android, iOS or Wasm tests to measure platform actuals.
-- Covering `sample-server`, `sample-client`, `sample-core` or the Gradle plugin build.
-- Tests that assert nothing to raise a number: each test asserts a behavior from the specs.
+- Device and emulator tests.
+- Coverage numbers for iOS and Wasm.
+- New infrastructure beyond what these goals need.
 
 ## Decisions
 
-### 1. Kover, one plugin, aggregated at the root
+### 1. Test source sets
 
-`org.jetbrains.kotlinx.kover` is applied per measured module and the root aggregates with its `dependencies { kover(project(...)) }` form. The version and the exact multiplatform behavior (which targets are measured) are read from the official documentation at the first task, not from memory. If Kover cannot measure a KMP module's JVM target as needed, the task stops and reports before choosing another tool.
+| Source set | Runs on | What goes in it |
+|---|---|---|
+| `commonTest` | JVM, Android host (Robolectric), iOS simulator, Wasm browser | All logic and UI tests that need nothing platform-specific |
+| `jvmTest` | JVM | JVM `actual`s, plus what needs JVM-only tools: `mosaic-server-test` flows, screenshot goldens, the completeness check |
+| `androidHostTest` | Robolectric | Android `actual`s, including camera and permission handling through Robolectric's activity results and permission control |
+| `iosTest` | iOS simulator | iOS `actual`s |
+| `wasmJsTest` | Headless browser | Wasm `actual`s: storage, XHR timeouts, transfers, browser history, session storage |
 
-### 2. Baseline before any new test
+How the suites are set up:
+- Common UI tests extend one `expect abstract class` base, as the Compose documentation prescribes. It is the only expect class added.
+- `checkComposeUiTestConfigurationForWasmJs` is turned back on in `mosaic-client` and configured, since the module now has Wasm UI tests.
+- Existing `jvmTest` tests that need nothing JVM-only move to `commonTest`.
 
-The first task only measures and writes the per-module numbers and the largest uncovered packages into the handoff file. The order of the burn-down follows risk and cost: `mosaic-core`, `mosaic-server`, `mosaic-ksp`, `mosaic-client` logic (data, navigation, holders), then renderers and event runners.
+### 2. Coverage
 
-### 3. Exclusions as filters in one convention
+- Kover goes in each module, and the root aggregates them.
+- The minimum for line and branch starts at the baseline and only goes up until it reaches 100.
+- Exclusions are listed in the root Kover configuration, each with a one-line reason (the only comment Rule 9 allows here). Only generated code, `@Preview` functions and compiler-generated branches confirmed unreachable may be excluded.
 
-The filters live in one shared build convention (the root build or `buildSrc`) so each module inherits the same list: package filters for platform source sets, class filters for generated names (`$serializer`, `*_Impl`, KSP output), and an annotation filter for `@Preview`. Each filter has a one-line reason next to it, which is the only comment allowed in these files because the reason is not deducible (project rule on comments). A new filter needs the maintainer's review.
+### 3. Completeness check
 
-### 4. `mosaic-ksp` is tested through its output
+`CompletenessTest`, a JVM test in `mosaic-client`, checks names; no annotations and no new module:
+- **Tiles and events:** every schema in `MosaicSerializer`'s default tile and event maps must have its own behavior test class named after it (`ButtonTileSchema` → `ButtonTileTest`, `TriggerEventEventSchema` → `TriggerEventEventTest`) somewhere in the framework's test sources. That class holds the component checklist.
+- **Triggers:** every trigger in the default trigger map must be used by at least one test, by class name or by its `EventTriggers` factory. A trigger is fired by tiles and events, and that is where firing it is asserted; a class per trigger would add files without adding checks.
+- **Platform code:** every platform source file with an `actual` must have a test file `<base name>Test.kt` in its platform's test source set (`jvmTest`, `androidHostTest`, `iosTest`, `wasmJsTest`).
 
-The processor is verified by compiling small fixture sources and asserting on the generated `TriggerRegistry`, using the compile-testing facility available for KSP (read from the official documentation at implementation time). The existing `TriggerRegistryTest` in `mosaic-core` stays as the end-to-end check.
+While the work is in progress the check prints what is missing and passes; task 5.1 makes it fail.
 
-### 5. Client renderers and runners use the shared harness
+Mechanisms and spec scenarios are not tracked by a separate check. 100% coverage means the code that implements them is reached; the quality rule and review make sure each test asserts its behavior. The component checklist (spec `test-completeness`) covers parameters and triggers.
 
-Tile renderers are covered with the render helper from the extracted harness, event runners with the real `EventManager` assembled the way `AnimationEventRunnersTest` does, and flows with `mosaic-server-test`. Time-dependent behavior uses the virtual clock, never `sleep`.
+### 4. Quality rule
 
-### 6. Gate is line 100%, branch is reported
+A new rule goes in `AGENTS.md`:
+- assert observable behavior;
+- use real collaborators or fakes, never assertions on mocks;
+- no production code added only for tests;
+- virtual time only;
+- see the test fail first;
+- a flaky test is a defect;
+- report bugs, never weaken a test to pass.
 
-Line coverage has a hard 100% minimum through `koverVerify`; branch coverage is reported per module and a branch that cannot be reached is listed with its reason. Making branch a hard gate is revisited with the baseline numbers, not decided now.
+### 5. Automation
 
-### 7. CI runs on pull requests
+`.github/workflows/tests.yml` runs on pull requests to `main` with two jobs:
+- **Linux:** JVM, Android host and Wasm tests, `koverVerify` and the completeness check.
+- **macOS:** `iosSimulatorArm64Test`.
 
-A new workflow runs on `pull_request` for the measured modules, with a time limit, caches Gradle, runs the tests and `koverVerify`, and uploads the HTML report as an artifact. It does not publish or deploy. A `make coverage` target runs the same tasks locally.
+`make test` runs every suite and `make coverage` builds the reports and prints their location. The iOS simulator runtime is installed locally once with `xcodebuild -downloadPlatform iOS`.
+
+### 6. Order
+
+1. Setup and baselines.
+2. Then `mosaic-core`, `mosaic-ksp`, `mosaic-server`, `mosaic-server-test` and the Gradle plugin.
+3. Then the client engine, event runners by category and tile renderers by category.
+4. Then the platform `actual`s.
+5. Then the gates go to 100%.
+
+Each step can be committed on its own.
 
 ## Risks / Trade-offs
 
-- [100% of Composables is large: the client has 89 tiles and 74 events] → the baseline sizes it, and the burn-down is split into separately archivable lots by area so progress is visible.
-- [Kover on KMP may not count Desktop-run common code the way expected] → verified in the first task before any other work.
-- [Tests written only to touch lines] → every test asserts a behavior, reviewed against the module's specs.
-- [Defects found by new tests] → reported to the maintainer with the failing test, never fixed silently or skipped.
-- [CI time] → per-module jobs in parallel, Gradle cache, a time limit.
+- **[Size of the client: 89 tiles, 74 events]** → split by category, one commit each.
+- **[A test exposes a defect]** → reported with the test; the work continues elsewhere.
 
-## Migration Plan
+## Decisions taken during apply
 
-Add the plugin and reports with the threshold set to the baseline so the build stays green, then raise the threshold lot by lot until it reaches 100%, then add the pull request workflow. Rollback is removing the plugin and the workflow.
-
-## Open Questions
-
-- Whether branch coverage becomes a hard gate: decided after the baseline.
+- **Branch gate (2026-12-21):** branch coverage is a hard gate at 100%, like lines. The uncovered branches in `mosaic-core` are mostly the compiler-generated constructors (one branch per defaulted parameter, in the defaults constructor and in the deserialization constructor). They are reachable and encode real behavior, so each schema gets deserialization tests with and without each field.
+- **Mutation testing (2026-12-21):** left out for now. The PIT Gradle plugin needs Java source sets, which the multiplatform modules do not have.

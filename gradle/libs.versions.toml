@@ -8,6 +8,9 @@ android-minSdk = "26"
 android-compileSdk = "37"
 vanniktechMavenPublish = "0.37.0"
 compose = "1.13.0"
+androidx-compose = "1.13.0"
+robolectric = "4.18.1"
+kover = "0.9.11"
 kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.12.0"
 koin = "4.2.2"
@@ -39,6 +42,10 @@ kotlinpoet-ksp = { module = "com.squareup:kotlinpoet-ksp", version.ref = "kotlin
 
 # Kotlin
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
+compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose" }
+androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "androidx-compose" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 
 # Compose
 compose-navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "compose-navigation3" }
@@ -144,3 +151,4 @@ compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose" 
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 room3 = { id = "androidx.room3", version.ref = "room3" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }

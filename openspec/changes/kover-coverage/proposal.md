@@ -2,30 +2,48 @@
 
 ## Why
 
-The framework has 166 test files, but nothing measures what they cover, and nothing runs them on a pull request: the only workflows deploy, publish and build docs, and `mosaic-ksp` has no tests at all. A regression in an event runner, a serializer registration or a renderer is found by a person, late. The goal set for the project is 100% of the common logic and of the Composables, with every exclusion justified in one place, enforced by the build.
+Mosaic has to do exactly what its schemas, KDoc, catalogs and specs say on the four platforms it ships to: Android, iOS, Desktop (JVM) and Web (WasmJs). Today nothing proves that:
+- **JVM only:** the framework has about 170 test files and they all run on the JVM, so common code is never exercised on Android, iOS or Wasm.
+- **Platform code untested:** the ~3,200 lines of platform code have no tests, and neither does `mosaic-ksp`.
+- **No measurement:** nothing measures what the tests reach, and nothing checks that a test would fail if the code were wrong.
+- **No checks on pull requests:** the only workflows deploy, publish and build docs.
 
 ## What Changes
 
-- Add the Kotlin Kover plugin to `mosaic-core`, `mosaic-server`, `mosaic-ksp`, `mosaic-client` and `mosaic-server-test`, and aggregate the reports at the root.
-- Produce a **baseline** report per module first, before any new test, to size the work and fix the order.
-- Close the gap module by module (core, server, ksp, client logic, client renderers and event runners) with tests, using `mosaic-server-test` and the shared harness for the client side.
-- Define the exclusion list in a single reviewed place: platform `expect/actual` code that the JVM run cannot reach (`iosMain`, `wasmJsMain`, `androidMain`, the file handler actuals, the Room constructor), generated code (serializers, KSP output, Room), `@Preview` functions. Each exclusion carries a reason.
-- Enforce with `koverVerify` at 100% line coverage for the measured code, report branch coverage, and fail the build below the threshold.
-- Add a pull request workflow that runs the module tests and `koverVerify`, and a `make coverage` target that builds the HTML and XML reports.
-- Document how to run and read coverage in `README.md` and `AGENTS.md`, and add a rule so new code arrives covered.
-- Report, never hide, anything found while writing tests that looks like a framework bug.
+- **Common code tested on the four platforms.** `commonTest` runs on the JVM, on Android through Robolectric host tests, on the iOS simulator (`iosSimulatorArm64Test`) and in a headless browser for WasmJs. It uses `kotlin.test`, `kotlinx-coroutines-test` and Compose `runComposeUiTest`.
+- **Platform code tested on its platform.** Every `actual` has a test in `jvmTest`, `androidHostTest`, `iosTest` or `wasmJsTest`. There are no physical devices or emulators: Android runs on Robolectric, iOS on the simulator.
+- **Coverage gate with Kover** at 100% line and branch on what Kover can measure, which is JVM and Android host tests (its README: JS and native are not supported). Exclusions are kept in one list, each with a reason.
+- **Completeness check:** a test fails when a registered tile, event or trigger, or a platform `actual`, has no test of its own.
+- **Test-quality rule** in `AGENTS.md`.
+- **CI on pull requests:** a Linux job for JVM, Android host, Wasm and coverage, and a macOS job for iOS.
+- **`make` targets** for the same checks locally.
+- **Baselines first,** then the burn-down by module and category.
 
 ## Capabilities
 
 ### New Capabilities
-- `coverage-gate`: how coverage is measured, which code is excluded and why, the threshold that fails the build, and where it runs.
+- `coverage-gate`: what coverage is measured, what is excluded and why, the thresholds that fail the build.
+- `platform-test-matrix`: which suites run on which platform and where they run.
+- `test-completeness`: the check that every component and every platform implementation has its own test, and the rules a test must meet.
 
 ### Modified Capabilities
 <!-- None: no product behavior changes. -->
 
 ## Impact
 
-- **Affected modules:** `mosaic-core`, `mosaic-server`, `mosaic-ksp`, `mosaic-client`, `mosaic-server-test` (build files and tests), root `build.gradle.kts` and `gradle/libs.versions.toml`, `Makefile`, `.github/workflows/`. Production code changes only where a test exposes a defect, and each is reported to the maintainer first.
-- **Depends on:** `mosaic-server-test` being implemented, so tests are not written twice.
-- **Docs (Rule 10):** `README.md`, `AGENTS.md`, `.agents/context/handoff.md`, `ROADMAD.md` (items D), the `mosaic-server-test` skill.
-- **Out of scope:** no new Tile or Event (no Rule 8 sync), no version bump, no coverage of `sample-*` apps, no iOS, Android or Wasm test runtimes, no mutation testing, no change to publishing.
+- **Affected modules:**
+  - `mosaic-core`, `mosaic-client`: test source sets on every target, build files, tests.
+  - `mosaic-server`, `mosaic-ksp`, `mosaic-server-test`, `mosaic-gradle-plugin`: tests and build files.
+  - Root build, `gradle/libs.versions.toml`, `Makefile`, `.github/workflows/`.
+- **Production code** changes only where a test exposes a defect. Each case is reported to the maintainer first. No tile, event or trigger is created, changed or removed, so the Rule 8 sync targets are not impacted unless a reported defect is fixed by decision.
+- **Local setup:** the iOS simulator runtime is downloaded with Xcode (`xcodebuild -downloadPlatform iOS`).
+- **Docs (Rule 10):** `README.md`, `AGENTS.md`, `.agents/context/architecture.md`, `.agents/context/handoff.md`, `ROADMAD.md` (item D), `skill/mosaic/`, `skill/mosaic-client/`, `skill/mosaic-server-test/`.
+
+## Out of scope
+
+- Android device or emulator tests, and physical iOS devices.
+- Coverage numbers for iOS and WasmJs: no supported tool measures them. Those targets are held to the common suite running there and to a test per `actual`.
+- `sample-server`, `sample-client` and `sample-core` beyond keeping their suites green.
+- Rewriting existing tests that already meet the quality rule.
+- Mutation testing: left out for now by the maintainer's decision (2026-12-21). The PIT Gradle plugin needs Java source sets, which the multiplatform modules do not have.
+- Fixing defects the new tests find: each is reported with its failing test and decided separately.

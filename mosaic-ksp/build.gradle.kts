@@ -1,7 +1,10 @@
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.vanniktech.mavenPublish)
     alias(libs.plugins.dokka)
+    alias(libs.plugins.kover)
 }
 
 mavenPublishing {
@@ -52,4 +55,15 @@ dependencies {
     implementation(libs.kotlinpoet.ksp)
 
     testImplementation(libs.kotlin.test)
+}
+
+kover {
+    reports {
+        verify {
+            rule {
+                minBound(0)
+                minBound(0, CoverageUnit.BRANCH)
+            }
+        }
+    }
 }

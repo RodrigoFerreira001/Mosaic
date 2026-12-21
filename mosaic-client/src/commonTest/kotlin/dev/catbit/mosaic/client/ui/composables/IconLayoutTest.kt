@@ -11,26 +11,25 @@ import androidx.compose.ui.unit.dp
 import dev.catbit.material_symbols.MaterialSymbolFontsConfig
 import dev.catbit.material_symbols.MaterialSymbolsRenderingScope
 import dev.catbit.mosaic.client.ui.composables.icon.Icon
+import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
-class IconLayoutTest {
+class IconLayoutTest : PlatformUiTest() {
 
     @Test
-    fun anIconWithASizeOccupiesExactlyThatSquare() {
-        runComposeUiTest {
-            setContent {
-                MaterialTheme {
-                    MaterialSymbolsRenderingScope(MaterialSymbolFontsConfig()) {
-                        Icon(schema = IconSchema(name = "add", size = 18), modifier = Modifier.testTag("icon"))
-                    }
+    fun anIconWithASizeOccupiesExactlyThatSquare() = runComposeUiTest {
+        setContent {
+            MaterialTheme {
+                MaterialSymbolsRenderingScope(MaterialSymbolFontsConfig()) {
+                    Icon(schema = IconSchema(name = "add", size = 18), modifier = Modifier.testTag("icon"))
                 }
             }
-            val bounds = onNodeWithTag("icon").getUnclippedBoundsInRoot()
-            assertEquals(18.dp, bounds.right - bounds.left)
-            assertEquals(18.dp, bounds.bottom - bounds.top)
         }
+        val bounds = onNodeWithTag("icon").getUnclippedBoundsInRoot()
+        assertEquals(18.dp, bounds.right - bounds.left)
+        assertEquals(18.dp, bounds.bottom - bounds.top)
     }
 }

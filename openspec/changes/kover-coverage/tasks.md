@@ -1,31 +1,42 @@
 # Tasks
 
-## 1. Plugin and baseline
+## 1. Setup and baselines
 
-- [ ] 1.1 Read the Kover documentation for the current version and Kotlin Multiplatform support, add the plugin to the catalog and to the five measured modules with the root aggregate, and verify `./gradlew koverHtmlReport` produces a report for each
-- [ ] 1.2 Record the baseline (line and branch per module, and the ten largest uncovered packages) in `.agents/context/handoff.md` and verify the numbers match the generated reports
-- [ ] 1.3 Add the shared exclusion filters (platform source sets, generated code, previews) with a reason for each, and verify the report no longer lists excluded code and still lists every common-code class
+- [x] 1.1 Install the iOS simulator runtime with `xcodebuild -downloadPlatform iOS` and verify `xcrun simctl list runtimes` lists it
+- [x] 1.2 Enable `withHostTest` with Robolectric, `iosTest` and `wasmJsTest` on `mosaic-core` and `mosaic-client`, add `kotlin.test`, `kotlinx-coroutines-test` and Compose `ui-test` to `commonTest`, add the Robolectric base class and re-enable `checkComposeUiTestConfigurationForWasmJs`; verify one common UI test passes on `jvmTest`, `testAndroidHostTest`, `iosSimulatorArm64Test` and `wasmJsTest`
+- [x] 1.3 Add Kover to the six modules with the root aggregate and the exclusion list, record the line and branch baseline per module in the handoff, and set the minimums to it
+- [x] 1.4 Bring the branch-gate question to the maintainer with the baseline numbers
+- [x] 1.5 Add the completeness check in report-only mode and the quality rule to `AGENTS.md`
 
-## 2. Burn-down by module
+## 2. Small modules
 
-- [ ] 2.1 Bring `mosaic-core` to 100% (schemas, serialization, extensions) with behavior-asserting tests, and verify `:mosaic-core:koverVerify` passes
-- [ ] 2.2 Bring `mosaic-server` to 100% (builders, DSL helpers) and verify `:mosaic-server:koverVerify` passes
-- [ ] 2.3 Add processor tests for `mosaic-ksp` through fixture compilation and bring it to 100%, verifying `:mosaic-ksp:koverVerify` passes
-- [ ] 2.4 Bring `mosaic-client` data, navigation, holders and foundation code to 100% and verify the module's report for those packages shows no uncovered line
-- [ ] 2.5 Bring the tile renderers to 100% with the shared render helper, one category of the showroom hub at a time, and verify each category's classes are fully covered before starting the next
-- [ ] 2.6 Bring the event runners to 100% with the real event manager and `mosaic-server-test` flows, one category at a time, and verify each category is fully covered
-- [ ] 2.7 Bring `mosaic-server-test` to 100% and verify `:mosaic-server-test:koverVerify` passes
+- [ ] 2.1 `mosaic-core`: schemas, serialization round trips, extensions and the four `actual`s, on the four platforms; coverage gate met
+- [ ] 2.2 `mosaic-ksp`: the processor tested through compiled fixtures (library chosen from its documentation for the KSP version in use); coverage gate met
+- [ ] 2.3 `mosaic-server`: every builder and DSL helper, asserting the built schema; coverage gate met
+- [ ] 2.4 `mosaic-server-test` and the Gradle plugin (TestKit); coverage gate met
 
-## 3. Gate and automation
+## 3. mosaic-client
 
-- [ ] 3.1 Set the 100% line rule in each module and the aggregate, and verify `./gradlew koverVerify` passes and fails when a covered line is temporarily removed from a test
-- [ ] 3.2 Add the pull request workflow and the `make coverage` target, and verify the workflow file validates and the target prints the report locations
-- [ ] 3.3 Document the commands, the exclusion list and the rule that new code arrives covered in `README.md`, `AGENTS.md`, the `mosaic-server-test` skill, `.agents/context/handoff.md` and `ROADMAD.md`, and verify with a `grep` that no document still describes coverage as pending
+- [ ] 3.1 Move the JVM-free tests from `jvmTest` to `commonTest` and verify them on the four platforms
+- [ ] 3.2 Engine: holders, managers, event pipeline, overlays, broadcast, navigation, application lifecycle; coverage gate met for those packages
+- [ ] 3.3 Data layer: repository, cache, Room, file storage, network, headers, transfers, DI; coverage gate met
+- [ ] 3.4 Event runners, one catalog category per commit, with the component checklist
+- [ ] 3.5 Tile renderers, one catalog category per commit, with the component checklist, in common UI tests
 
-## 4. Integration checks
+## 4. Platform code
 
-- [ ] 4.1 Run the full test and coverage verification module by module with a time limit, list every defect found while writing tests with its failing test and report it to the maintainer, and stop only the processes this task started
+- [ ] 4.1 Android `actual`s in `androidHostTest`
+- [ ] 4.2 iOS `actual`s in `iosTest`
+- [ ] 4.3 WasmJs `actual`s in `wasmJsTest`
+- [ ] 4.4 JVM `actual`s in `jvmTest`; the completeness check reports nothing missing
+
+## 5. Gates, automation and docs
+
+- [ ] 5.1 Set the minimums to 100 (branch as decided in 1.4), make the completeness check fail, and verify each gate fails when a test is removed
+- [ ] 5.2 Add `.github/workflows/tests.yml` (Linux and macOS jobs) and the `make` targets; verify a run on a branch passes
+- [ ] 5.3 Update `README.md`, `AGENTS.md`, `architecture.md`, the skills, the handoff and `ROADMAD.md`; verify with `grep` that nothing still calls coverage pending
+- [ ] 5.4 Run everything once more, one module at a time, and list for the maintainer every defect found with its failing test
 
 ## Workflow follow-up
 
-- Archive the change only when the maintainer asks.
+- Commit each step and archive the change only when the maintainer asks.

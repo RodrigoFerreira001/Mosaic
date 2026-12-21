@@ -2,64 +2,39 @@
 
 ## Purpose
 
-Defines how Mosaic measures test coverage, what is excluded and why, and the threshold the build and the pull request check enforce, so coverage cannot silently fall.
+Defines how Mosaic measures test coverage, what is excluded and why, and the thresholds that fail the build, so coverage cannot silently fall.
 
 ## ADDED Requirements
 
 ### Requirement: Coverage is measured per module and aggregated
-The build SHALL measure line and branch coverage for `mosaic-core`, `mosaic-server`, `mosaic-ksp`, `mosaic-client` and `mosaic-server-test`, and SHALL produce a per-module report and one aggregated report.
+The build SHALL measure line and branch coverage of `mosaic-core`, `mosaic-server`, `mosaic-ksp`, `mosaic-client`, `mosaic-server-test` and the Gradle plugin from their JVM and Android host tests, and SHALL produce an HTML and an XML report per module and one aggregated report.
 
 #### Scenario: Reports exist
 - **WHEN** the coverage task runs
 - **THEN** an HTML and an XML report exist for each module and for the aggregate
 
-#### Scenario: Client counts its JVM target
-- **WHEN** coverage is measured for `mosaic-client`
-- **THEN** the common code and the Composables exercised by the Desktop tests are counted
+#### Scenario: Common code counted from both measurable targets
+- **WHEN** coverage is measured for a multiplatform module
+- **THEN** common code is counted from the JVM tests and the Android host tests together
 
 ### Requirement: Threshold fails the build
-The build SHALL fail verification when line coverage of the measured code of any module is below 100%.
+The build SHALL fail when line or branch coverage of the measured code of any module is below 100%.
 
-#### Scenario: Uncovered line
-- **WHEN** a measured line has no test reaching it
-- **THEN** the verification task fails and names the module and the shortfall
+#### Scenario: Uncovered line or branch
+- **WHEN** a measured line, or one outcome of a measured condition, is never reached by a test
+- **THEN** verification fails and names the module and the shortfall
 
 #### Scenario: Full coverage
-- **WHEN** every measured line is covered
+- **WHEN** every measured line and branch is covered
 - **THEN** verification passes
 
-### Requirement: Exclusions are justified and centralized
-Every exclusion from measurement SHALL be declared in one place with a written reason, and only these categories SHALL be excluded: platform code the JVM run cannot reach, generated code, and preview functions.
+### Requirement: Exclusions are justified and in one place
+Every exclusion SHALL be declared in one place with a written reason, and only generated code, preview functions and compiler-generated branches that no source can reach SHALL be excluded.
 
-#### Scenario: Exclusion has a reason
-- **WHEN** an exclusion is added without a reason
-- **THEN** the review of the list rejects it
-
-#### Scenario: Business logic is never excluded
-- **WHEN** a class holds event, tile, navigation or data logic in common code
+#### Scenario: Logic is never excluded
+- **WHEN** a class holds event, tile, navigation, data, serialization or DSL logic
 - **THEN** it is measured
 
-### Requirement: Branch coverage is reported
-Branch coverage SHALL be reported for every module, and a branch that cannot be reached SHALL be listed with its reason instead of lowering the line threshold.
-
-#### Scenario: Unreachable branch
-- **WHEN** a branch is provably unreachable
-- **THEN** it appears in the exclusion list with the reason
-
-### Requirement: Pull requests run the checks
-A pull request SHALL run each measured module's tests and the coverage verification, and SHALL fail when either fails.
-
-#### Scenario: Failing test blocks
-- **WHEN** a test fails on a pull request
-- **THEN** the check fails
-
-#### Scenario: Coverage drop blocks
-- **WHEN** a change leaves a measured line uncovered
-- **THEN** the check fails
-
-### Requirement: Local command
-The repository SHALL provide one command that builds the reports locally, documented in the README.
-
-#### Scenario: Make target
-- **WHEN** a developer runs the documented command
-- **THEN** the reports are generated and their location is printed
+#### Scenario: Exclusion without a reason
+- **WHEN** an exclusion has no reason
+- **THEN** the review rejects it
