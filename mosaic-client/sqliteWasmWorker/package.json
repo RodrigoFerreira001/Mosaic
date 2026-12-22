@@ -1,6 +1,6 @@
 {
   "name": "@catbit.dev/sqlite-wasm-worker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "SQLite WASM dedicated Web Worker used by Mosaic's wasmJs Room/SQLite driver.",
   "license": "Apache-2.0",
   "repository": {
