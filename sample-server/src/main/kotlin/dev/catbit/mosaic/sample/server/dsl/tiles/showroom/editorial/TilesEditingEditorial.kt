@@ -216,7 +216,7 @@ private fun removeTilesEditorial() = ShowroomEditorial(
         ),
         ShowroomCalloutContent(
             ShowroomCalloutKind.INFO,
-            "onSuccess fires when the removal ran, even if no id matched, with no data. onFailure fires only when no tile has the groupingTileId, carrying the exception, and the error is logged."
+            "onSuccess fires when the removal ran, even if no id matched, with no data. onFailure fires only when no tile has the groupingTileId, carrying the exception, and the error is logged. A tile with that id that has no children, such as a text or a button, is not a failure: nothing changes and onSuccess fires."
         ),
         ShowroomCalloutContent(
             ShowroomCalloutKind.TIP,
@@ -355,7 +355,7 @@ private fun replaceTilesEditorial() = ShowroomEditorial(
         ),
         ShowroomCalloutContent(
             ShowroomCalloutKind.INFO,
-            "onSuccess fires when the swap ran, with no data. onFailure fires when no tile has the groupingTileId, carrying the exception, and the error is logged."
+            "onSuccess fires when the swap ran, with no data. onFailure fires when no tile has the groupingTileId, carrying the exception, and the error is logged. A tile with that id that has no children, such as a text or a button, is not a failure: nothing changes and onSuccess fires."
         ),
         ShowroomCalloutContent(
             ShowroomCalloutKind.TIP,
@@ -430,7 +430,7 @@ private fun wipeTilesEditorial() = ShowroomEditorial(
     callouts = listOf(
         ShowroomCalloutContent(
             ShowroomCalloutKind.INFO,
-            "onSuccess fires when the clear ran, with no data, even if the container was already empty. onFailure fires when no tile has the groupingTileId, carrying the exception, and the error is logged."
+            "onSuccess fires when the clear ran, with no data, even if the container was already empty. onFailure fires when no tile has the groupingTileId, carrying the exception, and the error is logged. A tile with that id that has no children, such as a text or a button, is not a failure: nothing changes and onSuccess fires."
         ),
         ShowroomCalloutContent(
             ShowroomCalloutKind.TIP,

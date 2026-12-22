@@ -1,5 +1,12 @@
 package dev.catbit.mosaic.client.test.support
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.EventRunningScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.MosaicRuntimeObserver
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
@@ -50,3 +57,17 @@ fun listener(id: String, trigger: EventTrigger) = ScriptedEvent(id, trigger)
 
 /** Listeners for both outcomes, named `onSuccess` and `onFailure`. */
 fun outcomes() = listOf(listener("onSuccess", EventTriggers.onSuccess()), listener("onFailure", EventTriggers.onFailure()))
+
+/** Runs [block] on a fresh [EventHarness] over [initialTiles], in virtual time with an unconfined main dispatcher. */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun eventTest(
+    initialTiles: List<TileSchema> = listOf(column("group")),
+    block: suspend TestScope.(EventHarness) -> Unit
+) = runTest {
+    Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+    try {
+        block(EventHarness(initialTiles))
+    } finally {
+        Dispatchers.resetMain()
+    }
+}

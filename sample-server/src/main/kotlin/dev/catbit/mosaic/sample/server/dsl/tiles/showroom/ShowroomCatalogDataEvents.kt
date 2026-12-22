@@ -715,7 +715,7 @@ private fun eventRemoveTiles() = ShowroomCatalogData(
         ShowroomProperty("groupingTileId", "String", "required", "Target container tile."),
         ShowroomProperty("tileIds", "List<String>", "required", "Ids to remove."),
     ),
-    triggers = "OnSuccess (removal completed, no data forwarded), OnFailure (no grouping tile carries groupingTileId — Throwable as incoming data, logged).",
+    triggers = "OnSuccess (removal completed, no data forwarded), OnFailure (no grouping tile carries groupingTileId — Throwable as incoming data, logged). A tile with that id that has no children list (a text, a button) is not a failure: nothing changes and OnSuccess fires.",
     notes = "ids in tileIds that aren't among the container's actual children are silently ignored — not a failure. incomingData not consumed.",
 )
 
@@ -725,7 +725,7 @@ private fun eventReplaceTiles() = ShowroomCatalogData(
         ShowroomProperty("groupingTileId", "String", "required", "Target container tile."),
         ShowroomProperty("tiles", "List<TileSchema>", "required", "New complete children list."),
     ),
-    triggers = "OnSuccess (replaced, no data forwarded), OnFailure (no grouping tile carries groupingTileId — Throwable as incoming data, logged).",
+    triggers = "OnSuccess (replaced, no data forwarded), OnFailure (no grouping tile carries groupingTileId — Throwable as incoming data, logged). A tile with that id that has no children list (a text, a button) is not a failure: nothing changes and OnSuccess fires.",
     notes = "incomingData not consumed.",
 )
 
@@ -743,7 +743,7 @@ private fun eventWipeTiles() = ShowroomCatalogData(
     properties = listOf(
         ShowroomProperty("groupingTileId", "String", "required", "Container tile to empty."),
     ),
-    triggers = "OnSuccess (children removed, no data forwarded), OnFailure (no grouping tile carries groupingTileId — Throwable as incoming data, logged).",
+    triggers = "OnSuccess (children removed, no data forwarded), OnFailure (no grouping tile carries groupingTileId — Throwable as incoming data, logged). A tile with that id that has no children list (a text, a button) is not a failure: nothing changes and OnSuccess fires.",
     notes = "incomingData not consumed.",
 )
 

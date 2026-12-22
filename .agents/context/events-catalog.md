@@ -1576,7 +1576,7 @@ RemoveTiles(
 )
 ```
 
-**Triggers fired:** `OnSuccess` (removal completed, no data forwarded), `OnFailure` (no grouping tile carries `groupingTileId` — `Throwable` as incoming data, logged).
+**Triggers fired:** `OnSuccess` (removal completed, no data forwarded), `OnFailure` (no grouping tile carries `groupingTileId` — `Throwable` as incoming data, logged). A tile with that id that has no children list (a text, a button) is not a failure: nothing changes and `OnSuccess` fires.
 
 **Notes:** ids in `tileIds` that aren't among the container's actual children are silently ignored — not a failure. `incomingData` not consumed.
 
@@ -1600,7 +1600,7 @@ ReplaceTiles(
 )
 ```
 
-**Triggers fired:** `OnSuccess` (replaced, no data forwarded), `OnFailure` (no grouping tile carries `groupingTileId` — `Throwable` as incoming data, logged).
+**Triggers fired:** `OnSuccess` (replaced, no data forwarded), `OnFailure` (no grouping tile carries `groupingTileId` — `Throwable` as incoming data, logged). A tile with that id that has no children list (a text, a button) is not a failure: nothing changes and `OnSuccess` fires.
 
 **Notes:** `incomingData` not consumed.
 
@@ -1645,7 +1645,7 @@ Removes every child of the grouping tile identified by `groupingTileId`, leaving
 WipeTiles(trigger = EventTriggers.onClick(), groupingTileId = "cart_items")
 ```
 
-**Triggers fired:** `OnSuccess` (children removed, no data forwarded), `OnFailure` (no grouping tile carries `groupingTileId` — `Throwable` as incoming data, logged).
+**Triggers fired:** `OnSuccess` (children removed, no data forwarded), `OnFailure` (no grouping tile carries `groupingTileId` — `Throwable` as incoming data, logged). A tile with that id that has no children list (a text, a button) is not a failure: nothing changes and `OnSuccess` fires.
 
 **Notes:** `incomingData` not consumed.
 

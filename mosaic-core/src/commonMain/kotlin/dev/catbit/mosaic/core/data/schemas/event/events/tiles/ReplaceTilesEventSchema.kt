@@ -19,7 +19,8 @@ import kotlinx.serialization.Serializable
  * **Triggers fired:**
  * - `OnSuccessEventTrigger` — when the children were replaced. No data is passed downstream.
  * - `OnFailureEventTrigger` — when no grouping tile carries [groupingTileId]; the `Throwable` is
- *   passed as incomingData and the error is logged.
+ *   passed as incomingData and the error is logged. A tile that exists but has no children list
+ *   (a text, a button) is not a failure: nothing changes and `OnSuccessEventTrigger` still fires.
  */
 @Immutable
 @Triggers(
