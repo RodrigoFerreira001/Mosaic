@@ -281,7 +281,7 @@ private fun setThemeEditorial() = ShowroomEditorial(
         ShowroomPropertyGuide(
             name = "The hex strings",
             signature = "\"#RRGGBB\", \"RRGGBB\", \"#AARRGGBB\"",
-            description = "Each role is a string. The # is optional. Six digits are an opaque color, and eight digits are alpha first (AARRGGBB). A string the client cannot parse as hex becomes an unspecified color instead of failing the event, so onSuccess still fires and the role simply has no color. Other lengths are read as a raw number, so \"FFF\" is not white: it becomes the color 0x00000FFF, which is fully transparent. These buttons write the same ember scheme but change only the tertiary role, so the Tertiary swatch is the one to read. The last two buttons show the invalid text and the three-digit form, and both leave the swatch with no background.",
+            description = "Each role is a string. The # is optional. Six digits are an opaque color, and eight digits are alpha first (AARRGGBB). Any other string, including hex of another length such as the CSS short form \"FFF\", becomes an unspecified color instead of failing the event, so onSuccess still fires and the role simply has no color. These buttons write the same ember scheme but change only the tertiary role, so the Tertiary swatch is the one to read. The last two buttons show the invalid text and the three-digit form, and both leave the swatch with no background.",
             demo = {
                 themeStage("sth_x")
                 editButtons {

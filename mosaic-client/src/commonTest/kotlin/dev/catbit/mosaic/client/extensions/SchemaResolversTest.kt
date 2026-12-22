@@ -58,6 +58,11 @@ class SchemaResolversTest : PlatformUiTest() {
     fun absentColorResolvesToUnspecifiedAndInvalidHexToo() = inComposition {
         assertEquals(Color.Unspecified, (null as ColorSchema?).toComposeColorOrUnspecified())
         assertEquals(Color.Unspecified, ColorSchema.Hex("not a color").toComposeColor())
+        listOf("#12", "#FFF", "12345", "#1234567", "#123456789", "FF12345678", "-1234567", "+1234567", "#12345G").forEach {
+            assertEquals(Color.Unspecified, ColorSchema.Hex(it).toComposeColor(), it)
+        }
+        assertEquals(Color(0xFF12AB34), ColorSchema.Hex("#12ab34").toComposeColor())
+        assertEquals(Color(0x8012AB34), ColorSchema.Hex("8012AB34").toComposeColor())
         assertEquals(Color(0f, 0f, 0f, 0f), ColorSchema.Rgba(0f, 0f, 0f, 0f).toComposeColor())
     }
 

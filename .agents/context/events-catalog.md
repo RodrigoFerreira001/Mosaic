@@ -1430,7 +1430,7 @@ SetTheme(
 
 **Triggers fired:** `OnSuccess` — always, after both schemes are applied. No `OnFailure` exists.
 
-**Notes:** `incomingData` not consumed. Both light and dark are always applied together in one call — there's no way to override just one; the app keeps following the system's light/dark setting, only the values each mode resolves to change. There's no partial/incremental theming — every one of the 48 roles must be supplied on every call. Each role is a hex string (`#` optional; 6 digits opaque, 8 digits `AARRGGBB`); text that does not parse becomes an unspecified color with no error and `OnSuccess` still fires, and other lengths are read as a raw number (`"FFF"` is fully transparent). Applying a second pair replaces the first completely. The theme is held in memory: it survives navigation and is gone on reload or restart.
+**Notes:** `incomingData` not consumed. Both light and dark are always applied together in one call — there's no way to override just one; the app keeps following the system's light/dark setting, only the values each mode resolves to change. There's no partial/incremental theming — every one of the 48 roles must be supplied on every call. Each role is a hex string (`#` optional; 6 digits opaque, 8 digits `AARRGGBB`); any other text, including hex of another length such as `#FFF`, becomes an unspecified color with no error and `OnSuccess` still fires. Applying a second pair replaces the first completely. The theme is held in memory: it survives navigation and is gone on reload or restart.
 
 ### `ResetTheme`
 

@@ -22,14 +22,15 @@ fun String?.textOrNull(centered: Boolean = false): (@Composable () -> Unit)? =
  * 6-digit `RRGGBB` string (opaque, alpha forced to `FF`) and an 8-digit `AARRGGBB` string as-is; a
  * leading `#` is stripped if present.
  *
- * @return the parsed [Color], or [Color.Unspecified] if this string isn't valid hex.
+ * @return the parsed [Color], or [Color.Unspecified] if this string isn't 6 or 8 hex digits.
  */
 fun String.toColor(): Color {
-    val hex = this.removePrefix("#")
-    val color = if (hex.length == 6) "FF$hex" else hex
-    return try {
-        Color(color.toLong(16))
-    } catch (_: Exception) {
-        Color.Unspecified
+    val hex = removePrefix("#")
+    val argb = when (hex.length) {
+        6 -> "FF$hex"
+        8 -> hex
+        else -> return Color.Unspecified
     }
+    if (!argb.all { it in '0'..'9' || it.lowercaseChar() in 'a'..'f' }) return Color.Unspecified
+    return Color(argb.toLong(16))
 }

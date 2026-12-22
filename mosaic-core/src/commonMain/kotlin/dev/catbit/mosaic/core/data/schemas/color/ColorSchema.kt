@@ -9,8 +9,9 @@ import kotlinx.serialization.Serializable
  *
  * **Variants:**
  * - [Hex] — CSS-style hex string. Supports 6-character `#RRGGBB` and 8-character `#AARRGGBB`
- *   formats. The `#` prefix is stripped before parsing; invalid strings resolve silently to
- *   `Color.Unspecified` without throwing.
+ *   formats. The `#` prefix is stripped before parsing; invalid strings, including hex of any other
+ *   length such as the CSS short form `#FFF`, resolve silently to `Color.Unspecified` without
+ *   throwing.
  * - [Rgba] — Float components each in the `0f..1f` range. Maps directly to `Color(r, g, b, alpha)`.
  * - [Theme] — References a Material 3 color role from `MaterialTheme.colorScheme`. Adapts
  *   automatically to light/dark theme. Prefer this variant for all non-brand-specific UI. An optional

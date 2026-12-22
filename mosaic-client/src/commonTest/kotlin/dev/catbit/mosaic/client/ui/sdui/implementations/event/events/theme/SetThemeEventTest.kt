@@ -39,12 +39,13 @@ class SetThemeEventTest {
 
     @Test
     fun textThatDoesNotParseBecomesUnspecifiedAndTheEventStillSucceeds() = eventTest { harness ->
-        val scheme = distinctScheme(0x100000).copy(primary = "blue", onPrimary = "#GG0000")
+        val scheme = distinctScheme(0x100000).copy(primary = "blue", onPrimary = "#12", secondary = "#FFF")
 
         harness.run(setTheme(scheme, scheme))
 
         assertEquals(Color.Unspecified, harness.colors.lightColorScheme.primary)
         assertEquals(Color.Unspecified, harness.colors.lightColorScheme.onPrimary)
+        assertEquals(Color.Unspecified, harness.colors.lightColorScheme.secondary)
         assertEquals(listOf("onSuccess"), harness.ran)
     }
 }
