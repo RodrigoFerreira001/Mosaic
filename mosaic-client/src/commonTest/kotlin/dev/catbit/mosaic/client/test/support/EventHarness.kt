@@ -1,5 +1,16 @@
 package dev.catbit.mosaic.client.test.support
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import org.koin.core.module.Module
+import org.koin.dsl.module
+import dev.catbit.mosaic.client.data.data_sources.database.MosaicRoomDatabase
+import dev.catbit.mosaic.client.data.data_sources.file_system.MosaicFileSystem
+import dev.catbit.mosaic.client.data.data_sources.file_system.StorageMigration
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -23,19 +34,30 @@ import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
  * the runtime reports, as `"<eventId> <trigger>"`, whether or not a child listens to it.
  */
 class EventHarness(
-    initialTiles: List<TileSchema> = listOf(column("group"))
+    initialTiles: List<TileSchema> = listOf(column("group")),
+    applicationId: String = "test",
+    additionalModule: Module = module { },
+    navigationData: Map<String, Any>? = null
 ) {
     val received = mutableListOf<Pair<String, Any?>>()
     val scripts = mutableMapOf<String, suspend EventRunningScope.(ScriptedEvent) -> Unit>()
     val fired = mutableListOf<String>()
+    private val finished = MutableStateFlow(emptyList<String>())
 
     val screen = TestScreen(
         observer = object : MosaicRuntimeObserver {
             override fun onTriggerFired(screenId: String, eventId: String, trigger: EventTrigger) {
                 fired += "$eventId ${trigger::class.simpleName?.removeSuffix("EventTrigger")}"
             }
+
+            override fun onEventFinished(screenId: String, event: EventSchema) {
+                finished.update { it + event.id }
+            }
         },
         initialTiles = initialTiles,
+        applicationId = applicationId,
+        additionalModule = additionalModule,
+        data = navigationData,
         eventDefinitions = listOf(
             scriptedEvents { event ->
                 received += event.id to incomingData
@@ -50,6 +72,13 @@ class EventHarness(
 
     fun run(vararg events: EventSchema, data: Any? = null) =
         screen.holder.onEvent(Event.OnUIEvent(UIEvent.EventSchemaHolderUIEvent(events.toList(), data)))
+
+    /** [run]s [events] and suspends until the runtime reports the last one finished, for events that leave the main thread. */
+    suspend fun runToEnd(vararg events: EventSchema, data: Any? = null) {
+        val before = finished.value.size
+        run(*events, data = data)
+        finished.first { done -> done.drop(before).contains(events.last().id) }
+    }
 }
 
 /** The [ScriptedEvent] that runs when its parent fires [trigger]. */
@@ -58,16 +87,34 @@ fun listener(id: String, trigger: EventTrigger) = ScriptedEvent(id, trigger)
 /** Listeners for both outcomes, named `onSuccess` and `onFailure`. */
 fun outcomes() = listOf(listener("onSuccess", EventTriggers.onSuccess()), listener("onFailure", EventTriggers.onFailure()))
 
-/** Runs [block] on a fresh [EventHarness] over [initialTiles], in virtual time with an unconfined main dispatcher. */
+/**
+ * Runs [block] on a fresh [EventHarness] over [initialTiles], in virtual time with an unconfined main
+ * dispatcher. With [storage], the screen runs over the real platform storage as [withTestStorage]
+ * sets it up: a database of its own, an empty files root after the migration, and the graph as the
+ * global Koin context.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 fun eventTest(
     initialTiles: List<TileSchema> = listOf(column("group")),
+    storage: Boolean = false,
+    additionalModule: Module = module { },
+    navigationData: Map<String, Any>? = null,
     block: suspend TestScope.(EventHarness) -> Unit
 ) = runTest {
     Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+    val harness = EventHarness(initialTiles, if (storage) "test${Random.nextLong().toULong()}" else "test", additionalModule, navigationData)
     try {
-        block(EventHarness(initialTiles))
+        if (storage) {
+            startKoin(harness.screen.application)
+            harness.screen.koin.get<StorageMigration>().run()
+            harness.screen.koin.get<MosaicFileSystem>().deleteFile("")
+        }
+        block(harness)
     } finally {
+        if (storage) {
+            harness.screen.koin.getOrNull<MosaicRoomDatabase>()?.close()
+            stopKoin()
+        }
         Dispatchers.resetMain()
     }
 }

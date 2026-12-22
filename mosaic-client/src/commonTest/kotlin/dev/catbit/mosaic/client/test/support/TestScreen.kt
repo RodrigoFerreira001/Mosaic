@@ -35,9 +35,11 @@ class TestScreen(
     eventDefinitions: List<EventDefinition<out EventSchema>> = emptyList(),
     tileDefinitions: List<TileDefinition<out TileSchema>> = emptyList(),
     eventTriggerDefinitions: List<EventTriggerDefinition<out EventTrigger>> = emptyList(),
-    additionalModule: Module = module { }
+    additionalModule: Module = module { },
+    applicationId: String = "test"
 ) {
     val application = mosaicTestKoin(
+        applicationId = applicationId,
         additionalModule = module {
             if (observer != null) single<MosaicRuntimeObserver> { observer }
             includes(additionalModule)
