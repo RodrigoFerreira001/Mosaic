@@ -68,7 +68,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import dev.catbit.mosaic.client.extensions.observeScreenTileBroadcastChannel
 import dev.catbit.mosaic.client.extensions.observeSystemBroadcastChannel
-import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayDisplayCallbackHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
@@ -77,7 +76,6 @@ import kotlinx.collections.immutable.ImmutableList
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKey
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.koin.compose.koinInject
 
 object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
 
@@ -200,22 +198,27 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
     private fun TileRenderingScope.StackableOverlays(
         overlays: ImmutableList<ScreenTileSchema.OverlayEntry>,
     ) {
-        overlays.forEach { (id, overlay) ->
-            val instanceKey = OverlayKey(overlay.kind, id)
-            key(instanceKey) {
+        overlays.forEach { entry ->
+            val overlay = entry.overlay
+            val instanceKey = OverlayKey(overlay.kind, entry.id)
+            val instance = entry.instance
+            key(instanceKey, instance) {
                 when (overlay) {
                     is ScreenTileSchema.StackableOverlay.BottomSheet -> BottomSheetOverlay(
                         instanceKey = instanceKey,
+                        instance = instance,
                         overlay = overlay
                     )
 
                     is ScreenTileSchema.StackableOverlay.ModalBottomSheet -> ModalBottomSheetOverlay(
                         instanceKey = instanceKey,
+                        instance = instance,
                         overlay = overlay
                     )
 
                     is ScreenTileSchema.StackableOverlay.Dialog -> DialogOverlay(
                         instanceKey = instanceKey,
+                        instance = instance,
                         overlay = overlay
                     )
                 }
@@ -227,21 +230,19 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
     @OptIn(ExperimentalMaterial3Api::class)
     private fun TileRenderingScope.BottomSheetOverlay(
         instanceKey: OverlayKey,
+        instance: String,
         overlay: ScreenTileSchema.StackableOverlay.BottomSheet
     ) {
         val sheetState = rememberModalBottomSheetState(
             skipPartiallyExpanded = !overlay.allowsPartialExpansion
         )
 
-        val overlayDisplayCallbackHolder = koinInject<OverlayDisplayCallbackHolder>()
-
         val finish = {
-            overlayDisplayCallbackHolder.cancel(instanceKey)
-            dispatchEvent(ScreenTileEvents.OnDismissOverlayFinished(instanceKey))
+            dispatchEvent(ScreenTileEvents.OnDismissOverlayFinished(instanceKey, instance))
         }
 
-        LaunchedEffect(instanceKey) {
-            overlayDisplayCallbackHolder.fire(instanceKey)
+        LaunchedEffect(instanceKey, instance) {
+            dispatchEvent(ScreenTileEvents.OnOverlayDisplayed(instanceKey, instance))
         }
 
         LaunchedEffect(Unit) {
@@ -286,21 +287,19 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
     @OptIn(ExperimentalMaterial3Api::class)
     private fun TileRenderingScope.ModalBottomSheetOverlay(
         instanceKey: OverlayKey,
+        instance: String,
         overlay: ScreenTileSchema.StackableOverlay.ModalBottomSheet
     ) {
         val sheetState = rememberModalBottomSheetState(
             skipPartiallyExpanded = !overlay.allowsPartialExpansion
         )
 
-        val overlayDisplayCallbackHolder = koinInject<OverlayDisplayCallbackHolder>()
-
         val finish = {
-            overlayDisplayCallbackHolder.cancel(instanceKey)
-            dispatchEvent(ScreenTileEvents.OnDismissOverlayFinished(instanceKey))
+            dispatchEvent(ScreenTileEvents.OnDismissOverlayFinished(instanceKey, instance))
         }
 
-        LaunchedEffect(instanceKey) {
-            overlayDisplayCallbackHolder.fire(instanceKey)
+        LaunchedEffect(instanceKey, instance) {
+            dispatchEvent(ScreenTileEvents.OnOverlayDisplayed(instanceKey, instance))
         }
 
         LaunchedEffect(Unit) {
@@ -377,17 +376,15 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
     @OptIn(ExperimentalMaterial3Api::class)
     private fun TileRenderingScope.DialogOverlay(
         instanceKey: OverlayKey,
+        instance: String,
         overlay: ScreenTileSchema.StackableOverlay.Dialog
     ) {
-        val overlayDisplayCallbackHolder = koinInject<OverlayDisplayCallbackHolder>()
-
         val finish = {
-            overlayDisplayCallbackHolder.cancel(instanceKey)
-            dispatchEvent(ScreenTileEvents.OnDismissOverlayFinished(instanceKey))
+            dispatchEvent(ScreenTileEvents.OnDismissOverlayFinished(instanceKey, instance))
         }
 
-        LaunchedEffect(instanceKey) {
-            overlayDisplayCallbackHolder.fire(instanceKey)
+        LaunchedEffect(instanceKey, instance) {
+            dispatchEvent(ScreenTileEvents.OnOverlayDisplayed(instanceKey, instance))
         }
 
         LaunchedEffect(overlay.isDismissing) {

@@ -23,7 +23,7 @@ internal class DismissDialogEventBuilder(
 
 /**
  * Closes the dialog registered under [dialogId]. Does not consume `incomingData`. Dispatches
- * `onSuccess` (no data) when the dialog was dismissed; `onFailure` (carrying the thrown
+ * `onSuccess` (no data) when the dialog started closing; `onFailure` (carrying the thrown
  * exception) when no dialog is showing under [dialogId].
  *
  * @param id Unique identifier of this event. Defaults to a random id.

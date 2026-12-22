@@ -6,6 +6,8 @@ import dev.catbit.mosaic.server.builder.event.builders.data.UpdateData
 import dev.catbit.mosaic.server.builder.event.builders.data.explicitUpdateData
 import dev.catbit.mosaic.server.builder.event.builders.data.incomingUpdateData
 import dev.catbit.mosaic.server.builder.event.builders.event.TriggerEvent
+import dev.catbit.mosaic.server.builder.event.builders.overlays.dialog.DismissDialog
+import dev.catbit.mosaic.server.builder.event.builders.overlays.dialog.DisplayDialog
 import dev.catbit.mosaic.server.builder.event.builders.networking.SendNetworkRequest
 import dev.catbit.mosaic.server.builder.event.builders.networking.httpGet
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
@@ -77,6 +79,38 @@ class TimelineTest {
         val error = assertFailsWith<AssertionError> { timeline.assertInOrder("start:store", "start:fetch") }
         assertTrue("start:fetch" in error.message!! && "Timeline:" in error.message!!, error.message)
         assertIs<TimelineEntry>(timeline.entries.first())
+    }
+
+    private fun dialogServer() = lambdaServer {
+        graph { graphOf("home") }
+        screen("home") {
+            screenOf("home") {
+                Button(id = "open", text = "Open", events = {
+                    DisplayDialog(id = "show", trigger = EventTriggers.onClick(), dialogId = "confirm", events = {
+                        UpdateData(id = "closed_save", trigger = EventTriggers.onDismiss(), updates = { update(plainDataBase(), explicitUpdateData("closed", true)) })
+                    }) {
+                        Button(id = "close", text = "Close", events = {
+                            DismissDialog(id = "hide", trigger = EventTriggers.onClick(), dialogId = "confirm")
+                        })
+                    }
+                })
+            }
+        }
+    }
+
+    @Test
+    fun `a dialog's OnDismiss is a trigger of the event that showed it and starts its children once the dialog is gone`() = mosaicTest(dialogServer()) {
+        start()
+        tile("open").click()
+        waitForIdle()
+        tile("close").click()
+        waitForIdle()
+
+        tile("close").assertDoesNotExist()
+        timeline.assertInOrder("trigger:show:OnDisplay", "tile:close:OnClick", "start:hide", "trigger:show:OnDismiss", "start:closed_save")
+        assertEquals(Origin.Event("show"), timeline.originOf("closed_save"))
+        assertEquals(1, timeline.steps().count { it == "trigger:show:OnDismiss" })
+        assertEquals(true, savedPlainData("closed"))
     }
 
     private fun twoButtonsServer() = lambdaServer {

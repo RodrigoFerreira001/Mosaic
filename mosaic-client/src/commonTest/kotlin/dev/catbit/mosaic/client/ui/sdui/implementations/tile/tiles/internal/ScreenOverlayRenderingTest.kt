@@ -8,7 +8,6 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
-import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayDisplayCallbackHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKey
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKind
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
@@ -33,11 +32,8 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class ScreenOverlayRenderingTest : PlatformUiTest() {
 
-    private val holder = OverlayDisplayCallbackHolder()
-
     private val koin = module {
         single { SystemBroadcastChannel() }
-        single { holder }
     }
 
     private val childRenderers: Map<KClass<out TileSchema>, TileRenderer<*>> = mapOf(SimpleTextTileSchema::class to SimpleTextTileRenderer)
@@ -55,10 +51,10 @@ class ScreenOverlayRenderingTest : PlatformUiTest() {
         OverlayKind.DIALOG -> ScreenTileSchema.StackableOverlay.Dialog(persistentListOf(label(text)), true, dismissing, false)
     }
 
-    private fun screen(vararg overlays: Pair<String, ScreenTileSchema.StackableOverlay>) = ScreenTileSchema(
+    private fun screen(vararg overlays: Pair<String, ScreenTileSchema.StackableOverlay>, instance: String = "first") = ScreenTileSchema(
         id = "screen", tiles = persistentListOf(), events = null, navigationDrawerTiles = null,
         state = ScreenTileSchema.State.DISPLAYING,
-        stackableOverlays = overlays.map { (id, overlay) -> ScreenTileSchema.OverlayEntry(id, overlay) }.toImmutableList()
+        stackableOverlays = overlays.map { (id, overlay) -> ScreenTileSchema.OverlayEntry(id, "$instance-$id-${overlay.kind}", overlay) }.toImmutableList()
     )
 
     private suspend fun ComposeUiTest.show(screen: ScreenTileSchema, events: MutableList<UIEvent> = mutableListOf()) {
@@ -71,6 +67,11 @@ class ScreenOverlayRenderingTest : PlatformUiTest() {
         .map { it.event }
         .filterIsInstance<ScreenTileEvents.OnDismissOverlayFinished>()
         .map { it.key }
+
+    private fun List<UIEvent>.displayed() = filterIsInstance<UIEvent.TileEventHolderUIEvent>()
+        .map { it.event }
+        .filterIsInstance<ScreenTileEvents.OnOverlayDisplayed>()
+        .map { it.key to it.instance }
 
     @Test
     fun overlaysOfDifferentKindsSharingAnIdAreAllRendered() = runComposeUiTest {
@@ -115,24 +116,35 @@ class ScreenOverlayRenderingTest : PlatformUiTest() {
     }
 
     @Test
-    fun theOnDisplayCallbackOfEachKindFiresOnceEvenWithTheSameId() = runComposeUiTest {
-        val fired = mutableListOf<OverlayKind>()
-        OverlayKind.entries.forEach { kind -> holder.register(OverlayKey(kind, "x")) { fired += kind } }
+    fun eachOverlayReportsItsDisplayOnceWithItsOwnInstance() = runComposeUiTest {
+        val events = mutableListOf<UIEvent>()
 
-        show(screen(*OverlayKind.entries.map { "x" to overlay(it, "text of ${it.name}") }.toTypedArray()))
+        show(screen(*OverlayKind.entries.map { "x" to overlay(it, "text of ${it.name}") }.toTypedArray()), events)
 
-        assertEquals(OverlayKind.entries.toSet(), fired.toSet())
-        assertEquals(OverlayKind.entries.size, fired.size)
+        assertEquals(
+            OverlayKind.entries.map { OverlayKey(it, "x") to "first-x-$it" }.toSet(),
+            events.displayed().toSet()
+        )
+        assertEquals(OverlayKind.entries.size, events.displayed().size)
     }
 
     @Test
-    fun theOnDisplayCallbackOfAnOverlayThatIsNotRenderedStaysArmed() = runComposeUiTest {
-        val fired = mutableListOf<OverlayKind>()
-        holder.register(OverlayKey(OverlayKind.DIALOG, "x")) { fired += OverlayKind.DIALOG }
-        holder.register(OverlayKey(OverlayKind.BOTTOM_SHEET, "x")) { fired += OverlayKind.BOTTOM_SHEET }
+    fun aNewInstanceUnderTheSameIdIsReportedAgainAndFinishesWithItsOwnInstance(): TestResult {
+        val events = mutableListOf<UIEvent>()
 
-        show(screen("x" to overlay(OverlayKind.BOTTOM_SHEET, "only the sheet")))
+        return tileTest(ScreenTileRenderer, onEvent = { events += it }, childRenderers = childRenderers, density = 1f, koinModule = koin) {
+            show(screen("x" to overlay(OverlayKind.DIALOG, "first")))
+            show(screen("x" to overlay(OverlayKind.DIALOG, "second", dismissing = true), instance = "second"))
+            mainClock.advanceTimeBy(1_500)
+            waitForIdle()
 
-        assertEquals(listOf(OverlayKind.BOTTOM_SHEET), fired)
+            val key = OverlayKey(OverlayKind.DIALOG, "x")
+            assertEquals(listOf(key to "first-x-DIALOG", key to "second-x-DIALOG"), events.displayed())
+            assertEquals(
+                listOf(key to "second-x-DIALOG"),
+                events.filterIsInstance<UIEvent.TileEventHolderUIEvent>().map { it.event }
+                    .filterIsInstance<ScreenTileEvents.OnDismissOverlayFinished>().map { it.key to it.instance }
+            )
+        }
     }
 }

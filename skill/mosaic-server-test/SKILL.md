@@ -258,6 +258,11 @@ event run inline that is not a child of the event running it, such as the target
 `TriggerEvent`. Every trigger a tile fires is recorded, whether or not an event listens, so the
 root's `OnScreenStart`, `OnResume`, `OnPause` and `OnScreenStop` are always there. `timeline.startedEventIds` lists the ids of started events.
 
+An overlay's triggers belong to the `Display*` event that opened it: a dialog closed by a button, by
+a tap outside or by a new state of the screen shows up as `trigger:<displayId>:OnDismiss`, once,
+after the dialog left the screen, and its children start from `Origin.Event(<displayId>)`.
+`tile("<a tile of the dialog>").assertDoesNotExist()` holds by then.
+
 ### Your own server adapter
 
 `ktorServer` and `lambdaServer` implement `MosaicTestServer`: `suspend fun handle(request:

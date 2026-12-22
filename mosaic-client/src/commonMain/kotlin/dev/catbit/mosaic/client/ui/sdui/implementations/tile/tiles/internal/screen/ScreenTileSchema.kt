@@ -68,10 +68,12 @@ data class ScreenTileSchema(
         INITIAL, DISPLAYING, FAILURE
     }
 
+    /** An overlay the screen shows under [id]; [instance] tells apart overlays shown one after another under the same id. */
     @Immutable
     @Serializable
     data class OverlayEntry(
         @SerialName("id") val id: String,
+        @SerialName("instance") val instance: String,
         @SerialName("overlay") val overlay: StackableOverlay
     ) {
         val key: OverlayKey get() = OverlayKey(overlay.kind, id)

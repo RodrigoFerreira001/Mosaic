@@ -23,7 +23,7 @@ internal class DismissBottomSheetEventBuilder(
 
 /**
  * Closes the bottom sheet registered under [bottomSheetId]. Does not consume `incomingData`.
- * Dispatches `onSuccess` (no data) when the sheet was dismissed; `onFailure` (carrying the
+ * Dispatches `onSuccess` (no data) when the sheet started closing; `onFailure` (carrying the
  * thrown exception) when no bottom sheet is showing under [bottomSheetId].
  *
  * @param id Unique identifier of this event. Defaults to a random id.

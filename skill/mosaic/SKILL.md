@@ -87,7 +87,7 @@ Each one exists to solve a specific problem — a named class/singleton you can 
 | `ScreenTilesBroadcastChannel` vs `SystemBroadcastChannel` | Pub/sub within one screen vs. app-wide. |
 | Hierarchy of `TilesManager` / `LocalTilesManager` | Nested navigation graphs hosting their own tile tree inside a tile. |
 | `stackableOverlays` | Bottom sheets/dialogs stacking, addressable by kind and id (a dialog and a sheet can share an id), with a real exit animation. |
-| `OverlayDisplayCallbackHolder` | Firing `OnDisplay` on `DisplayBottomSheet`/`DisplayModalBottomSheet`/`DisplayDialog` at the moment the overlay actually enters composition, not when it's merely registered (that's `OnSuccess`, earlier). |
+| Overlay display and dismiss callbacks | Firing `OnDisplay` on `DisplayBottomSheet`/`DisplayModalBottomSheet`/`DisplayDialog` when the overlay actually enters composition (not when it's merely registered, that's `OnSuccess`, earlier), and `OnDismiss` once it has left the screen by any path, a new state of the screen included. Kept by `ScreenTileHolder` with each overlay. |
 | `MosaicSerializer` | Resolving polymorphic JSON to the right concrete type, extensible by third parties. |
 | `DrawableResourcesHolder` | The `Image` tile resolving a name to an app-bundled asset. |
 | `CameraManager` | Abstracting the device camera behind one platform-agnostic `takePicture()`, for `TakePicture`. Bound per-platform, not app-wide. Returns null when the user cancels and must throw when the camera cannot be used (missing, permission refused), which `TakePicture` reports as `onFailure`. |

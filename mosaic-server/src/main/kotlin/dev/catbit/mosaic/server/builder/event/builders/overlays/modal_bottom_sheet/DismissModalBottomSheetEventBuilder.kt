@@ -23,7 +23,7 @@ internal class DismissModalBottomSheetEventBuilder(
 
 /**
  * Closes the modal bottom sheet registered under [modalBottomSheetId]. Does not consume
- * `incomingData`. Dispatches `onSuccess` (no data) when the sheet was dismissed; `onFailure`
+ * `incomingData`. Dispatches `onSuccess` (no data) when the sheet started closing; `onFailure`
  * (carrying the thrown exception) when no modal bottom sheet is showing under
  * [modalBottomSheetId].
  *

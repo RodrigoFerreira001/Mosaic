@@ -14,13 +14,15 @@ import kotlinx.serialization.Serializable
  * Closes the modal bottom sheet registered under [modalBottomSheetId].
  *
  * Only an overlay of this event's own kind is found: the id of a dialog, or of the other kind of sheet,
- * fires `OnFailure` and leaves that overlay open. An overlay the user already closed by gesture, scrim or
- * back is gone without any event, and dismissing it fires `OnFailure`.
+ * fires `OnFailure` and leaves that overlay open. An overlay that already left the screen, closed by gesture, scrim
+ * or back or by an earlier dismiss, is gone, and dismissing it fires `OnFailure`. While the sheet is still closing,
+ * a second dismiss fires `OnSuccess` again. Once it has left the screen, the `DisplayModalBottomSheet` that showed it fires
+ * `OnDismiss`.
  *
  * **incomingData consumed:** not used.
  *
  * **Triggers fired:**
- * - `OnSuccessEventTrigger` — when the sheet was dismissed. No data is passed downstream.
+ * - `OnSuccessEventTrigger` — when the sheet started closing. No data is passed downstream.
  * - `OnFailureEventTrigger` — when no modal bottom sheet is showing under [modalBottomSheetId];
  *   the `Throwable` is passed as incomingData.
  */

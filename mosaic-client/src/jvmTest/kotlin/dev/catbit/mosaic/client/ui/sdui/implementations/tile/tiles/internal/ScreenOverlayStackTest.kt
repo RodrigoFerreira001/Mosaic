@@ -61,8 +61,16 @@ class ScreenOverlayStackTest {
         OverlayKind.DIALOG to manager::dismissDialog
     )
 
-    private fun finish(kind: OverlayKind, id: String) =
-        manager.onEvent("mosaic::root", ScreenTileEvents.OnDismissOverlayFinished(OverlayKey(kind, id))).getOrThrow()
+    private fun finish(kind: OverlayKind, id: String) = manager.onEvent(
+        "mosaic::root",
+        ScreenTileEvents.OnDismissOverlayFinished(
+            OverlayKey(kind, id),
+            instanceOf(kind, id) ?: "absent"
+        )
+    ).getOrThrow()
+
+    private fun instanceOf(kind: OverlayKind, id: String) =
+        screen!!.stackableOverlays.singleOrNull { it.key == OverlayKey(kind, id) }?.instance
 
     private fun isDismissing(kind: OverlayKind, id: String) =
         entries.single { it.first == OverlayKey(kind, id) }.second.isDismissing
@@ -235,6 +243,33 @@ class ScreenOverlayStackTest {
         addDialog("x").getOrThrow()
 
         assertEquals(listOf(OverlayKey(OverlayKind.BOTTOM_SHEET, "y"), OverlayKey(OverlayKind.DIALOG, "x")), keys)
+    }
+
+    @Test
+    fun aFinishFromAnEarlierOverlayLeavesTheNewOneUnderTheSameIdOpen() {
+        OverlayKind.entries.forEach { kind ->
+            adders.getValue(kind)("x").getOrThrow()
+            val earlier = instanceOf(kind, "x")!!
+            finish(kind, "x")
+            adders.getValue(kind)("x").getOrThrow()
+
+            manager.onEvent("mosaic::root", ScreenTileEvents.OnDismissOverlayFinished(OverlayKey(kind, "x"), earlier)).getOrThrow()
+
+            assertEquals(listOf(OverlayKey(kind, "x")), keys, kind.name)
+            finish(kind, "x")
+        }
+    }
+
+    @Test
+    fun eachOverlayGetsItsOwnInstance() {
+        addDialog("x").getOrThrow()
+        addSheet("x").getOrThrow()
+        val first = instanceOf(OverlayKind.DIALOG, "x")
+        finish(OverlayKind.DIALOG, "x")
+        addDialog("x").getOrThrow()
+
+        assertEquals(2, screen!!.stackableOverlays.map { it.instance }.toSet().size)
+        assertTrue(first != instanceOf(OverlayKind.DIALOG, "x"))
     }
 
     @Test

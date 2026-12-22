@@ -46,30 +46,34 @@ private fun stackableOverlaysEntry() = DocEntry(
 )
 
 private fun displayCallbackEntry() = DocEntry(
-    title = "OverlayDisplayCallbackHolder",
-    text = "Fires OnDisplay when an overlay is actually composed, not when it is only registered.",
+    title = "Overlay display and dismiss callbacks",
+    text = "Fires OnDisplay when an overlay is actually composed, and OnDismiss once it has left the screen.",
     sections = listOf(
         DocPageSection(
             title = "What it is",
             paragraphs = listOf(
-                "A map of overlay id to a suspending callback. The runner registers a closure under the overlay's id before adding the overlay, and the overlay's first effect fires it. fire removes the callback and runs it once on the main dispatcher. cancel removes it without running.",
-                "A registration that never fires is cancelled on failure, or when the overlay finishes, so no entry stays in the map. It is the pattern to follow for any mechanism that must fire a trigger from a Compose lifecycle moment instead of a state mutation.",
+                "The Display runner hands two callbacks to the overlays editor along with the overlay: one fires OnDisplay, the other OnDismiss. The screen's root holder keeps them with the overlay, under a random instance that tells two overlays shown one after the other under the same id apart.",
+                "The overlay's first effect reports that it was composed, and the end of its exit reports that it finished. The holder acts only when the instance is still the one under that id, so a late report from an earlier overlay never reaches a newer one. The callbacks run once the new screen state is published, so an OnDismiss child can show the same id again.",
+                "A custom overlay-like tile gets the same through the onDisplay and onDismiss parameters of addDialog, addBottomSheet and addModalBottomSheet.",
             ),
         ),
         DocPageSection(
-            title = "The three operations",
+            title = "When each one fires",
             table = table(
-                "Operation" to 3, "Effect" to 7,
+                "Moment" to 4, "What fires" to 6,
                 rows = listOf(
-                    listOf("register", "Stores the callback under the overlay id. A second register for the same id replaces the first."),
-                    listOf("fire", "Removes the callback and runs it once."),
-                    listOf("cancel", "Removes the callback and never runs it."),
+                    listOf("The overlay is composed", "OnDisplay, once. Leaving the composition and coming back does not fire it again."),
+                    listOf("A Dismiss event", "Its own OnSuccess at once, then OnDismiss on the Display once the exit animation ended."),
+                    listOf("A gesture, a scrim tap or back", "OnDismiss on the Display, with no Dismiss event."),
+                    listOf("A new state of the screen", "ChangeScreenState, GetScreen and RefreshScreen remove every overlay; OnDismiss fires for each one that was shown."),
+                    listOf("A display that failed", "Nothing: no overlay was added."),
+                    listOf("The screen goes away", "Nothing."),
                 ),
             ),
         ),
     ),
     related = listOf(
-        ShowroomRelation("DisplayDialog", ShowroomKind.EVENT, "Fires OnDisplay once the dialog is composed."),
+        ShowroomRelation("DisplayDialog", ShowroomKind.EVENT, "Fires OnDisplay once the dialog is composed and OnDismiss once it is gone."),
     ),
 )
 

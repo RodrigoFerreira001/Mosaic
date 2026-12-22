@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import dev.catbit.mosaic.core.annotations.Triggers
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDismissEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDisplayEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnFailureEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnSuccessEventTrigger
@@ -26,7 +27,8 @@ import kotlinx.serialization.Serializable
  *
  * The id is unique per kind: while an overlay of this kind is open or still closing under it, a new display
  * fires `OnFailure`. A dialog, a bottom sheet and a modal bottom sheet can use the same id at once, each closed
- * by its own Dismiss. An overlay the user closes by gesture, scrim or back is removed without any dismiss event.
+ * by its own Dismiss. An overlay the user closes by gesture, scrim or back is removed without running any `DismissDialog`; `OnDismissEventTrigger`
+ * fires either way.
  *
  * **incomingData consumed:** not used.
  *
@@ -35,6 +37,10 @@ import kotlinx.serialization.Serializable
  * - `OnFailureEventTrigger` — when it could not be added, typically because [dialogId] is already
  *   in use; the `Throwable` is passed as incomingData.
  * - `OnDisplayEventTrigger` — once, when the dialog actually enters composition on screen.
+ * - `OnDismissEventTrigger` — once, after the dialog has left the screen, however it was closed: by `DismissDialog`,
+ *   by a gesture, a scrim tap or back, or by the screen changing state while it was open. By then it was removed
+ *   and [dialogId] is free again. It fires only for a dialog that was shown, and not when the screen itself goes away.
+ *   No data is passed downstream.
  */
 @Immutable
 @Triggers(
@@ -42,6 +48,7 @@ import kotlinx.serialization.Serializable
         OnSuccessEventTrigger::class,
         OnFailureEventTrigger::class,
         OnDisplayEventTrigger::class,
+        OnDismissEventTrigger::class,
     ]
 )
 @Serializable

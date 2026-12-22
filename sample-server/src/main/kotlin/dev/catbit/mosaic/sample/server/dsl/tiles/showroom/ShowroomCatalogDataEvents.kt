@@ -431,7 +431,7 @@ private fun eventDisplayBottomSheet() = ShowroomCatalogData(
         ShowroomProperty("allowsPartialExpansion", "Boolean", "required", "Whether it stops at a half-expanded state before reaching full height."),
         ShowroomProperty("appearance", "SheetAppearanceSchema?", "null", "sheetAppearance(shape, containerColor, contentColor, tonalElevation, scrimColor, maxWidth, dragHandle). A value left out keeps the current look. scrimColor does not apply to this non-modal sheet. maxWidth is dp (default 400). dragHandle: true always draws the handle, false draws neither handle nor spacer, absent keeps the rule (handle when cancellable, 44dp spacer otherwise)."),
     ),
-    triggers = "OnSuccess (added, no data forwarded), OnFailure (couldn't be added — typically bottomSheetId already in use — Throwable as incoming data), OnDisplay (fires once, when the sheet actually enters composition on screen — later than OnSuccess, which fires as soon as it's registered).",
+    triggers = "OnSuccess (added, no data forwarded), OnFailure (couldn't be added — typically bottomSheetId already in use — Throwable as incoming data), OnDisplay (fires once, when the sheet actually enters composition on screen — later than OnSuccess, which fires as soon as it's registered), OnDismiss (fires once, after the sheet has left the screen however it was closed — its Dismiss event, a gesture, a scrim tap or back, or a new state of the screen while it was open; by then it was removed and bottomSheetId is free again. Only for a sheet that was shown, never when the screen itself goes away; no data forwarded).",
     notes = "incomingData not consumed.",
 )
 
@@ -440,7 +440,7 @@ private fun eventDismissBottomSheet() = ShowroomCatalogData(
     properties = listOf(
         ShowroomProperty("bottomSheetId", "String", "required", "Id of the sheet to close."),
     ),
-    triggers = "OnSuccess (dismissed, no data forwarded), OnFailure (no sheet showing under that id — Throwable as incoming data).",
+    triggers = "OnSuccess (the overlay started closing, no data forwarded), OnFailure (no sheet showing under that id — Throwable as incoming data).",
     notes = "dismissal here starts the two-phase animation handshake described in architecture.md §5 — the overlay isn't actually gone from the tree the instant this event succeeds.",
 )
 
@@ -454,7 +454,7 @@ private fun eventDisplayModalBottomSheet() = ShowroomCatalogData(
         ShowroomProperty("allowsPartialExpansion", "Boolean", "required", "Whether it stops at a half-expanded state."),
         ShowroomProperty("appearance", "SheetAppearanceSchema?", "null", "sheetAppearance(shape, containerColor, contentColor, tonalElevation, scrimColor, maxWidth, dragHandle). A value left out keeps the current look. scrimColor is the color of the area behind the sheet. maxWidth is dp (default 400). dragHandle: true always draws the handle, false draws neither handle nor spacer, absent keeps the rule (handle when cancellable, 44dp spacer otherwise)."),
     ),
-    triggers = "OnSuccess (added, no data forwarded), OnFailure (couldn't be added, typically modalBottomSheetId already in use — Throwable as incoming data), OnDisplay (fires once, when the sheet actually enters composition on screen — later than OnSuccess, which fires as soon as it's registered).",
+    triggers = "OnSuccess (added, no data forwarded), OnFailure (couldn't be added, typically modalBottomSheetId already in use — Throwable as incoming data), OnDisplay (fires once, when the sheet actually enters composition on screen — later than OnSuccess, which fires as soon as it's registered), OnDismiss (fires once, after the sheet has left the screen however it was closed — its Dismiss event, a gesture, a scrim tap or back, or a new state of the screen while it was open; by then it was removed and modalBottomSheetId is free again. Only for a sheet that was shown, never when the screen itself goes away; no data forwarded).",
     notes = "incomingData not consumed.",
 )
 
@@ -463,7 +463,7 @@ private fun eventDismissModalBottomSheet() = ShowroomCatalogData(
     properties = listOf(
         ShowroomProperty("modalBottomSheetId", "String", "required", "Id of the sheet to close."),
     ),
-    triggers = "OnSuccess (dismissed, no data forwarded), OnFailure (nothing showing under that id — Throwable as incoming data).",
+    triggers = "OnSuccess (the overlay started closing, no data forwarded), OnFailure (nothing showing under that id — Throwable as incoming data).",
     notes = "same two-phase dismissal handshake as DismissBottomSheet.",
 )
 
@@ -476,7 +476,7 @@ private fun eventDisplayDialog() = ShowroomCatalogData(
         ShowroomProperty("usePlatformDefaultWidth", "Boolean", "required", "true keeps the platform's default width; false lets the dialog size itself from its content."),
         ShowroomProperty("appearance", "DialogAppearanceSchema?", "null", "dialogAppearance(shape, containerColor, contentColor, tonalElevation) for the dialog's surface. A value left out keeps the current look (large shape, surface color, no elevation)."),
     ),
-    triggers = "OnSuccess (added, no data forwarded), OnFailure (couldn't be added, typically dialogId already in use — Throwable as incoming data), OnDisplay (fires once, when the dialog actually enters composition on screen — later than OnSuccess, which fires as soon as it's registered).",
+    triggers = "OnSuccess (added, no data forwarded), OnFailure (couldn't be added, typically dialogId already in use — Throwable as incoming data), OnDisplay (fires once, when the dialog actually enters composition on screen — later than OnSuccess, which fires as soon as it's registered), OnDismiss (fires once, after the dialog has left the screen however it was closed — its Dismiss event, a gesture, a scrim tap or back, or a new state of the screen while it was open; by then it was removed and dialogId is free again. Only for a dialog that was shown, never when the screen itself goes away; no data forwarded).",
     notes = "incomingData not consumed. Unlike the two bottom sheet variants, Dialog's dismissal has no exit animation to wait for — its two-phase handshake resolves instantly (see architecture.md §5).",
 )
 
@@ -485,7 +485,7 @@ private fun eventDismissDialog() = ShowroomCatalogData(
     properties = listOf(
         ShowroomProperty("dialogId", "String", "required", "Id of the dialog to close."),
     ),
-    triggers = "OnSuccess (dismissed, no data forwarded), OnFailure (nothing showing under that id — Throwable as incoming data).",
+    triggers = "OnSuccess (the overlay started closing, no data forwarded), OnFailure (nothing showing under that id — Throwable as incoming data).",
     notes = "incomingData not consumed.",
 )
 

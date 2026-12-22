@@ -20,7 +20,6 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.swipeDown
-import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayDisplayCallbackHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalScreenTilesBroadcastChannel
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalTileRendererManager
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalTopAppBarScrollBehaviorHolder
@@ -79,7 +78,6 @@ class TopAppBarScrollBehaviorTest : PlatformUiTest() {
 
     private val koin = module {
         single { SystemBroadcastChannel() }
-        single { OverlayDisplayCallbackHolder() }
     }
 
     private fun hex(c: Color) = "#" + ((c.value shr 32).toInt() and 0xFFFFFF).toString(16).padStart(6, '0')

@@ -16,7 +16,8 @@ import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
  * pure broadcast commands with no id and no failure mode, and so aren't part of this interface at all.
  * A dismiss doesn't remove the overlay from the tree instantly — it starts a two-phase animation
  * handshake (flip a dismissing flag, let the exit animation play, then actually remove it), except
- * for `Dialog`, whose dismissal has no exit animation to wait for.
+ * for `Dialog`, whose dismissal has no exit animation to wait for. A new state of the screen removes
+ * every overlay at once.
  */
 interface TilesOverlaysEditor {
 
@@ -31,6 +32,9 @@ interface TilesOverlaysEditor {
      * @param allowsPartialExpansion whether it stops at a half-expanded state before reaching full
      * height.
      * @param tileSchemas the sheet's content.
+     * @param onDisplay runs once, the first time the overlay enters composition.
+     * @param onDismiss runs once, after the overlay has left the screen however it was closed (its dismiss,
+     * a gesture, a scrim tap or back, or a new state of the screen), and only if it was shown.
      */
     fun addBottomSheet(
         id: String,
@@ -38,7 +42,9 @@ interface TilesOverlaysEditor {
         fill: Boolean,
         allowsPartialExpansion: Boolean,
         tileSchemas: List<TileSchema>,
-        appearance: SheetAppearanceSchema? = null
+        appearance: SheetAppearanceSchema? = null,
+        onDisplay: (suspend () -> Unit)? = null,
+        onDismiss: (suspend () -> Unit)? = null
     ): Result<Unit>
 
     /**
@@ -62,6 +68,9 @@ interface TilesOverlaysEditor {
      * @param allowsPartialExpansion whether it stops at a half-expanded state before reaching full
      * height.
      * @param tileSchemas the sheet's content.
+     * @param onDisplay runs once, the first time the overlay enters composition.
+     * @param onDismiss runs once, after the overlay has left the screen however it was closed (its dismiss,
+     * a gesture, a scrim tap or back, or a new state of the screen), and only if it was shown.
      */
     fun addModalBottomSheet(
         id: String,
@@ -69,7 +78,9 @@ interface TilesOverlaysEditor {
         fill: Boolean,
         allowsPartialExpansion: Boolean,
         tileSchemas: List<TileSchema>,
-        appearance: SheetAppearanceSchema? = null
+        appearance: SheetAppearanceSchema? = null,
+        onDisplay: (suspend () -> Unit)? = null,
+        onDismiss: (suspend () -> Unit)? = null
     ): Result<Unit>
 
     /**
@@ -91,13 +102,18 @@ interface TilesOverlaysEditor {
      * @param usePlatformDefaultWidth `true` keeps the platform's default dialog width; `false` lets
      * the dialog size itself from its content.
      * @param tileSchemas the dialog's content.
+     * @param onDisplay runs once, the first time the overlay enters composition.
+     * @param onDismiss runs once, after the overlay has left the screen however it was closed (its dismiss,
+     * a gesture, a scrim tap or back, or a new state of the screen), and only if it was shown.
      */
     fun addDialog(
         id: String,
         isCancellable: Boolean,
         usePlatformDefaultWidth: Boolean,
         tileSchemas: List<TileSchema>,
-        appearance: DialogAppearanceSchema? = null
+        appearance: DialogAppearanceSchema? = null,
+        onDisplay: (suspend () -> Unit)? = null,
+        onDismiss: (suspend () -> Unit)? = null
     ): Result<Unit>
 
     /**

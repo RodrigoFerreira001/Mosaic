@@ -10,7 +10,6 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.runComposeUiTest
-import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayDisplayCallbackHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.screen_tiles_broadcast.ScreenTilesBroadcastChannel
 import dev.catbit.mosaic.client.ui.sdui.foundation.system_broadcast.SystemBroadcastChannel
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
@@ -49,7 +48,6 @@ class ScreenOverlayAppearanceTest {
 
     private val koin = module {
         single { SystemBroadcastChannel() }
-        single { OverlayDisplayCallbackHolder() }
     }
 
     private val marker = Color(0xFFFF00FF)
@@ -66,7 +64,7 @@ class ScreenOverlayAppearanceTest {
 
     private fun screen(vararg overlays: Pair<String, ScreenTileSchema.StackableOverlay>) = ScreenTileSchema(
         id = "screen", tiles = persistentListOf(), events = null, navigationDrawerTiles = null,
-        state = ScreenTileSchema.State.DISPLAYING, stackableOverlays = overlays.map { (id, overlay) -> ScreenTileSchema.OverlayEntry(id, overlay) }.toImmutableList()
+        state = ScreenTileSchema.State.DISPLAYING, stackableOverlays = overlays.map { (id, overlay) -> ScreenTileSchema.OverlayEntry(id, "$id-${overlay.kind}", overlay) }.toImmutableList()
     )
 
     private fun dialog(a: DialogAppearanceSchema?) =

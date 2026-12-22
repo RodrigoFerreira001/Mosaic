@@ -23,6 +23,7 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDateSelected
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDropdownListCloseEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDropdownListItemSelectedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDropdownListOpenEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDismissEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDisplayEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDownloadFailureEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDownloadFinishEventTrigger
@@ -122,6 +123,7 @@ object EventTriggers {
     fun onCheck() = OnCheckEventTrigger
     fun onTimeTick() = OnTimeTickEventTrigger
     fun onTimeFinish() = OnTimeFinishEventTrigger
+    fun onDismiss() = OnDismissEventTrigger
     fun onDisplay() = OnDisplayEventTrigger
     fun onDownloadFailure() = OnDownloadFailureEventTrigger
     fun onDownloadFinish() = OnDownloadFinishEventTrigger

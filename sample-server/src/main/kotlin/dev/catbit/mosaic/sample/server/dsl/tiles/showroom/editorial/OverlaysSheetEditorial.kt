@@ -150,8 +150,8 @@ private fun displaySheetEditorial(modal: Boolean): ShowroomEditorial {
         useCases = listOf(sheetOptionsUseCase(modal, p)),
         callouts = listOf(
             ShowroomCalloutContent(
-                ShowroomCalloutKind.WARNING,
-                "A sheet the user closes by dragging it down, by tapping the scrim or by going back is removed without any event. A ${k.dismissEvent} afterwards fires onFailure."
+                ShowroomCalloutKind.INFO,
+                "A sheet the user closes by dragging it down, by tapping the scrim or by going back is removed without running any ${k.dismissEvent}. onDismiss still fires on the ${k.event} that opened it, and a ${k.dismissEvent} afterwards fires onFailure."
             ),
             ShowroomCalloutContent(
                 ShowroomCalloutKind.INFO,
@@ -399,9 +399,14 @@ private fun displaySheetGuides(k: SheetKind, p: String) = listOf(
         """.trimIndent()
     ),
     ShowroomPropertyGuide(
-        name = "onSuccess, onFailure and onDisplay",
-        signature = "Three triggers",
-        description = "onSuccess fires when the sheet was added, onFailure with the Throwable when it could not be, and onDisplay once the sheet is actually on screen.",
+        name = "onSuccess, onFailure, onDisplay and onDismiss",
+        signature = "Four triggers",
+        description = "onSuccess fires when the sheet was added, onFailure with the Throwable when it could not be, onDisplay once the sheet is actually on screen, and onDismiss once it has left the screen. None of them forwards data, except the Throwable of onFailure.",
+        points = listOf(
+            "onSuccess does not mean the sheet is visible yet. onDisplay is the one that does.",
+            "onDismiss fires however the sheet was closed: a ${k.dismissEvent} (once its exit animation ended), a drag, a scrim tap, going back, or a new state of the screen (ChangeScreenState, GetScreen, RefreshScreen) while it was open.",
+            "It fires once, after the sheet was removed, so its children can open a sheet with the same id again. A sheet that failed to open, or that never got on screen, fires no onDismiss.",
+        ),
         demo = {
             editResult(p + "o")
             editButtons {
@@ -411,8 +416,9 @@ private fun displaySheetGuides(k: SheetKind, p: String) = listOf(
                         events = {
                             setText(EventTriggers.onSuccess(), p + "o_result", "1. onSuccess")
                             setText(EventTriggers.onDisplay(), p + "o_result", "2. onDisplay, the sheet is on screen")
+                            setText(EventTriggers.onDismiss(), p + "o_result", "3. onDismiss, the sheet is gone")
                         },
-                        tiles = { SimpleText(text = "Close me and read the result.", typography = typographyBodyMedium()); sheetClose(k.modal, p + "o_sheet") }
+                        tiles = { SimpleText(text = "Close me with the button or by dragging me down, then read the result.", typography = typographyBodyMedium()); sheetClose(k.modal, p + "o_sheet") }
                     )
                 }
                 editButton("Reset", tonal = false) { setText(EventTriggers.onClick(), p + "o_result", "Nothing sent yet") }
@@ -424,6 +430,7 @@ private fun displaySheetGuides(k: SheetKind, p: String) = listOf(
                 ${k.idName} = "report",
                 events = {
                     UpdateTiles(trigger = EventTriggers.onDisplay(), updates = { update("status", inlineTileUpdateData("text" to "Sheet on screen")) })
+                    UpdateTiles(trigger = EventTriggers.onDismiss(), updates = { update("status", inlineTileUpdateData("text" to "Sheet closed")) })
                 },
                 tiles = { SimpleText(text = "Hello") }
             )
@@ -616,7 +623,7 @@ private fun dismissSheetGuides(k: SheetKind, p: String) = listOf(
     ShowroomPropertyGuide(
         name = "onSuccess and onFailure",
         signature = "Two triggers",
-        description = "onSuccess fires, with no data, when the overlay was found and its closing started. onFailure fires with the Throwable when no overlay has that id.",
+        description = "onSuccess fires, with no data, when the overlay was found and its closing started. onFailure fires with the Throwable when no overlay has that id. Once the sheet is gone, the ${k.event} that opened it fires onDismiss.",
         demo = {
             editResult(p + "o")
             editButtons {

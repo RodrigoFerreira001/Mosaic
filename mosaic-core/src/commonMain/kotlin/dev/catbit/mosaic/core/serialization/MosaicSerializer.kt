@@ -96,6 +96,7 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAnimationCan
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAnimationEndEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAnimationRepeatEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnAnimationStartEventTrigger
+import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDismissEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDisplayEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDatePickerCloseEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnDatePickerOpenEventTrigger
@@ -1182,6 +1183,7 @@ class MosaicSerializer(
                 OnAnimationEndEventTrigger::class to OnAnimationEndEventTrigger.serializer(),
                 OnAnimationRepeatEventTrigger::class to OnAnimationRepeatEventTrigger.serializer(),
                 OnAnimationStartEventTrigger::class to OnAnimationStartEventTrigger.serializer(),
+                OnDismissEventTrigger::class to OnDismissEventTrigger.serializer(),
                 OnDisplayEventTrigger::class to OnDisplayEventTrigger.serializer(),
                 OnDropdownListCloseEventTrigger::class to OnDropdownListCloseEventTrigger.serializer(),
                 OnDropdownListItemSelectedEventTrigger::class to OnDropdownListItemSelectedEventTrigger.serializer(),

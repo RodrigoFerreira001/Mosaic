@@ -46,6 +46,7 @@ class EventTriggersTest {
         "OnCheck" to EventTriggers.onCheck(),
         "OnTimeTick" to EventTriggers.onTimeTick(),
         "OnTimeFinish" to EventTriggers.onTimeFinish(),
+        "OnDismiss" to EventTriggers.onDismiss(),
         "OnDisplay" to EventTriggers.onDisplay(),
         "OnDownloadFailure" to EventTriggers.onDownloadFailure(),
         "OnDownloadFinish" to EventTriggers.onDownloadFinish(),

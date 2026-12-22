@@ -936,9 +936,9 @@ DisplayBottomSheet(
 )
 ```
 
-**Triggers fired:** `OnSuccess` (added, no data forwarded), `OnFailure` (couldn't be added — typically `bottomSheetId` already in use — `Throwable` as incoming data), `OnDisplay` (fires once, when the sheet actually enters composition on screen — later than `OnSuccess`, which fires as soon as it's registered).
+**Triggers fired:** `OnSuccess` (added, no data forwarded), `OnFailure` (couldn't be added — typically `bottomSheetId` already in use — `Throwable` as incoming data), `OnDisplay` (fires once, when the sheet actually enters composition on screen — later than `OnSuccess`, which fires as soon as it's registered), `OnDismiss` (fires once, after the sheet has left the screen however it was closed — its Dismiss event, a gesture, a scrim tap or back, or a new state of the screen while it was open; by then it was removed and `bottomSheetId` is free again. Only for a sheet that was shown, never when the screen itself goes away; no data forwarded).
 
-**Notes:** `incomingData` not consumed. The id is unique per kind: while an overlay of this kind is open or still closing under it, a new display fires `OnFailure` (`OverlayAlreadyAddedException`: `Overlay <id> already added`); a dialog, a bottom sheet and a modal bottom sheet can use the same id at once, each closed by its own Dismiss. An overlay the user closes by gesture, scrim or back is removed with no dismiss event.
+**Notes:** `incomingData` not consumed. The id is unique per kind: while an overlay of this kind is open or still closing under it, a new display fires `OnFailure` (`OverlayAlreadyAddedException`: `Overlay <id> already added`); a dialog, a bottom sheet and a modal bottom sheet can use the same id at once, each closed by its own Dismiss. An overlay the user closes by gesture, scrim or back is removed without running any Dismiss event, and `OnDismiss` fires either way. A new state of the screen (`ChangeScreenState`, `GetScreen`, `RefreshScreen`) removes every overlay at once.
 
 ### `DismissBottomSheet`
 
@@ -955,9 +955,9 @@ Closes the bottom sheet registered under `bottomSheetId`.
 DismissBottomSheet(trigger = EventTriggers.onClick(), bottomSheetId = "filters")
 ```
 
-**Triggers fired:** `OnSuccess` (dismissed, no data forwarded), `OnFailure` (no sheet showing under that id — `Throwable` as incoming data).
+**Triggers fired:** `OnSuccess` (the overlay started closing, no data forwarded), `OnFailure` (no sheet showing under that id — `Throwable` as incoming data).
 
-**Notes:** dismissal here starts the two-phase animation handshake described in §6 "Event Chaining" — the overlay isn't actually gone from the tree the instant this event succeeds. Only an overlay of this event's own kind is found: the id of a dialog, or of the other kind of sheet, fires `OnFailure` (`Overlay <id> not exists`) and leaves that overlay open. Dismissing an overlay that is already closing still succeeds; an overlay the user closed by gesture, scrim or back is removed with no event, so a later dismiss fires `OnFailure` too.
+**Notes:** dismissal here starts the two-phase animation handshake described in §6 "Event Chaining" — the overlay isn't actually gone from the tree the instant this event succeeds. Only an overlay of this event's own kind is found: the id of a dialog, or of the other kind of sheet, fires `OnFailure` (`Overlay <id> not exists`) and leaves that overlay open. Dismissing an overlay that is already closing still succeeds. Once it has left the screen (by a dismiss, a gesture, a scrim tap or back), a later dismiss fires `OnFailure`, and the Display event that showed it fires `OnDismiss`.
 
 ### `DisplayModalBottomSheet`
 
@@ -986,9 +986,9 @@ DisplayModalBottomSheet(
 )
 ```
 
-**Triggers fired:** `OnSuccess` (added, no data forwarded), `OnFailure` (couldn't be added, typically `modalBottomSheetId` already in use — `Throwable` as incoming data), `OnDisplay` (fires once, when the sheet actually enters composition on screen — later than `OnSuccess`, which fires as soon as it's registered).
+**Triggers fired:** `OnSuccess` (added, no data forwarded), `OnFailure` (couldn't be added, typically `modalBottomSheetId` already in use — `Throwable` as incoming data), `OnDisplay` (fires once, when the sheet actually enters composition on screen — later than `OnSuccess`, which fires as soon as it's registered), `OnDismiss` (fires once, after the sheet has left the screen however it was closed — its Dismiss event, a gesture, a scrim tap or back, or a new state of the screen while it was open; by then it was removed and `modalBottomSheetId` is free again. Only for a sheet that was shown, never when the screen itself goes away; no data forwarded).
 
-**Notes:** `incomingData` not consumed. The id is unique per kind: while an overlay of this kind is open or still closing under it, a new display fires `OnFailure` (`OverlayAlreadyAddedException`: `Overlay <id> already added`); a dialog, a bottom sheet and a modal bottom sheet can use the same id at once, each closed by its own Dismiss. An overlay the user closes by gesture, scrim or back is removed with no dismiss event.
+**Notes:** `incomingData` not consumed. The id is unique per kind: while an overlay of this kind is open or still closing under it, a new display fires `OnFailure` (`OverlayAlreadyAddedException`: `Overlay <id> already added`); a dialog, a bottom sheet and a modal bottom sheet can use the same id at once, each closed by its own Dismiss. An overlay the user closes by gesture, scrim or back is removed without running any Dismiss event, and `OnDismiss` fires either way. A new state of the screen (`ChangeScreenState`, `GetScreen`, `RefreshScreen`) removes every overlay at once.
 
 ### `DismissModalBottomSheet`
 
@@ -1005,9 +1005,9 @@ Closes the modal bottom sheet registered under `modalBottomSheetId`.
 DismissModalBottomSheet(trigger = EventTriggers.onClick(), modalBottomSheetId = "share_sheet")
 ```
 
-**Triggers fired:** `OnSuccess` (dismissed, no data forwarded), `OnFailure` (nothing showing under that id — `Throwable` as incoming data).
+**Triggers fired:** `OnSuccess` (the overlay started closing, no data forwarded), `OnFailure` (nothing showing under that id — `Throwable` as incoming data).
 
-**Notes:** same two-phase dismissal handshake as `DismissBottomSheet`. Only an overlay of this event's own kind is found: the id of a dialog, or of the other kind of sheet, fires `OnFailure` (`Overlay <id> not exists`) and leaves that overlay open. Dismissing an overlay that is already closing still succeeds; an overlay the user closed by gesture, scrim or back is removed with no event, so a later dismiss fires `OnFailure` too.
+**Notes:** same two-phase dismissal handshake as `DismissBottomSheet`. Only an overlay of this event's own kind is found: the id of a dialog, or of the other kind of sheet, fires `OnFailure` (`Overlay <id> not exists`) and leaves that overlay open. Dismissing an overlay that is already closing still succeeds. Once it has left the screen (by a dismiss, a gesture, a scrim tap or back), a later dismiss fires `OnFailure`, and the Display event that showed it fires `OnDismiss`.
 
 ### `DisplayDialog`
 
@@ -1034,9 +1034,9 @@ DisplayDialog(
 )
 ```
 
-**Triggers fired:** `OnSuccess` (added, no data forwarded), `OnFailure` (couldn't be added, typically `dialogId` already in use — `Throwable` as incoming data), `OnDisplay` (fires once, when the dialog actually enters composition on screen — later than `OnSuccess`, which fires as soon as it's registered).
+**Triggers fired:** `OnSuccess` (added, no data forwarded), `OnFailure` (couldn't be added, typically `dialogId` already in use — `Throwable` as incoming data), `OnDisplay` (fires once, when the dialog actually enters composition on screen — later than `OnSuccess`, which fires as soon as it's registered), `OnDismiss` (fires once, after the dialog has left the screen however it was closed — its Dismiss event, a gesture, a scrim tap or back, or a new state of the screen while it was open; by then it was removed and `dialogId` is free again. Only for a dialog that was shown, never when the screen itself goes away; no data forwarded).
 
-**Notes:** `incomingData` not consumed. Unlike the two bottom sheet variants, `Dialog`'s dismissal has **no exit animation to wait for** — its two-phase handshake resolves instantly. The id is unique per kind: while an overlay of this kind is open or still closing under it, a new display fires `OnFailure` (`OverlayAlreadyAddedException`: `Overlay <id> already added`); a dialog, a bottom sheet and a modal bottom sheet can use the same id at once, each closed by its own Dismiss. An overlay the user closes by gesture, scrim or back is removed with no dismiss event.
+**Notes:** `incomingData` not consumed. Unlike the two bottom sheet variants, `Dialog`'s dismissal has **no exit animation to wait for** — its two-phase handshake resolves instantly. The id is unique per kind: while an overlay of this kind is open or still closing under it, a new display fires `OnFailure` (`OverlayAlreadyAddedException`: `Overlay <id> already added`); a dialog, a bottom sheet and a modal bottom sheet can use the same id at once, each closed by its own Dismiss. An overlay the user closes by gesture, scrim or back is removed without running any Dismiss event, and `OnDismiss` fires either way. A new state of the screen (`ChangeScreenState`, `GetScreen`, `RefreshScreen`) removes every overlay at once.
 
 ### `DismissDialog`
 
@@ -1053,9 +1053,9 @@ Closes the dialog registered under `dialogId`.
 DismissDialog(trigger = EventTriggers.onClick(), dialogId = "confirm_delete")
 ```
 
-**Triggers fired:** `OnSuccess` (dismissed, no data forwarded), `OnFailure` (nothing showing under that id — `Throwable` as incoming data).
+**Triggers fired:** `OnSuccess` (the overlay started closing, no data forwarded), `OnFailure` (nothing showing under that id — `Throwable` as incoming data).
 
-**Notes:** `incomingData` not consumed. Only an overlay of this event's own kind is found: the id of a dialog, or of the other kind of sheet, fires `OnFailure` (`Overlay <id> not exists`) and leaves that overlay open. Dismissing an overlay that is already closing still succeeds; an overlay the user closed by gesture, scrim or back is removed with no event, so a later dismiss fires `OnFailure` too.
+**Notes:** `incomingData` not consumed. Only an overlay of this event's own kind is found: the id of a dialog, or of the other kind of sheet, fires `OnFailure` (`Overlay <id> not exists`) and leaves that overlay open. Dismissing an overlay that is already closing still succeeds. Once it has left the screen (by a dismiss, a gesture, a scrim tap or back), a later dismiss fires `OnFailure`, and the Display event that showed it fires `OnDismiss`.
 
 ### `DisplayNavigationDrawer`
 

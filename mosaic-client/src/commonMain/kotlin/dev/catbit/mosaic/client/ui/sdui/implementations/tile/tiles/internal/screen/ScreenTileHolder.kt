@@ -13,6 +13,11 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.TileEventScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.event.EventHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.tile.TileHolder
 import dev.catbit.mosaic.core.extensions.immutableMapTo
+import dev.catbit.mosaic.core.extensions.randomId
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class ScreenTileHolder(
     override val id: String,
@@ -23,6 +28,10 @@ class ScreenTileHolder(
 ) : TileHolder<ScreenTileSchema>() {
 
     private val stackableOverlays: LinkedHashMap<OverlayKey, StackableOverlay> = linkedMapOf()
+
+    private val overlayCallbacks = mutableMapOf<String, OverlayCallbacks>()
+
+    private val dueCallbacks = mutableListOf<suspend () -> Unit>()
 
     private val searchableOverlayTiles: List<TileHolder<*>>
         get() = stackableOverlays.values
@@ -71,7 +80,7 @@ class ScreenTileHolder(
         events = events.immutableMapTo { it.get() },
         navigationDrawerTiles = navigationDrawerTiles?.immutableMapTo { it.get() },
         stackableOverlays = stackableOverlays.entries.immutableMapTo { (key, overlay) ->
-            ScreenTileSchema.OverlayEntry(id = key.id, overlay = overlay.toSchema())
+            ScreenTileSchema.OverlayEntry(id = key.id, instance = overlay.instance, overlay = overlay.toSchema())
         }
     )
 
@@ -81,7 +90,9 @@ class ScreenTileHolder(
         isCancellable: Boolean,
         fill: Boolean,
         allowsPartialExpansion: Boolean,
-        appearance: SheetAppearanceSchema? = null
+        appearance: SheetAppearanceSchema? = null,
+        onDisplay: (suspend () -> Unit)? = null,
+        onDismiss: (suspend () -> Unit)? = null
     ) {
         addOverlay(
             overlayId = id,
@@ -91,7 +102,8 @@ class ScreenTileHolder(
                 fill = fill,
                 allowsPartialExpansion = allowsPartialExpansion,
                 appearance = appearance,
-            )
+            ),
+            callbacks = OverlayCallbacks(onDisplay, onDismiss)
         )
     }
 
@@ -101,7 +113,9 @@ class ScreenTileHolder(
         isCancellable: Boolean,
         fill: Boolean,
         allowsPartialExpansion: Boolean,
-        appearance: SheetAppearanceSchema? = null
+        appearance: SheetAppearanceSchema? = null,
+        onDisplay: (suspend () -> Unit)? = null,
+        onDismiss: (suspend () -> Unit)? = null
     ) {
         addOverlay(
             overlayId = id,
@@ -111,7 +125,8 @@ class ScreenTileHolder(
                 fill = fill,
                 allowsPartialExpansion = allowsPartialExpansion,
                 appearance = appearance,
-            )
+            ),
+            callbacks = OverlayCallbacks(onDisplay, onDismiss)
         )
     }
 
@@ -120,7 +135,9 @@ class ScreenTileHolder(
         tiles: List<TileHolder<*>>,
         isCancellable: Boolean,
         usePlatformDefaultWidth: Boolean,
-        appearance: DialogAppearanceSchema? = null
+        appearance: DialogAppearanceSchema? = null,
+        onDisplay: (suspend () -> Unit)? = null,
+        onDismiss: (suspend () -> Unit)? = null
     ) {
         addOverlay(
             overlayId = id,
@@ -129,18 +146,32 @@ class ScreenTileHolder(
                 isCancellable = isCancellable,
                 usePlatformDefaultWidth = usePlatformDefaultWidth,
                 appearance = appearance,
-            )
+            ),
+            callbacks = OverlayCallbacks(onDisplay, onDismiss)
         )
     }
 
     private fun addOverlay(
         overlayId: String,
-        overlay: StackableOverlay
+        overlay: StackableOverlay,
+        callbacks: OverlayCallbacks
     ) {
         val key = OverlayKey(overlay.kind, overlayId)
         if (stackableOverlays.contains(key)) throw OverlayAlreadyAddedException(overlayId)
 
         stackableOverlays[key] = overlay
+        overlayCallbacks[overlay.instance] = callbacks
+    }
+
+    /**
+     * Removes every overlay, as a new state of the screen does, and runs the dismiss callback of each one
+     * that was shown and had not finished closing yet.
+     */
+    fun discardOverlays() {
+        val dismissed = stackableOverlays.values.mapNotNull { overlayCallbacks[it.instance] }.filter { it.shown }
+        stackableOverlays.clear()
+        overlayCallbacks.clear()
+        dismissed.forEach { it.onDismiss?.let(::launchCallback) }
     }
 
     fun dismissOverlay(
@@ -156,16 +187,50 @@ class ScreenTileHolder(
     override fun TileEventScope.onTileEvent(event: TileEvent) {
         if (event is ScreenTileEvents) {
             when (event) {
+                is ScreenTileEvents.OnOverlayDisplayed -> {
+                    if (stackableOverlays[event.key]?.instance == event.instance) {
+                        overlayCallbacks[event.instance]?.takeUnless { it.shown }?.let { callbacks ->
+                            callbacks.shown = true
+                            callbacks.onDisplay?.let(dueCallbacks::add)
+                        }
+                    }
+                }
+
                 is ScreenTileEvents.OnDismissOverlayFinished -> {
-                    stackableOverlays.remove(event.key)
+                    if (stackableOverlays[event.key]?.instance == event.instance) {
+                        stackableOverlays.remove(event.key)
+                        overlayCallbacks.remove(event.instance)?.onDismiss?.let(dueCallbacks::add)
+                    }
                 }
             }
         }
     }
 
+    /**
+     * Runs the overlay callbacks the last tile event made due. The screen calls it once the new state is
+     * published, so a callback sees the overlay already shown or already gone.
+     */
+    fun runDueOverlayCallbacks() {
+        val due = dueCallbacks.toList()
+        dueCallbacks.clear()
+        due.forEach(::launchCallback)
+    }
+
+    private fun launchCallback(callback: suspend () -> Unit) {
+        CoroutineScope(Dispatchers.Main.immediate + SupervisorJob()).launch { callback() }
+    }
+
+    private class OverlayCallbacks(
+        val onDisplay: (suspend () -> Unit)?,
+        val onDismiss: (suspend () -> Unit)?
+    ) {
+        var shown = false
+    }
+
     @Immutable
     sealed class StackableOverlay {
 
+        abstract val instance: String
         abstract val tiles: List<TileHolder<*>>
         abstract val isCancellable: Boolean
         abstract val isDismissing: Boolean
@@ -178,6 +243,7 @@ class ScreenTileHolder(
         }
 
         data class BottomSheet(
+            override val instance: String = randomId(),
             override val tiles: List<TileHolder<*>>,
             override val isCancellable: Boolean,
             override val isDismissing: Boolean = false,
@@ -189,6 +255,7 @@ class ScreenTileHolder(
         }
 
         data class ModalBottomSheet(
+            override val instance: String = randomId(),
             override val tiles: List<TileHolder<*>>,
             override val isCancellable: Boolean,
             override val isDismissing: Boolean = false,
@@ -200,6 +267,7 @@ class ScreenTileHolder(
         }
 
         data class Dialog(
+            override val instance: String = randomId(),
             override val tiles: List<TileHolder<*>>,
             override val isCancellable: Boolean,
             override val isDismissing: Boolean = false,

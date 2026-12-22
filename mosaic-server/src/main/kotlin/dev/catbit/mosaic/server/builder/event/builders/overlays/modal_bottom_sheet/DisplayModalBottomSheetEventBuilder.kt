@@ -42,11 +42,12 @@ internal class DisplayModalBottomSheetEventBuilder(
  * `incomingData`. Dispatches `onSuccess` (no data) when the sheet was added; `onFailure`
  * (carrying the thrown exception) when it could not be added, typically because
  * [modalBottomSheetId] is already in use; `onDisplay` once, when the sheet actually enters
- * composition on screen.
+ * composition on screen; `onDismiss` (no data) once, after the sheet has left the screen however it
+ * was closed (`DismissModalBottomSheet`, a gesture, a scrim tap or back, or a new state of the screen), only if it was shown.
  *
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.
- * @param events Child events chained after this one, wired to its triggers (`onSuccess`, `onFailure`, `onDisplay`).
+ * @param events Child events chained after this one, wired to its triggers (`onSuccess`, `onFailure`, `onDisplay`, `onDismiss`).
  * @param modalBottomSheetId Id the sheet is registered under, matched by a later `DismissModalBottomSheet`.
  * @param isCancellable Whether the user can dismiss the sheet by gesture or scrim tap. Defaults to true.
  * @param fill Whether the sheet takes the full available height. Defaults to false.

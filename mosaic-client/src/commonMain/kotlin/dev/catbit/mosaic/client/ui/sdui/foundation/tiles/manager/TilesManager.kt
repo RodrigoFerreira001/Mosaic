@@ -79,6 +79,7 @@ class TilesManager(
             onError = { builderScope.logError(tag = "TilesManager.setup", throwable = it) }
         ) {
             onUpdateRequest = onUpdateStateRequest
+            val previous = if (::screenTileHolder.isInitialized) screenTileHolder else null
             screenTileHolder = with(tileHolderBuilderManager) {
                 builderScope.build(
                     ScreenTileSchema(
@@ -91,6 +92,7 @@ class TilesManager(
                 )
             } as ScreenTileHolder
             updateState()
+            previous?.discardOverlays()
         }
     }
 
@@ -313,6 +315,7 @@ class TilesManager(
                 markAsDirty()
             }
             owner.updateState()
+            if (tileHolder is ScreenTileHolder) tileHolder.runDueOverlayCallbacks()
         } ?: throw TileNotFoundException("No tile with id '$tileId' found")
     }
 
@@ -386,7 +389,9 @@ class TilesManager(
         fill: Boolean,
         allowsPartialExpansion: Boolean,
         tileSchemas: List<TileSchema>,
-        appearance: SheetAppearanceSchema?
+        appearance: SheetAppearanceSchema?,
+        onDisplay: (suspend () -> Unit)?,
+        onDismiss: (suspend () -> Unit)?
     ) = runCatching {
         screenTileHolder.apply {
             addBottomSheet(
@@ -399,7 +404,9 @@ class TilesManager(
                     tileSchemas.map { tileSchema ->
                         builderScope.build(tileSchema)
                     }
-                }
+                },
+                onDisplay = onDisplay,
+                onDismiss = onDismiss
             )
             markAsDirty()
         }
@@ -422,7 +429,9 @@ class TilesManager(
         fill: Boolean,
         allowsPartialExpansion: Boolean,
         tileSchemas: List<TileSchema>,
-        appearance: SheetAppearanceSchema?
+        appearance: SheetAppearanceSchema?,
+        onDisplay: (suspend () -> Unit)?,
+        onDismiss: (suspend () -> Unit)?
     ) = runCatching {
         screenTileHolder.apply {
             addModalBottomSheet(
@@ -435,7 +444,9 @@ class TilesManager(
                     tileSchemas.map { tileSchema ->
                         builderScope.build(tileSchema)
                     }
-                }
+                },
+                onDisplay = onDisplay,
+                onDismiss = onDismiss
             )
             markAsDirty()
         }
@@ -457,7 +468,9 @@ class TilesManager(
         isCancellable: Boolean,
         usePlatformDefaultWidth: Boolean,
         tileSchemas: List<TileSchema>,
-        appearance: DialogAppearanceSchema?
+        appearance: DialogAppearanceSchema?,
+        onDisplay: (suspend () -> Unit)?,
+        onDismiss: (suspend () -> Unit)?
     ) = runCatching {
         screenTileHolder.apply {
             addDialog(
@@ -469,7 +482,9 @@ class TilesManager(
                     tileSchemas.map { tileSchema ->
                         builderScope.build(tileSchema)
                     }
-                }
+                },
+                onDisplay = onDisplay,
+                onDismiss = onDismiss
             )
             markAsDirty()
         }

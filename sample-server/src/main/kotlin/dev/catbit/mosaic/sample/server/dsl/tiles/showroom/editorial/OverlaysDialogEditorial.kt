@@ -85,8 +85,8 @@ private fun displayDialogEditorial() = ShowroomEditorial(
     useCases = listOf(confirmDeleteUseCase(), blockingProgressUseCase()),
     callouts = listOf(
         ShowroomCalloutContent(
-            ShowroomCalloutKind.WARNING,
-            "A dialog the user closes by tapping outside or going back is removed without any event. Nothing tells the server it closed, so a DismissDialog afterwards fires onFailure."
+            ShowroomCalloutKind.INFO,
+            "A dialog the user closes by tapping outside or going back is removed without running any DismissDialog. onDismiss still fires on the DisplayDialog that opened it, and a DismissDialog afterwards fires onFailure."
         ),
         ShowroomCalloutContent(
             ShowroomCalloutKind.INFO,
@@ -357,11 +357,13 @@ private fun displayDialogGuides() = listOf(
         """.trimIndent()
     ),
     ShowroomPropertyGuide(
-        name = "onSuccess, onFailure and onDisplay",
-        signature = "Three triggers",
-        description = "onSuccess fires when the dialog was added, onFailure with the Throwable when it could not be, and onDisplay once the dialog is actually on screen.",
+        name = "onSuccess, onFailure, onDisplay and onDismiss",
+        signature = "Four triggers",
+        description = "onSuccess fires when the dialog was added, onFailure with the Throwable when it could not be, onDisplay once the dialog is actually on screen, and onDismiss once it has left the screen. None of them forwards data, except the Throwable of onFailure.",
         points = listOf(
             "onSuccess does not mean the dialog is visible yet. onDisplay is the one that does.",
+            "onDismiss fires however the dialog was closed: a DismissDialog, a tap outside, going back, or a new state of the screen (ChangeScreenState, GetScreen, RefreshScreen) while it was open.",
+            "It fires once, after the dialog was removed, so its children can open a dialog with the same id again. A dialog that failed to open, or that never got on screen, fires no onDismiss.",
         ),
         demo = {
             editResult("ddo")
@@ -373,9 +375,10 @@ private fun displayDialogGuides() = listOf(
                         events = {
                             setText(EventTriggers.onSuccess(), "ddo_result", "1. onSuccess")
                             setText(EventTriggers.onDisplay(), "ddo_result", "2. onDisplay, the dialog is on screen")
+                            setText(EventTriggers.onDismiss(), "ddo_result", "3. onDismiss, the dialog is gone")
                         },
                         tiles = {
-                            SimpleText(text = "Close me and read the result.", typography = typographyBodyMedium())
+                            SimpleText(text = "Close me with the button or by tapping outside, then read the result.", typography = typographyBodyMedium())
                             closeButton("ddo_dialog")
                         }
                     )
@@ -389,6 +392,7 @@ private fun displayDialogGuides() = listOf(
                 dialogId = "report",
                 events = {
                     UpdateTiles(trigger = EventTriggers.onDisplay(), updates = { update("status", inlineTileUpdateData("text" to "Dialog on screen")) })
+                    UpdateTiles(trigger = EventTriggers.onDismiss(), updates = { update("status", inlineTileUpdateData("text" to "Dialog closed")) })
                 },
                 tiles = { SimpleText(text = "Hello") }
             )
@@ -560,7 +564,7 @@ private fun dismissDialogGuides() = listOf(
         description = "Must match the dialogId given to DisplayDialog.",
         points = listOf(
             "An id nobody registered, one the user already closed, or one that belongs to a bottom sheet, fires onFailure with the Throwable \"Overlay <id> not exists\".",
-            "Dismissing twice in a row fails the second time, once the first removed the dialog.",
+            "A second dismiss chained on the first one's onSuccess still finds the dialog, which leaves on the next frame, so it fires onSuccess too. Once the dialog is gone, a dismiss fires onFailure, as with an id that does not exist.",
         ),
         demo = {
             editResult("did")
@@ -620,7 +624,7 @@ private fun dismissDialogGuides() = listOf(
     ShowroomPropertyGuide(
         name = "onSuccess and onFailure",
         signature = "Two triggers",
-        description = "onSuccess fires, with no data, when the overlay was found and closed. onFailure fires with the Throwable when no overlay has that id.",
+        description = "onSuccess fires, with no data, when the overlay was found and its closing started. onFailure fires with the Throwable when no overlay has that id. Once the dialog is gone, the DisplayDialog that opened it fires onDismiss.",
         demo = {
             editResult("dio")
             editButtons {
