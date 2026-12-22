@@ -22,6 +22,10 @@ import kotlinx.serialization.Serializable
  *
  * The request targets the screen's own id; [method] (default `GET`), [body], [headers] and
  * [timeouts] shape it.
+ * A `GET` that carries a body, its own or one staged by
+ * `SetIncomingDataToNetworkParamsHolderBody`, fails with a `GetRequestWithBodyException` before
+ * anything is sent (the staged parameters are still cleared):
+ * `OnFailureEventTrigger` fires with the error.
  *
  * **Navigation arguments:** the arguments the screen was opened with (the `data` of the `Navigate`
  * that opened it, or the values captured by a deep link) are sent as query parameters of the

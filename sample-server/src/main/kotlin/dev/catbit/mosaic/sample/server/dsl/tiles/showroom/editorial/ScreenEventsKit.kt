@@ -26,6 +26,7 @@ internal fun TileSchemaBuilderScope.screenPanel(
 ) {
     Column(
         arrangement = arrangeVerticallySpacedBy(8),
+        scrollable = true,
         style = { size(width = fillHorizontally(), height = fillVertically()); padding(16) }
     ) {
         SimpleText(id = "${prefix}_state", text = title, typography = typographyTitleMedium())

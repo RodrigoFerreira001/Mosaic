@@ -158,6 +158,7 @@ private fun TileSchemaBuilderScope.missingFrame(prefix: String, screenId: String
 private enum class FetchOption(val label: String) {
     GET("GET"),
     POST("POST with a body"),
+    GET_WITH_BODY("GET with a body"),
     HEADER("With a header"),
     SLOW("Slow server, 1 s limit"),
 }
@@ -169,7 +170,7 @@ private fun TileSchemaBuilderScope.optionsFrame(prefix: String, refresh: Boolean
                 options.forEachIndexed { index, option ->
                     editButton(option.label, tonal = index == 0) {
                         val method = if (option == FetchOption.POST) httpPost() else httpGet()
-                        val body = if (option == FetchOption.POST) mapOf("note" to "hello") else null
+                        val body = if (option == FetchOption.POST || option == FetchOption.GET_WITH_BODY) mapOf("note" to "hello") else null
                         val headers = when (option) {
                             FetchOption.HEADER -> mapOf("X-Demo-Mode" to "sent by the event")
                             FetchOption.SLOW -> mapOf("X-Demo-Delay-Ms" to "3000")
@@ -227,8 +228,8 @@ private fun getScreenEditorial() = ShowroomEditorial(
         ShowroomPropertyGuide(
             name = "method and body",
             signature = "HttpMethod · default GET · body: Any? · default null",
-            description = "The method is GET unless set; httpPost(), httpPut(), httpPatch() and httpDelete() choose another. The body is sent as JSON. The sample server answers this screen for GET and POST, and the result lists the method and the body it received.",
-            demo = { optionsFrame("gs_b", refresh = false, options = listOf(FetchOption.GET, FetchOption.POST)) },
+            description = "The method is GET unless set; httpPost(), httpPut(), httpPatch() and httpDelete() choose another. The body is sent as JSON. A GET cannot carry one: with a body of its own or one staged by SetIncomingDataToNetworkParamsHolderBody it fails with a GetRequestWithBodyException before anything is sent, the staged parameters are still cleared, and onFailure fires with the error. The sample server answers this screen for GET and POST, and the result lists the method and the body it received.",
+            demo = { optionsFrame("gs_b", refresh = false, options = listOf(FetchOption.GET, FetchOption.POST, FetchOption.GET_WITH_BODY)) },
             code = """
                 GetScreen(
                     trigger = EventTriggers.onClick(),
@@ -416,7 +417,7 @@ private fun refreshScreenEditorial() = ShowroomEditorial(
         ShowroomPropertyGuide(
             name = "method, body, headers and timeouts",
             signature = "same as GetScreen",
-            description = "The request is shaped exactly as in GetScreen: GET by default, a JSON body, extra headers and per-request limits, with the same cache fallback when a request fails for a reason other than an HTTP error and a copy is cached.",
+            description = "The request is shaped exactly as in GetScreen: GET by default, a JSON body, extra headers and per-request limits; a GET with a body fails before anything is sent and the screen goes to its failure state, with the same cache fallback when a request fails for a reason other than an HTTP error and a copy is cached.",
             demo = { optionsFrame("rs_o", refresh = true, options = FetchOption.entries) },
             code = """
                 RefreshScreen(
