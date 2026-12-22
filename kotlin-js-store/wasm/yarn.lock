@@ -14,6 +14,13 @@
   dependencies:
     "@sqlite.org/sqlite-wasm" "^3.50.1-build1"
 
+"@catbit.dev/sqlite-wasm-worker@1.0.1":
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/@catbit.dev/sqlite-wasm-worker/-/sqlite-wasm-worker-1.0.1.tgz#1a0a57f30bdcca39712bb3d783f9a0e69549a95e"
+  integrity sha512-GdF8kxcwIAHfqlbTobMP8yo+SxQ8tDO605VJATQdM9QjnFOWwlv3ZRAdIAitAiz5Bt/VqU5jCz1iaB39aKYhVA==
+  dependencies:
+    "@sqlite.org/sqlite-wasm" "^3.50.1-build1"
+
 "@js-joda/core@3.2.0":
   version "3.2.0"
   resolved "https://registry.yarnpkg.com/@js-joda/core/-/core-3.2.0.tgz#3e61e21b7b2b8a6be746df1335cf91d70db2a273"

@@ -207,7 +207,7 @@ kotlin {
             // SQLite driver (OPFS-based Web Worker) — published on npm so this dependency
             // propagates to any project consuming mosaic-client, not just this monorepo.
             implementation(libs.androidx.sqlite.web)
-            implementation(npm("@catbit.dev/sqlite-wasm-worker", "1.0.0"))
+            implementation(npm("@catbit.dev/sqlite-wasm-worker", "1.0.1"))
             // OPFS file handler (dedicated Web Worker) — same as above, published on npm.
             implementation(npm("@catbit.dev/opfs-wasm-worker", "1.1.0"))
         }
