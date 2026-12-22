@@ -5,6 +5,7 @@ package dev.catbit.mosaic.client.data.data_sources.network
 import dev.catbit.mosaic.core.data.schemas.network.TimeoutsSchema
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.WebFile
+import dev.catbit.mosaic.client.data.data_sources.network.plugins.mosaicHeaders
 import io.ktor.client.HttpClient
 import io.ktor.http.HttpMethod
 import io.ktor.http.URLBuilder
@@ -74,7 +75,7 @@ internal actual suspend fun uploadPlatformFile(
 
     val headersJson = buildString {
         append("{")
-        headers.entries.forEachIndexed { index, (k, v) ->
+        (httpClient.mosaicHeaders() + headers).entries.forEachIndexed { index, (k, v) ->
             if (index > 0) append(",")
             append("\"")
             append(k.replace("\\", "\\\\").replace("\"", "\\\""))

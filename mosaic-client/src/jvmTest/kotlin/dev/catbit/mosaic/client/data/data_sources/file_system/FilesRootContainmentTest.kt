@@ -1,7 +1,7 @@
 package dev.catbit.mosaic.client.data.data_sources.file_system
 
 import io.github.vinceglb.filekit.FileKit
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
@@ -35,33 +35,33 @@ class FilesRootContainmentTest {
         sandbox.walkTopDown().filter { it.isFile && !it.startsWith(appData) }.map { it.name }.toList()
 
     @Test
-    fun climbingAboveTheRootDoesNotWriteOutsideIt() = runBlocking {
+    fun climbingAboveTheRootDoesNotWriteOutsideIt() = runTest {
         fileSystem.saveFile("../../escaped.txt", byteArrayOf(1))
         assertEquals(emptyList(), filesOutside())
     }
 
     @Test
-    fun climbingAfterAFolderDoesNotWriteOutsideTheRoot() = runBlocking {
+    fun climbingAfterAFolderDoesNotWriteOutsideTheRoot() = runTest {
         fileSystem.saveFile("a/../../x", byteArrayOf(1))
         assertEquals(emptyList(), filesOutside())
     }
 
     @Test
-    fun readingAboveTheRootDoesNotReachOtherFiles() = runBlocking {
+    fun readingAboveTheRootDoesNotReachOtherFiles() = runTest {
         File(sandbox, "levels/secret.txt").writeBytes(byteArrayOf(9))
         assertNull(fileSystem.getFile("../../secret.txt"))
         assertFalse(fileSystem.fileExists("../../secret.txt"))
     }
 
     @Test
-    fun deletingAboveTheRootDoesNotDeleteOtherFiles() = runBlocking {
+    fun deletingAboveTheRootDoesNotDeleteOtherFiles() = runTest {
         val outside = File(sandbox, "levels/secret.txt").also { it.writeBytes(byteArrayOf(9)) }
         fileSystem.deleteFile("../../secret.txt")
         assertTrue(outside.exists())
     }
 
     @Test
-    fun equivalentSpellingsReachTheSameFile() = runBlocking {
+    fun equivalentSpellingsReachTheSameFile() = runTest {
         fileSystem.saveFile("a/b.txt", byteArrayOf(7))
         listOf("a/./b.txt", "a//b.txt", "a\\b.txt", "x/../a/b.txt", "/a/b.txt", "../../a/b.txt").forEach {
             assertContentEquals(byteArrayOf(7), fileSystem.getFile(it), it)
@@ -69,7 +69,7 @@ class FilesRootContainmentTest {
     }
 
     @Test
-    fun everyRootSpellingListsTheRoot() = runBlocking {
+    fun everyRootSpellingListsTheRoot() = runTest {
         fileSystem.saveFile("one.txt", byteArrayOf(1))
         listOf("", "/", ".", "../..", "a/..", "\\").forEach {
             assertEquals(listOf("one.txt"), fileSystem.listFiles(it), "'$it'")
@@ -77,7 +77,7 @@ class FilesRootContainmentTest {
     }
 
     @Test
-    fun deletingTheRootDeletesTheFilesAndKeepsTheRoot() = runBlocking {
+    fun deletingTheRootDeletesTheFilesAndKeepsTheRoot() = runTest {
         fileSystem.saveFile("one.txt", byteArrayOf(1))
         fileSystem.saveFile("two.txt", byteArrayOf(2))
         fileSystem.deleteFile("/")
@@ -86,20 +86,20 @@ class FilesRootContainmentTest {
     }
 
     @Test
-    fun aNameThatUsedToBeReservedRoundTrips() = runBlocking {
+    fun aNameThatUsedToBeReservedRoundTrips() = runTest {
         fileSystem.saveFile("MyApp_database.db", byteArrayOf(5))
         assertContentEquals(byteArrayOf(5), fileSystem.getFile("MyApp_database.db"))
     }
 
     @Test
-    fun savedFilesLiveInTheFilesDirectoryAndAreListedRelativeToIt() = runBlocking {
+    fun savedFilesLiveInTheFilesDirectoryAndAreListedRelativeToIt() = runTest {
         fileSystem.saveFile("docs/a.txt", byteArrayOf(1))
         assertTrue(File(appData, "files/docs/a.txt").isFile)
         assertEquals(listOf("docs/a.txt"), fileSystem.listFiles("docs"))
     }
 
     @Test
-    fun theDatabaseDirectoryIsNeverListedOrReachable() = runBlocking {
+    fun theDatabaseDirectoryIsNeverListedOrReachable() = runTest {
         val database = File(appData, "databases/MyApp_database.db").also {
             it.parentFile.mkdirs()
             it.writeBytes(byteArrayOf(4))

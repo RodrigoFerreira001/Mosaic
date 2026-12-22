@@ -8,7 +8,7 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -43,7 +43,7 @@ class ScreenRequestQueryParametersTest {
     private fun query(name: String) = requests.single().url.parameters.getAll(name)
 
     @Test
-    fun `navigation arguments are sent as query parameters`() = runBlocking {
+    fun `navigation arguments are sent as query parameters`() = runTest {
         getScreen(mapOf("event" to "Button", "id" to 7))
 
         assertEquals("/screens/tileDetails", requests.single().url.encodedPath)
@@ -52,14 +52,14 @@ class ScreenRequestQueryParametersTest {
     }
 
     @Test
-    fun `without arguments no query is sent`() = runBlocking {
+    fun `without arguments no query is sent`() = runTest {
         getScreen(null)
 
         assertEquals(emptyMap(), requests.single().url.parameters.entries().associate { it.key to it.value })
     }
 
     @Test
-    fun `a staged parameter replaces a navigation argument with the same name`() = runBlocking {
+    fun `a staged parameter replaces a navigation argument with the same name`() = runTest {
         holder.setQueryParameters(mapOf("event" to "Switch"))
 
         getScreen(mapOf("event" to "Button", "id" to 7))
@@ -69,7 +69,7 @@ class ScreenRequestQueryParametersTest {
     }
 
     @Test
-    fun `staged parameters are still consumed by the request`() = runBlocking {
+    fun `staged parameters are still consumed by the request`() = runTest {
         holder.setQueryParameters(mapOf("a" to "b"))
 
         getScreen(mapOf("event" to "Button"))

@@ -92,7 +92,7 @@ internal class StorageMigration(
     }
 
     private suspend fun migrateFiles(): Boolean {
-        val entries = backend.list(locations.legacyRoot) ?: return true
+        val entries = backend.list(locations.legacyRoot).orEmpty()
         var allMoved = true
         entries.filterNot { isStorageOwned(it.name) }.forEach { entry ->
             val source = backend.join(locations.legacyRoot, entry.name)

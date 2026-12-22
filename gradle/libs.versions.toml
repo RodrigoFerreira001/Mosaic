@@ -135,6 +135,7 @@ room3-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room
 
 # AndroidX SQLite drivers
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "androidx-sqlite" }
+androidx-sqlite-bundled-jvm = { module = "androidx.sqlite:sqlite-bundled-jvm", version.ref = "androidx-sqlite" }
 androidx-sqlite-web = { module = "androidx.sqlite:sqlite-web", version.ref = "androidx-sqlite" }
 
 # AndroidX ExifInterface

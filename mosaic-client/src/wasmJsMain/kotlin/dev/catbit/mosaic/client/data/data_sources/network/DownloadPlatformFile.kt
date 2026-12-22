@@ -7,6 +7,7 @@ import dev.catbit.mosaic.client.exceptions.NetworkResponseException
 import dev.catbit.mosaic.core.data.schemas.network.TimeoutsSchema
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.download
+import dev.catbit.mosaic.client.data.data_sources.network.plugins.mosaicHeaders
 import io.ktor.client.HttpClient
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -126,7 +127,7 @@ internal actual suspend fun downloadPlatformFileToMemory(
     onProgress: suspend (Float) -> Unit,
     onDownloadFinished: suspend (ByteArray) -> Unit
 ) {
-    val bytes = performXhrDownload(url, headers, body, httpMethod, queryParameters, timeouts, onProgress)
+    val bytes = performXhrDownload(url, httpClient.mosaicHeaders() + headers, body, httpMethod, queryParameters, timeouts, onProgress)
     onDownloadFinished(bytes)
 }
 
@@ -145,7 +146,7 @@ internal actual suspend fun downloadPlatformFileToDisk(
 ) {
     // The XHR path always buffers the full response before onload fires, so there's
     // no incremental-write benefit here — it's already fully in memory either way.
-    val bytes = performXhrDownload(url, headers, body, httpMethod, queryParameters, timeouts, onProgress)
+    val bytes = performXhrDownload(url, httpClient.mosaicHeaders() + headers, body, httpMethod, queryParameters, timeouts, onProgress)
     fileSystem.saveFileStreaming(targetFileName, flowOf(bytes))
     onDownloadFinished()
 }
@@ -169,7 +170,7 @@ internal actual suspend fun downloadPlatformFileToPublicStorage(
     onProgress: suspend (Float) -> Unit,
     onDownloadFinished: suspend () -> Unit
 ) {
-    val bytes = performXhrDownload(url, headers, body, httpMethod, queryParameters, timeouts, onProgress)
+    val bytes = performXhrDownload(url, httpClient.mosaicHeaders() + headers, body, httpMethod, queryParameters, timeouts, onProgress)
     FileKit.download(bytes = bytes, fileName = targetFileName)
     onDownloadFinished()
 }

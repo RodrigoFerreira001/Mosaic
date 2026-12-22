@@ -10,6 +10,7 @@ import dev.catbit.mosaic.client.data.data_sources.file_system.StorageMigration
 import dev.catbit.mosaic.client.data.data_sources.file_system.createStorageBackend
 import dev.catbit.mosaic.client.data.data_sources.network.MosaicNetwork
 import dev.catbit.mosaic.client.data.data_sources.network.MosaicNetworkImpl
+import dev.catbit.mosaic.client.data.data_sources.network.DefaultRequestTimeoutMillis
 import dev.catbit.mosaic.client.data.data_sources.network.NetworkParametersHolder
 import dev.catbit.mosaic.client.data.data_sources.network.plugins.MosaicHeadersPlugin
 import dev.catbit.mosaic.client.data.repository.MosaicRepository
@@ -329,10 +330,10 @@ internal class MosaicModules(
                 baseUrl = baseUrl,
                 httpClient = get<HttpClient>().config {
                     install(HttpTimeout) {
-                        requestTimeoutMillis = 20.seconds.inWholeMilliseconds
+                        requestTimeoutMillis = DefaultRequestTimeoutMillis
                         // Aligned with the request timeout so engines with a shorter implicit socket
                         // timeout (OkHttp: 10s) don't cut slow responses before it.
-                        socketTimeoutMillis = 20.seconds.inWholeMilliseconds
+                        socketTimeoutMillis = DefaultRequestTimeoutMillis
                     }
                     install(ContentNegotiation) {
                         json(get<MosaicSerializer>().json)

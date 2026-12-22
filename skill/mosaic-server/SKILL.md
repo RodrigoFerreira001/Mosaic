@@ -550,7 +550,7 @@ fun myScreen() = Screen(
     navigationDrawerTiles = {               // optional — tiles rendered inside a ModalNavigationDrawer
         Column { /* nav items */ }
     },
-    ttl = LocalDateTime(2026, 12, 31, 0, 0), // optional — cache expiry; client re-fetches after this datetime
+    ttl = LocalDateTime(2026, 12, 31, 0, 0), // optional — UTC; until then the client shows its cached copy without asking
     tiles = {                                // tile tree (trailing lambda)
         Column(id = "root") {
             SimpleText(id = "title", text = "Hello")
@@ -564,7 +564,7 @@ For navigation graphs (multiple screens with back-stack):
 ```kotlin
 fun myGraph() = Graph(
     startEntryId = "login",
-    ttl = LocalDateTime(2026, 12, 31, 0, 0), // optional — cache expiry
+    ttl = LocalDateTime(2026, 12, 31, 0, 0), // optional — UTC; until then the client starts from its cached graph
     defaultTransition = slideOverTransition(),          // optional
     defaultPopTransition = slideOverTransition(),       // optional — back-stack pop
     defaultPredictivePopTransition = slideOverTransition(), // optional — predictive back gesture

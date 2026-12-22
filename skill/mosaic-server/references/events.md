@@ -732,7 +732,7 @@ DownloadFile(
 
 **Triggers fired:** `OnStart` (before the download begins), `OnDownloadProgress` (repeatedly, progress as incoming data), then either `OnDownloadFinish` + `OnSuccess` (both carrying `targetFileName`) or `OnDownloadFailure` + `OnFailure` (both carrying the `Throwable`, logged) — or `OnCancelled` alone (user cancelled; neither failure trigger fires in that case).
 
-**Notes:** the only one of the 3 download events with an `OnCancelled` trigger — it's the only one whose destination (the platform's public download UI) can be interactively cancelled by the user. `incomingData` not consumed. **Timeouts:** same as `UploadFile` — set `timeouts` for large files. On Android this event goes through the system `DownloadManager`, which ignores `timeouts`; on the web only `requestTimeoutMillis` applies, and without it the transfer has no timeout.
+**Notes:** the only one of the 3 download events with an `OnCancelled` trigger — it's the only one whose destination (the platform's public download UI) can be interactively cancelled by the user. `incomingData` not consumed. **Timeouts:** same as `UploadFile` — set `timeouts` for large files. On Android this event goes through the system `DownloadManager`, which ignores `timeouts`; on the web only `requestTimeoutMillis` applies, and without it the transfer gets the client's default of 20 seconds.
 
 ### `DownloadFileToDisk`
 
@@ -761,7 +761,7 @@ DownloadFileToDisk(
 
 **Triggers fired:** `OnStart`, `OnDownloadProgress` (progress as incoming data), then `OnDownloadFinish` + `OnSuccess` (both carrying `targetFileName`) or `OnDownloadFailure` + `OnFailure` (both carrying the `Throwable`, logged) — except when the device ran out of storage, where only `OnInsufficientDiskSpace` fires (carrying the `Throwable`, logged). No `OnCancelled` — private storage writes aren't interactively cancellable.
 
-**Notes:** `incomingData` not consumed. **Timeouts:** same as `UploadFile` — set `timeouts` for large files; on the web only `requestTimeoutMillis` applies, and without it the transfer has no timeout. **Disk full:** `OnInsufficientDiskSpace` replaces `OnDownloadFailure`/`OnFailure` for that failure and the partially written file is deleted first; the failure is detected by matching the platform's error message, so an unrecognized message falls back to the regular failure triggers.
+**Notes:** `incomingData` not consumed. **Timeouts:** same as `UploadFile` — set `timeouts` for large files; on the web only `requestTimeoutMillis` applies, and without it the transfer gets the client's default of 20 seconds. **Disk full:** `OnInsufficientDiskSpace` replaces `OnDownloadFailure`/`OnFailure` for that failure and the partially written file is deleted first; the failure is detected by matching the platform's error message, so an unrecognized message falls back to the regular failure triggers.
 
 ### `DownloadFileToMemory`
 
@@ -788,7 +788,7 @@ DownloadFileToMemory(
 
 **Triggers fired:** `OnStart`, `OnDownloadProgress` (progress as incoming data), then `OnDownloadFinish` + `OnSuccess` (both carrying the downloaded content as a `ByteArray`, not a file name) or `OnDownloadFailure` + `OnFailure` (both carrying the `Throwable`, logged).
 
-**Notes:** the only download event that never touches the filesystem. `incomingData` not consumed. **Timeouts:** same as `UploadFile` — set `timeouts` for large files; on the web only `requestTimeoutMillis` applies, and without it the transfer has no timeout.
+**Notes:** the only download event that never touches the filesystem. `incomingData` not consumed. **Timeouts:** same as `UploadFile` — set `timeouts` for large files; on the web only `requestTimeoutMillis` applies, and without it the transfer gets the client's default of 20 seconds.
 
 ### `SendNetworkRequest`
 
@@ -902,7 +902,7 @@ UploadFile(
 
 **Triggers fired:** `OnStart` (after `incomingData` was validated, before the upload begins), `OnUploadProgress` (repeatedly, progress as incoming data), then `OnNetworkResponse`/`OnNetworkFailure` (only if a child is wired to the exact status) or `OnSuccess` (parsed body as incoming data) — or `OnFailure`, three distinct causes: `incomingData` not a `PlatformFile` (fires **before** `OnStart`, no data), non-2xx response with no status-specific child (parsed body as incoming data), or the upload itself failing (`Throwable`).
 
-**Notes:** `incomingData` is **required** and must be a `PlatformFile`. Response parsing follows the same JSON-or-raw-bytes rule as `SendNetworkRequest`. **Timeouts:** the client default request timeout (20s) covers the whole transfer, so set `timeouts` for large files — e.g. `timeout(requestTimeoutMillis = 15 * 60_000, socketTimeoutMillis = 60_000)` keeps slow-but-progressing uploads alive while still failing a stalled one. On the web only `requestTimeoutMillis` applies (mapped to `XMLHttpRequest.timeout`), and without it the upload has no timeout.
+**Notes:** `incomingData` is **required** and must be a `PlatformFile`. Response parsing follows the same JSON-or-raw-bytes rule as `SendNetworkRequest`. **Timeouts:** the client default request timeout (20s) covers the whole transfer, so set `timeouts` for large files — e.g. `timeout(requestTimeoutMillis = 15 * 60_000, socketTimeoutMillis = 60_000)` keeps slow-but-progressing uploads alive while still failing a stalled one. On the web only `requestTimeoutMillis` applies (mapped to `XMLHttpRequest.timeout`), and without it the upload gets the client's default of 20 seconds.
 
 ## Overlays
 
@@ -1181,7 +1181,7 @@ GetScreen(
 
 **Triggers fired:** `OnStart` (before the request), `OnSuccess` (the fetched `ScreenModel` as incoming data, ready for `ChangeScreenState`), `OnNetworkFailure` (only if this event has a child wired to the exact HTTP status of the failure), otherwise `OnFailure` (every other failure — `Throwable` as incoming data, logged).
 
-**Notes:** the request always targets **this screen's own id** — there's no way to fetch a different screen's content through this event; fetching another screen is always navigation (`Navigate`/`NavigateClearingStack`). This is exactly the pair the `initialEvents` default of every `entry{}` uses. `incomingData` not consumed. **Navigation arguments:** the arguments the screen was opened with (the `data` of the `Navigate` that opened it, or values captured by a deep link) are sent as query parameters, so the same screen id and arguments always produce the same request however the entry was created — no staging before `Navigate` is needed. Only strings, booleans and numbers are sent (lists and maps are skipped); parameters staged by the `SetIncomingDataToNetworkParamsHolder*` events are applied on top and win on a shared key. **Cache:** the client keeps the last response of each screen. When a request fails for a reason other than an HTTP error (a timeout, being offline) and a copy is cached, that copy is returned and `OnSuccess` fires with it; the failure only reaches `OnFailure` when that screen was never fetched with the same arguments and body. An HTTP error is never replaced by the cache.
+**Notes:** the request always targets **this screen's own id** — there's no way to fetch a different screen's content through this event; fetching another screen is always navigation (`Navigate`/`NavigateClearingStack`). This is exactly the pair the `initialEvents` default of every `entry{}` uses. `incomingData` not consumed. **Navigation arguments:** the arguments the screen was opened with (the `data` of the `Navigate` that opened it, or values captured by a deep link) are sent as query parameters, so the same screen id and arguments always produce the same request however the entry was created — no staging before `Navigate` is needed. Only strings, booleans and numbers are sent (lists and maps are skipped); parameters staged by the `SetIncomingDataToNetworkParamsHolder*` events are applied on top and win on a shared key. **Cache:** the client keeps the last response of each screen. When a request fails for a reason other than an HTTP error (a timeout, being offline) and a copy is cached, that copy is returned and `OnSuccess` fires with it; the failure only reaches `OnFailure` when that screen was never fetched with the same arguments and body. An HTTP error is never replaced by the cache. While the cached copy's `ttl` (set on `Screen`) is in the future, it is returned without a request.
 
 ### `RefreshScreen`
 
@@ -1196,7 +1196,7 @@ RefreshScreen(trigger = EventTriggers.onPull())
 
 **Triggers fired:** `OnSuccess` (fetched and applied, `ScreenModel` as incoming data), `OnNetworkFailure` (status-specific child exists), otherwise `OnFailure` (every other failure — `Throwable` as incoming data, logged; the screen is left in its failure state either way).
 
-**Notes:** unlike `GetScreen`, no extra event is needed to install what came back — but that also means it always flashes the screen back to its loading state first, even if the previous content is still valid. `incomingData` not consumed. **Cache:** the client keeps the last response of each screen. When a request fails for a reason other than an HTTP error (a timeout, being offline) and a copy is cached, that copy is returned and `OnSuccess` fires with it; the failure only reaches `OnFailure` when that screen was never fetched with the same arguments and body. An HTTP error is never replaced by the cache. The screen is moved to its new state (Success or Failure) before the child events run, so a child can update the tiles of the new state.
+**Notes:** unlike `GetScreen`, no extra event is needed to install what came back — but that also means it always flashes the screen back to its loading state first, even if the previous content is still valid. `incomingData` not consumed. **Cache:** the client keeps the last response of each screen. When a request fails for a reason other than an HTTP error (a timeout, being offline) and a copy is cached, that copy is returned and `OnSuccess` fires with it; the failure only reaches `OnFailure` when that screen was never fetched with the same arguments and body. An HTTP error is never replaced by the cache. While the cached copy's `ttl` (set on `Screen`) is in the future, it is returned without a request. The screen is moved to its new state (Success or Failure) before the child events run, so a child can update the tiles of the new state.
 
 ### `ChangeScreenState`
 

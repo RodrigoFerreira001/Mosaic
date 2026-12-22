@@ -31,7 +31,9 @@ internal class GraphBuilder(
  * back stack nested inside a single tile, use `NestedNavigationGraph` instead.
  *
  * @param startEntryId Screen id the back stack starts at.
- * @param ttl Cache expiry — the client re-fetches the graph after this datetime instead of using its cached copy. Defaults to none (cached indefinitely).
+ * @param ttl Until when the client may start from its cached copy of the graph without asking the server, read as UTC.
+ *   Once it has passed, or when there is none, the client asks the server at every start and falls back to the cached
+ *   copy if the request fails in any way. Defaults to none.
  * @param defaultTransition Fallback enter/exit transition for entries that don't declare their own. Defaults to none (instantaneous).
  * @param defaultPopTransition Fallback back-navigation transition for entries that don't declare their own. Defaults to none (instantaneous).
  * @param defaultPredictivePopTransition Fallback predictive-back-gesture transition for entries that don't declare their own. Defaults to none (instantaneous).

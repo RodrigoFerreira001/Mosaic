@@ -25,22 +25,16 @@ class MosaicRepositoryImpl(
 ) : MosaicRepository {
 
     override suspend fun getInitialGraph(): Result<GraphModel> = safeResult {
-
         val cachedInitialGraph = database.getInitialGraph()
-        val currentTime = currentDateTime()
 
-        if (cachedInitialGraph != null) {
-            val cachedInitialGraphTtl = cachedInitialGraph.ttl?.toSafeLocalDateTime()
-
-            if (cachedInitialGraphTtl == null || cachedInitialGraphTtl > currentTime) {
-                network.getInitialGraph().getOrNull()?.apply {
-                    database.setInitialGraph(this)
-                } ?: cachedInitialGraph
-            } else cachedInitialGraph
-
+        if (cachedInitialGraph != null && isFresh(cachedInitialGraph.ttl)) {
+            cachedInitialGraph
         } else {
-            network.getInitialGraph().getOrThrow().apply {
-                database.setInitialGraph(this)
+            val networkResult = network.getInitialGraph()
+            when {
+                networkResult.isSuccess -> networkResult.getOrThrow().apply { database.setInitialGraph(this) }
+                cachedInitialGraph != null -> cachedInitialGraph
+                else -> networkResult.getOrThrow()
             }
         }
     }.map { initialGraphResponse ->
@@ -86,44 +80,33 @@ class MosaicRepositoryImpl(
         )
 
         val cachedScreen = database.getScreen(cacheKey)
-        val currentTime = currentDateTime()
 
-        if (cachedScreen != null) {
-            val cachedScreenTtl = cachedScreen.ttl?.toSafeLocalDateTime()
-
-            if (cachedScreenTtl == null || cachedScreenTtl > currentTime) {
-                val networkResult = network.getScreen(
-                    screenId = screenId,
-                    headers = headers,
-                    body = body,
-                    httpMethod = httpMethod,
-                    timeouts = timeouts,
-                    navigationQueryParameters = navigationQueryParameters
-                )
-                when {
-                    networkResult.isSuccess -> {
-                        networkResult.getOrThrow().apply {
-                            database.setScreen(cacheKey, this)
-                        }
-                    }
-                    networkResult.exceptionOrNull() is NetworkResponseException -> throw networkResult.exceptionOrNull()!!
-                    else -> cachedScreen
-                }
-            } else cachedScreen
+        if (cachedScreen != null && isFresh(cachedScreen.ttl)) {
+            networkParametersHolder.consume()
+            cachedScreen
         } else {
-            network.getScreen(
+            val networkResult = network.getScreen(
                 screenId = screenId,
                 headers = headers,
                 body = body,
                 httpMethod = httpMethod,
                 timeouts = timeouts,
                 navigationQueryParameters = navigationQueryParameters
-            ).getOrThrow().apply {
-                database.setScreen(cacheKey, this)
+            )
+            val failure = networkResult.exceptionOrNull()
+            when {
+                failure == null -> networkResult.getOrThrow().apply { database.setScreen(cacheKey, this) }
+                cachedScreen != null && failure !is NetworkResponseException -> cachedScreen
+                else -> throw failure
             }
         }
     }.map { screenResponse ->
         ScreenModel.fromScreenResponse(screenResponse)
+    }
+
+    private fun isFresh(ttl: String?): Boolean {
+        val expiry = ttl?.toSafeLocalDateTime() ?: return false
+        return expiry > currentDateTime()
     }
 
     private fun buildScreenCacheKey(

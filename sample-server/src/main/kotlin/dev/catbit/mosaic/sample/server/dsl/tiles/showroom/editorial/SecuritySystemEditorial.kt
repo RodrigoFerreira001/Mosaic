@@ -326,7 +326,7 @@ private fun dropCachesEditorial() = ShowroomEditorial(
     ),
     callouts = listOf(
         ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "The graph and version flags change what happens at the next start. The version flag can be seen by reloading the page after dropping it, the graph flag only without the server. Their buttons confirm that the event completes."),
-        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "While the server answers, a fetch refreshes the stored copy. The cache matters when it does not."),
+        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "While the server answers, a fetch refreshes the stored copy, unless the screen set a ttl that has not passed yet: then the stored copy is shown without a request. Otherwise the cache matters when the server does not answer."),
     ),
     related = listOf(
         eventRelation("GetScreen", "Fetching a screen, with its stored copy"),

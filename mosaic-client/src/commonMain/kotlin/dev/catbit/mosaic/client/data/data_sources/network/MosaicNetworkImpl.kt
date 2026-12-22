@@ -41,13 +41,13 @@ class MosaicNetworkImpl(
 
     override suspend fun getInitialGraph(): Result<GraphResponse> = safeNetworkCall {
         httpClient.get(urlString = "$baseUrl/initialGraph")
-    }.map { httpResponse ->
+    }.mapCatching { httpResponse ->
         httpResponse.body()
     }
 
     override suspend fun getVersion(): Result<VersionResponse> = safeNetworkCall {
         httpClient.get(urlString = "$baseUrl/version")
-    }.map { httpResponse ->
+    }.mapCatching { httpResponse ->
         httpResponse.body()
     }
 
@@ -85,7 +85,7 @@ class MosaicNetworkImpl(
                 value?.let { parameter(key, it.toString()) }
             }
         }
-    }.map { httpResponse ->
+    }.mapCatching { httpResponse ->
         httpResponse.body()
     }
 

@@ -196,6 +196,9 @@ kotlin {
         getByName("androidHostTest").dependencies {
             implementation(libs.robolectric)
             implementation(libs.androidx.compose.ui.test.manifest)
+            // Robolectric runs on the host JVM, where the Android build of the bundled SQLite has no
+            // native library to load; the JVM build carries the host's.
+            implementation(libs.androidx.sqlite.bundled.jvm)
         }
 
         wasmJsMain.dependencies {

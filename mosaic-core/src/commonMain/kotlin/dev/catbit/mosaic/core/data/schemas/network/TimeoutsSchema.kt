@@ -11,8 +11,8 @@ import kotlinx.serialization.Serializable
  * client. Every field is optional: a `null` keeps the client's default for that timeout.
  *
  * Platform exceptions: on the web, downloads and uploads run on `XMLHttpRequest`, which only has
- * a whole-request timeout — only [requestTimeoutMillis] applies, and without it the transfer has
- * no timeout. On Android, `DownloadFile` goes through the system `DownloadManager`, which ignores
+ * a whole-request timeout — only [requestTimeoutMillis] applies, and without it the transfer gets
+ * the client's default of 20 seconds. On Android, `DownloadFile` goes through the system `DownloadManager`, which ignores
  * these values.
  *
  * @property requestTimeoutMillis whole call, from sending the request to receiving the full response.

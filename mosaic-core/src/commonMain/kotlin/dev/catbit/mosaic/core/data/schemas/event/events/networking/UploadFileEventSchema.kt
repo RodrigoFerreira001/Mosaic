@@ -23,7 +23,7 @@ import kotlinx.serialization.Serializable
  *
  * [timeouts] overrides the client's timeouts for this transfer — the default request timeout
  * covers the whole upload, so large files need a higher `requestTimeoutMillis`. On the web only
- * `requestTimeoutMillis` applies, and without it the upload has no timeout.
+ * `requestTimeoutMillis` applies, and without it the upload gets the client's default of 20 seconds.
  *
  * **Response shape:** a JSON content type is parsed into plain maps, lists and primitives;
  * anything else is passed through as raw bytes. A JSON body that fails to parse yields `null`.

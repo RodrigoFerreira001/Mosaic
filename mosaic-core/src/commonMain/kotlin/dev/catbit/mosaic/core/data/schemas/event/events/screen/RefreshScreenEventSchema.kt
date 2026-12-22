@@ -33,7 +33,8 @@ import kotlinx.serialization.Serializable
  * other than an HTTP error (a timeout, being offline) and a copy is cached, that copy is returned and
  * `OnSuccessEventTrigger` fires with it; the failure only reaches `OnFailureEventTrigger` when the
  * screen was never fetched with the same arguments and body. An HTTP error is never replaced by the
- * cache.
+ * cache. While the cached copy's `ttl` (set on the server's `Screen`) is in the future, it is returned
+ * without a request.
  *
  * **incomingData consumed:** not used.
  *

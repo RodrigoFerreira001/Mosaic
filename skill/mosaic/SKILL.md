@@ -95,7 +95,7 @@ Each one exists to solve a specific problem — a named class/singleton you can 
 | `MosaicHeadersPlugin` | Stamps **every** outgoing request — `SendNetworkRequest`, `UploadFile`, all 3 downloads, `GetScreen`/`RefreshScreen`, the initial-graph fetch, the cache-version check, no exceptions, no opt-out — with 9 `x-mosaic-*` device/platform headers, read live from `Platform`. A backend author can always rely on these being present. A tenth, `x-mosaic-app-version`, goes along only when the app passed `appVersion` to `MosaicApplication`. |
 | `MosaicColors` | Runtime-swappable theme, driven by `SetTheme`/`ResetTheme`. |
 | `MosaicColorMode` | Runtime-swappable light/dark/system color mode, driven by `SetColorMode`. |
-| Cache TTL + fallback | Staying usable offline without every load blocking on network. |
+| Cache TTL + fallback | Showing a cached screen or graph without a request while its `ttl` lasts, and falling back to the cache when the server cannot be reached. |
 | `BuildContext` (server) | Propagating a DSL-authored ambient value through nested builders without explicit parameters. |
 | `TemplateProcessor` | The `<\|path\|>` template engine behind `TransformData`/`UpdateTiles`. |
 | `ThresholdReachedEffect` | Infinite-scroll pagination's "don't re-fire until the list grows" guard. |

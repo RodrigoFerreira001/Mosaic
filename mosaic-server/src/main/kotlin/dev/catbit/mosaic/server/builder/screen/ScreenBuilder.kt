@@ -32,7 +32,9 @@ class ScreenBuilder(
  * @param id Unique identifier of the screen, referenced by `Navigate(destination = id)`.
  * @param events Screen-level events, e.g. an initial `GetData`/`SendNetworkRequest` run on display.
  * @param navigationDrawerTiles Tiles rendered inside a `ModalNavigationDrawer` for this screen. Defaults to none (no drawer).
- * @param ttl Cache expiry — the client re-fetches this screen after this datetime instead of using its cached copy. Defaults to none (cached indefinitely).
+ * @param ttl Until when the client may show its cached copy of this screen without asking the server, read as UTC.
+ *   Once it has passed, or when there is none, the client asks the server each time and falls back to the cached
+ *   copy only if the request fails for a reason other than an error response. Defaults to none.
  * @param tiles Tile tree rendered as the screen's content.
  */
 fun Screen(

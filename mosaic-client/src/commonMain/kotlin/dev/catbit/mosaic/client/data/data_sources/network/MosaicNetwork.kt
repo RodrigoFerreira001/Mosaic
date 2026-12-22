@@ -10,9 +10,17 @@ import io.ktor.http.HttpMethod
 
 interface MosaicNetwork {
 
+    /**
+     * Fetches the initial graph from `<baseUrl>/initialGraph`. A response outside `2xx` fails with a
+     * `NetworkResponseException`; a body that does not decode as a [GraphResponse] also fails.
+     */
     suspend fun getInitialGraph(): Result<GraphResponse>
 
-    /** Short-timeout version check meant to run before [getInitialGraph] at startup without blocking it. */
+    /**
+     * Fetches the server's cache version from `<baseUrl>/version`, with the client's default timeouts.
+     * At startup it runs before [getInitialGraph], which waits for it. A response outside `2xx` or a
+     * body that does not decode as a [VersionResponse] fails.
+     */
     suspend fun getVersion(): Result<VersionResponse>
 
     suspend fun getScreen(
@@ -85,9 +93,9 @@ interface MosaicNetwork {
     ): Result<UploadResult>
 
     /**
-     * Probes whether the device currently has an active internet connection by issuing a
-     * lightweight GET to a captive-portal-style endpoint. Any exception (no connection, DNS
-     * failure, timeout) is treated as "no connection" rather than propagated.
+     * Probes whether the Mosaic server can be reached, with a GET to `<baseUrl>/version` limited to
+     * 5 seconds. Only a `2xx` answer counts as connected; any other status and any exception (no
+     * connection, DNS failure, timeout) count as "no connection" rather than propagating.
      */
     suspend fun hasInternetConnection(): Boolean
 }

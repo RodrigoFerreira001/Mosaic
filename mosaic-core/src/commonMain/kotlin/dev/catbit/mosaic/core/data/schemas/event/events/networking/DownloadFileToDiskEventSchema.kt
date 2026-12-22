@@ -22,7 +22,7 @@ import kotlinx.serialization.Serializable
  * Downloads [url] into the client's own file storage under [targetFileName], where `GetFile` and
  * `DeleteFiles` can reach it afterwards. [method], [headers] and [body] shape the request;
  * [timeouts] overrides the client's timeouts for this transfer. On the web only
- * `requestTimeoutMillis` applies, and without it the transfer has no timeout.
+ * `requestTimeoutMillis` applies, and without it the transfer gets the client's default of 20 seconds.
  *
  * **incomingData consumed:** not used.
  *

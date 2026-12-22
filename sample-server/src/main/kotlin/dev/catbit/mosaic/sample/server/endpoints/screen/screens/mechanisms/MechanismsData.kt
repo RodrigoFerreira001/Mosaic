@@ -529,13 +529,13 @@ private fun networkParametersEntry() = DocEntry(
 
 private fun cacheEntry() = DocEntry(
     title = "Cache with TTL and fallback",
-    text = "Screens and the initial graph are cached locally so the app keeps working offline, and the TTL decides whether a cached copy is refreshed from the network.",
+    text = "Screens and the initial graph are cached locally and shown without a request while their ttl lasts.",
     sections = listOf(
         DocPageSection(
             title = "What it is",
             paragraphs = listOf(
-                "The repository keeps the last response for each screen and for the initial graph. The server can put a ttl, a date and time, on a screen. What the client does depends on the cache and on that ttl, and it is not what the word suggests: while the ttl is still in the future the client asks the network first, and once the ttl has passed it stops asking and serves the cached copy.",
-                "In practice, freshness is driven by the version check and by dropping caches, not by the ttl expiring.",
+                "The repository keeps the last response for each screen and for the initial graph. The server can put a ttl on a Screen or a Graph: a LocalDateTime, read as UTC. While it is in the future the client shows the cached copy and sends no request. Without a ttl, with one the client cannot read, or once it has passed, the client asks the server every time and keeps the cached copy only as a fallback.",
+                "A screen without a ttl, the common case, is always fetched; the cache only helps when the request fails.",
             ),
         ),
         DocPageSection(
@@ -543,9 +543,9 @@ private fun cacheEntry() = DocEntry(
             table = table(
                 "Cache state" to 3, "What happens" to 7,
                 rows = listOf(
-                    listOf("No copy", "Asks the network. A failure is an error. A success is stored and returned."),
-                    listOf("A copy with no ttl, or a ttl in the future", "Asks the network. On success it stores and returns the new response. If the server answered with an error (a NetworkResponseException) that error is thrown. Any other failure, such as being offline, returns the cached copy."),
-                    listOf("A copy whose ttl has passed", "Returns the cached copy without asking the network."),
+                    listOf("No copy", "Asks the server. A success is stored and returned. A failure is an error."),
+                    listOf("A copy whose ttl is in the future", "Returns the cached copy without asking the server. Parameters staged with SetNetworkParameters are used up, as if the request had been sent."),
+                    listOf("A copy with no ttl, an unreadable one or one that has passed", "Asks the server. A success replaces the copy and is returned. An error response from the server (a NetworkResponseException) is thrown. Any other failure, such as being offline or an answer that cannot be read, returns the cached copy."),
                 ),
             ),
         ),
@@ -553,7 +553,7 @@ private fun cacheEntry() = DocEntry(
             title = "What the cache is keyed by",
             paragraphs = listOf(
                 "A screen is stored under its screenId, plus its query parameters sorted by key (navigation ones and staged ones), plus the body when there is one. The same screen opened with other arguments is another entry.",
-                "The initial graph follows the same rule as a screen, except that any network failure, including an error response, returns the cached graph.",
+                "The initial graph follows the same rule as a screen, except that any failure, including an error response, returns the cached graph.",
             ),
         ),
         DocPageSection(
@@ -566,8 +566,8 @@ private fun cacheEntry() = DocEntry(
                 ),
             ),
             callouts = listOf(
-                ShowroomCalloutKind.WARNING to "Because an expired ttl serves the cache and stops refreshing, a screen with a short ttl does not become more current after it expires. To force fresh content, raise the version on the server or run DropCaches.",
-                ShowroomCalloutKind.INFO to "There is no live demo: it needs the app offline and a ttl in the past. The behaviour above was read from MosaicRepositoryImpl.",
+                ShowroomCalloutKind.WARNING to "A ttl far in the future keeps the cached copy on screen until then, even when the server already has something new. To push fresh content before it expires, raise the version on the server or run DropCaches.",
+                ShowroomCalloutKind.INFO to "There is no live demo: it needs a cached copy and the app offline. The behaviour above was read from MosaicRepositoryImpl and is covered by MosaicRepositoryTest.",
             ),
         ),
     ),

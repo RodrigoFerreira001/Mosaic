@@ -1,7 +1,9 @@
 package dev.catbit.mosaic.client.data.data_sources.network.plugins
 
 import dev.catbit.mosaic.client.platform.Platform
+import io.ktor.client.HttpClient
 import io.ktor.client.plugins.api.createClientPlugin
+import io.ktor.util.AttributeKey
 
 /**
  * Configuration of [MosaicHeadersPlugin].
@@ -21,7 +23,9 @@ class MosaicHeadersConfig {
  * single `HttpClient` `MosaicModules.dataModule` builds for `MosaicNetworkImpl` — since every Mosaic
  * network operation (`SendNetworkRequest`, `UploadFile`, all 3 download events, `GetScreen`/
  * `RefreshScreen`, the initial-graph fetch, the cache-version check) goes through that one client,
- * every one of them carries these headers, unconditionally. There is no per-request opt-out and no
+ * every one of them carries these headers, unconditionally. On the web, downloads and uploads are
+ * sent with `XMLHttpRequest` to keep the browser's only thread free; they read the same headers
+ * from the client through [mosaicHeaders]. There is no per-request opt-out and no
  * DSL flag to suppress it — a backend can always rely on these headers being present, on any request
  * a Mosaic client ever sends.
  *
@@ -44,21 +48,31 @@ class MosaicHeadersConfig {
  */
 val MosaicHeadersPlugin = createClientPlugin("MosaicHeadersPlugin", ::MosaicHeadersConfig) {
     val appVersion = pluginConfig.appVersion?.takeIf { it.isNotBlank() }
+    val headers = { mosaicHeadersFor(appVersion) }
+    client.attributes.put(MosaicHeadersKey, headers)
     onRequest { request, _ ->
-        with(request.headers) {
-            append("x-mosaic-platform-name", Platform.name)
-            append("x-mosaic-device", Platform.device)
-            append("x-mosaic-os-version", Platform.osVersion)
-            append(
-                "x-mosaic-extra-info",
-                Platform.extraInfo.map { it.key to it.value }.joinToString()
-            )
-            append("x-mosaic-screen-size", Platform.screenSize)
-            append("x-mosaic-screen-density", Platform.screenDensity)
-            append("x-mosaic-locale", Platform.locale)
-            append("x-mosaic-timezone", Platform.timezone)
-            append("x-mosaic-dark-mode", Platform.darkMode)
-            appVersion?.let { append("x-mosaic-app-version", it) }
-        }
+        headers().forEach { (name, value) -> request.headers.append(name, value) }
     }
 }
+
+private val MosaicHeadersKey = AttributeKey<() -> Map<String, String>>("MosaicHeaders")
+
+private fun mosaicHeadersFor(appVersion: String?): Map<String, String> = buildMap {
+    put("x-mosaic-platform-name", Platform.name)
+    put("x-mosaic-device", Platform.device)
+    put("x-mosaic-os-version", Platform.osVersion)
+    put("x-mosaic-extra-info", Platform.extraInfo.map { it.key to it.value }.joinToString())
+    put("x-mosaic-screen-size", Platform.screenSize)
+    put("x-mosaic-screen-density", Platform.screenDensity)
+    put("x-mosaic-locale", Platform.locale)
+    put("x-mosaic-timezone", Platform.timezone)
+    put("x-mosaic-dark-mode", Platform.darkMode)
+    appVersion?.let { put("x-mosaic-app-version", it) }
+}
+
+/**
+ * The headers [MosaicHeadersPlugin] adds to a request of this client, read now, or none when the
+ * plugin is not installed on it.
+ */
+internal fun HttpClient.mosaicHeaders(): Map<String, String> =
+    attributes.getOrNull(MosaicHeadersKey)?.invoke().orEmpty()

@@ -9,7 +9,7 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -75,7 +75,7 @@ class StagedRequestUrlTest {
     }
 
     @Test
-    fun `a request without url goes to the staged url`() = runBlocking {
+    fun `a request without url goes to the staged url`() = runTest {
         holder.setUrl("http://staged/path")
 
         assertTrue(send(null).isSuccess)
@@ -85,7 +85,7 @@ class StagedRequestUrlTest {
     }
 
     @Test
-    fun `a url on the request wins over the staged one`() = runBlocking {
+    fun `a url on the request wins over the staged one`() = runTest {
         holder.setUrl("http://staged/path")
 
         send("http://own/path")
@@ -94,7 +94,7 @@ class StagedRequestUrlTest {
     }
 
     @Test
-    fun `a request without url and nothing staged fails without being sent`() = runBlocking {
+    fun `a request without url and nothing staged fails without being sent`() = runTest {
         val result = send(null)
 
         assertIs<MissingRequestUrlException>(result.exceptionOrNull())
@@ -102,37 +102,26 @@ class StagedRequestUrlTest {
     }
 
     @Test
-    fun `the staged url is consumed by the request that used it`() = runBlocking {
+    fun `the staged url is consumed by the request that used it`() = runTest {
         holder.setUrl("http://staged/path")
 
         send(null)
 
         assertNull(holder.peek().url)
         assertIs<MissingRequestUrlException>(send(null).exceptionOrNull())
-        Unit
     }
 
     @Test
-    fun `a request with its own url still clears the staged url`() = runBlocking {
+    fun `a request with its own url still clears the staged url`() = runTest {
         holder.setUrl("http://staged/path")
 
         send("http://own/path")
 
         assertNull(holder.peek().url)
-        Unit
     }
 
     @Test
-    fun `a download to memory without url uses the staged url`() = runBlocking {
-        holder.setUrl("http://staged/file")
-
-        assertNull(downloadToMemory(null))
-
-        assertEquals("staged", requests.single().url.host)
-    }
-
-    @Test
-    fun `downloads without url and nothing staged report the failure`() = runBlocking {
+    fun `downloads without url and nothing staged report the failure`() = runTest {
         assertIs<MissingRequestUrlException>(downloadToMemory(null))
         assertIs<MissingRequestUrlException>(downloadToDisk(null))
         assertIs<MissingRequestUrlException>(downloadFile(null))

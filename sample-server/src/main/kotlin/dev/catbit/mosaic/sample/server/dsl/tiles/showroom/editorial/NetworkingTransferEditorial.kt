@@ -105,7 +105,7 @@ private fun downloadToMemoryEditorial() = ShowroomEditorial(
     callouts = listOf(
         ShowroomCalloutContent(
             ShowroomCalloutKind.INFO,
-            "On the web the download runs on XMLHttpRequest, which only has a whole-request timeout: of the timeouts, only requestTimeoutMillis applies, and without it the download has no timeout."
+            "On the web the download runs on XMLHttpRequest, which only has a whole-request timeout: of the timeouts, only requestTimeoutMillis applies, and without it the download gets the client's default of 20 seconds."
         ),
         ShowroomCalloutContent(
             ShowroomCalloutKind.WARNING,
@@ -810,7 +810,7 @@ private fun uploadFileEditorial() = ShowroomEditorial(
         ),
         ShowroomCalloutContent(
             ShowroomCalloutKind.INFO,
-            "The default request timeout covers the whole upload, so large files need a higher requestTimeoutMillis. On the web only requestTimeoutMillis applies, and without it there is no timeout."
+            "The default request timeout covers the whole upload, so large files need a higher requestTimeoutMillis. On the web only requestTimeoutMillis applies, and without it the client's default of 20 seconds applies."
         ),
     ),
     related = listOf(

@@ -2,6 +2,8 @@ package dev.catbit.mosaic.client.test.support
 
 import dev.catbit.mosaic.client.logger.MosaicLogger
 import dev.catbit.mosaic.client.ui.sdui.foundation.definitions.EventDefinition
+import dev.catbit.mosaic.client.ui.sdui.foundation.definitions.EventTriggerDefinition
+import dev.catbit.mosaic.client.ui.sdui.foundation.definitions.TileDefinition
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.MosaicRuntimeObserver
 import dev.catbit.mosaic.client.ui.sdui.foundation.graph.ScreenNavKey
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigatorsHolder
@@ -10,6 +12,7 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.screen.ScreenExtrasHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.TilesManager
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen.ScreenTileSchema
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.ColumnTileSchema
 import kotlinx.collections.immutable.persistentListOf
@@ -30,6 +33,8 @@ class TestScreen(
     failureTiles: List<TileSchema> = listOf(checkbox("failed")),
     data: Map<String, Any>? = null,
     eventDefinitions: List<EventDefinition<out EventSchema>> = emptyList(),
+    tileDefinitions: List<TileDefinition<out TileSchema>> = emptyList(),
+    eventTriggerDefinitions: List<EventTriggerDefinition<out EventTrigger>> = emptyList(),
     additionalModule: Module = module { }
 ) {
     val application = mosaicTestKoin(
@@ -37,7 +42,9 @@ class TestScreen(
             if (observer != null) single<MosaicRuntimeObserver> { observer }
             includes(additionalModule)
         },
-        eventDefinitions = eventDefinitions
+        eventDefinitions = eventDefinitions,
+        tileDefinitions = tileDefinitions,
+        eventTriggerDefinitions = eventTriggerDefinitions
     )
 
     val koin = application.koin

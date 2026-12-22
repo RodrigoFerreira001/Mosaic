@@ -20,8 +20,9 @@ import kotlinx.serialization.Serializable
  * @property entries every screen registered in this graph, each with its own loading/failure
  * content and transitions.
  * @property startEntryId id of the entry the graph opens on.
- * @property ttl how long this response may be served from cache before a fresh fetch is attempted —
- * an ISO date-time string, parsed and consumed only at the repository layer.
+ * @property ttl ISO date-time, read as UTC, until which the client uses its cached copy of this graph without
+ * asking the server. Without one, an unreadable one, or once it has passed, the client asks the server and keeps
+ * the cached copy only as a fallback. Parsed and consumed only at the repository layer.
  * @property defaultTransition fallback enter/exit transition for any entry that doesn't declare its
  * own.
  * @property defaultPopTransition fallback transition for popping the back stack.

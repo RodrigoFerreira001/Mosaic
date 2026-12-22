@@ -4,7 +4,7 @@ import dev.catbit.mosaic.client.logger.Level
 import dev.catbit.mosaic.client.logger.MosaicLogger
 import io.github.vinceglb.filekit.FileKit
 import kotlinx.coroutines.async
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import java.io.File
 import java.nio.file.Files
@@ -65,8 +65,21 @@ class StorageMigrationTest {
         private val delegate: StorageBackend,
         var failCopyOf: (String) -> Boolean = { false },
         var failRenameOf: (String) -> Boolean = { false },
+        var refuseRenameOf: (String) -> Boolean = { false },
+        var failDeleteOf: (String) -> Boolean = { false },
+        var failMarker: Boolean = false,
         var sizeOfTargetsIsWrong: Boolean = false
     ) : StorageBackend by delegate {
+        override suspend fun delete(path: String) {
+            if (failDeleteOf(path)) error("simulated delete failure for $path")
+            delegate.delete(path)
+        }
+
+        override suspend fun writeEmptyFile(path: String) {
+            if (failMarker) error("simulated marker failure")
+            delegate.writeEmptyFile(path)
+        }
+
         override suspend fun copyFile(from: String, to: String) {
             if (failCopyOf(from)) error("simulated copy failure for $from")
             delegate.copyFile(from, to)
@@ -74,6 +87,7 @@ class StorageMigrationTest {
 
         override suspend fun rename(from: String, to: String): Boolean {
             if (failRenameOf(from)) error("simulated rename failure for $from")
+            if (refuseRenameOf(from)) return false
             return delegate.rename(from, to)
         }
 
@@ -84,7 +98,7 @@ class StorageMigrationTest {
     }
 
     @Test
-    fun freshInstallCreatesTheLayoutAndWritesTheMarker() = runBlocking {
+    fun freshInstallCreatesTheLayoutAndWritesTheMarker() = runTest {
         val migration = migration()
         migration.run()
 
@@ -95,7 +109,7 @@ class StorageMigrationTest {
     }
 
     @Test
-    fun looseFilesAndNestedFoldersMoveIntoTheFilesRoot() = runBlocking {
+    fun looseFilesAndNestedFoldersMoveIntoTheFilesRoot() = runTest {
         File(legacyRoot, "report.pdf").writeBytes(byteArrayOf(1, 2))
         File(legacyRoot, "docs").mkdirs()
         File(legacyRoot, "docs/a.txt").writeBytes(byteArrayOf(3))
@@ -110,7 +124,7 @@ class StorageMigrationTest {
     }
 
     @Test
-    fun theMarkerAndTheDatabaseDirectoryNeverEndUpInTheFilesRoot() = runBlocking {
+    fun theMarkerAndTheDatabaseDirectoryNeverEndUpInTheFilesRoot() = runTest {
         File(legacyRoot, "report.pdf").writeBytes(byteArrayOf(1))
         migration().run()
 
@@ -118,7 +132,7 @@ class StorageMigrationTest {
     }
 
     @Test
-    fun aNameCollisionKeepsBothAndWarns() = runBlocking {
+    fun aNameCollisionKeepsBothAndWarns() = runTest {
         File(legacyRoot, "files").mkdirs()
         files("same.txt").writeBytes(byteArrayOf(9))
         File(legacyRoot, "same.txt").writeBytes(byteArrayOf(1))
@@ -131,7 +145,7 @@ class StorageMigrationTest {
     }
 
     @Test
-    fun aFailingEntryDoesNotStopTheOthersAndIsRetriedNextStart() = runBlocking {
+    fun aFailingEntryDoesNotStopTheOthersAndIsRetriedNextStart() = runTest {
         File(legacyRoot, "bad.txt").writeBytes(byteArrayOf(1))
         File(legacyRoot, "good.txt").writeBytes(byteArrayOf(2))
 
@@ -150,7 +164,7 @@ class StorageMigrationTest {
     }
 
     @Test
-    fun theDatabaseIsCopiedWithItsCompanionsAndTheOldCopyRemovedAfterTheMarker() = runBlocking {
+    fun theDatabaseIsCopiedWithItsCompanionsAndTheOldCopyRemovedAfterTheMarker() = runTest {
         File(legacyDatabaseDir, databaseName).writeBytes(byteArrayOf(1, 2, 3))
         File(legacyDatabaseDir, "$databaseName-wal").writeBytes(byteArrayOf(4))
         File(legacyDatabaseDir, "$databaseName-journal").writeBytes(byteArrayOf(5))
@@ -169,7 +183,7 @@ class StorageMigrationTest {
     }
 
     @Test
-    fun theDatabaseNeverShowsUpAsALegacyFile() = runBlocking {
+    fun theDatabaseNeverShowsUpAsALegacyFile() = runTest {
         File(legacyRoot, databaseName).writeBytes(byteArrayOf(7))
         File(legacyRoot, "$databaseName-wal").writeBytes(byteArrayOf(8))
         locations = locations.copy(legacyDatabaseDir = legacyRoot.path)
@@ -182,7 +196,7 @@ class StorageMigrationTest {
     }
 
     @Test
-    fun anInterruptionBeforeTheMarkerStartsOverFromTheOldDatabase() = runBlocking {
+    fun anInterruptionBeforeTheMarkerStartsOverFromTheOldDatabase() = runTest {
         File(legacyDatabaseDir, databaseName).writeBytes(byteArrayOf(1, 2, 3))
         File(legacyDatabaseDir, "$databaseName-wal").writeBytes(byteArrayOf(4))
 
@@ -205,7 +219,7 @@ class StorageMigrationTest {
     }
 
     @Test
-    fun aSizeMismatchKeepsTheOldDatabaseInUseAndWritesNoMarker() = runBlocking {
+    fun aSizeMismatchKeepsTheOldDatabaseInUseAndWritesNoMarker() = runTest {
         File(legacyDatabaseDir, databaseName).writeBytes(byteArrayOf(1, 2, 3))
 
         val wrong = FaultyBackend(createStorageBackend(), sizeOfTargetsIsWrong = true)
@@ -220,7 +234,7 @@ class StorageMigrationTest {
     }
 
     @Test
-    fun aCompletedMigrationDoesNothingOnLaterStarts() = runBlocking {
+    fun aCompletedMigrationDoesNothingOnLaterStarts() = runTest {
         migration().run()
         File(legacyRoot, "late.txt").writeBytes(byteArrayOf(1))
 
@@ -231,7 +245,7 @@ class StorageMigrationTest {
     }
 
     @Test
-    fun platformsWithoutALegacyLayoutDoNothing() = runBlocking {
+    fun platformsWithoutALegacyLayoutDoNothing() = runTest {
         locations = locations.copy(migrates = false)
         File(legacyRoot, "keep.txt").writeBytes(byteArrayOf(1))
 
@@ -247,7 +261,7 @@ class StorageMigrationTest {
     }
 
     @Test
-    fun aFileEventStartedBeforeCompletionWaitsForIt() = runBlocking {
+    fun aFileEventStartedBeforeCompletionWaitsForIt() = runTest {
         File(legacyRoot, "waiting.txt").writeBytes(byteArrayOf(6))
         val migration = migration()
         val fileSystem = MosaicFileSystemImpl(awaitStorageReady = migration::awaitReady)
@@ -259,5 +273,44 @@ class StorageMigrationTest {
         migration.run()
 
         assertContentEquals(byteArrayOf(6), pending.await())
+    }
+
+    @Test
+    fun anEntryThatCannotBeRenamedIsCopiedAndTheOldOneDeleted() = runTest {
+        File(legacyRoot, "moved.txt").writeBytes(byteArrayOf(4, 2))
+
+        migration(FaultyBackend(createStorageBackend(), refuseRenameOf = { it.endsWith("moved.txt") })).run()
+
+        assertContentEquals(byteArrayOf(4, 2), files("moved.txt").readBytes())
+        assertFalse(File(legacyRoot, "moved.txt").exists())
+        assertTrue(marker.exists())
+    }
+
+    @Test
+    fun anOldDatabaseFileThatCannotBeRemovedOnlyWarns() = runTest {
+        File(legacyDatabaseDir, databaseName).writeBytes(byteArrayOf(1))
+
+        val migration = migration(FaultyBackend(createStorageBackend(), failDeleteOf = { it.startsWith(legacyDatabaseDir.path) }))
+        migration.run()
+
+        assertTrue(marker.exists())
+        assertContentEquals(byteArrayOf(1), databases(databaseName).readBytes())
+        assertTrue(File(legacyDatabaseDir, databaseName).exists())
+        assertEquals(databases(databaseName).path, migration.databasePath())
+        assertTrue(logger.has(Level.WARNING))
+        assertFalse(logger.has(Level.ERROR))
+    }
+
+    @Test
+    fun aMigrationThatFailsKeepsThePreviousLayoutForThisRunAndStillUnblocksTheFiles() = runTest {
+        File(legacyDatabaseDir, databaseName).writeBytes(byteArrayOf(1))
+
+        val migration = migration(FaultyBackend(createStorageBackend(), failMarker = true))
+        migration.run()
+
+        assertFalse(marker.exists())
+        assertEquals(File(legacyDatabaseDir, databaseName).path, migration.databasePath())
+        assertTrue(logger.has(Level.ERROR))
+        migration.awaitReady()
     }
 }

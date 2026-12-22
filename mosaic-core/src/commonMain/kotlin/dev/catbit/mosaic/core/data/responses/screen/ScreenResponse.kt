@@ -22,8 +22,9 @@ import kotlinx.serialization.Serializable
  * any.
  * @property events screen-level events (e.g. ones triggered by `onDisplay()` at the screen level,
  * not scoped to a single tile).
- * @property ttl how long this response may be served from cache before a fresh fetch is attempted —
- * an ISO date-time string, parsed and consumed only at the repository layer.
+ * @property ttl ISO date-time, read as UTC, until which the client uses its cached copy of this screen without
+ * asking the server. Without one, an unreadable one, or once it has passed, the client asks the server and keeps
+ * the cached copy only as a fallback. Parsed and consumed only at the repository layer.
  */
 @Serializable
 data class ScreenResponse(
