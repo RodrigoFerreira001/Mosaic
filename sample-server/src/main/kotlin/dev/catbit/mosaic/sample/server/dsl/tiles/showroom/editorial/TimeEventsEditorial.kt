@@ -308,7 +308,7 @@ private fun countdownEditorial() = ShowroomEditorial(
         ),
     ),
     callouts = listOf(
-        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "The first tick fires at once with the initial value, and there is never a tick with zero: the last tick is the step. To show 0, write it from onTimeFinish."),
+        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "The first tick fires at once with the initial value, and there is never a tick with zero: the last tick is the step, or the first value above it when initial is not a multiple of step. To show 0, write it from onTimeFinish."),
         ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "A countdown started twice runs twice. Wrap it in RunCancellableEvents with an id when a second press has to replace the first."),
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "Cancelling stops the ticks and the finish: onTimeFinish does not fire for a countdown that was cancelled."),
         ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "A countdown inside RunCancellableEvents is not tied to the screen by default: it goes on, and fires onTimeFinish, after the user left. Set tieToScreenLifecycle = true on the RunCancellableEvents, or cancel it before navigating, when that is not wanted."),
