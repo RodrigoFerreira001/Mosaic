@@ -17,9 +17,11 @@ import kotlinx.serialization.Serializable
  * **incomingData consumed:** forwarded unchanged to the event being run.
  *
  * **Triggers fired:**
- * - `OnSuccessEventTrigger` — after the target event ran. No data is passed downstream.
- * - `OnFailureEventTrigger` — when no event is registered under [eventId] (no data passed), or
- *   when running it throws (the `Throwable` is passed as incomingData). Both cases are logged.
+ * - `OnSuccessEventTrigger` — after the target event ran. No data is passed downstream. A target
+ *   that throws does not change this: the event manager catches and logs what an event throws, so
+ *   a failing target reports through its own `OnFailureEventTrigger`.
+ * - `OnFailureEventTrigger` — when no event is registered under [eventId]. No data is passed and
+ *   the error is logged.
  */
 @Immutable
 @Triggers(

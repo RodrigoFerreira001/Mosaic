@@ -116,7 +116,8 @@ class EventManager(
      * The whole call is wrapped in `runSafely`: an exception thrown anywhere inside the runner (one
      * that isn't already caught and turned into an `onFailure` trigger by the runner itself) is
      * logged and swallowed here rather than propagating — so one failing event doesn't crash the
-     * screen or abort whatever chain called it.
+     * screen or abort whatever chain called it. A cancellation is not swallowed: when the coroutine
+     * running the chain is cancelled, the chain stops there.
      *
      * @param eventSchema the event to run.
      * When the app binds a [MosaicRuntimeObserver], it is told when the event starts and when it

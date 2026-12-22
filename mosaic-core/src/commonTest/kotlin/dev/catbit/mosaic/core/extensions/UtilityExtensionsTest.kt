@@ -7,8 +7,10 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -71,6 +73,19 @@ class UtilityExtensionsTest {
         runSafely(onError = { error = it }) { throw failure }
 
         assertSame(failure, error)
+    }
+
+    @Test
+    fun runSafelyLetsACancellationThroughWithoutCallingOnError() {
+        val cancellation = CancellationException("cancelled")
+        var error: Throwable? = null
+
+        val thrown = assertFailsWith<CancellationException> {
+            runSafely(onError = { error = it }) { throw cancellation }
+        }
+
+        assertSame(cancellation, thrown)
+        assertNull(error)
     }
 
     @Test

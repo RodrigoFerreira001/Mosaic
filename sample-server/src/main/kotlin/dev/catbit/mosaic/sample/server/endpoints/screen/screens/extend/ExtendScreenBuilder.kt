@@ -133,7 +133,7 @@ private val eventGroup = DocGroup(
         DocEntry(
             title = "Definition and Runner",
             text = "Wrap the real work in runSafely, route a failure to the onFailure trigger and a success to onSuccess. " +
-                "Every built-in runner follows this shape. Work that touches the network or the disk wraps the body in " +
+                "Every built-in runner follows this shape. runSafely lets a cancellation through, so a cancelled job stops instead of reporting onFailure. Work that touches the network or the disk wraps the body in " +
                 "withContext(Dispatchers.IO) instead; runEvent is already suspend, so nothing else is needed.",
             code = """
                 object OpenExternalLinkEventDefinition : EventDefinition<OpenExternalLinkEventSchema> {

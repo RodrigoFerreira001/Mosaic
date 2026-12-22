@@ -275,7 +275,7 @@ object OpenExternalLinkEventRunner : EventRunner<OpenExternalLinkEventSchema> {
 }
 ```
 
-`EventRunner<T>` requires one suspend function: `EventRunningScope.runEvent(event: T)`. `runSafely(onError) { block }` (`dev.catbit.mosaic.core.extensions`) is a plain try/catch helper — `block` runs at most once, and any thrown exception routes to `onError` instead of propagating. This is the standard pattern for every built-in `EventRunner`: wrap the real work in `runSafely`, fire `onFailure` from `onError`.
+`EventRunner<T>` requires one suspend function: `EventRunningScope.runEvent(event: T)`. `runSafely(onError) { block }` (`dev.catbit.mosaic.core.extensions`) is a plain try/catch helper — `block` runs at most once, and any thrown exception routes to `onError` instead of propagating, except a `CancellationException`, which is rethrown so a cancelled job (`CancelEvents`, a screen leaving the back stack) really stops. This is the standard pattern for every built-in `EventRunner`: wrap the real work in `runSafely`, fire `onFailure` from `onError`.
 
 ### `[Name]EventRunner.kt` — asynchronous / IO-bound case
 

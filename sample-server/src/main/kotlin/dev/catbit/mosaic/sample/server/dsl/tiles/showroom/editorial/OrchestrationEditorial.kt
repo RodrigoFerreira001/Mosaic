@@ -902,7 +902,7 @@ private fun triggerEventEditorial() = ShowroomEditorial(
     callouts = listOf(
         ShowroomCalloutContent(
             ShowroomCalloutKind.INFO,
-            "onSuccess fires after the target ran, which includes the target's own children, and carries no data. onFailure fires with no data when no event has that id, and with the exception when running the target throws. Both are logged."
+            "onSuccess fires after the target ran, which includes the target's own children, and carries no data. onFailure fires, with no data and an error in the log, only when no event has that id. A target that fails reports it through its own onFailure; whatever it throws is caught and logged by the event manager, and TriggerEvent still fires onSuccess."
         ),
         ShowroomCalloutContent(
             ShowroomCalloutKind.WARNING,

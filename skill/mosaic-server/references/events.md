@@ -384,7 +384,7 @@ Looks up the event registered on the screen under `eventId` and runs it inline �
 TriggerEvent(trigger = EventTriggers.onClick(), eventId = "shared_logout_flow")
 ```
 
-**Triggers fired:** `OnSuccess` (target event ran, no data forwarded), `OnFailure` (no event registered under `eventId` — no data; or running it threw — `Throwable` as incoming data). Both failure cases are logged.
+**Triggers fired:** `OnSuccess` (target event ran, no data forwarded), `OnFailure` (no event registered under `eventId` — no data, logged). A target that throws is caught and logged by the event manager, so `TriggerEvent` still fires `OnSuccess`.
 
 **Notes:** `incomingData` is forwarded unchanged to the event being run. The lookup searches the whole screen's tile tree (recursively, including nested navigation graphs' parent screens), not just the current tile.
 
