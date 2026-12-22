@@ -1,6 +1,5 @@
-package dev.catbit.mosaic.client.ui.sdui.implementations.event.events.scroll
+package dev.catbit.mosaic.client.test.support
 
-import dev.catbit.mosaic.client.test.support.EventHarness
 import dev.catbit.mosaic.client.ui.sdui.foundation.screen_tiles_broadcast.ScreenTilesBroadcastData
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch

@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.event.events.scroll
 
 import dev.catbit.mosaic.client.test.support.eventTest
+import dev.catbit.mosaic.client.test.support.listen
 import dev.catbit.mosaic.client.test.support.outcomes
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.row.RowTileScreenTilesBroadcastData
 import dev.catbit.mosaic.core.data.schemas.event.events.scroll.row.ScrollRowTileEventSchema
