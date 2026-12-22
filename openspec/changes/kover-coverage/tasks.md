@@ -18,7 +18,7 @@
 ## 3. mosaic-client
 
 - [x] 3.1 Move the JVM-free tests from `jvmTest` to `commonTest` and verify them on the four platforms
-- [ ] 3.2 Engine: holders, managers, event pipeline, overlays, broadcast, navigation, application lifecycle; coverage gate met for those packages
+- [x] 3.2 Engine: holders, managers, event pipeline, overlays, broadcast, navigation, application lifecycle; coverage gate met for those packages
 - [ ] 3.3 Data layer: repository, cache, Room, file storage, network, headers, transfers, DI; coverage gate met
 - [ ] 3.4 Event runners, one catalog category per commit, with the component checklist
 - [ ] 3.5 Tile renderers, one catalog category per commit, with the component checklist, in common UI tests

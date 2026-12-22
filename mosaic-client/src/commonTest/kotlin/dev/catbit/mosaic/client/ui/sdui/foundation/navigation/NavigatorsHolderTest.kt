@@ -157,4 +157,46 @@ class NavigatorsHolderTest {
         assertEquals(listOf("about"), tabs.ids())
         assertEquals(listOf("events"), holder.consumePending("tabs")?.map { it.screenId })
     }
+
+    @Test
+    fun `the top screen and the stack from the top are read from the root unless a navigator is named`() {
+        val holder = NavigatorsHolder()
+        holder.registerNavigator(NavigatorsHolder.ROOT_NAVIGATOR_ID, controller("home", "details"))
+        holder.registerNavigator("tabs", controller("about", "events"))
+
+        assertEquals("details", holder.topScreenId())
+        assertEquals(listOf("details", "home"), holder.screenIdsFromTop())
+        assertEquals("events", holder.topScreenId("tabs"))
+        assertEquals(listOf("events", "about"), holder.screenIdsFromTop("tabs"))
+        assertNull(holder.topScreenId("missing"))
+        assertEquals(emptyList(), holder.screenIdsFromTop("missing"))
+    }
+
+    @Test
+    fun `going back pops the innermost navigator that can still go back and then the root`() {
+        val holder = NavigatorsHolder()
+        val root = controller("home", "details")
+        val tabs = controller("about", "events")
+        val drawer = controller("menu")
+        holder.registerNavigator(NavigatorsHolder.ROOT_NAVIGATOR_ID, root)
+        holder.registerNavigator("tabs", tabs)
+        holder.registerNavigator("drawer", drawer)
+
+        assertTrue(holder.goBackInnermost())
+        assertEquals(listOf("about"), tabs.ids())
+        assertEquals(listOf("home", "details"), root.ids())
+
+        assertTrue(holder.goBackInnermost())
+        assertEquals(listOf("home"), root.ids())
+
+        assertFalse(holder.goBackInnermost())
+        assertEquals(listOf("home"), root.ids())
+        assertEquals(listOf("about"), tabs.ids())
+        assertEquals(listOf("menu"), drawer.ids())
+    }
+
+    @Test
+    fun `going back with no navigator registered does nothing`() {
+        assertFalse(NavigatorsHolder().goBackInnermost())
+    }
 }

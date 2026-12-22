@@ -66,7 +66,7 @@ class CancellableEventsHolderTest {
     @Test
     fun `a job with no screen survives the screen being cleared`() = runTest(dispatcher) {
         val screen = Any()
-        holder.runEvents("background", null, ticker("bg"))
+        holder.runEvents("background", executionBlock = ticker("bg"))
         runCurrent()
 
         holder.cancelEventsOwnedBy(screen)

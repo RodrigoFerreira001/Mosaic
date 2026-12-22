@@ -17,7 +17,6 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.tile.TileHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.tile.TileHolderBuilderManager
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors.TilesEditor
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors.TilesEventDispatcher
-import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors.TilesEventHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors.TilesOverlaysEditor
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors.TilesStateUpdater
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors.TilesValueProducer
@@ -25,7 +24,6 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKind
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen.ScreenTileHolder
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen.ScreenTileSchema
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
-import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.extensions.runSafely
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
@@ -43,7 +41,6 @@ class TilesManager(
     TilesStateUpdater,
     TilesEventDispatcher,
     TilesOverlaysEditor,
-    TilesEventHolder,
     TilesValueProducer {
 
     private var onUpdateRequest: (TileSchema) -> Unit = {}
@@ -195,7 +192,7 @@ class TilesManager(
                 markAsDirty()
             }
             owner.updateState()
-        } ?: throw TileNotFoundException("No tile with id '$tileId' found")
+        } ?: throw TileNotFoundException("No tile with id '$groupingTileId' found")
     }
 
     override fun removeTiles(
@@ -351,10 +348,6 @@ class TilesManager(
             owner.updateState()
         } ?: throw EventNotFoundException("No event with id '$eventId' found")
     }
-
-    override fun getEventsByTrigger(
-        eventTrigger: EventTrigger
-    ): List<EventSchema> = screenTileHolder.getEventsByTrigger(eventTrigger)
 
     override fun getValueWithKey(
         tileId: String,

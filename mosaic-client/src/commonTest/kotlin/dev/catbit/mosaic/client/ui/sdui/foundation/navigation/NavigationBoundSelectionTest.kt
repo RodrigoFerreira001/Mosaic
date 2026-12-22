@@ -84,4 +84,35 @@ class NavigationBoundSelectionTest : PlatformUiTest() {
         runOnIdle { innerStack.add(ScreenNavKey("inner_b")) }
         onNodeWithText("selected=inner_item").assertExists()
     }
+
+    private fun ComposeUiTest.showLone(screenId: String?, navigatorId: String?, selected: Boolean) {
+        val koin = koinApplication { modules(module { single { holder } }) }
+        setContent {
+            KoinIsolatedContext(koin) {
+                Text("lone=" + resolveNavigationBoundSelected(screenId, navigatorId, selected))
+            }
+        }
+    }
+
+    @Test
+    fun `a lone item without a screen keeps the schema flag`() = runComposeUiTest {
+        showLone(screenId = null, navigatorId = null, selected = true)
+        onNodeWithText("lone=true").assertExists()
+    }
+
+    @Test
+    fun `a lone item is selected only while its screen is on top of the root`() = runComposeUiTest {
+        showLone(screenId = "home", navigatorId = null, selected = false)
+        onNodeWithText("lone=true").assertExists()
+        runOnIdle { rootStack.add(ScreenNavKey("detail")) }
+        onNodeWithText("lone=false").assertExists()
+    }
+
+    @Test
+    fun `a lone item of a named navigator follows that navigator`() = runComposeUiTest {
+        showLone(screenId = "inner_b", navigatorId = "inner", selected = true)
+        onNodeWithText("lone=false").assertExists()
+        runOnIdle { innerStack.add(ScreenNavKey("inner_b")) }
+        onNodeWithText("lone=true").assertExists()
+    }
 }

@@ -66,7 +66,7 @@ class AnimationEventRunnersTest {
         return manager
     }
 
-    private fun run(event: EventSchema) = runBlocking { manager().runEvent(event) }
+    private fun run(event: EventSchema) = runBlocking { manager().runEvent(event, data = null) }
 
     @Test
     fun playBroadcastsItsParametersToTheTargetTile() {

@@ -53,8 +53,6 @@ val coverageExclusions: KoverReportFiltersConfig.() -> Unit = {
         classes("dev.catbit.mosaic.*.generated.resources.*")
         // mosaic-ksp generates these registries; the processor is tested in mosaic-ksp
         classes("dev.catbit.mosaic.core.triggers.BuiltInTriggerRegistry", "dev.catbit.mosaic.client.triggers.ClientTriggerRegistry")
-        // Previews only render in the IDE; a repeated @Preview is stored in its Container annotation
-        annotatedBy("androidx.compose.ui.tooling.preview.Preview", "androidx.compose.ui.tooling.preview.Preview\$Container")
     }
 }
 

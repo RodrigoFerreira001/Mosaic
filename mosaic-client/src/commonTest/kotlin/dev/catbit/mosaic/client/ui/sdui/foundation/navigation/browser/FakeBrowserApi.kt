@@ -23,7 +23,7 @@ internal class FakeBrowserApi(initialFragment: String = "", initialState: String
     val canGoForward get() = index < entries.lastIndex
 
     override fun push(fragment: String, state: String) {
-        while (entries.lastIndex > index) entries.removeLast()
+        while (entries.lastIndex > index) entries.removeAt(entries.lastIndex)
         entries.add(Entry(fragment, state))
         index++
     }
@@ -48,7 +48,7 @@ internal class FakeBrowserApi(initialFragment: String = "", initialState: String
     fun forward() = go(1)
 
     fun type(fragment: String) {
-        while (entries.lastIndex > index) entries.removeLast()
+        while (entries.lastIndex > index) entries.removeAt(entries.lastIndex)
         entries.add(Entry(fragment, null))
         index++
         signal.tryEmit(Unit)

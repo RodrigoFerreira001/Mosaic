@@ -108,8 +108,6 @@ kotlin {
             api(libs.compose.material3)
             implementation(libs.compose.ui)
             api(libs.compose.components.resources)
-            implementation(libs.compose.components.ui.tooling.preview)
-            implementation(libs.compose.ui.tooling.preview)
 
             // Material Symbols
             implementation(libs.material.symbols)
@@ -224,8 +222,6 @@ afterEvaluate {
 }
 
 dependencies {
-
-    androidRuntimeClasspath(libs.compose.ui.tooling)
 
     add("kspAndroid", libs.room3.compiler)
     add("kspJvm", libs.room3.compiler)

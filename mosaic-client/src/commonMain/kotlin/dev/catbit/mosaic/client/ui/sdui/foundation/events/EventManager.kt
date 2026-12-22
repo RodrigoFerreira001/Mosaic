@@ -5,7 +5,6 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.data_holder.ScreenDataHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.screen.ScreenBehaviorsHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors.TilesEditor
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors.TilesEventDispatcher
-import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors.TilesEventHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors.TilesOverlaysEditor
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.manager.behaviors.TilesValueProducer
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
@@ -15,8 +14,7 @@ import org.koin.core.scope.Scope
 
 /**
  * Owns the running of one screen's event chains — the counterpart of `TilesManager` on the event
- * side, one instance per screen. Given an [EventTrigger] to look up, or an [EventSchema]/list of them
- * to run directly, it builds a fresh [EventRunningScope] wired to that screen's collaborators and
+ * side, one instance per screen. Given an [EventSchema] or a list of them to run, it builds a fresh [EventRunningScope] wired to that screen's collaborators and
  * dispatches to the matching [dev.catbit.mosaic.client.ui.sdui.foundation.events.EventRunner] via
  * [eventRunnerManager].
  *
@@ -25,7 +23,7 @@ import org.koin.core.scope.Scope
  * circular dependency is resolved by constructing `EventManager` with only [screenId],
  * [eventRunnerManager] and [koinScope] up front, then wiring in the `TilesManager`-provided
  * collaborators immediately after via [attachTilesEditor]/[attachTilesOverlaysEditor]/
- * [attachTilesEventHolder]/[attachTilesEventDispatcher]/[attachTilesValueProducer], plus
+ * [attachTilesEventDispatcher]/[attachTilesValueProducer], plus
  * [attachScreenBehaviors]/[attachDataHolder] for the screen-level ones. Every [runEvent] call is
  * expected to happen only after all of these have been attached.
  *
@@ -44,7 +42,6 @@ class EventManager(
     private lateinit var tilesEditor: TilesEditor
     private lateinit var tilesOverlaysEditor: TilesOverlaysEditor
     private lateinit var tilesEventDispatcher: TilesEventDispatcher
-    private lateinit var tilesEventHolder: TilesEventHolder
     private lateinit var screenBehaviorsHolder: ScreenBehaviorsHolder
     private lateinit var screenDataHolder: ScreenDataHolder
     private lateinit var tilesValueProducer: TilesValueProducer
@@ -60,12 +57,6 @@ class EventManager(
      * as `tilesOverlaysEditor`. */
     fun attachTilesOverlaysEditor(tilesOverlaysEditor: TilesOverlaysEditor) {
         this.tilesOverlaysEditor = tilesOverlaysEditor
-    }
-
-    /** Wires in the [TilesEventHolder] [triggerEvents] uses to look up which registered events match
-     * a given trigger. */
-    fun attachTilesEventHolder(tilesEventHolder: TilesEventHolder) {
-        this.tilesEventHolder = tilesEventHolder
     }
 
     /** Wires in the [ScreenBehaviorsHolder] every subsequently-run event's [EventRunningScope]
@@ -93,32 +84,7 @@ class EventManager(
     }
 
     /**
-     * Looks up every currently-registered [EventSchema] on this screen whose `trigger` equals
-     * [trigger] (via [tilesEventHolder]) and runs each one — the entry point for a screen-level
-     * trigger like `onDisplay()`, which isn't tied to a single tile's own `events` list the way
-     * [dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope.triggerEvent] is.
-     *
-     * @param trigger the trigger to look up matching events for.
-     * @param data value passed as every matching event's `incomingData`. `null` when nothing is
-     * forwarded.
-     */
-    suspend fun triggerEvents(
-        trigger: EventTrigger,
-        data: Any? = null
-    ) {
-        tilesEventHolder
-            .getEventsByTrigger(trigger)
-            ?.forEach { eventSchema ->
-                runEvent(
-                    eventSchema = eventSchema,
-                    data = data
-                )
-            }
-    }
-
-    /**
-     * Runs every entry in [eventSchemas] in order via [runEvent] — used when a caller already has the
-     * exact list of events to run and doesn't need [triggerEvents]' trigger lookup.
+     * Runs every entry in [eventSchemas] in order via [runEvent].
      *
      * @param eventSchemas the events to run, in order.
      * @param data value passed as every entry's `incomingData`. `null` when nothing is forwarded.
@@ -127,7 +93,7 @@ class EventManager(
      */
     suspend fun runEvents(
         eventSchemas: List<EventSchema>,
-        data: Any? = null,
+        data: Any?,
         originTileId: String? = null
     ) {
         eventSchemas.forEach { eventSchema ->
@@ -163,7 +129,7 @@ class EventManager(
      */
     suspend fun runEvent(
         eventSchema: EventSchema,
-        data: Any? = null,
+        data: Any?,
         originTileId: String? = null
     ) {
         val observer = observer()

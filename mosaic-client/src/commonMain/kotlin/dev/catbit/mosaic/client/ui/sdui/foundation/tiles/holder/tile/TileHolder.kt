@@ -6,8 +6,6 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.models.InsertionPosition
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.TileEventScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.UpdateScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.event.EventHolder
-import dev.catbit.mosaic.core.data.schemas.event.EventSchema
-import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.extensions.toJsonElement
 import kotlinx.serialization.InternalSerializationApi
@@ -40,7 +38,7 @@ abstract class TileHolder<T : TileSchema> {
     protected abstract var tile: T
 
     /** This tile's own declared events, already built into holders — non-nullable, since every tile
-     * has an `events` list even when empty. What [getEventHolder]/[getEventsByTrigger] search through. */
+     * has an `events` list even when empty. What [getEventHolder] searches through. */
     protected abstract val events: MutableList<EventHolder<*>>
 
     /** This tile's children, already built into holders — `null` for a leaf tile with no children,
@@ -127,22 +125,6 @@ abstract class TileHolder<T : TileSchema> {
     open fun getEventHolder(eventId: String): EventHolder<*>? =
         events.firstNotNullOfOrNull { it.getEventHolder(eventId) }
             ?: tiles?.firstNotNullOfOrNull { it.getEventHolder(eventId) }
-
-    /**
-     * Collects every [EventSchema] in this subtree — this tile's own [events] first, then every
-     * descendant tile's — whose `trigger` equals [eventTrigger]. Used by `EventManager.triggerEvents`
-     * by way of `TilesEventHolder.getEventsByTrigger`, the mechanism behind screen-level triggers
-     * like `onDisplay()` reaching every matching event anywhere in the tree, not just top-level ones.
-     *
-     * @param eventTrigger the trigger to match against.
-     * @return every matching [EventSchema] in this subtree, own events before descendants'.
-     */
-    open fun getEventsByTrigger(
-        eventTrigger: EventTrigger
-    ): List<EventSchema>? = events
-        .filter { it.trigger == eventTrigger }
-        .map { it.get() }
-        .plus(tiles?.mapNotNull { it.getEventsByTrigger(eventTrigger) }?.flatten().orEmpty())
 
     /**
      * Re-derives a fresh [T] snapshot from this holder's current mutable state — [tile] plus
@@ -275,11 +257,11 @@ abstract class TileHolder<T : TileSchema> {
      * explicitly right after.
      *
      * @param child the already-built holder to insert.
-     * @param where where in the current children to insert it. Defaults to the end.
+     * @param where where in the current children to insert it.
      */
     fun addChild(
         child: TileHolder<*>,
-        where: InsertionPosition = InsertionPosition.End
+        where: InsertionPosition
     ) {
         tiles?.add(
             element = child,

@@ -60,6 +60,13 @@ class StartupNavigationTest {
     }
 
     @Test
+    fun `a link to the screen on top of the stored tree restores the stored path to it`() {
+        val link = tree(entry("home"), entry("detail", 1))
+        val stored = tree(entry("about"), entry("detail", 1, "kept"))
+        assertEquals(stored, choose(link, encoded(stored)))
+    }
+
+    @Test
     fun `a different link wins over the stored tree`() {
         val link = tree(entry("home"), entry("detail", 1))
         val stored = tree(entry("home"), entry("about"))

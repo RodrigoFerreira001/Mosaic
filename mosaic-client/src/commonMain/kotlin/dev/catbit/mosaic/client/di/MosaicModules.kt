@@ -449,7 +449,6 @@ internal class MosaicModules(
             eventManager.apply {
                 attachTilesEditor(tilesUIStateManager)
                 attachTilesOverlaysEditor(tilesUIStateManager)
-                attachTilesEventHolder(tilesUIStateManager)
                 attachTilesEventDispatcher(tilesUIStateManager)
                 attachTilesValueProducer(tilesUIStateManager)
             }

@@ -25,11 +25,9 @@ fun MosaicTheme(
 
     val mosaicColorMode = koinInject<MosaicColorMode>()
 
-    val darkMode = when (mosaicColorMode.colorMode) {
-        MosaicColorMode.ColorMode.LIGHT -> false
-        MosaicColorMode.ColorMode.DARK -> true
-        MosaicColorMode.ColorMode.SYSTEM_DEFAULT -> isSystemInDarkTheme()
-    }
+    val darkMode = mosaicColorMode.colorMode.isDark(
+        systemIsDark = isSystemInDarkTheme()
+    )
 
     val colorScheme = if (darkMode)
         colors.darkColorScheme
@@ -46,3 +44,10 @@ fun MosaicTheme(
         }
     }
 }
+
+private fun MosaicColorMode.ColorMode.isDark(systemIsDark: Boolean) =
+    when (this) {
+        MosaicColorMode.ColorMode.LIGHT -> false
+        MosaicColorMode.ColorMode.DARK -> true
+        MosaicColorMode.ColorMode.SYSTEM_DEFAULT -> systemIsDark
+    }

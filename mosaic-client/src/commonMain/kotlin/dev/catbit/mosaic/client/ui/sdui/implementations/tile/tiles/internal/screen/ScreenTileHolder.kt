@@ -12,8 +12,6 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.events.TileGroupEvent
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.TileEventScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.event.EventHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.tile.TileHolder
-import dev.catbit.mosaic.core.data.schemas.event.EventSchema
-import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 import dev.catbit.mosaic.core.extensions.immutableMapTo
 
 class ScreenTileHolder(
@@ -63,22 +61,6 @@ class ScreenTileHolder(
             .let(::addAll)
         tiles.flatMap { it.getTileHoldersByGroupEvent(event) }.let(::addAll)
     }
-
-    override fun getEventsByTrigger(
-        eventTrigger: EventTrigger
-    ): List<EventSchema> = events
-        .asSequence()
-        .filter { it.trigger == eventTrigger }
-        .map { it.get() }
-        .plus(tiles.mapNotNull { it.getEventsByTrigger(eventTrigger) }.flatten())
-        .plus(
-            searchableOverlayTiles.mapNotNull { it.getEventsByTrigger(eventTrigger) }.flatten()
-        )
-        .plus(
-            navigationDrawerTiles?.mapNotNull { it.getEventsByTrigger(eventTrigger) }?.flatten()
-                .orEmpty()
-        )
-        .toList()
 
     override fun isDirty(): Boolean = super.isDirty()
             || navigationDrawerTiles?.any { it.isDirty() } == true

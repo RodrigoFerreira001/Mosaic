@@ -46,11 +46,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Devices
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -79,10 +76,8 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.definitions.TileDefinition
 import dev.catbit.mosaic.client.ui.sdui.foundation.graph.ScreenNavKey
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationController
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigatorsHolder
-import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.browser.BrowserNavigationBinder
-import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.browser.NavigationTreePort
+import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.browser.BrowserHistoryBinding
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.browser.platformBrowserApi
-import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationSnapshot
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationSnapshotCodec
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationSnapshotRecorder
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationStateStore
@@ -341,18 +336,25 @@ private fun MosaicApplicationContent(
     navigationConfig: MosaicNavigationConfig,
     appSplash: @Composable BoxScope.() -> Unit
 ) {
-    when (uiState) {
-        is State.Displaying -> MosaicApplicationSuccessContent(
-            uiState = uiState,
-            navigationConfig = navigationConfig,
-            onEvent = onEvent
-        )
+    contentFor(uiState, navigationConfig, appSplash, onEvent)()
+}
 
-        is State.Loading -> MosaicApplicationLoadingContent(appSplash)
-        is State.Failure -> MosaicApplicationFailureContent(
-            uiState = uiState,
-            onEvent = onEvent
-        )
+private fun contentFor(
+    uiState: State,
+    navigationConfig: MosaicNavigationConfig,
+    appSplash: @Composable BoxScope.() -> Unit,
+    onEvent: (Event) -> Unit
+): @Composable () -> Unit = when (uiState) {
+    is State.Displaying -> {
+        { MosaicApplicationSuccessContent(uiState, navigationConfig, onEvent) }
+    }
+
+    is State.Loading -> {
+        { MosaicApplicationLoadingContent(appSplash) }
+    }
+
+    is State.Failure -> {
+        { MosaicApplicationFailureContent(uiState, onEvent) }
     }
 }
 
@@ -413,17 +415,7 @@ private fun MosaicApplicationSuccessContent(
         linkHandler.flushHeldLink()
     }
 
-    val fragmentCodec = linkHandler.fragmentCodec
-    if (browserApi != null && fragmentCodec != null) {
-        LaunchedEffect(browserApi, fragmentCodec) {
-            val tree = object : NavigationTreePort {
-                override fun apply(snapshot: NavigationSnapshot) = navigatorsHolder.applyLocation(snapshot)
-                override fun goBackInnermost() = navigatorsHolder.goBackInnermost()
-            }
-            BrowserNavigationBinder(browserApi, navigationConfig.browserMode, fragmentCodec, tree)
-                .run(snapshotFlow { navigatorsHolder.snapshot() })
-        }
-    }
+    BrowserHistoryBinding(browserApi, navigationConfig.browserMode, linkHandler.fragmentCodec, navigatorsHolder)
 
     val navigationStateStore = koinInject<NavigationStateStore>()
     LaunchedEffect(navigatorsHolder, navigationStateStore) {
@@ -606,37 +598,6 @@ private fun MosaicApplicationFailureContent(
             }
 
         }
-    }
-}
-
-@Composable
-@Preview(name = "Loading - PIXEL_9", device = Devices.PIXEL_9)
-@Preview(name = "Loading - TABLET", device = Devices.TABLET)
-@Preview(name = "Loading - DESKTOP", device = Devices.DESKTOP)
-private fun MosaicApplicationLoadingContentPreview() {
-    MosaicTheme {
-        MosaicApplicationLoadingContent(
-            appSplash = {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Red)
-                )
-            }
-        )
-    }
-}
-
-@Composable
-@Preview(name = "Failure - PIXEL_9", device = Devices.PIXEL_9)
-@Preview(name = "Failure - TABLET", device = Devices.TABLET)
-@Preview(name = "Failure - DESKTOP", device = Devices.DESKTOP)
-private fun MosaicApplicationFailureContentPreview() {
-    MosaicTheme {
-        MosaicApplicationFailureContent(
-            uiState = State.Failure(),
-            onEvent = {}
-        )
     }
 }
 

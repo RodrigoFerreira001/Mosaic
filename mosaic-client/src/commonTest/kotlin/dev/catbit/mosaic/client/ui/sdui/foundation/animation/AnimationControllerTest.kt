@@ -25,23 +25,38 @@ class AnimationControllerTest : PlatformUiTest() {
     private fun linear(ms: Int = 1000, delay: Int = 0) =
         AnimationSpecSchema.Tween(durationMillis = ms, delayMillis = delay, easing = EasingType.LINEAR)
 
-    private fun run(config: AnimationController.Config, block: ComposeUiTest.(Probe) -> Unit) = runComposeUiTest {
+    private fun run(config: AnimationController.Config?, block: ComposeUiTest.(Probe) -> Unit) = runComposeUiTest {
         mainClock.autoAdvance = false
         val probe = Probe()
         setContent {
             val scope = rememberCoroutineScope()
             probe.controller = remember {
-                AnimationController(
-                    scope = scope,
-                    config = config,
-                    onStart = { probe.log += "start" },
-                    onRepeat = { probe.log += "repeat$it" },
-                    onEnd = { probe.log += "end" },
-                    onCancel = { probe.log += "cancel" },
-                )
+                val onStart = { probe.log += "start" }
+                val onRepeat = { iteration: Int -> probe.log += "repeat$iteration" }
+                val onEnd = { probe.log += "end" }
+                val onCancel = { probe.log += "cancel" }
+                if (config == null) {
+                    AnimationController(scope = scope, onStart = onStart, onRepeat = onRepeat, onEnd = onEnd, onCancel = onCancel)
+                } else {
+                    AnimationController(scope = scope, config = config, onStart = onStart, onRepeat = onRepeat, onEnd = onEnd, onCancel = onCancel)
+                }
             }
         }
         block(probe)
+    }
+
+    @Test
+    fun withoutAConfigOneDefaultTweenPlaysForward() = run(config = null) { p ->
+        assertEquals(AnimationController.Config(), p.controller.config)
+
+        p.controller.play()
+        advance(150)
+        assertEquals(AnimationController.State.Running, p.controller.state)
+        advance(200)
+
+        assertEquals(AnimationController.State.Finished, p.controller.state)
+        assertEquals(1f, p.controller.progress)
+        assertEquals(listOf("start", "end"), p.log)
     }
 
     private fun ComposeUiTest.advance(ms: Long) = mainClock.advanceTimeBy(ms)

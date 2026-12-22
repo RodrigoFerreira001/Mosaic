@@ -43,7 +43,7 @@ class NavigationLinkHandler internal constructor(
         fragmentCodec = NavigationFragmentCodec(newResolver, graph.entries.flatMap { it.deepLinks })
         val link = heldLink ?: initialLink
         heldLink = null
-        val linkTree = link?.let { resolveLink(it) }
+        val linkTree = link?.let { resolveLink(it, newResolver) }
         val tree = StartupNavigation.choose(
             linkTree = linkTree,
             stored = store.read(),
@@ -57,21 +57,22 @@ class NavigationLinkHandler internal constructor(
 
     /** Applies [link] to the running app, or holds it until the root navigator is registered. */
     fun receive(link: String) {
+        val resolver = resolver
         if (resolver == null || navigatorsHolder[NavigatorsHolder.ROOT_NAVIGATOR_ID] == null) {
             heldLink = link
             return
         }
-        resolveLink(link)?.let { navigatorsHolder.apply(it, hostsRecreated = true) }
+        resolveLink(link, resolver)?.let { navigatorsHolder.apply(it, hostsRecreated = true) }
     }
 
-    private fun resolveLink(link: String): NavigationSnapshot? {
+    private fun resolveLink(link: String, resolver: DeepLinkResolver): NavigationSnapshot? {
         val codec = fragmentCodec
         if (codec != null && link.removePrefix("/").startsWith(NavigationFragmentCodec.RESERVED_PREFIX)) {
             return codec.decode(link).also {
                 if (it == null) logger.warn("Deep link ignored: the stored location in \"$link\" cannot be read")
             }
         }
-        return when (val resolution = resolver?.resolve(link)) {
+        return when (val resolution = resolver.resolve(link)) {
             is DeepLinkResolution.Resolved -> {
                 logger.info("Deep link \"$link\" opens ${resolution.pattern}")
                 resolution.snapshot
@@ -80,7 +81,6 @@ class NavigationLinkHandler internal constructor(
                 logger.warn("Deep link ignored: ${resolution.reason}")
                 null
             }
-            null -> null
         }
     }
 

@@ -10,7 +10,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -70,7 +70,7 @@ class BrowserNavigationBinderTest {
         start: NavigationSnapshot,
         api: FakeBrowserApi = FakeBrowserApi(),
         body: suspend (FakeBrowserApi, FakeTree) -> Unit
-    ) = runBlocking {
+    ) = runTest {
         val tree = FakeTree(start)
         val binder = BrowserNavigationBinder(api, mode, codec, tree, settleMillis = 20)
         val job: Job = launch { binder.run(tree.locations) }
@@ -234,11 +234,57 @@ class BrowserNavigationBinderTest {
     }
 
     @Test
-    fun `a reload keeps the entry markers and adds nothing`() = scenario(
+    fun `a hierarchical reload keeps the entry markers and adds nothing`() = scenario(
         BrowserNavigationMode.Hierarchical,
         details("Button"),
-        FakeBrowserApi("tiles/Button", "top:1").also { it.entries.add(0, FakeBrowserApi.Entry("tiles/Button", "base")) }.also { it.go(0) }
-    ) { api, _ ->
+        FakeBrowserApi("tiles/Button", "base").also { it.entries.add(FakeBrowserApi.Entry("tiles/Button", "top:4")) }.also { it.forward() }
+    ) { api, tree ->
+        assertEquals(listOf(FakeBrowserApi.Entry("tiles/Button", "base"), FakeBrowserApi.Entry("tiles/Button", "top:4")), api.entries)
+        assertEquals(1, api.index)
+
+        tree.navigate(details("Card"))
+        settle()
+        assertEquals(FakeBrowserApi.Entry("tiles/Card", "top:4"), api.entries.last())
         assertEquals(2, api.length)
+    }
+
+    @Test
+    fun `a chronological reload keeps the entry and numbers the next one after it`() = scenario(
+        BrowserNavigationMode.Chronological,
+        home(),
+        FakeBrowserApi("home/about", "c:3")
+    ) { api, tree ->
+        assertEquals(listOf(FakeBrowserApi.Entry("home/about", "c:3")), api.entries)
+
+        tree.navigate(details("Button"))
+        settle()
+        assertEquals(FakeBrowserApi.Entry("tiles/Button", "c:4"), api.entries.last())
+        assertEquals(2, api.length)
+    }
+
+    @Test
+    fun `a nested navigator that only registers replaces the entry instead of adding one`() = scenario(
+        BrowserNavigationMode.Chronological,
+        NavigationSnapshot(listOf(entry("home")))
+    ) { api, tree ->
+        assertEquals("home", api.fragment)
+
+        tree.navigate(home("about"))
+        settle()
+
+        assertEquals(1, api.length)
+        assertEquals("home/about", api.fragment)
+    }
+
+    @Test
+    fun `a nested navigator registering while another one moves adds an entry`() = scenario(
+        BrowserNavigationMode.Chronological,
+        home("about")
+    ) { api, tree ->
+        tree.navigate(NavigationSnapshot(listOf(entry("home")), mapOf("tabs" to listOf(entry("events")), "drawer" to listOf(entry("menu")))))
+        settle()
+
+        assertEquals(2, api.length)
+        assertEquals(1, api.index)
     }
 }
