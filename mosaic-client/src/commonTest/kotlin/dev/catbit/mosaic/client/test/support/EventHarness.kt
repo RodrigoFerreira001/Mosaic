@@ -112,7 +112,7 @@ fun eventTest(
         block(harness)
     } finally {
         if (storage) {
-            harness.screen.koin.getOrNull<MosaicRoomDatabase>()?.close()
+            harness.screen.koin.getOrNull<MosaicRoomDatabase>()?.closeWhenIdle()
             stopKoin()
         }
         Dispatchers.resetMain()

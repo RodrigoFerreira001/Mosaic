@@ -14,6 +14,8 @@ import dev.catbit.mosaic.core.domain.base.IO
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.js.Js
 import kotlinx.coroutines.Dispatchers
+import org.koin.core.module.dsl.onClose
+import org.koin.core.module.dsl.withOptions
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.w3c.dom.Worker
@@ -28,14 +30,18 @@ internal actual val platformModule = module {
 
     single<CameraManager> { WasmJsCameraManager() }
 
+    single<Worker>(named(SQLITE_WORKER)) { jsWorker() } withOptions { onClose { it?.terminate() } }
+
     single<MosaicRoomDatabase> {
 
         Room.databaseBuilder<MosaicRoomDatabase>(name = get<StorageMigration>().databasePath())
-            .setDriver(WebWorkerSQLiteDriver(jsWorker()))
+            .setDriver(WebWorkerSQLiteDriver(get(named(SQLITE_WORKER))))
             .setQueryCoroutineContext(Dispatchers.IO)
             .build()
     }
 }
+
+private const val SQLITE_WORKER = "SQLITE_WORKER"
 
 @OptIn(ExperimentalWasmJsInterop::class)
 private fun jsWorker(): Worker =

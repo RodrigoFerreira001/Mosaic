@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.test.support
 
+import androidx.room3.useReaderConnection
 import dev.catbit.mosaic.client.data.data_sources.database.MosaicRoomDatabase
 import dev.catbit.mosaic.client.data.data_sources.file_system.MosaicFileSystem
 import dev.catbit.mosaic.client.data.data_sources.file_system.StorageMigration
@@ -34,7 +35,18 @@ suspend fun withTestStorage(
         koin.get<MosaicFileSystem>().deleteFile("")
         koin.block()
     } finally {
-        koin.getOrNull<MosaicRoomDatabase>()?.close()
+        koin.getOrNull<MosaicRoomDatabase>()?.closeWhenIdle()
         stopKoin()
     }
+}
+
+/**
+ * Closes the database once the work Room still owes it is done. After every write Room refreshes its
+ * invalidation tracker in the background, and on the web `close()` spins on the only thread until
+ * that refresh ends, which then can never happen. The web pool has a single connection, so taking it
+ * waits for the refresh to let it go.
+ */
+suspend fun MosaicRoomDatabase.closeWhenIdle() {
+    useReaderConnection { }
+    close()
 }
