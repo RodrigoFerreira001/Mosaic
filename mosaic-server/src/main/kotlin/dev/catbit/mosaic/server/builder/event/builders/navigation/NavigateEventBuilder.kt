@@ -15,6 +15,7 @@ internal class NavigateEventBuilder(
     private val destination: String,
     private val navigatorId: String,
     private val popUpTo: PopUpTo? = null,
+    private val launchSingleTop: Boolean = true,
     private val data: Map<String, AnySerializable>? = null,
 ) : EventSchemaBuilder<NavigateEventSchema>() {
 
@@ -25,6 +26,7 @@ internal class NavigateEventBuilder(
         destination = destination,
         navigatorId = navigatorId,
         popUpTo = popUpTo,
+        launchSingleTop = launchSingleTop,
         data = data,
     )
 }
@@ -32,10 +34,12 @@ internal class NavigateEventBuilder(
 /**
  * Navigates the graph registered under [navigatorId] to [destination], pushing it onto the back
  * stack. The destination receives `incomingData` merged with [data] (with [data] winning on key
- * collision) as its navigation data — only map-shaped `incomingData` contributes, and `null`
- * values are dropped from both, since navigation arguments are never null. When [popUpTo] is set
- * (built with [poppingUpTo]), entries are popped up to that destination before the new one is
- * pushed. Dispatches `onSuccess` (no data) when the navigation was performed; `onFailure` (no
+ * collision) as its navigation data — only map-shaped `incomingData` contributes, and its `null`
+ * values are dropped, since navigation arguments are never null. When [popUpTo] is set (built
+ * with [poppingUpTo]), entries are popped up to that destination before the new one is pushed; a
+ * destination that is not in the back stack pops nothing. With [launchSingleTop] (the default),
+ * navigating to the screen already on top does nothing at all — no push, no pop, no new data — and
+ * `onSuccess` still fires; with `false` a new entry of that screen is pushed with its own data. Dispatches `onSuccess` (no data) when the navigation was performed; `onFailure` (no
  * data, logged) when no navigator is registered under [navigatorId] or its graph does not declare
  * the destination.
  *
@@ -45,6 +49,7 @@ internal class NavigateEventBuilder(
  * @param destination Screen id to navigate to.
  * @param navigatorId Id of the graph (`Graph`/`NestedNavigationGraph`) to navigate.
  * @param popUpTo Back-stack entries to pop before pushing [destination], built with [poppingUpTo]. Defaults to none.
+ * @param launchSingleTop Whether navigating to the screen already on top does nothing instead of pushing a second entry of it. Defaults to true.
  * @param data Extra navigation data merged with `incomingData`, winning on key collision. Defaults to none.
  */
 fun EventSchemaBuilderScope.Navigate(
@@ -54,6 +59,7 @@ fun EventSchemaBuilderScope.Navigate(
     destination: String,
     navigatorId: String,
     popUpTo: PopUpTo? = null,
+    launchSingleTop: Boolean = true,
     data: Map<String, AnySerializable>? = null,
 ) {
     addBuilder(
@@ -64,6 +70,7 @@ fun EventSchemaBuilderScope.Navigate(
             destination = destination,
             navigatorId = navigatorId,
             popUpTo = popUpTo,
+            launchSingleTop = launchSingleTop,
             data = data
         )
     )

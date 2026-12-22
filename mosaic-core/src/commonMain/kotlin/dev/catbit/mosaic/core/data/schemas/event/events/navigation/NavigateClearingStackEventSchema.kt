@@ -16,8 +16,9 @@ import kotlinx.serialization.Serializable
  * stack so the destination becomes the only entry — the usual move after login or logout.
  *
  * **Navigation data:** the destination receives the event's incomingData merged with [data], with
- * [data] winning on key collision. Only map-shaped incomingData contributes, and `null` values are
- * dropped from both — navigation arguments are never null. The destination's `GetScreen`/
+ * [data] winning on key collision. Only map-shaped incomingData contributes, and its `null` values
+ * are dropped — navigation arguments are never null. [data] itself takes no `null` value: the DSL
+ * does not compile one, and a `null` in the JSON makes the event fail to decode. The destination's `GetScreen`/
  * `RefreshScreen` sends these arguments as query parameters of its request, so there is no need to
  * stage values before navigating.
  *

@@ -24,7 +24,8 @@ object NavigateEventRunner : EventRunner<NavigateEventSchema> {
                     target = popUpTo.destination,
                     inclusive = popUpTo.inclusive
                 )
-            }
+            },
+            launchSingleTop = event.launchSingleTop
         )?.also {
             onTrigger(EventTriggers.onSuccess())
         } ?: run {

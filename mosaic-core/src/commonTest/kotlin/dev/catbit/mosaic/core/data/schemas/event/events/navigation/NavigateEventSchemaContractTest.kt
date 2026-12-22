@@ -23,9 +23,10 @@ class NavigateEventSchemaContractTest {
                 destination = "destination",
                 inclusive = true
             ),
+            launchSingleTop = false,
             data = persistentMapOf("key" to "any-value")
         ),
-        "type", "id", "trigger", "events", "destination", "navigatorId", "popUpTo", "data"
+        "type", "id", "trigger", "events", "destination", "navigatorId", "popUpTo", "launchSingleTop", "data"
     )
 
     @Test
@@ -38,6 +39,7 @@ class NavigateEventSchemaContractTest {
             destination = "destination",
             navigatorId = "navigatorId",
             popUpTo = null,
+            launchSingleTop = true,
             data = null
         ),
         """{"type":"Navigate","id":"id","trigger":{"type":"OnClick"},"destination":"destination","navigatorId":"navigatorId"}"""

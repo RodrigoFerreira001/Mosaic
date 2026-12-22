@@ -59,7 +59,7 @@ private fun navigateEditorial() = ShowroomEditorial(
     avoid = listOf(
         "You want to go back: use NavigateUp, which pops one entry.",
         "The whole stack must be replaced, such as after sign-out: use NavigateClearingStack.",
-        "The destination is the screen already on top. Navigate to it does nothing by default, so refresh it with RefreshScreen instead.",
+        "The destination is the screen already on top and only its content must change. Navigate to it does nothing by default, so refresh it with RefreshScreen, or set launchSingleTop = false to push a new entry of it.",
         "You only want to show a message or a choice: use a dialog, a sheet or a snackbar, which do not touch the stack.",
     ),
     mainDemo = {

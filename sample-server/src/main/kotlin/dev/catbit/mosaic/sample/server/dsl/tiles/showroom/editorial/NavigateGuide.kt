@@ -128,6 +128,7 @@ internal fun navigateGuide() = listOf(
     navDestinationGuide(),
     navNavigatorIdGuide(),
     navPopUpToGuide(),
+    navLaunchSingleTopGuide(),
     navDataGuide(),
     navChainGuide(),
 )
@@ -139,6 +140,7 @@ private fun navDestinationGuide() = ShowroomPropertyGuide(
         "In a nested graph it is the id you gave to entry(screenId = ...), and in the app graph it is the id of a screen the server answers for.",
     points = listOf(
         "The destination is pushed, never swapped: use popUpTo when the screen it replaces must go.",
+        "The screen already on top is not pushed again while launchSingleTop is on, which is the default.",
         "An id the graph does not declare is refused: nothing is pushed, onFailure fires with no data and the error is logged. The back stack stays as it was.",
     ),
     demo = {
@@ -251,6 +253,7 @@ private val popUpToReference = listOf(
     ref("poppingUpTo(\"b\", inclusive = true)", "PopUpTo", "Pops every entry above b and b itself, then pushes the destination. Back from the destination lands on whatever was under b."),
     ref("poppingUpTo(\"a\", inclusive = true)", "Reset", "With the first screen of the graph this clears the stack and leaves the destination alone: a fresh start."),
     ref("popUpTo = null", "Default", "Nothing is popped: the destination is only pushed."),
+    ref("a screen not in the stack", "No match", "Nothing is popped, and the destination is pushed on top as usual."),
 )
 
 private fun navPopUpToGuide() = ShowroomPropertyGuide(
@@ -260,6 +263,7 @@ private fun navPopUpToGuide() = ShowroomPropertyGuide(
         "destination is the screen to pop back to, and inclusive decides whether that screen is removed too.",
     points = listOf(
         "The pop runs before the push.",
+        "Nothing is popped when launchSingleTop skips the call because the destination is already on top.",
         "Use it to end a flow (checkout, onboarding), to go back to a known screen with new content, and to restart a flow.",
     ),
     reference = popUpToReference,
@@ -304,8 +308,58 @@ private fun navPopUpToGuide() = ShowroomPropertyGuide(
     """.trimIndent()
 )
 
+private fun navLaunchSingleTopGuide() = ShowroomPropertyGuide(
+    name = "launchSingleTop",
+    signature = "Boolean · default true",
+    description = "Whether to skip the call when the destination is already the top entry. With true, navigating to the screen on top does nothing at all: nothing is pushed, popUpTo is not applied and the new data is not delivered. " +
+        "With false, a new entry of the same screen is pushed on top of it with its own data, and Back returns to the previous one.",
+    points = listOf(
+        "In both cases onSuccess fires, because the call was made. Check the screen to see whether a new entry arrived.",
+        "The default keeps a double tap from stacking the same screen twice.",
+        "Use false when the screen on top has to open again with other data, such as a related item opened from an item's own detail.",
+    ),
+    demo = {
+        flowBox("ngs", listOf("a", "b"), height = 120, receiver = true)
+        SimpleText(id = "ngs_result", text = "Try: Open b with id 1, then one of the two id 2 buttons, then Back.", typography = typographyBodyMedium(), color = color(themeColorOnSurfaceVariant()), style = navFull)
+        navButtons {
+            navButton("Open b with id 1") {
+                Navigate(trigger = EventTriggers.onClick(), navigatorId = "ngs_nav", destination = "ngs_b", data = mapOf("id" to 1))
+            }
+            navButton("Open b with id 2, launchSingleTop true") {
+                Navigate(
+                    trigger = EventTriggers.onClick(),
+                    navigatorId = "ngs_nav",
+                    destination = "ngs_b",
+                    data = mapOf("id" to 2),
+                    events = { setText(EventTriggers.onSuccess(), "ngs_result", "onSuccess, launchSingleTop true") }
+                )
+            }
+            navButton("Open b with id 2, launchSingleTop false") {
+                Navigate(
+                    trigger = EventTriggers.onClick(),
+                    navigatorId = "ngs_nav",
+                    destination = "ngs_b",
+                    launchSingleTop = false,
+                    data = mapOf("id" to 2),
+                    events = { setText(EventTriggers.onSuccess(), "ngs_result", "onSuccess, launchSingleTop false") }
+                )
+            }
+            backButton("ngs")
+        }
+    },
+    code = """
+        Navigate(
+            trigger = EventTriggers.onClick(),
+            navigatorId = "flow",
+            destination = "b",
+            launchSingleTop = false,
+            data = mapOf("id" to 2)
+        )
+    """.trimIndent()
+)
+
 private val dataReference = listOf(
-    ref("data = mapOf(\"k\" to v)", "Map<String, Any>", "Arguments fixed on the server. Values are never null."),
+    ref("data = mapOf(\"k\" to v)", "Map<String, Any>", "Arguments fixed on the server. Values are never null: the DSL does not compile one, and a null written in the JSON makes the event fail to decode."),
     ref("incomingData", "Map", "If the event received a map, its entries are sent too. Anything else, including null, contributes nothing."),
     ref("same key in both", "Collision", "The value in data wins."),
     ref("null values", "Dropped", "A null in the incomingData map is removed, because navigation arguments are never null."),

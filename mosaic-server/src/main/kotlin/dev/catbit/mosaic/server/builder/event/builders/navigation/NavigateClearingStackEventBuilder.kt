@@ -32,8 +32,8 @@ internal class NavigateClearingStackEventBuilder(
  * Navigates the graph registered under [navigatorId] to [destination], clearing the whole back
  * stack so the destination becomes the only entry — the usual move after login or logout. The
  * destination receives `incomingData` merged with [data] (with [data] winning on key collision)
- * as its navigation data — only map-shaped `incomingData` contributes, and `null` values are
- * dropped from both, since navigation arguments are never null. [launchSingleTop] avoids stacking
+ * as its navigation data — only map-shaped `incomingData` contributes, and its `null` values are
+ * dropped, since navigation arguments are never null. [launchSingleTop] avoids stacking
  * a second copy when the destination is already the current entry. Dispatches `onSuccess` (no
  * data) when the navigation was performed; `onFailure` (no data, logged) when no navigator is
  * registered under [navigatorId] or its graph does not declare the destination.

@@ -292,11 +292,12 @@ private fun eventNavigate() = ShowroomCatalogData(
     properties = listOf(
         ShowroomProperty("destination", "String", "required", "Screen id to navigate to."),
         ShowroomProperty("navigatorId", "String", "required (no default anywhere in the framework — see architecture.md §4)", "Which registered navigator's back stack to push onto (\"root\" is the app's own, by convention)."),
-        ShowroomProperty("popUpTo", "PopUpTo? — poppingUpTo(destination, inclusive)", "null", "Pops entries up to destination before pushing the new one."),
-        ShowroomProperty("data", "Map<String, AnySerializable>?", "null", "Literal navigation arguments — wins over incomingData on key collision."),
+        ShowroomProperty("popUpTo", "PopUpTo? — poppingUpTo(destination, inclusive)", "null", "Pops entries up to destination before pushing the new one; a destination not in the back stack pops nothing."),
+        ShowroomProperty("launchSingleTop", "Boolean", "true", "Does nothing when the destination is already the current entry; with false, a new entry of it is pushed with its own data."),
+        ShowroomProperty("data", "Map<String, AnySerializable>?", "null", "Literal navigation arguments — wins over incomingData on key collision. Takes no null value."),
     ),
     triggers = "OnSuccess (navigation performed, no data forwarded), OnFailure (no navigator registered under navigatorId, or the navigator's graph does not declare destination — nothing is pushed, no data, logged).",
-    notes = "navigation arguments the destination receives are incomingData merged with data, data winning on key collision — only map-shaped incomingData contributes, and null values are dropped from both sides (navigation arguments are never null). The destination's GetScreen/RefreshScreen sends them as query parameters of its request, so values for the next screen go here and are not staged beforehand.",
+    notes = "navigation arguments the destination receives are incomingData merged with data, data winning on key collision — only map-shaped incomingData contributes, and its null values are dropped (navigation arguments are never null); data itself takes no null — the DSL does not compile one, and a null in the JSON makes the event fail to decode. With launchSingleTop (the default), navigating to the screen already on top does nothing at all — no push, no popUpTo, no new data — and OnSuccess still fires. The destination's GetScreen/RefreshScreen sends them as query parameters of its request, so values for the next screen go here and are not staged beforehand.",
 )
 
 private fun eventNavigateUp() = ShowroomCatalogData(
@@ -317,7 +318,7 @@ private fun eventNavigateClearingStack() = ShowroomCatalogData(
         ShowroomProperty("data", "Map<String, AnySerializable>?", "null", "Same merge-with-incomingData semantics as Navigate."),
     ),
     triggers = "OnSuccess (navigation performed, no data forwarded), OnFailure (no navigator registered, or refused — no data, logged).",
-    notes = "the only one of the 3 navigation events with launchSingleTop. Same incomingData+data merge rule as Navigate. The destination's GetScreen/RefreshScreen sends them as query parameters of its request, so values for the next screen go here and are not staged beforehand.",
+    notes = "launchSingleTop works as in Navigate: with true, clearing to the screen already on top does nothing and OnSuccess still fires. Same incomingData+data merge rule as Navigate. The destination's GetScreen/RefreshScreen sends them as query parameters of its request, so values for the next screen go here and are not staged beforehand.",
 )
 
 private fun eventDownloadFile() = ShowroomCatalogData(

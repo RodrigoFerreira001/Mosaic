@@ -105,6 +105,7 @@ class ControlEventBuildersTest {
                     destination = "details",
                     navigatorId = "main",
                     popUpTo = PopUpTo(destination = "home", inclusive = true),
+                    launchSingleTop = false,
                     data = mapOf("productId" to 7)
                 ),
                 NavigateClearingStackEventSchema(
@@ -126,6 +127,7 @@ class ControlEventBuildersTest {
                     destination = "details",
                     navigatorId = "main",
                     popUpTo = poppingUpTo(destination = "home", inclusive = true),
+                    launchSingleTop = false,
                     data = mapOf("productId" to 7)
                 )
                 NavigateClearingStack(

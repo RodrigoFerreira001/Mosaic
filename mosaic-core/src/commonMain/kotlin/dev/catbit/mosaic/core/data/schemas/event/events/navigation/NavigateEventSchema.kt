@@ -16,14 +16,20 @@ import kotlinx.serialization.Serializable
  * stack.
  *
  * **Navigation data:** the destination receives the event's incomingData merged with [data], with
- * [data] winning on key collision. Only map-shaped incomingData contributes, and `null` values are
- * dropped from both — navigation arguments are never null. The destination's `GetScreen`/
+ * [data] winning on key collision. Only map-shaped incomingData contributes, and its `null` values
+ * are dropped — navigation arguments are never null. [data] itself takes no `null` value: the DSL
+ * does not compile one, and a `null` in the JSON makes the event fail to decode. The destination's `GetScreen`/
  * `RefreshScreen` sends these arguments as query parameters of its request, so there is no need to
  * stage values before navigating.
  *
  * **Back stack:** when [popUpTo] is set, entries are popped up to
  * [PopUpTo.destination] before the new one is pushed, inclusive or not according to
- * [PopUpTo.inclusive].
+ * [PopUpTo.inclusive]; a [PopUpTo.destination] that is not in the back stack pops nothing.
+ *
+ * **Single top:** with [launchSingleTop] (default `true`), navigating to the screen that is already
+ * the current entry does nothing at all: nothing is pushed, [popUpTo] is not applied, the new
+ * navigation data is not delivered, and `OnSuccessEventTrigger` still fires. With `false`, a new
+ * entry of the same screen is pushed on top of it, with its own navigation data.
  *
  * **incomingData consumed:** merged into the destination's navigation data when it is a map.
  *
@@ -49,6 +55,7 @@ data class NavigateEventSchema(
     @SerialName("destination") val destination: String,
     @SerialName("navigatorId") val navigatorId: String,
     @SerialName("popUpTo") val popUpTo: PopUpTo?,
+    @SerialName("launchSingleTop") val launchSingleTop: Boolean = true,
     @SerialName("data") val data: Map<String, AnySerializable>?
 ) : EventSchema {
 

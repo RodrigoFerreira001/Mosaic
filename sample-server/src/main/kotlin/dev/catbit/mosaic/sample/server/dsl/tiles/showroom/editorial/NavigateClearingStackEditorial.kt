@@ -70,7 +70,7 @@ internal fun navigateClearingStackEditorial() = ShowroomEditorial(
         ),
         ShowroomCalloutContent(
             ShowroomCalloutKind.TIP,
-            "The data is merged like in Navigate: map-shaped incomingData first, then the data parameter on top, and null values are dropped. Send an id or a reason, and let the destination load the rest."
+            "The data is merged like in Navigate: map-shaped incomingData first, then the data parameter on top, and the null values of the incomingData are dropped. Send an id or a reason, and let the destination load the rest."
         ),
     ),
     related = listOf(
@@ -257,7 +257,7 @@ private val clearDataReference = listOf(
 private fun clearDataGuide() = ShowroomPropertyGuide(
     name = "data",
     signature = "Map<String, Any>? · default none",
-    description = "The arguments the destination receives, merged exactly like in Navigate: the incomingData of the event, when it is a map, with this fixed map on top, and null values dropped. " +
+    description = "The arguments the destination receives, merged exactly like in Navigate: the incomingData of the event, when it is a map, with this fixed map on top, and the null values of the incomingData dropped. " +
         "The destination reads them from its navigation data, which is also what its GetScreen sends as query parameters.",
     reference = clearDataReference,
     referenceHeaders = Triple("Source", "Kind", "Effect"),
