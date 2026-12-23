@@ -11,7 +11,7 @@ Mosaic has to do exactly what its schemas, KDoc, catalogs and specs say on the f
 ## What Changes
 
 - **Common code tested on the four platforms.** `commonTest` runs on the JVM, on Android through Robolectric host tests, on the iOS simulator (`iosSimulatorArm64Test`) and in a headless browser for WasmJs. It uses `kotlin.test`, `kotlinx-coroutines-test` and Compose `runComposeUiTest`.
-- **Platform code tested on its platform.** Every `actual` has a test in `jvmTest`, `androidHostTest`, `iosTest` or `wasmJsTest`. There are no physical devices or emulators: Android runs on Robolectric, iOS on the simulator.
+- **Platform code tested on its platform.** Every `actual` has a test in `jvmTest`, `androidHostTest`, `iosTest` or `wasmJsTest`. The suites run Android on Robolectric and iOS on the simulator, which is fast and works in CI. The Android emulator is used on top of them: to settle any difference between platforms, and to check what depends on the real system (camera, permissions, pickers, downloads).
 - **Coverage gate with Kover** at 100% line and branch on what Kover can measure, which is JVM and Android host tests (its README: JS and native are not supported). Exclusions are kept in one list, each with a reason.
 - **Completeness check:** a test fails when a registered tile, event or trigger, or a platform `actual`, has no test of its own.
 - **Test-quality rule** in `AGENTS.md`.
@@ -41,7 +41,7 @@ Mosaic has to do exactly what its schemas, KDoc, catalogs and specs say on the f
 
 ## Out of scope
 
-- Android device or emulator tests, and physical iOS devices.
+- Physical devices.
 - Coverage numbers for iOS and WasmJs: no supported tool measures them. Those targets are held to the common suite running there and to a test per `actual`.
 - `sample-server`, `sample-client` and `sample-core` beyond keeping their suites green.
 - Rewriting existing tests that already meet the quality rule.
