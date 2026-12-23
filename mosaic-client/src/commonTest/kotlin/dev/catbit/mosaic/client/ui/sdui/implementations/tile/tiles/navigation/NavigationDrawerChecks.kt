@@ -106,6 +106,15 @@ suspend fun TileScreen.aSwipeOpensAndClosesTheDrawer(openedIn: (TileSchema?) -> 
     assertEquals(emptyList(), harness.ran)
 }
 
+/** An event of the drawer can undo what the user did: the drawer that is closed opens again. */
+suspend fun TileScreen.anEventCanReopenTheDrawer(openedIn: (TileSchema?) -> Boolean?, make: (List<EventSchema>) -> TileSchema) {
+    show(make(listOf(UpdateTilesEventSchema("reopen", EventTriggers.onDrawerClose(), null, persistentListOf(Update(TILE, UpdateData.Inline(mapOf("opened" to true))))))))
+    swipeDrawer(500f, 10f)
+
+    assertEquals(true, openedIn(harness.screen.find(TILE)))
+    assertTrue(isInView("inside"))
+}
+
 /** How far, in pixels, the spring of Material goes past the end of the drawer. */
 private const val SPRING = 4f
 

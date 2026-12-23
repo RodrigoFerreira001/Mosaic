@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.dsl.tiles.showroom.editorial
 
+import dev.catbit.mosaic.core.data.schemas.animation.AnimationSpecSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCalloutContent
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomCalloutKind
@@ -9,6 +10,9 @@ import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSchemaDoc
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomUseCase
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.eventRelation
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.tileRelation
+import dev.catbit.mosaic.server.builder.animation.fadeTransition
+import dev.catbit.mosaic.server.builder.animation.slideOutToRightTransition
+import dev.catbit.mosaic.server.builder.animation.slideOverTransition
 import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorOnSurfaceVariant
 import dev.catbit.mosaic.server.builder.color.themeColorSurfaceContainerHighest
@@ -43,6 +47,8 @@ private val helpTopics = listOf(
     Triple("security", "Security", "Turn on two-step verification to protect your account. Recovery codes are shown only once."),
 )
 
+private val slowFade = fadeTransition(animationSpec = AnimationSpecSchema.Tween(durationMillis = 700))
+
 private val wizardSteps = listOf(
     Triple("plan", "Choose a plan", "Pick the plan that fits your team. You can change it later."),
     Triple("team", "Invite your team", "Add the people who will use the workspace. You can skip this step."),
@@ -69,6 +75,8 @@ private fun TileSchemaBuilderScope.helpGraph(prefix: String) {
             id = "${prefix}_graph",
             navigatorId = navigator,
             startEntryId = "${prefix}_home",
+            defaultTransition = slideOverTransition(),
+            defaultPopTransition = slideOutToRightTransition(),
             style = { size(width = fillHorizontally(), height = fillVertically()) },
             events = {
                 reportEntries("${prefix}_line", mapOf("${prefix}_home" to "Help center") + helpTopics.associate { "${prefix}_${it.first}" to "Help center, ${it.second}" })
@@ -95,8 +103,11 @@ private fun TileSchemaBuilderScope.helpGraph(prefix: String) {
                     }
                 )
                 helpTopics.forEach { (key, title, text) ->
+                    val own = if (key == "security") slowFade else null
                     entry(
                         screenId = "${prefix}_$key",
+                        transition = own,
+                        popTransition = own,
                         initialEvents = {},
                         initialTiles = {
                             Column(arrangement = arrangeVerticallySpacedBy(8), style = { size(width = fillHorizontally(), height = fillVertically()); padding(16) }) {
@@ -192,11 +203,13 @@ private fun nestedNavigationGraphEditorial() = ShowroomEditorial(
         ShowroomUseCase(
             title = "A help center that drills down inside its own box",
             scenario = "The box starts on a list of three topics. Tapping a topic opens it in the same box with a Back button, and the line under the box always says where the region is, starting at Help center. " +
-                "Back returns to the list, and Back to the start resets the stack from outside the graph, which also works when it is already on the list.",
+                "Billing and Account slide over the list, the default of the graph, while Security declares its own transition and fades in and out slowly. Back returns to the list, and Back to the start resets the stack from outside the graph, which also works when it is already on the list.",
             code = """
                 NestedNavigationGraph(
                     navigatorId = "help_nav",
                     startEntryId = "help_home",
+                    defaultTransition = slideOverTransition(),
+                    defaultPopTransition = slideOutToRightTransition(),
                     events = {
                         UpdateTiles(
                             trigger = EventTriggers.onNavigationEntrySet("help_billing"),
@@ -217,6 +230,13 @@ private fun nestedNavigationGraphEditorial() = ShowroomEditorial(
                             screenId = "help_billing",
                             initialEvents = {},
                             initialTiles = { Button(text = "Back", events = { NavigateUp(trigger = EventTriggers.onClick(), navigatorId = "help_nav") }) }
+                        )
+                        entry(
+                            screenId = "help_security",
+                            transition = fadeTransition(animationSpec = AnimationSpecSchema.Tween(durationMillis = 700)),
+                            popTransition = fadeTransition(animationSpec = AnimationSpecSchema.Tween(durationMillis = 700)),
+                            initialEvents = {},
+                            initialTiles = { SimpleText(text = "Security") }
                         )
                     }
                 )

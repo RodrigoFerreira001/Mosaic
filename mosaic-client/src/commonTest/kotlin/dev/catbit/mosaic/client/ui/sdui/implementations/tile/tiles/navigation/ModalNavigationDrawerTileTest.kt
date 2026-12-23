@@ -74,6 +74,9 @@ class ModalNavigationDrawerTileTest : PlatformUiTest() {
     }
 
     @Test
+    fun anEventCanReopenIt() = tileScreenTest { anEventCanReopenTheDrawer(::openedIn) { drawer(events = it) } }
+
+    @Test
     fun itSettlesWithoutAStepBack() = tileScreenTest { theDrawerSettlesWithoutAStepBack { drawer(events = drawerListeners, opened = it) } }
 
     @Test

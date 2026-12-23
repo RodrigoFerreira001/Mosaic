@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasText
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import dev.catbit.mosaic.client.application.MosaicApplication
 import dev.catbit.mosaic.client.application.MosaicNavigationConfig
 import dev.catbit.mosaic.client.application.mosaicDependencyInjectionConfig
@@ -74,7 +75,8 @@ fun ComposeUiTest.mosaicContent(
     recreation: Recreation,
     graph: GraphModel,
     holder: NavigatorsHolder,
-    config: MosaicNavigationConfig
+    config: MosaicNavigationConfig,
+    backGesture: BackGesture = BackGesture()
 ) = setContent {
     if (recreation.shown) {
         val generation = recreation.generation
@@ -84,6 +86,7 @@ fun ComposeUiTest.mosaicContent(
         val owner = remember(generation) { recreation.ownerOfGeneration() }
         CompositionLocalProvider(
             LocalSaveableStateRegistry provides registry,
+            LocalNavigationEventDispatcherOwner provides backGesture,
             LocalViewModelStoreOwner provides owner
         ) {
             MosaicApplication(

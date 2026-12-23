@@ -129,7 +129,7 @@ class NestedNavigationGraphTileTest : PlatformUiTest() {
     }
 
     @Test
-    fun anEntryUsesTheTransitionOfTheGraphOrNone() = tileScreenTest {
+    fun anEntryUsesItsOwnTransitionThenTheOneOfTheGraphThenNone() = tileScreenTest {
         val short = fade(300)
         val long = fade(1500)
         suspend fun forward(own: ContentTransitionSchema?, default: ContentTransitionSchema?): List<Boolean> = listOf(150L, 900L).map { at ->
@@ -146,6 +146,8 @@ class NestedNavigationGraphTileTest : PlatformUiTest() {
             assertEquals(listOf(false, false), look(null, null))
             assertEquals(listOf(true, false), look(null, short))
             assertEquals(listOf(true, true), look(null, long))
+            assertEquals(listOf(true, false), look(short, long))
+            assertEquals(listOf(true, true), look(long, short))
         }
     }
 
@@ -173,6 +175,7 @@ class NestedNavigationGraphTileTest : PlatformUiTest() {
 
         assertEquals(false, fadesB(null, null))
         assertEquals(true, fadesB(null, fade(1000)))
+        assertEquals(true, fadesB(fade(1000), null))
     }
 
     @Test

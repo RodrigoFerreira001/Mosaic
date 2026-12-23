@@ -13,7 +13,10 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
@@ -39,7 +42,9 @@ object ModalNavigationDrawerTileRenderer : TileRenderer<ModalNavigationDrawerTil
             val currentlyOpened by rememberUpdatedState(isOpened)
             val drawerState = rememberDrawerState(if (isOpened) DrawerValue.Open else DrawerValue.Closed)
 
-            LaunchedEffect(isOpened) {
+            var settledChanges by remember { mutableIntStateOf(0) }
+
+            LaunchedEffect(isOpened, settledChanges) {
                 if (isOpened) drawerState.open() else drawerState.close()
             }
 
@@ -50,6 +55,7 @@ object ModalNavigationDrawerTileRenderer : TileRenderer<ModalNavigationDrawerTil
                         val nowOpened = value == DrawerValue.Open
                         if (nowOpened != currentlyOpened) dispatchEvent(ModalNavigationDrawerTileEvents.OnOpenedChanged(nowOpened))
                         triggerEvent(if (nowOpened) EventTriggers.onDrawerOpen() else EventTriggers.onDrawerClose())
+                        settledChanges++
                     }
             }
 

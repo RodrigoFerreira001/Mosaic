@@ -434,25 +434,25 @@ private fun MosaicApplicationSuccessContent(
         backStack = backStack,
         onBack = { navigationController.goBack() },
         transitionSpec = {
-            val targetKey = targetState.key as? ScreenNavKey
+            val targetId = targetState.entries.lastOrNull()?.metadata?.get("screenId") as? String
             val entryTransition =
-                targetKey?.let { screenExtras.getExtraOrNull(it.id)?.transition }
+                targetId?.let { screenExtras.getExtraOrNull(it)?.transition }
             val resolved = entryTransition ?: uiState.graph.defaultTransition
             resolved?.toContentTransform()
                 ?: (EnterTransition.None togetherWith ExitTransition.None)
         },
         popTransitionSpec = {
-            val initialKey = initialState.key as? ScreenNavKey
+            val initialId = initialState.entries.lastOrNull()?.metadata?.get("screenId") as? String
             val entryTransition =
-                initialKey?.let { screenExtras.getExtraOrNull(it.id)?.popTransition }
+                initialId?.let { screenExtras.getExtraOrNull(it)?.popTransition }
             val resolved = entryTransition ?: uiState.graph.defaultPopTransition
             resolved?.toContentTransform()
                 ?: (EnterTransition.None togetherWith ExitTransition.None)
         },
         predictivePopTransitionSpec = {
-            val initialKey = initialState.key as? ScreenNavKey
+            val initialId = initialState.entries.lastOrNull()?.metadata?.get("screenId") as? String
             val entryTransition =
-                initialKey?.let { screenExtras.getExtraOrNull(it.id)?.predictivePopTransition }
+                initialId?.let { screenExtras.getExtraOrNull(it)?.predictivePopTransition }
             val resolved = entryTransition ?: uiState.graph.defaultPredictivePopTransition
             resolved?.toContentTransform()
                 ?: (EnterTransition.None togetherWith ExitTransition.None)
@@ -462,7 +462,7 @@ private fun MosaicApplicationSuccessContent(
             rememberViewModelStoreNavEntryDecorator()
         ),
         entryProvider = entryProvider {
-            entry<ScreenNavKey> {
+            entry<ScreenNavKey>(metadata = { key -> mapOf("screenId" to key.id) }) {
                 MosaicScreen(
                     navigatorId = NavigatorsHolder.ROOT_NAVIGATOR_ID,
                     screenId = it.id,
