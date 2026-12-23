@@ -45,10 +45,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
-class BadgeAndBadgeSlotRenderersTest : PlatformUiTest() {
+class BadgeSlotRenderersTest : PlatformUiTest() {
 
     private val red = Color(0xFFFF0000)
-    private val green = Color(0xFF00FF00)
 
     private val childRenderers: Map<KClass<out TileSchema>, TileRenderer<*>> = mapOf(BadgeTileSchema::class to BadgeTileRenderer)
 
@@ -86,22 +85,6 @@ class BadgeAndBadgeSlotRenderersTest : PlatformUiTest() {
     }
 
     @Test
-    fun theBadgeTakesItsContainerColorAndItsContentColor() = runComposeUiTest {
-        render(BadgeTileRenderer, badge(content = "88", contentColor = ColorSchema.Hex("#00FF00")))
-        val map = pixels()
-
-        assertNotNull(map.bounds(red))
-        assertNotNull(map.bounds(green))
-    }
-
-    @Test
-    fun aBadgeWithNoColorsKeepsTheDefaultContainerColor() = runComposeUiTest {
-        render(BadgeTileRenderer, badge(container = null))
-
-        assertNull(pixels().bounds(red))
-    }
-
-    @Test
     fun theBadgeIsDrawnAtTheTopEndOfAnIcon() = runComposeUiTest {
         render(IconTileRenderer, icon(badge("badge")))
         val b = assertNotNull(pixels().bounds(red))
@@ -114,6 +97,7 @@ class BadgeAndBadgeSlotRenderersTest : PlatformUiTest() {
     fun theBadgeDoesNotChangeTheSizeOrPositionOfTheIcon() = runComposeUiTest {
         val show = render(IconTileRenderer, icon())
         val plain = onNodeWithContentDescription("host").fetchSemanticsNode().boundsInRoot
+        assertTrue(plain.width < 60f, "measured the icon, not its fallback text: $plain")
 
         show(icon(badge("badge")))
 
