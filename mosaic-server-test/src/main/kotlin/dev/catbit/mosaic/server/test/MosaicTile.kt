@@ -42,14 +42,26 @@ class MosaicTile internal constructor(
 ) {
     private val ui get() = session.ui
 
-    private fun nodes(): List<SemanticsNode> =
-        ui.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)
+    /**
+     * The nodes that carry the tag. When there are several, the copies Compose hides from
+     * accessibility are left out: a medium or large top bar draws its title once per state.
+     */
+    private fun nodes(): List<SemanticsNode> {
+        val tagged = ui.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)
+        return if (tagged.size > 1) tagged.filterNot(::isHiddenCopy).ifEmpty { tagged } else tagged
+    }
+
+    private fun isHiddenCopy(node: SemanticsNode): Boolean =
+        generateSequence(node.parent) { it.parent }.any { it.config.isClearingSemantics }
+
+    private fun matcher(node: SemanticsNode): SemanticsMatcher =
+        hasTestTag(tag) and SemanticsMatcher("is the node ${node.id}") { it.id == node.id }
 
     private fun interaction(): SemanticsNodeInteraction {
         val found = nodes()
         if (found.isEmpty()) fail("$name is not on screen ${screenName()}. Ids on screen: ${presentIds()}")
         if (found.size > 1) fail("$name matches ${found.size} nodes; tile ids must be unique on a screen")
-        return ui.onNode(hasTestTag(tag), useUnmergedTree = true)
+        return ui.onNode(matcher(found.single()), useUnmergedTree = true)
     }
 
     private fun node(): SemanticsNode = interaction().fetchSemanticsNode()
@@ -95,7 +107,7 @@ class MosaicTile internal constructor(
 
     /** Fails if the tile is displayed. A tile that is not on screen at all (`GONE`) counts as hidden. */
     fun assertHidden(): MosaicTile = apply {
-        if (exists && ui.onNode(hasTestTag(tag), useUnmergedTree = true).isDisplayed()) {
+        if (exists && interaction().isDisplayed()) {
             fail("$name was expected to be hidden on screen ${screenName()}, but it is visible")
         }
     }
@@ -151,11 +163,11 @@ class MosaicTile internal constructor(
 
     private fun textField(): SemanticsNodeInteraction {
         val self = interaction()
-        if (SemanticsActions.SetText in self.fetchSemanticsNode().config) return self
-        val inside = ui.onAllNodes(hasSetTextAction() and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true)
-            .fetchSemanticsNodes(atLeastOneRootRequired = false)
-        if (inside.isEmpty()) fail("$name has no text field to type into")
-        return ui.onAllNodes(hasSetTextAction() and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true)[0]
+        val node = self.fetchSemanticsNode()
+        if (SemanticsActions.SetText in node.config) return self
+        val inside = ui.onAllNodes(hasSetTextAction() and hasAnyAncestor(matcher(node)), useUnmergedTree = true)
+        if (inside.fetchSemanticsNodes(atLeastOneRootRequired = false).isEmpty()) fail("$name has no text field to type into")
+        return inside[0]
     }
 
     /** Scrolls the containers around the tile until it is in view. */

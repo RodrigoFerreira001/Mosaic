@@ -877,6 +877,9 @@ the number of UI events. Also there: `wrapStyle`, `clickablePixels()`, `PixelMap
 - **Items without a tag.** `ButtonGroup` items (Material 3's `clickableItem`/`toggleableItem` take no
   `modifier`) and `RichText` link spans (text ranges, not nodes) have no `itemTestTag`: find them by
   text (`clickText`) or click the tile.
+- **The title of a `MEDIUM` or `LARGE` `TopAppBar` counts once.** Material draws it twice, one for
+  each state of the bar, and hides one from accessibility; `tile(id)` leaves the hidden copy out.
+  An id really used by two tiles still fails.
 - **Capturing a device larger than every preset, assigned after start.** The test window is a
   square sized when the session starts, for the starting device and every preset (rotated or not),
   so switching among `phone()`, `tablet()` and `desktop()` works fully. A larger custom device
