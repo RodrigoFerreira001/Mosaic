@@ -228,7 +228,7 @@ object AsyncImageTileDetailBuilder : TileDetailBuilder {
                 }
 
                 ShowroomSubheading("placeholder, error and fallback")
-                ShowroomNote("Each is a drawable of the client (resourcePainter) or a solid color (colorPainter). The placeholder shows while loading, the error when loading fails (the failure trigger still fires), and the fallback when the model is empty; a fallback left out uses the error painter.")
+                ShowroomNote("Each is a drawable of the client (resourcePainter) or a solid color (colorPainter). The placeholder shows while loading, the error when loading fails (the failure trigger still fires), and the fallback when the model is empty; a fallback left out uses the error painter. A base64 string that is not valid is a load that fails, so it shows the error too.")
                 ShowroomDemoCard(title = "A color placeholder, an error image, and an empty model with a fallback") {
                     FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(16), verticalArrangement = arrangeVerticallySpacedBy(8)) {
                         Column(arrangement = arrangeVerticallySpacedBy(6)) {

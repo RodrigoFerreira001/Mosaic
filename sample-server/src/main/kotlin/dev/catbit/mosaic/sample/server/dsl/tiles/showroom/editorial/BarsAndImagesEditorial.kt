@@ -453,7 +453,7 @@ private fun asyncImageEditorial(): ShowroomEditorial {
         ),
         callouts = listOf(
             ShowroomCalloutContent(ShowroomCalloutKind.INFO, "The three load triggers can each fire more than once, including on every reload caused by a new `model`."),
-            ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "`error` null draws nothing when loading fails, and `fallback` null uses the placeholder for an empty model. Set both on anything a user looks at."),
+            ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "`error` null draws nothing when loading fails, and `fallback` null uses `error` for an empty model. Set both on anything a user looks at."),
             ShowroomCalloutContent(ShowroomCalloutKind.TIP, "`clipToBounds` is true by default. Combine CROP with a fixed size and a rounded `clip` for an avatar."),
             ShowroomCalloutContent(ShowroomCalloutKind.INFO, "The demo with the real picture needs network access from the browser. Without it, both images show the error state."),
         ),

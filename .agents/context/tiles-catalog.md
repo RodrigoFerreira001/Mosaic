@@ -1186,7 +1186,7 @@ AsyncImage(
 
 **Triggers fired:** `OnAsyncImageLoadStart` (Coil enters loading state), `OnAsyncImageLoadSuccess` (decoded and drawn), `OnAsyncImageLoadFailure` (load failed) — all three can fire more than once over the tile's lifetime, including on every reload triggered by `model` changing. Also `OnClick` (tapped) and `OnLongPress` (long pressed).
 
-**Notes:** fires no `OnDisplay`. `OnClick` and `OnLongPress` are fired only when the tile declares an event for them. A tile with neither renders with no click target; set a content description when a tile is made tappable. A resource painter naming a drawable the client does not have draws nothing and does not fail. An empty model reaches Coil as no data, so `fallback` (or `error`) is drawn and the failure trigger fires.
+**Notes:** fires no `OnDisplay`. `OnClick` and `OnLongPress` are fired only when the tile declares an event for them. A tile with neither renders with no click target; set a content description when a tile is made tappable. A resource painter naming a drawable the client does not have draws nothing and does not fail. An empty model reaches Coil as no data, so `fallback` (or `error`) is drawn and the failure trigger fires. A base64 string that is not valid (a `data:` prefix or a line break included) is a load that fails: `error` is drawn and the failure trigger fires. A painter that changes while it is shown is drawn again without another load.
 
 ## Containers & layout
 

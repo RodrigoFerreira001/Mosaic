@@ -146,5 +146,8 @@ fun urlImageModel(url: String) = AsyncImageTileSchema.Model.Url(url)
 /** Loads the image from raw, already-decoded bytes. */
 fun arrayOfBytesImageModel(byteArray: ByteArray) = AsyncImageTileSchema.Model.ArrayOfBytes(byteArray)
 
-/** Loads the image from a base64-encoded string, decoded on the client before being handed to Coil. */
+/**
+ * Loads the image from a base64-encoded string, decoded on the client before being handed to Coil. Only the
+ * base64 itself: with a `data:` prefix, a line break or any other invalid character the load fails.
+ */
 fun base64ImageModel(base64: String) = AsyncImageTileSchema.Model.Base64(base64)

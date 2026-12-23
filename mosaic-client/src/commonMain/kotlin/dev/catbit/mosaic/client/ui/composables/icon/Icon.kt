@@ -23,7 +23,7 @@ import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
  * @param modifier applied to the box that holds the glyph; with a [size] the box is exactly `size` x `size` and the glyph is centered in it.
  * @param filled whether to use the filled variant of the icon.
  * @param tint icon color. Defaults to the ambient content color when `null`.
- * @param size icon size. Defaults to the ambient text size when `null`.
+ * @param size icon size. With `null` the glyph is drawn at 24, whatever the text around it, in a box as tall as its line of text rather than square.
  * @param style outline/rounded/sharp glyph style. Defaults to outlined when `null`.
  */
 @Composable

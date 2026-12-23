@@ -32,7 +32,12 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * the [model] is empty (a blank URL, no bytes or a blank base64 string, which the client hands to Coil as no
  * data). An absent [fallback] uses [error], as Coil does; an absent [placeholder] or [error]
  * draws nothing in its place. A [PainterSchema.Resource] naming a drawable the client does not have draws
- * nothing and does not fail. The load triggers below still fire whatever the painters.
+ * nothing and does not fail. A painter that changes while it is shown, by an update or because the browser had
+ * not loaded the drawable yet, is drawn again without another load. The load triggers below still fire whatever
+ * the painters.
+ *
+ * A [Model.Base64] that is not valid base64 (a `data:` prefix or a line break included) is a load that fails:
+ * [error] is drawn and `OnAsyncImageLoadFailure` fires.
  *
  * **Triggers dispatched:**
  * - `OnAsyncImageLoadStartEventTrigger` — when Coil enters its loading state.

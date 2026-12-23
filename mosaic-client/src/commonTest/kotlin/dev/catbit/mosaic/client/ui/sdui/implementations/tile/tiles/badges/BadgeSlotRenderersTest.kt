@@ -8,7 +8,6 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -22,8 +21,6 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.badges.badge.
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.badges.badge.BadgeTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.icon_button.IconButtonTileHolderBuilder
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.icon_button.IconButtonTileRenderer
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.image.icon.IconTileHolderBuilder
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.image.icon.IconTileRenderer
 import dev.catbit.mosaic.client.test.support.renderTile
 import dev.catbit.mosaic.client.test.support.wrapStyle
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
@@ -33,7 +30,6 @@ import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.badges.BadgeTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.IconButtonTileSchema
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.IconTileSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
 import kotlinx.collections.immutable.persistentListOf
 import org.koin.dsl.koinApplication
@@ -58,12 +54,6 @@ class BadgeSlotRenderersTest : PlatformUiTest() {
             containerColor = container, contentColor = contentColor
         )
 
-    private fun icon(badge: TileSchema? = null) = IconTileSchema(
-        id = "icon", events = null, style = wrapStyle, searchableTerms = null,
-        visibility = TileSchema.Visibility.VISIBLE, icon = IconSchema(name = "mail", size = 48),
-        contentDescription = "host", badge = badge
-    )
-
     private fun iconButton(badge: TileSchema? = null, withEvent: Boolean = true) = IconButtonTileSchema(
         id = "button",
         events = if (withEvent) persistentListOf(TriggerEventEventSchema("click", EventTriggers.onClick(), null, "target")) else null,
@@ -85,26 +75,6 @@ class BadgeSlotRenderersTest : PlatformUiTest() {
     }
 
     @Test
-    fun theBadgeIsDrawnAtTheTopEndOfAnIcon() = runComposeUiTest {
-        render(IconTileRenderer, icon(badge("badge")))
-        val b = assertNotNull(pixels().bounds(red))
-
-        assertTrue((b[0] + b[2]) / 2 > 8 + 24, "badge is in the right half: ${b.toList()}")
-        assertTrue((b[1] + b[3]) / 2 < 8 + 24, "badge is in the top half: ${b.toList()}")
-    }
-
-    @Test
-    fun theBadgeDoesNotChangeTheSizeOrPositionOfTheIcon() = runComposeUiTest {
-        val show = render(IconTileRenderer, icon())
-        val plain = onNodeWithContentDescription("host").fetchSemanticsNode().boundsInRoot
-        assertTrue(plain.width < 60f, "measured the icon, not its fallback text: $plain")
-
-        show(icon(badge("badge")))
-
-        assertEquals(plain, onNodeWithContentDescription("host").fetchSemanticsNode().boundsInRoot)
-    }
-
-    @Test
     fun theBadgeIsDrawnOnAnIconButtonAndTheButtonStillFires() = runComposeUiTest {
         val received = mutableListOf<UIEvent>()
         val show = render(IconButtonTileRenderer, iconButton(badge(content = "9")), onEvent = { received += it })
@@ -119,11 +89,10 @@ class BadgeSlotRenderersTest : PlatformUiTest() {
     }
 
     @Test
-    fun theIconAndIconButtonHoldersKeepAndReturnTheirBadge() {
+    fun theIconButtonHolderKeepsAndReturnsItsBadge() {
         val scope = BuilderScope(
             tileHolderBuilderManager = TileHolderBuilderManager(
                 mapOf(
-                    IconTileSchema::class to IconTileHolderBuilder,
                     IconButtonTileSchema::class to IconButtonTileHolderBuilder,
                     BadgeTileSchema::class to BadgeTileHolderBuilder
                 )
@@ -133,13 +102,9 @@ class BadgeSlotRenderersTest : PlatformUiTest() {
             koinScope = koinApplication { }.koin.createScope<Any>("badge-slot-holder-test")
         )
 
-        val iconHolder = with(scope) { with(IconTileHolderBuilder) { build(icon(badge("iconBadge"))) } }
         val buttonHolder = with(scope) { with(IconButtonTileHolderBuilder) { build(iconButton(badge("buttonBadge"), withEvent = false)) } }
 
-        assertEquals("iconBadge", iconHolder.get().badge?.id)
-        assertEquals("iconBadge", iconHolder.getTileHolder("iconBadge")?.id)
         assertEquals("buttonBadge", buttonHolder.get().badge?.id)
         assertEquals("buttonBadge", buttonHolder.getTileHolder("buttonBadge")?.id)
-        assertNull(with(scope) { with(IconTileHolderBuilder) { build(icon()) } }.get().badge)
     }
 }

@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.client.test.support
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import kotlin.io.encoding.Base64
 
 /**
@@ -7,13 +9,24 @@ import kotlin.io.encoding.Base64
  * at a lower quality or a smaller size shows in the number of bytes.
  */
 fun testPng(width: Int, height: Int): ByteArray {
-    val rows = ByteArray((width * 3 + 1) * height)
     var seed = 7
-    for (index in rows.indices) {
-        if (index % (width * 3 + 1) == 0) continue
+    return png(width, height) {
         seed = seed * 1_103_515_245 + 12_345
-        rows[index] = (seed ushr 16).toByte()
+        (seed ushr 16).toByte()
     }
+}
+
+/** A real [width] x [height] PNG whose pixel at x, y has exactly the color [colorAt] gives. */
+fun colorPng(width: Int, height: Int, colorAt: (x: Int, y: Int) -> Color): ByteArray = png(width, height) { index ->
+    val pixel = index / 3
+    val color = colorAt(pixel % width, pixel / width).toArgb()
+    (color ushr (16 - 8 * (index % 3))).toByte()
+}
+
+private fun png(width: Int, height: Int, sample: (index: Int) -> Byte): ByteArray {
+    val rows = ByteArray((width * 3 + 1) * height)
+    var next = 0
+    for (index in rows.indices) if (index % (width * 3 + 1) != 0) rows[index] = sample(next++)
     return byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10) +
         pngChunk("IHDR", bigEndian(width) + bigEndian(height) + byteArrayOf(8, 2, 0, 0, 0)) +
         pngChunk("IDAT", zlibStored(rows)) +

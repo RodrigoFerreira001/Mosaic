@@ -13,14 +13,19 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import dev.catbit.mosaic.client.ui.sdui.foundation.graph.ScreenNavKey
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigatorsHolder
+import dev.catbit.mosaic.client.ui.sdui.foundation.resources.DrawableResourcesHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.screen.MosaicScreen
 import dev.catbit.mosaic.client.ui.theme.MosaicColorMode
 import dev.catbit.mosaic.client.ui.theme.MosaicColors
@@ -36,10 +41,14 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.BoxTileSchema
 import kotlinx.collections.immutable.persistentListOf
+import org.jetbrains.compose.resources.DrawableResource
 import org.koin.compose.KoinIsolatedContext
 import org.koin.compose.koinInject
+import org.koin.dsl.module
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 private const val MAX_FRAMES = 60
 
@@ -66,6 +75,9 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
     private var started = false
     private var composed: EventHarness? = null
 
+    /** The drawables the client has, by the name the server calls them. Set before [show]. */
+    var drawables: Map<String, DrawableResource> = emptyMap()
+
     /** Every url a tile asked the platform to open. */
     val openedUrls = mutableListOf<String>()
 
@@ -83,7 +95,7 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
      * advance by itself, it returns on the first frame the tiles are on.
      */
     suspend fun show(vararg tiles: TileSchema) {
-        val next = EventHarness(tiles.toList())
+        val next = EventHarness(tiles.toList(), additionalModule = module { single { DrawableResourcesHolder(drawables) } })
         next.screen.koin.get<MosaicColorMode>().setMode(MosaicColorMode.ColorMode.LIGHT)
         if (started) runOnIdle { shown.value = next } else {
             started = true
@@ -109,6 +121,27 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
             }
         }
         if (!mainClock.autoAdvance) advanceUntilComposed(next, tiles.first().id)
+        test.awaitWebResources()
+    }
+
+    /**
+     * Waits for work outside the test's clock, such as an image being loaded, until [condition] holds, and
+     * then for the UI to settle. `waitUntil` alone is not enough: it does not let Robolectric's main looper
+     * run nor gives the browser its thread back.
+     */
+    suspend fun awaitUntil(condition: () -> Boolean) {
+        val start = TimeSource.Monotonic.markNow()
+        while (!condition()) {
+            check(start.elapsedNow() < 10.seconds) { "Still waiting after 10 s; the events that ran are ${harness.ran}" }
+            test.awaitWebResources()
+            runCatching {
+                waitUntil(timeoutMillis = 20) {
+                    waitForIdle()
+                    condition()
+                }
+            }
+        }
+        waitForIdle()
         test.awaitWebResources()
     }
 
@@ -185,6 +218,32 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
         val background = invisible[invisible.width - 1, 0]
         val rows = (visibleTop - goneTop).toInt()
         assertEquals(true, (0 until rows).all { y -> (0 until invisible.width).all { x -> invisible[x, y] == background } }, "an invisible tile draws nothing")
+    }
+
+    /**
+     * Checks that the tile [make] builds with the given events fires `OnClick` for a tap and `OnLongPress`
+     * for a long press, without data and only when declared, and offers no action without them. Runs of the
+     * event [ignored] do not count.
+     */
+    suspend fun firesOnlyTheGesturesItDeclares(ignored: String? = null, make: (List<EventSchema>) -> TileSchema) {
+        val onClick = listener("click", EventTriggers.onClick())
+        val onLongPress = listener("long", EventTriggers.onLongPress())
+        fun received() = harness.received.filter { it.first != ignored }
+
+        show(make(listOf(onClick, onLongPress)))
+        node().performTouchInput { click() }
+        waitForIdle()
+        node().performTouchInput { longClick() }
+        waitForIdle()
+        assertEquals<List<Pair<String, Any?>>>(listOf("click" to null, "long" to null), received())
+
+        show(make(listOf(onLongPress)))
+        node().performTouchInput { click() }
+        waitForIdle()
+        assertEquals(emptyList(), received())
+
+        show(make(emptyList()))
+        node().assert(isNotInteractive)
     }
 
     private fun marker() = BoxTileSchema(

@@ -14,7 +14,8 @@ import kotlinx.serialization.Serializable
  *   Must match a symbol available in the bundled font.
  * - [color] — Optional tint applied to the icon. When `null`, inherits the local content color.
  * - [size] — Icon size in dp. Defaults to `24` when created via the `icon()` DSL helper.
- *   When `null` in JSON, the composable receives `null` and renders at its intrinsic size.
+ *   When `null` in JSON, the glyph is
+ *   still drawn at 24, but its box is as tall as a line of text instead of square.
  * - [style] — Glyph style variant: [Style.OUTLINED] (default), [Style.ROUNDED], or [Style.SHARP].
  *
  * **DSL helpers (mosaic-server):**

@@ -2,9 +2,14 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.image.async_
 
 import androidx.compose.foundation.layout.visible
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.testTag
 import coil3.compose.AsyncImage
 import dev.catbit.mosaic.client.extensions.toAlignment
@@ -24,7 +29,6 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 
 object AsyncImageTileRenderer : TileRenderer<AsyncImageTileSchema> {
 
-    @OptIn(ExperimentalEncodingApi::class)
     @Composable
     override fun TileRenderingScope.Render(
         tileSchema: AsyncImageTileSchema,
@@ -35,7 +39,7 @@ object AsyncImageTileRenderer : TileRenderer<AsyncImageTileSchema> {
                 when (val m = model) {
                     is AsyncImageTileSchema.Model.Url -> m.url.takeIf { it.isNotBlank() }
                     is AsyncImageTileSchema.Model.ArrayOfBytes -> m.byteArray.takeIf { it.isNotEmpty() }
-                    is AsyncImageTileSchema.Model.Base64 -> m.base64.takeIf { it.isNotBlank() }?.let { Base64.decode(it) }
+                    is AsyncImageTileSchema.Model.Base64 -> m.base64.takeIf { it.isNotBlank() }?.decodedOrNoBytes()
                 }
             }
 
@@ -59,10 +63,45 @@ object AsyncImageTileRenderer : TileRenderer<AsyncImageTileSchema> {
                 alignment = alignment.toAlignment(),
                 colorFilter = colorFilter?.toColorFilter(),
                 filterQuality = filterQuality?.toFilterQuality() ?: FilterQuality.Low,
-                placeholder = placeholder?.toPainter(),
-                error = error?.toPainter(),
-                fallback = fallback?.toPainter() ?: error?.toPainter()
+                placeholder = placeholder?.toPainter()?.keptUpToDate(),
+                error = error?.toPainter()?.keptUpToDate(),
+                fallback = (fallback?.toPainter() ?: error?.toPainter())?.keptUpToDate()
             )
         }
+    }
+}
+
+/** The decoded bytes, or none when this is not base64: Coil cannot decode them either, so the load fails as any other. */
+@OptIn(ExperimentalEncodingApi::class)
+private fun String.decodedOrNoBytes(): ByteArray = runCatching { Base64.decode(this) }.getOrDefault(ByteArray(0))
+
+/**
+ * Coil keeps the painter it was given when the load changed state, and a drawable arrives later than that in
+ * the browser. This gives it one painter that always draws the latest.
+ */
+@Composable
+private fun Painter.keptUpToDate(): Painter {
+    val latest = rememberUpdatedState(this)
+    return remember { LatestPainter(latest) }
+}
+
+private class LatestPainter(private val latest: State<Painter>) : Painter() {
+    private var alpha = 1f
+    private var colorFilter: ColorFilter? = null
+
+    override val intrinsicSize get() = latest.value.intrinsicSize
+
+    override fun applyAlpha(alpha: Float): Boolean {
+        this.alpha = alpha
+        return true
+    }
+
+    override fun applyColorFilter(colorFilter: ColorFilter?): Boolean {
+        this.colorFilter = colorFilter
+        return true
+    }
+
+    override fun DrawScope.onDraw() {
+        with(latest.value) { draw(size, alpha, colorFilter) }
     }
 }
