@@ -84,7 +84,7 @@ internal class SearchBarTileSchemaBuilder(
  * @param clearIconStyle Glyph style variant of the built-in `clear` icon — outlined, rounded, or sharp. Defaults to outlined.
  * @param shape Shape of the field's surface and of the dropdown, any shape schema. Defaults to `null`, which keeps the extra-large theme shape.
  * @param containerColor Color of the surface. Defaults to `null`, which keeps the `surfaceContainerHigh` color.
- * @param contentColor Color of the surface's content. Defaults to `null`, which follows the container color.
+ * @param contentColor Color of the typed text, the placeholder, the icons and the suggestions. Defaults to `null`, which uses the color that goes with a theme [containerColor] and, on any other color, the theme's default text colors.
  * @param tonalElevation Tonal elevation of the surface built with `elevation(...)`. Defaults to none.
  * @param shadowElevation Shadow elevation of the surface built with `elevation(...)`. Defaults to none.
  * @param border The surface's border built with `borderStroke(...)`. Defaults to none.

@@ -1389,7 +1389,7 @@ private fun tileSearchBar() = ShowroomCatalogData(
         ShowroomProperty("clearIconStyle", "Style (OUTLINED/ROUNDED/SHARP)", "outlinedSearchBarClearIcon()", "Glyph style variant of the built-in clear icon shown once query has text."),
         ShowroomProperty("shape", "ShapeSchema?", "null (extra-large theme shape)", "Shape of the field's surface and of the dropdown."),
         ShowroomProperty("containerColor", "ColorSchema?", "null", "Color of the surface (default surfaceContainerHigh)."),
-        ShowroomProperty("contentColor", "ColorSchema?", "null (follows containerColor)", "Color of the surface's content."),
+        ShowroomProperty("contentColor", "ColorSchema?", "null (follows containerColor)", "Color of the typed text, the placeholder, the icons and the suggestions. null uses the color that goes with a theme containerColor (such as onPrimary on primary); on any other color the field keeps the theme's default text colors, so set it on a dark hex container."),
         ShowroomProperty("tonalElevation, shadowElevation", "ElevationSchema?", "null", "elevation(...) of the surface."),
         ShowroomProperty("border", "BorderStrokeSchema?", "null", "borderStroke(color, thickness) along the surface's shape."),
         ShowroomProperty("suggestions", "tile block?", "null", "Child tiles drawn in a docked dropdown right under the field, as wide as the field, while expanded is true. Findable by id and updatable with UpdateTiles. No suggestions never draws the dropdown. A suggestion reacts to a tap only if its tile fires a trigger: SimpleText fires none, so wrap it in a Box with an onClick event."),

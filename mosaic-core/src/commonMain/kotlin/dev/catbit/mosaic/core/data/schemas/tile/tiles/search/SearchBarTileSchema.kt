@@ -34,7 +34,9 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  *
  * **Appearance:** [shape], [containerColor], [contentColor], [tonalElevation], [shadowElevation] and [border] style the
  * field's surface, and, while the dropdown is shown, the dropdown's surface too. Each one left `null` keeps the current
- * look (the extra-large shape, the `surfaceContainerHigh` color, no elevation and no border).
+ * look (the extra-large shape, the `surfaceContainerHigh` color, no elevation and no border). [contentColor] is the color of the
+ * typed text, the placeholder, the icons and the suggestions; `null` uses the color that goes with a theme [containerColor]
+ * and, on any other color, the theme's default text colors.
  *
  * **Suggestions:** [suggestions] is a block of child tiles drawn in a dropdown surface directly under the field, as
  * wide as the field, like a Compose `DockedSearchBar`. It is drawn only while [expanded] is `true` and [suggestions]

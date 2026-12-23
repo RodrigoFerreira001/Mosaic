@@ -3,6 +3,8 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.search
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.performKeyInput
@@ -32,6 +34,11 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.search.ExpandedFullScreenSearchBarTileSchema
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.yield
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -206,6 +213,49 @@ class ExpandedFullScreenSearchBarTileTest : PlatformUiTest() {
 
             assertEquals(dismiss == false, isThere("first"), "$dismiss")
             assertEquals(dismiss == false, isExpanded(), "$dismiss")
+        }
+    }
+
+    /** The letters are typed at every point of two frames, so that one falls between the bar getting a late query and using it. */
+    @Test
+    fun aLateQueryDoesNotUndoWhatWasTypedAfterIt() = tileScreenTest {
+        for (wait in 0L..34L) {
+            show(bar())
+            queryField().performClick()
+            waitForIdle()
+            val insert = checkNotNull(queryField().fetchSemanticsNode().config[SemanticsActions.InsertTextAtCursor].action)
+
+            mainClock.autoAdvance = false
+            runOnUiThread { insert(AnnotatedString("a")) }
+            val typing = CoroutineScope(StandardTestDispatcher(mainClock.scheduler)).launch {
+                delay(wait)
+                insert(AnnotatedString("b"))
+                yield()
+                insert(AnnotatedString("c"))
+            }
+            repeat(5) { mainClock.advanceTimeByFrame() }
+            assertTrue(typing.isCompleted)
+            mainClock.autoAdvance = true
+            waitForIdle()
+
+            assertEquals("abc", shownQuery(), "typed $wait ms after the first letter")
+            assertEquals("abc", query(harness.screen.find(TILE)), "typed $wait ms after the first letter")
+        }
+    }
+
+    @Test
+    fun theServerCanWriteAgainWhatWasTypedBefore() = tileScreenTest {
+        show(bar())
+        queryField().performClick()
+        waitForIdle()
+        listOf("a", "b").forEach {
+            queryField().performTextInput(it)
+            waitForIdle()
+        }
+
+        listOf("a", "ab", "", "a").forEach {
+            update("query" to it)
+            assertEquals(it, shownQuery())
         }
     }
 }

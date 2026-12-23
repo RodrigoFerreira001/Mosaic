@@ -3,6 +3,14 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.search
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.onFirst
+import dev.catbit.mosaic.client.test.support.assertReddish
+import kotlin.math.abs
 import androidx.compose.ui.test.ExperimentalTestApi
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.list.plainText
 import androidx.compose.ui.graphics.toPixelMap
@@ -194,16 +202,46 @@ class SearchBarTileTest : PlatformUiTest() {
         assertTrue(shadowOf(small.copy(shadowElevation = ElevationSchema.Dp(8))) > 0)
     }
 
-    @Test
-    fun theContentColorIsTheOneOfTheSuggestions() = tileScreenTest {
-        fun reds() = onNodeWithText("sug", useUnmergedTree = true).captureToImage().toPixelMap().let { map ->
-            (0 until map.height).sumOf { y -> (0 until map.width).count { x -> map.at(x, y).let { it.red > 0.7f && it.green < 0.4f } } }
+    /** The colors of the typed text or the placeholder, of the leading tile, of the clear button or the trailing tile, and of a suggestion. */
+    private suspend fun TileScreen.contentColors(query: String, tile: SearchBarTileSchema): List<Color> {
+        show(tile.copy(query = query, placeholder = "hint", leadingIcon = plainText("lead"), trailingIcon = plainText("trail"), suggestions = persistentListOf(plainText("sug")), expanded = true))
+        if (query.isNotEmpty()) awaitClearButton()
+        fun strongest(node: SemanticsNodeInteraction): Color {
+            val map = node.captureToImage().toPixelMap()
+            val colors = (map.height / 3 until map.height).flatMap { y -> (0 until map.width).map { x -> map.at(x, y) } }
+            val behind = colors.groupingBy { it }.eachCount().maxBy { it.value }.key
+            return colors.maxBy { abs(it.red - behind.red) + abs(it.green - behind.green) + abs(it.blue - behind.blue) }
         }
-        val open = bar().copy(suggestions = persistentListOf(plainText("sug")), expanded = true)
+        fun text(text: String) = onNodeWithText(text, useUnmergedTree = true)
+        val typed = if (query.isEmpty()) strongest(text("hint")) else mutableListOf<TextLayoutResult>().also {
+            queryField().fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(it)
+        }.first().layoutInput.style.color
+        return listOf(typed, strongest(text("lead")), if (query.isEmpty()) strongest(text("trail")) else strongest(clearButtons().onFirst()), strongest(text("sug")))
+    }
 
-        show(open)
-        assertEquals(0, reds())
-        show(open.copy(contentColor = red))
-        assertTrue(reds() > 0)
+    private val parts = listOf("text", "leading", "trailing", "suggestion")
+
+    @Test
+    fun theContentColorPaintsTheTextThePlaceholderTheIconsAndTheSuggestions() = tileScreenTest {
+        listOf("", "abc").forEach { query ->
+            contentColors(query, bar().copy(contentColor = red)).forEachIndexed { index, color -> assertReddish(color, "'$query' ${parts[index]}") }
+        }
+    }
+
+    @Test
+    fun withoutAContentColorItIsTheOneThatGoesWithTheContainer() = tileScreenTest {
+        val primary = bar().copy(containerColor = ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY))
+        listOf("", "abc").forEach { query ->
+            contentColors(query, primary).forEachIndexed { index, color ->
+                assertTrue(color.luminance() > 0.6f, "'$query' ${parts[index]} is light on the primary color: $color")
+            }
+        }
+    }
+
+    @Test
+    fun aContainerWithoutAPairKeepsTheColorsOfTheTheme() = tileScreenTest {
+        val typed = listOf(bar(), bar().copy(containerColor = red)).map { contentColors("abc", it).first() }
+
+        assertEquals(listOf(themeColor { onSurface }, themeColor { onSurface }), typed)
     }
 }

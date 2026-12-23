@@ -65,21 +65,30 @@ object ExpandedFullScreenSearchBarTileRenderer : TileRenderer<ExpandedFullScreen
     ) {
         with(tileSchema) {
             val isExpanded = expanded == true
-            val currentQuery by rememberUpdatedState(query)
             val currentlyExpanded by rememberUpdatedState(isExpanded)
 
             val state = rememberSearchBarState()
             val textFieldState = rememberTextFieldState(query)
 
+            val sentQueries = remember { mutableListOf<String>() }
+            var knownQuery by remember { mutableStateOf(query) }
+
             LaunchedEffect(query) {
-                if (textFieldState.text.toString() != query) textFieldState.setTextAndPlaceCursorAtEnd(query)
+                val sent = sentQueries.indexOf(query)
+                if (sent >= 0) repeat(sent + 1) { sentQueries.removeAt(0) } else {
+                    sentQueries.clear()
+                    knownQuery = query
+                    if (textFieldState.text.toString() != query) textFieldState.setTextAndPlaceCursorAtEnd(query)
+                }
             }
 
             LaunchedEffect(textFieldState) {
                 snapshotFlow { textFieldState.text.toString() }
                     .drop(1)
                     .collect { text ->
-                        if (text != currentQuery) {
+                        if (text != knownQuery) {
+                            knownQuery = text
+                            sentQueries += text
                             dispatchEvent(ExpandedFullScreenSearchBarTileEvents.OnQueryChanged(text))
                             triggerEvent(trigger = EventTriggers.onQueryChanged(), data = text)
                         }

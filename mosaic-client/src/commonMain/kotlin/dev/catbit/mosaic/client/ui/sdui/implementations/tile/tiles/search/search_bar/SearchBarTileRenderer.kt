@@ -241,7 +241,19 @@ object SearchBarTileRenderer : TileRenderer<SearchBarTileSchema> {
             var fieldWidth by remember { mutableStateOf(0) }
             val focusRequester = remember { FocusRequester() }
 
-            val colors = inputFieldColors()
+            val fieldContentColor = contentColor
+                ?: color?.let { MaterialTheme.colorScheme.contentColorFor(it) }
+                ?: Color.Unspecified
+            val colors = inputFieldColors(
+                focusedTextColor = fieldContentColor,
+                unfocusedTextColor = fieldContentColor,
+                focusedLeadingIconColor = fieldContentColor,
+                unfocusedLeadingIconColor = fieldContentColor,
+                focusedTrailingIconColor = fieldContentColor,
+                unfocusedTrailingIconColor = fieldContentColor,
+                focusedPlaceholderColor = fieldContentColor,
+                unfocusedPlaceholderColor = fieldContentColor
+            )
 
             val textColor =
                 LocalTextStyle.current.color.takeOrElse {
