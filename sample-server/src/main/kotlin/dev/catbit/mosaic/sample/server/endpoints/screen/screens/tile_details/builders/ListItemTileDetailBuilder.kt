@@ -5,6 +5,8 @@ import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.tileRelation
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
+import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
@@ -128,6 +130,23 @@ object ListItemTileDetailBuilder : TileDetailBuilder {
                             DisplaySnackbar(trigger = EventTriggers.onUncheck(), message = "Unchecked")
                         }
                     ) { SimpleText(text = "Tap to toggle") }
+                }
+
+                ShowroomDemoCard(title = "The row flips before it fires, so an OnCheck event can refuse the check") {
+                    ListItem(
+                        id = "list_item_refused",
+                        checked = false,
+                        supporting = { SimpleText(id = "list_item_refused_line", text = "Tap me: the plan has no seat left") },
+                        events = {
+                            UpdateTiles(
+                                trigger = EventTriggers.onCheck(),
+                                updates = {
+                                    update("list_item_refused", inlineTileUpdateData("checked" to false))
+                                    update("list_item_refused_line", inlineTileUpdateData("text" to "Refused: the plan has no seat left"))
+                                }
+                            )
+                        }
+                    ) { SimpleText(text = "Add a member") }
                 }
 
                 ShowroomSubheading("enabled")

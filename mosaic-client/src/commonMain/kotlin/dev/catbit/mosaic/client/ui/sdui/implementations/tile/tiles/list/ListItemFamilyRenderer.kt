@@ -86,9 +86,9 @@ internal fun TileRenderingScope.RenderListItemFamily(
     val rowPadding = contentPadding?.toPaddingValues() ?: ListItemDefaults.ContentPadding
     val click = onClick ?: {}
     val onCheckedChange: (Boolean) -> Unit = { newChecked ->
+        dispatchEvent(ListItemTileEvents.OnCheckChanged(newChecked))
         triggerEvent(if (newChecked) EventTriggers.onCheck() else EventTriggers.onUncheck())
         triggerEvent(EventTriggers.onCheckChanged())
-        dispatchEvent(ListItemTileEvents.OnCheckChanged(newChecked))
     }
     when {
         segmented && checked != null -> SegmentedListItem(

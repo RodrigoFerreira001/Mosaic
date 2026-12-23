@@ -51,7 +51,8 @@ import kotlinx.serialization.Serializable
  * - `OnCheckEventTrigger` and `OnUncheckEventTrigger` — fired when a toggleable row becomes checked or unchecked.
  * - `OnCheckChangedEventTrigger` — fired on every change of a toggleable row.
  *
- * A toggleable row flips [checked] by itself on a tap. [enabled] set to `false` stops an interactive row from
+ * A toggleable row flips [checked] by itself on a tap, before its triggers fire, so their events see the new state and
+ * can change it back. [enabled] set to `false` stops an interactive row from
  * reacting and from firing its triggers.
  */
 @Immutable

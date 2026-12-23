@@ -1306,13 +1306,26 @@ private fun tileListItem() = ShowroomCatalogData(
         ShowroomProperty("onLongClickLabel", "String?", "null", "Accessibility label of the long-press action. Interactive forms only."),
     ),
     triggers = "OnClick (clickable or selectable row, only if declared), OnLongPress (interactive row, only if declared), OnCheck, OnUncheck and OnCheckChanged (toggleable row).",
-    notes = "the form comes from what the tile declares. With no OnClick or OnLongPress event and neither selected nor checked, it is the stable ListItem; with one of those events it is clickable; selected makes it selectable; checked makes it toggleable and wins over selected. A toggleable row flips checked by itself on a tap. The interactive forms are experimental in Material 3 (ExperimentalMaterial3ExpressiveApi). The fields marked \"interactive forms only\" are ignored by the stable form, and tonalElevation and shadowElevation by the interactive ones. Adding a click event to a row changes its form, which changes its paddings and shape. The dragged colors, elevation and shape matter only to a client that sets the dragged state, which nothing in Mosaic does.",
+    notes = "the form comes from what the tile declares. With no OnClick or OnLongPress event and neither selected nor checked, it is the stable ListItem; with one of those events it is clickable; selected makes it selectable; checked makes it toggleable and wins over selected. A toggleable row flips checked by itself on a tap, before its triggers fire, so their events see the new state and can change it back. The interactive forms are experimental in Material 3 (ExperimentalMaterial3ExpressiveApi). The fields marked \"interactive forms only\" are ignored by the stable form, and tonalElevation and shadowElevation by the interactive ones. Adding a click event to a row changes its form, which changes its paddings and shape. The dragged colors, elevation and shape matter only to a client that sets the dragged state, which nothing in Mosaic does.",
 )
 
 private fun tileSegmentedListItem() = ShowroomCatalogData(
     category = "Lists",
     properties = listOf(
+        ShowroomProperty("headline", "TileSchema", "required", "The main content. In the DSL, the trailing block; the last tile it adds is used."),
+        ShowroomProperty("overline", "TileSchema?", "null", "Content above the headline. Only the last tile of the block is used."),
+        ShowroomProperty("supporting", "TileSchema?", "null", "Content below the headline. Only the last tile of the block is used."),
+        ShowroomProperty("leading", "TileSchema?", "null", "Content at the start of the row. Only the last tile of the block is used."),
+        ShowroomProperty("trailing", "TileSchema?", "null", "Content at the end of the row. Only the last tile of the block is used."),
+        ShowroomProperty("colors", "ListItemColorsSchema?", "null", "listItemColors(...): container, content, leading, trailing, overline and supporting colors, each in its default, disabled, selected and dragged state, applied over the segmented defaults; a color left out keeps its default."),
+        ShowroomProperty("elevation", "ListItemElevationSchema?", "null", "listItemElevation(elevation, draggedElevation)."),
         ShowroomProperty("shapes", "ListItemShapesSchema", "required", "listItemShapes(...); each shape left out keeps the Compose default."),
+        ShowroomProperty("enabled", "Boolean?", "null (true)", "false stops the row from reacting and from firing its triggers."),
+        ShowroomProperty("selected", "Boolean?", "null", "Makes the row selectable and sets its selected state."),
+        ShowroomProperty("checked", "Boolean?", "null", "Makes the row toggleable and sets its checked state; wins over selected."),
+        ShowroomProperty("verticalAlignment", "AlignmentSchema.Vertical?", "null", "alignVerticallyToTop(), alignVerticallyToCenter() or alignVerticallyToBottom(); Compose centers a short row and tops a tall one by default."),
+        ShowroomProperty("contentPadding", "PaddingSchema?", "null", "paddingValues(...) inside the row; defaults to the Material 3 list item padding."),
+        ShowroomProperty("onLongClickLabel", "String?", "null", "Accessibility label of the long-press action."),
     ),
     triggers = "same as ListItem.",
     notes = "it is selectable with selected, toggleable with checked (which wins) and clickable otherwise; a row that declares no event is a clickable one whose click does nothing, because the Compose overloads need one. Experimental in Material 3 (ExperimentalMaterial3ExpressiveApi).",

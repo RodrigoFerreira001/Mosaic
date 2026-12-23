@@ -295,7 +295,7 @@ private fun listItemEditorial() = ShowroomEditorial(
         "`leading` and `trailing` are optional. Text with no style of its own in a slot takes the Material 3 style of that slot. The form of the row " +
         "comes from what it declares: with no events and neither `selected` nor `checked` it is the stable row, with an OnClick or OnLongPress it is " +
         "clickable, `selected` makes it selectable, and `checked` makes it toggleable and wins over `selected`. A toggleable row flips its own `checked` " +
-        "on a tap and fires OnCheck, OnUncheck and OnCheckChanged.\n\nThe interactive forms are experimental in Material 3. The pattern that keeps them " +
+        "on a tap and then fires OnCheck or OnUncheck, and OnCheckChanged, so an event can still change it back.\n\nThe interactive forms are experimental in Material 3. The pattern that keeps them " +
         "honest is the same as everywhere: a selectable row only knows its own state, so choosing one row must write the state of all the others " +
         "in the same patch, and every list needs a way back to its first state.",
     use = listOf("Settings, inboxes, orders and any list of records.", "A row with an icon, text and a value or a switch.", "A selectable or toggleable row.", "Rows with supporting text under the headline."),
@@ -421,7 +421,7 @@ private fun listItemEditorial() = ShowroomEditorial(
     callouts = listOf(
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "The form comes from what the tile declares: events make it clickable, `selected` makes it selectable and `checked` makes it toggleable and wins over `selected`."),
         ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "A selectable row knows only its own state. To keep a single choice, patch `selected` on every row of the group from each click."),
-        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "A toggleable row flips `checked` by itself on a tap and fires OnCheck, OnUncheck and OnCheckChanged. `enabled` false stops the interactive forms from reacting."),
+        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "A toggleable row flips `checked` by itself on a tap and then fires OnCheck or OnUncheck, and OnCheckChanged. `enabled` false stops the interactive forms from reacting."),
         ShowroomCalloutContent(ShowroomCalloutKind.TIP, "A slot is any tile. Give a supporting SimpleText an id to patch the text under the headline."),
     ),
 )

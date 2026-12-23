@@ -41,7 +41,8 @@ import kotlinx.serialization.Serializable
  * **Triggers dispatched:** same as `ListItem`.
  * - `OnClickEventTrigger` — fired when a clickable or selectable row is tapped, only if declared.
  * - `OnLongPressEventTrigger` — fired when the row is long-pressed, only if declared.
- * - `OnCheckEventTrigger`, `OnUncheckEventTrigger` and `OnCheckChangedEventTrigger` — fired by a toggleable row.
+ * - `OnCheckEventTrigger`, `OnUncheckEventTrigger` and `OnCheckChangedEventTrigger` — fired by a toggleable row, after it
+ *   flips [checked].
  */
 @Immutable
 @Triggers(
