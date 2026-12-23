@@ -17,7 +17,8 @@ private const val LIMIT_MILLIS = 10_000L
 /**
  * In the browser a font or an image arrives through a fetch that only completes while the test
  * gives the event loop back, which the test's virtual clock never does. This yields in real time
- * until [STABLE_FRAMES] captures in a row come out identical, or [LIMIT_MILLIS] pass.
+ * until no fetch is pending and [STABLE_FRAMES] captures in a row come out identical, or
+ * [LIMIT_MILLIS] pass.
  */
 @OptIn(ExperimentalTestApi::class)
 actual suspend fun ComposeUiTest.awaitWebResources() {
@@ -29,9 +30,29 @@ actual suspend fun ComposeUiTest.awaitWebResources() {
         val roots = onAllNodes(isRoot()).fetchSemanticsNodes().indices.map { index ->
             onAllNodes(isRoot())[index].captureToImage().toPixelMap().buffer.contentHashCode()
         }
-        stable = if (roots == previous) stable + 1 else 0
+        stable = if (roots == previous && pendingFetches() == 0) stable + 1 else 0
         previous = roots
         withContext(Dispatchers.Default) { delay(FRAME_GAP_MILLIS) }
     }
     waitForIdle()
 }
+
+/** Counts the page's fetches in flight, body included, from now on. Installing it again does nothing. */
+fun countPendingFetches(): Unit = js(
+    """{
+        if (globalThis.mosaicPendingFetches !== undefined) return;
+        globalThis.mosaicPendingFetches = 0;
+        const track = (promise) => {
+            globalThis.mosaicPendingFetches++;
+            const done = () => { globalThis.mosaicPendingFetches--; };
+            promise.then(done, done);
+            return promise;
+        };
+        const fetch = globalThis.fetch;
+        globalThis.fetch = (...args) => track(fetch(...args));
+        const arrayBuffer = Response.prototype.arrayBuffer;
+        Response.prototype.arrayBuffer = function () { return track(arrayBuffer.call(this)); };
+    }"""
+)
+
+private fun pendingFetches(): Int = js("globalThis.mosaicPendingFetches ?? 0")

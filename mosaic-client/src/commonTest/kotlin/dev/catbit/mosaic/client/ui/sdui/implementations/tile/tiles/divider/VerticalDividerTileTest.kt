@@ -1,0 +1,83 @@
+package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.divider
+
+import androidx.compose.ui.graphics.PixelMap
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performTouchInput
+import dev.catbit.mosaic.client.test.PlatformUiTest
+import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.TileScreen
+import dev.catbit.mosaic.client.test.support.boundsOf
+import dev.catbit.mosaic.client.test.support.column
+import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.isNotInteractive
+import dev.catbit.mosaic.client.test.support.listener
+import dev.catbit.mosaic.client.test.support.redColor
+import dev.catbit.mosaic.client.test.support.themeColor
+import dev.catbit.mosaic.client.test.support.tileScreenTest
+import dev.catbit.mosaic.client.test.support.wrapStyle
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.MarginSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.divider.VerticalDividerTileSchema
+import kotlinx.collections.immutable.persistentListOf
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@OptIn(ExperimentalTestApi::class)
+class VerticalDividerTileTest : PlatformUiTest() {
+
+    private fun divider(
+        thickness: Int? = null,
+        color: ColorSchema? = null,
+        style: StyleSchema = wrapStyle,
+        visibility: TileSchema.Visibility = TileSchema.Visibility.VISIBLE
+    ) = VerticalDividerTileSchema(TILE, persistentListOf(listener("click", EventTriggers.onClick()), listener("long", EventTriggers.onLongPress())), style, null, visibility, thickness, color)
+
+    private suspend fun TileScreen.inParent(divider: VerticalDividerTileSchema): PixelMap {
+        show(column("parent", divider).copy(style = fixedStyle(height = 100)))
+        return pixels("parent")
+    }
+
+    @Test
+    fun byDefaultItIsOneDpOfTheThemesDividerColorAsTallAsItsParent() = tileScreenTest {
+        assertEquals(listOf(0, 0, 0, 99), inParent(divider()).boundsOf(themeColor { outlineVariant }))
+    }
+
+    @Test
+    fun thicknessAndColorPaintThatBand() = tileScreenTest {
+        assertEquals(listOf(0, 0, 3, 99), inParent(divider(thickness = 4, color = ColorSchema.Hex("#FF0000"))).boundsOf(redColor))
+    }
+
+    @Test
+    fun aThicknessOfZeroDrawsNoLine() = tileScreenTest {
+        val marked = divider(thickness = 0, color = ColorSchema.Hex("#FF0000"), style = fixedStyle(height = 100).copy(margin = MarginSchema(4, 4, 4, 4)))
+
+        assertEquals(null, inParent(marked).boundsOf(redColor))
+    }
+
+    @Test
+    fun aMarginInTheStyleInsetsTheLine() = tileScreenTest {
+        val inset = divider(thickness = 2, color = ColorSchema.Hex("#FF0000"), style = wrapStyle.copy(margin = MarginSchema(top = 10, end = 0, bottom = 10, start = 0)))
+
+        assertEquals(listOf(0, 10, 1, 89), inParent(inset).boundsOf(redColor))
+    }
+
+    @Test
+    fun itsEventsNeverFire() = tileScreenTest {
+        show(divider(thickness = 40))
+
+        node().assert(isNotInteractive).performTouchInput { click() }.performTouchInput { longClick() }
+
+        assertEquals(emptyList(), harness.ran)
+    }
+
+    @Test
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { divider(thickness = 4, visibility = it, style = fixedStyle(width = 40, height = 20)) }
+    }
+}
