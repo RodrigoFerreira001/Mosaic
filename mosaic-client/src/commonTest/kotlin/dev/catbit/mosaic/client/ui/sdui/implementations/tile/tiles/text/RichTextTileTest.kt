@@ -1,21 +1,18 @@
-package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.text.rich_text
+package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.text
 
-import dev.catbit.mosaic.client.test.PlatformUiTest
+import androidx.compose.material3.Typography
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onRoot
-import dev.catbit.mosaic.core.data.schemas.tile.placement.ArrangementSchema
-import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.graphics.toPixelMap
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.image.icon.IconTileRenderer
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.IconTileSchema
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -23,28 +20,45 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
-import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
+import dev.catbit.mosaic.client.test.PlatformUiTest
+import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.TileScreen
+import dev.catbit.mosaic.client.test.support.blueColor
+import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.renderTile
+import dev.catbit.mosaic.client.test.support.themeColor
+import dev.catbit.mosaic.client.test.support.tileScreenTest
 import dev.catbit.mosaic.client.test.support.wrapStyle
-import dev.catbit.mosaic.client.test.support.blueColor
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.text.rich_text.RichTextTileRenderer
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
+import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.column.ColumnTileRenderer
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.image.icon.IconTileRenderer
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.event.TriggerEventEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
+import dev.catbit.mosaic.core.data.schemas.text.FontFamilySchema
 import dev.catbit.mosaic.core.data.schemas.text.FontStyleSchema
 import dev.catbit.mosaic.core.data.schemas.text.FontWeightSchema
 import dev.catbit.mosaic.core.data.schemas.text.TextAlignSchema
 import dev.catbit.mosaic.core.data.schemas.text.TextDecorationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
+import dev.catbit.mosaic.core.data.schemas.tile.placement.ArrangementSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.ColumnTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.IconTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.BaselineShiftSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.ParagraphStyleSchema
@@ -55,18 +69,15 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.Te
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.TextSpan
 import dev.catbit.mosaic.core.data.schemas.typography.TypographySchema
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
+import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.ColumnTileSchema
-import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.column.ColumnTileRenderer
-import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
-import kotlin.reflect.KClass
-import androidx.compose.material3.Typography
 
 @OptIn(ExperimentalTestApi::class)
-class RichTextTileRendererTest : PlatformUiTest() {
+class RichTextTileTest : PlatformUiTest() {
 
     private val red = ColorSchema.Hex("#FF0000")
     private val blue = ColorSchema.Hex("#0000FF")
@@ -419,5 +430,161 @@ class RichTextTileRendererTest : PlatformUiTest() {
 
         show(richText("tap me"))
         onAllNodes(hasClickAction()).assertCountEquals(0)
+    }
+
+    private fun shown(
+        text: String,
+        fields: WholeText = WholeText(),
+        style: StyleSchema = wrapStyle,
+        spans: List<TextSpan>? = null,
+        events: List<EventSchema>? = null,
+        visibility: TileSchema.Visibility = TileSchema.Visibility.VISIBLE
+    ) = RichTextTileSchema(
+        id = TILE,
+        events = events?.toPersistentList(),
+        style = style,
+        searchableTerms = null,
+        visibility = visibility,
+        text = text,
+        spans = spans?.toPersistentList(),
+        color = fields.color,
+        typography = fields.typography,
+        autoSize = fields.autoSize,
+        fontSize = fields.fontSize,
+        fontStyle = fields.fontStyle,
+        fontWeight = fields.fontWeight,
+        fontFamily = fields.fontFamily,
+        letterSpacing = fields.letterSpacing,
+        textDecoration = fields.textDecoration,
+        textAlign = fields.textAlign,
+        lineHeight = fields.lineHeight,
+        overflow = fields.overflow,
+        softWrap = fields.softWrap,
+        maxLines = fields.maxLines,
+        minLines = fields.minLines
+    )
+
+    private val wholeText = WholeTextChecks { text, fields, style -> shown(text, fields, style) }
+
+    @Test
+    fun eachWholeTextFieldSetsItsOwnProperty() = wholeText.eachFieldSetsItsOwnProperty()
+
+    @Test
+    fun typographyIsTheBaseTheOtherFieldsOverride() = wholeText.typographyIsTheBaseTheOtherFieldsOverride()
+
+    @Test
+    fun withoutFieldsItKeepsTheStyleAroundIt() = wholeText.withoutFieldsItKeepsTheStyleAroundIt()
+
+    @Test
+    fun autoSizePicksTheLargestSizeThatFits() = wholeText.autoSizePicksTheLargestSizeThatFits()
+
+    @Test
+    fun softWrapMaxLinesAndMinLinesDecideTheLines() = wholeText.softWrapMaxLinesAndMinLinesDecideTheLines()
+
+    @Test
+    fun overflowDecidesWhatHappensToTheTextThatDoesNotFit() = wholeText.overflowDecidesWhatHappensToTheTextThatDoesNotFit()
+
+    private fun TileScreen.tapText(part: String) {
+        val layout = textLayout()
+        val center = layout.getBoundingBox(layout.layoutInput.text.text.indexOf(part) + part.length / 2).center
+        node().performTouchInput { click(center) }
+        waitForIdle()
+    }
+
+    @Test
+    fun tappingAUrlLinkOpensItInThePlatformAndFiresNothing() = tileScreenTest(density = 3f) {
+        show(shown("read the docs now", spans = listOf(TextSpan.Url(9, 13, "https://example.com/docs")), events = listOf(listener("click", EventTriggers.onClick()))))
+
+        tapText("docs")
+
+        assertEquals(listOf("https://example.com/docs"), openedUrls)
+        assertEquals(emptyList(), harness.ran)
+    }
+
+    @Test
+    fun tappingAClickableLinkRunsEveryEventOfItsTagAndNotTheTilesOnClick() = tileScreenTest {
+        show(
+            shown(
+                "accept the terms or other",
+                spans = listOf(TextSpan.Clickable(11, 16, "terms"), TextSpan.Clickable(20, 25, "terms")),
+                events = listOf(
+                    listener("first", EventTriggers.onTextLinkClick("terms")),
+                    listener("second", EventTriggers.onTextLinkClick("terms")),
+                    listener("none", EventTriggers.onTextLinkClick("privacy")),
+                    listener("click", EventTriggers.onClick())
+                )
+            )
+        )
+
+        tapText("terms")
+        assertEquals(setOf<Pair<String, Any?>>("first" to null, "second" to null), harness.received.toSet())
+
+        tapText("other")
+        assertEquals(4, harness.received.size, "two links with one tag run the same events")
+
+        tapText("accept")
+        assertEquals("click", harness.ran.last())
+    }
+
+    @Test
+    fun aLongPressFiresOnlyOnLongPress() = tileScreenTest {
+        show(shown("hold me", events = listOf(listener("click", EventTriggers.onClick()), listener("long", EventTriggers.onLongPress()))))
+
+        node().performTouchInput { longClick() }
+        waitForIdle()
+
+        assertEquals<List<Pair<String, Any?>>>(listOf("long" to null), harness.received)
+    }
+
+    @Test
+    fun aLinkCarriesTheStyleOfEachOfItsStates() = tileScreenTest {
+        val styles = TextLinkStylesSchema(
+            style = SpanStyleSchema(fontSize = 10f),
+            focusedStyle = SpanStyleSchema(fontSize = 11f),
+            hoveredStyle = SpanStyleSchema(fontSize = 12f),
+            pressedStyle = SpanStyleSchema(fontSize = 13f)
+        )
+        show(shown("one two", spans = listOf(TextSpan.Url(0, 3, "u", styles), TextSpan.Clickable(4, 7, "t", styles), TextSpan.Clickable(3, 4, "bare"))))
+
+        val links = textLayout().layoutInput.text.getLinkAnnotations(0, 7).associate { it.start to it.item.styles }
+
+        listOf(0, 4).forEach { start ->
+            val link = assertNotNull(links[start])
+            assertEquals(listOf(10.sp, 11.sp, 12.sp, 13.sp), listOf(link.style, link.focusedStyle, link.hoveredStyle, link.pressedStyle).map { it?.fontSize })
+        }
+        assertEquals(themeColor { primary }, links[3]?.style?.color, "a link without styles gets the theme's")
+    }
+
+    @Test
+    fun theFamilyOfASpanAndTheOrderOfOverlappingSpansAreKept() = tileScreenTest {
+        show(
+            shown(
+                "abcdef",
+                spans = listOf(
+                    TextSpan.Style(0, 6, SpanStyleSchema(fontFamily = FontFamilySchema.MONOSPACE, color = red)),
+                    TextSpan.Style(2, 4, SpanStyleSchema(color = blue))
+                )
+            )
+        )
+
+        val styles = textLayout().layoutInput.text.spanStyles
+        assertEquals(FontFamily.Monospace, styles.first().item.fontFamily)
+        assertEquals(listOf(redColor, blueColor), styles.map { it.item.color })
+    }
+
+    @Test
+    fun aParagraphSpanStartsAndEndsItsOwnLineAndKeepsWhatItLeavesOut() = tileScreenTest {
+        show(shown("one two three", WholeText(textAlign = TextAlignSchema.END), spans = listOf(TextSpan.Paragraph(4, 7, ParagraphStyleSchema()))))
+
+        val layout = textLayout()
+        assertEquals(3, layout.lineCount)
+        assertEquals(listOf(0, 1, 2), listOf(0, 4, 8).map { layout.getLineForOffset(it) })
+        assertEquals(TextAlign.End, layout.layoutInput.style.textAlign)
+        assertEquals(TextAlign.Unspecified, layout.layoutInput.text.paragraphStyles.single { it.start == 4 }.item.textAlign)
+    }
+
+    @Test
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { shown("Text", visibility = it, spans = listOf(TextSpan.Style(0, 2, SpanStyleSchema(color = red)))) }
     }
 }

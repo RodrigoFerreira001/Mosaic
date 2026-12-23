@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -15,10 +17,14 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import dev.catbit.mosaic.client.ui.sdui.foundation.graph.ScreenNavKey
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigatorsHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.screen.MosaicScreen
+import dev.catbit.mosaic.client.ui.theme.MosaicColorMode
+import dev.catbit.mosaic.client.ui.theme.MosaicColors
+import dev.catbit.mosaic.client.ui.theme.MosaicTheme
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.tiles.UpdateTilesEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.tiles.UpdateTilesEventSchema.Update
@@ -31,6 +37,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.BoxTileSchema
 import kotlinx.collections.immutable.persistentListOf
 import org.koin.compose.KoinIsolatedContext
+import org.koin.compose.koinInject
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 
@@ -48,7 +55,7 @@ fun fixedStyle(width: Int? = null, height: Int? = null) = StyleSchema(
 )
 
 /**
- * Shows tiles the way an app does: the real `MosaicScreen` over the real graph, so a tile goes through
+ * Shows tiles the way an app does: the real `MosaicScreen` in the `MosaicTheme`, light, over the real graph, so a tile goes through
  * its registered holder builder, holder and renderer, and its events run. Each [show] starts a fresh
  * screen. It is the [ComposeUiTest] it runs in, so finders and actions are called on it directly.
  */
@@ -59,6 +66,15 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
     private var started = false
     private var composed: EventHarness? = null
 
+    /** Every url a tile asked the platform to open. */
+    val openedUrls = mutableListOf<String>()
+
+    private val uriHandler = object : UriHandler {
+        override fun openUri(uri: String) {
+            openedUrls += uri
+        }
+    }
+
     /** The screen shown now, with what its events received. */
     val harness get() = checkNotNull(shown.value)
 
@@ -68,21 +84,24 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
      */
     suspend fun show(vararg tiles: TileSchema) {
         val next = EventHarness(tiles.toList())
+        next.screen.koin.get<MosaicColorMode>().setMode(MosaicColorMode.ColorMode.LIGHT)
         if (started) runOnIdle { shown.value = next } else {
             started = true
             shown.value = next
             setContent {
-                CompositionLocalProvider(LocalDensity provides Density(pixelsPerDp)) {
+                CompositionLocalProvider(LocalDensity provides Density(pixelsPerDp), LocalUriHandler provides uriHandler) {
                     val current = harness
                     key(current) {
                         KoinIsolatedContext(current.screen.application) {
-                            MosaicScreen(
-                                navigatorId = NavigatorsHolder.ROOT_NAVIGATOR_ID,
-                                screenId = "home",
-                                navigationData = ScreenNavKey.NavigationData(null),
-                                parent = null,
-                                stateHolder = current.screen.holder
-                            )
+                            MosaicTheme(colors = koinInject<MosaicColors>()) {
+                                MosaicScreen(
+                                    navigatorId = NavigatorsHolder.ROOT_NAVIGATOR_ID,
+                                    screenId = "home",
+                                    navigationData = ScreenNavKey.NavigationData(null),
+                                    parent = null,
+                                    stateHolder = current.screen.holder
+                                )
+                            }
                         }
                         SideEffect { composed = current }
                     }
@@ -104,6 +123,11 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
 
     /** The node of the tile, or of the item, tagged [tag]. */
     fun node(tag: String = TILE) = onNodeWithTag(tag, useUnmergedTree = true)
+
+    /** The text layout of the node tagged [tag]. */
+    fun textLayout(tag: String = TILE): TextLayoutResult = mutableListOf<TextLayoutResult>().also { results ->
+        runOnIdle { node(tag).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(results) }
+    }.single()
 
     /** What the node tagged [tag] shows. */
     fun pixels(tag: String = TILE): PixelMap = node(tag).captureToImage().toPixelMap()

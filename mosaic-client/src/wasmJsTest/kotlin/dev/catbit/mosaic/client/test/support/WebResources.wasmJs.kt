@@ -37,7 +37,10 @@ actual suspend fun ComposeUiTest.awaitWebResources() {
     waitForIdle()
 }
 
-/** Counts the page's fetches in flight, body included, from now on. Installing it again does nothing. */
+/**
+ * Counts the page's fetches in flight from now on: the request, the body and the browser cache that Compose
+ * resources look in before they fetch. Installing it again does nothing.
+ */
 fun countPendingFetches(): Unit = js(
     """{
         if (globalThis.mosaicPendingFetches !== undefined) return;
@@ -50,8 +53,13 @@ fun countPendingFetches(): Unit = js(
         };
         const fetch = globalThis.fetch;
         globalThis.fetch = (...args) => track(fetch(...args));
-        const arrayBuffer = Response.prototype.arrayBuffer;
-        Response.prototype.arrayBuffer = function () { return track(arrayBuffer.call(this)); };
+        const trackAll = (prototype, names) => names.forEach((name) => {
+            const original = prototype[name];
+            prototype[name] = function (...args) { return track(original.apply(this, args)); };
+        });
+        trackAll(Response.prototype, ["arrayBuffer", "blob"]);
+        trackAll(CacheStorage.prototype, ["open"]);
+        trackAll(Cache.prototype, ["match", "put"]);
     }"""
 )
 
