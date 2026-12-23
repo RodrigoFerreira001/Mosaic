@@ -91,8 +91,8 @@ private fun topAppBarEditorial(): ShowroomEditorial {
     return ShowroomEditorial(
         summary = "The Material 3 top app bar: a title, a leading icon and trailing actions, in four heights.",
         overview = "TopAppBar fills three slots with ordinary tiles: `title` (required), `navigationIcon` and `actions`. `barStyle` picks the composable, DEFAULT, CENTER_ALIGNED, MEDIUM or LARGE, and " +
-            "`scrollBehavior` makes the bar react to the screen's scroll. The bar fires no trigger of its own, so every reaction is wired on the tiles inside the slots, usually IconButtons.\n\nA slot keeps only " +
-            "the last tile declared in it, so to show more than one action, wrap them in a Row. Because the slots are tiles, the bar can change state at runtime like any other tile: patch the title's `text`, " +
+            "`scrollBehavior` makes the bar react to the screen's scroll. The bar fires no trigger of its own, so every reaction is wired on the tiles inside the slots, usually IconButtons.\n\n`title`, " +
+            "`navigationIcon` and `subtitle` keep only the last tile declared in them, while `actions` lays all of its tiles in a row. Because the slots are tiles, the bar can change state at runtime like any other tile: patch the title's `text`, " +
             "or swap two groups of actions with `visibility`, which is how a selection mode is built.",
         use = listOf("The title and primary actions of a screen.", "A bar that changes mode, for example into a selection mode.", "A collapsing header with MEDIUM or LARGE and a scroll behavior.", "A screen that needs a back arrow."),
         avoid = listOf("Navigation between top-level destinations: a bar or a rail.", "More than three or four actions: move the rest into a Menu.", "A title that must wrap on several lines in DEFAULT: use MEDIUM or LARGE.", "Content that scrolls away with no reason: a plain Text."),
@@ -166,7 +166,7 @@ private fun topAppBarEditorial(): ShowroomEditorial {
         ),
         callouts = listOf(
             ShowroomCalloutContent(ShowroomCalloutKind.INFO, "The bar fires no trigger. Wire events on the tiles inside `navigationIcon` and `actions`."),
-            ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "`title` is required, and each slot keeps only the last tile declared in it. Wrap several actions in a Row."),
+            ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "`title` is required, and `title`, `navigationIcon` and `subtitle` keep only the last tile declared in them. `actions` takes several."),
             ShowroomCalloutContent(ShowroomCalloutKind.TIP, "A mode change is a swap of two groups by `visibility`, plus the title's `text`. Make every exit restore both."),
             ShowroomCalloutContent(ShowroomCalloutKind.INFO, "`scrollBehavior` only reacts when the screen has scrolling content, and `subtitle` applies to DEFAULT only."),
         ),

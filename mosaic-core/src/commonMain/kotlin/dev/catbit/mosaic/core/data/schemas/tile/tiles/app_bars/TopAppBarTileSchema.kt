@@ -22,7 +22,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * **Slots:** [title] is rendered in the title slot (any tile, most often a `SimpleText`),
  * [navigationIcon] in the leading slot, and [actions] in the trailing slot, laid out inside a
  * `RowScope`. Both [navigationIcon] and [actions] are optional and render as empty slots when
- * omitted.
+ * omitted. Each action can use a horizontal weight and a vertical align.
  *
  * **Appearance:** every field below is optional and, when `null`, keeps the Compose default of the [barStyle].
  * [colors] is applied over the defaults of the bar, so a color left out keeps its default (including the scrolled

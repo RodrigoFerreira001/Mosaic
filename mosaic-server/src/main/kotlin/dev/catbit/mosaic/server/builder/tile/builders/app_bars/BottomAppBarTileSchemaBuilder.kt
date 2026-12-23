@@ -60,7 +60,7 @@ internal class BottomAppBarTileSchemaBuilder(
  * @param floatingActionButton Tile (typically a `FloatingActionButton`) docked at the trailing edge. Only the last tile of the block is used. Defaults to none.
  * @param containerColor Color of the bar. Defaults to `null`, which keeps the Material 3 default.
  * @param contentColor Color of the bar's content. Defaults to `null`, which follows [containerColor].
- * @param tonalElevation Elevation of the bar built with `elevation(...)`. Defaults to the Material 3 default.
+ * @param tonalElevation Tints the bar only when its color is the theme's `surface`; it draws no shadow. Built with `elevation(...)`. Defaults to the Material 3 default.
  * @param contentPadding Padding around the bar's content built with `paddingValues(...)`. Defaults to the Material 3 default.
  * @param containerInsets The bar's own window insets, built with `containerInsetsNavigationBar()` and the like: the background extends under the system area. Not `style { windowInsets(...) }`, which pads outside the tile. Defaults to the bar's default insets.
  * @param actions Tiles laid out on the leading side of the bar. Defaults to none.

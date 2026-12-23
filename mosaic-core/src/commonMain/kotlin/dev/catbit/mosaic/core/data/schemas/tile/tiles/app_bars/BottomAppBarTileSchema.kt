@@ -16,11 +16,11 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
 /**
  * Renders a Material 3 `BottomAppBar` with [actions] laid out in a `RowScope` on the leading
  * side and an optional [floatingActionButton] docked at the trailing edge (any tile, typically
- * a `FloatingActionButton`).
+ * a `FloatingActionButton`). Each action can use a horizontal weight and a vertical align.
  *
  * **Appearance:** every field below is optional and, when `null`, keeps the Compose default. [containerColor] and
- * [contentColor] color the bar (the content color follows the container color when `null`), [tonalElevation] is its
- * elevation, [contentPadding] the padding around its content, and [containerInsets] its own window insets: the
+ * [contentColor] color the bar (the content color follows the container color when `null`), [tonalElevation]
+ * tints it only when that color is the theme's `surface` and draws no shadow, [contentPadding] the padding around its content, and [containerInsets] its own window insets: the
  * bar's background extends under the system area and its content sits above it, unlike `style.windowInsets`, which
  * pads outside the tile.
  *

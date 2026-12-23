@@ -58,13 +58,15 @@ object TopAppBarTileDetailBuilder : TileDetailBuilder {
             tileRelation("NavigationBar"),
             ),
             variations = {
-                ShowroomSubheading("scrollBehavior — the screen drives the bar")
-                ShowroomDemoCard(title = "A LARGE bar with exitUntilCollapsedScrollBehavior(): scroll the list and the bar collapses; scrolling this page drives it too, and it expands again once the page is back at the top, since the screen is what applies the behavior") {
+                ShowroomSubheading("scrollBehavior, collapsedHeight, containerInsets")
+                ShowroomDemoCard(title = "A LARGE bar with exitUntilCollapsedScrollBehavior() and collapsedHeight = 48 (the default is 64): any vertical scroll of the screen collapses it to 48dp, the list or this page, so it is already collapsed when you get here, and it expands again once the page is back at the top; of several bars with a scrollBehavior on a screen, only the last one reacts. containerInsets = containerInsetsStatusBar() puts the background under the status bar") {
                     Column(style = { size(width = fillHorizontally(), height = fixedVertically(360)) }) {
                         TopAppBar(
                             barStyle = TopAppBarTileSchema.TopAppBarStyle.LARGE,
                             style = { size(width = fillHorizontally()) },
                             scrollBehavior = exitUntilCollapsedScrollBehavior(),
+                            collapsedHeight = 48,
+                            containerInsets = containerInsetsStatusBar(),
                             navigationIcon = { IconButton(icon = icon("menu")) }
                         ) { SimpleText(text = "Collapses on scroll") }
                         LazyColumn(style = { size(width = fillHorizontally(), height = weightVertically(1f)) }) {
@@ -138,22 +140,6 @@ object TopAppBarTileDetailBuilder : TileDetailBuilder {
                         titleHorizontalAlignment = alignHorizontallyToCenter(),
                         subtitle = { SimpleText(text = "3 new messages") }
                     ) { SimpleText(text = "Inbox") }
-                }
-
-                ShowroomSubheading("collapsedHeight, containerInsets")
-                ShowroomDemoCard(title = "A MEDIUM bar with collapsedHeight = 48 (the default is 64): scroll the list and the bar collapses to 48dp. collapsedHeight applies to MEDIUM and LARGE only; containerInsets = containerInsetsStatusBar() puts the background under the status bar") {
-                    Column(style = { size(width = fillHorizontally(), height = fixedVertically(300)) }) {
-                        TopAppBar(
-                            barStyle = TopAppBarTileSchema.TopAppBarStyle.MEDIUM,
-                            style = { size(width = fillHorizontally()) },
-                            scrollBehavior = exitUntilCollapsedScrollBehavior(),
-                            collapsedHeight = 48,
-                            containerInsets = containerInsetsStatusBar()
-                        ) { SimpleText(text = "MEDIUM, collapsed at 48dp") }
-                        LazyColumn(style = { size(width = fillHorizontally(), height = weightVertically(1f)) }) {
-                            repeat(20) { i -> SimpleText(text = "Row $i", style = { padding(horizontal = 16, vertical = 12) }) }
-                        }
-                    }
                 }
 
             

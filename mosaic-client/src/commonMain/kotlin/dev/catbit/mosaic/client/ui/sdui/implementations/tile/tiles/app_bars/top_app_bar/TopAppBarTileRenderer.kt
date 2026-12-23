@@ -1,26 +1,32 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.top_app_bar
 
-import androidx.compose.ui.platform.testTag
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalTopAppBarScrollBehaviorHolder
-import androidx.compose.runtime.DisposableEffect
-import dev.catbit.mosaic.client.extensions.toPaddingValues
-import dev.catbit.mosaic.client.extensions.toComposeWindowInsets
-import dev.catbit.mosaic.client.extensions.toAlignment
-import dev.catbit.mosaic.client.extensions.resolve
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.Alignment
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import dev.catbit.mosaic.client.extensions.resolve
+import dev.catbit.mosaic.client.extensions.toAlignment
+import dev.catbit.mosaic.client.extensions.toComposeWindowInsets
+import dev.catbit.mosaic.client.extensions.toPaddingValues
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalColumnScope
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalFlowRowScope
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalLazyItemScope
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalRowScope
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalTopAppBarScrollBehaviorHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.TopAppBarTileSchema
@@ -45,7 +51,19 @@ object TopAppBarTileRenderer : TileRenderer<TopAppBarTileSchema> {
                 navigationIcon?.let { { RenderChild(it) } } ?: {}
 
             val actionsComposition: @Composable RowScope.() -> Unit =
-                actions?.let { { RenderChildren(it) } } ?: {}
+                actions?.let {
+                    {
+                        CompositionLocalProvider(
+                            LocalRowScope provides this,
+                            LocalColumnScope provides null,
+                            LocalFlowRowScope provides null,
+                            LocalLazyItemScope provides null,
+                            LocalBoxScope provides null
+                        ) {
+                            RenderChildren(it)
+                        }
+                    }
+                } ?: {}
 
             val behavior = when (scrollBehavior) {
                 TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.PINNED -> TopAppBarDefaults.pinnedScrollBehavior()

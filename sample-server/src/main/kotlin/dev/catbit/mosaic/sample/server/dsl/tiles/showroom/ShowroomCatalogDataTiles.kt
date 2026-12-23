@@ -972,7 +972,7 @@ private fun tileTopAppBar() = ShowroomCatalogData(
     properties = listOf(
         ShowroomProperty("title", "tile block", "required", "Fills the title slot — most often a SimpleText. Only the last tile of the block is used."),
         ShowroomProperty("navigationIcon", "tile block?", "null", "Fills the leading slot — typically an IconButton. Empty slot when omitted. Only the last tile of the block is used."),
-        ShowroomProperty("actions", "tile block?", "null", "Fills the trailing slot (RowScope). Empty slot when omitted."),
+        ShowroomProperty("actions", "tile block?", "null", "Fills the trailing slot, a row. Each one can use a horizontal weight and a vertical align. Empty slot when omitted."),
         ShowroomProperty("barStyle", "TopAppBarStyle (DEFAULT/CENTER_ALIGNED/MEDIUM/LARGE)", "defaultTopAppBar()", "Visual variant — defaultTopAppBar(), centerAlignedTopAppBar(), mediumTopAppBar(), largeTopAppBar()."),
         ShowroomProperty("colors", "TopAppBarColorsSchema?", "null", "topAppBarColors(containerColor, scrolledContainerColor, navigationIconContentColor, titleContentColor, actionIconContentColor, subtitleContentColor), applied over the defaults of the bar; a color left out keeps its default."),
         ShowroomProperty("containerInsets", "WindowInsetsSchema?", "null (the bar's default)", "The bar's own window insets, containerInsetsStatusBar() and the like: the background extends under the system area and the content sits below it. Not style { windowInsets(...) }, which pads outside the tile."),
@@ -990,11 +990,11 @@ private fun tileTopAppBar() = ShowroomCatalogData(
 private fun tileBottomAppBar() = ShowroomCatalogData(
     category = "App bars",
     properties = listOf(
-        ShowroomProperty("actions", "List<TileSchema>", "required", "Tiles laid out in a RowScope on the leading side."),
+        ShowroomProperty("actions", "List<TileSchema>", "required", "Tiles laid out in a row on the leading side. Each one can use a horizontal weight and a vertical align."),
         ShowroomProperty("floatingActionButton", "tile block?", "null", "Any tile docked at the trailing edge, typically a FloatingActionButton. Only the last tile of the block is used."),
         ShowroomProperty("containerColor", "ColorSchema?", "null", "Color of the bar."),
         ShowroomProperty("contentColor", "ColorSchema?", "null (follows containerColor)", "Color of the bar's content."),
-        ShowroomProperty("tonalElevation", "ElevationSchema?", "null", "Elevation of the bar, elevation(...)."),
+        ShowroomProperty("tonalElevation", "ElevationSchema?", "null", "Tints the bar only when its color is the theme's surface; it draws no shadow. Built with elevation(...)."),
         ShowroomProperty("contentPadding", "PaddingSchema?", "null", "Padding around the content, paddingValues(...)."),
         ShowroomProperty("containerInsets", "WindowInsetsSchema?", "null (the bar's default)", "The bar's own window insets, containerInsetsNavigationBar() and the like: the background extends under the system area. Not style { windowInsets(...) }."),
     ),

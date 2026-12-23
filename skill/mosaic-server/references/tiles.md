@@ -1958,7 +1958,7 @@ Renders a Material 3 top app bar. `barStyle` picks the composable: `DEFAULT` →
 |---|---|---|---|
 | `title` | tile block | required | Fills the title slot — most often a `SimpleText`. Only the last tile of the block is used. |
 | `navigationIcon` | tile block? | `null` | Fills the leading slot — typically an `IconButton`. Empty slot when omitted. Only the last tile of the block is used. |
-| `actions` | tile block? | `null` | Fills the trailing slot (`RowScope`). Empty slot when omitted. |
+| `actions` | tile block? | `null` | Fills the trailing slot, a row. Each one can use a horizontal weight and a vertical align. Empty slot when omitted. |
 | `barStyle` | `TopAppBarStyle` (`DEFAULT`/`CENTER_ALIGNED`/`MEDIUM`/`LARGE`) | `defaultTopAppBar()` | Visual variant — `defaultTopAppBar()`, `centerAlignedTopAppBar()`, `mediumTopAppBar()`, `largeTopAppBar()`. |
 | `colors` | `TopAppBarColorsSchema?` | `null` | `topAppBarColors(containerColor, scrolledContainerColor, navigationIconContentColor, titleContentColor, actionIconContentColor, subtitleContentColor)`, applied over the defaults of the bar; a color left out keeps its default. |
 | `containerInsets` | `WindowInsetsSchema?` | `null` (the bar's default) | The bar's own window insets, `containerInsetsStatusBar()` and the like: the background extends under the system area and the content sits below it. Not `style { windowInsets(...) }`, which pads outside the tile. |
@@ -1990,11 +1990,11 @@ Renders a Material 3 `BottomAppBar` with `actions` laid out on the leading side 
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `actions` | `List<TileSchema>` | required | Tiles laid out in a `RowScope` on the leading side. |
+| `actions` | `List<TileSchema>` | required | Tiles laid out in a row on the leading side. Each one can use a horizontal weight and a vertical align. |
 | `floatingActionButton` | tile block? | `null` | Any tile docked at the trailing edge, typically a `FloatingActionButton`. Only the last tile of the block is used. |
 | `containerColor` | `ColorSchema?` | `null` | Color of the bar. |
 | `contentColor` | `ColorSchema?` | `null` (follows `containerColor`) | Color of the bar's content. |
-| `tonalElevation` | `ElevationSchema?` | `null` | Elevation of the bar, `elevation(...)`. |
+| `tonalElevation` | `ElevationSchema?` | `null` | Tints the bar only when its color is the theme's `surface`; it draws no shadow. Built with `elevation(...)`. |
 | `contentPadding` | `PaddingSchema?` | `null` | Padding around the content, `paddingValues(...)`. |
 | `containerInsets` | `WindowInsetsSchema?` | `null` (the bar's default) | The bar's own window insets, `containerInsetsNavigationBar()` and the like: the background extends under the system area. Not `style { windowInsets(...) }`. |
 
@@ -2036,7 +2036,7 @@ FlexibleBottomAppBar {
 }
 ```
 
-**Triggers fired:** none.. The bar itself emits no trigger and is not clickable; wire events on the content
+**Triggers fired:** none. The bar itself emits no trigger and is not clickable; wire events on the content
 tiles instead.
 
 **Notes:** every field below is optional and, when `null`, keeps the Compose default. `containerColor` and `contentColor` color the bar, `contentPadding` pads the content, `horizontalArrangement` places the content tiles along the row, `expandedHeight` is the bar height in dp and `containerInsets` its own window insets.
@@ -2318,7 +2318,7 @@ PermanentNavigationDrawer(
 )
 ```
 
-**Triggers fired:** none..
+**Triggers fired:** none.
 
 **Notes:** `drawerContent` are the tiles drawn inside the drawer sheet, in a column (typically `NavigationDrawerItem` tiles), and `content` the tiles of the screen content next to the drawer, in a column. the drawer is always visible; it has no open state and fires no trigger. `drawerShape`, `drawerContainerColor`, `drawerContentColor` and `drawerTonalElevation` style the `PermanentDrawerSheet`; each left `null` keeps the Compose default of this drawer. 
 
