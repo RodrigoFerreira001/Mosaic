@@ -29,6 +29,7 @@ private fun removeGroupingGuide() = ShowroomPropertyGuide(
     description = "The container whose children are removed. The ids in tileIds are looked up only among its direct children, so the container has to be the parent of the tiles, not an ancestor of them.",
     points = listOf(
         "An id that matches no tile fires onFailure with the exception as data, and logs the error.",
+        "Only containers are targets, the tiles with a single list of children: Row, Column, Box, the lazy lists, Card, Surface and the like. A tile that takes tiles in slots, such as a Popup, a TopAppBar or a ListItem, is not: put a container in the slot and use its id.",
         "A tile with no children list, such as a text, is not an error: nothing is removed and onSuccess still fires.",
     ),
     demo = {
@@ -109,6 +110,7 @@ private fun replaceGroupingGuide() = ShowroomPropertyGuide(
     description = "The container whose children are swapped. All of them are removed and the new tiles are inserted in their place, in one update, so the container itself keeps its id, its style and its position.",
     points = listOf(
         "An id that matches no tile fires onFailure with the exception as data, and logs the error.",
+        "Only containers are targets, the tiles with a single list of children: Row, Column, Box, the lazy lists, Card, Surface and the like. A tile that takes tiles in slots, such as a Popup, a TopAppBar or a ListItem, is not: put a container in the slot and use its id.",
         "A tile with no children list is not an error: nothing changes and onSuccess still fires.",
     ),
     demo = {
@@ -207,6 +209,7 @@ private fun wipeGroupingGuide() = ShowroomPropertyGuide(
     points = listOf(
         "Wiping an empty container is not an error: onSuccess fires again.",
         "An id that matches no tile fires onFailure with the exception as data, and logs the error.",
+        "Only containers are targets, the tiles with a single list of children: Row, Column, Box, the lazy lists, Card, Surface and the like. A tile that takes tiles in slots, such as a Popup, a TopAppBar or a ListItem, is not: put a container in the slot and use its id.",
         "A tile with no children list, such as a text, is not an error: nothing changes and onSuccess still fires.",
     ),
     demo = {

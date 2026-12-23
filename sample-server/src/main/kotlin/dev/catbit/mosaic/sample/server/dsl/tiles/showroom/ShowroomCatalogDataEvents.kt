@@ -674,7 +674,7 @@ private fun eventSetColorMode() = ShowroomCatalogData(
 private fun eventAddTiles() = ShowroomCatalogData(
     category = "Tile management",
     properties = listOf(
-        ShowroomProperty("groupingTileId", "String", "required", "Target container tile."),
+        ShowroomProperty("groupingTileId", "String", "required", "Target container tile. It has to be a container, a tile with a single list of children: Row, Column, Box, FlowRow, FlexBox, Grid, the lazy columns, rows and grids, the pagers and carousels, Card, Surface, Shimmer, SelectionContainer, PullToRefresh, AnimatedTransform, AnimatedVisibility, AdaptiveVisibility, SystemBroadcastListener, Menu and Tooltip (their anchor), FlexibleBottomAppBar and the screen. A tile that takes tiles in slots is not a target: Popup, AnimatedContent, LazyTiles, the other app bars, the navigation drawers and rails, the search bars, the list items, and the badge or avatar of an icon, button, chip or drawer item. Put a container in the slot and use its id."),
         ShowroomProperty("tiles", "List<TileSchema>", "required", "Tiles to insert."),
         ShowroomProperty("position", "InsertionPosition — insertAtStart(), insertAtEnd(), insertBeforeTile(id), insertAfterTile(id), insertAtIndex(i)", "insertAtEnd()", "Where to insert."),
     ),
@@ -713,7 +713,7 @@ private fun eventReloadLazyTiles() = ShowroomCatalogData(
 private fun eventRemoveTiles() = ShowroomCatalogData(
     category = "Tile management",
     properties = listOf(
-        ShowroomProperty("groupingTileId", "String", "required", "Target container tile."),
+        ShowroomProperty("groupingTileId", "String", "required", "Target container tile. It has to be a container, a tile with a single list of children: Row, Column, Box, FlowRow, FlexBox, Grid, the lazy columns, rows and grids, the pagers and carousels, Card, Surface, Shimmer, SelectionContainer, PullToRefresh, AnimatedTransform, AnimatedVisibility, AdaptiveVisibility, SystemBroadcastListener, Menu and Tooltip (their anchor), FlexibleBottomAppBar and the screen. A tile that takes tiles in slots is not a target: Popup, AnimatedContent, LazyTiles, the other app bars, the navigation drawers and rails, the search bars, the list items, and the badge or avatar of an icon, button, chip or drawer item. Put a container in the slot and use its id."),
         ShowroomProperty("tileIds", "List<String>", "required", "Ids to remove."),
     ),
     triggers = "OnSuccess (removal completed, no data forwarded), OnFailure (no grouping tile carries groupingTileId — Throwable as incoming data, logged). A tile with that id that has no children list (a text, a button) is not a failure: nothing changes and OnSuccess fires.",
@@ -723,7 +723,7 @@ private fun eventRemoveTiles() = ShowroomCatalogData(
 private fun eventReplaceTiles() = ShowroomCatalogData(
     category = "Tile management",
     properties = listOf(
-        ShowroomProperty("groupingTileId", "String", "required", "Target container tile."),
+        ShowroomProperty("groupingTileId", "String", "required", "Target container tile. It has to be a container, a tile with a single list of children: Row, Column, Box, FlowRow, FlexBox, Grid, the lazy columns, rows and grids, the pagers and carousels, Card, Surface, Shimmer, SelectionContainer, PullToRefresh, AnimatedTransform, AnimatedVisibility, AdaptiveVisibility, SystemBroadcastListener, Menu and Tooltip (their anchor), FlexibleBottomAppBar and the screen. A tile that takes tiles in slots is not a target: Popup, AnimatedContent, LazyTiles, the other app bars, the navigation drawers and rails, the search bars, the list items, and the badge or avatar of an icon, button, chip or drawer item. Put a container in the slot and use its id."),
         ShowroomProperty("tiles", "List<TileSchema>", "required", "New complete children list."),
     ),
     triggers = "OnSuccess (replaced, no data forwarded), OnFailure (no grouping tile carries groupingTileId — Throwable as incoming data, logged). A tile with that id that has no children list (a text, a button) is not a failure: nothing changes and OnSuccess fires.",
@@ -742,7 +742,7 @@ private fun eventUpdateTiles() = ShowroomCatalogData(
 private fun eventWipeTiles() = ShowroomCatalogData(
     category = "Tile management",
     properties = listOf(
-        ShowroomProperty("groupingTileId", "String", "required", "Container tile to empty."),
+        ShowroomProperty("groupingTileId", "String", "required", "Container tile to empty. It has to be a container, a tile with a single list of children: Row, Column, Box, FlowRow, FlexBox, Grid, the lazy columns, rows and grids, the pagers and carousels, Card, Surface, Shimmer, SelectionContainer, PullToRefresh, AnimatedTransform, AnimatedVisibility, AdaptiveVisibility, SystemBroadcastListener, Menu and Tooltip (their anchor), FlexibleBottomAppBar and the screen. A tile that takes tiles in slots is not a target: Popup, AnimatedContent, LazyTiles, the other app bars, the navigation drawers and rails, the search bars, the list items, and the badge or avatar of an icon, button, chip or drawer item. Put a container in the slot and use its id."),
     ),
     triggers = "OnSuccess (children removed, no data forwarded), OnFailure (no grouping tile carries groupingTileId — Throwable as incoming data, logged). A tile with that id that has no children list (a text, a button) is not a failure: nothing changes and OnSuccess fires.",
     notes = "incomingData not consumed.",

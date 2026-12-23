@@ -1477,7 +1477,7 @@ Appends `tiles` as children of the grouping tile identified by `groupingTileId`,
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `groupingTileId` | `String` | required | Target container tile. |
+| `groupingTileId` | `String` | required | Target container tile. It has to be a container, a tile with a single list of children: `Row`, `Column`, `Box`, `FlowRow`, `FlexBox`, `Grid`, the lazy columns, rows and grids, the pagers and carousels, `Card`, `Surface`, `Shimmer`, `SelectionContainer`, `PullToRefresh`, `AnimatedTransform`, `AnimatedVisibility`, `AdaptiveVisibility`, `SystemBroadcastListener`, `Menu` and `Tooltip` (their anchor), `FlexibleBottomAppBar` and the screen. A tile that takes tiles in slots is not a target: `Popup`, `AnimatedContent`, `LazyTiles`, the other app bars, the navigation drawers and rails, the search bars, the list items, and the badge or avatar of an icon, button, chip or drawer item. Put a container in the slot and use its id. |
 | `tiles` | `List<TileSchema>` | required | Tiles to insert. |
 | `position` | `InsertionPosition` — `insertAtStart()`, `insertAtEnd()`, `insertBeforeTile(id)`, `insertAfterTile(id)`, `insertAtIndex(i)` | `insertAtEnd()` | Where to insert. A reference id that is not a child, or an index past the end, inserts at the end; a negative index inserts at the start. |
 
@@ -1565,7 +1565,7 @@ Removes the children listed in `tileIds` from the grouping tile identified by `g
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `groupingTileId` | `String` | required | Target container tile. |
+| `groupingTileId` | `String` | required | Target container tile. It has to be a container, a tile with a single list of children: `Row`, `Column`, `Box`, `FlowRow`, `FlexBox`, `Grid`, the lazy columns, rows and grids, the pagers and carousels, `Card`, `Surface`, `Shimmer`, `SelectionContainer`, `PullToRefresh`, `AnimatedTransform`, `AnimatedVisibility`, `AdaptiveVisibility`, `SystemBroadcastListener`, `Menu` and `Tooltip` (their anchor), `FlexibleBottomAppBar` and the screen. A tile that takes tiles in slots is not a target: `Popup`, `AnimatedContent`, `LazyTiles`, the other app bars, the navigation drawers and rails, the search bars, the list items, and the badge or avatar of an icon, button, chip or drawer item. Put a container in the slot and use its id. |
 | `tileIds` | `List<String>` | required | Ids to remove. |
 
 **DSL example:**
@@ -1589,7 +1589,7 @@ Swaps the whole children list of the grouping tile identified by `groupingTileId
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `groupingTileId` | `String` | required | Target container tile. |
+| `groupingTileId` | `String` | required | Target container tile. It has to be a container, a tile with a single list of children: `Row`, `Column`, `Box`, `FlowRow`, `FlexBox`, `Grid`, the lazy columns, rows and grids, the pagers and carousels, `Card`, `Surface`, `Shimmer`, `SelectionContainer`, `PullToRefresh`, `AnimatedTransform`, `AnimatedVisibility`, `AdaptiveVisibility`, `SystemBroadcastListener`, `Menu` and `Tooltip` (their anchor), `FlexibleBottomAppBar` and the screen. A tile that takes tiles in slots is not a target: `Popup`, `AnimatedContent`, `LazyTiles`, the other app bars, the navigation drawers and rails, the search bars, the list items, and the badge or avatar of an icon, button, chip or drawer item. Put a container in the slot and use its id. |
 | `tiles` | `List<TileSchema>` | required | New complete children list. |
 
 **DSL example:**
@@ -1639,7 +1639,7 @@ Removes every child of the grouping tile identified by `groupingTileId`, leaving
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `groupingTileId` | `String` | required | Container tile to empty. |
+| `groupingTileId` | `String` | required | Container tile to empty. It has to be a container, a tile with a single list of children: `Row`, `Column`, `Box`, `FlowRow`, `FlexBox`, `Grid`, the lazy columns, rows and grids, the pagers and carousels, `Card`, `Surface`, `Shimmer`, `SelectionContainer`, `PullToRefresh`, `AnimatedTransform`, `AnimatedVisibility`, `AdaptiveVisibility`, `SystemBroadcastListener`, `Menu` and `Tooltip` (their anchor), `FlexibleBottomAppBar` and the screen. A tile that takes tiles in slots is not a target: `Popup`, `AnimatedContent`, `LazyTiles`, the other app bars, the navigation drawers and rails, the search bars, the list items, and the badge or avatar of an icon, button, chip or drawer item. Put a container in the slot and use its id. |
 
 **DSL example:**
 ```kotlin

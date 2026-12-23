@@ -30,7 +30,9 @@ internal class WipeTilesEventBuilder(
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.
  * @param events Child events chained after this one, wired to its triggers (`onSuccess`, `onFailure`).
- * @param groupingTileId Id of the grouping tile to empty.
+ * @param groupingTileId Id of the grouping tile to empty. It has to be a
+ *   container (`Row`, `Column` and the like); for a tile with slots (`Popup`, app bars, drawers), use the id of a
+ *   container put in the slot.
  */
 fun EventSchemaBuilderScope.WipeTiles(
     id: String = randomId(),

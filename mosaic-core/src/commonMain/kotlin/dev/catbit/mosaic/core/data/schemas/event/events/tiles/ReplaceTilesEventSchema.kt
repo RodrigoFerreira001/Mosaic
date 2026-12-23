@@ -14,6 +14,15 @@ import kotlinx.serialization.Serializable
 /**
  * Swaps the whole children list of the grouping tile identified by [groupingTileId] for [tiles].
  *
+ * **Which tiles:** only containers, the tiles with a single list of children: `Row`, `Column`, `Box`,
+ * `FlowRow`, `FlexBox`, `Grid`, the lazy columns, rows and grids, the pagers and carousels, `Card`,
+ * `Surface`, `Shimmer`, `SelectionContainer`, `PullToRefresh`, `AnimatedTransform`, `AnimatedVisibility`,
+ * `AdaptiveVisibility`, `SystemBroadcastListener`, `Menu` and `Tooltip` (their anchor),
+ * `FlexibleBottomAppBar` and the screen. A tile that takes tiles in slots is not a target: `Popup`,
+ * `AnimatedContent`, `LazyTiles`, the other app bars, the navigation drawers and rails, the search bars,
+ * the list items, and the badge or avatar of an icon, button, chip or drawer item. Put a container in
+ * the slot and use its id.
+ *
  * **incomingData consumed:** not used.
  *
  * **Triggers fired:**

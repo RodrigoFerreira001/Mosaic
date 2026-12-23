@@ -101,6 +101,7 @@ private fun addGroupingGuide() = ShowroomPropertyGuide(
         "Any container works: Column, Row, FlowRow, Box, a lazy list.",
     points = listOf(
         "An id that matches no tile fires onFailure with the exception as data, and logs the error. Nothing is inserted.",
+        "Only containers are targets, the tiles with a single list of children: Row, Column, Box, the lazy lists, Card, Surface and the like. A tile that takes tiles in slots, such as a Popup, a TopAppBar or a ListItem, is not: put a container in the slot and use its id.",
         "A tile that exists but has no children, such as a text or a button, is not an error: nothing is inserted and onSuccess still fires, so check the id and the tile type on the server.",
         "Give the container an explicit id in the DSL. A random id changes on every server build and cannot be targeted.",
     ),

@@ -33,7 +33,9 @@ internal class RemoveTilesEventBuilder(
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.
  * @param events Child events chained after this one, wired to its triggers (`onSuccess`, `onFailure`).
- * @param groupingTileId Id of the grouping tile to remove children from.
+ * @param groupingTileId Id of the grouping tile to remove children from. It has to be a
+ *   container (`Row`, `Column` and the like); for a tile with slots (`Popup`, app bars, drawers), use the id of a
+ *   container put in the slot.
  * @param tileIds Ids of the children to remove.
  */
 fun EventSchemaBuilderScope.RemoveTiles(

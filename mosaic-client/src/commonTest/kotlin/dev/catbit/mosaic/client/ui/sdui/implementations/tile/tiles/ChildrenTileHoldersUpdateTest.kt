@@ -1,11 +1,18 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles
 
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.animation.animated_visibility.AnimatedVisibilityTileHolderBuilder
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.animation.animated_transform.AnimatedTransformTileHolderBuilder
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.ui.input.key.type
+import dev.catbit.mosaic.client.test.support.wrapStyle
+import dev.catbit.mosaic.client.ui.sdui.foundation.models.InsertionPosition
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.BuilderScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.UpdateScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.event.EventHolderBuilderManager
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.tile.TileHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.tile.TileHolderBuilder
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.tile.TileHolderBuilderManager
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.flexible_bottom_app_bar.FlexibleBottomAppBarTileHolderBuilder
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.badges.badge.BadgeTileHolderBuilder
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.adaptive_visibility.AdaptiveVisibilityTileHolderBuilder
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.box.BoxTileHolderBuilder
@@ -23,6 +30,7 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.lazy
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.lazy_vertical_grid.LazyVerticalGridTileHolderBuilder
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.lazy_vertical_staggered_grid.LazyVerticalStaggeredGridTileHolderBuilder
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.pager.PagerTileHolderBuilder
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.pull_to_refresh.PullToRefreshTileHolderBuilder
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.row.RowTileHolderBuilder
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.selection_container.SelectionContainerTileHolderBuilder
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.shimmer.ShimmerTileHolderBuilder
@@ -35,6 +43,9 @@ import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.ArrangementSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.GridCellsSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.animation.AnimatedTransformTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.animation.AnimatedVisibilityTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.FlexibleBottomAppBarTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.badges.BadgeTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.AdaptiveVisibilityTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.BoxTileSchema
@@ -52,6 +63,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.LazyRowTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.LazyVerticalGridTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.LazyVerticalStaggeredGridTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.PagerTileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.PullToRefreshTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.RowTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.SelectionContainerTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.ShimmerTileSchema
@@ -61,15 +73,14 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.menu.MenuTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.system.SystemBroadcastListenerTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.tooltip.TooltipTileSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import kotlinx.collections.immutable.persistentListOf
+import org.koin.dsl.koinApplication
 import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import kotlinx.collections.immutable.persistentListOf
-import org.koin.dsl.koinApplication
-import dev.catbit.mosaic.client.test.support.wrapStyle
 
 class ChildrenTileHoldersUpdateTest {
 
@@ -100,7 +111,11 @@ class ChildrenTileHoldersUpdateTest {
         VerticalPagerTileSchema::class to VerticalPagerTileHolderBuilder,
         MenuTileSchema::class to MenuTileHolderBuilder,
         SystemBroadcastListenerTileSchema::class to SystemBroadcastListenerTileHolderBuilder,
-        TooltipTileSchema::class to TooltipTileHolderBuilder
+        TooltipTileSchema::class to TooltipTileHolderBuilder,
+        AnimatedTransformTileSchema::class to AnimatedTransformTileHolderBuilder,
+        AnimatedVisibilityTileSchema::class to AnimatedVisibilityTileHolderBuilder,
+        PullToRefreshTileSchema::class to PullToRefreshTileHolderBuilder,
+        FlexibleBottomAppBarTileSchema::class to FlexibleBottomAppBarTileHolderBuilder
     )
 
     private val builderScope = BuilderScope(
@@ -143,7 +158,11 @@ class ChildrenTileHoldersUpdateTest {
         Case("VerticalPager", { VerticalPagerTileSchema(id = "host", tiles = persistentListOf(it), events = null, style = wrapStyle, searchableTerms = null, visibility = TileSchema.Visibility.VISIBLE) }, { (it as VerticalPagerTileSchema).tiles }),
         Case("Menu", { MenuTileSchema(id = "host", tiles = persistentListOf(it), events = null, style = wrapStyle, searchableTerms = null, visibility = TileSchema.Visibility.VISIBLE, items = persistentListOf(), expanded = false) }, { (it as MenuTileSchema).tiles }),
         Case("SystemBroadcastListener", { SystemBroadcastListenerTileSchema(id = "host", tiles = persistentListOf(it), events = null, style = wrapStyle, searchableTerms = null, visibility = TileSchema.Visibility.VISIBLE) }, { (it as SystemBroadcastListenerTileSchema).tiles }),
-        Case("Tooltip", { TooltipTileSchema(id = "host", tiles = persistentListOf(it), events = null, style = wrapStyle, searchableTerms = null, visibility = TileSchema.Visibility.VISIBLE, text = "t", position = TooltipTileSchema.Position.ABOVE, spacing = null, showCaret = true, maxWidth = null, shape = null, contentColor = null, containerColor = null) }, { (it as TooltipTileSchema).tiles })
+        Case("Tooltip", { TooltipTileSchema(id = "host", tiles = persistentListOf(it), events = null, style = wrapStyle, searchableTerms = null, visibility = TileSchema.Visibility.VISIBLE, text = "t", position = TooltipTileSchema.Position.ABOVE, spacing = null, showCaret = true, maxWidth = null, shape = null, contentColor = null, containerColor = null) }, { (it as TooltipTileSchema).tiles }),
+        Case("AnimatedTransform", { AnimatedTransformTileSchema(id = "host", events = null, style = wrapStyle, searchableTerms = null, visibility = TileSchema.Visibility.VISIBLE, tiles = persistentListOf(it)) }, { (it as AnimatedTransformTileSchema).tiles }),
+        Case("AnimatedVisibility", { AnimatedVisibilityTileSchema(id = "host", events = null, style = wrapStyle, searchableTerms = null, visibility = TileSchema.Visibility.VISIBLE, enter = persistentListOf(), exit = persistentListOf(), tiles = persistentListOf(it)) }, { (it as AnimatedVisibilityTileSchema).tiles }),
+        Case("PullToRefresh", { PullToRefreshTileSchema(id = "host", events = null, style = wrapStyle, searchableTerms = null, visibility = TileSchema.Visibility.VISIBLE, tiles = persistentListOf(it)) }, { (it as PullToRefreshTileSchema).tiles }),
+        Case("FlexibleBottomAppBar", { FlexibleBottomAppBarTileSchema(id = "host", events = null, style = wrapStyle, searchableTerms = null, visibility = TileSchema.Visibility.VISIBLE, content = persistentListOf(it)) }, { (it as FlexibleBottomAppBarTileSchema).content })
     )
 
     @Suppress("UNCHECKED_CAST")
@@ -170,6 +189,31 @@ class ChildrenTileHoldersUpdateTest {
         }
 
         assertTrue(failures.isEmpty(), "Containers whose child update did not reach them:\n" + failures.joinToString("\n"))
+    }
+
+    @Test
+    fun childrenAddedAndRemovedReachTheSchemaReadFromTheirContainer() {
+        fun added(id: String) = holderOf(child().copy(id = id))
+        val failures = cases.mapNotNull { case ->
+            runCatching {
+                val host = holderOf(case.build(child()))
+                fun ids(): List<String> {
+                    host.markAsDirty()
+                    return case.read(host.get()).map { it.id }
+                }
+
+                host.addChild(added("first"), InsertionPosition.Start)
+                host.addChildren(listOf(added("x"), added("y")))
+                assertEquals(listOf("first", "child", "x", "y"), ids(), "after adding")
+                host.removeChild("child")
+                host.removeChildren(listOf("x"))
+                assertEquals(listOf("first", "y"), ids(), "after removing")
+                host.wipeChildren()
+                assertEquals(emptyList(), ids(), "after wiping")
+            }.exceptionOrNull()?.let { "${case.host}: ${it.message ?: it::class.simpleName}" }
+        }
+
+        assertTrue(failures.isEmpty(), "Containers that do not show what is added to or removed from them:\n" + failures.joinToString("\n"))
     }
 
     @Test

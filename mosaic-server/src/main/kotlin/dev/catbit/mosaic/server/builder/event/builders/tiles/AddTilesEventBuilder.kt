@@ -37,7 +37,9 @@ internal class AddTilesEventBuilder(
  *
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.
- * @param groupingTileId Id of the grouping tile (`Column`, `Row`, `LazyColumn`, etc) to append children to.
+ * @param groupingTileId Id of the grouping tile (`Column`, `Row`, `LazyColumn`, etc) to append children to. It has to be a
+ *   container (`Row`, `Column` and the like); for a tile with slots (`Popup`, app bars, drawers), use the id of a
+ *   container put in the slot.
  * @param position Where among the existing children to insert — [insertAtStart], [insertAtEnd], [insertBeforeTile], [insertAfterTile] or [insertAtIndex]. Defaults to the end.
  * @param events Child events chained after this one, wired to its triggers (`onSuccess`, `onFailure`).
  * @param tiles Tiles appended as new children.
