@@ -8,6 +8,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toAlignment
 import dev.catbit.mosaic.client.extensions.toArrangement
@@ -36,7 +37,12 @@ object ButtonGroupTileRenderer : TileRenderer<ButtonGroupTileSchema> {
                 modifier = Modifier
                     .visible(isVisible())
                     .testTag(tileSchema.id)
-                    .styledWith(style),
+                    .styledWith(style)
+                    .layout { measurable, constraints ->
+                        val fits = measurable.maxIntrinsicWidth(constraints.maxHeight) <= constraints.maxWidth
+                        val placeable = measurable.measure(if (fits) constraints else constraints.copy(minWidth = 0))
+                        layout(placeable.width.coerceAtLeast(constraints.minWidth), placeable.height) { placeable.place(0, 0) }
+                    },
                 expandedRatio = expandedRatio ?: ButtonGroupDefaults.ExpandedRatio,
                 horizontalArrangement = arrangement?.toArrangement() ?: ButtonGroupDefaults.HorizontalArrangement,
                 verticalAlignment = verticalAlignment?.toAlignment() ?: Alignment.Top
@@ -59,13 +65,13 @@ object ButtonGroupTileRenderer : TileRenderer<ButtonGroupTileSchema> {
                             checked = checked,
                             label = item.label,
                             onCheckedChange = { isChecked ->
+                                dispatchEvent(ButtonGroupTileEvents.OnItemCheckChanged(item.id, isChecked))
                                 triggerEvent(EventTriggers.onButtonGroupItemClick(item.id))
                                 triggerEvent(
                                     trigger = if (isChecked) EventTriggers.onCheck() else EventTriggers.onUncheck(),
                                     data = item.id
                                 )
                                 triggerEvent(trigger = EventTriggers.onCheckChanged(), data = item.id)
-                                dispatchEvent(ButtonGroupTileEvents.OnItemCheckChanged(item.id, isChecked))
                             },
                             icon = icon,
                             weight = weight,

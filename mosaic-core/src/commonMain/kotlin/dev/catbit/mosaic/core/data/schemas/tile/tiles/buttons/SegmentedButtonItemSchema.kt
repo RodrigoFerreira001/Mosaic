@@ -12,7 +12,7 @@ import kotlinx.serialization.Serializable
  * One segment of a `SingleChoiceSegmentedButtonRow` or `MultiChoiceSegmentedButtonRow`, drawn as a Material 3
  * `SegmentedButton`.
  *
- * [id] is matched against the row's selection and carried by `OnSegmentedButtonItemClick`. [label] is the text and
+ * [id] is matched against the row's selection and carried by `OnSegmentedButtonItemClick`. [label] is the text, optional, and
  * [icon] an icon drawn while the segment is not selected (a check mark replaces it when selected, as Compose does);
  * without an [icon] the default check mark animates in. The [icon] size falls back to the Material 18dp when `null`. [enabled] `false` makes the segment ignore taps and fire
  * nothing; `null` keeps `true`. [colors], [border] and [contentPadding] override the Compose defaults when set.

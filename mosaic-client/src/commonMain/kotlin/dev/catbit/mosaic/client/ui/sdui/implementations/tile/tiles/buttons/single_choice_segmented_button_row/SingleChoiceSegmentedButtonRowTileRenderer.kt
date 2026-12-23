@@ -46,8 +46,8 @@ object SingleChoiceSegmentedButtonRowTileRenderer : TileRenderer<SingleChoiceSeg
                         modifier = Modifier.testTag(itemTestTag(tileId, item.id)),
                         selected = selected,
                         onClick = {
-                            triggerEvent(EventTriggers.onSegmentedButtonItemClick(item.id))
                             dispatchEvent(SingleChoiceSegmentedButtonRowTileEvents.OnSegmentSelected(item.id))
+                            triggerEvent(EventTriggers.onSegmentedButtonItemClick(item.id))
                         },
                         shape = SegmentedButtonDefaults.itemShape(index, items.size),
                         enabled = isEnabled,
@@ -69,7 +69,7 @@ object SingleChoiceSegmentedButtonRowTileRenderer : TileRenderer<SingleChoiceSeg
                                 }
                             }
                         },
-                        label = { item.label?.let { Text(it) } }
+                        label = { Text(item.label.orEmpty()) }
                     )
                 }
             }

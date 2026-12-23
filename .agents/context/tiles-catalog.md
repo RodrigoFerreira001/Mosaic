@@ -323,7 +323,7 @@ of the row.
 | `items` | `List<ButtonGroupItem>` | `required` | Declares the items with `clickableItem` and `toggleableItem`; the ones that do not fit go to the overflow menu. |
 | `expandedRatio` | `Float?` | `null` | How much the pressed item grows; `0f` disables the animation. Defaults to `null`, the Compose default (`0.15f`). |
 | `arrangement` | `ArrangementSchema.Horizontal?` | `null` | Horizontal placement of the items. Defaults to the Compose default. |
-| `verticalAlignment` | `AlignmentSchema.Vertical?` | `null` | Vertical alignment of the items. Defaults to the Compose default (top). |
+| `verticalAlignment` | `AlignmentSchema.Vertical?` | `null` | Vertical alignment of an item shorter than the others. Defaults to the Compose default (top). With a fixed or fill height every item is stretched to it, so it has no effect. |
 
 **Item parameters** (declared inside `items`):
 
@@ -349,7 +349,7 @@ ButtonGroup {
 
 **Test tags:** the tile carries its `id` as `testTag`; its items have no tag (Compose's `clickableItem`/`toggleableItem` take no `modifier`), so a test finds an item by its label.
 
-**Notes:** each `ButtonGroupItem` is a button with a `ButtonGroupItem.label` and an optional icon. An item with `ButtonGroupItem.checked` `null` is clickable (`clickableItem`); one with a `ButtonGroupItem.checked` value is toggleable (`toggleableItem`) and keeps that state in the client, flipping on each tap without a server round trip. `expandedRatio` is how much the pressed item grows (the Compose default `0.15f` when `null`; `0f` disables the animation), `arrangement` places the items horizontally and `verticalAlignment` aligns them vertically (the Compose defaults when `null`).
+**Notes:** each `ButtonGroupItem` is a button with a `ButtonGroupItem.label` and an optional icon. An item with `ButtonGroupItem.checked` `null` is clickable (`clickableItem`); one with a `ButtonGroupItem.checked` value is toggleable (`toggleableItem`) and keeps that state in the client, flipping on each tap without a server round trip. `expandedRatio` is how much the pressed item grows (the Compose default `0.15f` when `null`; `0f` disables the animation), `arrangement` places the items horizontally and `verticalAlignment` aligns vertically an item shorter than the others (the Compose defaults when `null`). With a fixed or fill height every item is stretched to it, so `verticalAlignment` has no effect.
 
 ### `SingleChoiceSegmentedButtonRow`
 
@@ -438,7 +438,7 @@ trailing button that opens a menu of related actions, joined by `SplitButtonLayo
 |---|---|---|---|
 | `text` | `String` | `required` | Label of the leading button. Fires `onClick` when tapped. |
 | `items` | `List<SplitButtonItem>` | `required` | Declares the menu entries with `item`; a tap fires `onSplitButtonItemClick` with the id. |
-| `icon` | `IconSchema?` | `null` | Icon drawn before the label. Defaults to none. |
+| `icon` | `IconSchema?` | `null` | Icon drawn before the label; it takes the room of its own `size`. Without a `size` it gets the one of the button size (the `icon()` helper sets 24). Defaults to none. |
 | `buttonType` | `Type` | `Type.FILLED` | Variant; use `filledSplitButton`, `tonalSplitButton`, `elevatedSplitButton` or `outlinedSplitButton`. Defaults to filled. |
 | `size` | `Size` | `Size.SMALL` | Size; use `extraSmallSplitButton`, `smallSplitButton`, `mediumSplitButton`, `largeSplitButton` or `extraLargeSplitButton`. Defaults to small. |
 | `enabled` | `Boolean?` | `null` | `false` disables both buttons. Defaults to `null`, which is `true`. |
@@ -462,7 +462,7 @@ SplitButton(text = "Save") {
 
 **Triggers fired:** `OnClickEventTrigger` — when the leading button is tapped. `OnSplitButtonItemClickEventTrigger` — when a menu item is tapped, carrying that item's `SplitButtonItem.id`; the menu closes. A disabled item fires nothing.
 
-**Notes:** `text` is the label of the leading button and `icon`, when set, is drawn before it. The trailing button shows an arrow that flips while the menu is open; the menu lists `items`, each with a label and an optional icon. The menu state is kept in the client. `buttonType` picks the variant — `Type.FILLED` (the default), `Type.TONAL`, `Type.ELEVATED` or `Type.OUTLINED` — and `size` the height, shapes and padding set Compose defines for each size (`Size.SMALL` by default). `enabled` `false` disables both buttons (`true` when `null`).
+**Notes:** `text` is the label of the leading button and `icon`, when set, is drawn before it, taking the room of its own size, or of the size Compose defines for the button when it has none. The trailing button shows an arrow that flips while the menu is open; the menu lists `items`, each with a label and an optional icon. The menu state is kept in the client. `buttonType` picks the variant — `Type.FILLED` (the default), `Type.TONAL`, `Type.ELEVATED` or `Type.OUTLINED` — and `size` the height, shapes and padding set Compose defines for each size (`Size.SMALL` by default). `enabled` `false` disables both buttons (`true` when `null`).
 
 ### `FloatingActionButtonMenu`
 
@@ -473,9 +473,9 @@ opens a column of labeled action items.
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `icon` | `IconSchema` | `required` | Icon of the toggle button while the menu is closed. |
+| `icon` | `IconSchema` | `required` | Icon of the toggle button while the menu is closed. Its `color` defaults to the Compose one; its `size` is ignored, because the button animates it. |
 | `items` | `List<FabMenuItem>` | `required` | Declares the menu entries with `item`; a tap fires `onFabMenuItemClick` with the id. |
-| `checkedIcon` | `IconSchema?` | `null` | Icon of the toggle button while open. Defaults to `null`, which is the `close` icon. |
+| `checkedIcon` | `IconSchema?` | `null` | Icon of the toggle button while open. Defaults to `null`, which is the `close` icon. Its `color` and `size` work as those of `icon`. |
 | `expanded` | `Boolean?` | `null` | `true` opens the menu. A tap on the toggle changes it in the client. Defaults to `null`, which is closed. |
 | `itemsAlignment` | `AlignmentSchema.Horizontal?` | `null` | Horizontal alignment of the items. Defaults to `null`, which is the end. |
 | `buttonContainerColor` | `ColorSchema?` | `null` | Toggle button color while closed. Defaults to the Compose color. |
@@ -507,7 +507,7 @@ FloatingActionButtonMenu(
 
 **Triggers fired:** `OnCheckEventTrigger` — when the menu opens. `OnUncheckEventTrigger` — when the menu closes. `OnFabMenuItemClickEventTrigger` — when an item is tapped, carrying that item's `FabMenuItem.id`.
 
-**Notes:** `expanded` `true` opens the menu (closed when `null`). A tap on the toggle button changes it in the client without a server round trip, and a server update of `expanded` replaces it. `icon` is the toggle button icon while closed and `checkedIcon` while open (the Compose `close` icon when `null`). each `FabMenuItem` has a `FabMenuItem.label`, an `FabMenuItem.icon` and optional container and content colors; a tap closes the menu. `itemsAlignment` aligns the items horizontally (end when `null`) and `buttonContainerColor` and `buttonCheckedContainerColor` are the toggle button colors while closed and open (the Compose colors when `null`). `size` is the toggle button size, `Size.DEFAULT` when `null`.
+**Notes:** `expanded` `true` opens the menu (closed when `null`). A tap on the toggle button changes it in the client without a server round trip, and a server update of `expanded` replaces it. `icon` is the toggle button icon while closed and `checkedIcon` while open (the Compose `close` icon when `null`). The color of each defaults to the Compose one; their size is ignored, because the button animates it according to `size`. each `FabMenuItem` has a `FabMenuItem.label`, an `FabMenuItem.icon` and optional container and content colors; a tap closes the menu. `itemsAlignment` aligns the items horizontally (end when `null`) and `buttonContainerColor` and `buttonCheckedContainerColor` are the toggle button colors while closed and open (the Compose colors when `null`). `size` is the toggle button size, `Size.DEFAULT` when `null`.
 
 ## Chips
 

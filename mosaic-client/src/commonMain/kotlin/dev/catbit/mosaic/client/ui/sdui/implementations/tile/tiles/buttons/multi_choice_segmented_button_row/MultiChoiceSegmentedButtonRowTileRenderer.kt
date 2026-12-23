@@ -47,13 +47,13 @@ object MultiChoiceSegmentedButtonRowTileRenderer : TileRenderer<MultiChoiceSegme
                         modifier = Modifier.testTag(itemTestTag(tileId, item.id)),
                         checked = checked,
                         onCheckedChange = { isChecked ->
+                            dispatchEvent(MultiChoiceSegmentedButtonRowTileEvents.OnSegmentCheckChanged(item.id, isChecked))
                             triggerEvent(EventTriggers.onSegmentedButtonItemClick(item.id))
                             triggerEvent(
                                 trigger = if (isChecked) EventTriggers.onCheck() else EventTriggers.onUncheck(),
                                 data = item.id
                             )
                             triggerEvent(trigger = EventTriggers.onCheckChanged(), data = item.id)
-                            dispatchEvent(MultiChoiceSegmentedButtonRowTileEvents.OnSegmentCheckChanged(item.id, isChecked))
                         },
                         shape = SegmentedButtonDefaults.itemShape(index, items.size),
                         enabled = isEnabled,
@@ -75,7 +75,7 @@ object MultiChoiceSegmentedButtonRowTileRenderer : TileRenderer<MultiChoiceSegme
                                 }
                             }
                         },
-                        label = { item.label?.let { Text(it) } }
+                        label = { Text(item.label.orEmpty()) }
                     )
                 }
             }

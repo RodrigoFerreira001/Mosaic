@@ -9,6 +9,7 @@ import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.color.color
+import dev.catbit.mosaic.server.builder.color.themeColorError
 import dev.catbit.mosaic.server.builder.color.themeColorTertiary
 import dev.catbit.mosaic.server.builder.color.themeColorTertiaryContainer
 import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
@@ -81,6 +82,16 @@ object FloatingActionButtonMenuTileDetailBuilder : TileDetailBuilder {
                         style = { size(width = fillHorizontally(), height = fixedVertically(300)) }
                     ) {
                         item(id = "a", label = "First", icon = icon("looks_one"), containerColor = color(themeColorTertiaryContainer()))
+                    }
+                }
+
+                ShowroomNote("icon and checkedIcon keep their own color. Their size is ignored: the button animates it according to size.")
+                ShowroomDemoCard(title = "An error colored icon while closed") {
+                    FloatingActionButtonMenu(
+                        icon = icon("favorite", color = color(themeColorError())),
+                        style = { size(width = fillHorizontally(), height = fixedVertically(240)) }
+                    ) {
+                        item(id = "a", label = "First", icon = icon("looks_one"))
                     }
                 }
 

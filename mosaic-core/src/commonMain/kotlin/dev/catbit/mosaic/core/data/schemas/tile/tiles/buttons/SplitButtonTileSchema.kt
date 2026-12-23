@@ -17,7 +17,8 @@ import kotlinx.serialization.Serializable
  * Renders a Material 3 (expressive, experimental) split button: a leading button with the primary action and a
  * trailing button that opens a menu of related actions, joined by `SplitButtonLayout`.
  *
- * **Content:** [text] is the label of the leading button and [icon], when set, is drawn before it. The trailing button
+ * **Content:** [text] is the label of the leading button and [icon], when set, is drawn before it, taking the room of
+ * its own size, or of the size Compose defines for the button when it has none. The trailing button
  * shows an arrow that flips while the menu is open; the menu lists [items], each with a label and an optional icon.
  * The menu state is kept in the client.
  *

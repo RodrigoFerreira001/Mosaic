@@ -27,8 +27,9 @@ import kotlinx.serialization.Serializable
  * toggleable (`toggleableItem`) and keeps that state in the client, flipping on each tap without a server round trip.
  *
  * **Layout:** [expandedRatio] is how much the pressed item grows (the Compose default `0.15f` when `null`; `0f`
- * disables the animation), [arrangement] places the items horizontally and [verticalAlignment] aligns them
- * vertically (the Compose defaults when `null`).
+ * disables the animation), [arrangement] places the items horizontally and [verticalAlignment] aligns vertically an
+ * item shorter than the others (the Compose defaults when `null`). With a fixed or fill height every item is stretched
+ * to it, so [verticalAlignment] has no effect.
  *
  * **Triggers dispatched:**
  * - `OnButtonGroupItemClickEventTrigger` — when an item is tapped, carrying that item's [ButtonGroupItem.id]; a

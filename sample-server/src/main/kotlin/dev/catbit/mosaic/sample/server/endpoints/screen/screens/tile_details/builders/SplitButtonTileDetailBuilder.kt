@@ -75,6 +75,14 @@ object SplitButtonTileDetailBuilder : TileDetailBuilder {
                     SplitButton(text = "Share", icon = icon("share", size = null), enabled = false) { item(id = "a", label = "Option") }
                 }
 
+                ShowroomNote("Without a size the icon gets the one of the button size. With a size it keeps it, and the label moves to make room.")
+                ShowroomDemoCard(title = "The same button with icon sizes null and 32") {
+                    Column(arrangement = arrangeVerticallySpacedBy(8), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
+                        SplitButton(text = "Share", icon = icon("share", size = null)) { item(id = "a", label = "Option") }
+                        SplitButton(text = "Share", icon = icon("share", size = 32)) { item(id = "a", label = "Option") }
+                    }
+                }
+
                 ShowroomSubheading("Triggers")
                 ShowroomNote("OnClick for the leading button, OnSplitButtonItemClick for a menu item.")
                 ShowroomDemoCard(title = "Menu item shows a snackbar") {

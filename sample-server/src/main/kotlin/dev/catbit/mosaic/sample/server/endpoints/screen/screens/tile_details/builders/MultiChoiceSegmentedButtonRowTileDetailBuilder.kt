@@ -52,6 +52,16 @@ object MultiChoiceSegmentedButtonRowTileDetailBuilder : TileDetailBuilder {
                     }
                 }
 
+                ShowroomSubheading("Segments without a label")
+                ShowroomNote("label is optional. An icon alone is replaced by the check mark while its segment is selected.")
+                ShowroomDemoCard(title = "Icons only") {
+                    MultiChoiceSegmentedButtonRow(checkedItemIds = listOf("list")) {
+                        item(id = "list", icon = icon("view_list", size = null))
+                        item(id = "grid", icon = icon("grid_view", size = null))
+                        item(id = "map", icon = icon("map", size = null))
+                    }
+                }
+
                 ShowroomSubheading("Triggers")
                 ShowroomNote("OnSegmentedButtonItemClick fires on every tap, OnCheck and OnUncheck on the flip.")
                 ShowroomDemoCard(title = "Toggling shows a snackbar") {

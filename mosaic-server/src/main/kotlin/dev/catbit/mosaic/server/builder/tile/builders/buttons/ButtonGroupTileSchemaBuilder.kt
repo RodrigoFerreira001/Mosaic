@@ -45,7 +45,7 @@ internal class ButtonGroupTileSchemaBuilder(
  *
  * @param expandedRatio How much the pressed item grows; `0f` disables the animation. Defaults to `null`, the Compose default (`0.15f`).
  * @param arrangement Horizontal placement of the items. Defaults to the Compose default.
- * @param verticalAlignment Vertical alignment of the items. Defaults to the Compose default (top).
+ * @param verticalAlignment Vertical alignment of an item shorter than the others. Defaults to the Compose default (top). With a fixed or fill height every item is stretched to it, so it has no effect.
  * @param items Declares the items with `clickableItem` and `toggleableItem`; the ones that do not fit go to the overflow menu.
  */
 fun TileSchemaBuilderScope.ButtonGroup(

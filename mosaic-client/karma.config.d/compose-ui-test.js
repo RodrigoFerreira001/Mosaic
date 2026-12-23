@@ -8,7 +8,8 @@ config.proxies["/composeResources/"] = "/absolute" + config.basePath + "/kotlin/
 
 // A Compose UI test runs as one async test: rendering several variants and waiting for the
 // fonts takes longer than Mocha's 2 s default. Matches runComposeUiTest's own 60 s limit.
-config.set({ client: { mocha: { timeout: 60000 } } });
+// Karma hears from the browser only when a test ends, so its own limit (30 s) has to be the longer one.
+config.set({ client: { mocha: { timeout: 60000 } }, browserNoActivityTimeout: 90000 });
 
 // The local database runs SQLite over the origin's private file system, which needs a
 // cross-origin isolated page, the same headers the PWA's service worker adds in production.

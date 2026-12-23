@@ -6,7 +6,10 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.SemanticsActions
@@ -78,6 +81,14 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
     /** The drawables the client has, by the name the server calls them. Set before [show]. */
     var drawables: Map<String, DrawableResource> = emptyMap()
 
+    /** Whether the user is on a keyboard, which can focus what a finger cannot. Set before [show]. */
+    var onKeyboard = false
+
+    private val keyboardMode = object : InputModeManager {
+        override val inputMode = InputMode.Keyboard
+        override fun requestInputMode(inputMode: InputMode) = inputMode == InputMode.Keyboard
+    }
+
     /** Every url a tile asked the platform to open. */
     val openedUrls = mutableListOf<String>()
 
@@ -101,7 +112,7 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
             started = true
             shown.value = next
             setContent {
-                CompositionLocalProvider(LocalDensity provides Density(pixelsPerDp), LocalUriHandler provides uriHandler) {
+                CompositionLocalProvider(LocalDensity provides Density(pixelsPerDp), LocalUriHandler provides uriHandler, LocalInputModeManager provides if (onKeyboard) keyboardMode else LocalInputModeManager.current) {
                     val current = harness
                     key(current) {
                         KoinIsolatedContext(current.screen.application) {

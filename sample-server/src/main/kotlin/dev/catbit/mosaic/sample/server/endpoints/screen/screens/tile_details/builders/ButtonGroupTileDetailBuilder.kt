@@ -10,6 +10,7 @@ import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
 import dev.catbit.mosaic.server.builder.icon.icon
+import dev.catbit.mosaic.server.builder.placement.alignVerticallyToBottom
 import dev.catbit.mosaic.server.builder.placement.alignVerticallyToCenter
 import dev.catbit.mosaic.server.builder.placement.arrangeHorizontallySpacedBy
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
@@ -65,6 +66,27 @@ object ButtonGroupTileDetailBuilder : TileDetailBuilder {
                     ) {
                         clickableItem(id = "one", label = "One", weight = 1f)
                         clickableItem(id = "two", label = "Two", weight = 2f)
+                    }
+                }
+
+                ShowroomNote("verticalAlignment places an item shorter than the others. With a fixed or fill height every item is stretched to it, so it has no effect.")
+                ShowroomDemoCard(title = "The short item sits at the bottom") {
+                    ButtonGroup(verticalAlignment = alignVerticallyToBottom()) {
+                        clickableItem(id = "short", label = "Short")
+                        clickableItem(id = "tall", label = "Tall", icon = icon("star", size = 56))
+                    }
+                }
+
+                ShowroomSubheading("Items that do not fit")
+                ShowroomNote("The last items move into the menu behind the more button, with any width: fixed, fill or wrap.")
+                ShowroomDemoCard(title = "Six items in a row 260 wide") {
+                    ButtonGroup(style = { size(width = fixedHorizontally(260), height = wrapVertically()) }) {
+                        clickableItem(id = "cut", label = "Cut")
+                        clickableItem(id = "copy", label = "Copy")
+                        clickableItem(id = "paste", label = "Paste")
+                        clickableItem(id = "share", label = "Share")
+                        clickableItem(id = "rename", label = "Rename")
+                        clickableItem(id = "delete", label = "Delete")
                     }
                 }
 

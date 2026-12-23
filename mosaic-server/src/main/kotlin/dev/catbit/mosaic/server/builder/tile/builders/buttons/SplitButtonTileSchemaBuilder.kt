@@ -47,7 +47,7 @@ internal class SplitButtonTileSchemaBuilder(
  * related actions.
  *
  * @param text Label of the leading button. Fires `onClick` when tapped.
- * @param icon Icon drawn before the label. Defaults to none.
+ * @param icon Icon drawn before the label; it takes the room of its own `size`. Without a `size` it gets the one of the button size (the `icon()` helper sets 24). Defaults to none.
  * @param buttonType Variant; use [filledSplitButton], [tonalSplitButton], [elevatedSplitButton] or [outlinedSplitButton]. Defaults to filled.
  * @param size Size; use [extraSmallSplitButton], [smallSplitButton], [mediumSplitButton], [largeSplitButton] or [extraLargeSplitButton]. Defaults to small.
  * @param enabled `false` disables both buttons. Defaults to `null`, which is `true`.

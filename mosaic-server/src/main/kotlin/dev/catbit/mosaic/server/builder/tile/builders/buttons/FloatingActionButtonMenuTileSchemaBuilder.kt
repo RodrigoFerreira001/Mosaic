@@ -52,8 +52,8 @@ internal class FloatingActionButtonMenuTileSchemaBuilder(
  * Declares a `FloatingActionButtonMenu` tile: a Material 3 (expressive, experimental) toggle button that opens a menu
  * of labeled action items.
  *
- * @param icon Icon of the toggle button while the menu is closed.
- * @param checkedIcon Icon of the toggle button while open. Defaults to `null`, which is the `close` icon.
+ * @param icon Icon of the toggle button while the menu is closed. Its `color` defaults to the Compose one; its `size` is ignored, because the button animates it.
+ * @param checkedIcon Icon of the toggle button while open. Defaults to `null`, which is the `close` icon. Its `color` and `size` work as those of `icon`.
  * @param expanded `true` opens the menu. A tap on the toggle changes it in the client. Defaults to `null`, which is closed.
  * @param itemsAlignment Horizontal alignment of the items. Defaults to `null`, which is the end.
  * @param buttonContainerColor Toggle button color while closed. Defaults to the Compose color.

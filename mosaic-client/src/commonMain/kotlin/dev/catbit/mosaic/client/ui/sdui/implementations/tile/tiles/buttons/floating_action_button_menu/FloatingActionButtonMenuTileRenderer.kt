@@ -71,6 +71,7 @@ object FloatingActionButtonMenuTileRenderer : TileRenderer<FloatingActionButtonM
                 else -> ToggleFloatingActionButtonDefaults.iconSize()
             }
 
+            val defaultIconColor = ToggleFloatingActionButtonDefaults.iconColor()
             val menuAlignment = itemsAlignment?.toAlignment() ?: Alignment.End
             Box(
                 modifier = Modifier
@@ -106,6 +107,10 @@ object FloatingActionButtonMenuTileRenderer : TileRenderer<FloatingActionButtonM
                             schema = glyph.copy(size = iconSize(checkedProgress).value.toInt()),
                             modifier = Modifier.animateIcon(
                                 checkedProgress = { checkedProgress },
+                                color = ToggleFloatingActionButtonDefaults.iconColor(
+                                    initialColor = icon.color?.toComposeColor() ?: defaultIconColor(0f),
+                                    finalColor = checkedIcon?.color?.toComposeColor() ?: defaultIconColor(1f)
+                                ),
                                 size = iconSize
                             )
                         )

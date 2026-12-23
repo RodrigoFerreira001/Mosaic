@@ -22,7 +22,8 @@ import kotlinx.serialization.Serializable
  *
  * **State:** [expanded] `true` opens the menu (closed when `null`). A tap on the toggle button changes it in the
  * client without a server round trip, and a server update of [expanded] replaces it. [icon] is the toggle button icon
- * while closed and [checkedIcon] while open (the Compose `close` icon when `null`).
+ * while closed and [checkedIcon] while open (the Compose `close` icon when `null`). The color of each defaults to the
+ * Compose one; their size is ignored, because the button animates it according to [size].
  *
  * **Items:** each [FabMenuItem] has a [FabMenuItem.label], an [FabMenuItem.icon] and optional container and content
  * colors; a tap closes the menu. [itemsAlignment] aligns the items horizontally (end when `null`) and

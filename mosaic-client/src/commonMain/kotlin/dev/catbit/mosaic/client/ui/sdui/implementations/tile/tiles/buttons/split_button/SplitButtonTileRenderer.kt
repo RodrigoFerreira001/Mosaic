@@ -54,7 +54,7 @@ object SplitButtonTileRenderer : TileRenderer<SplitButtonTileSchema> {
             val onClick = { triggerEvent(EventTriggers.onClick()) }
             val leadingContent: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
                 icon?.let {
-                    Icon(schema = it.copy(size = it.size ?: leadingIconSize.value.toInt()), modifier = Modifier.size(leadingIconSize))
+                    Icon(schema = it.copy(size = it.size ?: leadingIconSize.value.toInt()))
                     Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(height)))
                 }
                 Text(text, style = ButtonDefaults.textStyleFor(height))
