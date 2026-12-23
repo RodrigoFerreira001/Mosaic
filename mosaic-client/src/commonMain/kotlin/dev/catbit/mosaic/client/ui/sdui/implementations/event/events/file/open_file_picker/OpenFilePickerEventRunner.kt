@@ -9,6 +9,7 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.event.events.file.decode
 import dev.catbit.mosaic.core.data.schemas.event.events.file.FileOutputType
 import dev.catbit.mosaic.core.data.schemas.event.events.file.OpenFilePickerEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.core.extensions.runSafely
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.openFilePicker
 import io.github.vinceglb.filekit.readBytes
@@ -19,7 +20,7 @@ object OpenFilePickerEventRunner : EventRunner<OpenFilePickerEventSchema> {
     @OptIn(ExperimentalEncodingApi::class)
     override suspend fun EventRunningScope.runEvent(event: OpenFilePickerEventSchema) {
         with(event) {
-            try {
+            runSafely(onError = { onTrigger(EventTriggers.onFailure(), it) }) {
                 val pickedFile = FileKit.openFilePicker(
                     type = fileType.toFileKitType(),
                     mode = pickMode.toFileKitMode()
@@ -34,15 +35,10 @@ object OpenFilePickerEventRunner : EventRunner<OpenFilePickerEventSchema> {
                     FileOutputType.PlatformFile -> onTrigger(EventTriggers.onSuccess(), pickedFile)
                     FileOutputType.ArrayOfBytes -> onTrigger(EventTriggers.onSuccess(), pickedFile.readBytes())
                     FileOutputType.FlowOfBytes -> onTrigger(EventTriggers.onSuccess(), pickedFile.asChunkedFlow())
-                    FileOutputType.MapObject ->
-                        runCatching { pickedFile.readBytes().decodeAsJsonMap() }
-                            .onSuccess { map -> onTrigger(EventTriggers.onSuccess(), map) }
-                            .onFailure { onTrigger(EventTriggers.onFailure(), it) }
+                    FileOutputType.MapObject -> onTrigger(EventTriggers.onSuccess(), pickedFile.readBytes().decodeAsJsonMap())
                     FileOutputType.Base64 ->
                         onTrigger(EventTriggers.onSuccess(), Base64.Default.encode(pickedFile.readBytes()))
                 }
-            } catch (e: Throwable) {
-                onTrigger(EventTriggers.onFailure(), e)
             }
         }
     }

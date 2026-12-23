@@ -1142,7 +1142,7 @@ private fun listFilesGuides() = listOf(
     ShowroomPropertyGuide(
         name = "The root and the empty name",
         signature = "\"\" or \"/\"",
-        description = "An empty name or a slash lists the storage root. The root holds only the files the app saved; the local database is kept in a separate folder and never shows up. Deleting the root removes every file the app saved, including those other demos created.",
+        description = "An empty name or a slash lists the storage root. The root holds only the files the app saved; the local database is kept in a separate folder and never shows up. Deleting the root removes the files saved directly in it, including those other demos created; files inside folders stay.",
         demo = {
             editResult("lsr")
             editButtons {

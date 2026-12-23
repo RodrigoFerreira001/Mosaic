@@ -433,7 +433,7 @@ DeleteFiles(trigger = EventTriggers.onClick(), target = multipleFiles(listOf("a.
 
 **Triggers fired:** `OnSuccess` (every deletion completed, no data forwarded), `OnFailure` (at least one deletion failed — fired once, after all were attempted; the first `Throwable` as incoming data, every error logged).
 
-**Notes:** `incomingData` not consumed. With `multipleFiles` every file is attempted even after one fails. A file that does not exist counts as a failure (`NoSuchElementException`). To delete a list only known at runtime (e.g. the result of `ListFiles`), build one `DeleteFiles` per item with `TransformData(applyPerItem = true)` and run them with `ProcessData(processWith = "EVENT_RUNNER")` — see `ListFiles`. Deleting the root (`""` or `/`) deletes every file in the storage but keeps the root. Paths are relative to the storage root `/` and normalised (`\` counts as `/`, `..` never climbs above the root); the app's local database lives in a separate directory that no path reaches.
+**Notes:** `incomingData` not consumed. With `multipleFiles` every file is attempted even after one fails. A file that does not exist counts as a failure (`NoSuchElementException`). To delete a list only known at runtime (e.g. the result of `ListFiles`), build one `DeleteFiles` per item with `TransformData(applyPerItem = true)` and run them with `ProcessData(processWith = "EVENT_RUNNER")` — see `ListFiles`. Deleting the root (`""` or `/`) deletes the files directly inside it and keeps the root; subdirectories and the files inside them stay. Paths are relative to the storage root `/` and normalised (`\` counts as `/`, `..` never climbs above the root); the app's local database lives in a separate directory that no path reaches.
 
 ### `GetFile`
 

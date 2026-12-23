@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.test.support
 
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -23,6 +24,8 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.events.MosaicRuntimeObserver
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
 import dev.catbit.mosaic.client.ui.sdui.foundation.screen.Event
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
+import dev.catbit.mosaic.core.data.schemas.event.events.event.CancelEventsEventSchema
+import dev.catbit.mosaic.core.data.schemas.event.events.event.RunCancellableEventsEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
@@ -78,6 +81,17 @@ class EventHarness(
         val before = finished.value.size
         run(*events, data = data)
         finished.first { done -> done.drop(before).contains(events.last().id) }
+    }
+
+    /**
+     * Runs [event] as a `RunCancellableEvents` job, cancels the job with `CancelEvents` once [reached]
+     * returns, and suspends until [event] has ended. [reached] waits for the point of the run to cancel at.
+     */
+    suspend fun cancelDuring(event: EventSchema, data: Any? = null, reached: suspend () -> Unit) {
+        run(RunCancellableEventsEventSchema("job", EventTriggers.onClick(), persistentListOf(event), "job"), data = data)
+        reached()
+        run(CancelEventsEventSchema("cancelJob", EventTriggers.onClick(), null, "job"))
+        finished.first { event.id in it }
     }
 }
 

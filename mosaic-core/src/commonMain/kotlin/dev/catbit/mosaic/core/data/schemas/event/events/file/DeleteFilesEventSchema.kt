@@ -15,8 +15,8 @@ import kotlinx.serialization.Serializable
  * [DeleteTarget.Multiple] every file is attempted, even after one fails. A file that does not exist counts as
  * a failure (`NoSuchElementException`). Paths are relative to the storage root `/` and normalised
  * (`\` counts as `/`, `.` and empty segments are dropped, `..` never climbs above the root). Deleting the
- * root (`""` or `/`) deletes every file in the storage but keeps the root itself. The app's local
- * database lives in a separate directory and is not affected.
+ * root (`""` or `/`) deletes the files directly inside it and keeps the root itself; subdirectories and
+ * the files inside them stay. The app's local database lives in a separate directory and is not affected.
  *
  * **incomingData consumed:** not used.
  *
