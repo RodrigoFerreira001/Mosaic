@@ -1,16 +1,13 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.event.events.image.get_image_from_gallery
 
-import dev.catbit.mosaic.client.extensions.sniffImageMimeType
-import dev.catbit.mosaic.client.extensions.toCompressionConfig
-import dev.catbit.mosaic.client.extensions.toResizeOptions
+import dev.catbit.mosaic.client.extensions.compressImage
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.EventRunner
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.EventRunningScope
 import dev.catbit.mosaic.core.data.schemas.event.events.image.GetImageFromGalleryEventSchema
+import dev.catbit.mosaic.core.data.schemas.event.events.image.ImageResizeOptions
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.domain.base.IO
-import io.github.aryapreetam.cmpimgcompress.ImageCompressor
-import io.github.aryapreetam.cmpimgcompress.ImageData
-import io.github.aryapreetam.cmpimgcompress.ResizeOptions
+import dev.catbit.mosaic.core.extensions.runSafely
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
@@ -26,7 +23,7 @@ object GetImageFromGalleryEventRunner : EventRunner<GetImageFromGalleryEventSche
     override suspend fun EventRunningScope.runEvent(event: GetImageFromGalleryEventSchema) {
         with(event) {
             withContext(Dispatchers.IO) {
-                try {
+                runSafely(onError = { onTrigger(EventTriggers.onFailure(), it) }) {
                     val pickedFile = FileKit.openFilePicker(
                         type = FileKitType.Image,
                         mode = FileKitMode.Single
@@ -39,13 +36,7 @@ object GetImageFromGalleryEventRunner : EventRunner<GetImageFromGalleryEventSche
 
                     val rawBytes = pickedFile.readBytes()
 
-                    val finalBytes = compression?.toCompressionConfig()?.let { compressionConfig ->
-                        ImageCompressor.compress(
-                            input = ImageData(rawBytes, sniffImageMimeType(rawBytes)),
-                            config = compressionConfig,
-                            resize = resize?.toResizeOptions() ?: ResizeOptions()
-                        ).bytes
-                    } ?: rawBytes
+                    val finalBytes = compression?.let { compressImage(rawBytes, it, resize ?: ImageResizeOptions()) } ?: rawBytes
 
                     val outputData = when (outputType) {
                         GetImageFromGalleryEventSchema.OutputType.ArrayOfBytes -> finalBytes
@@ -53,8 +44,6 @@ object GetImageFromGalleryEventRunner : EventRunner<GetImageFromGalleryEventSche
                     }
 
                     onTrigger(EventTriggers.onSuccess(), outputData)
-                } catch (e: Throwable) {
-                    onTrigger(EventTriggers.onFailure(), e)
                 }
             }
         }

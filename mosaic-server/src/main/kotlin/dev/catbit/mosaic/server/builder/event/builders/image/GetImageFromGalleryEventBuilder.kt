@@ -30,8 +30,8 @@ internal class GetImageFromGalleryEventBuilder(
 /**
  * Opens the platform picker restricted to images and emits the chosen image downstream, on the
  * IO dispatcher. When [compression] is set the bytes are re-encoded to WebP through
- * [byQuality]/[byTargetSize], with [resize] applied in the same pass (the compressor's own
- * defaults are used when [resize] is `null`); when [compression] is `null` the original bytes
+ * [byQuality]/[byTargetSize], with [resize] applied in the same pass (the defaults of
+ * [imageResizeOptions] are used when [resize] is `null`); when [compression] is `null` the original bytes
  * are emitted untouched and [resize] has no effect. Does not consume `incomingData`. Dispatches
  * `onSuccess` (carrying the image, shaped by [outputType]) when an image was picked and
  * processed; `onCancelled` (no data) when the user dismisses the picker without choosing an
@@ -40,7 +40,7 @@ internal class GetImageFromGalleryEventBuilder(
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.
  * @param compression Re-encoding applied to the picked image, built with [byQuality] or [byTargetSize]. Defaults to none (original bytes, [resize] has no effect).
- * @param resize Resize applied alongside [compression], built with [imageResizeOptions]; only takes effect when [compression] is non-null. Defaults to none (compressor's own defaults).
+ * @param resize Resize applied alongside [compression], built with [imageResizeOptions]; only takes effect when [compression] is non-null. Defaults to none (the defaults of [imageResizeOptions]).
  * @param outputType Shape of the image delivered as `incomingData` — [galleryArrayOfBytes] or [galleryBase64]. Defaults to raw bytes.
  * @param events Child events chained after this one, wired to its triggers (`onSuccess`, `onCancelled`, `onFailure`).
  */

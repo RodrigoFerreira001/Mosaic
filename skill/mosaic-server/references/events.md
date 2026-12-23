@@ -544,8 +544,8 @@ Opens the camera through the client's `CameraManager` and emits the captured pho
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `compression` | `CompressionScheme?` | `null` | `byQuality(percent)` or `byTargetSize(kb)` — when set, re-encodes the capture (treated as `image/png`). `null` emits the original bytes untouched. |
-| `resize` | `ImageResizeOptions?` | `null` | `imageResizeOptions(maxLongEdgePx = 2560, downscaleOnly = true, maintainAspectRatio = true)`. Only takes effect alongside a non-null `compression`; default resize options apply when left `null` there. |
+| `compression` | `CompressionScheme?` | `null` | `byQuality(percent)` or `byTargetSize(kb)` — when set, re-encodes the capture to WebP, upright (EXIF orientation applied). `byTargetSize` gives the best quality found that fits in the size, or quality 0 when none fits. `null` emits the original bytes untouched. |
+| `resize` | `ImageResizeOptions?` | `null` | `imageResizeOptions(maxLongEdgePx = 2560, downscaleOnly = true, maintainAspectRatio = true)`. Only takes effect alongside a non-null `compression`; default resize options apply when left `null` there. `maxLongEdgePx = null` keeps the original size. `downscaleOnly = false` enlarges a smaller image to the limit. `maintainAspectRatio = false` applies the limit to each side on its own (with `downscaleOnly = false` too, the result is a square). |
 | `outputType` | `OutputType` (`ArrayOfBytes`/`Base64`) | `pictureArrayOfBytes()` | Shape of the emitted image — `pictureArrayOfBytes()`/`pictureBase64()`. |
 
 **DSL example:**
@@ -559,7 +559,7 @@ TakePicture(
 
 **Triggers fired:** `OnSuccess` (image in the chosen shape as incoming data), `OnCancelled` (camera returned nothing, e.g. user backed out), `OnFailure` (capturing or compressing threw — `Throwable` as incoming data).
 
-**Notes:** `incomingData` not consumed. `resize` is silently a no-op if `compression` is `null`. On the web the camera is a full-screen browser preview; a missing camera or a refused permission fires `OnFailure` with the browser's error, and only the Cancelar button fires `OnCancelled`. `byTargetSize` only approximates the size.
+**Notes:** `incomingData` not consumed. `resize` is silently a no-op if `compression` is `null`. On the web the camera is a full-screen browser preview; a missing camera or a refused permission fires `OnFailure` with the browser's error, and only the Cancelar button fires `OnCancelled`.
 
 ### `GetImageFromGallery`
 
@@ -585,7 +585,7 @@ GetImageFromGallery(
 
 **Triggers fired:** `OnSuccess` (image as incoming data), `OnCancelled` (picker dismissed without a choice), `OnFailure` (reading or compressing threw — `Throwable` as incoming data).
 
-**Notes:** its `OutputType`/compression helpers are separate functions from `TakePicture`'s (`gallery*` vs. `picture*` prefix) even though the underlying types have the same shape — not shared between the two events. `incomingData` not consumed. Without `compression` the picked file is not checked and is emitted as bytes; with it, a file that is not an image ends in `OnFailure`. `byTargetSize` only approximates the size.
+**Notes:** its `OutputType`/compression helpers are separate functions from `TakePicture`'s (`gallery*` vs. `picture*` prefix) even though the underlying types have the same shape — not shared between the two events. `incomingData` not consumed. Without `compression` the picked file is not checked and is emitted as bytes; with it, a file that is not an image ends in `OnFailure`.
 
 ## Menu & popup
 

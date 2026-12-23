@@ -29,9 +29,9 @@ internal class TakePictureEventBuilder(
 
 /**
  * Opens the camera and emits the captured photo downstream, on the IO dispatcher. When
- * [compression] is set the bytes are re-encoded to WebP through [byQuality]/[byTargetSize] (the
- * capture is treated as `image/png`), with [resize] applied in the same pass (the compressor's
- * own defaults are used when [resize] is `null`); when [compression] is `null` the original
+ * [compression] is set the bytes are re-encoded to WebP through [byQuality]/[byTargetSize], with
+ * [resize] applied in the same pass (the defaults of [imageResizeOptions] are used when [resize]
+ * is `null`); when [compression] is `null` the original
  * bytes are emitted untouched and [resize] has no effect. Does not consume `incomingData`.
  * Dispatches `onSuccess` (carrying the image, shaped by [outputType]) when a picture was taken
  * and processed; `onCancelled` (no data) when the camera returns nothing, e.g. the user backs out
@@ -41,7 +41,7 @@ internal class TakePictureEventBuilder(
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.
  * @param compression Re-encoding applied to the captured image, built with [byQuality] or [byTargetSize]. Defaults to none (original bytes, [resize] has no effect).
- * @param resize Resize applied alongside [compression], built with [imageResizeOptions]; only takes effect when [compression] is non-null. Defaults to none (compressor's own defaults).
+ * @param resize Resize applied alongside [compression], built with [imageResizeOptions]; only takes effect when [compression] is non-null. Defaults to none (the defaults of [imageResizeOptions]).
  * @param outputType Shape of the image delivered as `incomingData` — [pictureArrayOfBytes] or [pictureBase64]. Defaults to raw bytes.
  * @param events Child events chained after this one, wired to its triggers (`onSuccess`, `onCancelled`, `onFailure`).
  */

@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalWasmDsl::class)
 @file:Suppress("UnstableApiUsage")
 
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
@@ -94,6 +95,18 @@ kotlin {
         binaries.executable()
     }
 
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    applyDefaultHierarchyTemplate {
+        common {
+            group("skiko") {
+                withJvm()
+                withIosArm64()
+                withIosSimulatorArm64()
+                withWasmJs()
+            }
+        }
+    }
+
     sourceSets {
         commonMain.dependencies {
             // Mosaic core
@@ -152,9 +165,6 @@ kotlin {
             api(libs.filekit.core)
             implementation(libs.filekit.dialogs)
             implementation(libs.filekit.dialogs.compose)
-
-            // CMP Image Compressor
-            implementation(libs.cmp.imgcompress)
         }
 
         androidMain.dependencies {

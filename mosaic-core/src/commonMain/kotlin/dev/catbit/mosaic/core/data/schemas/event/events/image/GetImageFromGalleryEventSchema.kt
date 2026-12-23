@@ -15,7 +15,7 @@ import kotlinx.serialization.Serializable
  * Opens the platform picker restricted to images and emits the chosen image downstream. Runs on
  * the IO dispatcher.
  *
- * When [compression] is set the bytes are re-encoded through the client's `ImageCompressor`, with
+ * When [compression] is set the bytes are re-encoded to WebP, with
  * [resize] applied as part of the same pass (default resize options are used when [resize] is
  * `null`). When [compression] is `null` the original bytes are emitted untouched and [resize] has
  * no effect.
@@ -23,8 +23,7 @@ import kotlinx.serialization.Serializable
  * [outputType] decides the shape handed to the next events: `ArrayOfBytes` or a Base64 `String`.
  *
  * Without [compression] the picked file is not checked and is emitted as bytes; with it, a file
- * that is not an image fails and fires `OnFailureEventTrigger`. A target size set with
- * `ByTargetSize` is approximated, not guaranteed.
+ * that is not an image fails and fires `OnFailureEventTrigger`.
  *
  * **incomingData consumed:** not used.
  *

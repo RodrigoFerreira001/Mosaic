@@ -208,7 +208,7 @@ private fun imageCallouts(source: ImageSource): List<ShowroomCalloutContent> =
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "The incoming data of TakePicture itself is not used."),
     ) else listOf(
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "On the web the picker is the browser's file chooser, filtered by image/*. The incoming data of GetImageFromGallery itself is not used."),
-        ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "Without compression the file is not checked: whatever is chosen is emitted as bytes. With compression, a file that is not an image ends in onFailure (the demos print: kotlin.RuntimeException: The source image could not be decoded)."),
+        ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "Without compression the file is not checked: whatever is chosen is emitted as bytes. With compression, a file that is not an image ends in onFailure (the demos print: kotlin.IllegalArgumentException: Failed to Image::makeFromEncoded)."),
     )
 
 private fun imageGuides(source: ImageSource): List<ShowroomPropertyGuide> {
@@ -217,7 +217,7 @@ private fun imageGuides(source: ImageSource): List<ShowroomPropertyGuide> {
         ShowroomPropertyGuide(
             name = "compression",
             signature = "CompressionScheme? · default null",
-            description = "null emits the original bytes. byQuality(percent) re-encodes at that quality, from 0 to 100. byTargetSize(kb) re-encodes and iterates the quality to approach that size. Each demo sends the result to the sample server, which reports how many bytes arrived. byTargetSize is an approximation: on a noisy 640 by 480 test image of about 895 KB, byTargetSize(20) came back at about 43 KB, byQuality(90) at about 176 KB and byQuality(10) at about 25 KB.",
+            description = "null emits the original bytes. byQuality(percent) re-encodes the image to WebP at that quality, from 0 to 100; values outside are clamped. byTargetSize(kb) looks for the best quality that fits in that size, and uses quality 0, above the limit, when none fits. The result comes upright, with the photo's EXIF orientation applied, and without its metadata. Each demo sends the result to the sample server, which reports how many bytes arrived. With a noisy 640 by 480 test image of 901 KB, byQuality(90) came back at 252 KB, byQuality(10) at 92 KB and byTargetSize(20) at 21 KB: noise that dense does not fit in 20 KB, so that is quality 0.",
             demo = {
                 editResult("img_c")
                 editButtons {
@@ -243,7 +243,7 @@ private fun imageGuides(source: ImageSource): List<ShowroomPropertyGuide> {
         ShowroomPropertyGuide(
             name = "resize",
             signature = "ImageResizeOptions? · default null",
-            description = "Applied in the same pass as compression, with imageResizeOptions(maxLongEdgePx = 2560, downscaleOnly = true, maintainAspectRatio = true). maxLongEdgePx caps the longest edge, and null leaves it unconstrained. downscaleOnly stops a smaller image from being enlarged. maintainAspectRatio keeps the proportions. Without compression, resize has no effect. Seen with that 640 by 480 image: a limit of 100 shrank the result to about 1.8 KB, while null, the default and 4000 all gave the same 126 KB, and downscaleOnly = false with 4000 did not enlarge it. Resize alone left the original 895 KB untouched.",
+            description = "Applied in the same pass as compression, with imageResizeOptions(maxLongEdgePx = 2560, downscaleOnly = true, maintainAspectRatio = true), which are also the options used when resize is null. maxLongEdgePx limits the longest edge, and null keeps the original size. downscaleOnly = false enlarges a smaller image until its longest edge reaches the limit. maintainAspectRatio = false applies the limit to each side on its own, which distorts the image; with downscaleOnly = false too, the result is a square. Without compression, resize has no effect. Seen with that 640 by 480 image at quality 80: 206 KB with the default, null or 4000; 5 KB with 100; 7 KB with 100 and the aspect ratio off; and 2.3 MB enlarged to 4000, which took about 2 seconds in the browser. Resize alone left the original 901 KB untouched.",
             demo = {
                 editResult("img_r")
                 editButtons {
@@ -252,6 +252,7 @@ private fun imageGuides(source: ImageSource): List<ShowroomPropertyGuide> {
                     editButton("maxLongEdgePx = null", tonal = false) { measured(source, "img_r", "maxLongEdgePx = null", byQuality(80f), imageResizeOptions(maxLongEdgePx = null)) }
                     editButton("4000, downscaleOnly", tonal = false) { measured(source, "img_r", "maxLongEdgePx = 4000, downscaleOnly = true", byQuality(80f), imageResizeOptions(maxLongEdgePx = 4000, downscaleOnly = true)) }
                     editButton("4000, upscale allowed", tonal = false) { measured(source, "img_r", "maxLongEdgePx = 4000, downscaleOnly = false", byQuality(80f), imageResizeOptions(maxLongEdgePx = 4000, downscaleOnly = false)) }
+                    editButton("100, aspect ratio off", tonal = false) { measured(source, "img_r", "maxLongEdgePx = 100, maintainAspectRatio = false", byQuality(80f), imageResizeOptions(maxLongEdgePx = 100, maintainAspectRatio = false)) }
                     editButton("Resize without compression", tonal = false) { measured(source, "img_r", "Resize without compression", null, imageResizeOptions(maxLongEdgePx = 100)) }
                     resetPicture("img_r")
                 }
@@ -341,7 +342,7 @@ private fun imageUseCases(source: ImageSource): List<ShowroomUseCase> {
         ),
         ShowroomUseCase(
             title = "Attach a picture under a size cap",
-            scenario = "A form attachment must stay near 50 KB. The picture is compressed to that size, stored in the app and sent to the server as a file.",
+            scenario = "A form attachment should fit in 50 KB. The picture is compressed to the best quality that fits, stored in the app and sent to the server as a file.",
             code = """
                 ${source.event}(
                     trigger = EventTriggers.onClick(),

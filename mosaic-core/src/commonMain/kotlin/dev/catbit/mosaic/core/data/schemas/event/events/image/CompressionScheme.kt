@@ -5,14 +5,14 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Mirrors `io.github.aryapreetam.cmpimgcompress.CompressionConfig` (not `@Serializable` in the
- * library) so it can be used as an [dev.catbit.mosaic.core.data.schemas.event.EventSchema] field.
+ * How an image is re-encoded to WebP. The result comes upright, with the EXIF orientation of the
+ * original already applied, and without its metadata.
  */
 @Immutable
 @Serializable
 sealed interface CompressionScheme {
 
-    /** @property qualityPercent Target compression quality (0-100). */
+    /** @property qualityPercent Encoder quality, from 0 (smallest) to 100 (best); values outside are clamped. */
     @Immutable
     @Serializable
     @SerialName("ByQuality")
@@ -20,7 +20,8 @@ sealed interface CompressionScheme {
         @SerialName("qualityPercent") val qualityPercent: Float
     ) : CompressionScheme
 
-    /** @property targetSizeKb Target output size in KB; the library iterates to approximate it. */
+    /** @property targetSizeKb Size limit in KB (1024 bytes): the image comes in the best quality
+     * found that fits in it, or in quality 0, above the limit, when none fits. */
     @Immutable
     @Serializable
     @SerialName("ByTargetSize")

@@ -27,7 +27,6 @@ kotlinx-datetime = "0.8.0"
 kotlinx-collections-immutable = "0.5.2"
 filekit = "0.16.0"
 webcamCapture = "0.3.12"
-cmpImgcompress = "0.0.3"
 room3 = "3.0.3"
 ksp = "2.3.12"
 kotlinpoet = "2.4.0"
@@ -120,9 +119,6 @@ filekit-dialogs-compose = { module = "io.github.vinceglb:filekit-dialogs-compose
 
 # Webcam Capture (JVM desktop camera access)
 webcam-capture = { module = "com.github.sarxos:webcam-capture", version.ref = "webcamCapture" }
-
-# CMP Image Compressor (cross-platform WebP compression/resize)
-cmp-imgcompress = { module = "io.github.aryapreetam:cmp-imgcompress", version.ref = "cmpImgcompress" }
 
 # Markdown renderer
 markdown-render-core = { module = "com.mikepenz:multiplatform-markdown-renderer", version.ref = "markdown-renderer" }
