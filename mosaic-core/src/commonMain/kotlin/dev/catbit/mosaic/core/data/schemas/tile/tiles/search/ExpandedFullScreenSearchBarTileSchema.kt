@@ -38,12 +38,14 @@ import kotlinx.serialization.Serializable
  *   fires it, with an empty string.
  * - `OnQueryClearedEventTrigger` — when the clear button is pressed, right before the query-changed trigger above.
  * - `OnSearchEventTrigger` — when the IME "Search" action is pressed, with the current [query] as the incoming data.
+ *   The surface stays open: set [expanded] to `false` to close it.
  * - `OnSearchBarExpandEventTrigger` and `OnSearchBarCollapseEventTrigger` — once each time the search bar expands or
  *   collapses, only if an event for it is declared.
  *
  * **Full-screen surface:** [collapsedShape] is the shape of the bar while collapsed (`SearchBarDefaults.inputFieldShape`
  * when `null`); [dismissOnBackPress] and [dismissOnClickOutside] are the matching `DialogProperties` of the expanded
- * surface (`true` when `null`); [dismissOnBackPress] also covers the Escape key on the field.
+ * surface (`true` when `null`); [dismissOnBackPress] also covers the Escape key on the field, and
+ * [dismissOnClickOutside] changes nothing, as the surface covers the screen and no tap is outside it.
  */
 @Immutable
 @Triggers(

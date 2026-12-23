@@ -137,11 +137,11 @@ object SearchBarTileRenderer : TileRenderer<SearchBarTileSchema> {
                 } else null,
                 query = query,
                 onQueryChange = {
+                    dispatchEvent(SearchBarTileEvents.OnQueryChanged(it))
                     triggerEvent(
                         trigger = EventTriggers.onQueryChanged(),
                         data = it
                     )
-                    dispatchEvent(SearchBarTileEvents.OnQueryChanged(it))
                 },
                 onSearch = {
                     setExpanded(false)
@@ -168,9 +168,9 @@ object SearchBarTileRenderer : TileRenderer<SearchBarTileSchema> {
                             IconButton(
                                 modifier = Modifier.handPointer(),
                                 onClick = {
+                                    dispatchEvent(SearchBarTileEvents.OnQueryCleared)
                                     triggerEvent(EventTriggers.onQueryCleared())
                                     triggerEvent(EventTriggers.onQueryChanged(), data = "")
-                                    dispatchEvent(SearchBarTileEvents.OnQueryCleared)
                                 }
                             ) {
                                 Icon(

@@ -70,8 +70,8 @@ object DockedSearchBarTileRenderer : TileRenderer<DockedSearchBarTileSchema> {
                         modifier = Modifier.fillMaxWidth(),
                         query = query,
                         onQueryChange = {
-                            triggerEvent(trigger = EventTriggers.onQueryChanged(), data = it)
                             dispatchEvent(DockedSearchBarTileEvents.OnQueryChanged(it))
+                            triggerEvent(trigger = EventTriggers.onQueryChanged(), data = it)
                         },
                         onSearch = {
                             setExpanded(false)
@@ -84,9 +84,9 @@ object DockedSearchBarTileRenderer : TileRenderer<DockedSearchBarTileSchema> {
                         leadingIcon = leadingIcon?.let { { RenderChild(it) } },
                         trailingIcon = {
                             TrailingSlot(query, clearIconStyle, trailingIcon, enabled ?: true) {
+                                dispatchEvent(DockedSearchBarTileEvents.OnQueryCleared)
                                 triggerEvent(EventTriggers.onQueryCleared())
                                 triggerEvent(EventTriggers.onQueryChanged(), data = "")
-                                dispatchEvent(DockedSearchBarTileEvents.OnQueryCleared)
                             }
                         },
                         colors = colors.inputFieldColors

@@ -627,8 +627,8 @@ private fun panelSearchEditorial(docked: Boolean): ShowroomEditorial {
                 "The pattern is to write the chosen text in the query, collapse the panel and write the result in one patch, so the field and the panel can never disagree."
         } else {
             "ExpandedFullScreenSearchBar is Compose's search bar that takes over the screen: a collapsed bar with its input and, while `expanded`, a surface showing `suggestions` over the whole screen. It is separate from SearchBar and " +
-                "DockedSearchBar. `collapsedShape`, `dismissOnBackPress` and `dismissOnClickOutside` configure how it collapses, and it fires the same triggers as the docked bar, with typing kept in the client.\n\n" +
-                "Because the expanded surface covers the screen, closing it must always be possible: a suggestion click writes the query and collapses the bar in one patch, and Back or an outside tap closes it unless you turned those off."
+                "DockedSearchBar. `collapsedShape` shapes the closed bar, `dismissOnBackPress` says whether Back closes the open one, and it fires the same triggers as the docked bar, with typing kept in the client.\n\n" +
+                "Because the expanded surface covers the screen, closing it must always be possible: a suggestion click writes the query and collapses the bar in one patch, and Back or Escape closes it unless `dismissOnBackPress` is false. A search does not close it."
         },
         use = listOf("A native Material search with an expanded panel.", "Suggestions that fill the query and close the panel.", "A search that runs on the keyboard's search key.", if (docked) "A search where the results stay on the same screen." else "A search that deserves the whole screen."),
         avoid = listOf("A plain filter over a list: SearchBar and `filterChildrenByTerm`.", "A free text input: TextField.", if (docked) "A search that needs the whole screen: ExpandedFullScreenSearchBar." else "A small embedded search: DockedSearchBar.", "A panel that cannot be closed."),
@@ -675,7 +675,7 @@ private fun panelSearchEditorial(docked: Boolean): ShowroomEditorial {
             ShowroomCalloutContent(ShowroomCalloutKind.INFO, "OnQueryChanged fires on every keystroke and on clear with an empty string, OnQueryCleared right before it, and OnSearch on the IME search key. Typing is kept in the client."),
             ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "A suggestion must collapse the panel itself. Patch `expanded` to false together with `query`, or the panel stays open after the choice."),
             ShowroomCalloutContent(ShowroomCalloutKind.TIP, "The clear button, drawn in the `clearIconStyle` glyph, appears once the query has text. Handle OnQueryCleared to restore anything that mirrors the query."),
-            ShowroomCalloutContent(ShowroomCalloutKind.INFO, if (docked) "`expanded` null is false, and `enabled` false disables the input and its clear button." else "`dismissOnBackPress` false keeps the expanded surface on Back and Escape, and `dismissOnClickOutside` false keeps it on outside taps."),
+            ShowroomCalloutContent(ShowroomCalloutKind.INFO, if (docked) "`expanded` null is false, and `enabled` false disables the input and its clear button." else "`dismissOnBackPress` false keeps the expanded surface on Back and Escape. `dismissOnClickOutside` changes nothing, because the surface covers the screen."),
         ),
     )
 }

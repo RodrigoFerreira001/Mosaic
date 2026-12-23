@@ -79,7 +79,7 @@ internal class ExpandedFullScreenSearchBarTileSchemaBuilder(
  * @param enabled `false` disables the input. Defaults to `null`, which is `true`.
  * @param collapsedShape Shape of the collapsed bar. Defaults to `SearchBarDefaults.inputFieldShape`.
  * @param dismissOnBackPress `false` keeps the expanded surface on Back. Defaults to `null`, which is `true`.
- * @param dismissOnClickOutside `false` keeps it on outside taps. Defaults to `null`, which is `true`.
+ * @param dismissOnClickOutside passed to the dialog, but it changes nothing: the expanded surface covers the screen, so no tap is outside it. Defaults to `null`, which is `true`.
  */
 fun TileSchemaBuilderScope.ExpandedFullScreenSearchBar(
     id: String = randomId(),

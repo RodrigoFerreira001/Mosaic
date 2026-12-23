@@ -80,8 +80,8 @@ object ExpandedFullScreenSearchBarTileRenderer : TileRenderer<ExpandedFullScreen
                     .drop(1)
                     .collect { text ->
                         if (text != currentQuery) {
-                            triggerEvent(trigger = EventTriggers.onQueryChanged(), data = text)
                             dispatchEvent(ExpandedFullScreenSearchBarTileEvents.OnQueryChanged(text))
+                            triggerEvent(trigger = EventTriggers.onQueryChanged(), data = text)
                         }
                     }
             }
@@ -133,9 +133,9 @@ object ExpandedFullScreenSearchBarTileRenderer : TileRenderer<ExpandedFullScreen
                     leadingIcon = leadingIcon?.let { { RenderChild(it) } },
                     trailingIcon = {
                         TrailingSlot(query, clearIconStyle, trailingIcon, enabled ?: true) {
+                            dispatchEvent(ExpandedFullScreenSearchBarTileEvents.OnQueryCleared)
                             triggerEvent(EventTriggers.onQueryCleared())
                             triggerEvent(EventTriggers.onQueryChanged(), data = "")
-                            dispatchEvent(ExpandedFullScreenSearchBarTileEvents.OnQueryCleared)
                         }
                     },
                     colors = colors.inputFieldColors

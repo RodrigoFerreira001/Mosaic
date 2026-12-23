@@ -159,13 +159,12 @@ object ExpandedFullScreenSearchBarTileDetailBuilder : TileDetailBuilder {
                     )
                 }
 
-                ShowroomSubheading("collapsedShape, dismissOnBackPress, dismissOnClickOutside")
-                ShowroomDemoCard(title = "A squarer collapsed shape (8dp corners, the default is fully rounded) that stays open on outside taps") {
+                ShowroomSubheading("collapsedShape")
+                ShowroomDemoCard(title = "A squarer collapsed shape (8dp corners, the default is fully rounded)") {
                     ExpandedFullScreenSearchBar(
                         query = "",
                         placeholder = "Search",
                         collapsedShape = roundedCornerShape(8),
-                        dismissOnClickOutside = false,
                         style = { size(width = fillHorizontally(), height = wrapVertically()) },
                         suggestions = {
                             SimpleText(text = "Suggestion", style = { padding(horizontal = 16, vertical = 12) })

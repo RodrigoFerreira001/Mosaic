@@ -37,7 +37,8 @@ import kotlinx.serialization.Serializable
  * - `OnQueryChangedEventTrigger` — on every keystroke, with the new text as the incoming data; pressing clear also
  *   fires it, with an empty string.
  * - `OnQueryClearedEventTrigger` — when the clear button is pressed, right before the query-changed trigger above.
- * - `OnSearchEventTrigger` — when the IME "Search" action is pressed, with the current [query] as the incoming data.
+ * - `OnSearchEventTrigger` — when the IME "Search" action is pressed, with the current [query] as the incoming data;
+ *   it also collapses the panel.
  * - `OnSearchBarExpandEventTrigger` and `OnSearchBarCollapseEventTrigger` — once each time the search bar expands or
  *   collapses, only if an event for it is declared.
  *
