@@ -256,7 +256,11 @@ fun cardColors(
     disabledContentColor = disabledContentColor
 )
 
-/** Builds a [CheckboxColorsSchema] for checkboxes (`CheckboxColors`). A parameter left `null` keeps the Compose default. */
+/**
+ * Builds a [CheckboxColorsSchema] for checkboxes (`CheckboxColors`). A parameter left `null` keeps the Compose default.
+ * Material draws the mark in [checkedCheckmarkColor] even while disabled, so [uncheckedCheckmarkColor] and
+ * [disabledCheckmarkColor] paint nothing.
+ */
 fun checkboxColors(
     checkedCheckmarkColor: ColorSchema? = null,
     uncheckedCheckmarkColor: ColorSchema? = null,

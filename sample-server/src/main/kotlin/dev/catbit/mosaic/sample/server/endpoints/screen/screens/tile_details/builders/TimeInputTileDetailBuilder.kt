@@ -34,7 +34,7 @@ object TimeInputTileDetailBuilder : TileDetailBuilder {
             ),
             variations = {
                 ShowroomSubheading("time")
-                ShowroomNote("ISO HH:mm")
+                ShowroomNote("ISO HH:mm. Anything that is not a time of the day, such as 25:70, shows as midnight.")
                 ShowroomDemoCard(title = "Started at 14:30") {
                     TimeInput(time = "14:30")
                 }
@@ -50,7 +50,7 @@ object TimeInputTileDetailBuilder : TileDetailBuilder {
                 }
 
                 ShowroomSubheading("Triggers")
-                ShowroomNote("OnTimeSelected fires every time the entered time changes.")
+                ShowroomNote("OnTimeSelected fires every time the user changes the time, with the new ISO time as incoming data. A server update of time fires nothing.")
                 ShowroomDemoCard(title = "Typing a time shows a snackbar") {
                     TimeInput(time = "10:00", events = { DisplaySnackbar(trigger = EventTriggers.onTimeSelected(), message = "Time changed") })
                 }

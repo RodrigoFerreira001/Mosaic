@@ -524,7 +524,7 @@ private fun dropdownEditorial() = ShowroomEditorial(
     overview = "DropdownList is an exposed dropdown menu: a read-only field that shows the selected option's label, and a menu with every entry " +
         "of `options`. The field is the Material 3 text field in its filled or outlined form, so it takes the same label, placeholder, " +
         "supporting text and error state, and the menu and its items have their own `menu...` and `item...` parameters. Each option has an " +
-        "id, a label and optional icons, and choosing one fires OnDropdownListItemSelected with that id as incoming data. OnDropdownListOpen and " +
+        "id, a label and optional icons, and choosing one fires OnDropdownListItemSelected for that id: listen with `onDropdownListItemSelected(id)`, one event per option. It carries no incoming data. OnDropdownListOpen and " +
         "OnDropdownListClose fire around it, and selecting and closing happen in the client.\n\n" +
         "It is the control for a long list of mutually exclusive options in a small space, and a form field that can be wrong. The error " +
         "state is the part to design: a required dropdown starts on a placeholder and in error, becomes valid the moment something is chosen, and " +
@@ -724,7 +724,7 @@ private fun dropdownEditorial() = ShowroomEditorial(
     callouts = listOf(
         ShowroomCalloutContent(
             ShowroomCalloutKind.INFO,
-            "The triggers fire in order: OnDropdownListOpen when the anchor is tapped, OnDropdownListItemSelected with the picked id, then " +
+            "The triggers fire in order: OnDropdownListOpen when the anchor is tapped, OnDropdownListItemSelected for the picked id, then " +
                 "OnDropdownListClose, which fires whenever the menu closes, including by tapping outside it."
         ),
         ShowroomCalloutContent(
@@ -1647,7 +1647,7 @@ private fun dateRangePickerEditorial() = ShowroomEditorial(
     callouts = listOf(
         ShowroomCalloutContent(
             ShowroomCalloutKind.INFO,
-            "OnDateRangeSelected fires on every change with a list of the start and the end as ISO dates. The end is null until it is chosen, " +
+            "OnDateRangeSelected fires on every change the user makes, never on a server update, with a list of the start and the end as ISO dates. The end is null until it is chosen, " +
                 "so the first tap fires it with an incomplete range."
         ),
         ShowroomCalloutContent(
@@ -1660,7 +1660,7 @@ private fun dateRangePickerEditorial() = ShowroomEditorial(
         ),
         ShowroomCalloutContent(
             ShowroomCalloutKind.INFO,
-            "`displayMode` starts the picker as a calendar or as text fields, `yearRange` limits the years and `showModeToggle = false` hides " +
+            "`displayMode` starts the picker as a calendar or as text fields, `yearRange` limits the years (one that ends before it starts is ignored) and `showModeToggle = false` hides " +
                 "the switch between them. The tile produces no data entry while no start date is chosen."
         ),
     ),
@@ -1671,9 +1671,9 @@ private const val TIME_INPUT_DEFAULT = "Time: 14:30"
 private fun timeInputEditorial() = ShowroomEditorial(
     summary = "Hour and minute fields to type a time, laid out inline with no dialog and no clock face.",
     overview = "TimeInput draws the typed form of the Material 3 time picker directly in the layout: two fields for hours and minutes, and an AM and " +
-        "PM selector when `is24Hour` is false. `time` is an ISO `HH:mm` string, and it is midnight when it is null or does not parse. " +
-        "Every change of the entered time fires OnTimeSelected with the new `HH:mm` string, so a handler runs while the user types, not " +
-        "once at the end. The input stays in the client, and a server update of `time` replaces it.\n\n" +
+        "PM selector when `is24Hour` is false. `time` is an ISO `HH:mm` string, and it is midnight when it is null or is not a time of the day. " +
+        "Every change the user makes to the time fires OnTimeSelected with the new `HH:mm` string, so a handler runs while the user types, not " +
+        "once at the end. The input stays in the client, and a server update of `time` replaces it without firing anything.\n\n" +
         "It is the control for places where a dialog is too heavy and the user knows the time they want, such as a schedule row. " +
         "Because the trigger fires on every change, a rule is written to be cheap and to speak in both directions: the line says " +
         "whether the time is acceptable now, and a Reset or a preset patches `time` and the line together.",

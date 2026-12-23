@@ -50,7 +50,7 @@ internal class DateRangePickerTileSchemaBuilder(
  * @param startDate Selected start, as an ISO `yyyy-MM-dd` date. Defaults to none.
  * @param endDate Selected end, as an ISO `yyyy-MM-dd` date. Defaults to none.
  * @param displayMode Initial mode, [pickerDateRangePickerMode] or [inputDateRangePickerMode]. Defaults to the calendar.
- * @param yearRange Years that can be chosen, built with [dateRangePickerYearRange]. Defaults to the Compose range.
+ * @param yearRange Years that can be chosen, built with [dateRangePickerYearRange]. Defaults to the Compose range, also used when the end is before the start.
  * @param colors Picker colors, built with `datePickerColors`. Defaults to the Compose colors.
  * @param title Replaces the default title. Defaults to the Compose title.
  * @param headline Replaces the default headline. Defaults to the Compose headline.

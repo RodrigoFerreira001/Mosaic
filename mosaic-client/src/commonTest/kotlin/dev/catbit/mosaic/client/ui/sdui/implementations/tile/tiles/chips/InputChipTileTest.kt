@@ -9,11 +9,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.Interaction
+import dev.catbit.mosaic.client.test.support.RedColor
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.assertSameColor
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.blueColor
 import dev.catbit.mosaic.client.test.support.boundsOf
 import dev.catbit.mosaic.client.test.support.checkListeners
+import dev.catbit.mosaic.client.test.support.eachColorPaintsOnlyItsPart
 import dev.catbit.mosaic.client.test.support.eachInteractionHasItsOwnElevation
 import dev.catbit.mosaic.client.test.support.fixedStyle
 import dev.catbit.mosaic.client.test.support.isDisabledForReal
@@ -135,7 +138,7 @@ class InputChipTileTest : PlatformUiTest() {
 
     @Test
     fun eachColorPaintsOnlyItsPartInItsState() = tileScreenTest {
-        eachColorPaintsOnlyItsPart(ChipState.entries, reds) { state, colors ->
+        eachColorPaintsOnlyItsPart(ChipState.entries, reds, { colorsShown() }, iconsOverContainer) { state, colors ->
             chip(state.selected, leadingIcon = plainIcon, trailingIcon = plainIcon, colors = colors, enabled = state.enabled)
         }
     }

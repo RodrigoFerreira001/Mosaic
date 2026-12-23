@@ -11,8 +11,10 @@ import kotlinx.serialization.Serializable
  * Each property is the parameter of the same name of those factories. A property left `null` keeps
  * the default Compose picks for that component and variant, so setting one color changes only that
  * color. Every color is a [ColorSchema], which accepts hex, RGBA, Material 3 theme roles and theme
- * roles
- * with alpha.
+ * roles with alpha.
+ *
+ * Material draws the mark in [checkedCheckmarkColor] in every state that has one, disabled ones included, so
+ * [uncheckedCheckmarkColor] and [disabledCheckmarkColor] paint nothing.
  */
 @Immutable
 @Serializable

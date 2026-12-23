@@ -11,7 +11,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -31,13 +35,15 @@ object DateRangePickerTileRenderer : TileRenderer<DateRangePickerTileSchema> {
     override fun TileRenderingScope.Render(
         tileSchema: DateRangePickerTileSchema,
     ) {
+        val scope by rememberUpdatedState(this)
+
         with(tileSchema) {
             val startMillis = startDate?.let(::isoDateToEpochMillis)
             val endMillis = endDate?.let(::isoDateToEpochMillis)
             val state = rememberDateRangePickerState(
                 initialSelectedStartDateMillis = startMillis,
                 initialSelectedEndDateMillis = endMillis,
-                yearRange = yearRange?.let { it.start..it.end } ?: DatePickerDefaults.YearRange,
+                yearRange = yearRange?.takeIf { it.start <= it.end }?.let { it.start..it.end } ?: DatePickerDefaults.YearRange,
                 initialDisplayMode = when (displayMode) {
                     DateRangePickerTileSchema.DisplayMode.INPUT -> DisplayMode.Input
                     DateRangePickerTileSchema.DisplayMode.PICKER, null -> DisplayMode.Picker
@@ -46,20 +52,24 @@ object DateRangePickerTileRenderer : TileRenderer<DateRangePickerTileSchema> {
             val resolvedColors = colors.resolve(DatePickerDefaults.colors())
             val dateFormatter = remember { DatePickerDefaults.dateFormatter() }
 
+            var knownSelection by remember { mutableStateOf(state.selectedStartDateMillis to state.selectedEndDateMillis) }
+
             LaunchedEffect(startMillis, endMillis) {
                 if (state.selectedStartDateMillis != startMillis || state.selectedEndDateMillis != endMillis) {
                     state.setSelection(startMillis, endMillis)
                 }
+                knownSelection = state.selectedStartDateMillis to state.selectedEndDateMillis
             }
 
             LaunchedEffect(state) {
                 snapshotFlow { state.selectedStartDateMillis to state.selectedEndDateMillis }
-                    .collect { (start, end) ->
-                        val newStart = start?.let(::epochMillisToIsoDate)
-                        val newEnd = end?.let(::epochMillisToIsoDate)
-                        if (newStart != startDate || newEnd != endDate) {
-                            dispatchEvent(DateRangePickerTileEvents.OnRangeChanged(newStart, newEnd))
-                            triggerEvent(trigger = EventTriggers.onDateRangeSelected(), data = listOf(newStart, newEnd))
+                    .collect { selection ->
+                        if (selection != knownSelection) {
+                            knownSelection = selection
+                            val newStart = selection.first?.let(::epochMillisToIsoDate)
+                            val newEnd = selection.second?.let(::epochMillisToIsoDate)
+                            scope.dispatchEvent(DateRangePickerTileEvents.OnRangeChanged(newStart, newEnd))
+                            scope.triggerEvent(trigger = EventTriggers.onDateRangeSelected(), data = listOf(newStart, newEnd))
                         }
                     }
             }

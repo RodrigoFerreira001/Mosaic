@@ -128,7 +128,7 @@ object DatePickerTileRenderer : TileRenderer<DatePickerTileSchema> {
             if (expanded) {
                 val datePickerState = rememberDatePickerState(
                     initialSelectedDateMillis = selectedDate?.let(::isoDateToEpochMillis),
-                    yearRange = yearRange?.let { it.start..it.end } ?: DatePickerDefaults.YearRange,
+                    yearRange = yearRange?.takeIf { it.start <= it.end }?.let { it.start..it.end } ?: DatePickerDefaults.YearRange,
                     initialDisplayMode = when (displayMode) {
                         DatePickerTileSchema.DisplayMode.INPUT -> DisplayMode.Input
                         DatePickerTileSchema.DisplayMode.PICKER, null -> DisplayMode.Picker

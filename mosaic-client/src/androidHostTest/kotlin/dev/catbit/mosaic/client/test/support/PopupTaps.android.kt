@@ -7,14 +7,19 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 
+/** The window on top is a popup's or, when it is not a `PopupLayout`, a dialog's. */
 @OptIn(ExperimentalTestApi::class)
 actual fun ComposeUiTest.tapOutsidePopup(at: Offset) {
     runOnIdle {
-        val popup = WindowInspector.getGlobalWindowViews().last { it.javaClass.simpleName == "PopupLayout" }
         val now = SystemClock.uptimeMillis()
-        val outside = MotionEvent.obtain(now, now, MotionEvent.ACTION_OUTSIDE, at.x, at.y, 0)
-        popup.dispatchTouchEvent(outside)
-        outside.recycle()
+        val window = WindowInspector.getGlobalWindowViews().last()
+        val tap = if (window.javaClass.simpleName == "PopupLayout") listOf(MotionEvent.ACTION_OUTSIDE)
+        else listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)
+        tap.forEach { action ->
+            val event = MotionEvent.obtain(now, now, action, at.x, at.y, 0)
+            window.dispatchTouchEvent(event)
+            event.recycle()
+        }
     }
     waitForIdle()
 }

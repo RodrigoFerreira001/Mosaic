@@ -116,7 +116,7 @@ internal class DatePickerTileSchemaBuilder(
  * @param pickerTitle Title shown in the picker. Defaults to none (keeps the default title of the display mode).
  * @param pickerHeadline Headline shown in the picker. Defaults to none (keeps the default headline, the selected date).
  * @param pickerShowModeToggle Whether the picker shows the button that switches between the calendar and the text input. Defaults to none (`true`).
- * @param yearRange Years that can be chosen, built with [datePickerYearRange]. Defaults to none (keeps `DatePickerDefaults.YearRange`, 1900 to 2100).
+ * @param yearRange Years that can be chosen, built with [datePickerYearRange]. Defaults to none (keeps `DatePickerDefaults.YearRange`, 1900 to 2100, also used when the end is before the start).
  * @param displayMode Mode the opened picker starts in — [pickerDatePickerMode] or [inputDatePickerMode]. Defaults to none (the calendar).
  */
 fun TileSchemaBuilderScope.DatePicker(

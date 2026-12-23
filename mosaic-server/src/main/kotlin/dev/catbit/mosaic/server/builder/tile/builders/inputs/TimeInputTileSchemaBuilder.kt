@@ -37,7 +37,7 @@ internal class TimeInputTileSchemaBuilder(
 /**
  * Declares a `TimeInput` tile: inline hour and minute fields to type a time.
  *
- * @param time Time shown, as an ISO `HH:mm` string. Defaults to none (midnight).
+ * @param time Time shown, as an ISO `HH:mm` string. Defaults to none (midnight, as is anything that is not a time of the day).
  * @param is24Hour `false` shows the 12-hour form with AM/PM. Defaults to `null`, which is 24-hour.
  * @param colors Colors, built with `timePickerColors`. Defaults to the Compose colors.
  */

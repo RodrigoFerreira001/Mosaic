@@ -15,7 +15,7 @@ import kotlinx.serialization.Serializable
  * Renders an inline Material 3 `TimeInput`: hour and minute text fields to type a time. Unlike the `TimePicker` tile
  * it has no text field anchor and no dialog, and no clock face; the input is part of the layout.
  *
- * **Selection:** [time] is an ISO `HH:mm` time, optional (midnight when `null` or when it does not parse). The user's
+ * **Selection:** [time] is an ISO `HH:mm` time, optional (midnight when `null` or when it is not a time of the day, such as `25:70`). The user's
  * input is kept in the client without a server round trip, and a server update of [time] replaces it. The tile
  * exposes the time under the key a data read asks for.
  *
@@ -23,7 +23,7 @@ import kotlinx.serialization.Serializable
  * is the same schema `TimePicker.pickerColors` uses; left `null` it keeps the Compose default.
  *
  * **Triggers dispatched:**
- * - `OnTimeSelectedEventTrigger` — fired every time the entered time changes, carrying the time as an ISO `HH:mm`
+ * - `OnTimeSelectedEventTrigger` — fired every time the user changes the time, never by a server update, carrying the time as an ISO `HH:mm`
  *   string as incoming data.
  */
 @Immutable

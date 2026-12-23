@@ -26,8 +26,8 @@ import kotlinx.serialization.Serializable
  *
  * **Times are ISO strings.** [selectedTime] is an ISO time (`HH:mm`); the renderer converts it
  * to/from hour + minute for the Compose `TimePickerState`. The dialog is 24-hour and uses the vertical
- * layout unless [is24Hour] and [pickerLayoutType] say otherwise; when [selectedTime] is `null` it opens
- * at `00:00`.
+ * layout unless [is24Hour] and [pickerLayoutType] say otherwise; when [selectedTime] is `null` or not a
+ * time of the day it opens at `00:00`.
  *
  * [iconStyle] picks the glyph style variant — [Style.OUTLINED] (default), [Style.ROUNDED], or
  * [Style.SHARP] — for the field's leading `alarm` icon.

@@ -36,7 +36,7 @@ object DateRangePickerTileDetailBuilder : TileDetailBuilder {
             ),
             variations = {
                 ShowroomSubheading("startDate, endDate")
-                ShowroomNote("Dates are ISO yyyy-MM-dd")
+                ShowroomNote("Dates are ISO yyyy-MM-dd. A selection the calendar cannot show, such as an end before the start, shows as no selection.")
                 ShowroomDemoCard(title = "A preselected week") {
                     DateRangePicker(startDate = "2026-03-02", endDate = "2026-03-08", style = { size(width = fillHorizontally(max = 412), height = fixedVertically(520)) })
                 }
@@ -69,7 +69,7 @@ object DateRangePickerTileDetailBuilder : TileDetailBuilder {
                 }
 
                 ShowroomSubheading("Triggers")
-                ShowroomNote("OnDateRangeSelected carries the start and end as incoming data once both are set.")
+                ShowroomNote("OnDateRangeSelected fires every time the user changes the selection, with the list of start and end as incoming data. The end is null until it is chosen, so the first tap already fires it.")
                 ShowroomDemoCard(title = "Selecting a range shows a snackbar") {
                     DateRangePicker(
                         events = { DisplaySnackbar(trigger = EventTriggers.onDateRangeSelected(), message = "Range selected") },

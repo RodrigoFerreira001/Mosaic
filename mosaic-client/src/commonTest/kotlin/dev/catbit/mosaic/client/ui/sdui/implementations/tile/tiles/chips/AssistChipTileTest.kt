@@ -6,9 +6,12 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithText
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.Interaction
+import dev.catbit.mosaic.client.test.support.RedColor
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.assertSameColor
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.boundsOf
+import dev.catbit.mosaic.client.test.support.eachColorPaintsOnlyItsPart
 import dev.catbit.mosaic.client.test.support.eachInteractionHasItsOwnElevation
 import dev.catbit.mosaic.client.test.support.isDisabledForReal
 import dev.catbit.mosaic.client.test.support.labelStart
@@ -114,7 +117,7 @@ class AssistChipTileTest : PlatformUiTest() {
         )
 
         Variant.entries.forEach { variant ->
-            eachColorPaintsOnlyItsPart(listOf(ChipState.ENABLED, ChipState.DISABLED), reds) { state, colors ->
+            eachColorPaintsOnlyItsPart(listOf(ChipState.ENABLED, ChipState.DISABLED), reds, { colorsShown() }, iconsOverContainer) { state, colors ->
                 chip(variant, leadingIcon = plainIcon, trailingIcon = plainIcon, colors = colors, enabled = state.enabled)
             }
         }

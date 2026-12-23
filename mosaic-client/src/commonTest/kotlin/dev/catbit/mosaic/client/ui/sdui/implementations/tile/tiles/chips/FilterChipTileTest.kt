@@ -7,10 +7,13 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.onNodeWithText
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.Interaction
+import dev.catbit.mosaic.client.test.support.RedColor
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.assertSameColor
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.boundsOf
 import dev.catbit.mosaic.client.test.support.checkListeners
+import dev.catbit.mosaic.client.test.support.eachColorPaintsOnlyItsPart
 import dev.catbit.mosaic.client.test.support.eachInteractionHasItsOwnElevation
 import dev.catbit.mosaic.client.test.support.isDisabledForReal
 import dev.catbit.mosaic.client.test.support.labelStart
@@ -124,14 +127,14 @@ class FilterChipTileTest : PlatformUiTest() {
 
     @Test
     fun eachColorPaintsOnlyItsPartInItsStateOfTheDefaultVariant() = tileScreenTest {
-        eachColorPaintsOnlyItsPart(ChipState.entries, reds) { state, colors ->
+        eachColorPaintsOnlyItsPart(ChipState.entries, reds, { colorsShown() }, iconsOverContainer) { state, colors ->
             chip(selected = state.selected, leadingIcon = plainIcon, trailingIcon = plainIcon, colors = colors, enabled = state.enabled)
         }
     }
 
     @Test
     fun eachColorPaintsOnlyItsPartInItsStateOfTheElevatedVariant() = tileScreenTest {
-        eachColorPaintsOnlyItsPart(ChipState.entries, reds) { state, colors ->
+        eachColorPaintsOnlyItsPart(ChipState.entries, reds, { colorsShown() }, iconsOverContainer) { state, colors ->
             chip(Variant.ELEVATED, selected = state.selected, leadingIcon = plainIcon, trailingIcon = plainIcon, colors = colors, enabled = state.enabled)
         }
     }

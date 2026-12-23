@@ -224,7 +224,7 @@ object DatePickerTileDetailBuilder : TileDetailBuilder {
                 }
 
                 ShowroomSubheading("State — yearRange and displayMode")
-                ShowroomNote("yearRange limits the years that can be chosen, and displayMode starts the opened picker as a text input. The Compose selectableDates predicate is not carried, so every date in the range can be picked.")
+                ShowroomNote("yearRange limits the years that can be chosen (one that ends before it starts is ignored), and displayMode starts the opened picker as a text input. The Compose selectableDates predicate is not carried, so every date in the range can be picked.")
                 ShowroomDemoCard(title = "Years 2020 to 2030, and a picker that starts as a text input") {
                     FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(12), verticalArrangement = arrangeVerticallySpacedBy(8)) {
                         DatePicker(

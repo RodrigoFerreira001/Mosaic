@@ -56,7 +56,7 @@ import kotlinx.serialization.Serializable
  * `false` hides the button that switches between the calendar and the text input; `null` is `true`.
  *
  * **State:** [yearRange] limits the years that can be chosen (`null` keeps `DatePickerDefaults.YearRange`,
- * 1900 to 2100) and [displayMode] picks the mode the opened picker starts in (`null` keeps [DisplayMode.PICKER],
+ * 1900 to 2100, and so does a range whose end is before its start) and [displayMode] picks the mode the opened picker starts in (`null` keeps [DisplayMode.PICKER],
  * the calendar). The Compose `selectableDates` predicate is not carried: it is a function and cannot be
  * serialized.
  *

@@ -7,6 +7,11 @@ import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -26,27 +31,34 @@ object TimeInputTileRenderer : TileRenderer<TimeInputTileSchema> {
     override fun TileRenderingScope.Render(
         tileSchema: TimeInputTileSchema,
     ) {
+        val scope by rememberUpdatedState(this)
+
         with(tileSchema) {
-            val hourMinute = time?.let(::isoTimeToHourMinute)
+            val hourMinute = time?.let(::isoTimeToHourMinute) ?: (0 to 0)
             val state = rememberTimePickerState(
-                initialHour = hourMinute?.first ?: 0,
-                initialMinute = hourMinute?.second ?: 0,
+                initialHour = hourMinute.first,
+                initialMinute = hourMinute.second,
                 is24Hour = is24Hour ?: true
             )
 
+            var knownTime by remember { mutableStateOf(state.hour to state.minute) }
+
             LaunchedEffect(hourMinute) {
-                if (hourMinute != null && (state.hour to state.minute) != hourMinute) {
+                if ((state.hour to state.minute) != hourMinute) {
                     state.hour = hourMinute.first
                     state.minute = hourMinute.second
                 }
+                knownTime = hourMinute
             }
 
             LaunchedEffect(state) {
-                snapshotFlow { hourMinuteToIsoTime(state.hour, state.minute) }
-                    .collect { iso ->
-                        if (iso != time && (time != null || iso != "00:00")) {
-                            dispatchEvent(TimeInputTileEvents.OnTimeChanged(iso))
-                            triggerEvent(trigger = EventTriggers.onTimeSelected(), data = iso)
+                snapshotFlow { state.hour to state.minute }
+                    .collect { entered ->
+                        if (entered != knownTime) {
+                            knownTime = entered
+                            val iso = hourMinuteToIsoTime(entered.first, entered.second)
+                            scope.dispatchEvent(TimeInputTileEvents.OnTimeChanged(iso))
+                            scope.triggerEvent(trigger = EventTriggers.onTimeSelected(), data = iso)
                         }
                     }
             }

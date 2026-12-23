@@ -662,7 +662,7 @@ Renders a bare Material 3 `Checkbox` reflecting `checked` — no label is drawn,
 |---|---|---|---|
 | `checked` | `Boolean` | `false` | Current checked state. |
 | `enabled` | `Boolean` | `true` | Forwarded directly to the underlying composable. |
-| `colors` | `CheckboxColorsSchema?` | `null` | Checkmark, box, border and disabled colors per state — `checkboxColors(...)`. Each color set replaces the matching color of the default colors; the rest keep the default. |
+| `colors` | `CheckboxColorsSchema?` | `null` | Checkmark, box, border and disabled colors per state — `checkboxColors(...)`. Each color set replaces the matching color of the default colors; the rest keep the default. Material draws the mark in `checkedCheckmarkColor` even while disabled: `uncheckedCheckmarkColor` and `disabledCheckmarkColor` paint nothing. |
 
 **DSL example:**
 ```kotlin
@@ -782,7 +782,7 @@ Renders a Material 3 `TriStateCheckbox` in the `state` it names: on (a check mar
 |---|---|---|---|
 | `state` | `ToggleableStateSchema` | `off` | The state drawn — `toggleableOn()`, `toggleableOff()` or `toggleableIndeterminate()`. |
 | `enabled` | `Boolean?` | `null` | `null` keeps the Compose default (enabled); `false` makes it ignore taps and fire nothing. |
-| `colors` | `CheckboxColorsSchema?` | `null` | The same schema `Checkbox` uses — `checkboxColors(...)`. Each color set replaces the matching color of `CheckboxDefaults.colors()`; the rest keep the default. |
+| `colors` | `CheckboxColorsSchema?` | `null` | The same schema `Checkbox` uses — `checkboxColors(...)`, where `uncheckedCheckmarkColor` and `disabledCheckmarkColor` paint nothing. Each color set replaces the matching color of `CheckboxDefaults.colors()`; the rest keep the default. |
 
 **DSL example:**
 ```kotlin
@@ -880,7 +880,7 @@ DropdownList(
 )
 ```
 
-**Triggers fired:** `OnDropdownListOpen` (anchor tapped while closed) → `OnDropdownListItemSelected` (item picked, carries the picked id as incoming data) → `OnDropdownListClose` (always fires whenever the menu closes: after picking an item, tapping the anchor while open, or dismissing by tapping outside).
+**Triggers fired:** `OnDropdownListOpen` (anchor tapped while closed) → `OnDropdownListItemSelected` (item picked; the picked id is part of the trigger, `onDropdownListItemSelected(id)`, and there is no incoming data) → `OnDropdownListClose` (always fires whenever the menu closes: after picking an item, tapping the anchor while open, or dismissing by tapping outside).
 
 **Notes:** selecting an item and closing the menu are both handled client-side, with no round trip needed. When `selectedOptionId` matches none of `options`, the anchor renders empty but the menu still lists every option, so the user can recover by picking one.
 
@@ -912,7 +912,7 @@ Renders a read-only text field that opens a Material 3 `DatePickerDialog` when t
 | `pickerTitle` | `String?` | `null` | Replaces the default title of the picker. `null` keeps the default of the current display mode. |
 | `pickerHeadline` | `String?` | `null` | Replaces the default headline (the selected date). `null` keeps the default. |
 | `pickerShowModeToggle` | `Boolean?` | `null` | `false` hides the button that switches between the calendar and the text input. `null` is `true`. |
-| `yearRange` | `YearRange?` (`start`, `end`) | `null` | Years that can be chosen — `datePickerYearRange(start, end)`. `null` keeps `DatePickerDefaults.YearRange` (1900 to 2100). |
+| `yearRange` | `YearRange?` (`start`, `end`) | `null` | Years that can be chosen — `datePickerYearRange(start, end)`. `null`, or a range whose end is before its start, keeps `DatePickerDefaults.YearRange` (1900 to 2100). |
 | `displayMode` | `DisplayMode?` (`PICKER`/`INPUT`) | `null` | Mode the opened picker starts in — `pickerDatePickerMode()`/`inputDatePickerMode()`. `null` is the calendar. |
 
 **DSL example:**
@@ -942,7 +942,7 @@ Renders a read-only text field that opens a Material 3 `TimePickerDialog` when t
 
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
-| `selectedTime` | `String?` | `null` | Selected time as an ISO string (`HH:mm`); shown empty when `null`. Dialog opens at `00:00` when `null`. |
+| `selectedTime` | `String?` | `null` | Selected time as an ISO string (`HH:mm`); shown empty when `null`. Dialog opens at `00:00` when `null` or not a time of the day. |
 | `enabled` | `Boolean` | `true` | Forwarded to the underlying composable. |
 | `kind` | `Kind` (`FILLED`/`OUTLINED`) | `outlinedTimePicker()` | Field variant. |
 | `confirmLabel` | `String` | required | Label of the dialog's confirm button. |
@@ -1057,9 +1057,9 @@ the `DatePicker` tile it has no text field and no dialog; the picker is part of 
 DateRangePicker(startDate = "2026-03-02", endDate = "2026-03-08", style = { size(width = fillHorizontally(), height = fixedVertically(520)) })
 ```
 
-**Triggers fired:** `OnDateRangeSelectedEventTrigger` — fired every time the selection changes, carrying the list of start and end ISO dates as incoming data (the end `null` while it is not chosen).
+**Triggers fired:** `OnDateRangeSelectedEventTrigger` — fired every time the user changes the selection, never by a server update, carrying the list of start and end ISO dates as incoming data (the end `null` while it is not chosen).
 
-**Notes:** `startDate` and `endDate` are ISO `yyyy-MM-dd` dates and both optional; a date that does not parse is ignored. The user's picks are kept in the client without a server round trip, and a server update of the dates replaces the selection. The tile exposes the selection under the key a data read asks for, as a list of the two dates (the end `null` while it is not chosen), and produces nothing while no start date is chosen. `displayMode` picks the calendar (`DisplayMode.PICKER`, the default) or the text fields (`DisplayMode.INPUT`) as the initial mode; `yearRange` limits the selectable years (the Compose default when `null`); `colors` is the same schema `DatePicker.pickerColors` uses; `title` and `headline` replace the default title and headline text; `showModeToggle` `false` hides the button that switches between calendar and fields (shown when `null`).
+**Notes:** `startDate` and `endDate` are ISO `yyyy-MM-dd` dates and both optional. A selection the calendar cannot show (a date that does not parse or is outside of `yearRange`, an end without a start or before it) shows as no selection, and fires nothing. The user's picks are kept in the client without a server round trip, and a server update of the dates replaces the selection. The tile exposes the selection under the key a data read asks for, as a list of the two dates (the end `null` while it is not chosen), and produces nothing while no start date is chosen. `displayMode` picks the calendar (`DisplayMode.PICKER`, the default) or the text fields (`DisplayMode.INPUT`) as the initial mode; `yearRange` limits the selectable years (the Compose default when `null` or when its end is before its start); `colors` is the same schema `DatePicker.pickerColors` uses; `title` and `headline` replace the default title and headline text; `showModeToggle` `false` hides the button that switches between calendar and fields (shown when `null`).
 
 ### `TimeInput`
 
@@ -1079,9 +1079,9 @@ it has no text field anchor and no dialog, and no clock face; the input is part 
 TimeInput(time = "14:30")
 ```
 
-**Triggers fired:** `OnTimeSelectedEventTrigger` — fired every time the entered time changes, carrying the time as an ISO `HH:mm` string as incoming data.
+**Triggers fired:** `OnTimeSelectedEventTrigger` — fired every time the user changes the time, never by a server update, carrying the time as an ISO `HH:mm` string as incoming data.
 
-**Notes:** `time` is an ISO `HH:mm` time, optional (midnight when `null` or when it does not parse). The user's input is kept in the client without a server round trip, and a server update of `time` replaces it. The tile exposes the time under the key a data read asks for. `is24Hour` `false` shows the 12-hour form with an AM/PM selector (24-hour when `null`) and `colors` is the same schema `TimePicker.pickerColors` uses; left `null` it keeps the Compose default.
+**Notes:** `time` is an ISO `HH:mm` time, optional (midnight when `null` or when it is not a time of the day, such as `25:70`). The user's input is kept in the client without a server round trip, and a server update of `time` replaces it. The tile exposes the time under the key a data read asks for. `is24Hour` `false` shows the 12-hour form with an AM/PM selector (24-hour when `null`) and `colors` is the same schema `TimePicker.pickerColors` uses; left `null` it keeps the Compose default.
 
 ## Images & icons
 

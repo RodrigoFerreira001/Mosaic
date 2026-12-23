@@ -18,7 +18,7 @@ import kotlinx.serialization.Serializable
  *
  * **Value production:** the holder exposes the current value as a number under a caller-chosen key, so `GetData` /
  * `EvaluateData` events can read this slider by its [id].
-
+ *
  * **Range and steps:** [valueRange] is the interval the slider covers and [steps] the number of discrete stops between
  * its two ends (`steps = 4` gives five positions, ends included); `0` is a continuous slider. Left out they keep the
  * Compose defaults, `0` to `1` and `0`. A [valueRange] whose start is not below its end falls back to `0` to `1`, and a
@@ -37,7 +37,8 @@ import kotlinx.serialization.Serializable
  *
  * **Not mapped:** the `thumb` and `track` composable slots, the `SliderState` overload and `interactionSource` are not
  * serializable; see the parity matrix.
- * - [enabled] `null` keeps the Compose default (enabled); `false` makes the slider ignore touch.
+ *
+ * **Enabled:** [enabled] `null` keeps the Compose default (enabled); `false` makes the slider ignore touch.
  */
 @Immutable
 @Triggers(

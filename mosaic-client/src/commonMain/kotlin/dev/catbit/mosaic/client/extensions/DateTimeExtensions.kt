@@ -33,12 +33,13 @@ fun hourMinuteToIsoTime(hour: Int, minute: Int): String =
  * Parses an ISO `HH:mm` string (`TimePicker.selectedTime`) back into an hour/minute pair — the
  * inverse of [hourMinuteToIsoTime].
  *
- * @return the parsed `hour to minute` pair, or `null` if [time] isn't a valid `HH:mm` string.
+ * @return the parsed `hour to minute` pair, or `null` if [time] isn't a valid `HH:mm` string,
+ * an hour past 23 or a minute past 59 included.
  */
 fun isoTimeToHourMinute(time: String): Pair<Int, Int>? {
     val parts = time.split(":")
     if (parts.size != 2) return null
-    val hour = parts[0].toIntOrNull() ?: return null
-    val minute = parts[1].toIntOrNull() ?: return null
+    val hour = parts[0].toIntOrNull()?.takeIf { it in 0..23 } ?: return null
+    val minute = parts[1].toIntOrNull()?.takeIf { it in 0..59 } ?: return null
     return hour to minute
 }

@@ -15,6 +15,7 @@ import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.blueColor
 import dev.catbit.mosaic.client.test.support.checkListeners
 import dev.catbit.mosaic.client.test.support.corner
+import dev.catbit.mosaic.client.test.support.drawnOver
 import dev.catbit.mosaic.client.test.support.label
 import dev.catbit.mosaic.client.test.support.labelStart
 import dev.catbit.mosaic.client.test.support.listener
@@ -32,7 +33,6 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.PaddingSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.RadiusSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
-import kotlin.math.abs
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -50,9 +50,6 @@ enum class ChipState(val enabled: Boolean, val selected: Boolean) {
     ENABLED(true, false), DISABLED(false, false), SELECTED(true, true), DISABLED_SELECTED(false, true)
 }
 
-/** A color set to red: the [parts] it is meant to paint, and the [states] it is meant to paint them in. */
-class RedColor<C>(val name: String, val colors: C, val parts: Set<Part>, val states: Set<ChipState>)
-
 /** An icon without a color of its own, so that it takes the one the chip gives it. */
 val plainIcon = IconSchema(name = "star", size = 24)
 
@@ -60,9 +57,7 @@ val plainIcon = IconSchema(name = "star", size = 24)
 fun TileScreen.colorsShown(): Map<Part, Color> {
     val pixels = pixels()
     val container = pixels.at(2, pixels.height / 2)
-    fun iconIn(columns: IntRange) = columns
-        .flatMap { x -> (4 until pixels.height - 4).map { y -> pixels.at(x, y) } }
-        .maxBy { abs(it.red - container.red) + abs(it.green - container.green) + abs(it.blue - container.blue) }
+    fun iconIn(columns: IntRange) = pixels.drawnOver(container, columns, 4 until pixels.height - 4)
 
     return buildMap {
         put(Part.CONTAINER, container)
@@ -72,28 +67,8 @@ fun TileScreen.colorsShown(): Map<Part, Color> {
     }
 }
 
-/** Checks two colors are the same but for the rounding of blending them. */
-fun assertSameColor(expected: Color, actual: Color, message: String) = assertTrue(
-    abs(expected.red - actual.red) < 0.015f && abs(expected.green - actual.green) < 0.015f && abs(expected.blue - actual.blue) < 0.015f,
-    "$message: expected $expected, was $actual"
-)
-
-/** Checks that each of [reds] paints its parts, in its states, and changes nothing else in any of [states]. */
-suspend fun <C> TileScreen.eachColorPaintsOnlyItsPart(states: List<ChipState>, reds: List<RedColor<C>>, make: (ChipState, C?) -> TileSchema) {
-    states.forEach { state ->
-        show(make(state, null))
-        val default = colorsShown()
-        reds.forEach { red ->
-            show(make(state, red.colors))
-            val shown = colorsShown()
-            val painted = if (state in red.states) red.parts else emptySet()
-            painted.forEach { assertSameColor(redColor, shown.getValue(it), "${red.name} while $state: $it") }
-            // A disabled icon is translucent, so on another container it shows another color.
-            val comparable = if (Part.CONTAINER in painted) setOf(Part.LABEL) else default.keys
-            (comparable - painted).forEach { assertSameColor(default.getValue(it), shown.getValue(it), "${red.name} while $state leaves $it") }
-        }
-    }
-}
+/** The icons of a disabled chip are translucent, so on another container they show another color. */
+val iconsOverContainer = mapOf(Part.CONTAINER to setOf(Part.LEADING, Part.TRAILING))
 
 /** Checks the shape and the border of the chip [make] builds, filled with red and without elevation. */
 suspend fun TileScreen.theShapeAndTheBorderAreItsOwn(name: String, make: (ShapeSchema?, BorderStrokeSchema?) -> TileSchema) {
