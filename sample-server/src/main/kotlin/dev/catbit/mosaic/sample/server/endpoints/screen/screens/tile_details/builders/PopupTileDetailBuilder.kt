@@ -39,9 +39,9 @@ object PopupTileDetailBuilder : TileDetailBuilder {
             kind = ShowroomKind.TILE,
             overview = "A free-form overlay anchored to its content — unlike Menu, popupTiles can be any " +
                     "content, not just a fixed list of items. Use it for tooltips, custom dropdowns/pickers, or " +
-                    "any overlay whose content isn't a simple list (for that, use Menu instead). Like Menu, " +
-                    "expanded is server-controlled; TogglePopup(popupId) is the dedicated event for opening and " +
-                    "closing it.",
+                    "any overlay whose content isn't a simple list (for that, use Menu instead). TogglePopup(popupId) " +
+                    "is the dedicated event for opening and closing it; a tap outside closes it in the client, with no " +
+                    "round trip, and so does going back when it is focusable.",
             code = """
                 Popup(
                     id = "infoPopup",

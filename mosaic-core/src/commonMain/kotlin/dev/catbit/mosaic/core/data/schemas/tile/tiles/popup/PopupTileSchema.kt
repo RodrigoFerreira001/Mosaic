@@ -20,17 +20,18 @@ import kotlinx.serialization.Serializable
  * put the popup fully above/below the anchor with [offsetY] as the gap; `CenterStart` /
  * `CenterEnd` put it fully to the side with [offsetX] as the gap (mirrored under RTL); the
  * corner alignments flush-align the popup's matching edge with the anchor's, with [offsetX] as a
- * plain translation. The final position is clamped to the window, so a popup can never be pushed
+ * plain translation (mirrored under RTL too). The final position is clamped to the window, so a popup can never be pushed
  * off screen.
  *
  * **Dismissal:** [focusable], [dismissOnBackPress] and [dismissOnClickOutside] map onto Compose
  * `PopupProperties`. When a dismissal happens the renderer dispatches a local
- * `PopupTileEvents.OnTogglePopup` and the holder flips [expanded], so closing by gesture needs
- * no server round trip. Opening and closing from the server side is done with
+ * `PopupTileEvents.OnDismissPopup` and the holder sets [expanded] to `false`, so closing by
+ * gesture needs no server round trip. Opening and closing from the server side is done with
  * `TogglePopupEventSchema` pointing at this tile's [id] — typically wired to the anchor's click.
  * With [focusable] `false` a tap on the anchor while the popup is open dismisses it and also
  * reaches the anchor, so that `TogglePopupEventSchema` reopens it; with [focusable] `true` the
- * popup captures the dismissing tap and the anchor only closes it.
+ * popup captures the dismissing tap and the anchor only closes it. Going back reaches only a
+ * focusable popup, so [focusable] `false` also turns [dismissOnBackPress] off.
  *
  * **Triggers dispatched:** none. The tile emits no trigger of its own, so any `events` declared
  * on it are never fired — wire events on the anchor and popup tiles instead.

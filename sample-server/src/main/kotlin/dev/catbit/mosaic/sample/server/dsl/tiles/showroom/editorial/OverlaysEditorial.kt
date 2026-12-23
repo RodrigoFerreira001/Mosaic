@@ -251,6 +251,7 @@ private fun popupEditorial() = ShowroomEditorial(
                     id = "reactions",
                     alignment = alignToTopCenter(),
                     offsetY = 8,
+                    focusable = true,
                     tiles = { Button(text = "React", events = { TogglePopup(trigger = EventTriggers.onClick(), popupId = "reactions") }) },
                     popupTiles = {
                         Row {
@@ -302,6 +303,7 @@ private fun popupEditorial() = ShowroomEditorial(
                 Popup(
                     id = "pw_help",
                     alignment = alignToBottomCenter(),
+                    focusable = true,
                     tiles = { IconButton(icon = icon("info"), events = { TogglePopup(trigger = EventTriggers.onClick(), popupId = "pw_help") }) },
                     popupTiles = {
                         Column {

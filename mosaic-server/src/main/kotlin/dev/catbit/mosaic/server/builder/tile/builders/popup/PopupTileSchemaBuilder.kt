@@ -54,10 +54,11 @@ internal class PopupTileSchemaBuilder(
  * bounds, and [offsetX] / [offsetY] (in dp) are applied on top of that: top/bottom alignments put
  * the popup fully above/below the anchor with [offsetY] as the gap, start/end-center alignments
  * put it fully to the side with [offsetX] as the gap (mirrored under RTL), and corner alignments
- * flush-align the popup's matching edge with the anchor's, with [offsetX] as a plain translation.
+ * flush-align the popup's matching edge with the anchor's, with [offsetX] as a plain translation
+ * (mirrored under RTL too).
  * The final position is clamped to the window, so the popup can never be pushed off screen.
  * [focusable], [dismissOnBackPress] and [dismissOnClickOutside] control how it can be dismissed.
- * A dismissal (back press, tap outside) flips [expanded] locally on the client, with no server
+ * A dismissal (back press, tap outside) sets [expanded] to `false` locally on the client, with no server
  * round trip needed; opening and closing from the server side is done with a `TogglePopup` event
  * pointing at this tile's [id] — typically wired to the anchor's click. [style] and [visibility]
  * apply to the anchor only — the popup renders in its own window, unaffected by them, and its
@@ -74,7 +75,7 @@ internal class PopupTileSchemaBuilder(
  * @param offsetX Horizontal offset applied on top of [alignment], in dp. Defaults to 0.
  * @param offsetY Vertical offset applied on top of [alignment], in dp. Defaults to 0.
  * @param focusable Whether the popup can take focus (e.g. for text input inside it). Defaults to false.
- * @param dismissOnBackPress Whether pressing back dismisses the popup. Defaults to true.
+ * @param dismissOnBackPress Whether pressing back dismisses the popup, which it reaches only when [focusable]. Defaults to true.
  * @param dismissOnClickOutside Whether tapping outside the popup dismisses it. Defaults to true.
  * @param events Events owned by this tile. Never fired, since the tile dispatches no triggers.
  * @param tiles Child tiles forming the anchor the popup is attached to.

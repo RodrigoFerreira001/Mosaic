@@ -59,7 +59,7 @@ object PopupTileRenderer : TileRenderer<PopupTileSchema> {
 
                     Popup(
                         popupPositionProvider = positionProvider,
-                        onDismissRequest = { dispatchEvent(PopupTileEvents.OnTogglePopup) },
+                        onDismissRequest = { dispatchEvent(PopupTileEvents.OnDismissPopup) },
                         properties = PopupProperties(
                             focusable = focusable,
                             dismissOnBackPress = dismissOnBackPress,
@@ -83,7 +83,7 @@ object PopupTileRenderer : TileRenderer<PopupTileSchema> {
      * - Corners flush-align the popup's matching edge with the anchor's edge (e.g. `BottomEnd`
      *   hangs below the anchor with its right edge lined up with the anchor's right edge, like a
      *   typical dropdown menu), and [IntOffset.x] is a plain translation from that flush position
-     *   — positive shifts right, negative shifts left. This lets a corner popup anchored near a
+     *   — positive shifts right, negative shifts left (the other way around in RTL). This lets a corner popup anchored near a
      *   screen edge be nudged back on-screen with a negative offset.
      * - `CenterStart`/`CenterEnd` render fully outside the anchor to the left/right (mirrored for
      *   RTL), with [IntOffset.x] as a positive gap from the anchor.

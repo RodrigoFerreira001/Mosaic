@@ -29,6 +29,10 @@ class PopupTileHolder(
             is PopupTileEvents.OnTogglePopup -> {
                 tile = tile.copy(expanded = !tile.expanded)
             }
+
+            is PopupTileEvents.OnDismissPopup -> {
+                tile = tile.copy(expanded = false)
+            }
         }
     }
 }
