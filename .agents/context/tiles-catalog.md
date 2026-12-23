@@ -2957,9 +2957,9 @@ Wraps `tiles` in a Material 3 `TooltipBox` showing a `PlainTooltip` with `text`.
 | `containerColor` | `ColorSchema?` | `null` | Overrides the tooltip surface color. |
 | `tonalElevation` | `ElevationSchema?` | `null` (0dp) | Tonal elevation of the tooltip surface, `elevation(...)`. |
 | `shadowElevation` | `ElevationSchema?` | `null` (0dp) | Shadow elevation of the tooltip surface, `elevation(...)`. |
-| `focusable` | `Boolean?` | `null` (`false`) | `true` makes the tooltip consume touch while shown and move accessibility focus into it. |
+| `focusable` | `Boolean?` | `null` (`false`) | `true` makes the tooltip consume touch while shown and move accessibility focus into it. Android only: Material ignores it on the other platforms. |
 | `enableUserInput` | `Boolean?` | `null` (`true`) | `false` stops a long press, hover or keyboard focus on the anchor from showing the tooltip. |
-| `hasAction` | `Boolean?` | `null` (`false`) | Tells Material the tooltip contains an action, which forces it focusable for assistive technology. |
+| `hasAction` | `Boolean?` | `null` (`false`) | Tells Material the tooltip contains an action, which forces it focusable for assistive technology. Android only, like `focusable`. |
 
 **DSL example:**
 ```kotlin
@@ -2968,6 +2968,6 @@ Tooltip(text = "Copies the invite link", position = tooltipPositionBelow()) {
 }
 ```
 
-**Triggers fired:** `OnTooltipDismiss` — when the user taps outside the shown tooltip, which dismisses it, and only if an event for it is declared (a tooltip that goes away on its own does not fire it). Other `events` declared on this tile are never fired — wire events on the wrapped tiles.
+**Triggers fired:** `OnTooltipDismiss` — when the user taps outside the shown tooltip, which dismisses it, and only if an event for it is declared (a tooltip that goes away on its own, a moment after a long press or when the pointer leaves, does not fire it). Other `events` declared on this tile are never fired — wire events on the wrapped tiles.
 
 **Notes:** `style`/`visibility` apply to the `TooltipBox` (the anchor), not to the tooltip surface — that's controlled by `shape`/`contentColor`/`containerColor` above. Only plain tooltips are supported, no rich variant with a title/actions.

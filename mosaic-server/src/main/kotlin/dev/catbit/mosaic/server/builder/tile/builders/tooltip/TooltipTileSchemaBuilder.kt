@@ -102,9 +102,9 @@ internal class TooltipTileSchemaBuilder(
  * @param containerColor Background color of the tooltip surface. Defaults to none (Material default).
  * @param tonalElevation Tonal elevation of the tooltip surface built with `elevation(...)`. Defaults to none (0dp).
  * @param shadowElevation Shadow elevation of the tooltip surface built with `elevation(...)`. Defaults to none (0dp).
- * @param focusable Whether the tooltip consumes touch while shown and takes accessibility focus. Defaults to `null`, which is `false`.
+ * @param focusable Whether the tooltip consumes touch while shown and takes accessibility focus. Android only. Defaults to `null`, which is `false`.
  * @param enableUserInput Whether a long press, hover or keyboard focus on the anchor shows the tooltip. Defaults to `null`, which is `true`.
- * @param hasAction Whether the tooltip contains an action, which forces it focusable for assistive technology. Defaults to `null`, which is `false`.
+ * @param hasAction Whether the tooltip contains an action, which forces it focusable for assistive technology. Android only. Defaults to `null`, which is `false`.
  * @param events Events owned by this tile, wired to its trigger (`onTooltipDismiss`).
  * @param tiles Child tiles forming the anchor the tooltip is attached to.
  */

@@ -29,12 +29,13 @@ import kotlinx.serialization.Serializable
  * **Input behavior:** [enableUserInput] `false` stops a long press, a hover or a keyboard focus on the anchor from
  * showing the tooltip (`true` when `null`). [focusable] `true` makes the tooltip consume touch while shown and move
  * accessibility focus into it (`false` when `null`), and [hasAction] tells Material that the tooltip contains an
- * action, which forces it focusable for assistive technology (`false` when `null`).
+ * action, which forces it focusable for assistive technology (`false` when `null`). Material applies both only on
+ * Android; on the other platforms the tooltip never takes the input.
  *
  * **Triggers dispatched:**
  * - `OnTooltipDismissEventTrigger` — fired when the user taps outside the tooltip while it is shown, which dismisses
- *   it, and only if an event for it is declared. A tooltip that goes away on its own, for example when its anchor
- *   is no longer pressed, does not fire it.
+ *   it, and only if an event for it is declared. A tooltip that goes away on its own, a moment after a long
+ *   press or when the pointer leaves the anchor, does not fire it.
  *
  * Any other `events` declared on the tile are never fired — wire events on the wrapped tiles instead.
  *

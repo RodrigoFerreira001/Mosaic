@@ -1466,11 +1466,11 @@ private fun tileTooltip() = ShowroomCatalogData(
         ShowroomProperty("containerColor", "ColorSchema?", "null", "Overrides the tooltip surface color."),
         ShowroomProperty("tonalElevation", "ElevationSchema?", "null (0dp)", "Tonal elevation of the tooltip surface, elevation(...)."),
         ShowroomProperty("shadowElevation", "ElevationSchema?", "null (0dp)", "Shadow elevation of the tooltip surface, elevation(...)."),
-        ShowroomProperty("focusable", "Boolean?", "null (false)", "true makes the tooltip consume touch while shown and move accessibility focus into it."),
+        ShowroomProperty("focusable", "Boolean?", "null (false)", "true makes the tooltip consume touch while shown and move accessibility focus into it. Android only: Material ignores it on the other platforms."),
         ShowroomProperty("enableUserInput", "Boolean?", "null (true)", "false stops a long press, hover or keyboard focus on the anchor from showing the tooltip."),
-        ShowroomProperty("hasAction", "Boolean?", "null (false)", "Tells Material the tooltip contains an action, which forces it focusable for assistive technology."),
+        ShowroomProperty("hasAction", "Boolean?", "null (false)", "Tells Material the tooltip contains an action, which forces it focusable for assistive technology. Android only, like focusable."),
     ),
-    triggers = "OnTooltipDismiss — when the user taps outside the shown tooltip, which dismisses it, and only if an event for it is declared (a tooltip that goes away on its own does not fire it). Other events declared on this tile are never fired — wire events on the wrapped tiles.",
+    triggers = "OnTooltipDismiss — when the user taps outside the shown tooltip, which dismisses it, and only if an event for it is declared (a tooltip that goes away on its own, a moment after a long press or when the pointer leaves, does not fire it). Other events declared on this tile are never fired — wire events on the wrapped tiles.",
     notes = "style/visibility apply to the TooltipBox (the anchor), not to the tooltip surface — that's controlled by shape/contentColor/containerColor above. Only plain tooltips are supported, no rich variant with a title/actions.",
 )
 

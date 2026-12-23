@@ -78,7 +78,7 @@ object TooltipTileDetailBuilder : TileDetailBuilder {
                 }
 
                 ShowroomSubheading("enableUserInput, focusable, hasAction")
-                ShowroomDemoCard(title = "enableUserInput = false keeps a hover or long press from showing the tooltip; focusable and hasAction describe an actionable tooltip to assistive technology") {
+                ShowroomDemoCard(title = "enableUserInput = false keeps a hover or long press from showing the tooltip; focusable and hasAction, which only Android applies, describe an actionable tooltip to assistive technology") {
                     FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(12), verticalArrangement = arrangeVerticallySpacedBy(8), itemVerticalAlignment = alignVerticallyToCenter()) {
                         Tooltip(text = "You will not see this", enableUserInput = false) {
                             IconButton(icon = icon("visibility_off"))
