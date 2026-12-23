@@ -1350,7 +1350,7 @@ private fun tileMenu() = ShowroomCatalogData(
         ShowroomProperty("expanded", "Boolean", "false", "Whether the menu is currently open."),
         ShowroomProperty("offsetX", "Int?", "null", "Horizontal offset of the dropdown from its anchor, dp."),
         ShowroomProperty("offsetY", "Int?", "null", "Vertical offset of the dropdown from its anchor, dp."),
-        ShowroomProperty("focusable, dismissOnBackPress, dismissOnClickOutside", "Boolean?", "null (true)", "The popup properties, named as on Popup. With dismissOnClickOutside = false a tap outside no longer closes the menu."),
+        ShowroomProperty("focusable, dismissOnBackPress, dismissOnClickOutside", "Boolean?", "null (true)", "The popup properties, named as on Popup. With dismissOnClickOutside = false a tap outside no longer closes the menu; with focusable = false going back does not reach it, whatever dismissOnBackPress says."),
         ShowroomProperty("shape", "ShapeSchema?", "null (large theme shape)", "Shape of the dropdown, any shape helper."),
         ShowroomProperty("containerColor", "ColorSchema?", "null", "Color of the dropdown."),
         ShowroomProperty("tonalElevation, shadowElevation", "ElevationSchema?", "null", "elevation(...) of the dropdown."),

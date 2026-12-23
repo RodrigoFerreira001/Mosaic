@@ -13,6 +13,7 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import dev.catbit.mosaic.client.test.PlatformUiTest
+import dev.catbit.mosaic.client.test.support.MenuItemPart
 import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.assertReddish
@@ -23,6 +24,8 @@ import dev.catbit.mosaic.client.test.support.boundsOf
 import dev.catbit.mosaic.client.test.support.drawnOver
 import dev.catbit.mosaic.client.test.support.label
 import dev.catbit.mosaic.client.test.support.listener
+import dev.catbit.mosaic.client.test.support.menuItemColors
+import dev.catbit.mosaic.client.test.support.menuItemIcon
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.sameAs
 import dev.catbit.mosaic.client.test.support.tapOutsidePopup
@@ -261,26 +264,24 @@ class DropdownListTileTest : PlatformUiTest() {
     @Test
     fun eachItemColorPaintsOnlyItsPart() = tileScreenTest {
         val open = dropdown(expanded = true).copy(
-            options = persistentListOf(DropdownListTileSchema.SelectOption("b", "HHH", IconSchema("stop"), IconSchema("stop")))
+            options = persistentListOf(DropdownListTileSchema.SelectOption("b", "HHH", menuItemIcon, menuItemIcon))
         )
-        suspend fun parts(colors: MenuItemColorsSchema?): List<Color> = itemOf(open.copy(itemColors = colors)).let { pixels ->
-            val background = pixels.at(pixels.width - 4, pixels.height / 2)
-            val label = onNodeWithText("HHH", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.translate(-item("b").fetchSemanticsNode().boundsInRoot.topLeft)
-            val lines = label.top.toInt() until label.bottom.toInt()
-            listOf(label.left.toInt() until label.right.toInt(), 0 until label.left.toInt(), pixels.width - 48 until pixels.width - 4)
-                .map { pixels.drawnOver(background, it, lines) }
+        suspend fun parts(colors: MenuItemColorsSchema?): Map<MenuItemPart, Color> {
+            show(open.copy(itemColors = colors))
+            return menuItemColors(itemTestTag(TILE, "b"), "HHH")
         }
 
         val default = parts(null)
-        listOf(
-            MenuItemColorsSchema(textColor = red), MenuItemColorsSchema(leadingIconColor = red), MenuItemColorsSchema(trailingIconColor = red)
-        ).forEachIndexed { painted, colors ->
-            parts(colors).forEachIndexed { part, color ->
-                if (part == painted) assertReddish(color, "color $painted") else assertSameColor(default[part], color, "color $painted, part $part")
+        mapOf(
+            MenuItemPart.LABEL to MenuItemColorsSchema(textColor = red), MenuItemPart.LEADING to MenuItemColorsSchema(leadingIconColor = red),
+            MenuItemPart.TRAILING to MenuItemColorsSchema(trailingIconColor = red)
+        ).forEach { (painted, colors) ->
+            parts(colors).forEach { (part, color) ->
+                if (part == painted) assertReddish(color, "$painted") else assertSameColor(default.getValue(part), color, "color of $painted, $part")
             }
         }
-        parts(MenuItemColorsSchema(disabledTextColor = red, disabledLeadingIconColor = red, disabledTrailingIconColor = red)).forEachIndexed { part, color ->
-            assertSameColor(default[part], color, "an option is never disabled, part $part")
+        parts(MenuItemColorsSchema(disabledTextColor = red, disabledLeadingIconColor = red, disabledTrailingIconColor = red)).forEach { (part, color) ->
+            assertSameColor(default.getValue(part), color, "an option is never disabled, $part")
         }
     }
 

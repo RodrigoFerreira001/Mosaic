@@ -65,7 +65,7 @@ object MenuTileRenderer : TileRenderer<MenuTileSchema> {
                     tonalElevation = tonalElevation?.toDp() ?: MenuDefaults.TonalElevation,
                     shadowElevation = shadowElevation?.toDp() ?: MenuDefaults.ShadowElevation,
                     border = border?.toBorderStroke(),
-                    onDismissRequest = { dispatchEvent(MenuTileEvents.OnToggleMenu) }
+                    onDismissRequest = { dispatchEvent(MenuTileEvents.OnDismissMenu) }
                 ) {
                     items.forEach { item ->
                         DropdownMenuItem(

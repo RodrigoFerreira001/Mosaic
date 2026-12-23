@@ -24,6 +24,10 @@ class MenuTileHolder(
             is MenuTileEvents.OnToggleMenu -> {
                 tile = tile.copy(expanded = !tile.expanded)
             }
+
+            is MenuTileEvents.OnDismissMenu -> {
+                tile = tile.copy(expanded = false)
+            }
         }
     }
 }

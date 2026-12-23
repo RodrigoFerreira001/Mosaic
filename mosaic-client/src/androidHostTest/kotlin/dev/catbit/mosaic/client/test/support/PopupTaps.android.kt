@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.client.test.support
 
 import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.inspector.WindowInspector
 import androidx.compose.ui.geometry.Offset
@@ -22,4 +23,12 @@ actual fun ComposeUiTest.tapOutsidePopup(at: Offset) {
         }
     }
     waitForIdle()
+}
+
+@OptIn(ExperimentalTestApi::class)
+actual fun ComposeUiTest.pressBackOnPopup() {
+    runOnIdle {
+        val window = WindowInspector.getGlobalWindowViews().last()
+        listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { window.dispatchKeyEvent(KeyEvent(it, KeyEvent.KEYCODE_BACK)) }
+    }
 }

@@ -39,9 +39,9 @@ object MenuTileDetailBuilder : TileDetailBuilder {
             name = tileName,
             kind = ShowroomKind.TILE,
             overview = "A box that overlays a DropdownMenu on top of its anchor content — contextual " +
-                    "action menus, dropdown pickers. expanded is server-controlled: when the user taps outside, " +
-                    "the renderer fires a toggle event asking the server to close the menu, and it's your " +
-                    "responsibility to respond with expanded = false.",
+                    "action menus, dropdown pickers. expanded opens it, from the anchor's click. A tap outside or going back " +
+                    "closes it in the client, with no round trip; picking an item does not, so the item's event " +
+                    "has to write expanded = false.",
             code = """
                 Menu(
                     id = "actionsMenu",

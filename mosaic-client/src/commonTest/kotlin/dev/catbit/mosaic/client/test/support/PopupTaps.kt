@@ -14,3 +14,10 @@ import androidx.compose.ui.test.ExperimentalTestApi
  */
 @OptIn(ExperimentalTestApi::class)
 expect fun ComposeUiTest.tapOutsidePopup(at: Offset)
+
+/**
+ * Sends the back key to the popup that is showing, where the platform takes it from there. Only Android does: on the
+ * others the window turns the key into a navigation event, which [TileScreen.goBack] sends.
+ */
+@OptIn(ExperimentalTestApi::class)
+expect fun ComposeUiTest.pressBackOnPopup()

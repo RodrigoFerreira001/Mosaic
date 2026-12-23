@@ -2721,7 +2721,7 @@ Renders an anchor (`tiles`) with a Material 3 `DropdownMenu` attached, listing o
 | `expanded` | `Boolean` | `false` | Whether the menu is currently open. |
 | `offsetX` | `Int?` | `null` | Horizontal offset of the dropdown from its anchor, dp. |
 | `offsetY` | `Int?` | `null` | Vertical offset of the dropdown from its anchor, dp. |
-| `focusable`, `dismissOnBackPress`, `dismissOnClickOutside` | `Boolean?` | `null` (`true`) | The popup properties, named as on `Popup`. With `dismissOnClickOutside = false` a tap outside no longer closes the menu. |
+| `focusable`, `dismissOnBackPress`, `dismissOnClickOutside` | `Boolean?` | `null` (`true`) | The popup properties, named as on `Popup`. With `dismissOnClickOutside = false` a tap outside no longer closes the menu; with `focusable = false` going back does not reach it, whatever `dismissOnBackPress` says. |
 | `shape` | `ShapeSchema?` | `null` (large theme shape) | Shape of the dropdown, any shape helper. |
 | `containerColor` | `ColorSchema?` | `null` | Color of the dropdown. |
 | `tonalElevation`, `shadowElevation` | `ElevationSchema?` | `null` | `elevation(...)` of the dropdown. |
@@ -2732,6 +2732,7 @@ Renders an anchor (`tiles`) with a Material 3 `DropdownMenu` attached, listing o
 **DSL example:**
 ```kotlin
 Menu(
+    id = "item_menu",
     expanded = false,
     items = {
         addMenuItem(
@@ -2745,9 +2746,12 @@ Menu(
             leadingIcon = icon("delete")
         )
     },
-    events = { ToggleMenu(trigger = EventTriggers.onClick(), menuId = "item_menu") }
+    events = { ToggleMenu(trigger = EventTriggers.onMenuItemClick("edit"), menuId = "item_menu") }
 ) {
-    IconButton(icon = icon("more_vert"))
+    IconButton(
+        icon = icon("more_vert"),
+        events = { ToggleMenu(trigger = EventTriggers.onClick(), menuId = "item_menu") }
+    )
 }
 ```
 

@@ -88,7 +88,7 @@ internal class MenuTileSchemaBuilder(
  * @param offsetX Horizontal offset of the dropdown from its anchor, in dp. Defaults to none.
  * @param offsetY Vertical offset of the dropdown from its anchor, in dp. Defaults to none.
  * @param focusable Whether the dropdown takes focus. Defaults to `null`, which is `true`.
- * @param dismissOnBackPress Whether Back dismisses the menu. Defaults to `null`, which is `true`.
+ * @param dismissOnBackPress Whether Back dismisses the menu, which it reaches only when [focusable]. Defaults to `null`, which is `true`.
  * @param dismissOnClickOutside Whether a tap outside dismisses the menu. Defaults to `null`, which is `true`.
  * @param shape Shape of the dropdown, any shape schema. Defaults to `null`, which keeps the large theme shape.
  * @param containerColor Color of the dropdown. Defaults to `null`, which keeps the Material 3 default.

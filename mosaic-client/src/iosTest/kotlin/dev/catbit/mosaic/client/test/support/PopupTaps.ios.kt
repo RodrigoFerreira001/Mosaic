@@ -11,3 +11,6 @@ import androidx.compose.ui.test.performTouchInput
 actual fun ComposeUiTest.tapOutsidePopup(at: Offset) {
     onAllNodes(isRoot())[0].performTouchInput { click(at) }
 }
+
+@OptIn(ExperimentalTestApi::class)
+actual fun ComposeUiTest.pressBackOnPopup() = Unit

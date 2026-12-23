@@ -206,7 +206,7 @@ private fun menuEditorial() = ShowroomEditorial(
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "OnMenuItemClick fires when an item is tapped, with the item id. An item with `enabled = false` fires nothing."),
         ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "Choosing an item does not close the menu. Patch `expanded` to false on every item, or the menu stays open."),
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "Dismissing by tapping outside or pressing back closes the menu locally with no round trip. The menu caps at 400 dp and scrolls beyond that."),
-        ShowroomCalloutContent(ShowroomCalloutKind.TIP, "The anchor carries `style` and `visibility`, laid out as a Box. Hide the anchor to hide the menu with it."),
+        ShowroomCalloutContent(ShowroomCalloutKind.TIP, "The anchor carries `style` and `visibility`, laid out as a Box. Setting it to GONE removes the menu too, while INVISIBLE leaves an open menu on screen."),
     ),
 )
 

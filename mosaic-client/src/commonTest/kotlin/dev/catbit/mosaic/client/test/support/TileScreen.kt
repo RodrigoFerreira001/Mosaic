@@ -26,6 +26,10 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.NavigationEventDispatcher
+import androidx.navigationevent.NavigationEventDispatcherOwner
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import dev.catbit.mosaic.client.ui.sdui.foundation.graph.ScreenNavKey
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigatorsHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.resources.DrawableResourcesHolder
@@ -98,6 +102,19 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
         }
     }
 
+    private val backInput = DirectNavigationEventInput()
+
+    private val backOwner = object : NavigationEventDispatcherOwner {
+        override val navigationEventDispatcher = NavigationEventDispatcher().apply { addInput(backInput) }
+    }
+
+    /** Goes back while a popup is showing, the way its window tells it on each platform. */
+    fun goBack() {
+        runOnIdle { backInput.backCompleted() }
+        test.pressBackOnPopup()
+        waitForIdle()
+    }
+
     /** The screen shown now, with what its events received. */
     val harness get() = checkNotNull(shown.value)
 
@@ -112,7 +129,7 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
             started = true
             shown.value = next
             setContent {
-                CompositionLocalProvider(LocalDensity provides Density(pixelsPerDp), LocalUriHandler provides uriHandler, LocalInputModeManager provides if (onKeyboard) keyboardMode else LocalInputModeManager.current) {
+                CompositionLocalProvider(LocalDensity provides Density(pixelsPerDp), LocalUriHandler provides uriHandler, LocalNavigationEventDispatcherOwner provides backOwner, LocalInputModeManager provides if (onKeyboard) keyboardMode else LocalInputModeManager.current) {
                     val current = harness
                     key(current) {
                         KoinIsolatedContext(current.screen.application) {

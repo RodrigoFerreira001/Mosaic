@@ -34,9 +34,10 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * **Position and popup:** [offsetX] and [offsetY] move the dropdown from its anchor, in dp. [focusable],
  * [dismissOnBackPress] and [dismissOnClickOutside] are the popup properties, named as on `PopupTileSchema`;
  * absent they are `true`, `true` and `true`. With [dismissOnClickOutside] `false` a tap outside no longer dismisses the menu.
+ * Going back reaches only a focusable menu, so [focusable] `false` also turns [dismissOnBackPress] off.
  *
  * **Open state:** [expanded] drives the menu. Dismissing it (tapping outside or pressing back)
- * dispatches a local `MenuTileEvents.OnToggleMenu` and the holder flips [expanded], so closing
+ * dispatches a local `MenuTileEvents.OnDismissMenu` and the holder sets [expanded] to `false`, so closing
  * by gesture needs no server round trip. Opening and closing from the server side is done with
  * `ToggleMenuEventSchema` pointing at this tile's [id] — typically wired to the anchor's click
  * to open, and to an item's click chain to close after acting on the selection.
