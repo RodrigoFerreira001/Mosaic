@@ -43,21 +43,23 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * of its kind (`InputChipDefaults.shape`).
  *
  * **Colors:** [colors] overrides the chip's colors (`InputChipDefaults.inputChipColors()`); it has separate leading and trailing icon colors, and the `selected*` colors apply while the chip is selected. Each color that is set replaces the matching
- * color of the selected variant's default colors; every one left `null` keeps that default.
+ * default color; every one left `null` keeps that default.
  *
- * **Elevation:** [elevation] overrides the elevation per state; a state left `null` keeps the default of the
- * selected variant. The pressed, focused, hovered and disabled states default to the resting `elevation` and the dragged state to 8dp.
+ * **Elevation:** [elevation] overrides the elevation per state; a state left `null` keeps its
+ * default. The pressed, focused, hovered and disabled states default to the resting `elevation`. Nothing puts a chip in the dragged state on the client, so `draggedElevation` has no visible effect.
  *
  * **Border:** [border] is the chip's own border, drawn along its [shape]. An absent [border] keeps the default border for the current `enabled` and [selected] state (`inputChipBorder(enabled, selected)`). It is not
  * `style.border`, which wraps the whole tile box and takes its corners from its own radius.
  *
  * **Arrangement and padding:** [horizontalArrangement] lays out the icons and the label (defaults to
  * `InputChipDefaults.horizontalArrangement()`). [contentPadding] defaults to the Compose padding for whether the chip has an avatar, a leading icon and a trailing icon. It replaces the space inside the container
- * and is not `style.padding`, which sits outside it.
+ * and is not `style.padding`, which sits outside it. The label keeps a padding of its own of 8dp on each side, besides [contentPadding].
  *
  * **Avatar:** [avatar] is a child tile rendered at the start of the chip, in the position of the leading icon, and
  * is typically a round image. It is a full tile with its own events and style, and can be found and updated by
- * its id like any other tile. When both [avatar] and [leadingIcon] are set the chip passes both to Compose.
+ * its id like any other tile. The chip cuts it
+ * into a circle. When both [avatar] and [leadingIcon] are set only the avatar is drawn. A tap on an avatar that has
+ * `OnClickEventTrigger` events of its own runs them instead of toggling the chip.
  */
 @Immutable
 @Triggers(

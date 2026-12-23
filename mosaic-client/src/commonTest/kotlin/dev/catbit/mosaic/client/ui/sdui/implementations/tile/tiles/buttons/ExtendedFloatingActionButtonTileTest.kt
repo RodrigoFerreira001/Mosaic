@@ -5,10 +5,18 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import dev.catbit.mosaic.client.test.PlatformUiTest
+import dev.catbit.mosaic.client.test.support.Interaction
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.aTapFiresOnClickOnce
 import dev.catbit.mosaic.client.test.support.blueColor
 import dev.catbit.mosaic.client.test.support.boundsOf
+import dev.catbit.mosaic.client.test.support.container
+import dev.catbit.mosaic.client.test.support.cornerOf
+import dev.catbit.mosaic.client.test.support.eachInteractionHasItsOwnElevation
+import dev.catbit.mosaic.client.test.support.label
+import dev.catbit.mosaic.client.test.support.labelStart
 import dev.catbit.mosaic.client.test.support.redColor
+import dev.catbit.mosaic.client.test.support.shadowOf
 import dev.catbit.mosaic.client.test.support.themeColor
 import dev.catbit.mosaic.client.test.support.tileScreenTest
 import dev.catbit.mosaic.client.test.support.wrapStyle
@@ -21,7 +29,6 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ExtendedFloatingActionButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ExtendedFloatingActionButtonTileSchema.Size
 import kotlinx.collections.immutable.toPersistentList
-import kotlinx.coroutines.flow.update
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

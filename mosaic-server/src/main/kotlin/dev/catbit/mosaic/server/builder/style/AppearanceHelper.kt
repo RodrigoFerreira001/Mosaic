@@ -627,7 +627,7 @@ fun buttonElevation(
     disabledElevation = disabledElevation
 )
 
-/** Builds a [ChipElevationSchema] for assist and suggestion chips (`ChipElevation`). A parameter left `null` keeps the Compose default. */
+/** Builds a [ChipElevationSchema] for assist and suggestion chips (`ChipElevation`). A parameter left `null` keeps the Compose default. [draggedElevation] has no visible effect: nothing puts a chip in that state. */
 fun chipElevation(
     elevation: ElevationSchema? = null,
     pressedElevation: ElevationSchema? = null,
@@ -644,7 +644,7 @@ fun chipElevation(
     disabledElevation = disabledElevation
 )
 
-/** Builds a [SelectableChipElevationSchema] for filter and input chips (`SelectableChipElevation`). A parameter left `null` keeps the Compose default. */
+/** Builds a [SelectableChipElevationSchema] for filter and input chips (`SelectableChipElevation`). A parameter left `null` keeps the Compose default. [draggedElevation] has no visible effect: nothing puts a chip in that state. */
 fun selectableChipElevation(
     elevation: ElevationSchema? = null,
     pressedElevation: ElevationSchema? = null,

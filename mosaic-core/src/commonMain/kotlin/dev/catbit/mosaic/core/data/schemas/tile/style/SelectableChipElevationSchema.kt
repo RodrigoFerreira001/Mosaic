@@ -12,6 +12,8 @@ import kotlinx.serialization.Serializable
  * Each property is the parameter of the same name of those factories, as an [ElevationSchema]. A
  * property left `null` keeps the Compose default for that component, variant and state, including
  * the defaults Compose derives from another parameter, so setting one state changes only that state.
+ *
+ * Nothing puts a chip in the dragged state on the client, so [draggedElevation] has no visible effect.
  */
 @Immutable
 @Serializable

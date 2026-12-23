@@ -3,19 +3,19 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.ExperimentalTestApi
-import dev.catbit.mosaic.client.extensions.onClick
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.TileScreen
+import dev.catbit.mosaic.client.test.support.checkListeners
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.tileScreenTest
+import dev.catbit.mosaic.client.test.support.valuesReadBy
 import dev.catbit.mosaic.client.test.support.wrapStyle
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.MultiChoiceSegmentedButtonRowTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.SegmentedButtonItemSchema
 import kotlinx.collections.immutable.toPersistentList
-import kotlinx.coroutines.flow.update
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

@@ -43,9 +43,9 @@ object FilterChipTileDetailBuilder : TileDetailBuilder {
             name = tileName,
             kind = ShowroomKind.TILE,
             overview = "A Material 3 chip with a toggleable selected state — used to filter content. " +
-                    "selected is fully controlled by the server: onCheck/onUncheck/onCheckChanged fire, but " +
-                    "the visual only actually changes once the server responds with UpdateTiles, which here also sets the " +
-                    "leading check icon Material 3 shows on a selected filter chip.",
+                    "A tap flips selected on the client right away, with no round trip, and then fires onCheck or onUncheck " +
+                    "followed by onCheckChanged. Being selected adds no check icon by itself: here UpdateTiles sets the " +
+                    "leading one Material 3 shows on a selected filter chip.",
             code = """
                 FilterChip(
                     id = "activeFilter",
@@ -54,11 +54,11 @@ object FilterChipTileDetailBuilder : TileDetailBuilder {
                     events = {
                         UpdateTiles(
                             trigger = EventTriggers.onCheck(),
-                            updates = { update(tileId = "activeFilter", updateData = inlineTileUpdateData("selected" to true)) }
+                            updates = { update(tileId = "activeFilter", updateData = inlineTileUpdateData("leadingIcon" to mapOf("name" to "check", "size" to 18))) }
                         )
                         UpdateTiles(
                             trigger = EventTriggers.onUncheck(),
-                            updates = { update(tileId = "activeFilter", updateData = inlineTileUpdateData("selected" to false)) }
+                            updates = { update(tileId = "activeFilter", updateData = inlineTileUpdateData("leadingIcon" to null)) }
                         )
                     }
                 )
@@ -83,7 +83,7 @@ object FilterChipTileDetailBuilder : TileDetailBuilder {
                                         updates = {
                                             update(
                                                 tileId = "filter_chip_demo_$id",
-                                                updateData = inlineTileUpdateData("selected" to true, "leadingIcon" to mapOf("name" to "check", "size" to 18))
+                                                updateData = inlineTileUpdateData("leadingIcon" to mapOf("name" to "check", "size" to 18))
                                             )
                                         }
                                     )
@@ -92,7 +92,7 @@ object FilterChipTileDetailBuilder : TileDetailBuilder {
                                         updates = {
                                             update(
                                                 tileId = "filter_chip_demo_$id",
-                                                updateData = inlineTileUpdateData("selected" to false, "leadingIcon" to null)
+                                                updateData = inlineTileUpdateData("leadingIcon" to null)
                                             )
                                         }
                                     )
@@ -140,7 +140,7 @@ object FilterChipTileDetailBuilder : TileDetailBuilder {
                 }
 
                 ShowroomSubheading("border — borderStroke(color, thickness)")
-                ShowroomDemoCard(title = "The chip's own border, drawn along its shape; on the elevated variant there is none by default") {
+                ShowroomDemoCard(title = "The chip's own border, drawn along its shape; by default only an unselected chip of the default variant has one") {
                     FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(8), verticalArrangement = arrangeVerticallySpacedBy(8)) {
                         FilterChip(text = "replaces the outline", selected = true, border = borderStroke(color(themeColorTertiary()), 3))
                         FilterChip(text = "elevated + border", selected = true, border = borderStroke(color(themeColorTertiary()), 2), variant = elevatedFilterChip())

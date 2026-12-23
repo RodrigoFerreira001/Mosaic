@@ -1,4 +1,4 @@
-package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons
+package dev.catbit.mosaic.client.test.support
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.height
@@ -17,14 +17,6 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.TextLayoutResult
-import dev.catbit.mosaic.client.extensions.onClick
-import dev.catbit.mosaic.client.extensions.onLongPress
-import dev.catbit.mosaic.client.test.support.TILE
-import dev.catbit.mosaic.client.test.support.TileScreen
-import dev.catbit.mosaic.client.test.support.at
-import dev.catbit.mosaic.client.test.support.fixedStyle
-import dev.catbit.mosaic.client.test.support.listener
-import dev.catbit.mosaic.client.test.support.themeColor
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
@@ -32,7 +24,6 @@ import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.BoxTileSchema
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.flow.update
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -43,7 +34,25 @@ private const val ROOM = "room"
 
 /** How many pixels around [tile] its shadow changes, during [interaction]. */
 @OptIn(ExperimentalTestApi::class)
-suspend fun TileScreen.shadowOf(tile: TileSchema, interaction: Interaction = Interaction.NONE): Int {
+suspend fun TileScreen.shadowOf(tile: TileSchema, interaction: Interaction = Interaction.NONE): Int = shadowDuring(
+    tile = tile,
+    start = {
+        when (interaction) {
+            Interaction.NONE -> Unit
+            Interaction.PRESSED -> node().performTouchInput { down(center) }
+            Interaction.FOCUSED -> node().requestFocus()
+            Interaction.HOVERED -> node().performMouseInput { moveTo(center) }
+        }
+    },
+    end = {
+        if (interaction == Interaction.PRESSED) node().performTouchInput { up() }
+        if (interaction == Interaction.HOVERED) node().performMouseInput { exit() }
+    }
+)
+
+/** How many pixels around [tile] its shadow changes, between [start] and [end]. */
+@OptIn(ExperimentalTestApi::class)
+suspend fun TileScreen.shadowDuring(tile: TileSchema, start: () -> Unit, end: () -> Unit): Int {
     onKeyboard = true
     show(
         BoxTileSchema(
@@ -51,12 +60,7 @@ suspend fun TileScreen.shadowOf(tile: TileSchema, interaction: Interaction = Int
             visibility = TileSchema.Visibility.VISIBLE, alignment = AlignmentSchema.TwoDimensional.Center
         )
     )
-    when (interaction) {
-        Interaction.NONE -> Unit
-        Interaction.PRESSED -> node().performTouchInput { down(center) }
-        Interaction.FOCUSED -> node().requestFocus()
-        Interaction.HOVERED -> node().performMouseInput { moveTo(center) }
-    }
+    start()
     mainClock.advanceTimeBy(500)
     waitForIdle()
     val button = node().fetchSemanticsNode().boundsInRoot
@@ -67,8 +71,7 @@ suspend fun TileScreen.shadowOf(tile: TileSchema, interaction: Interaction = Int
             !button.contains(Offset(room.left + x, room.top + y)) && pixels[x, y] != pixels[0, 0]
         }
     }
-    if (interaction == Interaction.PRESSED) node().performTouchInput { up() }
-    if (interaction == Interaction.HOVERED) node().performMouseInput { exit() }
+    end()
     waitForIdle()
     return changed
 }

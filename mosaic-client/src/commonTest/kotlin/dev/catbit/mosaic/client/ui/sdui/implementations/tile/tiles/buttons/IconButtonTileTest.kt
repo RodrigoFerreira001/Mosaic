@@ -1,7 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.size
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -9,12 +8,15 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.IntSize
-import dev.catbit.mosaic.client.extensions.onClick
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.aTapFiresOnClickOnce
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.blueColor
 import dev.catbit.mosaic.client.test.support.boundsOf
+import dev.catbit.mosaic.client.test.support.container
+import dev.catbit.mosaic.client.test.support.corner
+import dev.catbit.mosaic.client.test.support.isDisabledForReal
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.themeColor
@@ -33,7 +35,6 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.IconButtonTileSche
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.IconButtonTileSchema.Type
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
-import kotlinx.coroutines.flow.update
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals

@@ -113,7 +113,7 @@ object InputChipTileDetailBuilder : TileDetailBuilder {
                 }
 
                 ShowroomSubheading("colors — inputChipColors(...)")
-                ShowroomDemoCard(title = "Each color set replaces that one color of the variant's defaults") {
+                ShowroomDemoCard(title = "Each color set replaces that one default color") {
                     FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(8), verticalArrangement = arrangeVerticallySpacedBy(8)) {
                         InputChip(text = "container", selected = true, colors = inputChipColors(selectedContainerColor = color(themeColorTertiary()), selectedLabelColor = color(themeColorOnTertiary())))
                         InputChip(text = "label", selected = true, colors = inputChipColors(selectedLabelColor = color(themeColorError())))
@@ -129,10 +129,10 @@ object InputChipTileDetailBuilder : TileDetailBuilder {
                 }
 
                 ShowroomSubheading("border — borderStroke(color, thickness)")
-                ShowroomDemoCard(title = "The chip's own border, drawn along its shape; on the elevated variant there is none by default") {
+                ShowroomDemoCard(title = "The chip's own border, drawn along its shape; by default only an unselected chip has one") {
                     FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(8), verticalArrangement = arrangeVerticallySpacedBy(8)) {
                         InputChip(text = "replaces the outline", selected = true, border = borderStroke(color(themeColorTertiary()), 3))
-                        InputChip(text = "elevated + border", selected = true, border = borderStroke(color(themeColorError()), 2), shape = cutCornerShape(all = 10))
+                        InputChip(text = "along a cut shape", selected = true, border = borderStroke(color(themeColorError()), 2), shape = cutCornerShape(all = 10))
                     }
                 }
 
@@ -147,7 +147,7 @@ object InputChipTileDetailBuilder : TileDetailBuilder {
                 }
 
                 ShowroomSubheading("avatar — a child tile at the start of the chip")
-                ShowroomDemoCard(title = "Any tile can be the avatar; it keeps its own events and style and can be updated by its id") {
+                ShowroomDemoCard(title = "Any tile can be the avatar; it keeps its own events and style, is cut into a circle and can be updated by its id") {
                     FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(8), verticalArrangement = arrangeVerticallySpacedBy(8)) {
                         InputChip(
                             text = "Ana",

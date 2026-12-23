@@ -276,9 +276,9 @@ private const val FILTER_TRY_DEFAULT = "No filter changed yet"
 private fun filterChipEditorial() = ShowroomEditorial(
     summary = "A chip that toggles on and off, to narrow a list or a result set. The client flips it at once and the server hears about it.",
     overview = "A filter chip keeps a boolean, `selected`, and a tap flips it in the client before anything is sent, so the interface never " +
-        "waits for a response. Then three triggers fire: OnCheck when it becomes selected, OnUncheck when it becomes unselected, and " +
+        "waits for a response. Then two triggers fire: OnCheck when it becomes selected or OnUncheck when it becomes unselected, and " +
         "OnCheckChanged after either, which makes the chip suitable both for reacting to each direction and for a single handler that " +
-        "re-reads the whole filter set. A selected chip draws the check mark and its own container color, and `variant` and the colors, " +
+        "re-reads the whole filter set. A selected chip draws its own container color, and a check mark only when an event sets it as `leadingIcon`; `variant` and the colors, " +
         "shape, border and elevation parameters change that look.\n\n" +
         "Filters rarely live alone. The pattern that matters is the set: a row of chips, an indicator that says what is applied, and a " +
         "Clear filters button that puts every chip and the indicator back in one event. Because a server update of `selected` replaces " +

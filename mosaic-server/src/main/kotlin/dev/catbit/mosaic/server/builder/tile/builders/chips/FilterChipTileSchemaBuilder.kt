@@ -79,10 +79,10 @@ internal class FilterChipTileSchemaBuilder(
  * @param variant Visual style of the chip — [defaultFilterChip] (outlined) or [elevatedFilterChip]. Defaults to default.
  * @param shape Shape of the chip's container, any shape schema (`cutCornerShape(...)`, `themeShape(...)`, ...). Defaults to `null`, which keeps the default shape of the chip.
  * @param colors Color overrides built with `filterChipColors(...)`; each color left out keeps the default of the selected variant. Defaults to none.
- * @param elevation Elevation overrides built with `selectableChipElevation(...)`; each state left out keeps the default of the selected variant. Defaults to none.
- * @param border The chip's own border built with `borderStroke(...)`, drawn along its shape. Defaults to the chip's own default border (an outline on the default variant, none on the elevated one). Not `style { border(...) }`, which wraps the whole tile box.
+ * @param elevation Elevation overrides built with `selectableChipElevation(...)`; each state left out keeps the default of the selected variant. `draggedElevation` has no visible effect: nothing puts a chip in that state. Defaults to none.
+ * @param border The chip's own border built with `borderStroke(...)`, drawn along its shape. Defaults to the chip's own default border (an outline on the default variant while unselected, none while selected nor on the elevated one). Not `style { border(...) }`, which wraps the whole tile box.
  * @param horizontalArrangement How the icons and the label are laid out, built with the `arrangeHorizontally...` helpers. Defaults to the chip's own arrangement.
- * @param contentPadding Padding between the chip's container edge and its content, built with `paddingValues(...)`; not `style { padding(...) }`, which sits outside the container. Defaults to the chip's own.
+ * @param contentPadding Padding between the chip's container edge and its content, built with `paddingValues(...)`; not `style { padding(...) }`, which sits outside the container. The label keeps 8dp of its own on each side besides it. Defaults to the chip's own.
  */
 fun TileSchemaBuilderScope.FilterChip(
     id: String = randomId(),

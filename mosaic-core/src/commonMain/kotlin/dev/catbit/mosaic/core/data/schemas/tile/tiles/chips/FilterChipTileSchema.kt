@@ -27,7 +27,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  *
  * **Selection:** tapping the chip flips [selected]. The renderer dispatches a local
  * `FilterChipTileEvents.OnCheckChanged` that the holder applies to its own state, so the new
- * value survives without a round trip to the server.
+ * value survives without a round trip to the server. Being selected adds no check icon: set [leadingIcon] for that.
  *
  * **Triggers dispatched (in this order, on every tap):**
  * - `OnCheckEventTrigger` — when the chip becomes selected.
@@ -44,14 +44,14 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * color of the selected variant's default colors; every one left `null` keeps that default.
  *
  * **Elevation:** [elevation] overrides the elevation per state; a state left `null` keeps the default of the
- * selected variant. For the default variant the pressed, focused and hovered states keep their own defaults (0, 0 and 1dp) and only the disabled state follows the resting `elevation`; the elevated variant has a fixed default per state. The dragged state defaults to 8dp.
+ * selected variant. For the default variant the pressed, focused and hovered states keep their own defaults (0, 0 and 1dp) and only the disabled state follows the resting `elevation`; the elevated variant has a fixed default per state. Nothing puts a chip in the dragged state on the client, so `draggedElevation` has no visible effect.
  *
  * **Border:** [border] is the chip's own border, drawn along its [shape]. An absent [border] keeps the default border for the current `enabled` and [selected] state in the default variant (`filterChipBorder(enabled, selected)`) and no border for the elevated variant. It is not
  * `style.border`, which wraps the whole tile box and takes its corners from its own radius.
  *
  * **Arrangement and padding:** [horizontalArrangement] lays out the icons and the label (defaults to
  * `FilterChipDefaults.horizontalArrangement()`). [contentPadding] defaults to `FilterChipDefaults.ContentPadding`. It replaces the space inside the container
- * and is not `style.padding`, which sits outside it.
+ * and is not `style.padding`, which sits outside it. The label keeps a padding of its own of 8dp on each side, besides [contentPadding].
  */
 @Immutable
 @Triggers(

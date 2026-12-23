@@ -36,14 +36,14 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * color of the selected variant's default colors; every one left `null` keeps that default.
  *
  * **Elevation:** [elevation] overrides the elevation per state; a state left `null` keeps the default of the
- * selected variant. For the default variant the pressed, focused, hovered and disabled states default to the resting `elevation` (so setting only `elevation` moves all of them) and the dragged state to 8dp; the elevated variant has a fixed default per state.
+ * selected variant. For the default variant the pressed, focused, hovered and disabled states default to the resting `elevation` (so setting only `elevation` moves all of them); the elevated variant has a fixed default per state. Nothing puts a chip in the dragged state on the client, so `draggedElevation` has no visible effect.
  *
  * **Border:** [border] is the chip's own border, drawn along its [shape]. An absent [border] keeps the default outline of the default variant (`assistChipBorder(enabled)`) and no border for the elevated variant. It is not
  * `style.border`, which wraps the whole tile box and takes its corners from its own radius.
  *
  * **Arrangement and padding:** [horizontalArrangement] lays out the icons and the label (defaults to
  * `AssistChipDefaults.horizontalArrangement()`). [contentPadding] defaults to `AssistChipDefaults.ContentPadding`. It replaces the space inside the container
- * and is not `style.padding`, which sits outside it.
+ * and is not `style.padding`, which sits outside it. The label keeps a padding of its own of 8dp on each side, besides [contentPadding].
  */
 @Immutable
 @Triggers([OnClickEventTrigger::class])

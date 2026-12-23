@@ -526,10 +526,10 @@ Renders a Material 3 assist chip — suggests a single contextual action. `shape
 | `variant` | `Variant` (`DEFAULT`/`ELEVATED`) | `defaultAssistChip()` | Visual variant — `defaultAssistChip()`/`elevatedAssistChip()`. |
 | `shape` | `ShapeSchema?` | `null` | Shape of the container, any shape schema. `null` keeps the default shape of the chip (`AssistChipDefaults.shape`). |
 | `colors` | `ChipColorsSchema?` | `null` | Chip colors — `chipColors(...)`. Each color set replaces the matching color of the selected variant's default colors; the rest keep them. |
-| `elevation` | `ChipElevationSchema?` | `null` | Elevation per state — `chipElevation(...)`. A state left out keeps the default of the selected variant. On the default variant the pressed, focused, hovered and disabled states follow the resting `elevation`; the dragged state defaults to 8dp. |
+| `elevation` | `ChipElevationSchema?` | `null` | Elevation per state — `chipElevation(...)`. A state left out keeps the default of the selected variant. On the default variant the pressed, focused, hovered and disabled states follow the resting `elevation`. `draggedElevation` has no visible effect: nothing puts a chip in the dragged state. |
 | `border` | `BorderStrokeSchema?` | `null` | The chip's own border — `borderStroke(color, thickness)`, drawn along `shape`. Absent: the default variant keeps its outline, the elevated one has none. Not `style { border(...) }`, which wraps the whole tile box. |
 | `horizontalArrangement` | `ArrangementSchema.Horizontal?` | `null` | How the icons and the label are laid out (`arrangeHorizontallySpacedBy(...)` and the like). `null` keeps `AssistChipDefaults.horizontalArrangement()`. |
-| `contentPadding` | `PaddingSchema?` | `null` | Space between the container edge and the content — `paddingValues(...)`. Absent: `AssistChipDefaults.ContentPadding`. Not `style { padding(...) }`, which sits outside the container. |
+| `contentPadding` | `PaddingSchema?` | `null` | Space between the container edge and the content — `paddingValues(...)`. Absent: `AssistChipDefaults.ContentPadding`. The label keeps 8dp of its own on each side besides it. Not `style { padding(...) }`, which sits outside the container. |
 
 **DSL example:**
 ```kotlin
@@ -564,10 +564,10 @@ Renders a Material 3 filter chip with a toggleable `selected` state — used to 
 | `variant` | `Variant` (`DEFAULT`/`ELEVATED`) | `defaultFilterChip()` | Visual variant — `defaultFilterChip()`/`elevatedFilterChip()`. |
 | `shape` | `ShapeSchema?` | `null` | Shape of the container, any shape schema. `null` keeps the default shape of the chip (`FilterChipDefaults.shape`). |
 | `colors` | `FilterChipColorsSchema?` | `null` | Chip colors — `filterChipColors(...)`. Each color set replaces the matching color of the selected variant's default colors; the rest keep them. |
-| `elevation` | `SelectableChipElevationSchema?` | `null` | Elevation per state — `selectableChipElevation(...)`. A state left out keeps the default of the selected variant. On the default variant only the disabled state follows the resting `elevation`; pressed, focused and hovered keep their own defaults. The dragged state defaults to 8dp. `filterChipColors(iconColor = ...)` paints both icons; the `selected*` colors apply while selected. |
+| `elevation` | `SelectableChipElevationSchema?` | `null` | Elevation per state — `selectableChipElevation(...)`. A state left out keeps the default of the selected variant. On the default variant only the disabled state follows the resting `elevation`; pressed, focused and hovered keep their own defaults. `draggedElevation` has no visible effect: nothing puts a chip in the dragged state. `filterChipColors(iconColor = ...)` paints both icons; the `selected*` colors apply while selected. |
 | `border` | `BorderStrokeSchema?` | `null` | The chip's own border — `borderStroke(color, thickness)`, drawn along `shape`. Absent: the default variant keeps the border for its current `enabled` and `selected` state, the elevated one has none. Not `style { border(...) }`, which wraps the whole tile box. |
 | `horizontalArrangement` | `ArrangementSchema.Horizontal?` | `null` | How the icons and the label are laid out (`arrangeHorizontallySpacedBy(...)` and the like). `null` keeps `FilterChipDefaults.horizontalArrangement()`. |
-| `contentPadding` | `PaddingSchema?` | `null` | Space between the container edge and the content — `paddingValues(...)`. Absent: `FilterChipDefaults.ContentPadding`. Not `style { padding(...) }`, which sits outside the container. |
+| `contentPadding` | `PaddingSchema?` | `null` | Space between the container edge and the content — `paddingValues(...)`. Absent: `FilterChipDefaults.ContentPadding`. The label keeps 8dp of its own on each side besides it. Not `style { padding(...) }`, which sits outside the container. |
 
 **DSL example:**
 ```kotlin
@@ -582,11 +582,11 @@ FilterChip(
 
 **Triggers fired (in this order, on every tap):** `OnCheck` (becomes selected) or `OnUncheck` (becomes unselected), then always `OnCheckChanged`.
 
-**Notes:** tapping the chip flips `selected` locally first (no round trip needed for the visual state to update) — the three triggers above fire in parallel so the server-authored `events` can react. The holder exposes the current `selected` boolean by this tile's `id`, so `GetData`/`EvaluateData` can read it via the `Tile` data source.
+**Notes:** tapping the chip flips `selected` locally first (no round trip needed for the visual state to update) — the triggers fire after that, so the events they run already read the new value. Being selected adds no check icon by itself: set `leadingIcon` for that. The holder exposes the current `selected` boolean by this tile's `id`, so `GetData`/`EvaluateData` can read it via the `Tile` data source.
 
 ### `InputChip`
 
-Renders a Material 3 `InputChip` with a toggleable `selected` state — represents a piece of user input (e. `shape`, `colors`, `elevation`, `border`, `horizontalArrangement` and `contentPadding` override the matching Compose parameters; each left out keeps the default of the selected chip and variant. `avatar` is a child tile shown at the start of the chip.g. a selected tag). Always maps to the flat `InputChip` composable; unlike the other three chips, it has no `variant`/elevated option.
+Renders a Material 3 `InputChip` with a toggleable `selected` state — represents a piece of user input (e.g. a selected tag). `shape`, `colors`, `elevation`, `border`, `horizontalArrangement` and `contentPadding` override the matching Compose parameters; each left out keeps the default of the chip. `avatar` is a child tile shown at the start of the chip. Always maps to the flat `InputChip` composable; unlike the other three chips, it has no `variant`/elevated option.
 
 **Parameters:**
 
@@ -598,12 +598,12 @@ Renders a Material 3 `InputChip` with a toggleable `selected` state — represen
 | `trailingIcon` | `IconSchema?` | `null` | Optional icon after the text — decorative, see Notes. |
 | `enabled` | `Boolean` | required (no default) | Forwarded directly to the underlying Material composable. |
 | `shape` | `ShapeSchema?` | `null` | Shape of the container, any shape schema. `null` keeps the default shape of the chip (`InputChipDefaults.shape`). |
-| `colors` | `InputChipColorsSchema?` | `null` | Chip colors — `inputChipColors(...)`. Each color set replaces the matching color of the selected variant's default colors; the rest keep them. |
-| `elevation` | `SelectableChipElevationSchema?` | `null` | Elevation per state — `selectableChipElevation(...)`. A state left out keeps the default of the selected variant. The pressed, focused, hovered and disabled states follow the resting `elevation`; the dragged state defaults to 8dp. `inputChipColors` has separate leading and trailing icon colors and `selected*` colors. |
+| `colors` | `InputChipColorsSchema?` | `null` | Chip colors — `inputChipColors(...)`. Each color set replaces the matching default color; the rest keep theirs. |
+| `elevation` | `SelectableChipElevationSchema?` | `null` | Elevation per state — `selectableChipElevation(...)`. A state left out keeps its default. The pressed, focused, hovered and disabled states follow the resting `elevation`. `draggedElevation` has no visible effect: nothing puts a chip in the dragged state. `inputChipColors` has separate leading and trailing icon colors and `selected*` colors. |
 | `border` | `BorderStrokeSchema?` | `null` | The chip's own border — `borderStroke(color, thickness)`, drawn along `shape`. Absent: the border for the current `enabled` and `selected` state. Not `style { border(...) }`, which wraps the whole tile box. |
 | `horizontalArrangement` | `ArrangementSchema.Horizontal?` | `null` | How the icons and the label are laid out (`arrangeHorizontallySpacedBy(...)` and the like). `null` keeps `InputChipDefaults.horizontalArrangement()`. |
-| `contentPadding` | `PaddingSchema?` | `null` | Space between the container edge and the content — `paddingValues(...)`. Absent: the Compose padding for whether the chip has an avatar and icons. Not `style { padding(...) }`, which sits outside the container. |
-| `avatar` | `TileSchema?` | `null` | A child tile rendered at the start of the chip in the position of the leading icon, typically a round image. A full tile with its own events and style; it can be updated by its id. Built in the DSL with a block: `avatar = { AsyncImage(...) }` (only the first tile of the block is used). Only the last tile of the block is used. |
+| `contentPadding` | `PaddingSchema?` | `null` | Space between the container edge and the content — `paddingValues(...)`. Absent: the Compose padding for whether the chip has an avatar and icons. The label keeps 8dp of its own on each side besides it. Not `style { padding(...) }`, which sits outside the container. |
+| `avatar` | `TileSchema?` | `null` | A child tile rendered at the start of the chip in the position of the leading icon, typically a round image. A full tile with its own events and style; it can be updated by its id. Built in the DSL with a block: `avatar = { AsyncImage(...) }`; only the last tile of the block is used. The chip cuts it into a circle, and draws it instead of `leadingIcon` when both are set. A tap on an avatar with `OnClick` events of its own runs them instead of toggling the chip. |
 
 **DSL example:**
 ```kotlin
@@ -635,10 +635,10 @@ Renders a Material 3 suggestion chip — surfaces a dynamically generated sugges
 | `variant` | `Variant` (`DEFAULT`/`ELEVATED`) | `defaultSuggestionChip()` | Visual variant — `defaultSuggestionChip()`/`elevatedSuggestionChip()`. |
 | `shape` | `ShapeSchema?` | `null` | Shape of the container, any shape schema. `null` keeps the default shape of the chip (`SuggestionChipDefaults.shape`). |
 | `colors` | `ChipColorsSchema?` | `null` | Chip colors — `chipColors(...)`. Each color set replaces the matching color of the selected variant's default colors; the rest keep them. |
-| `elevation` | `ChipElevationSchema?` | `null` | Elevation per state — `chipElevation(...)`. A state left out keeps the default of the selected variant. On the default variant the pressed, focused, hovered and disabled states follow the resting `elevation`; the dragged state defaults to 8dp. |
+| `elevation` | `ChipElevationSchema?` | `null` | Elevation per state — `chipElevation(...)`. A state left out keeps the default of the selected variant. On the default variant the pressed, focused, hovered and disabled states follow the resting `elevation`. `draggedElevation` has no visible effect: nothing puts a chip in the dragged state. |
 | `border` | `BorderStrokeSchema?` | `null` | The chip's own border — `borderStroke(color, thickness)`, drawn along `shape`. Absent: the default variant keeps its outline, the elevated one has none. Not `style { border(...) }`, which wraps the whole tile box. |
 | `horizontalArrangement` | `ArrangementSchema.Horizontal?` | `null` | How the icons and the label are laid out (`arrangeHorizontallySpacedBy(...)` and the like). `null` keeps `SuggestionChipDefaults.horizontalArrangement()`. |
-| `contentPadding` | `PaddingSchema?` | `null` | Space between the container edge and the content — `paddingValues(...)`. Absent: `SuggestionChipDefaults.ContentPadding`. Not `style { padding(...) }`, which sits outside the container. |
+| `contentPadding` | `PaddingSchema?` | `null` | Space between the container edge and the content — `paddingValues(...)`. Absent: `SuggestionChipDefaults.ContentPadding`. The label keeps 8dp of its own on each side besides it. Not `style { padding(...) }`, which sits outside the container. |
 
 **DSL example:**
 ```kotlin

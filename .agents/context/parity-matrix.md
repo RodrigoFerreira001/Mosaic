@@ -196,7 +196,7 @@ Expressive overload (experimental): `FilterChip` also exists with `shapes`; trac
 | Parameter | Type | Status | Carried by / planned change |
 |---|---|---|---|
 | `selected` | `Boolean` | mapped | selected |
-| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `onClick` | `() -> Unit` | mapped | events (OnCheck, OnUncheck, OnCheckChanged) |
 | `label` | `@Composable () -> Unit` | mapped | text |
 | `modifier` | `Modifier` | mapped | style |
 | `enabled` | `Boolean` | mapped | enabled |
@@ -221,7 +221,7 @@ Expressive overload (experimental): `InputChip` also exists with `shapes`; track
 | Parameter | Type | Status | Carried by / planned change |
 |---|---|---|---|
 | `selected` | `Boolean` | mapped | selected |
-| `onClick` | `() -> Unit` | mapped | events (OnClick) |
+| `onClick` | `() -> Unit` | mapped | events (OnCheck, OnUncheck, OnCheckChanged) |
 | `label` | `@Composable () -> Unit` | mapped | text |
 | `modifier` | `Modifier` | mapped | style |
 | `enabled` | `Boolean` | mapped | enabled |
