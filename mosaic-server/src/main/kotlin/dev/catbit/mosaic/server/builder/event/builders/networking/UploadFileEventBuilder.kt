@@ -44,7 +44,7 @@ internal class UploadFileEventBuilder(
  * the upload succeeded and no status-specific event was declared; `onFailure` when `incomingData`
  * isn't a `PlatformFile` (fired before `onStart`, no data), when the response is unsuccessful
  * with no status-specific event declared (carrying the parsed body), or when the upload itself
- * fails (carrying the `Throwable`) — all logged.
+ * fails (carrying the `Throwable`). The first and the last are logged; an unsuccessful response is not.
  *
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.

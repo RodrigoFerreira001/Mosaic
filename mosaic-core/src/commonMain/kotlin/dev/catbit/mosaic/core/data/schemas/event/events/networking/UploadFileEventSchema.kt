@@ -48,7 +48,7 @@ import kotlinx.serialization.Serializable
  * - `OnFailureEventTrigger` — when incomingData is not a `PlatformFile` (fired before
  *   `OnStartEventTrigger`, with no data), when the response is unsuccessful and no status-specific
  *   event was declared (the parsed body is passed), and when the upload itself fails (the
- *   `Throwable` is passed). Failures are logged.
+ *   `Throwable` is passed). The first and the last are logged; an unsuccessful response is not.
  */
 @Immutable
 @Triggers(

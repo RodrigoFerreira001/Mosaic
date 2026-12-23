@@ -12,6 +12,7 @@ import dev.catbit.mosaic.core.data.responses.graph.GraphResponse
 import dev.catbit.mosaic.core.data.responses.screen.ScreenResponse
 import dev.catbit.mosaic.core.data.responses.version.VersionResponse
 import dev.catbit.mosaic.core.data.schemas.network.TimeoutsSchema
+import dev.catbit.mosaic.core.extensions.runSafely
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
 import dev.catbit.mosaic.core.serialization.serializers.AnySerializer
 import io.github.vinceglb.filekit.PlatformFile
@@ -134,7 +135,7 @@ class MosaicNetworkImpl(
         onDownloadFinished: suspend (ByteArray) -> Unit,
         onDownloadFailure: suspend (Throwable) -> Unit
     ) = safeResult {
-        try {
+        runSafely(onError = { onDownloadFailure(it) }) {
             val networkParams = networkParametersHolder.consume()
             val targetUrl = url ?: networkParams.url ?: throw MissingRequestUrlException()
 
@@ -157,8 +158,6 @@ class MosaicNetworkImpl(
                 onProgress = onProgress,
                 onDownloadFinished = onDownloadFinished
             )
-        } catch (e: Throwable) {
-            onDownloadFailure(e)
         }
     }
 
@@ -173,7 +172,7 @@ class MosaicNetworkImpl(
         onDownloadFinished: suspend () -> Unit,
         onDownloadFailure: suspend (Throwable) -> Unit
     ) = safeResult {
-        try {
+        runSafely(onError = { onDownloadFailure(if (it.isInsufficientDiskSpace()) InsufficientDiskSpaceException(it) else it) }) {
             val networkParams = networkParametersHolder.consume()
             val targetUrl = url ?: networkParams.url ?: throw MissingRequestUrlException()
 
@@ -198,8 +197,6 @@ class MosaicNetworkImpl(
                 onProgress = onProgress,
                 onDownloadFinished = onDownloadFinished
             )
-        } catch (e: Throwable) {
-            onDownloadFailure(if (e.isInsufficientDiskSpace()) InsufficientDiskSpaceException(e) else e)
         }
     }
 
@@ -215,7 +212,7 @@ class MosaicNetworkImpl(
         onDownloadFinished: suspend () -> Unit,
         onDownloadFailure: suspend (Throwable) -> Unit
     ) = safeResult {
-        try {
+        runSafely(onError = { onDownloadFailure(it) }) {
             val networkParams = networkParametersHolder.consume()
             val targetUrl = url ?: networkParams.url ?: throw MissingRequestUrlException()
 
@@ -240,8 +237,6 @@ class MosaicNetworkImpl(
                 onProgress = onProgress,
                 onDownloadFinished = onDownloadFinished
             )
-        } catch (e: Throwable) {
-            onDownloadFailure(e)
         }
     }
 
