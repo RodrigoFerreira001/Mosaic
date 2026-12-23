@@ -17,8 +17,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * `0f` is empty and `1f` is complete.
  *
  * **Appearance:** [color] is the moving part and [trackColor] the track behind it; [strokeCap] is how the ends of the
- * bar are drawn. A value left `null` keeps the Compose default of the form in use, determinate ([progress] set) or
- * indeterminate.
+ * bar are drawn. A value left `null` keeps the Compose default, the same for both forms.
  *
  * **Triggers dispatched:** none. The tile emits no trigger and is not clickable, so any `events`
  * declared on it are never fired.

@@ -41,7 +41,7 @@ internal class LinearProgressIndicatorTileSchemaBuilder(
  * Renders a Material 3 linear progress indicator. When [progress] is `null` the indicator is
  * indeterminate (endless sweep); when set, it is determinate and shows that fraction, where `0f`
  * is empty and `1f` is complete. [color], [trackColor] and [strokeCap] override the Material
- * defaults of the form in use. Dispatches no triggers and is not clickable. Drive a determinate indicator
+ * defaults, the same for both forms. Dispatches no triggers and is not clickable. Drive a determinate indicator
  * by pushing new [progress] values with `UpdateTiles`.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.

@@ -1013,7 +1013,7 @@ private fun tileFlexibleBottomAppBar() = ShowroomCatalogData(
         ShowroomProperty("expandedHeight", "Int?", "null", "Height of the bar in dp. Defaults to the Compose default."),
         ShowroomProperty("containerInsets", "WindowInsetsSchema?", "null", "The bar's own window insets. Defaults to the Compose default."),
     ),
-    triggers = "none.. The bar itself emits no trigger and is not clickable; wire events on the content tiles instead.",
+    triggers = "none. The bar itself emits no trigger and is not clickable; wire events on the content tiles instead.",
     notes = "every field below is optional and, when null, keeps the Compose default. containerColor and contentColor color the bar, contentPadding pads the content, horizontalArrangement places the content tiles along the row, expandedHeight is the bar height in dp and containerInsets its own window insets.",
 )
 
@@ -1144,7 +1144,7 @@ private fun tilePermanentNavigationDrawer() = ShowroomCatalogData(
         ShowroomProperty("drawerContentColor", "ColorSchema?", "null", "Content color of the sheet. Defaults to the color that contrasts with the container."),
         ShowroomProperty("drawerTonalElevation", "ElevationSchema?", "null", "Tonal elevation of the sheet. Defaults to the Compose default."),
     ),
-    triggers = "none..",
+    triggers = "none.",
     notes = "drawerContent are the tiles drawn inside the drawer sheet, in a column (typically NavigationDrawerItem tiles), and content the tiles of the screen content next to the drawer, in a column. the drawer is always visible; it has no open state and fires no trigger. drawerShape, drawerContainerColor, drawerContentColor and drawerTonalElevation style the PermanentDrawerSheet; each left null keeps the Compose default of this drawer.",
 )
 
@@ -1193,7 +1193,7 @@ private fun tileCircularProgressIndicator() = ShowroomCatalogData(
         ShowroomProperty("strokeCap", "StrokeCapSchema?", "null", "strokeCapButt(), strokeCapRound() or strokeCapSquare(): how the ends of the stroke are drawn; the default differs by form."),
     ),
     triggers = "none — not clickable.",
-    notes = "style defaults to a fixed 48×48dp size (the only progress tile with a non-trivial style default, since a circle has no intrinsic content to wrap). Colors/stroke are Material defaults — only style (size, padding, background) is applied. Drive a determinate indicator over time by pushing new progress values via UpdateTiles.",
+    notes = "style defaults to a fixed 48×48dp size (the only progress tile with a non-trivial style default, since a circle has no intrinsic content to wrap). Drive a determinate indicator over time by pushing new progress values via UpdateTiles.",
 )
 
 private fun tileLinearProgressIndicator() = ShowroomCatalogData(
@@ -1201,11 +1201,11 @@ private fun tileLinearProgressIndicator() = ShowroomCatalogData(
     properties = listOf(
         ShowroomProperty("progress", "Float?", "null (indeterminate)", "Determinate fraction, 0f–1f."),
         ShowroomProperty("color", "ColorSchema?", "null", "Color of the moving part."),
-        ShowroomProperty("trackColor", "ColorSchema?", "null", "Color of the track behind it; its default differs for the determinate and indeterminate forms."),
-        ShowroomProperty("strokeCap", "StrokeCapSchema?", "null", "strokeCapButt(), strokeCapRound() or strokeCapSquare(): how the ends of the stroke are drawn; the default differs by form."),
+        ShowroomProperty("trackColor", "ColorSchema?", "null", "Color of the track behind it."),
+        ShowroomProperty("strokeCap", "StrokeCapSchema?", "null", "strokeCapButt(), strokeCapRound() or strokeCapSquare(): how the ends of the stroke are drawn; rounded by default."),
     ),
     triggers = "none — not clickable.",
-    notes = "unlike CircularProgressIndicator, style uses the plain framework default (fill/wrap) — it can stretch horizontally on its own since it's a bar, not a circle. Colors/track/cap are Material defaults.",
+    notes = "unlike CircularProgressIndicator, style uses the plain framework default (fill/wrap) — it can stretch horizontally on its own since it's a bar, not a circle.",
 )
 
 private fun tileLoadingIndicator() = ShowroomCatalogData(
@@ -1214,7 +1214,7 @@ private fun tileLoadingIndicator() = ShowroomCatalogData(
         ShowroomProperty("progress", "Float?", "null", "Fraction from 0f to 1f for the determinate form. Defaults to null, which is indeterminate."),
         ShowroomProperty("color", "ColorSchema?", "null", "Indicator color. Defaults to the Compose default."),
     ),
-    triggers = "none.. The tile emits no trigger and is not clickable.",
+    triggers = "none. The tile emits no trigger and is not clickable.",
     notes = "color is the indicator color; left null it keeps the Compose default. The morphing polygons are not serializable and keep the Compose defaults of the form in use. drive a determinate indicator by pushing new progress values with UpdateTiles.",
 )
 
@@ -1226,7 +1226,7 @@ private fun tileContainedLoadingIndicator() = ShowroomCatalogData(
         ShowroomProperty("indicatorColor", "ColorSchema?", "null", "Indicator color. Defaults to the Compose default."),
         ShowroomProperty("containerShape", "ShapeSchema?", "null", "Container shape. Defaults to the Compose default."),
     ),
-    triggers = "none.. The tile emits no trigger and is not clickable.",
+    triggers = "none. The tile emits no trigger and is not clickable.",
     notes = "containerColor and indicatorColor are the container and the indicator colors and containerShape the shape of the container; each left null keeps the Compose default. The morphing polygons are not serializable and keep the Compose defaults of the form in use.",
 )
 
@@ -1234,16 +1234,16 @@ private fun tileCircularWavyProgressIndicator() = ShowroomCatalogData(
     category = "Progress",
     properties = listOf(
         ShowroomProperty("progress", "Float?", "null", "Fraction from 0f to 1f for the determinate form. Defaults to null, which is indeterminate."),
-        ShowroomProperty("color", "ColorSchema?", "null", "Wave color. @param trackColor Track color. @param strokeWidth Wave thickness in dp. @param trackStrokeWidth Track thickness in dp."),
-        ShowroomProperty("trackColor", "ColorSchema?", "null", ""),
-        ShowroomProperty("strokeWidth", "Int?", "null", ""),
-        ShowroomProperty("trackStrokeWidth", "Int?", "null", ""),
-        ShowroomProperty("gapSize", "Int?", "null", "Gap between wave and track in dp. @param amplitude Wave height from 0f to 1f. @param wavelength Wavelength in dp. @param waveSpeed Wave speed in dp per second. Each left null keeps the Compose default."),
-        ShowroomProperty("amplitude", "Float?", "null", ""),
-        ShowroomProperty("wavelength", "Int?", "null", ""),
-        ShowroomProperty("waveSpeed", "Int?", "null", ""),
+        ShowroomProperty("color", "ColorSchema?", "null", "Wave color. Defaults to the Compose default."),
+        ShowroomProperty("trackColor", "ColorSchema?", "null", "Track color. Defaults to the Compose default."),
+        ShowroomProperty("strokeWidth", "Int?", "null", "Wave thickness in dp. Defaults to the Compose default."),
+        ShowroomProperty("trackStrokeWidth", "Int?", "null", "Track thickness in dp. Defaults to the Compose default."),
+        ShowroomProperty("gapSize", "Int?", "null", "Gap between the wave and the track in dp. Defaults to the Compose default."),
+        ShowroomProperty("amplitude", "Float?", "null", "Wave height from 0f to 1f, constant over the progress. Defaults to the Compose default, which flattens the wave near the ends of a determinate indicator."),
+        ShowroomProperty("wavelength", "Int?", "null", "Length of one wave in dp. Defaults to the Compose default."),
+        ShowroomProperty("waveSpeed", "Int?", "null", "Wave speed in dp per second; 0 stands still. Defaults to wavelength."),
     ),
-    triggers = "none.. The tile emits no trigger and is not clickable.",
+    triggers = "none. The tile emits no trigger and is not clickable.",
     notes = "color is the wave and trackColor the track; strokeWidth and trackStrokeWidth are the thickness of each. Widths, gapSize, wavelength and waveSpeed are in dp. amplitude is the wave height from 0f to 1f, constant over the progress; left null it keeps the Compose default, which fades the wave near the ends of a determinate indicator. waveSpeed defaults to wavelength, one wavelength per second. Every value left null keeps the Compose default.",
 )
 
@@ -1251,17 +1251,17 @@ private fun tileLinearWavyProgressIndicator() = ShowroomCatalogData(
     category = "Progress",
     properties = listOf(
         ShowroomProperty("progress", "Float?", "null", "Fraction from 0f to 1f for the determinate form. Defaults to null, which is indeterminate."),
-        ShowroomProperty("color", "ColorSchema?", "null", "Wave color. @param trackColor Track color. @param strokeWidth Wave thickness in dp. @param trackStrokeWidth Track thickness in dp."),
-        ShowroomProperty("trackColor", "ColorSchema?", "null", ""),
-        ShowroomProperty("strokeWidth", "Int?", "null", ""),
-        ShowroomProperty("trackStrokeWidth", "Int?", "null", ""),
-        ShowroomProperty("gapSize", "Int?", "null", "Gap between wave and track in dp. @param amplitude Wave height from 0f to 1f. @param wavelength Wavelength in dp. @param waveSpeed Wave speed in dp per second."),
-        ShowroomProperty("amplitude", "Float?", "null", ""),
-        ShowroomProperty("wavelength", "Int?", "null", ""),
-        ShowroomProperty("waveSpeed", "Int?", "null", ""),
-        ShowroomProperty("stopSize", "Int?", "null", "Size in dp of the dot at the end of the determinate track. Each left null keeps the Compose default."),
+        ShowroomProperty("color", "ColorSchema?", "null", "Wave color. Defaults to the Compose default."),
+        ShowroomProperty("trackColor", "ColorSchema?", "null", "Track color. Defaults to the Compose default."),
+        ShowroomProperty("strokeWidth", "Int?", "null", "Wave thickness in dp. Defaults to the Compose default."),
+        ShowroomProperty("trackStrokeWidth", "Int?", "null", "Track thickness in dp. Defaults to the Compose default."),
+        ShowroomProperty("gapSize", "Int?", "null", "Gap between the wave and the track in dp. Defaults to the Compose default."),
+        ShowroomProperty("amplitude", "Float?", "null", "Wave height from 0f to 1f, constant over the progress. Defaults to the Compose default, which flattens the wave near the ends of a determinate indicator."),
+        ShowroomProperty("wavelength", "Int?", "null", "Length of one wave in dp. Defaults to the Compose default."),
+        ShowroomProperty("waveSpeed", "Int?", "null", "Wave speed in dp per second; 0 stands still. Defaults to wavelength."),
+        ShowroomProperty("stopSize", "Int?", "null", "Size in dp of the dot at the end of the determinate track. Defaults to the Compose default."),
     ),
-    triggers = "none.. The tile emits no trigger and is not clickable.",
+    triggers = "none. The tile emits no trigger and is not clickable.",
     notes = "color is the wave and trackColor the track; strokeWidth and trackStrokeWidth are the thickness of each; stopSize is the size of the dot at the end of the track and only applies to the determinate form. Widths, gapSize, wavelength and waveSpeed are in dp. amplitude is the wave height from 0f to 1f, constant over the progress; left null it keeps the Compose default, which fades the wave near the ends of a determinate indicator. waveSpeed defaults to wavelength, one wavelength per second. Every value left null keeps the Compose default.",
 )
 

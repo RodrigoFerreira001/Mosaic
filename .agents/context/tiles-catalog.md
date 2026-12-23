@@ -2442,7 +2442,7 @@ CircularProgressIndicator(progress = 0.6f)
 
 **Triggers fired:** none — not clickable.
 
-**Notes:** `style` defaults to a **fixed 48×48dp** size (the only progress tile with a non-trivial style default, since a circle has no intrinsic content to wrap). Colors/stroke are Material defaults — only `style` (size, padding, background) is applied. Drive a determinate indicator over time by pushing new `progress` values via `UpdateTiles`.
+**Notes:** `style` defaults to a **fixed 48×48dp** size (the only progress tile with a non-trivial style default, since a circle has no intrinsic content to wrap). Drive a determinate indicator over time by pushing new `progress` values via `UpdateTiles`.
 
 ### `LinearProgressIndicator`
 
@@ -2454,8 +2454,8 @@ Renders a Material 3 `LinearProgressIndicator`. Same `progress` semantics as `Ci
 |---|---|---|---|
 | `progress` | `Float?` | `null` (indeterminate) | Determinate fraction, `0f`–`1f`. |
 | `color` | `ColorSchema?` | `null` | Color of the moving part. |
-| `trackColor` | `ColorSchema?` | `null` | Color of the track behind it; its default differs for the determinate and indeterminate forms. |
-| `strokeCap` | `StrokeCapSchema?` | `null` | `strokeCapButt()`, `strokeCapRound()` or `strokeCapSquare()`: how the ends of the stroke are drawn; the default differs by form. |
+| `trackColor` | `ColorSchema?` | `null` | Color of the track behind it. |
+| `strokeCap` | `StrokeCapSchema?` | `null` | `strokeCapButt()`, `strokeCapRound()` or `strokeCapSquare()`: how the ends of the stroke are drawn; rounded by default. |
 
 **DSL example:**
 ```kotlin
@@ -2464,7 +2464,7 @@ LinearProgressIndicator(progress = null, style = { size(width = fillHorizontally
 
 **Triggers fired:** none — not clickable.
 
-**Notes:** unlike `CircularProgressIndicator`, `style` uses the plain framework default (fill/wrap) — it can stretch horizontally on its own since it's a bar, not a circle. Colors/track/cap are Material defaults.
+**Notes:** unlike `CircularProgressIndicator`, `style` uses the plain framework default (fill/wrap) — it can stretch horizontally on its own since it's a bar, not a circle.
 
 ### `LoadingIndicator`
 
@@ -2484,7 +2484,7 @@ where `0f` is empty and `1f` is complete.
 LoadingIndicator()
 ```
 
-**Triggers fired:** none.. The tile emits no trigger and is not clickable.
+**Triggers fired:** none. The tile emits no trigger and is not clickable.
 
 **Notes:** `color` is the indicator color; left `null` it keeps the Compose default. The morphing polygons are not serializable and keep the Compose defaults of the form in use. drive a determinate indicator by pushing new `progress` values with `UpdateTiles`.
 
@@ -2507,7 +2507,7 @@ container. When `progress` is `null` it is indeterminate; when set, it is determ
 ContainedLoadingIndicator()
 ```
 
-**Triggers fired:** none.. The tile emits no trigger and is not clickable.
+**Triggers fired:** none. The tile emits no trigger and is not clickable.
 
 **Notes:** `containerColor` and `indicatorColor` are the container and the indicator colors and `containerShape` the shape of the container; each left `null` keeps the Compose default. The morphing polygons are not serializable and keep the Compose defaults of the form in use.
 
@@ -2521,21 +2521,21 @@ indicator is indeterminate; when set, it is determinate and shows that fraction.
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
 | `progress` | `Float?` | `null` | Fraction from `0f` to `1f` for the determinate form. Defaults to `null`, which is indeterminate. |
-| `color` | `ColorSchema?` | `null` | Wave color. @param trackColor Track color. @param strokeWidth Wave thickness in dp. @param trackStrokeWidth Track thickness in dp. |
-| `trackColor` | `ColorSchema?` | `null` |  |
-| `strokeWidth` | `Int?` | `null` |  |
-| `trackStrokeWidth` | `Int?` | `null` |  |
-| `gapSize` | `Int?` | `null` | Gap between wave and track in dp. @param amplitude Wave height from `0f` to `1f`. @param wavelength Wavelength in dp. @param waveSpeed Wave speed in dp per second. Each left `null` keeps the Compose default. |
-| `amplitude` | `Float?` | `null` |  |
-| `wavelength` | `Int?` | `null` |  |
-| `waveSpeed` | `Int?` | `null` |  |
+| `color` | `ColorSchema?` | `null` | Wave color. Defaults to the Compose default. |
+| `trackColor` | `ColorSchema?` | `null` | Track color. Defaults to the Compose default. |
+| `strokeWidth` | `Int?` | `null` | Wave thickness in dp. Defaults to the Compose default. |
+| `trackStrokeWidth` | `Int?` | `null` | Track thickness in dp. Defaults to the Compose default. |
+| `gapSize` | `Int?` | `null` | Gap between the wave and the track in dp. Defaults to the Compose default. |
+| `amplitude` | `Float?` | `null` | Wave height from `0f` to `1f`, constant over the progress. Defaults to the Compose default, which flattens the wave near the ends of a determinate indicator. |
+| `wavelength` | `Int?` | `null` | Length of one wave in dp. Defaults to the Compose default. |
+| `waveSpeed` | `Int?` | `null` | Wave speed in dp per second; `0` stands still. Defaults to `wavelength`. |
 
 **DSL example:**
 ```kotlin
 CircularWavyProgressIndicator()
 ```
 
-**Triggers fired:** none.. The tile emits no trigger and is not clickable.
+**Triggers fired:** none. The tile emits no trigger and is not clickable.
 
 **Notes:** `color` is the wave and `trackColor` the track; `strokeWidth` and `trackStrokeWidth` are the thickness of each. Widths, `gapSize`, `wavelength` and `waveSpeed` are in dp. `amplitude` is the wave height from `0f` to `1f`, constant over the progress; left `null` it keeps the Compose default, which fades the wave near the ends of a determinate indicator. `waveSpeed` defaults to `wavelength`, one wavelength per second. Every value left `null` keeps the Compose default.
 
@@ -2549,22 +2549,22 @@ indicator is indeterminate; when set, it is determinate and shows that fraction.
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
 | `progress` | `Float?` | `null` | Fraction from `0f` to `1f` for the determinate form. Defaults to `null`, which is indeterminate. |
-| `color` | `ColorSchema?` | `null` | Wave color. @param trackColor Track color. @param strokeWidth Wave thickness in dp. @param trackStrokeWidth Track thickness in dp. |
-| `trackColor` | `ColorSchema?` | `null` |  |
-| `strokeWidth` | `Int?` | `null` |  |
-| `trackStrokeWidth` | `Int?` | `null` |  |
-| `gapSize` | `Int?` | `null` | Gap between wave and track in dp. @param amplitude Wave height from `0f` to `1f`. @param wavelength Wavelength in dp. @param waveSpeed Wave speed in dp per second. |
-| `amplitude` | `Float?` | `null` |  |
-| `wavelength` | `Int?` | `null` |  |
-| `waveSpeed` | `Int?` | `null` |  |
-| `stopSize` | `Int?` | `null` | Size in dp of the dot at the end of the determinate track. Each left `null` keeps the Compose default. |
+| `color` | `ColorSchema?` | `null` | Wave color. Defaults to the Compose default. |
+| `trackColor` | `ColorSchema?` | `null` | Track color. Defaults to the Compose default. |
+| `strokeWidth` | `Int?` | `null` | Wave thickness in dp. Defaults to the Compose default. |
+| `trackStrokeWidth` | `Int?` | `null` | Track thickness in dp. Defaults to the Compose default. |
+| `gapSize` | `Int?` | `null` | Gap between the wave and the track in dp. Defaults to the Compose default. |
+| `amplitude` | `Float?` | `null` | Wave height from `0f` to `1f`, constant over the progress. Defaults to the Compose default, which flattens the wave near the ends of a determinate indicator. |
+| `wavelength` | `Int?` | `null` | Length of one wave in dp. Defaults to the Compose default. |
+| `waveSpeed` | `Int?` | `null` | Wave speed in dp per second; `0` stands still. Defaults to `wavelength`. |
+| `stopSize` | `Int?` | `null` | Size in dp of the dot at the end of the determinate track. Defaults to the Compose default. |
 
 **DSL example:**
 ```kotlin
 LinearWavyProgressIndicator(style = { size(width = fillHorizontally(), height = wrapVertically()) })
 ```
 
-**Triggers fired:** none.. The tile emits no trigger and is not clickable.
+**Triggers fired:** none. The tile emits no trigger and is not clickable.
 
 **Notes:** `color` is the wave and `trackColor` the track; `strokeWidth` and `trackStrokeWidth` are the thickness of each; `stopSize` is the size of the dot at the end of the track and only applies to the determinate form. Widths, `gapSize`, `wavelength` and `waveSpeed` are in dp. `amplitude` is the wave height from `0f` to `1f`, constant over the progress; left `null` it keeps the Compose default, which fades the wave near the ends of a determinate indicator. `waveSpeed` defaults to `wavelength`, one wavelength per second. Every value left `null` keeps the Compose default.
 
