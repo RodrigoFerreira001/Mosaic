@@ -226,8 +226,8 @@ private val runGroup = DocGroup(
         ),
         DocEntry(
             title = "2. Start a client",
-            text = "Desktop is the quickest. The web client serves a development build in the browser and prints its " +
-                "address in the Gradle output. Both default to the local environment, which points at localhost:5090.",
+            text = "Desktop is the quickest. The web client serves a development build at localhost:5080 and opens " +
+                "it in the browser; set MOSAIC_OPEN_BROWSER=false to only serve it. Both default to the local environment, which points at localhost:5090.",
             code = """
                 ./gradlew :sample-client:desktopApp:run
                 ./gradlew :sample-client:webApp:wasmJsBrowserDevelopmentRun

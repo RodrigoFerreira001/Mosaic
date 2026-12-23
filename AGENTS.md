@@ -699,6 +699,9 @@ RenderChildren(tileSchemas)                     // renderiza lista de filhos
 # Subir sample server (:5090) e sample client web (:5080) em background; logs em build/dev-logs/
 make dev-up
 
+# O mesmo, sem abrir o navegador (obrigatório para um agente que vai testar com Playwright)
+MOSAIC_OPEN_BROWSER=false make dev-up
+
 # Parar os dois (só os processos deste repositório)
 make dev-down
 
