@@ -64,8 +64,8 @@ object NavigationBarTileRenderer : TileRenderer<NavigationBarTileSchema> {
                             modifier = Modifier.testTag(itemTestTag(tileId, id)),
                             selected = selected,
                             onClick = {
-                                triggerEvent(EventTriggers.onNavigationBarItemClick(id))
                                 dispatchEvent(NavigationBarTileEvents.OnItemClicked(id))
+                                triggerEvent(EventTriggers.onNavigationBarItemClick(id))
                             },
                             icon = iconContent.badgedWith(badgeText) ?: iconContent,
                             enabled = enabled ?: true,

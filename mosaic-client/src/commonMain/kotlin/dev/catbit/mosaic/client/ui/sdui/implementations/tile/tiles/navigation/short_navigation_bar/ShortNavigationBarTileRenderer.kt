@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.short_navigation_bar
 
 import androidx.compose.foundation.layout.visible
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.NavigationItemIconPosition
 import androidx.compose.material3.ShortNavigationBar
@@ -50,7 +51,8 @@ object ShortNavigationBarTileRenderer : TileRenderer<ShortNavigationBarTileSchem
                 modifier = Modifier
                     .visible(isVisible())
                     .testTag(tileSchema.id)
-                    .styledWith(style),
+                    .styledWith(style)
+                    .wrapContentWidth(),
                 containerColor = containerColor?.toComposeColor() ?: ShortNavigationBarDefaults.containerColor,
                 contentColor = contentColor?.toComposeColor() ?: ShortNavigationBarDefaults.contentColor,
                 windowInsets = containerInsets?.toComposeWindowInsets() ?: ShortNavigationBarDefaults.windowInsets,
@@ -74,8 +76,8 @@ object ShortNavigationBarTileRenderer : TileRenderer<ShortNavigationBarTileSchem
                             modifier = Modifier.testTag(itemTestTag(tileId, id)),
                             selected = selected,
                             onClick = {
-                                triggerEvent(EventTriggers.onNavigationBarItemClick(id))
                                 dispatchEvent(ShortNavigationBarTileEvents.OnItemClicked(id))
+                                triggerEvent(EventTriggers.onNavigationBarItemClick(id))
                             },
                             icon = iconContent.badgedWith(badgeText) ?: iconContent,
                             label = label.textOrNull(centered = true),

@@ -1023,7 +1023,7 @@ private fun tileNavigationBar() = ShowroomCatalogData(
         ShowroomProperty("items", "List<NavigationBarItem> (id, icon, label?, enabled?, badgeText?, selectedIcon?) — built via item(id, icon, label?, enabled?, badgeText?, selectedIcon?)", "required", "Entries, one per bar item. Items also take enabled (false: no click trigger, no selection change, disabled colors), badgeText (null none, \"\" the dot, other text as the badge's text, the rule of TabItem.badgeText) and selectedIcon (drawn instead of icon while selected; absent, icon is drawn filled)."),
         ShowroomProperty("selectedItemId", "String", "required", "Id of the currently highlighted item."),
         ShowroomProperty("containerColor", "ColorSchema?", "null", "Color of the bar."),
-        ShowroomProperty("contentColor", "ColorSchema?", "null (follows containerColor)", "Color of the bar's content."),
+        ShowroomProperty("contentColor", "ColorSchema?", "null (follows containerColor)", "Color of the bar's content. It paints nothing of the items, which take their colors from colors."),
         ShowroomProperty("tonalElevation", "ElevationSchema?", "null", "Elevation of the bar, elevation(...)."),
         ShowroomProperty("containerInsets", "WindowInsetsSchema?", "null (the default)", "The bar's own window insets, containerInsets…(): the background extends under the system area. Not style { windowInsets(...) }, which pads outside the tile."),
         ShowroomProperty("colors", "NavigationBarItemColorsSchema?", "null", "navigationBarItemColors(selectedIconColor, selectedTextColor, indicatorColor, unselectedIconColor, unselectedTextColor, disabledIconColor, disabledTextColor) for every item; a color left out keeps its default."),
@@ -1054,7 +1054,7 @@ private fun tileTabs() = ShowroomCatalogData(
     category = "Navigation",
     properties = listOf(
         ShowroomProperty("selectedTabId", "String", "required", "Id of the currently selected tab."),
-        ShowroomProperty("tabItems", "List<TabItem> (id, label?, icon?, badgeText?, enabled?, screenId?, navigatorId?) — built via addTab(id, label?, icon?, badgeText?, enabled?, screenId?, navigatorId?)", "required", "Entries, one per tab. A tab with enabled = false fires no OnTabItemClick, does not change the selection and takes the disabled content color."),
+        ShowroomProperty("tabItems", "List<TabItem> (id, label?, icon?, badgeText?, enabled?, screenId?, navigatorId?) — built via addTab(id, label?, icon?, badgeText?, enabled?, screenId?, navigatorId?)", "required", "Entries, one per tab. A tab with enabled = false fires no OnTabItemClick, does not change the selection and is announced as disabled, but looks like the others."),
         ShowroomProperty("tabType", "Type (PRIMARY/SECONDARY)", "primaryTabs()", "Visual emphasis — primaryTabs()/secondaryTabs()."),
         ShowroomProperty("scrollable", "Boolean", "required (no default)", "false for a fixed row, true for a horizontally scrollable one."),
         ShowroomProperty("containerColor", "ColorSchema?", "null", "Color of the row."),
@@ -1068,7 +1068,7 @@ private fun tileTabs() = ShowroomCatalogData(
         ShowroomProperty("minTabWidth", "Int?", "null", "Minimum width of a tab, dp; scrollable rows only."),
     ),
     triggers = "OnTabItemClick — fired on tap, carrying the tapped tab's id.",
-    notes = "badgeText on a TabItem: null = no badge, empty string = small dot badge, any other value = badge with that text — 3 states, not 2. The badge attaches to the icon if present, otherwise to the label. When selectedTabId matches none of tabItems, the first tab is highlighted as a silent fallback. An empty tabItems renders nothing. Selection is local-only, same as the other two navigation tiles. Navigation-bound selection: addTab(...) takes optional screenId and navigatorId (root when null) naming the screen it stands for. When at least one does, the highlighted tab is the one whose screen is on top of its navigator's back stack, so the highlight follows deep links, the address bar, restoration and back navigation without a server round trip; while the top screen belongs to no tab the tab of the nearest screen below it in the stack stays highlighted and selectedTabId applies when no screen of the stack belongs to one. Without any screenId the selection works as before. Example: addTab(id = \"all\", label = \"All\", screenId = \"all_tab\", navigatorId = \"inner\").",
+    notes = "badgeText on a TabItem: null = no badge, empty string = small dot badge, any other value = badge with that text — 3 states, not 2. The badge attaches to the icon if present, otherwise to the label. When selectedTabId matches none of tabItems, the indicator goes under the first tab and no tab is drawn or announced as selected. An empty tabItems renders nothing. Selection is local-only, same as the other two navigation tiles. Navigation-bound selection: addTab(...) takes optional screenId and navigatorId (root when null) naming the screen it stands for. When at least one does, the highlighted tab is the one whose screen is on top of its navigator's back stack, so the highlight follows deep links, the address bar, restoration and back navigation without a server round trip; while the top screen belongs to no tab the tab of the nearest screen below it in the stack stays highlighted and selectedTabId applies when no screen of the stack belongs to one. Without any screenId the selection works as before. Example: addTab(id = \"all\", label = \"All\", screenId = \"all_tab\", navigatorId = \"inner\").",
 )
 
 private fun tileNestedNavigationGraph() = ShowroomCatalogData(
@@ -1107,7 +1107,7 @@ private fun tileModalNavigationDrawer() = ShowroomCatalogData(
         ShowroomProperty("drawerContent", "List<TileSchema>", "required", "Declares the tiles inside the drawer sheet, typically NavigationDrawerItems."),
         ShowroomProperty("content", "List<TileSchema>", "required", "Declares the tiles of the screen content."),
         ShowroomProperty("opened", "Boolean?", "null", "Whether the drawer is open. Defaults to null, which is closed."),
-        ShowroomProperty("gesturesEnabled", "Boolean?", "null", "false turns the swipe gestures and the tap on the scrim off, so the user can no longer close the drawer and only a server update of opened (or a control inside the sheet) does. Defaults to null, which is true."),
+        ShowroomProperty("gesturesEnabled", "Boolean?", "null", "false turns the swipe gestures and the tap on the scrim off, so only the Escape key, the dismiss action of accessibility, a server update of opened or a control inside the sheet closes the drawer. Defaults to null, which is true."),
         ShowroomProperty("scrimColor", "ColorSchema?", "null", "Color over the content while open. Defaults to the Compose scrim."),
         ShowroomProperty("drawerShape", "ShapeSchema?", "null", "Shape of the drawer sheet. Defaults to the Compose default of this drawer."),
         ShowroomProperty("drawerContainerColor", "ColorSchema?", "null", "Container color of the sheet. Defaults to the Compose default."),
@@ -1115,7 +1115,7 @@ private fun tileModalNavigationDrawer() = ShowroomCatalogData(
         ShowroomProperty("drawerTonalElevation", "ElevationSchema?", "null", "Tonal elevation of the sheet. Defaults to the Compose default."),
     ),
     triggers = "OnDrawerOpenEventTrigger — when the drawer opens. OnDrawerCloseEventTrigger — when the drawer closes.",
-    notes = "drawerContent are the tiles drawn inside the drawer sheet, in a column (typically NavigationDrawerItem tiles), and content the tiles of the screen content next to the drawer, in a column. opened tells whether the drawer is open (closed when null). A swipe, a tap outside or a server update of opened moves the drawer, the client keeps the state without a round trip, and every change after the first composition fires the triggers below. gesturesEnabled false turns the swipe gestures and the tap on the scrim off (true when null), so the user can no longer close the drawer and only a server update of opened (or a control inside the sheet) does. drawerShape, drawerContainerColor, drawerContentColor and drawerTonalElevation style the ModalDrawerSheet; scrimColor is the color over the content while the drawer is open (the Compose scrim when null). Each left null keeps the Compose default of this drawer.",
+    notes = "drawerContent are the tiles drawn inside the drawer sheet, in a column (typically NavigationDrawerItem tiles), and content the tiles of the screen content next to the drawer, in a column. opened tells whether the drawer is open (closed when null). A swipe, a tap on the scrim, the Escape key, the dismiss action of accessibility or a server update of opened moves the drawer, the client keeps the state without a round trip, and every change after the first composition fires the triggers below. gesturesEnabled false turns the swipe gestures and the tap on the scrim off (true when null), so only the Escape key, the dismiss action of accessibility, a server update of opened or a control inside the sheet closes the drawer. drawerShape, drawerContainerColor, drawerContentColor and drawerTonalElevation style the ModalDrawerSheet; scrimColor is the color over the content while the drawer is open (the Compose scrim when null). Each left null keeps the Compose default of this drawer.",
 )
 
 private fun tileDismissibleNavigationDrawer() = ShowroomCatalogData(
@@ -1131,7 +1131,7 @@ private fun tileDismissibleNavigationDrawer() = ShowroomCatalogData(
         ShowroomProperty("drawerTonalElevation", "ElevationSchema?", "null", "Tonal elevation of the sheet. Defaults to the Compose default."),
     ),
     triggers = "OnDrawerOpenEventTrigger — when the drawer opens. OnDrawerCloseEventTrigger — when the drawer closes.",
-    notes = "drawerContent are the tiles drawn inside the drawer sheet, in a column (typically NavigationDrawerItem tiles), and content the tiles of the screen content next to the drawer, in a column. opened tells whether the drawer is open (closed when null). A swipe, a tap outside or a server update of opened moves the drawer, the client keeps the state without a round trip, and every change after the first composition fires the triggers below. gesturesEnabled false turns the swipe gestures off (true when null). drawerShape, drawerContainerColor, drawerContentColor and drawerTonalElevation style the DismissibleDrawerSheet; each left null keeps the Compose default of this drawer.",
+    notes = "drawerContent are the tiles drawn inside the drawer sheet, in a column (typically NavigationDrawerItem tiles), and content the tiles of the screen content next to the drawer, in a column. opened tells whether the drawer is open (closed when null). A swipe, the Escape key, the dismiss action of accessibility (a tap on the content does not close it) or a server update of opened moves the drawer, the client keeps the state without a round trip, and every change after the first composition fires the triggers below. gesturesEnabled false turns the swipe gestures off (true when null). drawerShape, drawerContainerColor, drawerContentColor and drawerTonalElevation style the DismissibleDrawerSheet; each left null keeps the Compose default of this drawer.",
 )
 
 private fun tilePermanentNavigationDrawer() = ShowroomCatalogData(
@@ -1154,7 +1154,7 @@ private fun tileShortNavigationBar() = ShowroomCatalogData(
         ShowroomProperty("items", "List<ShortNavigationBarItem>", "required", "Declares the entries with addItem."),
         ShowroomProperty("selectedItemId", "String", "required", "Id of the selected item. A tap on an item moves it in the client and fires onNavigationBarItemClick."),
         ShowroomProperty("containerColor", "ColorSchema?", "null", "Color of the bar. Defaults to the Compose default."),
-        ShowroomProperty("contentColor", "ColorSchema?", "null", "Color of the bar content. Defaults to the Compose default."),
+        ShowroomProperty("contentColor", "ColorSchema?", "null", "Color of the bar content. Defaults to the Compose default. It paints nothing of the items, which take their colors from itemColors."),
         ShowroomProperty("containerInsets", "WindowInsetsSchema?", "null", "The component's own window insets. Defaults to the Compose default."),
         ShowroomProperty("arrangement", "Arrangement?", "null", "Item placement; use shortNavigationBarEqualWeight() or shortNavigationBarCentered(). Defaults to the Compose default."),
         ShowroomProperty("iconPosition", "NavigationItemIconPositionSchema?", "null", "Icon above or before the label; use navigationItemIconPositionTop() or navigationItemIconPositionStart(). Defaults to the Compose default."),
@@ -1172,7 +1172,7 @@ private fun tileWideNavigationRail() = ShowroomCatalogData(
         ShowroomProperty("expanded", "Boolean?", "null", "true shows the wide rail, false or null the collapsed one."),
         ShowroomProperty("header", "TileSchema?", "null", "Declares the tile drawn above the items. Only the last tile of the block is used. Defaults to none."),
         ShowroomProperty("shape", "ShapeSchema?", "null", "Shape of the rail. Defaults to the Compose default."),
-        ShowroomProperty("colors", "WideNavigationRailColorsSchema?", "null", "Rail colors, built with wideNavigationRailColors. Defaults to the Compose colors."),
+        ShowroomProperty("colors", "WideNavigationRailColorsSchema?", "null", "Rail colors, built with wideNavigationRailColors. Defaults to the Compose colors. Its modal colors paint nothing here: they are for a modal rail, which this tile is not."),
         ShowroomProperty("itemColors", "NavigationItemColorsSchema?", "null", "Color overrides for every item, built with navigationItemColors. Defaults to none."),
         ShowroomProperty("containerInsets", "WindowInsetsSchema?", "null", "The component's own window insets. Defaults to the Compose default."),
         ShowroomProperty("arrangement", "ArrangementSchema.Vertical?", "null", "Vertical placement of the items. Defaults to the Compose default."),

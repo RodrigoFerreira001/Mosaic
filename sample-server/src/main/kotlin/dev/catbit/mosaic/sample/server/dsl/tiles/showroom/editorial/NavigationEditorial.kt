@@ -17,8 +17,6 @@ import dev.catbit.mosaic.server.builder.event.builders.data.EvaluateData
 import dev.catbit.mosaic.server.builder.event.builders.data.GetData
 import dev.catbit.mosaic.server.builder.event.builders.data.incomingData
 import dev.catbit.mosaic.server.builder.event.builders.data.isTrue
-import dev.catbit.mosaic.server.builder.event.builders.time.StartCountdownTimer
-import dev.catbit.mosaic.server.builder.event.builders.time.milliseconds
 import dev.catbit.mosaic.server.builder.icon.icon
 import dev.catbit.mosaic.server.builder.placement.arrangeHorizontallySpacedBy
 import dev.catbit.mosaic.server.builder.placement.arrangeVerticallySpacedBy
@@ -174,7 +172,7 @@ private fun destinationEditorial(kind: DestinationKind): ShowroomEditorial {
                 title = "A guard that sends the user back when there are unsaved changes",
                 scenario = "The Editor panel has an Unsaved changes toggle and a Save button. While the toggle is on, tapping Home or Settings reads the toggle, sees true and moves the selection back to " +
                     "Editor with a message, so the panel the user sees always matches the highlighted item. Save turns the toggle off and writes Saved, after which every destination is free again. " +
-                    "The click handler reads the toggle, never the item that was tapped, so it always sees the value before the tap.",
+                    "The click handler reads the toggle and, on true, patches `selectedItemId` back.",
                 code = """
                     $name(
                         id = "main_nav",
@@ -189,13 +187,7 @@ private fun destinationEditorial(kind: DestinationKind): ShowroomEditorial {
                                         trigger = EventTriggers.onSuccess(),
                                         expression = incomingData().isTrue(),
                                         events = {
-                                            StartCountdownTimer(
-                                                trigger = EventTriggers.onSuccess(),
-                                                timerData = milliseconds(initial = 300, step = 100),
-                                                events = {
-                                                    UpdateTiles(trigger = EventTriggers.onTimeFinish(), updates = { update("main_nav", inlineTileUpdateData("selectedItemId" to "editor")) })
-                                                }
-                                            )
+                                            UpdateTiles(trigger = EventTriggers.onSuccess(), updates = { update("main_nav", inlineTileUpdateData("selectedItemId" to "editor")) })
                                             UpdateTiles(trigger = EventTriggers.onFailure(), updates = { /* show the Home panel */ })
                                         }
                                     )
@@ -222,13 +214,7 @@ private fun destinationEditorial(kind: DestinationKind): ShowroomEditorial {
                                                     switchTo(
                                                         EventTriggers.onSuccess(), guardP, "editor",
                                                         FieldUpdate(guardLine, "text", "Save before leaving the editor"),
-                                                        events = {
-                                                            StartCountdownTimer(
-                                                                trigger = EventTriggers.onSuccess(),
-                                                                timerData = milliseconds(initial = 300, step = 100),
-                                                                events = { patch(EventTriggers.onTimeFinish(), FieldUpdate(guardBar, "selectedItemId", "editor")) }
-                                                            )
-                                                        }
+                                                        FieldUpdate(guardBar, "selectedItemId", "editor")
                                                     )
                                                     switchTo(EventTriggers.onFailure(), guardP, target, FieldUpdate(guardLine, "text", "Free to move"))
                                                 }
@@ -313,8 +299,8 @@ private fun destinationEditorial(kind: DestinationKind): ShowroomEditorial {
         ),
         callouts = listOf(
             ShowroomCalloutContent(ShowroomCalloutKind.INFO, "A tap moves the highlight in the client with no round trip and fires the item click with the item's id. Tapping the selected item fires it again."),
-            ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "The bar never navigates by itself. Wire the click to a Navigate or to a patch, and when you refuse a move, patch `selectedItemId` back or the highlight lies. The tap has already moved the highlight in the client, so a patch sent inside the click handler itself is overwritten by the tap: the client applies the tap after the click events run, so move the selection back from a short timer (a few hundred milliseconds) and it wins."),
-            ShowroomCalloutContent(ShowroomCalloutKind.TIP, "Read other tiles in the handler, not the tile that was tapped. A guard that reads the toggle it depends on always sees the value before the tap."),
+            ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "The bar never navigates by itself. Wire the click to a Navigate or to a patch, and when you refuse a move, patch `selectedItemId` back or the highlight lies. The tap moves the highlight before the click events run, so a patch in the click handler has the last word."),
+            ShowroomCalloutContent(ShowroomCalloutKind.TIP, "A guard reads the tile it depends on, here a toggle. Reading the bar itself gives the item that was just tapped."),
             ShowroomCalloutContent(ShowroomCalloutKind.INFO, "`badgeText` on an item: null is no badge, an empty string is the small dot, any other value is the text. Items can also be bound to a screen with `screenId`, so the selection follows the back stack."),
         ),
     )
@@ -330,18 +316,18 @@ private fun tabsEditorial(): ShowroomEditorial {
             }
         }
     }
-    fun EventSchemaBuilderScope.pickTab(prefix: String, bar: String, tab: String, vararg more: FieldUpdate) {
+    fun EventSchemaBuilderScope.pickTab(prefix: String, tab: String, vararg more: FieldUpdate) {
         patch(
             EventTriggers.onTabItemClick(itemId = tab),
-            *(listOf(FieldUpdate(bar, "selectedTabId", tab)) + tabIds.map { if (it == tab) shown("${prefix}_p_$it") else hidden("${prefix}_p_$it") } + more).toTypedArray()
+            *(tabIds.map { if (it == tab) shown("${prefix}_p_$it") else hidden("${prefix}_p_$it") } + more).toTypedArray()
         )
     }
     return ShowroomEditorial(
         summary = "A Material 3 tab row, fixed or scrollable, with primary or secondary emphasis, for sections of one screen.",
         overview = "Tabs draws one Tab per entry of `tabItems`. Each tab has an id, an optional label and icon, a `badgeText` and an `enabled` flag. `tabType` picks the emphasis, primary or secondary, and `scrollable` " +
-            "picks the fixed row or the scrollable one. `selectedTabId` says which tab is selected, and a tap fires OnTabItemClick with the tab's id. The row does not choose the selected tab for the server: patch " +
-            "`selectedTabId` in the click handler, together with whatever the tab shows, and the row and its content move as one.\n\nTabs are for sections of the same screen, and that makes them the place to " +
-            "show a locked section. A tab that must not open yet is not disabled by a flag on the tab; the click handler checks the condition and either shows the section or moves the selection back.",
+            "picks the fixed row or the scrollable one. `selectedTabId` says which tab is selected, and a tap moves the selection in the client at once and fires OnTabItemClick with the tab's id. Show the content of " +
+            "that tab in the click handler: the row only tracks which tab is selected.\n\nTabs are for sections of the same screen, and that makes them the place to " +
+            "show a locked section. A tab that must say why it does not open yet stays enabled: the click handler checks the condition and either shows the section or moves the selection back. One that needs no explanation is turned off with `enabled`.",
         use = listOf("Sections of one screen that share a header.", "A filter over a list: All, Open, Done.", "A secondary level inside a destination of a bar.", "A section that is locked until a condition is met."),
         avoid = listOf("Top-level destinations of the app: a bar or a rail.", "A single choice that is a setting: radio buttons or segmented buttons.", "More than a handful of tabs that do not scroll: set `scrollable`.", "Steps that must be taken in order without going back."),
         mainDemo = {
@@ -350,7 +336,7 @@ private fun tabsEditorial(): ShowroomEditorial {
                 selectedTabId = "all",
                 scrollable = false,
                 tabItems = { tabIds.forEachIndexed { i, t -> addTab(id = t, label = tabNames[i]) } },
-                events = { tabIds.forEach { t -> pickTab("tabs_try", "tabs_try", t) } }
+                events = { tabIds.forEach { t -> pickTab("tabs_try", t) } }
             )
             tabPanels("tabs_try")
             Button(text = "Reset", buttonType = textButton(), events = { patch(EventTriggers.onClick(), FieldUpdate("tabs_try", "selectedTabId", "all"), shown("tabs_try_p_all"), hidden("tabs_try_p_open"), hidden("tabs_try_p_done")) })
@@ -378,8 +364,13 @@ private fun tabsEditorial(): ShowroomEditorial {
                                         trigger = EventTriggers.onSuccess(),
                                         expression = incomingData().isTrue(),
                                         events = {
-                                            UpdateTiles(trigger = EventTriggers.onSuccess(), updates = { update("checkout_tabs", inlineTileUpdateData("selectedTabId" to "payment")) })
-                                            UpdateTiles(trigger = EventTriggers.onFailure(), updates = { update("checkout_line", inlineTileUpdateData("text" to "Accept the terms first")) })
+                                            UpdateTiles(
+                                                trigger = EventTriggers.onFailure(),
+                                                updates = {
+                                                    update("checkout_tabs", inlineTileUpdateData("selectedTabId" to "details"))
+                                                    update("checkout_line", inlineTileUpdateData("text" to "Accept the terms first"))
+                                                }
+                                            )
                                         }
                                     )
                                 }
@@ -394,8 +385,8 @@ private fun tabsEditorial(): ShowroomEditorial {
                         scrollable = false,
                         tabItems = { addTab(id = "details", label = "Details"); addTab(id = "payment", label = "Payment"); addTab(id = "receipt", label = "Receipt") },
                         events = {
-                            patch(EventTriggers.onTabItemClick(itemId = "details"), FieldUpdate("tabs_checkout", "selectedTabId", "details"), FieldUpdate("tabs_checkout_line", "text", "Details"))
-                            patch(EventTriggers.onTabItemClick(itemId = "receipt"), FieldUpdate("tabs_checkout", "selectedTabId", "receipt"), FieldUpdate("tabs_checkout_line", "text", "Receipt"))
+                            patch(EventTriggers.onTabItemClick(itemId = "details"), FieldUpdate("tabs_checkout_line", "text", "Details"))
+                            patch(EventTriggers.onTabItemClick(itemId = "receipt"), FieldUpdate("tabs_checkout_line", "text", "Receipt"))
                             GetData(
                                 trigger = EventTriggers.onTabItemClick(itemId = "payment"),
                                 readings = { reading(dataSource = tile("tabs_checkout_terms", "checked"), accessMode = singleAccessMode("checked")) },
@@ -404,16 +395,10 @@ private fun tabsEditorial(): ShowroomEditorial {
                                         trigger = EventTriggers.onSuccess(),
                                         expression = incomingData().isTrue(),
                                         events = {
-                                            patch(EventTriggers.onSuccess(), FieldUpdate("tabs_checkout", "selectedTabId", "payment"), FieldUpdate("tabs_checkout_line", "text", "Payment"))
+                                            patch(EventTriggers.onSuccess(), FieldUpdate("tabs_checkout_line", "text", "Payment"))
                                             patch(
                                                 EventTriggers.onFailure(), FieldUpdate("tabs_checkout_line", "text", "Accept the terms first"),
-                                                events = {
-                                                    StartCountdownTimer(
-                                                        trigger = EventTriggers.onFailure(),
-                                                        timerData = milliseconds(initial = 300, step = 100),
-                                                        events = { patch(EventTriggers.onTimeFinish(), FieldUpdate("tabs_checkout", "selectedTabId", "details")) }
-                                                    )
-                                                }
+                                                FieldUpdate("tabs_checkout", "selectedTabId", "details")
                                             )
                                         }
                                     )
@@ -456,7 +441,7 @@ private fun tabsEditorial(): ShowroomEditorial {
                         selectedTabId = "all",
                         scrollable = true,
                         tabItems = { cats.forEach { (id, label) -> addTab(id = id, label = label, badgeText = if (id == "inbox") "3" else null) } },
-                        events = { cats.forEach { (id, label) -> patch(EventTriggers.onTabItemClick(itemId = id), FieldUpdate("tabs_cats", "selectedTabId", id), FieldUpdate("tabs_cats_line", "text", "$label is open")) } }
+                        events = { cats.forEach { (id, label) -> patch(EventTriggers.onTabItemClick(itemId = id), FieldUpdate("tabs_cats_line", "text", "$label is open")) } }
                     )
                     SimpleText(id = "tabs_cats_line", text = "All is open", typography = typographyBodyLarge())
                     Button(text = "Reset", buttonType = textButton(), events = { patch(EventTriggers.onClick(), FieldUpdate("tabs_cats", "selectedTabId", "all"), FieldUpdate("tabs_cats_line", "text", "All is open")) })
@@ -468,14 +453,14 @@ private fun tabsEditorial(): ShowroomEditorial {
             tileRelation("SingleChoiceSegmentedButtonRow", "A compact exclusive choice"),
             tileRelation("Pager", "Swipeable sections"),
             tileRelation("Badge", "Counts on a tab"),
-            eventRelation("UpdateTiles", "Patch `selectedTabId` and the content"),
+            eventRelation("UpdateTiles", "Show the content of the tab"),
             eventRelation("EvaluateData", "Guard a tab"),
         ),
         callouts = listOf(
-            ShowroomCalloutContent(ShowroomCalloutKind.INFO, "OnTabItemClick fires with the tab's id. Patch `selectedTabId` in the handler, together with the content the tab shows."),
-            ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "To refuse a tab, check the condition in the click handler and patch `selectedTabId` back. Read the other tile, never the tab that was tapped."),
+            ShowroomCalloutContent(ShowroomCalloutKind.INFO, "A tap selects the tab in the client and fires OnTabItemClick with its id. The handler shows the content of the tab."),
+            ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "To refuse a tab, check the condition in the click handler and patch `selectedTabId` back: the tap moves the selection before the click events run, so the patch has the last word."),
             ShowroomCalloutContent(ShowroomCalloutKind.INFO, "`badgeText` on a tab has three states: null is none, an empty string is the small dot and any other value is the text. The badge sits on the icon, or on the label when there is no icon."),
-            ShowroomCalloutContent(ShowroomCalloutKind.TIP, "`scrollable` is required. `edgePadding` and `minTabWidth` apply only to scrollable rows, and `selectedTabId` that matches no tab selects the first."),
+            ShowroomCalloutContent(ShowroomCalloutKind.TIP, "`scrollable` is required. `edgePadding` and `minTabWidth` apply only to scrollable rows, and a `selectedTabId` that matches no tab puts the indicator under the first one and draws none as selected."),
         ),
     )
 }

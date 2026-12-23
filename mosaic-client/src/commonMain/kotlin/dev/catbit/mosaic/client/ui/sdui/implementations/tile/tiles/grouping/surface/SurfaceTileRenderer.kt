@@ -61,9 +61,9 @@ object SurfaceTileRenderer : TileRenderer<SurfaceTileSchema> {
                 checked != null -> Surface(
                     checked = checked!!,
                     onCheckedChange = { newChecked ->
+                        dispatchEvent(SurfaceTileEvents.OnCheckChanged(newChecked))
                         triggerEvent(if (newChecked) EventTriggers.onCheck() else EventTriggers.onUncheck())
                         triggerEvent(EventTriggers.onCheckChanged())
-                        dispatchEvent(SurfaceTileEvents.OnCheckChanged(newChecked))
                     },
                     modifier = modifier,
                     enabled = isEnabled,

@@ -81,8 +81,8 @@ object WideNavigationRailTileRenderer : TileRenderer<WideNavigationRailTileSchem
                             modifier = Modifier.testTag(itemTestTag(tileId, id)),
                             selected = selected,
                             onClick = {
-                                triggerEvent(EventTriggers.onNavigationRailItemClick(id))
                                 dispatchEvent(WideNavigationRailTileEvents.OnItemClicked(id))
+                                triggerEvent(EventTriggers.onNavigationRailItemClick(id))
                             },
                             icon = iconContent.badgedWith(badgeText) ?: iconContent,
                             label = label.textOrNull(),

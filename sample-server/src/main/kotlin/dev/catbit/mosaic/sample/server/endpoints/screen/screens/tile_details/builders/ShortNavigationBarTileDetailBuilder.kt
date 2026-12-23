@@ -52,6 +52,13 @@ object ShortNavigationBarTileDetailBuilder : TileDetailBuilder {
                     }
                 }
 
+                ShowroomDemoCard(title = "style = { size(width = fillHorizontally(max = 280)) }: the items share the width of the bar") {
+                    ShortNavigationBar(selectedItemId = "home", style = { size(width = fillHorizontally(max = 280)) }) {
+                        addItem(id = "home", icon = icon("home"), label = "Home")
+                        addItem(id = "search", icon = icon("search"), label = "Search")
+                    }
+                }
+
                 ShowroomSubheading("arrangement, iconPosition")
                 ShowroomDemoCard(title = "Centered items with the icon before the label") {
                     ShortNavigationBar(

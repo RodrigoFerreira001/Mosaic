@@ -62,8 +62,8 @@ object TabsTileRenderer : TileRenderer<TabsTileSchema> {
                     )
                     val iconContent = icon.badgedWith(badgeText = tab.badgeText)
                     val onClick = {
-                        triggerEvent(EventTriggers.onTabItemClick(tab.id))
                         dispatchEvent(TabsTileEvents.OnTabClicked(tab.id))
+                        triggerEvent(EventTriggers.onTabItemClick(tab.id))
                     }
 
                     if (iconPosition == TabsTileSchema.IconPosition.START && text != null && iconContent != null) {

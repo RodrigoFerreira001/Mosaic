@@ -27,6 +27,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
@@ -114,6 +115,15 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
         test.pressBackOnPopup()
         waitForIdle()
     }
+
+    /** Starts the back gesture and drags it to [progress], from 0 to 1, without letting go. */
+    fun dragBack(progress: Float) = runOnIdle {
+        backInput.backStarted(NavigationEvent(progress = 0f))
+        backInput.backProgressed(NavigationEvent(progress = progress))
+    }
+
+    /** Lets the back gesture go, which goes back. */
+    fun releaseBack() = runOnIdle { backInput.backCompleted() }
 
     /** The screen shown now, with what its events received. */
     val harness get() = checkNotNull(shown.value)

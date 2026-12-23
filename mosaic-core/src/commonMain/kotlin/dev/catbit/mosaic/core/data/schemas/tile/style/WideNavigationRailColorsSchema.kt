@@ -14,6 +14,8 @@ import kotlinx.serialization.Serializable
  * color. Every color is a [ColorSchema], which accepts hex, RGBA, Material 3 theme roles and theme
  * roles
  * with alpha.
+ *
+ * The three `modal` colors are for a modal rail, so the `WideNavigationRail` tile, which is not one, does not use them.
  */
 @Immutable
 @Serializable

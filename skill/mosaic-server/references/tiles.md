@@ -2054,7 +2054,7 @@ Renders a Material 3 `NavigationBar` with one `NavigationBarItem` per entry in `
 | `items` | `List<NavigationBarItem>` (`id`, `icon`, `label?`, `enabled?`, `badgeText?`, `selectedIcon?`) — built via `item(id, icon, label?, enabled?, badgeText?, selectedIcon?)` | required | Entries, one per bar item. Items also take `enabled` (`false`: no click trigger, no selection change, disabled colors), `badgeText` (`null` none, `""` the dot, other text as the badge's text, the rule of `TabItem.badgeText`) and `selectedIcon` (drawn instead of `icon` while selected; absent, `icon` is drawn filled). |
 | `selectedItemId` | `String` | required | Id of the currently highlighted item. |
 | `containerColor` | `ColorSchema?` | `null` | Color of the bar. |
-| `contentColor` | `ColorSchema?` | `null` (follows `containerColor`) | Color of the bar's content. |
+| `contentColor` | `ColorSchema?` | `null` (follows `containerColor`) | Color of the bar's content. It paints nothing of the items, which take their colors from `colors`. |
 | `tonalElevation` | `ElevationSchema?` | `null` | Elevation of the bar, `elevation(...)`. |
 | `containerInsets` | `WindowInsetsSchema?` | `null` (the default) | The bar's own window insets, `containerInsets…()`: the background extends under the system area. Not `style { windowInsets(...) }`, which pads outside the tile. |
 | `colors` | `NavigationBarItemColorsSchema?` | `null` | `navigationBarItemColors(selectedIconColor, selectedTextColor, indicatorColor, unselectedIconColor, unselectedTextColor, disabledIconColor, disabledTextColor)` for every item; a color left out keeps its default. |
@@ -2124,7 +2124,7 @@ Renders a Material 3 tab row with one `Tab` per entry in `tabItems`. `tabType` p
 | Parameter | Type | Default | What it's for |
 |---|---|---|---|
 | `selectedTabId` | `String` | required | Id of the currently selected tab. |
-| `tabItems` | `List<TabItem>` (`id`, `label?`, `icon?`, `badgeText?`, `enabled?`, `screenId?`, `navigatorId?`) — built via `addTab(id, label?, icon?, badgeText?, enabled?, screenId?, navigatorId?)` | required | Entries, one per tab. A tab with `enabled = false` fires no `OnTabItemClick`, does not change the selection and takes the disabled content color. |
+| `tabItems` | `List<TabItem>` (`id`, `label?`, `icon?`, `badgeText?`, `enabled?`, `screenId?`, `navigatorId?`) — built via `addTab(id, label?, icon?, badgeText?, enabled?, screenId?, navigatorId?)` | required | Entries, one per tab. A tab with `enabled = false` fires no `OnTabItemClick`, does not change the selection and is announced as disabled, but looks like the others. |
 | `tabType` | `Type` (`PRIMARY`/`SECONDARY`) | `primaryTabs()` | Visual emphasis — `primaryTabs()`/`secondaryTabs()`. |
 | `scrollable` | `Boolean` | required (no default) | `false` for a fixed row, `true` for a horizontally scrollable one. |
 | `containerColor` | `ColorSchema?` | `null` | Color of the row. |
@@ -2156,7 +2156,7 @@ Tabs(
 
 **Triggers fired:** `OnTabItemClick` — fired on tap, carrying the tapped tab's `id`.
 
-**Notes:** `badgeText` on a `TabItem`: `null` = no badge, empty string = small dot badge, any other value = badge with that text — 3 states, not 2. The badge attaches to the icon if present, otherwise to the label. When `selectedTabId` matches none of `tabItems`, the first tab is highlighted as a silent fallback. An empty `tabItems` renders nothing. Selection is local-only, same as the other two navigation tiles. **Navigation-bound selection:** `addTab(...)` takes optional `screenId` and `navigatorId` (`root` when `null`) naming the screen it stands for. When at least one does, the highlighted tab is the one whose screen is on top of its navigator's back stack, so the highlight follows deep links, the address bar, restoration and back navigation without a server round trip; while the top screen belongs to no tab the tab of the nearest screen below it in the stack stays highlighted and `selectedTabId` applies when no screen of the stack belongs to one. Without any `screenId` the selection works as before. Example: `addTab(id = "all", label = "All", screenId = "all_tab", navigatorId = "inner")`.
+**Notes:** `badgeText` on a `TabItem`: `null` = no badge, empty string = small dot badge, any other value = badge with that text — 3 states, not 2. The badge attaches to the icon if present, otherwise to the label. When `selectedTabId` matches none of `tabItems`, the indicator goes under the first tab and no tab is drawn or announced as selected. An empty `tabItems` renders nothing. Selection is local-only, same as the other two navigation tiles. **Navigation-bound selection:** `addTab(...)` takes optional `screenId` and `navigatorId` (`root` when `null`) naming the screen it stands for. When at least one does, the highlighted tab is the one whose screen is on top of its navigator's back stack, so the highlight follows deep links, the address bar, restoration and back navigation without a server round trip; while the top screen belongs to no tab the tab of the nearest screen below it in the stack stays highlighted and `selectedTabId` applies when no screen of the stack belongs to one. Without any `screenId` the selection works as before. Example: `addTab(id = "all", label = "All", screenId = "all_tab", navigatorId = "inner")`.
 
 ### `NestedNavigationGraph`
 
@@ -2230,7 +2230,7 @@ Renders a Material 3 `ModalNavigationDrawer`: a drawer that slides over the cont
 | `drawerContent` | `List<TileSchema>` | `required` | Declares the tiles inside the drawer sheet, typically `NavigationDrawerItem`s. |
 | `content` | `List<TileSchema>` | `required` | Declares the tiles of the screen content. |
 | `opened` | `Boolean?` | `null` | Whether the drawer is open. Defaults to `null`, which is closed. |
-| `gesturesEnabled` | `Boolean?` | `null` | `false` turns the swipe gestures and the tap on the scrim off, so the user can no longer close the drawer and only a server update of `opened` (or a control inside the sheet) does. Defaults to `null`, which is `true`. |
+| `gesturesEnabled` | `Boolean?` | `null` | `false` turns the swipe gestures and the tap on the scrim off, so only the Escape key, the dismiss action of accessibility, a server update of `opened` or a control inside the sheet closes the drawer. Defaults to `null`, which is `true`. |
 | `scrimColor` | `ColorSchema?` | `null` | Color over the content while open. Defaults to the Compose scrim. |
 | `drawerShape` | `ShapeSchema?` | `null` | Shape of the drawer sheet. Defaults to the Compose default of this drawer. |
 | `drawerContainerColor` | `ColorSchema?` | `null` | Container color of the sheet. Defaults to the Compose default. |
@@ -2253,7 +2253,7 @@ ModalNavigationDrawer(
 
 **Triggers fired:** `OnDrawerOpenEventTrigger` — when the drawer opens. `OnDrawerCloseEventTrigger` — when the drawer closes.
 
-**Notes:** `drawerContent` are the tiles drawn inside the drawer sheet, in a column (typically `NavigationDrawerItem` tiles), and `content` the tiles of the screen content next to the drawer, in a column. `opened` tells whether the drawer is open (closed when `null`). A swipe, a tap outside or a server update of `opened` moves the drawer, the client keeps the state without a round trip, and every change after the first composition fires the triggers below. `gesturesEnabled` `false` turns the swipe gestures and the tap on the scrim off (`true` when `null`), so the user can no longer close the drawer and only a server update of `opened` (or a control inside the sheet) does. `drawerShape`, `drawerContainerColor`, `drawerContentColor` and `drawerTonalElevation` style the `ModalDrawerSheet`; `scrimColor` is the color over the content while the drawer is open (the Compose scrim when `null`). Each left `null` keeps the Compose default of this drawer. 
+**Notes:** `drawerContent` are the tiles drawn inside the drawer sheet, in a column (typically `NavigationDrawerItem` tiles), and `content` the tiles of the screen content next to the drawer, in a column. `opened` tells whether the drawer is open (closed when `null`). A swipe, a tap on the scrim, the Escape key, the dismiss action of accessibility or a server update of `opened` moves the drawer, the client keeps the state without a round trip, and every change after the first composition fires the triggers below. `gesturesEnabled` `false` turns the swipe gestures and the tap on the scrim off (`true` when `null`), so only the Escape key, the dismiss action of accessibility, a server update of `opened` or a control inside the sheet closes the drawer. `drawerShape`, `drawerContainerColor`, `drawerContentColor` and `drawerTonalElevation` style the `ModalDrawerSheet`; `scrimColor` is the color over the content while the drawer is open (the Compose scrim when `null`). Each left `null` keeps the Compose default of this drawer. 
 
 ### `DismissibleNavigationDrawer`
 
@@ -2288,7 +2288,7 @@ DismissibleNavigationDrawer(
 
 **Triggers fired:** `OnDrawerOpenEventTrigger` — when the drawer opens. `OnDrawerCloseEventTrigger` — when the drawer closes.
 
-**Notes:** `drawerContent` are the tiles drawn inside the drawer sheet, in a column (typically `NavigationDrawerItem` tiles), and `content` the tiles of the screen content next to the drawer, in a column. `opened` tells whether the drawer is open (closed when `null`). A swipe, a tap outside or a server update of `opened` moves the drawer, the client keeps the state without a round trip, and every change after the first composition fires the triggers below. `gesturesEnabled` `false` turns the swipe gestures off (`true` when `null`). `drawerShape`, `drawerContainerColor`, `drawerContentColor` and `drawerTonalElevation` style the `DismissibleDrawerSheet`; each left `null` keeps the Compose default of this drawer. 
+**Notes:** `drawerContent` are the tiles drawn inside the drawer sheet, in a column (typically `NavigationDrawerItem` tiles), and `content` the tiles of the screen content next to the drawer, in a column. `opened` tells whether the drawer is open (closed when `null`). A swipe, the Escape key, the dismiss action of accessibility (a tap on the content does not close it) or a server update of `opened` moves the drawer, the client keeps the state without a round trip, and every change after the first composition fires the triggers below. `gesturesEnabled` `false` turns the swipe gestures off (`true` when `null`). `drawerShape`, `drawerContainerColor`, `drawerContentColor` and `drawerTonalElevation` style the `DismissibleDrawerSheet`; each left `null` keeps the Compose default of this drawer. 
 
 ### `PermanentNavigationDrawer`
 
@@ -2335,7 +2335,7 @@ is drawn in its filled variant, the others outlined.
 | `items` | `List<ShortNavigationBarItem>` | `required` | Declares the entries with `addItem`. |
 | `selectedItemId` | `String` | `required` | Id of the selected item. A tap on an item moves it in the client and fires `onNavigationBarItemClick`. |
 | `containerColor` | `ColorSchema?` | `null` | Color of the bar. Defaults to the Compose default. |
-| `contentColor` | `ColorSchema?` | `null` | Color of the bar content. Defaults to the Compose default. |
+| `contentColor` | `ColorSchema?` | `null` | Color of the bar content. Defaults to the Compose default. It paints nothing of the items, which take their colors from `itemColors`. |
 | `containerInsets` | `WindowInsetsSchema?` | `null` | The component's own window insets. Defaults to the Compose default. |
 | `arrangement` | `Arrangement?` | `null` | Item placement; use `shortNavigationBarEqualWeight()` or `shortNavigationBarCentered()`. Defaults to the Compose default. |
 | `iconPosition` | `NavigationItemIconPositionSchema?` | `null` | Icon above or before the label; use `navigationItemIconPositionTop()` or `navigationItemIconPositionStart()`. Defaults to the Compose default. |
@@ -2380,7 +2380,7 @@ expanded to a wide one, with one `WideNavigationRailItem` per entry in `items`. 
 | `expanded` | `Boolean?` | `null` | `true` shows the wide rail, `false` or `null` the collapsed one. |
 | `header` | `TileSchema?` | `null` | Declares the tile drawn above the items. Defaults to none. Only the last tile of the block is used. |
 | `shape` | `ShapeSchema?` | `null` | Shape of the rail. Defaults to the Compose default. |
-| `colors` | `WideNavigationRailColorsSchema?` | `null` | Rail colors, built with `wideNavigationRailColors`. Defaults to the Compose colors. |
+| `colors` | `WideNavigationRailColorsSchema?` | `null` | Rail colors, built with `wideNavigationRailColors`. Defaults to the Compose colors. Its `modal…` colors paint nothing here: they are for a modal rail, which this tile is not. |
 | `itemColors` | `NavigationItemColorsSchema?` | `null` | Color overrides for every item, built with `navigationItemColors`. Defaults to none. |
 | `containerInsets` | `WindowInsetsSchema?` | `null` | The component's own window insets. Defaults to the Compose default. |
 | `arrangement` | `ArrangementSchema.Vertical?` | `null` | Vertical placement of the items. Defaults to the Compose default. |

@@ -23,7 +23,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * rendered centered under the icon, or omitted when `null`.
  *
  * **Appearance:** every field below is optional and, when `null`, keeps the Compose default. [containerColor] and
- * [contentColor] color the bar (the content color follows the container color when `null`), [containerInsets] are
+ * [contentColor] color the bar (the content color follows the container color when `null`, and paints nothing of the items, which take theirs from [colors]), [containerInsets] are
  * its own window insets (the background extends under the system area, unlike `style.windowInsets`, which pads
  * outside the tile) and [tonalElevation] its elevation. [colors] is applied over the defaults of every item, so a color left out keeps its
  * default; [alwaysShowLabel] `true` shows every item's label, `false` only the selected item's (`true` when `null`).

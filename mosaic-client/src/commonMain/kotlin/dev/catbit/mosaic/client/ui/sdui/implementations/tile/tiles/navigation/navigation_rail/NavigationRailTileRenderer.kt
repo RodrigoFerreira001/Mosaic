@@ -74,8 +74,8 @@ object NavigationRailTileRenderer : TileRenderer<NavigationRailTileSchema> {
                                 modifier = Modifier.testTag(itemTestTag(tileId, id)),
                                 selected = selected,
                                 onClick = {
-                                    triggerEvent(EventTriggers.onNavigationRailItemClick(id))
                                     dispatchEvent(NavigationRailTileEvents.OnItemClicked(id))
+                                    triggerEvent(EventTriggers.onNavigationRailItemClick(id))
                                 },
                                 icon = iconContent.badgedWith(badgeText) ?: iconContent,
                                 enabled = enabled ?: true,

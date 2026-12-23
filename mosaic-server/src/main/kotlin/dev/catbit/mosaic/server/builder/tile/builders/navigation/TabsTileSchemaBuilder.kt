@@ -65,7 +65,7 @@ internal class TabsTileSchemaBuilder(
  * `addTab`). [tabType] picks the emphasis — primary or secondary — and [scrollable] chooses
  * between a fixed row and a scrollable one. Each tab shows its label and icon, both optional; the
  * selected tab is the one whose id equals [selectedTabId] — when it matches none of [tabItems]
- * the first tab is highlighted as a fallback, and an empty [tabItems] renders nothing at all.
+ * the indicator goes under the first tab and no tab is drawn as selected, and an empty [tabItems] renders nothing at all.
  * When a tab's badge text is set (via `addTab`), it gets a badge attached to its icon (or its
  * label when it has none) — an empty string renders a small dot badge, any other value renders
  * as the badge's text. Tapping a tab flips [selectedTabId] locally on the client (no server round

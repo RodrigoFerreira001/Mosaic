@@ -37,7 +37,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * the tabs that have both an icon and a label.
  *
  * **Enabled tabs:** a tab whose [TabItem.enabled] is `false` fires no click trigger, does not change the selection
- * and takes the disabled content color (`true` when `null`).
+ * and is announced as disabled, but looks like the other tabs (`true` when `null`).
  *
  * **Selection:** tapping a tab dispatches a local `TabsTileEvents.OnTabClicked` and the holder
  * stores the new [selectedTabId], so the indicator moves immediately without a server round
@@ -53,8 +53,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * - `OnTabItemClickEventTrigger` — fired when a tab is tapped, carrying that tab's [TabItem.id],
  *   so events can be wired per tab.
  *
- * **Notes:** when [selectedTabId] matches none of the [tabItems] the first tab is highlighted as
- * a fallback. An empty [tabItems] renders nothing at all.
+ * **Notes:** when [selectedTabId] matches none of the [tabItems] the indicator goes under the
+ * first tab, and no tab is drawn or announced as selected. An empty [tabItems] renders nothing at all.
  */
 @Immutable
 @Triggers(

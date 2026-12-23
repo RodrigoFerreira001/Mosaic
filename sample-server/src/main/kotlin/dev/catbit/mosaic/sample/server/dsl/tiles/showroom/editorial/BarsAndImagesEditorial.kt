@@ -498,14 +498,8 @@ private fun drawerEditorial(kind: DrawerKind): ShowroomEditorial {
         }
         val box: dev.catbit.mosaic.server.builder.style.StyleSchemaBuilderScope.() -> Unit = { size(width = fillHorizontally(), height = fixedVertically(300)) }
         when (kind) {
-            DrawerKind.MODAL -> ModalNavigationDrawer(
-                id = "${prefix}_drawer", opened = opened, style = box, drawerContent = items, content = content,
-                events = { patch(EventTriggers.onDrawerClose(), FieldUpdate("${prefix}_drawer", "opened", false)) }
-            )
-            DrawerKind.DISMISSIBLE -> DismissibleNavigationDrawer(
-                id = "${prefix}_drawer", opened = opened, style = box, drawerContent = items, content = content,
-                events = { patch(EventTriggers.onDrawerClose(), FieldUpdate("${prefix}_drawer", "opened", false)) }
-            )
+            DrawerKind.MODAL -> ModalNavigationDrawer(id = "${prefix}_drawer", opened = opened, style = box, drawerContent = items, content = content)
+            DrawerKind.DISMISSIBLE -> DismissibleNavigationDrawer(id = "${prefix}_drawer", opened = opened, style = box, drawerContent = items, content = content)
             DrawerKind.PERMANENT -> PermanentNavigationDrawer(id = "${prefix}_drawer", style = box, drawerContent = items, content = content)
         }
     }
@@ -524,8 +518,8 @@ private fun drawerEditorial(kind: DrawerKind): ShowroomEditorial {
                 "`gesturesEnabled` can turn the swipe off. It fires OnDrawerOpen and OnDrawerClose."
             DrawerKind.PERMANENT -> "PermanentNavigationDrawer always shows `drawerContent` next to `content`: there is no open state, no scrim and no gesture, and it fires no trigger. It suits wide windows, usually " +
                 "next to a layout that switches to a modal drawer on narrow ones."
-        } + "\n\nThe drawer holds ordinary tiles, typically NavigationDrawerItem, and the item selection is yours: a tap writes `selected` on every item${if (toggleable) " and closes the drawer by patching `opened` to false, " +
-            "and a close by the user is also reported to the server, so the server's flag never stays open after the sheet is gone" else ""}.",
+        } + "\n\nThe drawer holds ordinary tiles, typically NavigationDrawerItem, and the item selection is yours: a tap writes `selected` on every item${if (toggleable) " and closes the drawer by patching `opened` to false. " +
+            "When the user closes it, the client writes `opened` by itself, so the next patch to true opens it again" else ""}.",
         use = when (kind) {
             DrawerKind.MODAL -> listOf("Many destinations on a phone.", "A menu opened from a menu icon.", "Destinations that should not take space until needed.", "A drawer closed by the user's tap outside.")
             DrawerKind.DISMISSIBLE -> listOf("Tablets and desktops where the content can move over.", "A drawer the user opens and closes while working.", "Keeping the content visible beside the drawer.", "A drawer toggled by a menu icon.")
@@ -539,8 +533,8 @@ private fun drawerEditorial(kind: DrawerKind): ShowroomEditorial {
         useCases = listOf(
             ShowroomUseCase(
                 title = "A mailbox menu",
-                scenario = "Inbox, Sent and Trash as drawer items." + if (toggleable) " The menu icon opens the drawer and a tap on an item selects it, writes it in the content and closes the drawer. Closing with a tap outside also resets the server's " +
-                    "flag, so the menu icon opens it again every time, and Reset returns to Inbox with the drawer closed." else " A tap on an item selects it and writes it in the content, with the others unselected, and Reset returns to Inbox.",
+                scenario = "Inbox, Sent and Trash as drawer items." + if (toggleable) " The menu icon opens the drawer and a tap on an item selects it, writes it in the content and closes the drawer. Closing it by hand " +
+                    "leaves nothing to answer: the menu icon opens it again every time, and Reset returns to Inbox with the drawer closed." else " A tap on an item selects it and writes it in the content, with the others unselected, and Reset returns to Inbox.",
                 code = """
                     ${kind.tile}(
                         id = "mail_drawer",
@@ -567,7 +561,7 @@ private fun drawerEditorial(kind: DrawerKind): ShowroomEditorial {
         ),
         callouts = listOf(
             ShowroomCalloutContent(ShowroomCalloutKind.INFO, if (toggleable) "OnDrawerOpen and OnDrawerClose fire when the drawer opens and closes, including when the user closes it." else "The drawer fires no trigger. The events live on the items and the content."),
-            ShowroomCalloutContent(ShowroomCalloutKind.WARNING, if (toggleable) "A drawer closed by the user must also be closed on the server: patch `opened` to false on OnDrawerClose, or the menu icon's next patch will do nothing." else "There is no open state: on a narrow window the permanent drawer takes the screen. Switch to a modal drawer with AdaptiveVisibility."),
+            ShowroomCalloutContent(ShowroomCalloutKind.WARNING, if (toggleable) "The client keeps `opened` in step when the user opens or closes the drawer, so OnDrawerClose does not have to answer with a patch. Use it for what should happen next." else "There is no open state: on a narrow window the permanent drawer takes the screen. Switch to a modal drawer with AdaptiveVisibility."),
             ShowroomCalloutContent(ShowroomCalloutKind.TIP, "`drawerContent` and `content` are tile lists drawn in a column. A group of items is one piece of state, so a tap writes `selected` on every item."),
         ),
     )

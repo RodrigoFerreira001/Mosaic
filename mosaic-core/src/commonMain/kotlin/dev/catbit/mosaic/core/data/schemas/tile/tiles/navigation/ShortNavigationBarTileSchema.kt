@@ -22,7 +22,7 @@ import kotlinx.serialization.Serializable
  * is drawn in its filled variant, the others outlined.
  *
  * **Appearance:** every field below is optional and, when `null`, keeps the Compose default. [containerColor] and
- * [contentColor] color the bar, [containerInsets] are its own window insets, [arrangement] places the items
+ * [contentColor] color the bar (the content color paints nothing of the items, which take theirs from [itemColors]), [containerInsets] are its own window insets, [arrangement] places the items
  * ([Arrangement.EQUAL_WEIGHT] or [Arrangement.CENTERED]), [iconPosition] puts every icon above or before its label
  * and [itemColors] is applied over the defaults of every item.
  *

@@ -1,0 +1,112 @@
+package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation
+
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.REQUIRED
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performTouchInput
+import dev.catbit.mosaic.client.test.PlatformUiTest
+import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.TileScreen
+import dev.catbit.mosaic.client.test.support.at
+import dev.catbit.mosaic.client.test.support.checkbox
+import dev.catbit.mosaic.client.test.support.container
+import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.redColor
+import dev.catbit.mosaic.client.test.support.themeColor
+import dev.catbit.mosaic.client.test.support.tileScreenTest
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.decodeTile
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.place
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.list.plainText
+import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
+import dev.catbit.mosaic.core.data.schemas.event.EventSchema
+import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.ModalNavigationDrawerTileSchema
+import kotlinx.collections.immutable.toPersistentList
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalTestApi::class)
+class ModalNavigationDrawerTileTest : PlatformUiTest() {
+
+    private fun drawer(
+        inside: List<TileSchema> = listOf(checkbox("inside")),
+        content: List<TileSchema> = listOf(checkbox("main")),
+        events: List<EventSchema> = emptyList(),
+        sheet: Sheet = Sheet(),
+        opened: Boolean? = true,
+        gestures: Boolean? = null
+    ) = ModalNavigationDrawerTileSchema(
+        id = TILE, events = events.toPersistentList(), style = fixedStyle(600, 300), searchableTerms = null,
+        visibility = TileSchema.Visibility.VISIBLE, drawerContent = inside.toPersistentList(), content = content.toPersistentList(),
+        drawerShape = sheet.shape, drawerContainerColor = sheet.container, drawerContentColor = sheet.content, drawerTonalElevation = sheet.elevation, opened = opened, gesturesEnabled = gestures
+    )
+
+    @Test
+    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { drawer().copy(visibility = it) } }
+
+    @Test
+    fun bothSidesAreColumnsOfLiveTiles() = tileScreenTest { bothSidesAreColumnsOfLiveTiles { inside, content -> drawer(inside, content) } }
+
+    @Test
+    fun theSheetLooksAsAsked() = tileScreenTest {
+        theSheetLooksAsAsked(themeColor { surfaceContainerLow }, squareByDefault = false) { drawer(inside = listOf(plainText("text")), sheet = it) }
+    }
+
+    @Test
+    fun aPayloadWithOnlyTheRequiredFieldsIsShown() = tileScreenTest {
+        show(decodeTile("""{"type":"ModalNavigationDrawer",$REQUIRED,"drawerContent":[],"content":[]}"""))
+        node().assertExists()
+    }
+
+    private fun openedIn(tile: TileSchema?) = (tile as ModalNavigationDrawerTileSchema).opened
+
+    @Test
+    fun theServerOpensAndClosesIt() = tileScreenTest {
+        theServerOpensAndClosesTheDrawer { opened, events -> drawer(events = events, opened = opened) }
+    }
+
+    @Test
+    fun aSwipeOpensAndClosesIt() = tileScreenTest {
+        aSwipeOpensAndClosesTheDrawer(::openedIn) { opened, gestures -> drawer(events = drawerListeners, opened = opened, gestures = gestures) }
+    }
+
+    @Test
+    fun itSettlesWithoutAStepBack() = tileScreenTest { theDrawerSettlesWithoutAStepBack { drawer(events = drawerListeners, opened = it) } }
+
+    @Test
+    fun escapeAndDismissCloseItWithoutGestures() = tileScreenTest { escapeAndDismissCloseItWithoutGestures { drawer(events = drawerListeners, gestures = false) } }
+
+    private suspend fun TileScreen.tapTheScrim(gestures: Boolean?) {
+        show(drawer(events = drawerListeners, gestures = gestures))
+        node().performTouchInput { click(Offset(550f, 150f)) }
+        waitForIdle()
+    }
+
+    @Test
+    fun aTapOnTheScrimClosesItUnlessTheGesturesAreOff() = tileScreenTest {
+        listOf(null, true).forEach {
+            tapTheScrim(it)
+            assertFalse(isInView("inside"), "gesturesEnabled = $it")
+            assertEquals(listOf("close"), harness.ran)
+        }
+        tapTheScrim(false)
+        assertTrue(isInView("inside"))
+        assertEquals(emptyList(), harness.ran)
+    }
+
+    @Test
+    fun itSlidesOverTheContentUnderAScrim() = tileScreenTest {
+        show(drawer(opened = false))
+        val still = place("main")
+        val plain = pixels().at(590, 290)
+        show(drawer())
+        assertEquals(still, place("main"))
+
+        assertFalse(plain == looks(drawer()).at(590, 290), "the default scrim")
+        assertEquals(redColor, looks(drawer().copy(scrimColor = ColorSchema.Hex("#FF0000"))).at(590, 290))
+        assertEquals(plain, looks(drawer(opened = false).copy(scrimColor = ColorSchema.Hex("#FF0000"))).at(590, 290))
+    }
+}

@@ -52,7 +52,7 @@ internal class ModalNavigationDrawerTileSchemaBuilder(
  * Declares a `ModalNavigationDrawer` tile: a Material 3 navigation drawer with the screen content beside it.
  *
  * @param opened Whether the drawer is open. Defaults to `null`, which is closed.
- * @param gesturesEnabled `false` turns the swipe gestures off. Defaults to `null`, which is `true`.
+ * @param gesturesEnabled `false` turns the swipe gestures and the tap on the scrim off. Defaults to `null`, which is `true`.
  * @param scrimColor Color over the content while open. Defaults to the Compose scrim.
  * @param drawerShape Shape of the drawer sheet. Defaults to the Compose default of this drawer.
  * @param drawerContainerColor Container color of the sheet. Defaults to the Compose default.

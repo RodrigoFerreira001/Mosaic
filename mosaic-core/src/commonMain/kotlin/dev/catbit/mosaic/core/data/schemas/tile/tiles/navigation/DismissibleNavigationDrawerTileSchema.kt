@@ -20,9 +20,11 @@ import kotlinx.serialization.Serializable
  * **Content:** [drawerContent] are the tiles drawn inside the drawer sheet, in a column (typically
  * `NavigationDrawerItem` tiles), and [content] the tiles of the screen content next to the drawer, in a column.
  *
- * **Open state:** [opened] tells whether the drawer is open (closed when `null`). A swipe, a tap outside or a server
+ * **Open state:** [opened] tells whether the drawer is open (closed when `null`). A swipe, the Escape key, the dismiss
+ * action of accessibility or a server
  * update of [opened] moves the drawer, the client keeps the state without a round trip, and every change after the
- * first composition fires the triggers below. [gesturesEnabled] `false` turns the swipe gestures off (`true` when `null`).
+ * first composition fires the triggers below. [gesturesEnabled] `false` turns the swipe gestures off (`true` when `null`);
+ * a tap on the content never closes the drawer.
  *
  * **Sheet appearance:** [drawerShape], [drawerContainerColor], [drawerContentColor] and [drawerTonalElevation] style
  * the `DismissibleDrawerSheet`; each left `null` keeps the Compose default of this drawer.
