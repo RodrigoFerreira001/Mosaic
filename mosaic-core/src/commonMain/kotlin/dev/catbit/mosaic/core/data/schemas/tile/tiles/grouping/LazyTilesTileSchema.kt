@@ -36,14 +36,15 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * **Triggers dispatched:**
  * - `OnDisplayEventTrigger` — fired once when the tile enters composition (keyed by tile id).
  * - `OnLoadTilesStartEventTrigger` — right before the request is sent.
- * - `OnLoadTilesSuccessEventTrigger` — after the response has been received **and** decoded, so
- *   exactly one of this and the failure trigger fires per attempt.
- * - `OnLoadTilesFailureEventTrigger` — on a request or decoding failure; the `Throwable` is
- *   passed as the event's incoming data.
+ * - `OnLoadTilesSuccessEventTrigger` — once the loaded tiles are on the screen, so an event chained to
+ *   it can already update them. Exactly one of this and the failure trigger fires per attempt.
+ * - `OnLoadTilesFailureEventTrigger` — once [failureTiles] are on the screen after a request or
+ *   decoding failure, so a `ReloadLazyTiles` chained to it asks again; the `Throwable` is passed as the
+ *   event's incoming data. Leaving the screen while loading is not a failure.
  *
  * **Notes:** the request is issued directly by the renderer, not through the event pipeline, so
- * it is not affected by event chaining. Children are laid out in a plain `Column` with no scope
- * CompositionLocal and no scrolling.
+ * it is not affected by event chaining. Children are laid out in a plain `Column` that does
+ * not scroll, whose scope is the only parent scope they get, so a vertical `weight` works in them.
  */
 @Immutable
 @Triggers(

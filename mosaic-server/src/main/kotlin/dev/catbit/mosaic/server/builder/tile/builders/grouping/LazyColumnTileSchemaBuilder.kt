@@ -61,7 +61,7 @@ internal class LazyColumnTileSchemaBuilder(
  * `searchableTerms` contain that term (case-insensitive substring match) are rendered — children
  * without `searchableTerms` are filtered out. When [scrollThreshold] is set, the list fires its
  * threshold trigger once fewer than or exactly that many items remain past the last visible one;
- * it does not fire again until the list grows, and [considerLoadingItemAtEndOnThresholdReached]
+ * it fires again only when the list grows, or when the user comes back to the end after a failed page, and [considerLoadingItemAtEndOnThresholdReached]
  * additionally requires it to grow by more than one item (accounting for a trailing loading
  * placeholder). Listens for scroll-to-top/bottom/item broadcasts addressed to its [id]. When
  * [displayScrollbar] is true, draws a vertical scrollbar on the trailing edge (useful on
@@ -80,7 +80,7 @@ internal class LazyColumnTileSchemaBuilder(
  * @param considerLoadingItemAtEndOnThresholdReached Whether the list must grow by more than one item (to account for a trailing loading placeholder) before re-firing the threshold trigger. Defaults to true.
  * @param displayScrollbar Whether to draw a vertical scrollbar on the trailing edge. Defaults to false.
  * @param contentPadding Padding around the items inside the list, on its four sides in dp, built with `padding`-style values (a [PaddingSchema]); the first and last item can scroll clear of it. Defaults to none.
- * @param reverseLayout Whether the items are laid out from the bottom and the list starts at the last one. Defaults to `null`, which is `false`.
+ * @param reverseLayout Whether the items are laid out from the bottom; the list still starts at the first one, which sits there. Defaults to `null`, which is `false`.
  * @param userScrollEnabled Whether the user can scroll by touch or wheel; the scroll commands addressed to this tile's [id] work either way. Defaults to `null`, which is `true`.
  * @param tiles Child tiles rendered lazily, one per list item.
  */

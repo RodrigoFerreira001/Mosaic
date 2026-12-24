@@ -4,11 +4,8 @@ import androidx.compose.foundation.layout.FlexBoxScope
 import androidx.compose.runtime.compositionLocalOf
 
 /**
- * Carries the innermost `FlexBox`'s Compose `FlexBoxScope` down the tree, or `null` when no ancestor
- * `FlexBox` has provided one — read by `Modifier.size()` to resolve a child's `Flex` sizing behavior
- * (grow/shrink/basis/align-self/order). Provided by `FlexBoxTileRenderer`; unlike
- * `LocalColumnScope`/`LocalRowScope`/`LocalLazyItemScope`, no other container renderer resets this
- * back to `null`, so it keeps propagating through any descendant subtree until another `FlexBox`
- * provides a fresh value.
+ * The Compose `FlexBoxScope` of the tile's direct parent, or `null` when the direct parent grants none —
+ * read by `Modifier.size()` for a child's `Flex` (grow, shrink, basis, align-self, order).
+ * Set through [ProvideParentScope], which clears every other scope, so it never reaches a grandchild.
  */
 val LocalFlexBoxScope = compositionLocalOf<FlexBoxScope?> { null }

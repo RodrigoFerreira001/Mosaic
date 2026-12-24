@@ -1,5 +1,9 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.horizontal_centered_hero_carousel
 
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.getValue
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -8,14 +12,13 @@ import androidx.compose.material3.carousel.HorizontalCenteredHeroCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.catbit.mosaic.client.extensions.OnDisplayEffect
-import dev.catbit.mosaic.client.extensions.observeScreenTileBroadcastChannel
+import dev.catbit.mosaic.client.extensions.observeScrollCommands
 import dev.catbit.mosaic.client.extensions.onLongPress
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
@@ -40,9 +43,11 @@ object HorizontalCenteredHeroCarouselTileRenderer : TileRenderer<HorizontalCente
                 .testTag(tileSchema.id)
                 .styledWith(style = style, onLongClick = onLongPress(events))
 
-            val padding = remember { PaddingValues(horizontal = contentPadding.dp) }
+            val padding = PaddingValues(horizontal = contentPadding.dp)
 
             val carouselState = rememberCarouselState { tiles.size }
+
+            val lastIndex by rememberUpdatedState(tiles.lastIndex)
 
             LaunchedEffect(carouselState) {
                 snapshotFlow { carouselState.currentItem }
@@ -50,14 +55,14 @@ object HorizontalCenteredHeroCarouselTileRenderer : TileRenderer<HorizontalCente
                     .collect { item ->
                         triggerEvent(EventTriggers.onPageChanged(Direction.Any), data = item)
                         if (item == 0) triggerEvent(EventTriggers.onPageChanged(Direction.Start), data = item)
-                        if (item == tiles.lastIndex) triggerEvent(EventTriggers.onPageChanged(Direction.End), data = item)
+                        if (item == lastIndex) triggerEvent(EventTriggers.onPageChanged(Direction.End), data = item)
                         triggerEvent(EventTriggers.onPageChanged(Direction.Index(item)), data = item)
                     }
             }
 
-            observeScreenTileBroadcastChannel<PagerTileScreenTilesBroadcastData> { data ->
+            observeScrollCommands<PagerTileScreenTilesBroadcastData> { data ->
 
-                val lastItem = tiles.lastIndex.coerceAtLeast(0)
+                val lastItem = lastIndex.coerceAtLeast(0)
 
                 val targetItem = when (data) {
                     is PagerTileScreenTilesBroadcastData.ScrollToBegin -> 0
@@ -70,16 +75,19 @@ object HorizontalCenteredHeroCarouselTileRenderer : TileRenderer<HorizontalCente
                 else carouselState.scrollToItem(targetItem)
             }
 
-            HorizontalCenteredHeroCarousel(
-                state = carouselState,
-                modifier = modifier,
-                maxItemWidth = maxItemWidth?.dp ?: Dp.Unspecified,
-                itemSpacing = itemSpacing.dp,
-                userScrollEnabled = userScrollEnabled,
-                minSmallItemWidth = minSmallItemWidth?.dp ?: CarouselDefaults.MinSmallItemSize,
-                maxSmallItemWidth = maxSmallItemWidth?.dp ?: CarouselDefaults.MaxSmallItemSize,
-                contentPadding = padding
-            ) { index -> RenderChild(tiles[index]) }
+            // The Material carousels remember their layout without the padding: a new one is ignored unless they start over.
+            key(contentPadding) {
+                HorizontalCenteredHeroCarousel(
+                    state = carouselState,
+                    modifier = modifier,
+                    maxItemWidth = maxItemWidth?.dp ?: Dp.Unspecified,
+                    itemSpacing = itemSpacing.dp,
+                    userScrollEnabled = userScrollEnabled,
+                    minSmallItemWidth = minSmallItemWidth?.dp ?: CarouselDefaults.MinSmallItemSize,
+                    maxSmallItemWidth = maxSmallItemWidth?.dp ?: CarouselDefaults.MaxSmallItemSize,
+                    contentPadding = padding
+                ) { index -> ProvideParentScope { RenderChild(tiles[index]) } }
+            }
         }
     }
 }

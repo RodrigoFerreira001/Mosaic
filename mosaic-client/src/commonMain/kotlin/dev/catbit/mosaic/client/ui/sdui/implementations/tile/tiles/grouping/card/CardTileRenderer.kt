@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.card
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -10,7 +11,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
@@ -24,9 +24,6 @@ import dev.catbit.mosaic.client.extensions.resolveOutlined
 import dev.catbit.mosaic.client.extensions.toBorderStroke
 import dev.catbit.mosaic.client.extensions.toComposeShape
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalColumnScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalLazyItemScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.CardTileSchema
@@ -72,11 +69,7 @@ object CardTileRenderer : TileRenderer<CardTileSchema> {
             }
 
             val content: @Composable ColumnScope.() -> Unit = {
-                CompositionLocalProvider(
-                    LocalColumnScope provides this,
-                    LocalLazyItemScope provides null,
-                    LocalBoxScope provides null
-                ) {
+                ProvideParentScope(columnScope = this) {
                     RenderChildren(tiles)
                 }
             }

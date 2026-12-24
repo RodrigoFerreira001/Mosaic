@@ -20,7 +20,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * the lines themselves, [wrap] → whether items wrap. [columnGap] and [rowGap] are interpreted
  * as dp.
  *
- * **Child scope:** the tile publishes its `FlexBoxScope` as a CompositionLocal, so children can
+ * **Child scope:** the tile publishes its `FlexBoxScope` as a CompositionLocal, the only parent scope its children get, so they can
  * use flex scope modifiers (grow, shrink, basis, align-self).
  *
  * **Filtering:** when [filterChildrenByTerm] is non-null and non-empty, only children whose
@@ -35,7 +35,9 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  *   `OnLongPress` event is declared on this tile.
  *
  * **Notes:** [alignContent] only takes effect when [wrap] allows multiple lines. The tile is
- * never scrollable and composes every child eagerly.
+ * never scrollable and composes every child eagerly. A child that measures its content lazily (a lazy
+ * list or grid, a pager, a carousel) cannot take a `Flex` width: Compose asks it for an intrinsic size
+ * it cannot give, and the screen fails. Give it a fixed or filling width.
  */
 @Immutable
 @Triggers(

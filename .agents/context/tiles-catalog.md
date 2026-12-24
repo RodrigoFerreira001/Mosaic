@@ -1236,7 +1236,7 @@ Box(alignment = alignToCenter()) {
 
 **Triggers fired:** `OnDisplay` (always), `OnClick`/`OnLongPress` (only if the matching event is declared on this tile — otherwise the box isn't made interactive at all).
 
-**Notes:** never scrollable. Publishes `BoxScope`, so a child can set `style { align(...) }` and `style { matchParentSize() }`; children can't use `weight` or other column/row scope modifiers inside a `Box`. `propagateMinConstraints` is not carried: every tile's `size` resets minimum constraints, so a child could never observe it.
+**Notes:** never scrollable. Its children get only the `Box` scope: `style { align(...) }` and `style { matchParentSize() }` work, `weight` and the other column/row instructions are ignored. `propagateMinConstraints` is not carried: every tile's `size` resets minimum constraints, so a child could never observe it.
 
 ### `Card`
 
@@ -1264,7 +1264,7 @@ Card(kind = elevatedCard()) {
 
 **Triggers fired:** `OnDisplay` (always), `OnClick` and `OnLongPress` (each only if declared).
 
-**Notes:** the card is clickable only when it declares an event. With no event it is a plain card (no ripple, click action or button role); with `OnClick` it is the clickable `Card`; with `OnLongPress` it is a plain card whose surface also reacts to a long press, clipped to its shape (so the shadow of an elevated card is clipped too), and a tap does nothing unless `OnClick` is declared as well. **Changed in 2.0.0:** every card used to be clickable even with no event. Publishes `ColumnScope` (children can use `weight`) and clears the lazy-item and box scopes.
+**Notes:** the card is clickable only when it declares an event. With no event it is a plain card (no ripple, click action or button role); with `OnClick` it is the clickable `Card`; with `OnLongPress` it is a plain card whose surface also reacts to a long press, clipped to its shape (so the shadow of an elevated card is clipped too), and a tap does nothing unless `OnClick` is declared as well. **Changed in 2.0.0:** every card used to be clickable even with no event. Its children get only the `Column` scope, so `weightVertically` works.
 
 ### `Surface`
 
@@ -1325,7 +1325,7 @@ Column(arrangement = arrangeVerticallySpacedBy(12), scrollable = true) {
 
 **Triggers fired:** `OnDisplay` (always), `OnClick`/`OnLongPress` (only if declared), `OnScrolled` (fires when scroll direction changes — `ScrollDirection.Bottom` forward, `ScrollDirection.Top` backward; only meaningful when `scrollable` is `true`).
 
-**Notes:** publishes `ColumnScope` (children can use `weight`) and clears the lazy-item scope. Also listens on the screen broadcast channel for programmatic scroll-to-top/bottom/offset commands addressed to its `id` — the offset variant is a **pixel offset**, not an item index (contrast with `LazyColumn`, below).
+**Notes:** its children get only the `Column` scope, so `weightVertically` works and `weightHorizontally` is ignored. A scroll command waits for the tiles added or removed just before it in the same chain. Also listens on the screen broadcast channel for programmatic scroll-to-top/bottom/offset commands addressed to its `id` — the offset variant is a **pixel offset**, not an item index (contrast with `LazyColumn`, below).
 
 ### `LazyColumn`
 
@@ -1339,10 +1339,10 @@ Renders a Compose `LazyColumn` over `tiles` — one lazy item per child, keyed b
 | `filterChildrenByTerm` | `String?` | `null` | Same substring filter as `Column`. |
 | `arrangement` | `ArrangementSchema.Vertical` | `arrangeVerticallyToTop()` | Spacing between items. |
 | `alignment` | `AlignmentSchema.Horizontal` | `alignHorizontallyToStart()` | Cross-axis alignment. **Breaking in 2.0.0:** the centered value's wire name is now `center_horizontally` (was `center`); a payload from an older server that centers a `Column` no longer decodes. |
-| `scrollThreshold` | `Int?` | `null` | Infinite-scroll pagination guard — see Notes. |
+| `scrollThreshold` | `Int?` | `null` | Infinite-scroll pagination guard: how many items from the end count as "near the end". See Notes. |
 | `considerLoadingItemAtEndOnThresholdReached` | `Boolean` | `true` | Requires the list to have grown by more than one item to re-fire the threshold trigger, accounting for a trailing loading placeholder. |
 | `contentPadding` | `PaddingSchema?` | `null` | Padding around the items inside the list, on its four sides in dp; the first and last item can scroll clear of it. `null` is no padding. |
-| `reverseLayout` | `Boolean?` | `null` (`false`) | `true` lays the items out from the bottom and starts at the last one. |
+| `reverseLayout` | `Boolean?` | `null` (`false`) | `true` lays the items out from the bottom: the list still starts at the first item, which sits at the bottom. |
 | `userScrollEnabled` | `Boolean?` | `null` (`true`) | `false` stops scrolling by touch or wheel; the scroll commands addressed to this tile's `id` still work. |
 | `displayScrollbar` | `Boolean` | `false` | Draws a vertical scrollbar on the trailing edge — honoured on every platform, typically useful on desktop/web. |
 
@@ -1353,9 +1353,9 @@ LazyColumn(scrollThreshold = 5, displayScrollbar = true) {
 }
 ```
 
-**Triggers fired:** `OnDisplay` (always), `OnClick` and `OnLongPress` (each only if declared), `OnScrolled` (`ScrollDirection.Bottom`/`Top`), `OnScrollThresholdReached` (only when `scrollThreshold` is set — fires at most once per item count, not again until the list actually grows).
+**Triggers fired:** `OnDisplay` (always), `OnClick` and `OnLongPress` (each only if declared), `OnScrolled` (`ScrollDirection.Bottom`/`Top`), `OnScrollThresholdReached` (only when `scrollThreshold` is set — fires at most once per item count, see Notes).
 
-**Notes:** publishes `LazyItemScope` per item (children get `animateItem`/`fillParentMaxSize`, but **not** `ColumnScope.weight`) and clears the column scope. Programmatic scroll-to-item commands take a **child index**, not a pixel offset (contrast with the non-lazy `Column`). For pagination via `scrollThreshold`, give this tile a genuinely bounded/scrollable height by putting `weightVertically(1f)` on a *wrapping* container (a `Box`, typically) and sizing this tile with `height = fillVertically()` inside that box — `weightVertically(1f)` directly on the `LazyColumn` itself doesn't reliably produce a bounded viewport, so it renders fine but never scrolls internally, and `scrollThreshold` silently never re-fires. See `skill/mosaic-server/SKILL.md` §9 for the full pagination recipe.
+**Notes:** its items get only the lazy item scope: a weight means that fraction of the list (`fillParentMaxHeight`), not a share of what is left. The list itself obeys its style in its parent like any tile (`weightVertically`, `align`, `matchParentSize`, `zIndex`), and the scrollbar follows its margin and visibility. A scroll command waits for the tiles added or removed just before it in the same chain. Scrolling to the bottom shows the end of the last item even when it is taller than the list. Programmatic scroll-to-item commands take a **child index**, not a pixel offset (contrast with the non-lazy `Column`). `OnScrollThresholdReached` fires when the end comes within `scrollThreshold` items, and again each time the list grows while it stays that close, so pages too short to fill the list keep asking for the next one. It never repeats a failed page by itself: after the loading placeholder leaves without a page, it fires when the user scrolls away from the end and back. Cutting the list by two items or more starts it over. A `scrollThreshold` changed by the server takes effect at once. For pagination via `scrollThreshold`, give the list a bounded height: a fixed one, `fillVertically()`, or `weightVertically(1f)` inside a `Column`. With a wrapped height inside a scrollable parent every item is laid out at once and it never scrolls. See `skill/mosaic-server/SKILL.md` §9 for the full pagination recipe.
 
 ### `LazyRow`
 
@@ -1372,7 +1372,7 @@ Horizontal counterpart of `LazyColumn` — same virtualization, pagination and s
 | `scrollThreshold` | `Int?` | `null` | Same pagination guard as `LazyColumn`. |
 | `considerLoadingItemAtEndOnThresholdReached` | `Boolean` | `true` | Same as `LazyColumn`. |
 | `contentPadding` | `PaddingSchema?` | `null` | Padding around the items inside the list, on its four sides in dp; the first and last item can scroll clear of it. `null` is no padding. |
-| `reverseLayout` | `Boolean?` | `null` (`false`) | `true` lays the items out from the end and starts at the last one. |
+| `reverseLayout` | `Boolean?` | `null` (`false`) | `true` lays the items out from the end: the list still starts at the first item, which sits at the end. |
 | `userScrollEnabled` | `Boolean?` | `null` (`true`) | `false` stops scrolling by touch or wheel; the scroll commands addressed to this tile's `id` still work. |
 | `displayScrollbar` | `Boolean` | `false` | Draws a horizontal scrollbar along the bottom edge. |
 
@@ -1385,7 +1385,7 @@ LazyRow(arrangement = arrangeHorizontallySpacedBy(8)) {
 
 **Triggers fired:** `OnDisplay`, `OnClick` and `OnLongPress` (each only if declared), `OnScrolled` (`ScrollDirection.End`/`Start`), `OnScrollThresholdReached` (same semantics as `LazyColumn`).
 
-**Notes:** publishes `LazyItemScope` per item (not `RowScope.weight`), clears the row and flow-row scopes. Scroll-to-item commands take a child index. Same `scrollThreshold` layout gotcha as `LazyColumn` — put `weightHorizontally(1f)` on a *wrapping* container, size this tile with `width = fillHorizontally()` inside it. See `skill/mosaic-server/SKILL.md` §9 for the full pagination recipe.
+**Notes:** its items get only the lazy item scope: a weight means that fraction of the list (`fillParentMaxWidth`), not a share of what is left. The list itself obeys its style in its parent like any tile (`weightHorizontally`, `align`, `matchParentSize`, `zIndex`), and the scrollbar follows its margin and visibility. A scroll command waits for the tiles added or removed just before it in the same chain. Scrolling to the end shows the end of the last item even when it is wider than the list. `scrollThreshold` behaves as in `LazyColumn`. Scroll-to-item commands take a child index. For pagination, give the list a bounded width: a fixed one, `fillHorizontally()`, or `weightHorizontally(1f)` inside a `Row`. See `skill/mosaic-server/SKILL.md` §9 for the full pagination recipe.
 
 ### `Row`
 
@@ -1411,7 +1411,7 @@ Row(arrangement = arrangeHorizontallySpacedBy(8), alignment = alignVerticallyToC
 
 **Triggers fired:** `OnDisplay`, `OnClick`/`OnLongPress` (only if declared), `OnScrolled` (`ScrollDirection.End`/`Start`; only meaningful when `scrollable` is `true`).
 
-**Notes:** publishes `RowScope` (children can use `weight`), clears the lazy-item and flow-row scopes. Scroll-to-offset commands are a pixel offset, same as `Column`.
+**Notes:** its children get only the `Row` scope, so `weightHorizontally` works and `weightVertically` is ignored. A scroll command waits for the tiles added or removed just before it in the same chain. Scroll-to-offset commands are a pixel offset, same as `Column`.
 
 ### `SelectionContainer`
 
@@ -1432,7 +1432,7 @@ SelectionContainer {
 
 **Triggers fired:** none — not even `OnDisplay`. `events` declared on this tile are never fired; wire events on the children instead.
 
-**Notes:** children are rendered without a scope `CompositionLocal` — behaves like a `Box` for layout, put a `Column`/`Row` inside for a specific arrangement.
+**Notes:** its children get no parent scope (`weight`, `align` and `matchParentSize` are ignored) and are stacked, put a `Column`/`Row` inside for a specific arrangement.
 
 ### `Shimmer`
 
@@ -1455,7 +1455,7 @@ Shimmer {
 
 **Triggers fired:** `OnDisplay` — always, once.
 
-**Notes:** the shimmer is purely visual — children stay interactive, so build the placeholder out of non-clickable tiles to avoid confusing taps. The tile itself is never clickable; children are laid out with `Box` semantics (stacked, no scope `CompositionLocal`).
+**Notes:** the shimmer is purely visual — children stay interactive, so build the placeholder out of non-clickable tiles to avoid confusing taps. The tile itself is never clickable; children are stacked and get only the `Box` scope, so `align` and `matchParentSize` work.
 
 ### `Carousel`
 
@@ -1480,7 +1480,7 @@ Carousel(type = multiBrowse(preferredItemWidth = 280)) {
 
 **Triggers fired:** `OnDisplay` (always), `OnPageChanged` (fires once per matching direction when the current item changes — `Direction.Any` always, `Direction.Start`/`Direction.End` when landing on the first/last item, `Direction.Index(item)` for the new index; the initial item doesn't fire; carries the new item index as `incomingData`), and `OnLongPress` (long pressed, only if declared; the tile fires no `OnClick`).
 
-**Notes:** shares its scroll-control broadcast channel with `Pager` — the same `ScrollColumnTile`/`ScrollPagerTile`-style commands addressed to this tile's `id` drive it (begin/end/next/previous, clamped to the valid range, so requesting past the ends is a no-op). Children are rendered by index, no scope `CompositionLocal`.
+**Notes:** shares its scroll-control broadcast channel with `Pager` — the same `ScrollColumnTile`/`ScrollPagerTile`-style commands addressed to this tile's `id` drive it (begin/end/next/previous, clamped to the valid range, so requesting past the ends is a no-op). Its children get no parent scope: `weight`, `align` and `matchParentSize` are ignored in them. A scroll command waits for the tiles added or removed just before it in the same chain.
 
 ### `FlexBox`
 
@@ -1509,7 +1509,7 @@ FlexBox(wrap = flexWrap(), justifyContent = flexJustifySpaceBetween()) {
 
 **Triggers fired:** `OnDisplay` (always), `OnClick` and `OnLongPress` (each only if declared).
 
-**Notes:** publishes `FlexBoxScope` (children get grow/shrink/basis/align-self modifiers). Never scrollable, every child composed eagerly.
+**Notes:** its children get only the `FlexBox` scope (grow, shrink, basis, align-self, order). A child that measures its content lazily (`LazyColumn`, `LazyRow`, the lazy grids, pagers, carousels) can't take a `flexHorizontally` width: Compose asks it for an intrinsic size it can't give, and the screen fails. Give it a fixed or filling width. Never scrollable, every child composed eagerly.
 
 ### `FlowRow`
 
@@ -1537,7 +1537,7 @@ FlowRow(horizontalArrangement = arrangeHorizontallySpacedBy(8)) {
 
 **Triggers fired:** `OnDisplay` (always), `OnClick` and `OnLongPress` (each only if declared).
 
-**Notes:** publishes `FlowRowScope` (children get `weight` and `fillMaxRowHeight`), clears the row and lazy-item scopes. Never scrollable, every child composed eagerly. Stable (not experimental), unlike `FlexBox`/`Grid`.
+**Notes:** its children get only the `FlowRow` scope (`weightHorizontally` and `fillRowVertically`). Never scrollable, every child composed eagerly. Stable (not experimental), unlike `FlexBox`/`Grid`.
 
 ### `Grid`
 
@@ -1568,7 +1568,7 @@ Grid(
 
 **Triggers fired:** `OnDisplay` (always), `OnClick`/`OnLongPress` (only if declared).
 
-**Notes:** the DSL function's `rows` parameter has **no default**, even though the underlying schema defaults it to an empty list — pass `rows = emptyList()` explicitly to get the "derive row tracks implicitly" behavior via the DSL. Publishes `GridScope` (row/column span and placement modifiers). Never scrollable, every child composed eagerly.
+**Notes:** the DSL function's `rows` parameter has **no default**, even though the underlying schema defaults it to an empty list — pass `rows = emptyList()` explicitly to get the "derive row tracks implicitly" behavior via the DSL. Its children get only the `Grid` scope (`spanHorizontally` and `spanVertically`). Never scrollable, every child composed eagerly.
 
 ### `LazyTiles`
 
@@ -1596,7 +1596,7 @@ LazyTiles(
 
 **Triggers fired:** `OnDisplay` (always), `OnLoadTilesStart` (right before the request), then exactly one of `OnLoadTilesSuccess` (response received and decoded) or `OnLoadTilesFailure` (transport or decode error — the `Throwable` is the incoming data).
 
-**Notes:** the expected response is a JSON array of tile schemas, replacing `placeholderTiles`/`failureTiles` once loaded. The fetch fires once, on the IO dispatcher, via a single-shot effect — since it bypasses the event pipeline entirely, it's not affected by event chaining and there's no `trigger` to hook the request itself to. Reloading is done remotely via the `ReloadLazyTiles` event, targeting this tile's `id`. Children are laid out in a plain `Column`, no scope `CompositionLocal`, never scrollable.
+**Notes:** the expected response is a JSON array of tile schemas, replacing `placeholderTiles`/`failureTiles` once loaded. The fetch fires once, on the IO dispatcher, via a single-shot effect — since it bypasses the event pipeline entirely, it's not affected by event chaining and there's no `trigger` to hook the request itself to. Reloading is done remotely via the `ReloadLazyTiles` event, targeting this tile's `id`. `OnLoadTilesSuccess` and `OnLoadTilesFailure` fire once the result is on the screen: an event chained to the first can already update the loaded tiles, and a `ReloadLazyTiles` chained to the second asks again. Leaving the screen while loading is not a failure. Children are laid out in a plain `Column` that is never scrollable, and `weightVertically` works in them.
 
 ### `Pager`
 
@@ -1613,7 +1613,7 @@ Renders a Compose `HorizontalPager` over `tiles`, one page per child.
 | `beyondViewportPageCount` | `Int` | `0` | How many off-screen pages stay composed. |
 | `verticalAlignment` | `AlignmentSchema.Vertical?` | `null` (centered) | Vertical alignment of a page shorter than the pager, `alignVerticallyTo…()`. |
 | `userScrollEnabled` | `Boolean?` | `null` (`true`) | `false` stops swiping; the page commands addressed to this tile's `id` still work. |
-| `reverseLayout` | `Boolean?` | `null` (`false`) | `true` lays the pages out from the end and starts at the last one. |
+| `reverseLayout` | `Boolean?` | `null` (`false`) | `true` lays the pages out from the end: the pager still starts at the first page, and the next one comes from the other side. |
 
 **DSL example:**
 ```kotlin
@@ -1624,7 +1624,7 @@ Pager(pageSize = pageFill()) {
 
 **Triggers fired:** `OnDisplay` (always), `OnPageChanged` (fires once per matching direction on every settled page change — `Direction.Any` always, `Direction.Start`/`End` on first/last page, `Direction.Index(page)` for the new index; the initial page doesn't fire; carries the new page index as `incomingData`. Wiring several directions means several chains run for the same page change), and `OnLongPress` (long pressed, only if declared; the tile fires no `OnClick`).
 
-**Notes:** horizontal only. Same scroll-control broadcast mechanism as `Carousel` (begin/end/next/previous, clamped to valid range). Children rendered by index, no scope `CompositionLocal`.
+**Notes:** horizontal only. Same scroll-control broadcast mechanism as `Carousel` (begin/end/next/previous, clamped to valid range). Its children get no parent scope: `weight`, `align` and `matchParentSize` are ignored in them. A scroll command waits for the tiles added or removed just before it in the same chain.
 
 ### `PullToRefresh`
 
@@ -1658,7 +1658,7 @@ PullToRefresh(id = "feed", isRefreshing = false, events = {
 
 **Triggers fired:** `OnDisplay` (always), `OnPull` (fired when the user completes a pull gesture — hook the refresh work to this).
 
-**Notes:** pulling sets `isRefreshing = true` locally, immediately, with no server round trip — but nothing turns it back off automatically. The server must chain a `StopRefreshing` event pointing at this tile's `id` onto **both** the success and the failure branch of the refresh flow, or the indicator spins forever. Children laid out with `Box` semantics, no scope `CompositionLocal`.
+**Notes:** pulling sets `isRefreshing = true` locally, immediately, with no server round trip — but nothing turns it back off automatically. The server must chain a `StopRefreshing` event pointing at this tile's `id` onto **both** the success and the failure branch of the refresh flow, or the indicator spins forever. Children are stacked and get only the `Box` scope, so `align` and `matchParentSize` work.
 
 ### `VerticalPager`
 
@@ -1690,7 +1690,7 @@ VerticalPager(style = { size(width = fillHorizontally(), height = fixedVerticall
 
 **Triggers fired:** `OnDisplayEventTrigger` — fired once when the tile enters composition (keyed by tile id). `OnPageChangedEventTrigger` — fired whenever the settled current page changes (the initial page is skipped), once per direction the new page matches, exactly as `Pager` does: `Direction.Any` always, `Direction.Start` on the first page, `Direction.End` on the last page and `Direction.Index(page)` for the new index. `OnLongPressEventTrigger` — fired when the pager is long-pressed, but **only if** an `OnLongPress` event is declared on this tile. The tile fires no `OnClick`: a plain tap passes through.
 
-**Notes:** `horizontalAlignment` aligns pages narrower than the pager along its cross axis (`Alignment.CenterHorizontally` when `null`). `userScrollEnabled` `false` stops the user from swiping it while the page commands addressed to its `id` still work (`true` when `null`). `reverseLayout` lays the pages out from the end and starts at the last one (`false` when `null`). the tile reacts to the same scroll-to-begin, scroll-to-end, next-page and previous-page commands addressed to its `id` as `Pager`, each optionally animated, with the page clamped to the valid range.
+**Notes:** `horizontalAlignment` aligns pages narrower than the pager along its cross axis (`Alignment.CenterHorizontally` when `null`). `userScrollEnabled` `false` stops the user from swiping it while the page commands addressed to its `id` still work (`true` when `null`). `reverseLayout` lays the pages out from the end; the pager still starts at the first page (`false` when `null`). the tile reacts to the same scroll-to-begin, scroll-to-end, next-page and previous-page commands addressed to its `id` as `Pager`, each optionally animated, with the page clamped to the valid range.
 
 ### `LazyVerticalGrid`
 

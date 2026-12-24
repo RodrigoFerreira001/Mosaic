@@ -1,9 +1,9 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.animation.animated_transform
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.visible
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -23,7 +23,6 @@ import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.animation.AnimationController
 import dev.catbit.mosaic.client.ui.sdui.foundation.animation.AnimationScreenTilesBroadcastData
 import dev.catbit.mosaic.client.ui.sdui.foundation.animation.resolveTransform
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
@@ -102,7 +101,7 @@ object AnimatedTransformTileRenderer : TileRenderer<AnimatedTransformTileSchema>
                         onLongClick = onLongPress(events)
                     )
             ) {
-                CompositionLocalProvider(LocalBoxScope provides this) {
+                ProvideParentScope(boxScope = this) {
                     RenderChildren(tiles)
                 }
             }

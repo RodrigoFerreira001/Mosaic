@@ -17,8 +17,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * `OnDisplayEventTrigger` — so any `events` declared on it are never fired; wire events on the
  * children instead.
  *
- * **Notes:** children are rendered without a scope CompositionLocal, so `SelectionContainer`
- * behaves like a `Box` for layout purposes — put a `Column` or `Row` inside when you need a
+ * **Notes:** children get no parent scope (`weight`, `align` and `matchParentSize` are ignored in
+ * them) and are stacked — put a `Column` or `Row` inside when you need a
  * specific arrangement.
  */
 @Immutable

@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.search.expanded_full_screen_search_bar
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -139,7 +140,7 @@ object ExpandedFullScreenSearchBarTileRenderer : TileRenderer<ExpandedFullScreen
                     onSearch = { triggerEvent(trigger = EventTriggers.onSearch(), data = it) },
                     enabled = enabled ?: true,
                     placeholder = placeholder?.let { { Text(it) } },
-                    leadingIcon = leadingIcon?.let { { RenderChild(it) } },
+                    leadingIcon = leadingIcon?.let { { ProvideParentScope { RenderChild(it) } } },
                     trailingIcon = {
                         TrailingSlot(query, clearIconStyle, trailingIcon, enabled ?: true) {
                             dispatchEvent(ExpandedFullScreenSearchBarTileEvents.OnQueryCleared)
@@ -178,7 +179,7 @@ object ExpandedFullScreenSearchBarTileRenderer : TileRenderer<ExpandedFullScreen
                     dismissOnClickOutside = dismissOnClickOutside ?: true
                 )
             ) {
-                suggestions?.let { RenderChildren(it) }
+                suggestions?.let { ProvideParentScope { RenderChildren(it) } }
             }
         }
     }
@@ -224,7 +225,7 @@ object ExpandedFullScreenSearchBarTileRenderer : TileRenderer<ExpandedFullScreen
                 }
             }
             AnimatedVisibility(visible = query.isEmpty(), enter = fadeIn(), exit = fadeOut()) {
-                trailingIcon?.let { RenderChild(it) }
+                trailingIcon?.let { ProvideParentScope { RenderChild(it) } }
             }
         }
     }

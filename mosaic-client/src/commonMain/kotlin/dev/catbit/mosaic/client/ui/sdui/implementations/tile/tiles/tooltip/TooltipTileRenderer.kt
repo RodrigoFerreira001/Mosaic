@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.tooltip
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.client.extensions.toDp
@@ -71,7 +72,7 @@ object TooltipTileRenderer : TileRenderer<TooltipTileSchema> {
                     }
                 },
                 content = {
-                    RenderChildren(tiles)
+                    ProvideParentScope { RenderChildren(tiles) }
                 }
             )
         }

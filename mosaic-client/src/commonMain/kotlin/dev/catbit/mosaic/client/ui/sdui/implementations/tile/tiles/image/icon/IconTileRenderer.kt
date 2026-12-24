@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.image.icon
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.material3.BadgedBox
 import androidx.compose.foundation.layout.visible
 import androidx.compose.runtime.Composable
@@ -34,7 +35,7 @@ object IconTileRenderer : TileRenderer<IconTileSchema> {
             if (badgeTile != null) {
                 BadgedBox(
                     modifier = modifier,
-                    badge = { RenderChild(badgeTile) }
+                    badge = { ProvideParentScope { RenderChild(badgeTile) } }
                 ) {
                     Icon(
                         schema = icon,

@@ -1,12 +1,12 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.grid
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.GridFlow
 import androidx.compose.foundation.layout.GridTrackSize
 import androidx.compose.foundation.layout.visible
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -15,7 +15,6 @@ import dev.catbit.mosaic.client.extensions.onClick
 import dev.catbit.mosaic.client.extensions.onLongPress
 import dev.catbit.mosaic.client.extensions.OnDisplayEffect
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalGridScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.GridTileSchema
@@ -73,10 +72,7 @@ object GridTileRenderer : TileRenderer<GridTileSchema> {
                     rowGap(rowGap.dp)
                 }
             ) {
-                CompositionLocalProvider(
-                    LocalGridScope provides this,
-                    LocalBoxScope provides null
-                ) {
+                ProvideParentScope(gridScope = this) {
                     displayedTiles.forEach { tile -> RenderChild(tile) }
                 }
             }

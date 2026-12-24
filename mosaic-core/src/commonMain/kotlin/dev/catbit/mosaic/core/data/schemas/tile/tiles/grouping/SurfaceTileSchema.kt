@@ -39,8 +39,8 @@ import kotlinx.serialization.Serializable
  * [enabled] (`true` when `null`) turns the reaction of a clickable, selectable or toggleable surface off; it has
  * no effect on a plain one.
  *
- * **Child scope:** the surface publishes its `BoxScope` as a CompositionLocal (and clears the column and row
- * scopes), so children are stacked like in a `Box` and can use `align` and `matchParentSize`.
+ * **Child scope:** the surface publishes its `BoxScope` as a CompositionLocal (the only parent scope its
+ * children get), so children are stacked like in a `Box` and can use `align` and `matchParentSize`.
  *
  * **Triggers dispatched:**
  * - `OnClickEventTrigger` — fired when a clickable or selectable surface is tapped, but **only if** an `OnClick`

@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.shimmer
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.visible
 import androidx.compose.runtime.Composable
@@ -11,8 +12,6 @@ import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.ShimmerTileSchema
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
-import androidx.compose.runtime.CompositionLocalProvider
 
 object ShimmerTileRenderer : TileRenderer<ShimmerTileSchema> {
 
@@ -31,7 +30,7 @@ object ShimmerTileRenderer : TileRenderer<ShimmerTileSchema> {
                     .styledWith(style)
                     .shimmer()
             ) {
-                CompositionLocalProvider(LocalBoxScope provides this) {
+                ProvideParentScope(boxScope = this) {
                     RenderChildren(tiles)
                 }
             }

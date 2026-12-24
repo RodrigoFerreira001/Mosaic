@@ -21,7 +21,7 @@ import kotlinx.collections.immutable.persistentListOf
  * or [GridTrackSchema.MinContent]. [flow] decides whether children are placed row-first or
  * column-first, and [columnGap] / [rowGap] are interpreted as dp.
  *
- * **Child scope:** the tile publishes its `GridScope` as a CompositionLocal, so children can use
+ * **Child scope:** the tile publishes its `GridScope` as a CompositionLocal, the only parent scope its children get, so they can use
  * grid scope modifiers (row/column span and placement).
  *
  * **Filtering:** when [filterChildrenByTerm] is non-null and non-empty, only children whose

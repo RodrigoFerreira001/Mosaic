@@ -114,7 +114,7 @@ object PagerTileDetailBuilder : TileDetailBuilder {
                 }
 
                 ShowroomSubheading("verticalAlignment, userScrollEnabled, reverseLayout")
-                ShowroomDemoCard(title = "verticalAlignment aligns a page shorter than the pager; reverseLayout starts from the last page") {
+                ShowroomDemoCard(title = "verticalAlignment aligns a page shorter than the pager; reverseLayout brings the next page from the other side") {
                     Pager(
                         pageSize = pageFill(),
                         style = { size(width = fillHorizontally(), height = fixedVertically(80)) },

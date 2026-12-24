@@ -21,8 +21,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * `horizontalScroll` modifier — every child is composed eagerly, so prefer [LazyRowTileSchema]
  * for long lists.
  *
- * **Child scope:** the row publishes its `RowScope` as a CompositionLocal (and clears the lazy
- * item and flow-row scopes), so children can use row scope modifiers such as `weight`.
+ * **Child scope:** the row publishes its `RowScope` as a CompositionLocal (the only parent
+ * scope its children get), so children can use row scope modifiers such as `weight`.
  *
  * **Scroll control:** the tile listens to the screen broadcast channel and reacts to
  * scroll-to-start, scroll-to-end and scroll-to-offset commands addressed to its [id], each

@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.system.system_broadcast_listener
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.visible
 import androidx.compose.runtime.Composable
@@ -11,8 +12,6 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.system.SystemBroadcastListenerTileSchema
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
-import androidx.compose.runtime.CompositionLocalProvider
 
 object SystemBroadcastListenerTileRenderer : TileRenderer<SystemBroadcastListenerTileSchema> {
 
@@ -35,7 +34,7 @@ object SystemBroadcastListenerTileRenderer : TileRenderer<SystemBroadcastListene
                     .testTag(tileSchema.id)
                     .styledWith(style)
             ) {
-                CompositionLocalProvider(LocalBoxScope provides this) {
+                ProvideParentScope(boxScope = this) {
                     RenderChildren(tiles)
                 }
             }

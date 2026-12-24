@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.navigation_rail
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toComposeWindowInsets
 import dev.catbit.mosaic.client.extensions.toComposeColor
@@ -54,7 +55,7 @@ object NavigationRailTileRenderer : TileRenderer<NavigationRailTileSchema> {
                 contentColor = contentColor?.toComposeColor() ?: contentColorFor(railContainer),
                 header = header?.let { header ->
                     @Composable {
-                        RenderChild(header)
+                        ProvideParentScope { RenderChild(header) }
                     }
                 },
                 windowInsets = containerInsets?.toComposeWindowInsets() ?: NavigationRailDefaults.windowInsets
@@ -89,7 +90,7 @@ object NavigationRailTileRenderer : TileRenderer<NavigationRailTileSchema> {
 
                 footer?.let {
                     Spacer(Modifier.weight(1f))
-                    RenderChild(it)
+                    ProvideParentScope { RenderChild(it) }
                 }
             }
         }

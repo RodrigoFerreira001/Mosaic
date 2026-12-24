@@ -171,7 +171,7 @@ private fun paginationEntry() = DocEntry(
             title = "What it is",
             paragraphs = listOf(
                 "A SendNetworkRequest nested in the lazy tile and fired by OnScrollThresholdReached fetches the next page. Its response swaps the loading placeholder for content and rewrites the request's own url to the page after this one.",
-                "ThresholdReachedEffect watches the list. The threshold is reached when the distance between the last visible index and the item count is at most scrollThreshold. It then fires only when the item count is larger than the count of the previous firing, plus one when the loading item at the end is considered. So a failed page, which adds no items, does not fire again.",
+                "ThresholdReachedEffect watches the list. The threshold is reached when the distance between the last visible index and the item count is at most scrollThreshold. It then fires when the item count is larger than the count of the previous firing, plus one when the loading item at the end is considered, and again on each growth while the end stays that close, so short pages chain by themselves. A failed page, which adds no items, does not fire again until the user scrolls away from the end and back.",
             ),
             examples = listOf(
                 DocExample(
@@ -198,7 +198,7 @@ private fun paginationEntry() = DocEntry(
                 ),
             ),
             callouts = listOf(
-                ShowroomCalloutKind.WARNING to "Skip the url rewrite and every scroll refetches the same page. Size the lazy tile with fillVertically inside a weighted Box, or its threshold never fires.",
+                ShowroomCalloutKind.WARNING to "Skip the url rewrite and every scroll refetches the same page. Give the lazy tile a bounded height (fixed, fillVertically, or weightVertically inside a Column): with a wrapped height inside a scrollable parent the end is always in view, and it asks for page after page.",
             ),
         ),
     ),

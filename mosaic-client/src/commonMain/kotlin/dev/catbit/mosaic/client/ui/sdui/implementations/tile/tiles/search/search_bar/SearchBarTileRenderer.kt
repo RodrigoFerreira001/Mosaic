@@ -1,12 +1,8 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.search.search_bar
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalRowScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalLazyItemScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalFlowRowScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalColumnScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
 import dev.catbit.mosaic.client.extensions.toDp
 import dev.catbit.mosaic.client.extensions.toComposeShape
 import dev.catbit.mosaic.client.extensions.toComposeColor
@@ -29,7 +25,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.BorderStroke
@@ -153,7 +148,7 @@ object SearchBarTileRenderer : TileRenderer<SearchBarTileSchema> {
                 placeholder = placeholder.textOrNull(),
                 leadingIcon = leadingIcon?.let {
                     @Composable {
-                        RenderChild(it)
+                        ProvideParentScope { RenderChild(it) }
                     }
                 },
                 trailingIcon = {
@@ -190,7 +185,7 @@ object SearchBarTileRenderer : TileRenderer<SearchBarTileSchema> {
                             exit = fadeOut(),
                         ) {
                             trailingIcon?.let {
-                                RenderChild(it)
+                                ProvideParentScope { RenderChild(it) }
                             }
                         }
                     }
@@ -353,13 +348,7 @@ object SearchBarTileRenderer : TileRenderer<SearchBarTileSchema> {
                 border = surface.border
             ) {
                 Column {
-                    CompositionLocalProvider(
-                        LocalColumnScope provides this,
-                        LocalBoxScope provides null,
-                        LocalRowScope provides null,
-                        LocalFlowRowScope provides null,
-                        LocalLazyItemScope provides null
-                    ) {
+                    ProvideParentScope(columnScope = this) {
                         RenderChildren(tiles)
                     }
                 }

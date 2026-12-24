@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons.icon_button
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.badgedWithTile
 import androidx.compose.foundation.layout.size
@@ -54,7 +55,7 @@ object IconButtonTileRenderer : TileRenderer<IconButtonTileSchema> {
                 }
             }
             val content: @Composable () -> Unit = baseContent.badgedWithTile(
-                badge?.takeIf { !loading }?.let { slot -> { RenderChild(slot) } }
+                badge?.takeIf { !loading }?.let { slot -> { ProvideParentScope { RenderChild(slot) } } }
             )
 
             when (buttonType) {

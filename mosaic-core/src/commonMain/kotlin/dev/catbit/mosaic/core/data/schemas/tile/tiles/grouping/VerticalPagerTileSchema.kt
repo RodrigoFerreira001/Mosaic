@@ -23,7 +23,7 @@ import kotlinx.serialization.Serializable
  * **Alignment and scrolling:** [horizontalAlignment] aligns pages narrower than the pager along its cross axis
  * (`Alignment.CenterHorizontally` when `null`). [userScrollEnabled] `false` stops the user from swiping it while the
  * page commands addressed to its [id] still work (`true` when `null`). [reverseLayout] lays the pages out from the
- * end and starts at the last one (`false` when `null`).
+ * end; the pager still starts at the first page (`false` when `null`).
  *
  * **Page control:** the tile reacts to the same scroll-to-begin, scroll-to-end, next-page and previous-page commands
  * addressed to its [id] as `Pager`, each optionally animated, with the page clamped to the valid range.

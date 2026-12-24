@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.flow_row
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toAlignment
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.FlowRowOverflow
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.visible
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.filteredBy
 import dev.catbit.mosaic.client.extensions.onClick
@@ -16,9 +16,6 @@ import dev.catbit.mosaic.client.extensions.onLongPress
 import dev.catbit.mosaic.client.extensions.toArrangement
 import dev.catbit.mosaic.client.extensions.OnDisplayEffect
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalFlowRowScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalLazyItemScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalRowScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.FlowRowTileSchema
@@ -55,12 +52,7 @@ object FlowRowTileRenderer : TileRenderer<FlowRowTileSchema> {
                     FlowRowTileSchema.FlowOverflowSchema.Clip, null -> FlowRowOverflow.Clip
                 }
             ) {
-                CompositionLocalProvider(
-                    LocalFlowRowScope provides this,
-                    LocalRowScope provides null,
-                    LocalLazyItemScope provides null,
-                    LocalBoxScope provides null,
-                ) {
+                ProvideParentScope(flowRowScope = this) {
                     RenderChildren(displayedTiles)
                 }
             }

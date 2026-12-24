@@ -9,5 +9,5 @@ import kotlinx.serialization.Serializable
 @Serializable
 @SerialName("OnLoadTilesSuccess")
 /** Fires on `LazyTiles` when its network fetch succeeds and the response was decoded into a tile
- * list. */
+ * list, once those tiles are on the screen. */
 object OnLoadTilesSuccessEventTrigger : EventTrigger

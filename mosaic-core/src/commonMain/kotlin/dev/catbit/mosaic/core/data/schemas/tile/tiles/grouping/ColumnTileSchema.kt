@@ -21,8 +21,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * `verticalScroll` modifier — every child is composed eagerly, so prefer [LazyColumnTileSchema]
  * for long lists.
  *
- * **Child scope:** the column publishes its `ColumnScope` as a CompositionLocal (and clears the
- * lazy-item scope), so children can use column scope modifiers such as `weight`.
+ * **Child scope:** the column publishes its `ColumnScope` as a CompositionLocal (the only
+ * parent scope its children get), so children can use column scope modifiers such as `weight`.
  *
  * **Filtering:** when [filterChildrenByTerm] is non-null and non-empty, only children whose
  * `searchableTerms` contain that term (case-insensitive, substring match) are rendered.

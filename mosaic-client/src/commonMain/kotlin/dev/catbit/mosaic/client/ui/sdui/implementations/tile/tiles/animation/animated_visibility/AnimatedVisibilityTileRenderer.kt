@@ -1,11 +1,11 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.animation.animated_visibility
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.visible
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +23,6 @@ import dev.catbit.mosaic.client.extensions.toCombinedExitTransition
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.animation.AnimationScreenTilesBroadcastData
 import dev.catbit.mosaic.client.ui.sdui.foundation.animation.ObserveTransitionTriggers
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
@@ -72,7 +71,7 @@ object AnimatedVisibilityTileRenderer : TileRenderer<AnimatedVisibilityTileSchem
                     enter = enter.toCombinedEnterTransition(animateSize),
                     exit = exit.toCombinedExitTransition(animateSize),
                 ) {
-                    CompositionLocalProvider(LocalBoxScope provides null) {
+                    ProvideParentScope {
                         RenderChildren(tiles)
                     }
                 }

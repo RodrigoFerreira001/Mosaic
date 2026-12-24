@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.chips.input_chip
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
@@ -27,7 +28,7 @@ object InputChipTileRenderer : TileRenderer<InputChipTileSchema> {
         tileSchema: InputChipTileSchema,
     ) {
         with(tileSchema) {
-            val avatarSlot: @Composable (() -> Unit)? = avatar?.let { avatarTile -> { RenderChild(avatarTile) } }
+            val avatarSlot: @Composable (() -> Unit)? = avatar?.let { avatarTile -> { ProvideParentScope { RenderChild(avatarTile) } } }
             val leading: @Composable (() -> Unit)? = leadingIcon?.iconOrNull()
             val trailing: @Composable (() -> Unit)? = trailingIcon?.iconOrNull()
 

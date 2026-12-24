@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.lazy_vertical_grid
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.visible
@@ -52,7 +53,7 @@ object LazyVerticalGridTileRenderer : TileRenderer<LazyVerticalGridTileSchema> {
                 userScrollEnabled = userScrollEnabled ?: true
             ) {
                 items(displayedTiles, key = { it.id }) { tileSchema ->
-                    RenderChild(tileSchema)
+                    ProvideParentScope { RenderChild(tileSchema) }
                 }
             }
         }

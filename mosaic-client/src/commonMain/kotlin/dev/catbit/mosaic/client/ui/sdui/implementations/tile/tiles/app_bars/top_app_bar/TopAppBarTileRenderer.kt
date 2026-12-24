@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.top_app_bar
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -10,7 +11,6 @@ import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,11 +21,6 @@ import dev.catbit.mosaic.client.extensions.toAlignment
 import dev.catbit.mosaic.client.extensions.toComposeWindowInsets
 import dev.catbit.mosaic.client.extensions.toPaddingValues
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalColumnScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalFlowRowScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalLazyItemScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalRowScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalTopAppBarScrollBehaviorHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
@@ -45,21 +40,15 @@ object TopAppBarTileRenderer : TileRenderer<TopAppBarTileSchema> {
                 .testTag(tileSchema.id)
                 .styledWith(style)
 
-            val titleComposition: @Composable () -> Unit = { RenderChild(title) }
+            val titleComposition: @Composable () -> Unit = { ProvideParentScope { RenderChild(title) } }
 
             val navigateIconComposition: @Composable () -> Unit =
-                navigationIcon?.let { { RenderChild(it) } } ?: {}
+                navigationIcon?.let { { ProvideParentScope { RenderChild(it) } } } ?: {}
 
             val actionsComposition: @Composable RowScope.() -> Unit =
                 actions?.let {
                     {
-                        CompositionLocalProvider(
-                            LocalRowScope provides this,
-                            LocalColumnScope provides null,
-                            LocalFlowRowScope provides null,
-                            LocalLazyItemScope provides null,
-                            LocalBoxScope provides null
-                        ) {
+                        ProvideParentScope(rowScope = this) {
                             RenderChildren(it)
                         }
                     }
@@ -91,7 +80,7 @@ object TopAppBarTileRenderer : TileRenderer<TopAppBarTileSchema> {
                     if (subtitle != null || titleHorizontalAlignment != null) TopAppBar(
                         modifier = modifier,
                         title = titleComposition,
-                        subtitle = subtitle?.let { { RenderChild(it) } } ?: {},
+                        subtitle = subtitle?.let { { ProvideParentScope { RenderChild(it) } } } ?: {},
                         navigationIcon = navigateIconComposition,
                         actions = actionsComposition,
                         titleHorizontalAlignment = titleHorizontalAlignment?.toAlignment() ?: Alignment.Start,

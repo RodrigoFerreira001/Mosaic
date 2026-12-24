@@ -25,7 +25,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * Both are wired only when the matching event is declared on this tile; with neither declared,
  * the box is not made interactive at all.
  *
- * **Child scope:** the box publishes its `BoxScope` as a CompositionLocal, so a child can set `style.align`
+ * **Child scope:** the box publishes its `BoxScope` as a CompositionLocal, the only parent scope its children get, so a child can set `style.align`
  * and `style.matchParentSize`.
  *
  * **Notes:** unlike [ColumnTileSchema] and [RowTileSchema], this tile is never scrollable and children

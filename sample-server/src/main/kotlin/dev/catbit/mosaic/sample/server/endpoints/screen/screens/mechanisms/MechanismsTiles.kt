@@ -364,13 +364,13 @@ private fun TileSchemaBuilderScope.weighted(id: String, text: String, weight: Fl
 
 private fun sizeScopeEntry() = DocEntry(
     title = "Size and the LocalXScope",
-    text = "Weight, span and flex only take effect when an ancestor provides the scope that understands them. Without it the instruction is ignored.",
+    text = "Weight, span and flex only take effect when the direct parent provides the scope that understands them. Without it the instruction is ignored.",
     sections = listOf(
         DocPageSection(
             title = "What it is",
             paragraphs = listOf(
                 "Compose offers weight only inside a Row or Column, and a grid span only inside a grid. The renderers publish the matching scope as a CompositionLocal (LocalRowScope, LocalGridScope and so on), and the size modifier looks it up. If the lookup finds nothing, the modifier is a no-op.",
-                "A container resets the scopes it does not provide, so a scope never reaches a grandchild. Box, PullToRefresh, Shimmer, AdaptiveVisibility, Popup, Menu and SystemBroadcastListener provide a box scope. Column, Row, FlowRow, the lazy lists, Grid, FlexBox and Card reset it.",
+                "Every container renders its children inside ProvideParentScope, which sets the one scope it passes and clears all the others, so a scope never reaches a grandchild. Box, Surface, PullToRefresh, Shimmer, AdaptiveVisibility, Popup, Menu and SystemBroadcastListener pass a box scope, Card, LazyTiles and Column a column scope. A pager page, a carousel item, a cell of a lazy grid and a slot such as the headline of a ListItem get none.",
             ),
         ),
         DocPageSection(
@@ -378,8 +378,8 @@ private fun sizeScopeEntry() = DocEntry(
             table = table(
                 "Instruction" to 4, "Scope it looks up" to 3, "Without it" to 3,
                 rows = listOf(
-                    listOf("weightHorizontally", "Lazy item scope first, then FlowRow, then Row", "Ignored"),
-                    listOf("weightVertically", "Lazy item scope first, then Column", "Ignored"),
+                    listOf("weightHorizontally", "Lazy list (a fraction of it), FlowRow or Row", "Ignored"),
+                    listOf("weightVertically", "Lazy list (a fraction of it) or Column", "Ignored"),
                     listOf("spanHorizontally and spanVertically", "Grid", "Ignored"),
                     listOf("flexHorizontally", "FlexBox", "Ignored"),
                     listOf("FillRow (vertical)", "FlowRow", "Ignored"),
@@ -403,7 +403,7 @@ private fun sizeScopeEntry() = DocEntry(
             },
             callouts = listOf(
                 ShowroomCalloutKind.WARNING to "An instruction without its scope is ignored silently. There is no error and no log.",
-                ShowroomCalloutKind.TIP to "A custom container that wants weight, span or align in its children must publish its own LocalXScope.",
+                ShowroomCalloutKind.TIP to "A custom container that wants weight, span or align in its children renders them inside ProvideParentScope, passing its own scope.",
             ),
         ),
     ),

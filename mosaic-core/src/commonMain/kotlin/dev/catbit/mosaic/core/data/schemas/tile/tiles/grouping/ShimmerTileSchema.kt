@@ -19,8 +19,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * - `OnDisplayEventTrigger` — fired once when the tile enters composition (keyed by tile id).
  *
  * **Notes:** the shimmer is purely visual — children stay interactive, so build the placeholder
- * out of non-clickable tiles. The tile is never clickable itself, and children are laid out with
- * `Box` semantics (stacked, no scope CompositionLocal).
+ * out of non-clickable tiles. The tile is never clickable itself, and children are
+ * stacked and get only the `Box` scope (`align`, `matchParentSize`).
  */
 @Immutable
 @Triggers([OnDisplayEventTrigger::class])

@@ -1,5 +1,9 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.lazy_row
 
+import androidx.compose.foundation.layout.padding
+import dev.catbit.mosaic.client.ui.modifiers.thenIfNotNull
+import dev.catbit.mosaic.client.extensions.scrollToEnd
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toPaddingValues
 import androidx.compose.ui.unit.dp
@@ -12,14 +16,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import dev.catbit.mosaic.client.extensions.ObserveScrollDirection
 import dev.catbit.mosaic.client.extensions.OnDisplayEffect
 import dev.catbit.mosaic.client.extensions.ThresholdReachedEffect
 import dev.catbit.mosaic.client.extensions.filteredBy
-import dev.catbit.mosaic.client.extensions.observeScreenTileBroadcastChannel
+import dev.catbit.mosaic.client.extensions.observeScrollCommands
 import dev.catbit.mosaic.client.extensions.onClick
 import dev.catbit.mosaic.client.extensions.onLongPress
 import dev.catbit.mosaic.client.extensions.toAlignment
@@ -28,9 +31,6 @@ import dev.catbit.mosaic.client.ui.composables.scrollbar.HorizontalScrollbar
 import dev.catbit.mosaic.client.ui.composables.scrollbar.defaultScrollbarStyle
 import dev.catbit.mosaic.client.ui.composables.scrollbar.rememberScrollbarAdapter
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalFlowRowScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalLazyItemScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalRowScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.row.RowTileScreenTilesBroadcastData
@@ -52,7 +52,7 @@ object LazyRowTileRenderer : TileRenderer<LazyRowTileSchema> {
             val lazyListState = rememberLazyListState()
             val scrollbarAdapter = rememberScrollbarAdapter(lazyListState)
 
-            observeScreenTileBroadcastChannel<RowTileScreenTilesBroadcastData> { data ->
+            observeScrollCommands<RowTileScreenTilesBroadcastData> { data ->
                 when (data) {
                     is RowTileScreenTilesBroadcastData.ScrollToStart -> if (data.smoothly)
                         lazyListState.animateScrollToItem(0)
@@ -62,15 +62,17 @@ object LazyRowTileRenderer : TileRenderer<LazyRowTileSchema> {
                         lazyListState.animateScrollToItem(data.index)
                     else lazyListState.scrollToItem(data.index)
 
-                    is RowTileScreenTilesBroadcastData.ScrollToEnd -> if (data.smoothly)
-                        lazyListState.animateScrollToItem(tileSchema.tiles.size)
-                    else lazyListState.scrollToItem(tileSchema.tiles.size)
+                    is RowTileScreenTilesBroadcastData.ScrollToEnd -> lazyListState.scrollToEnd(data.smoothly)
                 }
             }
+
+            val displayedTiles = tiles.filteredBy(filterChildrenByTerm)
 
             scrollThreshold?.ThresholdReachedEffect(
                 lazyListState = lazyListState,
                 considerLoadingItemAtEnd = considerLoadingItemAtEndOnThresholdReached,
+                itemCount = displayedTiles.size,
+                lastItemKey = displayedTiles.lastOrNull()?.let { it.id to it::class },
                 onThresholdReached = {
                     triggerEvent(EventTriggers.onScrollThresholdReached())
                 }
@@ -81,20 +83,18 @@ object LazyRowTileRenderer : TileRenderer<LazyRowTileSchema> {
                 onScrollBackward = { triggerEvent(EventTriggers.onScrolled(ScrollDirection.Start)) }
             )
 
-            val displayedTiles = tiles.filteredBy(filterChildrenByTerm)
+            val modifier = Modifier
+                .visible(isVisible())
+                .testTag(tileSchema.id)
+                .styledWith(
+                    style = if (displayScrollbar) style.copy(padding = null) else style,
+                    onClick = onClick(events),
+                    onLongClick = onLongPress(events)
+                )
 
-            Box(
-                contentAlignment = Alignment.BottomStart
-            ) {
+            val list: @Composable (Modifier) -> Unit = { listModifier ->
                 LazyRow(
-                    modifier = Modifier
-                        .visible(isVisible())
-                        .testTag(tileSchema.id)
-                        .styledWith(
-                            style = style,
-                            onClick = onClick(events),
-                            onLongClick = onLongPress(events)
-                        ),
+                    modifier = listModifier,
                     state = lazyListState,
                     contentPadding = contentPadding?.toPaddingValues() ?: PaddingValues(0.dp),
                     reverseLayout = reverseLayout ?: false,
@@ -103,27 +103,36 @@ object LazyRowTileRenderer : TileRenderer<LazyRowTileSchema> {
                     horizontalArrangement = arrangement.toArrangement(),
                 ) {
                     items(displayedTiles, key = { it.id }) { tileSchema ->
-                        CompositionLocalProvider(
-                            LocalLazyItemScope provides this,
-                            LocalRowScope provides null,
-                            LocalFlowRowScope provides null,
-                            LocalBoxScope provides null
-                        ) {
+                        ProvideParentScope(lazyItemScope = this) {
                             RenderChild(tileSchema)
                         }
                     }
                 }
+            }
 
-                if (displayScrollbar) {
-                    HorizontalScrollbar(
-                        modifier = Modifier.fillMaxWidth(),
-                        style = defaultScrollbarStyle().copy(
-                            unhoverColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f),
-                            hoverColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.50f)
-                        ),
-                        adapter = scrollbarAdapter
-                    )
+            if (displayScrollbar) {
+                Box(
+                    modifier = modifier,
+                    propagateMinConstraints = true
+                ) {
+                    list(Modifier.thenIfNotNull(style.padding) { Modifier.padding(it.toPaddingValues()) })
+                    Box(
+                        modifier = Modifier.matchParentSize(),
+                        contentAlignment = Alignment.BottomStart
+                    ) {
+                        HorizontalScrollbar(
+                            modifier = Modifier.fillMaxWidth(),
+                            reverseLayout = reverseLayout ?: false,
+                            style = defaultScrollbarStyle().copy(
+                                unhoverColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f),
+                                hoverColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.50f)
+                            ),
+                            adapter = scrollbarAdapter
+                        )
+                    }
                 }
+            } else {
+                list(modifier)
             }
         }
     }

@@ -4,10 +4,8 @@ import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.runtime.compositionLocalOf
 
 /**
- * Carries the innermost `FlowRow`'s Compose `FlowRowScope` down the tree, or `null` when no ancestor
- * `FlowRow` has provided one — read by `Modifier.size()` to resolve a child's horizontal `Weight`
- * (via `flowRowScope.weight`) and vertical `FillRow` sizing behavior. Provided by
- * `FlowRowTileRenderer`, which also resets `LocalRowScope`/`LocalLazyItemScope` to `null`; reset back
- * to `null` in turn by `RowTileRenderer`/`LazyRowTileRenderer`.
+ * The Compose `FlowRowScope` of the tile's direct parent, or `null` when the direct parent grants none —
+ * read by `Modifier.size()` for a child's horizontal `Weight` and vertical `FillRow`.
+ * Set through [ProvideParentScope], which clears every other scope, so it never reaches a grandchild.
  */
 val LocalFlowRowScope = compositionLocalOf<FlowRowScope?> { null }

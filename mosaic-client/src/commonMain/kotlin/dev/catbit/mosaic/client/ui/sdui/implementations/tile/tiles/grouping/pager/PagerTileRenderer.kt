@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.pager
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toAlignment
 import androidx.compose.ui.Alignment
@@ -13,7 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.catbit.mosaic.client.extensions.observeScreenTileBroadcastChannel
+import dev.catbit.mosaic.client.extensions.observeScrollCommands
 import dev.catbit.mosaic.client.extensions.OnDisplayEffect
 import dev.catbit.mosaic.client.extensions.onLongPress
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
@@ -46,7 +47,7 @@ object PagerTileRenderer : TileRenderer<PagerTileSchema> {
                     }
             }
 
-            observeScreenTileBroadcastChannel<PagerTileScreenTilesBroadcastData> { data ->
+            observeScrollCommands<PagerTileScreenTilesBroadcastData> { data ->
 
                 val lastPage = (pagerState.pageCount - 1).coerceAtLeast(0)
 
@@ -75,7 +76,7 @@ object PagerTileRenderer : TileRenderer<PagerTileSchema> {
                 userScrollEnabled = userScrollEnabled ?: true,
                 reverseLayout = reverseLayout ?: false
             ) { page ->
-                RenderChild(tiles[page])
+                ProvideParentScope { RenderChild(tiles[page]) }
             }
         }
     }

@@ -132,7 +132,7 @@ object LazyColumnTileDetailBuilder : TileDetailBuilder {
                         repeat(6) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
                     }
                 }
-                ShowroomDemoCard(title = "reverseLayout = true — the list starts at the last item and the first sits at the end") {
+                ShowroomDemoCard(title = "reverseLayout = true — the list still starts at the first item, which now sits at the bottom") {
                     LazyColumn(
                         style = { size(width = fillHorizontally(), height = fixedVertically(96)) },
                         reverseLayout = true

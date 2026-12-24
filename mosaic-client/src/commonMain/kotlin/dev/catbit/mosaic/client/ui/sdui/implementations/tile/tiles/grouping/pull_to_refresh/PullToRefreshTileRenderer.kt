@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.pull_to_refresh
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toAlignment
 import androidx.compose.ui.unit.dp
@@ -18,8 +19,6 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingS
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPullEventTrigger
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.PullToRefreshTileSchema
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
-import androidx.compose.runtime.CompositionLocalProvider
 
 object PullToRefreshTileRenderer : TileRenderer<PullToRefreshTileSchema> {
 
@@ -44,7 +43,7 @@ object PullToRefreshTileRenderer : TileRenderer<PullToRefreshTileSchema> {
                 indicator = indicator?.let { slot ->
                     {
                         Box(Modifier.align(Alignment.TopCenter)) {
-                            if (isRefreshing) RenderChild(slot)
+                            if (isRefreshing) ProvideParentScope { RenderChild(slot) }
                         }
                     }
                 } ?: {
@@ -60,7 +59,7 @@ object PullToRefreshTileRenderer : TileRenderer<PullToRefreshTileSchema> {
                     triggerEvent(EventTriggers.onPull())
                 }
             ) {
-                CompositionLocalProvider(LocalBoxScope provides this) {
+                ProvideParentScope(boxScope = this) {
                     RenderChildren(tiles)
                 }
             }

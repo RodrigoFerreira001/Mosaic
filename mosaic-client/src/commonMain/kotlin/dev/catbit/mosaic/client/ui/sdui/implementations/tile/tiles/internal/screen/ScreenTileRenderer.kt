@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.screen
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.core.data.schemas.tile.style.SnackbarAppearanceSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SheetAppearanceSchema
@@ -170,7 +171,7 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
                 drawerContent = {
                     navigationDrawerTiles?.let {
                         ModalDrawerSheet {
-                            RenderChildren(it)
+                            ProvideParentScope { RenderChildren(it) }
                         }
                     }
                 }
@@ -184,7 +185,7 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
                             .thenIfNotNull(scrollBehaviorHolder.behavior) { Modifier.nestedScroll(it.nestedScrollConnection) },
                     ) {
                         CompositionLocalProvider(LocalTopAppBarScrollBehaviorHolder provides scrollBehaviorHolder) {
-                            RenderChildren(tiles)
+                            ProvideParentScope { RenderChildren(tiles) }
                         }
                         StackableOverlays(stackableOverlays)
                         SnackbarOverlay(snackbarHostState)
@@ -277,7 +278,7 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
                     fill = overlay.fill,
                     dragHandle = overlay.appearance?.dragHandle
                 ) {
-                    RenderChildren(overlay.tiles)
+                    ProvideParentScope { RenderChildren(overlay.tiles) }
                 }
             }
         }
@@ -334,7 +335,7 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
                 fill = overlay.fill,
                 dragHandle = overlay.appearance?.dragHandle
             ) {
-                RenderChildren(overlay.tiles)
+                ProvideParentScope { RenderChildren(overlay.tiles) }
             }
         }
     }
@@ -415,7 +416,7 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
                         .fillMaxWidth()
                         .padding(24.dp)
                 ) {
-                    RenderChildren(overlay.tiles)
+                    ProvideParentScope { RenderChildren(overlay.tiles) }
                 }
             }
         }

@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.adaptive_visibility
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -24,8 +25,6 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.AdaptiveVisibilit
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.AdaptiveVisibilityTileSchema.HeightVisibility
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.AdaptiveVisibilityTileSchema.WidthBreakpoint
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.AdaptiveVisibilityTileSchema.WidthVisibility
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
-import androidx.compose.runtime.CompositionLocalProvider
 
 object AdaptiveVisibilityTileRenderer : TileRenderer<AdaptiveVisibilityTileSchema> {
 
@@ -62,7 +61,7 @@ object AdaptiveVisibilityTileRenderer : TileRenderer<AdaptiveVisibilityTileSchem
                         .testTag(tileSchema.id)
                         .styledWith(style)
                 ) {
-                    CompositionLocalProvider(LocalBoxScope provides this) {
+                    ProvideParentScope(boxScope = this) {
                         RenderChildren(tiles)
                     }
                 }

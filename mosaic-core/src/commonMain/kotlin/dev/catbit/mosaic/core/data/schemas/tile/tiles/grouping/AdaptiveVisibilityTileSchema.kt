@@ -40,7 +40,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * reports "not satisfied", and in that case the children still stay hidden.
  *
  * **Notes:** when both conditions hold, the children are hosted in a `Box` carrying [style] and
- * [visibility], so they are stacked rather than emitted into the parent's scope.
+ * [visibility], so they are stacked and get only the `Box` scope (`align`, `matchParentSize`)
+ * rather than the one of the parent.
  */
 @Immutable
 @Triggers(

@@ -27,8 +27,8 @@ import dev.catbit.mosaic.server.builder.tile.builders.app_bars.TopAppBar
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.IconButton
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.filledTonalButton
-import dev.catbit.mosaic.server.builder.tile.builders.grouping.Box
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.FlowRow
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.LazyColumn
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Row
 import dev.catbit.mosaic.server.builder.tile.builders.progress.CircularProgressIndicator
@@ -88,14 +88,15 @@ object PaginationSampleScreenBuilder : ScreenBuilder {
             ) {
                 SimpleText(
                     text = "Pick a scenario, then scroll the list below to page through it. " +
-                        "\"Success → Failure → Success\" is the one that proves the fix: without it, " +
-                        "the list used to stay stuck after page 2 failed, even after scrolling more.",
+                        "A page that failed is asked again by Try again, or by scrolling away from the " +
+                        "end and back.",
                     typography = typographyBodyLarge(),
                     color = color(themeColorOnSurfaceVariant())
                 )
 
-                Row(
-                    arrangement = arrangeHorizontallySpacedBy(8),
+                FlowRow(
+                    horizontalArrangement = arrangeHorizontallySpacedBy(8),
+                    verticalArrangement = arrangeVerticallySpacedBy(8),
                     style = { size(width = fillHorizontally()) }
                 ) {
                     ScenarioButton(text = "Always succeeds", mode = "success")
@@ -104,104 +105,95 @@ object PaginationSampleScreenBuilder : ScreenBuilder {
                     ScenarioButton(text = "Success → Failure → Success", mode = "recover")
                 }
 
-                // weightVertically goes on this Box, not on the LazyColumn itself — matching the
-                // original AScreen.kt example. A LazyColumn sized with weight directly on its own
-                // style never establishes a real bounded viewport here, so it grows to fit all
-                // content instead of scrolling — LazyListState.layoutInfo then never changes on
-                // scroll, and scrollThreshold's effect never re-fires past the first page.
-                Box(
-                    style = { size(width = fillHorizontally(), height = weightVertically(1f)) }
-                ) {
-                    LazyColumn(
-                        id = PAGINATION_SAMPLE_LIST_ID,
-                        scrollThreshold = 5,
-                        style = { size(width = fillHorizontally(), height = fillVertically()) },
-                        events = {
-                            SendNetworkRequest(
-                                id = PAGINATION_EVENT_ID,
-                                trigger = EventTriggers.onScrollThresholdReached(),
-                                url = paginationUrl(mode = "success", page = 1),
-                                method = httpGet(),
-                                events = {
-                                    // Defensively clears a stale error tile left over from a previous
-                                    // failed attempt under the same id — RemoveTiles targeting a tile
-                                    // that isn't there just fails quietly (no child chained off its own
-                                    // onFailure), it doesn't block the AddTiles sibling below.
-                                    RemoveTiles(
-                                        trigger = EventTriggers.onStart(),
-                                        groupingTileId = PAGINATION_SAMPLE_LIST_ID,
-                                        tileIds = listOf("LOADING")
-                                    )
-                                    AddTiles(
-                                        trigger = EventTriggers.onStart(),
-                                        groupingTileId = PAGINATION_SAMPLE_LIST_ID
+                LazyColumn(
+                    id = PAGINATION_SAMPLE_LIST_ID,
+                    scrollThreshold = 5,
+                    style = { size(width = fillHorizontally(), height = weightVertically(1f)) },
+                    events = {
+                        SendNetworkRequest(
+                            id = PAGINATION_EVENT_ID,
+                            trigger = EventTriggers.onScrollThresholdReached(),
+                            url = paginationUrl(mode = "success", page = 1),
+                            method = httpGet(),
+                            events = {
+                                // Defensively clears a stale error tile left over from a previous
+                                // failed attempt under the same id — RemoveTiles targeting a tile
+                                // that isn't there just fails quietly (no child chained off its own
+                                // onFailure), it doesn't block the AddTiles sibling below.
+                                RemoveTiles(
+                                    trigger = EventTriggers.onStart(),
+                                    groupingTileId = PAGINATION_SAMPLE_LIST_ID,
+                                    tileIds = listOf("LOADING")
+                                )
+                                AddTiles(
+                                    trigger = EventTriggers.onStart(),
+                                    groupingTileId = PAGINATION_SAMPLE_LIST_ID
+                                ) {
+                                    Row(
+                                        id = "LOADING",
+                                        alignment = alignVerticallyToCenter(),
+                                        arrangement = arrangeToCenter(),
+                                        style = { padding(vertical = 16) }
                                     ) {
-                                        Row(
-                                            id = "LOADING",
-                                            alignment = alignVerticallyToCenter(),
-                                            arrangement = arrangeToCenter(),
-                                            style = { padding(vertical = 16) }
-                                        ) {
-                                            CircularProgressIndicator()
-                                        }
+                                        CircularProgressIndicator()
                                     }
-                                    RemoveTiles(
-                                        trigger = EventTriggers.onFailure(),
-                                        groupingTileId = PAGINATION_SAMPLE_LIST_ID,
-                                        tileIds = listOf("LOADING")
-                                    )
-                                    AddTiles(
-                                        trigger = EventTriggers.onFailure(),
-                                        groupingTileId = PAGINATION_SAMPLE_LIST_ID
-                                    ) {
-                                        Column(
-                                            id = "LOADING",
-                                            arrangement = arrangeVerticallySpacedBy(8),
-                                            style = { padding(vertical = 16) }
-                                        ) {
-                                            SimpleText(
-                                                text = "Failed to load the next page",
-                                                typography = typographyBodyMedium(),
-                                                style = { size(width = fillHorizontally()) },
-                                                textAlign = centerTextAlign()
-                                            )
-                                            Row(
-                                                arrangement = arrangeToCenter(),
-                                                style = { size(width = fillHorizontally()) }
-                                            ) {
-                                                Button(
-                                                    text = "Try again",
-                                                    buttonType = filledTonalButton(),
-                                                    events = {
-                                                        TriggerEvent(
-                                                            trigger = EventTriggers.onClick(),
-                                                            eventId = PAGINATION_EVENT_ID
-                                                        )
-                                                    }
-                                                )
-                                            }
-                                        }
-                                    }
-                                    ProcessData(
-                                        trigger = EventTriggers.onSuccess(),
-                                        processWith = "EVENT_RUNNER"
-                                    )
                                 }
-                            )
-                        }
+                                RemoveTiles(
+                                    trigger = EventTriggers.onFailure(),
+                                    groupingTileId = PAGINATION_SAMPLE_LIST_ID,
+                                    tileIds = listOf("LOADING")
+                                )
+                                AddTiles(
+                                    trigger = EventTriggers.onFailure(),
+                                    groupingTileId = PAGINATION_SAMPLE_LIST_ID
+                                ) {
+                                    Column(
+                                        id = "LOADING",
+                                        arrangement = arrangeVerticallySpacedBy(8),
+                                        style = { padding(vertical = 16) }
+                                    ) {
+                                        SimpleText(
+                                            text = "Failed to load the next page",
+                                            typography = typographyBodyMedium(),
+                                            style = { size(width = fillHorizontally()) },
+                                            textAlign = centerTextAlign()
+                                        )
+                                        Row(
+                                            arrangement = arrangeToCenter(),
+                                            style = { size(width = fillHorizontally()) }
+                                        ) {
+                                            Button(
+                                                text = "Try again",
+                                                buttonType = filledTonalButton(),
+                                                events = {
+                                                    TriggerEvent(
+                                                        trigger = EventTriggers.onClick(),
+                                                        eventId = PAGINATION_EVENT_ID
+                                                    )
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                                ProcessData(
+                                    trigger = EventTriggers.onSuccess(),
+                                    processWith = "EVENT_RUNNER"
+                                )
+                            }
+                        )
+                    }
+                ) {
+                    Row(
+                        id = "PAGINATION_SAMPLE_PLACEHOLDER",
+                        alignment = alignVerticallyToCenter(),
+                        arrangement = arrangeToCenter(),
+                        style = { padding(vertical = 32) }
                     ) {
-                        Row(
-                            id = "PAGINATION_SAMPLE_PLACEHOLDER",
-                            alignment = alignVerticallyToCenter(),
-                            arrangement = arrangeToCenter(),
-                            style = { padding(vertical = 32) }
-                        ) {
-                            SimpleText(
-                                text = "Pick a scenario above to start",
-                                typography = typographyBodyMedium(),
-                                color = color(themeColorOnSurfaceVariant())
-                            )
-                        }
+                        SimpleText(
+                            text = "Pick a scenario above to start",
+                            typography = typographyBodyMedium(),
+                            color = color(themeColorOnSurfaceVariant())
+                        )
                     }
                 }
             }

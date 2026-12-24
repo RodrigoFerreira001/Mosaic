@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.selection_container
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
@@ -23,7 +24,7 @@ object SelectionContainerTileRenderer : TileRenderer<SelectionContainerTileSchem
                     .testTag(tileSchema.id)
                     .styledWith(style)
             ) {
-                RenderChildren(tiles)
+                ProvideParentScope { RenderChildren(tiles) }
             }
         }
     }

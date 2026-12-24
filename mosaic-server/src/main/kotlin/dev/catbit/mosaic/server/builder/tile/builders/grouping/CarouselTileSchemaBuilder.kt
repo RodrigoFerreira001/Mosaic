@@ -46,7 +46,7 @@ internal class CarouselTileSchemaBuilder(
  * scroll-to-begin/end and next/previous-item broadcasts addressed to its [id] — it shares the
  * pager's broadcast, so the same commands work on both tile types. Requesting the next item past
  * the last one (or the previous one before the first) is a no-op. Children are rendered by index
- * with no scope CompositionLocal. Dispatches `onDisplay` once when composed, and
+ * with no parent scope: `weight`, `align` and `matchParentSize` are ignored in them. Dispatches `onDisplay` once when composed, and
  * `onPageChanged` whenever the current item changes (skipping the initial item) — once per
  * matching direction (any / start / end / that exact index), and `onLongPress` only when declared (no `onClick`).
  *

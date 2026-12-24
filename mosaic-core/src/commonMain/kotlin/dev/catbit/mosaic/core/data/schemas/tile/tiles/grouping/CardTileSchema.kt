@@ -33,8 +33,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * [enabled] has no effect on a card with no event. **Changed in 2.0.0:** before it, every card was clickable,
  * with ripple and button semantics, even when it declared no event.
  *
- * **Child scope:** the card publishes its `ColumnScope` as a CompositionLocal (and clears the
- * lazy-item and box scopes), so children are stacked vertically and can use column scope modifiers.
+ * **Child scope:** the card publishes its `ColumnScope` as a CompositionLocal (the only
+ * parent scope its children get), so children are stacked vertically and can use column scope modifiers.
  *
  * **Triggers dispatched:**
  * - `OnDisplayEventTrigger` — fired once when the tile enters composition (keyed by tile id).

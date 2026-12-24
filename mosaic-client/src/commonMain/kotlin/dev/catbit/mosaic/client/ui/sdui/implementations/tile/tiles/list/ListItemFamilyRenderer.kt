@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.list
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItem
@@ -56,11 +57,11 @@ internal fun TileRenderingScope.RenderListItemFamily(
         .visible(isVisible)
         .testTag(tileId)
         .styledWith(style)
-    val headlineContent: @Composable () -> Unit = { RenderChild(headline) }
-    val overlineContent: (@Composable () -> Unit)? = overline?.let { { RenderChild(it) } }
-    val supportingContent: (@Composable () -> Unit)? = supporting?.let { { RenderChild(it) } }
-    val leadingContent: (@Composable () -> Unit)? = leading?.let { { RenderChild(it) } }
-    val trailingContent: (@Composable () -> Unit)? = trailing?.let { { RenderChild(it) } }
+    val headlineContent: @Composable () -> Unit = { ProvideParentScope { RenderChild(headline) } }
+    val overlineContent: (@Composable () -> Unit)? = overline?.let { { ProvideParentScope { RenderChild(it) } } }
+    val supportingContent: (@Composable () -> Unit)? = supporting?.let { { ProvideParentScope { RenderChild(it) } } }
+    val leadingContent: (@Composable () -> Unit)? = leading?.let { { ProvideParentScope { RenderChild(it) } } }
+    val trailingContent: (@Composable () -> Unit)? = trailing?.let { { ProvideParentScope { RenderChild(it) } } }
     val onClick = onClick(events)
     val onLongClick = onLongPress(events)
     val interactive = segmented || checked != null || selected != null || onClick != null || onLongClick != null

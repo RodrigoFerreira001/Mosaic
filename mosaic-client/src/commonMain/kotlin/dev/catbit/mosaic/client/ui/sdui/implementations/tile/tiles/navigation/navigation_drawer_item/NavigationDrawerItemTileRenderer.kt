@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.navigation_drawer_item
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
@@ -32,7 +33,7 @@ object NavigationDrawerItemTileRenderer : TileRenderer<NavigationDrawerItemTileS
             val resolvedColors = colors.resolve(NavigationDrawerItemDefaults.colors())
             val labelContent: @Composable () -> Unit = { Text(label) }
             val iconContent: (@Composable () -> Unit)? = icon?.let { schema -> { Icon(schema) } }
-            val badgeContent: (@Composable () -> Unit)? = badge?.let { slot -> { RenderChild(slot) } }
+            val badgeContent: (@Composable () -> Unit)? = badge?.let { slot -> { ProvideParentScope { RenderChild(slot) } } }
             val onClick = { triggerEvent(EventTriggers.onClick()) }
             val customShape = shape?.toComposeShape()
 

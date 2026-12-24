@@ -48,6 +48,7 @@ import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.DrawableResource
 import org.koin.compose.KoinIsolatedContext
 import org.koin.compose.koinInject
+import org.koin.core.module.Module
 import org.koin.dsl.module
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -81,6 +82,9 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
 
     /** The drawables the client has, by the name the server calls them. Set before [show]. */
     var drawables: Map<String, DrawableResource> = emptyMap()
+
+    /** What the graph of the screen gets besides the client's own modules, such as a server. Set before [show]. */
+    var additionalModule: Module = module { }
 
     /** Whether the user is on a keyboard, which can focus what a finger cannot. Set before [show]. */
     var onKeyboard = false
@@ -122,7 +126,7 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
      * advance by itself, it returns on the first frame the tiles are on.
      */
     suspend fun show(vararg tiles: TileSchema) {
-        val next = EventHarness(tiles.toList(), additionalModule = module { single { DrawableResourcesHolder(drawables) } })
+        val next = EventHarness(tiles.toList(), additionalModule = module { includes(this@TileScreen.additionalModule); single { DrawableResourcesHolder(drawables) } })
         next.screen.koin.get<MosaicColorMode>().setMode(MosaicColorMode.ColorMode.LIGHT)
         if (started) runOnIdle { shown.value = next } else {
             started = true

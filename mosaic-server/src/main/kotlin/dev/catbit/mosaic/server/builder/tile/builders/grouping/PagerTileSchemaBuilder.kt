@@ -52,7 +52,7 @@ internal class PagerTileSchemaBuilder(
  * [beyondViewportPageCount] controls how many off-screen pages stay composed. Listens for
  * scroll-to-begin/end and next/previous-page broadcasts addressed to its [id] — requesting the
  * next page past the last one (or the previous one before the first) is a no-op. Children are
- * rendered by index with no scope CompositionLocal. Dispatches `onDisplay` once when composed,
+ * rendered by index with no parent scope: `weight`, `align` and `matchParentSize` are ignored in them. Dispatches `onDisplay` once when composed,
  * and `onPageChanged` whenever the settled current page changes (skipping the initial page) —
  * once per matching direction (any / start / end / that exact index) and `onLongPress` only when declared (no `onClick`); wiring several directions
  * runs several chains for the same page change.
@@ -68,7 +68,7 @@ internal class PagerTileSchemaBuilder(
  * @param beyondViewportPageCount Number of off-screen pages kept composed on each side. Defaults to 0.
  * @param verticalAlignment Vertical alignment of a page shorter than the pager, built with `alignVerticallyTo…()`. Defaults to `null`, which is centered.
  * @param userScrollEnabled Whether the user can swipe; the page commands addressed to this tile's [id] work either way. Defaults to `null`, which is `true`.
- * @param reverseLayout Whether the pages are laid out from the end and the pager starts at the last one. Defaults to `null`, which is `false`.
+ * @param reverseLayout Whether the pages are laid out from the end; the pager still starts at the first one. Defaults to `null`, which is `false`.
  * @param tiles Child tiles rendered one per page.
  */
 fun TileSchemaBuilderScope.Pager(

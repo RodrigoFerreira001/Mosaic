@@ -27,8 +27,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * `null`, the Compose `FlowRowOverflow.Clip`). The Compose expand and collapse indicators take lambdas that receive
  * an item count only known at run time and are not serializable.
  *
- * **Child scope:** the tile publishes its `FlowRowScope` as a CompositionLocal (and clears the
- * row and lazy-item scopes), so children can use flow-row scope modifiers such as `weight` and
+ * **Child scope:** the tile publishes its `FlowRowScope` as a CompositionLocal (the only
+ * parent scope its children get), so children can use flow-row scope modifiers such as `weight` and
  * `fillMaxRowHeight`.
  *
  * **Filtering:** when [filterChildrenByTerm] is non-null and non-empty, only children whose

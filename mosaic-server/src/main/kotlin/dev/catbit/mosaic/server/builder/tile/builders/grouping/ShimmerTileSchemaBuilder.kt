@@ -34,7 +34,7 @@ internal class ShimmerTileSchemaBuilder(
  * subtree — the usual way to build a skeleton/loading placeholder out of plain tiles. The
  * shimmer is purely visual: children stay interactive, so build the placeholder out of
  * non-clickable tiles. The tile itself is never clickable, and children are laid out with `Box`
- * semantics (stacked, no scope CompositionLocal). Dispatches `onDisplay` once when composed.
+ * semantics (stacked, `align` and `matchParentSize` work in them). Dispatches `onDisplay` once when composed.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.
  * @param events Events owned by this tile, wired to its triggers (e.g. `onDisplay`).

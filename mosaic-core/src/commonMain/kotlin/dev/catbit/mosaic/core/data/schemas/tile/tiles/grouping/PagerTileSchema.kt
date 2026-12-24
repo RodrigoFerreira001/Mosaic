@@ -23,7 +23,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * **Alignment and scrolling:** [verticalAlignment] aligns pages shorter than the pager along its cross axis
  * (`Alignment.CenterVertically` when `null`). [userScrollEnabled] `false` stops the user from swiping it while the
  * page commands addressed to its [id] still work (`true` when `null`). [reverseLayout] lays the pages out from the
- * end and starts at the last one (`false` when `null`).
+ * end; the pager still starts at the first page (`false` when `null`).
  *
  * **Page control:** the tile listens to the screen broadcast channel and reacts to
  * scroll-to-begin, scroll-to-end, next-page and previous-page commands addressed to its [id],
@@ -41,8 +41,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * - `OnLongPressEventTrigger` — fired when the pager is long-pressed, but **only if** an `OnLongPress`
  *   event is declared on this tile. The tile fires no `OnClick`: a plain tap passes through.
  *
- * **Notes:** the pager is horizontal only, and children are rendered by index without a scope
- * CompositionLocal.
+ * **Notes:** the pager is horizontal only, and children get no parent scope: `weight`, `align` and `matchParentSize` are
+ * ignored in them.
  */
 @Immutable
 @Triggers(

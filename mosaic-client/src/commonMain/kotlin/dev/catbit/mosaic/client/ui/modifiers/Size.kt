@@ -30,7 +30,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
  * The behaviors that depend on the tile's actual parent (`Weight`, `Span`, `Flex`, `FillRow`) all
  * follow the same pattern: read the matching `CompositionLocal`
  * (`LocalLazyItemScope`/`LocalRowScope`/`LocalColumnScope`/`LocalFlowRowScope`/`LocalGridScope`/
- * `LocalFlexBoxScope`), and if it isn't currently provided by an ancestor container, silently fall
+ * `LocalFlexBoxScope`), and if the direct parent doesn't grant it, silently fall
  * back to a bare `Modifier` — no error, no log, the sizing instruction is just ignored. `Weight`
  * checks `LocalLazyItemScope` **before** `LocalRowScope`/`LocalColumnScope`, so a weighted child
  * inside a `LazyColumn`/`LazyRow` gets `fillParentMaxWidth`/`Height` treatment rather than a plain

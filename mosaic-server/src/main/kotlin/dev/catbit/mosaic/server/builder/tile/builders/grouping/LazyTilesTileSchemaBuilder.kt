@@ -49,7 +49,7 @@ internal class LazyTilesTileSchemaBuilder(
  * request is in flight (fired once, on the IO dispatcher), and [failureTiles] replace them if
  * the request or the response decoding fails. A local reload event clears the loaded state and
  * retries. The request is issued directly by the renderer, not through the event pipeline, so it
- * is not affected by event chaining. Children are laid out with no scope CompositionLocal and no
+ * is not affected by event chaining. Children are laid out in a plain Column (`weightVertically` works in them) with no
  * scrolling.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.

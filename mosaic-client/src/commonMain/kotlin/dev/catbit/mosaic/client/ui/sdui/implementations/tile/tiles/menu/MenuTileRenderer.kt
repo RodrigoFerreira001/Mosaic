@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.menu
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toPaddingValues
 import dev.catbit.mosaic.client.extensions.toDp
@@ -28,8 +29,6 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.menu.MenuTileSchema
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalBoxScope
-import androidx.compose.runtime.CompositionLocalProvider
 
 object MenuTileRenderer : TileRenderer<MenuTileSchema> {
 
@@ -42,7 +41,7 @@ object MenuTileRenderer : TileRenderer<MenuTileSchema> {
                     .testTag(tileSchema.id)
                     .styledWith(style)
             ) {
-                CompositionLocalProvider(LocalBoxScope provides this) {
+                ProvideParentScope(boxScope = this) {
                     RenderChildren(tiles)
                 }
 

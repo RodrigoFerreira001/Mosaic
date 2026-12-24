@@ -1,5 +1,9 @@
 package dev.catbit.mosaic.client.extensions
 
+import kotlinx.coroutines.flow.onEach
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import dev.catbit.mosaic.client.ui.effects.SingleEffect
@@ -51,7 +55,8 @@ fun <T> SharedFlow<T>.consume(
  * meant for a different tile never interrupts an [action] still running here (an animated scroll, for
  * instance). A newer matching value still cancels the running [action].
  *
- * @param action run for each matching broadcast value.
+ * @param action run for each matching broadcast value; the latest one composed is used, so it always
+ * sees the current schema.
  */
 @Composable
 inline fun <reified T : ScreenTilesBroadcastData> TileSchema.observeScreenTileBroadcastChannel(
@@ -59,11 +64,45 @@ inline fun <reified T : ScreenTilesBroadcastData> TileSchema.observeScreenTileBr
     crossinline action: suspend (value: T) -> Unit
 ) {
     val channel = LocalScreenTilesBroadcastChannel.current.channel
+    val currentAction by rememberUpdatedState<suspend (T) -> Unit> { value -> action(value) }
     LaunchedEffect(id) {
         channel
             .filter { data -> data is T && (!filterByTileId || data.tileId == id) }
-            .collectLatest { data -> action(data as T) }
+            .collectLatest { data -> currentAction(data as T) }
     }
+}
+
+/**
+ * [observeScreenTileBroadcastChannel] for commands that depend on the children the tile has (scroll to
+ * the end, to an index, to the next page). An event chain can add tiles and scroll right after, before
+ * the new children are composed and measured, so each command waits for them first; otherwise the end it
+ * scrolls to would be the old one.
+ *
+ * Commands arriving together are all run, in order: the wait happens before the collection, so a newer
+ * command never discards one that is still waiting.
+ *
+ * @param action run for each command addressed to this tile.
+ */
+@Composable
+internal inline fun <reified T : ScreenTilesBroadcastData> TileSchema.observeScrollCommands(
+    crossinline action: suspend (value: T) -> Unit
+) {
+    val channel = LocalScreenTilesBroadcastChannel.current.channel
+    val currentAction by rememberUpdatedState<suspend (T) -> Unit> { value -> action(value) }
+    LaunchedEffect(id) {
+        channel
+            .filter { data -> data is T && data.tileId == id }
+            .onEach { awaitPendingLayout() }
+            .collectLatest { data -> currentAction(data as T) }
+    }
+}
+
+/**
+ * Suspends until the state changes made so far are composed and measured: the first frame composes
+ * them, and the second one starts after the first was laid out.
+ */
+internal suspend fun awaitPendingLayout() {
+    repeat(2) { withFrameNanos { } }
 }
 
 /**

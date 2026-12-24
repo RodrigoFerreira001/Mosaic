@@ -41,7 +41,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  * - `OnLongPressEventTrigger` — fired when the carousel is long-pressed, but **only if** an `OnLongPress`
  *   event is declared on this tile. The tile fires no `OnClick`: a plain tap passes through.
  *
- * **Notes:** children are rendered by index without a scope CompositionLocal.
+ * **Notes:** children get no parent scope: `weight`, `align` and `matchParentSize` are
+ * ignored in them.
  */
 @Immutable
 @Triggers(

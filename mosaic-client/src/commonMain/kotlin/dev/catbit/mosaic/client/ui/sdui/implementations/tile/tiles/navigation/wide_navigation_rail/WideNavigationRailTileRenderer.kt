@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation.wide_navigation_rail
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -62,7 +63,7 @@ object WideNavigationRailTileRenderer : TileRenderer<WideNavigationRailTileSchem
                 state = state,
                 shape = shape?.toComposeShape() ?: WideNavigationRailDefaults.shape,
                 colors = colors.resolve(WideNavigationRailDefaults.colors()),
-                header = header?.let { slot -> { RenderChild(slot) } },
+                header = header?.let { slot -> { ProvideParentScope { RenderChild(slot) } } },
                 windowInsets = containerInsets?.toComposeWindowInsets() ?: WideNavigationRailDefaults.windowInsets,
                 arrangement = arrangement?.toArrangement() ?: WideNavigationRailDefaults.arrangement,
                 contentPadding = contentPadding?.toPaddingValues() ?: WideNavigationRailDefaults.ContentPadding

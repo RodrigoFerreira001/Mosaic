@@ -1,26 +1,23 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.row
 
+import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.ObserveScrollDirection
 import dev.catbit.mosaic.client.extensions.OnDisplayEffect
 import dev.catbit.mosaic.client.extensions.filteredBy
-import dev.catbit.mosaic.client.extensions.observeScreenTileBroadcastChannel
+import dev.catbit.mosaic.client.extensions.observeScrollCommands
 import dev.catbit.mosaic.client.extensions.onClick
 import dev.catbit.mosaic.client.extensions.onLongPress
 import dev.catbit.mosaic.client.extensions.toAlignment
 import dev.catbit.mosaic.client.extensions.toArrangement
 import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.modifiers.thenIf
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalFlowRowScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalLazyItemScope
-import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.LocalRowScope
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
@@ -40,7 +37,7 @@ object RowTileRenderer : TileRenderer<RowTileSchema> {
         with(tileSchema) {
             val scrollState = rememberScrollState()
 
-            observeScreenTileBroadcastChannel<RowTileScreenTilesBroadcastData> { data ->
+            observeScrollCommands<RowTileScreenTilesBroadcastData> { data ->
                 when (data) {
                     is RowTileScreenTilesBroadcastData.ScrollToStart -> if (data.smoothly)
                         scrollState.animateScrollTo(0)
@@ -78,12 +75,7 @@ object RowTileRenderer : TileRenderer<RowTileSchema> {
                 verticalAlignment = alignment.toAlignment(),
                 horizontalArrangement = arrangement.toArrangement(),
             ) {
-                CompositionLocalProvider(
-                    LocalRowScope provides this,
-                    LocalLazyItemScope provides null,
-                    LocalFlowRowScope provides null,
-                    LocalBoxScope provides null
-                ) {
+                ProvideParentScope(rowScope = this) {
                     RenderChildren(displayedTiles)
                 }
             }

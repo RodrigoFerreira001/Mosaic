@@ -733,7 +733,7 @@ fun TileSchemaBuilderScope.ShowroomDetail(
         }
 
         val callouts = editorial?.callouts.orEmpty() +
-            listOfNotNull(catalog?.notes?.let { ShowroomCalloutContent(ShowroomCalloutKind.INFO, it) })
+            catalog?.notes?.split("\n\n").orEmpty().map { ShowroomCalloutContent(ShowroomCalloutKind.INFO, it) }
         if (callouts.isNotEmpty()) {
             ShowroomSection(title = "Good to know") {
                 callouts.forEach { ShowroomCallout(kind = it.kind, text = it.text) }
