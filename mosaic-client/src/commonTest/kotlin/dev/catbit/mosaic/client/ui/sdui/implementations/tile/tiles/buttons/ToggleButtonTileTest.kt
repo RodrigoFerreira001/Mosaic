@@ -208,13 +208,10 @@ class ToggleButtonTileTest : PlatformUiTest() {
                     node().performTouchInput { down(center) }
                     mainClock.advanceTimeBy(1000)
                     waitForIdle()
-                    pixels()
+                    pixels().also { node().performTouchInput { up() } }
                 }
 
-                then {
-                    node().performTouchInput { up() }
-                    assertEquals(12f, drawn.corner().toFloat(), 2.5f)
-                }
+                then { assertEquals(12f, drawn.corner().toFloat(), 2.5f) }
             }
 
             case("checked") {
@@ -230,14 +227,16 @@ class ToggleButtonTileTest : PlatformUiTest() {
         val onlyPressed = given { ToggleButtonShapesSchema(pressedShape = ShapeSchema.Rectangle) }
 
         forEachCase(Type.entries) { type ->
-            val round = given { looks(toggle(type)) }
+            val (round, checked) = given { looks(toggle(type)) to looks(toggle(type, checked = true)) }
 
-            val checked = whenever { looks(toggle(type, checked = true)) }
+            val (resting, restingChecked) = whenever {
+                looks(toggle(type, shapes = onlyPressed)) to looks(toggle(type, shapes = onlyPressed, checked = true))
+            }
 
             then {
-                assertTrue(checked.corner() < round.corner(), "$type: checking it squares it")
-                assertTrue(round.sameAs(looks(toggle(type, shapes = onlyPressed))), "$type")
-                assertTrue(checked.sameAs(looks(toggle(type, shapes = onlyPressed, checked = true))), "$type checked")
+                assertTrue(checked.corner() < round.corner(), "checking it squares it")
+                assertTrue(round.sameAs(resting))
+                assertTrue(checked.sameAs(restingChecked), "checked")
             }
         }
     }

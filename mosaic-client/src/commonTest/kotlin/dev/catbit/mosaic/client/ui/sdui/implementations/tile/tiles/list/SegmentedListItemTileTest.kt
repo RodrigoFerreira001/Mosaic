@@ -138,11 +138,13 @@ class SegmentedListItemTileTest : PlatformUiTest() {
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsAPlainSegment() = tileScreenTest {
+        val expected = given { looks(row(Row(events = emptyList(), slots = false, style = wrapStyle))) }
+
         val decoded = whenever { looks(rowPayload("SegmentedListItem", ""","shapes":{}""")) }
 
         then {
             node().assertHasClickAction()
-            assertTrue(decoded.sameAs(looks(row(Row(events = emptyList(), slots = false, style = wrapStyle)))))
+            assertTrue(decoded.sameAs(expected))
             assertEquals(themeColor { surface }, decoded.at(decoded.width / 2, 2))
         }
     }

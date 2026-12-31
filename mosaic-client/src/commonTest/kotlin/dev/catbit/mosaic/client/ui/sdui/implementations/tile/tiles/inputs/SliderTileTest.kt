@@ -96,10 +96,14 @@ class SliderTileTest : PlatformUiTest() {
         forEachCase(listOf(FloatRangeSchema(5f, 1f), FloatRangeSchema(3f, 3f))) { range ->
             val result = whenever { announced(slider(valueRange = range)).range }
 
-            then { assertEquals(0f..1f, result, "$range") }
+            then { assertEquals(0f..1f, result) }
         }
 
-        then { assertEquals(0, announced(slider(steps = -4)).steps) }
+        case("negative steps") {
+            val steps = whenever { announced(slider(steps = -4)).steps }
+
+            then { assertEquals(0, steps) }
+        }
     }
 
     @Test

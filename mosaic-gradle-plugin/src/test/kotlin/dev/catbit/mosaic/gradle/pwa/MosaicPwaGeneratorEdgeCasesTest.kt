@@ -1,7 +1,6 @@
 package dev.catbit.mosaic.gradle.pwa
 
 import dev.catbit.mosaic.test.testCase
-import org.gradle.api.GradleException
 import java.awt.Color
 import java.awt.image.BufferedImage
 import java.io.File
@@ -61,12 +60,11 @@ class MosaicPwaGeneratorEdgeCasesTest {
 
     @Test
     fun aDistributionWithoutIndexHtmlIsRefused() = testCase {
-        val distribution = whenever { distribution(index = null) }
+        val distribution = given { distribution(index = null) }
 
-        then {
-            val error = assertFailsWith<GradleException> { MosaicPwaGenerator.generate(distribution, icon(512), options) }
-            assertEquals("No index.html in ${distribution.path}; run the Wasm distribution task first.", error.message)
-        }
+        val message = whenever { failure(distribution, icon(512), options) }
+
+        then { assertEquals("No index.html in ${distribution.path}; run the Wasm distribution task first.", message) }
     }
 
     @Test
@@ -200,14 +198,11 @@ class MosaicPwaGeneratorEdgeCasesTest {
 
     @Test
     fun anIndexWithoutAHeadEndIsRefused() = testCase {
-        val distribution = whenever { distribution(index = "<html><body></body></html>") }
+        val distribution = given { distribution(index = "<html><body></body></html>") }
 
-        then {
-            assertEquals(
-                "${File(distribution, "index.html").path} has no </head> to add the manifest and the service worker to.",
-                failure(distribution, icon(512), options)
-            )
-        }
+        val message = whenever { failure(distribution, icon(512), options) }
+
+        then { assertEquals("${File(distribution, "index.html").path} has no </head> to add the manifest and the service worker to.", message) }
     }
 
     @Test

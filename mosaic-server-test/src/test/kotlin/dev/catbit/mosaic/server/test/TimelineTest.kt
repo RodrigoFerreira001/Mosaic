@@ -6,15 +6,15 @@ import dev.catbit.mosaic.server.builder.event.builders.data.UpdateData
 import dev.catbit.mosaic.server.builder.event.builders.data.explicitUpdateData
 import dev.catbit.mosaic.server.builder.event.builders.data.incomingUpdateData
 import dev.catbit.mosaic.server.builder.event.builders.event.TriggerEvent
-import dev.catbit.mosaic.server.builder.event.builders.overlays.dialog.DismissDialog
-import dev.catbit.mosaic.server.builder.event.builders.overlays.dialog.DisplayDialog
 import dev.catbit.mosaic.server.builder.event.builders.networking.SendNetworkRequest
 import dev.catbit.mosaic.server.builder.event.builders.networking.httpGet
+import dev.catbit.mosaic.server.builder.event.builders.overlays.dialog.DismissDialog
+import dev.catbit.mosaic.server.builder.event.builders.overlays.dialog.DisplayDialog
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
+import dev.catbit.mosaic.test.failureOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -84,17 +84,17 @@ class TimelineTest {
 
     @Test
     fun `assertInOrder fails with the whole timeline when the order differs`() = mosaicTestCase(server()) {
-        given { start() }
-
-        whenever {
+        given {
+            start()
             tile("load").click()
             waitForIdle()
         }
 
+        val failure = whenever { failureOf { timeline.assertInOrder("start:store", "start:fetch") } }
+
         then {
-            val error = assertFailsWith<AssertionError> { timeline.assertInOrder("start:store", "start:fetch") }
-            assertTrue("start:fetch" in error.message!! && "Timeline:" in error.message!!, error.message)
-            assertIs<TimelineEntry>(timeline.entries.first())
+            val message = assertIs<AssertionError>(failure).message!!
+            assertTrue("start:fetch" in message && "Timeline:" in message, message)
         }
     }
 

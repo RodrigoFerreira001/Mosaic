@@ -81,20 +81,24 @@ class TileInteractionDetailTest {
 
     @Test
     fun `typing on a tile without a text field fails naming it`() = mosaicTestCase(server()) {
-        whenever { start() }
+        given { start() }
 
-        then { assertEquals("Tile 'title' has no text field to type into", failure { tile("title").type("x") }) }
+        val message = whenever { failure { tile("title").type("x") } }
+
+        then { assertEquals("Tile 'title' has no text field to type into", message) }
     }
 
     @Test
     fun `enabled is read from the first interactive node inside the tile, or the tile itself`() = mosaicTestCase(server()) {
-        whenever { start() }
+        given { start() }
+
+        val message = whenever { failure { tile("locked").assertEnabled() } }
 
         then {
+            assertEquals("Tile 'locked' was expected to be enabled, but it is disabled", message)
             tile("locked").assertDisabled()
             tile("title").assertEnabled()
             tile("frozen").assertDisabled()
-            assertEquals("Tile 'locked' was expected to be enabled, but it is disabled", failure { tile("locked").assertEnabled() })
         }
     }
 
@@ -153,16 +157,16 @@ class TileInteractionDetailTest {
         given { start() }
 
         val name = given { "tile-absent-by-default-${System.nanoTime()}" }
+        val expected = given { GoldenConfig().golden(name) }
 
-        val expected = whenever { GoldenConfig().golden(name) }
-
-        then {
+        val message = whenever {
             try {
-                val message = failure { tile("title").assertMatchesGolden(name) }
-                assertTrue("No golden '$name' at ${expected.path}" in message, message)
+                failure { tile("title").assertMatchesGolden(name) }
             } finally {
                 expected.delete()
             }
         }
+
+        then { assertTrue("No golden '$name' at ${expected.path}" in message, message) }
     }
 }

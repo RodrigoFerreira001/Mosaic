@@ -94,12 +94,11 @@ class TabsTileTest : PlatformUiTest() {
     @Test
     fun aDisabledTabLooksLikeTheOthers() = tileScreenTest {
         val colored = given { tabs().copy(unselectedContentColor = green) }
+        val enabled = given { looks(colored) }
 
-        val enabled = whenever { looks(colored) }
+        val disabled = whenever { looks(colored.copy(tabItems = persistentListOf(colored.tabItems[0], colored.tabItems[1].copy(enabled = false)))) }
 
-        then {
-            assertTrue(enabled.sameAs(looks(colored.copy(tabItems = persistentListOf(colored.tabItems[0], colored.tabItems[1].copy(enabled = false))))))
-        }
+        then { assertTrue(enabled.sameAs(disabled)) }
     }
 
     @Test

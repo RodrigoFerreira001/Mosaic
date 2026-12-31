@@ -390,12 +390,14 @@ class MenuTileTest : PlatformUiTest() {
 
     @Test
     fun aLongMenuStopsAt400DpAndScrolls() = tileScreenTest {
-        whenever { show(menu(items = List(20) { MenuTileSchema.MenuItem("i$it", "Item $it") })) }
-
-        then {
+        given {
+            show(menu(items = List(20) { MenuTileSchema.MenuItem("i$it", "Item $it") }))
             assertTrue(onNode(hasScrollAction()).fetchSemanticsNode().size.height <= 400)
-            item("i19").performScrollTo().assertIsDisplayed().performTouchInput { click() }
         }
+
+        whenever { item("i19").performScrollTo() }
+
+        then { item("i19").assertIsDisplayed() }
     }
 
     @Test

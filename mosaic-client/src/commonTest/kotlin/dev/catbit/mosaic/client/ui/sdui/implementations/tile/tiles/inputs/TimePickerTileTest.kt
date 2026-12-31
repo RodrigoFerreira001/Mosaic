@@ -205,6 +205,8 @@ class TimePickerTileTest : PlatformUiTest() {
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsAClosedPickerWithTheDefaultLooks() = tileScreenTest {
+        val expected = given { looks(picker(PickerField()).copy(style = wrapStyle)) }
+
         val decoded = whenever {
             looks(
                 plainPayload(
@@ -217,7 +219,7 @@ class TimePickerTileTest : PlatformUiTest() {
 
         then {
             assertFalse(isDialogOpen())
-            assertTrue(looks(picker(PickerField()).copy(style = wrapStyle)).sameAs(decoded))
+            assertTrue(expected.sameAs(decoded))
         }
     }
 

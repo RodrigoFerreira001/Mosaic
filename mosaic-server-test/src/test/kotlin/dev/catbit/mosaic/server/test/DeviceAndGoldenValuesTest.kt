@@ -199,13 +199,14 @@ class DeviceAndGoldenValuesTest {
     fun `a capture with only the height changed fails naming both sizes`() = testCase {
         val directory = given { Files.createTempDirectory("goldens").toFile() }
 
-        val image = whenever { { height: Int -> BufferedImage(10, height, BufferedImage.TYPE_INT_ARGB).toComposeImageBitmap() } }
+        val image = given { { height: Int -> BufferedImage(10, height, BufferedImage.TYPE_INT_ARGB).toComposeImageBitmap() } }
+
+        given { image(10).assertMatchesGolden("tall", config = GoldenConfig(directory, record = true)) }
+
+        val failure = whenever { failureOf { image(12).assertMatchesGolden("tall", config = GoldenConfig(directory, record = false)) } }
 
         then {
-            image(10).assertMatchesGolden("tall", config = GoldenConfig(directory, record = true))
-            val text = assertFailsWith<AssertionError> {
-                image(12).assertMatchesGolden("tall", config = GoldenConfig(directory, record = false))
-            }.message!!
+            val text = assertIs<AssertionError>(failure).message!!
             assertTrue("Golden 'tall' is 10x10 but the capture is 10x12." in text, text)
         }
     }

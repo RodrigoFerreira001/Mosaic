@@ -9,13 +9,13 @@ import dev.catbit.mosaic.server.test.internal.ActivityTracker
 import dev.catbit.mosaic.server.test.internal.TimelineRecorder
 import dev.catbit.mosaic.test.failureOf
 import dev.catbit.mosaic.test.testCase
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
 class TimelineRecordingTest {
 
@@ -145,16 +145,16 @@ class TimelineRecordingTest {
 
     @Test
     fun `steps must appear in the given order with others allowed between them`() = testCase {
-        whenever {
-            recorder.onTileTriggered("home", "a", OnClickEventTrigger)
-            recorder.onTileTriggered("home", "b", OnClickEventTrigger)
-            recorder.onTileTriggered("home", "c", OnClickEventTrigger)
+        given { listOf("a", "b", "c").forEach { recorder.onTileTriggered("home", it, OnClickEventTrigger) } }
+
+        val (inOrder, swapped) = whenever {
+            failureOf { timeline.assertInOrder("tile:a:OnClick", "tile:c:OnClick") } to failureOf { timeline.assertInOrder("tile:c:OnClick", "tile:a:OnClick") }
         }
 
         then {
-            timeline.assertInOrder("tile:a:OnClick", "tile:c:OnClick")
-            val error = assertFailsWith<AssertionError> { timeline.assertInOrder("tile:c:OnClick", "tile:a:OnClick") }
-            assertTrue(error.message!!.startsWith("Timeline step 'tile:a:OnClick' not found in order after position 3."), error.message)
+            assertNull(inOrder)
+            val message = assertIs<AssertionError>(swapped).message!!
+            assertTrue(message.startsWith("Timeline step 'tile:a:OnClick' not found in order after position 3."), message)
         }
     }
 

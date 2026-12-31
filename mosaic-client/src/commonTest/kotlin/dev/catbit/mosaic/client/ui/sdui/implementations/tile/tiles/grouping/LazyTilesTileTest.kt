@@ -141,17 +141,20 @@ class LazyTilesTileTest : PlatformUiTest() {
 
     @Test
     fun aReloadReplacesWhatWasLoaded() = lazyTilesTest {
-        whenever {
+        given {
             endpoint.answersWith(square("a"))
             show(lazyTiles())
             awaitUntil { "loaded" in fired() }
         }
 
-        then {
-            repeat(3) { round ->
+        forEachCase(List(3) { it }) { round ->
+            whenever {
                 endpoint.answersWith(square("new$round"))
                 run(ReloadLazyTilesEventSchema("reload", EventTriggers.onClick(), null, TILE))
                 awaitUntil { fired().count { it == "loaded" } == round + 2 }
+            }
+
+            then {
                 node("new$round").assertExists()
                 node("a").assertDoesNotExist()
             }

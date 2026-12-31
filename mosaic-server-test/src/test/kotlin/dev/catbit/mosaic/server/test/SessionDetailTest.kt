@@ -159,9 +159,11 @@ class SessionDetailTest {
 
     @Test
     fun `time cannot be moved back`() = mosaicTestCase(server()) {
-        whenever { start() }
+        given { start() }
 
-        then { assertEquals("Time cannot go back (-1 ms)", failure { advanceTimeBy(-1) }) }
+        val message = whenever { failure { advanceTimeBy(-1) } }
+
+        then { assertEquals("Time cannot go back (-1 ms)", message) }
     }
 
     @Test
@@ -184,16 +186,16 @@ class SessionDetailTest {
         given { start() }
 
         val name = given { "screen-absent-by-default-${System.nanoTime()}" }
+        val expected = given { GoldenConfig().golden(name) }
 
-        val expected = whenever { GoldenConfig().golden(name) }
-
-        then {
+        val message = whenever {
             try {
-                val message = failure { assertScreenMatchesGolden(name) }
-                assertTrue("No golden '$name' at ${expected.path}" in message, message)
+                failure { assertScreenMatchesGolden(name) }
             } finally {
                 expected.delete()
             }
         }
+
+        then { assertTrue("No golden '$name' at ${expected.path}" in message, message) }
     }
 }

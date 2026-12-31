@@ -106,31 +106,50 @@ class ScrollThresholdTest : PlatformUiTest() {
 
     @Test
     fun aFailingServerIsNotAskedAgainUntilTheUserComesBack() = eachList { list ->
-        val failures = whenever {
-            listOf<TileScreen.() -> Unit>(
-                { run(remove("loading"), add(square("error"))) },
-                { run(remove("loading"), add(dev.catbit.mosaic.client.test.support.column("loading"))) },
-                { run(remove("loading")); run(add(square("error"))) },
-                { run(remove("loading")) }
+        val failures = given {
+            mapOf<String, TileScreen.() -> Unit>(
+                "an error in its place" to { run(remove("loading"), add(square("error"))) },
+                "an error that reuses the id" to { run(remove("loading"), add(dev.catbit.mosaic.client.test.support.column("loading"))) },
+                "an error added afterwards" to { run(remove("loading")); run(add(square("error"))) },
+                "nothing in its place" to { run(remove("loading")) }
             )
         }
 
-        then {
-            failures.forEachIndexed { index, fail ->
-                show(list(squares(20), 3))
-                scrollTo(18)
-                run(add(square("loading")))
-                fail()
-                assertEquals(1, fired(), "it would repeat a failing request endlessly, failure $index")
+        forEachCase(failures) { (_, breakTheRequest) ->
+            case("the request fails") {
+                given {
+                    show(list(squares(20), 3))
+                    scrollTo(18)
+                    run(add(square("loading")))
+                }
 
-                scrollTo(0)
-                scrollTo(20)
-                assertEquals(2, fired(), "failure $index")
-                run(remove("error", "loading"), add(square("loading")))
-                run(remove("loading"), add(*squares(10, from = 20).toTypedArray()))
-                assertEquals(2, fired(), "failure $index")
-                scrollTo(28)
-                assertEquals(3, fired(), "failure $index")
+                whenever { breakTheRequest() }
+
+                then { assertEquals(1, fired(), "it would repeat a failing request endlessly") }
+            }
+
+            case("the user comes back") {
+                whenever {
+                    scrollTo(0)
+                    scrollTo(20)
+                }
+
+                then { assertEquals(2, fired()) }
+            }
+
+            case("the next page arrives") {
+                whenever {
+                    run(remove("error", "loading"), add(square("loading")))
+                    run(remove("loading"), add(*squares(10, from = 20).toTypedArray()))
+                }
+
+                then { assertEquals(2, fired()) }
+            }
+
+            case("the user reaches the new end") {
+                whenever { scrollTo(28) }
+
+                then { assertEquals(3, fired()) }
             }
         }
     }

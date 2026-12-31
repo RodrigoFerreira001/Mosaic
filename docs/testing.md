@@ -28,7 +28,7 @@ O Robolectric basta para comportamento de UI. Um caso só sobe para o emulador q
 
 **T5. Legível sem sair do teste.** Os valores que importam para o caso estão no corpo. Fábricas (`button(enabled = false)`) têm defaults válidos e o teste passa só o que muda. Um helper que verifica tem no nome o que verifica.
 
-**T6. Sem lógica no corpo.** Nada de `if`, `when` ou `try` decidindo o que verificar. Um laço só percorre uma tabela de casos: a mesma ação e o mesmo assert para cada linha, com o caso na mensagem (o caso, não uma lambda, que imprime um endereço). Se linhas da tabela pedem asserts diferentes, são dois testes. O esperado é escrito por extenso, nunca calculado como o código de produção calcula.
+**T6. Sem lógica no corpo.** Nada de `if`, `when` ou `try` decidindo o que verificar. Uma tabela de casos usa `forEachCase`: a mesma ação e o mesmo assert para cada linha, e uma linha que se lê na falha (não uma lambda, que imprime um endereço). Se linhas da tabela pedem asserts diferentes, são dois testes. O esperado é escrito por extenso, nunca calculado como o código de produção calcula.
 
 **T7. Asserção exata.** Afirme o valor. `assertNotNull`, `assertTrue(x.isNotEmpty())` e "não lançou" não bastam quando dá para afirmar o conteúdo; para cor desenhada, `assertEquals(setOf(red), shown.colorsAmong(setOf(red, blue)))`. Ausência se prova junto com a presença: primeiro o caso em que aparece.
 
@@ -38,7 +38,7 @@ O Robolectric basta para comportamento de UI. Um caso só sobe para o emulador q
 
 **T10. Nada em produção só para teste:** nenhum método, flag ou visibilidade. Falta uma costura? Proponha ao mantenedor.
 
-**T11. Nas quatro plataformas.** O que não precisa de ferramenta da JVM fica em `commonTest`; UI comum estende `PlatformUiTest`, com um único `runComposeUiTest` devolvido pela função.
+**T11. Nas quatro plataformas.** O que não precisa de ferramenta da JVM fica em `commonTest`; UI comum estende `PlatformUiTest`, com um único teste do Compose devolvido pela função: no Wasm, o que não é devolvido nunca é esperado e passa sem verificar nada.
 
 **T12. Intermitente é defeito.** Ache a causa; não repita até passar, nem aumente timeout para esconder.
 
@@ -67,7 +67,7 @@ fun aDisabledButtonIgnoresTaps() = tileScreenTest {
 |---|---|
 | `given` | De onde o caso parte. Opcional, pode repetir. Um assert aqui só garante o ponto de partida (o tile está visível antes de sumir) |
 | `whenever` | A única ação testada: a chamada, o gesto, o `show` de um tile cujo visual se confere. Nunca só um dado, uma leitura ou o esperado. Sem assert |
-| `then` | Só verifica. Não dispara outra ação que se queira provar |
+| `then` | Só verifica. Não renderiza, não toca e não provoca erro: a referência de uma comparação ("igual ao tile simples") é desenhada no `given` |
 
 - **Vários casos da mesma ação:** `forEachCase(tabela) { (entrada, esperado) -> ... }`, cada linha com as suas fases. A falha já diz a linha, então não repita o caso na mensagem.
 - **Passos que partem um do outro, ou uma verificação compartilhada chamada mais de uma vez:** `case("o nome") { ... }`. Se nada é compartilhado, prefira testes separados.
@@ -101,7 +101,7 @@ Consequência, não objetivo: linha em 100% e branch travado por módulo (motivo
 
 ## Suporte pronto
 
-Em `mosaic-client/src/commonTest/.../client/test/support/`: `tileScreenTest` e `TileScreen` (tela real; `looks` captura), `InteractionChecks`, `ColorChecks`, `EventHarness` e `eventTest`, `FakeServer`, `TransferServer`, `withTestStorage` (banco real), `mosaicTestKoin`, `TestScreen`, `ScriptedEvent`. Leia o que existe antes de criar outro.
+O formato: `test-support/`. O client, em `mosaic-client/src/commonTest/.../client/test/support/`: `tileScreenTest` e `TileScreen` (tela real; `looks` captura), `InteractionChecks`, `ColorChecks`, `EventHarness`, `eventTest` e `withEventHarness` (as fases num outro escopo), `composeTestCase`, `FakeServer`, `TransferServer`, `withTestStorage` (banco real), `mosaicTestKoin`, `TestScreen`, `ScriptedEvent`. Leia o que existe antes de criar outro.
 
 Como rodar: skill `verify`. Armadilhas de Compose, Robolectric, iOS e Wasm: [`pitfalls.md`](pitfalls.md).
 

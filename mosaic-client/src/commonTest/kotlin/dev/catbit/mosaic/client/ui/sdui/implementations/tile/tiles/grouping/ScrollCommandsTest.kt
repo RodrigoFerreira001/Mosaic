@@ -64,13 +64,14 @@ class ScrollCommandsTest : PlatformUiTest() {
 
     @Test
     fun aConversationThatKeepsGrowingStaysAtItsEnd() = eachScrollingTile { list, scrollToEnd ->
-        whenever { show(list(squares(4))) }
+        given { show(list(squares(4))) }
 
-        then {
-            repeat(12) { burst ->
-                run(add(from = 4 + burst * 3, count = 3, then = scrollToEnd(burst % 2 == 0, EventTriggers.onSuccess())))
+        forEachCase(List(12) { it }) { burst ->
+            whenever { run(add(from = 4 + burst * 3, count = 3, then = scrollToEnd(burst % 2 == 0, EventTriggers.onSuccess()))) }
+
+            then {
                 val total = 7 + burst * 3
-                assertEquals(listOf(total - 2, total - 1), visibleSquares(total), "burst $burst")
+                assertEquals(listOf(total - 2, total - 1), visibleSquares(total))
             }
         }
     }

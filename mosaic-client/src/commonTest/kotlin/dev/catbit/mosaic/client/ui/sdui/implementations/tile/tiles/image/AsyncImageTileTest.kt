@@ -415,12 +415,13 @@ class AsyncImageTileTest : PlatformUiTest() {
     @Test
     fun aPainterCanBeADrawableOfTheClientAndAnUnknownOneDrawsNothing() = imageTest {
         val missing = given { Model.Url("https://images.test/missing.png") }
+        val nothing = given { failed(asyncImage(missing)) }
 
-        val nothing = whenever { failed(asyncImage(missing)) }
+        val (known, unknown) = whenever { listOf("logo", "unknown").map { failed(asyncImage(missing, error = PainterSchema.Resource(it))) } }
 
         then {
-            assertFalse(failed(asyncImage(missing, error = PainterSchema.Resource("logo"))).sameAs(nothing))
-            assertTrue(failed(asyncImage(missing, error = PainterSchema.Resource("unknown"))).sameAs(nothing))
+            assertFalse(known.sameAs(nothing))
+            assertTrue(unknown.sameAs(nothing))
         }
     }
 

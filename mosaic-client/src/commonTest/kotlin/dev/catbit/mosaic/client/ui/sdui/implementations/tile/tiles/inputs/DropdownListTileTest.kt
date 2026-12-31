@@ -380,6 +380,8 @@ class DropdownListTileTest : PlatformUiTest() {
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsAClosedListWithTheDefaultLooks() = tileScreenTest {
+        val expected = given { looks(dropdown().copy(style = wrapStyle, label = null, placeholder = null, shape = null, colors = null)) }
+
         val decoded = whenever {
             looks(
                 plainPayload(
@@ -391,7 +393,7 @@ class DropdownListTileTest : PlatformUiTest() {
 
         then {
             assertFalse(isOpen())
-            assertTrue(looks(dropdown().copy(style = wrapStyle, label = null, placeholder = null, shape = null, colors = null)).sameAs(decoded))
+            assertTrue(expected.sameAs(decoded))
         }
     }
 

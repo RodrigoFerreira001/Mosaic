@@ -215,9 +215,11 @@ class FilterChipTileTest : PlatformUiTest() {
         }
 
         case("the outline fades while disabled") {
+            val enabled = given { looks(chip(shape = ShapeSchema.Rectangle)).at(40, 0) }
+
             val disabled = whenever { looks(chip(shape = ShapeSchema.Rectangle, enabled = false)).at(40, 0) }
 
-            then { assertNotEquals(looks(chip(shape = ShapeSchema.Rectangle)).at(40, 0), disabled) }
+            then { assertNotEquals(enabled, disabled) }
         }
     }
 
@@ -311,11 +313,13 @@ class FilterChipTileTest : PlatformUiTest() {
             """{"type":"FilterChip","id":"tile","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","text":"$LABEL","selected":false,"enabled":true}"""
         }
 
-        val decoded = whenever { MosaicSerializer().decodeFromString(PolymorphicSerializer(TileSchema::class), json) }
+        val (plain, other) = given { looks(chip()) to looks(chip(Variant.ELEVATED)) }
+
+        val decoded = whenever { looks(MosaicSerializer().decodeFromString(PolymorphicSerializer(TileSchema::class), json)) }
 
         then {
-            assertTrue(looks(chip()).sameAs(looks(decoded)))
-            assertFalse(looks(chip(Variant.ELEVATED)).sameAs(looks(decoded)))
+            assertTrue(plain.sameAs(decoded))
+            assertFalse(other.sameAs(decoded))
         }
     }
 

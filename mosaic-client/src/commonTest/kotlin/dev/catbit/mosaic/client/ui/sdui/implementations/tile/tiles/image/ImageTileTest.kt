@@ -204,6 +204,8 @@ class ImageTileTest : PlatformUiTest() {
         val (x, y) = given { opaquePixelOf(plain) }
         val tinted = given { looks(image(colorFilter = ColorFilterSchema.Tint(red))) }
 
+        val byWhite = given { looks(image(colorFilter = ColorFilterSchema.Tint(white, BlendModeSchema.MULTIPLY))) }
+
         val multiplied = whenever { looks(image(colorFilter = ColorFilterSchema.Tint(blue, BlendModeSchema.MULTIPLY))) }
 
         then {
@@ -211,7 +213,7 @@ class ImageTileTest : PlatformUiTest() {
             assertEquals(plain[0, 0], tinted[0, 0])
             assertFalse(tinted.has(logoBlue))
             assertEquals(Color(0f, 0f, logoBlue.blue), multiplied.at(x, y))
-            assertEquals(logoBlue, looks(image(colorFilter = ColorFilterSchema.Tint(white, BlendModeSchema.MULTIPLY))).at(x, y))
+            assertEquals(logoBlue, byWhite.at(x, y))
         }
     }
 

@@ -142,17 +142,24 @@ class SurfaceTileTest : PlatformUiTest() {
     fun aClickableOrSelectableSurfaceFiresOnlyOnClick() = tileScreenTest {
         val clickable = given { surface(Base(emptyList(), everyEvent)) }
 
-        given {
-            assertEquals<List<Pair<String, Any?>>>(listOf("click" to null), tapped(clickable))
-            assertEquals<List<Pair<String, Any?>>>(listOf("click" to null), tapped(clickable.copy(selected = false)))
-            node().assertIsNotSelected()
+        forEachCase(mapOf("clickable" to clickable, "selectable" to clickable.copy(selected = false))) { (_, tile) ->
+            val fired = whenever { tapped(tile) }
+
+            then { assertEquals<List<Pair<String, Any?>>>(listOf("click" to null), fired) }
         }
 
-        whenever { update("selected" to true) }
+        case("the server selects it") {
+            given { node().assertIsNotSelected() }
 
-        then {
-            node().assertIsSelected()
-            assertEquals(emptyList(), tapped(surface().copy(selected = true)), "without events")
+            whenever { update("selected" to true) }
+
+            then { node().assertIsSelected() }
+        }
+
+        case("without events") {
+            val fired = whenever { tapped(surface().copy(selected = true)) }
+
+            then { assertEquals(emptyList(), fired) }
         }
     }
 

@@ -704,6 +704,8 @@ class TextFieldTileTest : PlatformUiTest() {
             )
         }
 
+        val expected = given { looks(plain) }
+
         val decoded = whenever {
             looks(
                 plainPayload(
@@ -717,7 +719,7 @@ class TextFieldTileTest : PlatformUiTest() {
 
         then {
             node().assert(SemanticsMatcher.keyIsDefined(SemanticsActions.SetText))
-            assertTrue(looks(plain).sameAs(decoded))
+            assertTrue(expected.sameAs(decoded))
         }
     }
 

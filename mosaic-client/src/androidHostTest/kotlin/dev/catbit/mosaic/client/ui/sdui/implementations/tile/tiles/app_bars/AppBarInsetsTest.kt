@@ -61,12 +61,16 @@ class AppBarInsetsTest : PlatformUiTest() {
     @Test
     fun aTopBarMakesRoomForTheAreaItIsGivenAndForTheStatusBarByDefault() = tileScreenTest {
         forEachCase(TopAppBarTileSchema.TopAppBarStyle.entries) { style ->
-            val (none, start) = whenever { room(top(WindowInsetsSchema.CaptionBar, style)) }
+            val (none, start) = given { room(top(WindowInsetsSchema.CaptionBar, style)) }
+
+            val (navigation, status, default) = whenever {
+                listOf(WindowInsetsSchema.NavigationBar, WindowInsetsSchema.StatusBar, null).map { room(top(it, style)) }
+            }
 
             then {
-                assertEquals(none + 30 to start + 30, room(top(WindowInsetsSchema.StatusBar, style)), "$style status bar")
-                assertEquals(none + 20 to start, room(top(WindowInsetsSchema.NavigationBar, style)), "$style navigation bar")
-                assertEquals(none + 30 to start + 30, room(top(null, style)), "$style default")
+                assertEquals(none + 20 to start, navigation, "navigation bar")
+                assertEquals(none + 30 to start + 30, status, "status bar")
+                assertEquals(none + 30 to start + 30, default, "default")
             }
         }
     }
@@ -74,12 +78,16 @@ class AppBarInsetsTest : PlatformUiTest() {
     @Test
     fun aBottomBarMakesRoomForTheAreaItIsGivenAndForTheNavigationBarByDefault() = tileScreenTest {
         forEachCase(listOf(::bottom, ::flexible)) { bar ->
-            val (none, start) = whenever { room(bar(WindowInsetsSchema.CaptionBar)) }
+            val (none, start) = given { room(bar(WindowInsetsSchema.CaptionBar)) }
+
+            val (navigation, status, default) = whenever {
+                listOf(WindowInsetsSchema.NavigationBar, WindowInsetsSchema.StatusBar, null).map { room(bar(it)) }
+            }
 
             then {
-                assertEquals(none + 20 to start, room(bar(WindowInsetsSchema.NavigationBar)), "${bar.name} navigation bar")
-                assertEquals(none + 30 to start + 30, room(bar(WindowInsetsSchema.StatusBar)), "${bar.name} status bar")
-                assertEquals(none + 20 to start, room(bar(null)), "${bar.name} default")
+                assertEquals(none + 20 to start, navigation, "navigation bar")
+                assertEquals(none + 30 to start + 30, status, "status bar")
+                assertEquals(none + 20 to start, default, "default")
             }
         }
     }

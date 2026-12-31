@@ -136,11 +136,13 @@ class TriStateCheckboxTileTest : PlatformUiTest() {
         val read = given { valuesReadBy("ask") }
 
         forEachCase(mapOf("indeterminate" to ToggleableState.Indeterminate, "on" to ToggleableState.On, "off" to ToggleableState.Off)) { (name, state) ->
-            whenever { update("state" to name) }
+            whenever {
+                update("state" to name)
+                run(listener("ask", EventTriggers.onClick()))
+            }
 
             then {
                 node().assert(hasState(state))
-                run(listener("ask", EventTriggers.onClick()))
                 assertEquals<Any?>(name, read.last())
             }
         }
@@ -157,11 +159,13 @@ class TriStateCheckboxTileTest : PlatformUiTest() {
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsEnabledWithTheDefaultColors() = tileScreenTest {
+        val expected = given { looks(checkbox(ToggleableStateSchema.INDETERMINATE)) }
+
         val decoded = whenever { looks(plainPayload("TriStateCheckbox", """"state":"indeterminate"""")) }
 
         then {
             node().assertIsEnabled()
-            assertTrue(looks(checkbox(ToggleableStateSchema.INDETERMINATE)).sameAs(decoded))
+            assertTrue(expected.sameAs(decoded))
         }
     }
 

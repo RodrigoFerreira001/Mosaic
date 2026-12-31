@@ -158,14 +158,14 @@ class ScreenOverlayStackTest {
             forEachCase(OverlayKind.entries.filter { it != owner }) { caller ->
                 val manager = given { fresh() }
 
-                whenever { manager.add(owner, "x") }
+                given { manager.add(owner, "x") }
+
+                val failure = whenever { manager.dismiss(caller, "x").exceptionOrNull() }
 
                 then {
-                    val failure = assertFailsWith<OverlayNotExistsException>("${caller.name} must not reach a ${owner.name}") {
-                        manager.dismiss(caller, "x").getOrThrow()
-                    }
-                    assertEquals("Overlay x not exists", failure.message, "$caller")
-                    assertFalse(manager.snapshot().single().second.isDismissing, "${owner.name} must stay open")
+                    assertIs<OverlayNotExistsException>(failure)
+                    assertEquals("Overlay x not exists", failure.message)
+                    assertFalse(manager.snapshot().single().second.isDismissing, "the ${owner.name} must stay open")
                 }
             }
         }
@@ -257,12 +257,14 @@ class ScreenOverlayStackTest {
         forEachCase(OverlayKind.entries) { kind ->
             given { adders.getValue(kind)("x").getOrThrow() }
 
-            whenever { finish(kind, "x") }
-
-            then {
-                assertTrue(keys.isEmpty(), kind.name)
-                assertFailsWith<OverlayNotExistsException>(kind.name) { dismissers.getValue(kind)("x").getOrThrow() }
+            given {
+                finish(kind, "x")
+                assertTrue(keys.isEmpty(), "it is gone")
             }
+
+            val failure = whenever { dismissers.getValue(kind)("x").exceptionOrNull() }
+
+            then { assertIs<OverlayNotExistsException>(failure) }
         }
     }
 

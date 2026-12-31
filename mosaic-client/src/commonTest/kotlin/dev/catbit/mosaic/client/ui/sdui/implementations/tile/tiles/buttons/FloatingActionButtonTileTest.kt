@@ -85,6 +85,9 @@ class FloatingActionButtonTileTest : PlatformUiTest() {
             Size.entries.forEach { assertEquals(0, looks(fab(it, shape = ShapeSchema.Rectangle, containerColor = red)).cornerOf(redColor), "$it") }
         }
 
+        val (small, standard) = given { looks(fab(Size.SMALL)) to looks(fab(Size.STANDARD)) }
+        val (default, medium) = given { looks(fab(Size.DEFAULT)) to looks(fab(Size.MEDIUM)) }
+
         val corners = whenever {
             listOf(Size.SMALL, Size.STANDARD, Size.EXPRESSIVE_MEDIUM, Size.LARGE).map { looks(fab(it, containerColor = red)).cornerOf(redColor) }
         }
@@ -92,8 +95,8 @@ class FloatingActionButtonTileTest : PlatformUiTest() {
         then {
             assertEquals(corners.distinct().sorted(), corners, "a bigger button has rounder corners")
             assertTrue(corners.first() > 0)
-            assertTrue(looks(fab(Size.DEFAULT)).sameAs(looks(fab(Size.SMALL))))
-            assertTrue(looks(fab(Size.MEDIUM)).sameAs(looks(fab(Size.STANDARD))))
+            assertTrue(default.sameAs(small))
+            assertTrue(medium.sameAs(standard))
         }
     }
 
@@ -129,10 +132,10 @@ class FloatingActionButtonTileTest : PlatformUiTest() {
             }
         }
 
-        then {
-            val small = assertNotNull(looks(fab(icon = IconSchema("add", red, 24))).boundsOf(redColor))
-            val large = assertNotNull(looks(fab(icon = IconSchema("add", red, 48))).boundsOf(redColor))
-            assertTrue(large[2] - large[0] > (small[2] - small[0]) * 3 / 2, "$small, $large")
+        case("a bigger icon is drawn bigger") {
+            val (small, large) = whenever { listOf(24, 48).map { assertNotNull(looks(fab(icon = IconSchema("add", red, it))).boundsOf(redColor)) } }
+
+            then { assertTrue(large[2] - large[0] > (small[2] - small[0]) * 3 / 2, "$small, $large") }
         }
     }
 

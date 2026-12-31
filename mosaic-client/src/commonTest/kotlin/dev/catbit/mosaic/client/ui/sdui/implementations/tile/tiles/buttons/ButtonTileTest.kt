@@ -344,9 +344,9 @@ class ButtonTileTest : PlatformUiTest() {
             """{"type":"Button","id":"tile","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","text":"Save changes"}"""
         }
 
-        val decoded = whenever { MosaicSerializer().decodeFromString(PolymorphicSerializer(TileSchema::class), json) }
+        val decoded = whenever { looks(MosaicSerializer().decodeFromString(PolymorphicSerializer(TileSchema::class), json)) }
 
-        then { assertEquals(themeColor { primary }, looks(decoded).container()) }
+        then { assertEquals(themeColor { primary }, decoded.container()) }
     }
 
     @Test

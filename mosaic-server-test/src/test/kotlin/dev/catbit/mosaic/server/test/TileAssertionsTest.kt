@@ -59,61 +59,73 @@ class TileAssertionsTest {
 
     @Test
     fun `a visible assertion on a hidden tile names the expected and actual state`() = mosaicTestCase(server()) {
-        whenever { start() }
+        given { start() }
 
-        then {
-            assertEquals(
-                "Tile 'secret' was expected to be visible on screen 'home', but it is hidden",
-                failure { tile("secret").assertVisible() }
-            )
-        }
+        val message = whenever { failure { tile("secret").assertVisible() } }
+
+        then { assertEquals("Tile 'secret' was expected to be visible on screen 'home', but it is hidden", message) }
     }
 
     @Test
     fun `a hidden assertion on a visible tile names the expected and actual state`() = mosaicTestCase(server()) {
-        whenever { start() }
+        given { start() }
 
-        then {
-            assertEquals(
-                "Tile 'save' was expected to be hidden on screen 'home', but it is visible",
-                failure { tile("save").assertHidden() }
-            )
-        }
+        val message = whenever { failure { tile("save").assertHidden() } }
+
+        then { assertEquals("Tile 'save' was expected to be hidden on screen 'home', but it is visible", message) }
     }
 
     @Test
     fun `a text assertion names the expected text and the texts shown`() = mosaicTestCase(server()) {
-        whenever { start() }
+        given { start() }
+
+        val messages = whenever {
+            listOf(
+                failure { tile("title").assertText("Goodbye") },
+                failure { tile("title").assertText("Bye", substring = true) }
+            )
+        }
 
         then {
-            assertEquals("Tile 'title' was expected to show 'Goodbye', but shows [Welcome back]", failure { tile("title").assertText("Goodbye") })
             assertEquals(
-                "Tile 'title' was expected to show a text containing 'Bye', but shows [Welcome back]",
-                failure { tile("title").assertText("Bye", substring = true) }
+                listOf(
+                    "Tile 'title' was expected to show 'Goodbye', but shows [Welcome back]",
+                    "Tile 'title' was expected to show a text containing 'Bye', but shows [Welcome back]"
+                ),
+                messages
             )
         }
     }
 
     @Test
     fun `the enabled assertions name the expected and actual state`() = mosaicTestCase(server()) {
-        whenever { start() }
+        given { start() }
+
+        val messages = whenever {
+            listOf(
+                failure { tile("pay").assertEnabled() },
+                failure { tile("save").assertDisabled() }
+            )
+        }
 
         then {
-            assertEquals("Tile 'pay' was expected to be enabled, but it is disabled", failure { tile("pay").assertEnabled() })
-            assertEquals("Tile 'save' was expected to be disabled, but it is enabled", failure { tile("save").assertDisabled() })
+            assertEquals(
+                listOf(
+                    "Tile 'pay' was expected to be enabled, but it is disabled",
+                    "Tile 'save' was expected to be disabled, but it is enabled"
+                ),
+                messages
+            )
         }
     }
 
     @Test
     fun `a does-not-exist assertion on a present tile names the screen`() = mosaicTestCase(server()) {
-        whenever { start() }
+        given { start() }
 
-        then {
-            assertEquals(
-                "Tile 'save' was expected not to be on screen 'home', but it is",
-                failure { tile("save").assertDoesNotExist() }
-            )
-        }
+        val message = whenever { failure { tile("save").assertDoesNotExist() } }
+
+        then { assertEquals("Tile 'save' was expected not to be on screen 'home', but it is", message) }
     }
 
     @Test

@@ -82,12 +82,14 @@ class HorizontalDividerTileTest : PlatformUiTest() {
 
     @Test
     fun itsEventsNeverFire() = tileScreenTest {
-        whenever { show(divider(thickness = 40)) }
-
-        then {
-            node().assert(isNotInteractive).performTouchInput { click() }.performTouchInput { longClick() }
-            assertEquals(emptyList(), harness.ran)
+        given {
+            show(divider(thickness = 40))
+            node().assert(isNotInteractive)
         }
+
+        whenever { node().performTouchInput { click() }.performTouchInput { longClick() } }
+
+        then { assertEquals(emptyList(), harness.ran) }
     }
 
     @Test

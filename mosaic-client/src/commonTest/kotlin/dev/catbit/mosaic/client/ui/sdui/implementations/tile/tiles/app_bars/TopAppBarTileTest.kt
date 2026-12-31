@@ -120,13 +120,15 @@ class TopAppBarTileTest : PlatformUiTest() {
 
     @Test
     fun eachStyleHasItsHeightsAndTakesAnother() = tileScreenTest {
-        val defaults = whenever { styles.map { looks(texts(it)).height } }
+        forEachCase(styles.zip(listOf(64, 64, 112, 152))) { (style, height) ->
+            val (default, expanded, collapsed) = whenever {
+                listOf(texts(style), texts(style).copy(expandedHeight = 200), texts(style).copy(collapsedHeight = 30)).map { looks(it).height }
+            }
 
-        then {
-            assertEquals(listOf(64, 64, 112, 152), defaults)
-            styles.forEach { style -> assertEquals(200, looks(texts(style).copy(expandedHeight = 200)).height, "$style") }
-            styles.forEachIndexed { index, style ->
-                assertEquals(defaults[index], looks(texts(style).copy(collapsedHeight = 30)).height, "$style is not collapsed")
+            then {
+                assertEquals(height, default)
+                assertEquals(200, expanded)
+                assertEquals(height, collapsed, "it is not collapsed")
             }
         }
     }

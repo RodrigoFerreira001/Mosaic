@@ -6,10 +6,12 @@ import dev.catbit.mosaic.server.builder.event.builders.networking.SendNetworkReq
 import dev.catbit.mosaic.server.builder.event.builders.networking.httpPost
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
+import dev.catbit.mosaic.test.failureOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class RequestLogTest {
@@ -127,34 +129,40 @@ class RequestLogTest {
 
     @Test
     fun `assertRequested fails listing the requests that were made`() = mosaicTestCase(server()) {
-        whenever { start() }
+        given { start() }
+
+        val failure = whenever { failureOf { requests.assertRequested("/screens/nowhere") } }
 
         then {
-            val error = assertFailsWith<AssertionError> { requests.assertRequested("/screens/nowhere") }
-            assertTrue("/screens/nowhere" in error.message!!, error.message)
-            assertTrue("/screens/home" in error.message!!, error.message)
+            val message = assertIs<AssertionError>(failure).message!!
+            assertTrue("/screens/nowhere" in message, message)
+            assertTrue("/screens/home" in message, message)
         }
     }
 
     @Test
     fun `assertHeader fails naming the header and both values`() = mosaicTestCase(server()) {
-        whenever { start() }
+        given { start() }
+
+        val failure = whenever { failureOf { requests.assertRequested("/screens/home").assertHeader("x-mosaic-locale", "pt-BR") } }
 
         then {
-            val error = assertFailsWith<AssertionError> {
-                requests.assertRequested("/screens/home").assertHeader("x-mosaic-locale", "pt-BR")
-            }
-            assertTrue("x-mosaic-locale" in error.message!! && "pt-BR" in error.message!! && "en-US" in error.message!!, error.message)
+            val message = assertIs<AssertionError>(failure).message!!
+            assertTrue("x-mosaic-locale" in message && "pt-BR" in message && "en-US" in message, message)
         }
     }
 
     @Test
     fun `assertNotRequested fails when the path was requested`() = mosaicTestCase(server()) {
-        whenever { start() }
+        given { start() }
+
+        val (requested, notRequested) = whenever {
+            failureOf { requests.assertNotRequested("/screens/home") } to failureOf { requests.assertNotRequested("/screens/detail") }
+        }
 
         then {
-            assertFailsWith<AssertionError> { requests.assertNotRequested("/screens/home") }
-            requests.assertNotRequested("/screens/detail")
+            assertIs<AssertionError>(requested)
+            assertNull(notRequested)
         }
     }
 }

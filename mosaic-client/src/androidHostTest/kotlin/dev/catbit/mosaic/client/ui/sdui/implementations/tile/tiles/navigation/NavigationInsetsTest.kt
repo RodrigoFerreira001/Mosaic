@@ -69,12 +69,16 @@ class NavigationInsetsTest : PlatformUiTest() {
     @Test
     fun aBarMakesRoomForTheAreaItIsGivenAndForTheNavigationBarByDefault() = tileScreenTest {
         forEachCase(listOf(::bar, ::shortBar)) { bar ->
-            val (none, start) = whenever { room(bar(WindowInsetsSchema.CaptionBar)) }
+            val (none, start) = given { room(bar(WindowInsetsSchema.CaptionBar)) }
+
+            val (navigation, status, default) = whenever {
+                listOf(WindowInsetsSchema.NavigationBar, WindowInsetsSchema.StatusBar, null).map { room(bar(it)) }
+            }
 
             then {
-                assertEquals(none + 20 to start, room(bar(WindowInsetsSchema.NavigationBar)), "${bar.name} navigation bar")
-                assertEquals(none + 30 to start + 30, room(bar(WindowInsetsSchema.StatusBar)), "${bar.name} status bar")
-                assertEquals(none + 20 to start, room(bar(null)), "${bar.name} default")
+                assertEquals(none + 20 to start, navigation, "navigation bar")
+                assertEquals(none + 30 to start + 30, status, "status bar")
+                assertEquals(none + 20 to start, default, "default")
             }
         }
     }
@@ -82,12 +86,16 @@ class NavigationInsetsTest : PlatformUiTest() {
     @Test
     fun aRailMakesRoomForTheAreaItIsGivenAndForTheStatusBarByDefault() = tileScreenTest {
         forEachCase(listOf(::rail, ::wideRail)) { rail ->
-            val (height, start) = whenever { room(rail(WindowInsetsSchema.CaptionBar)) }
+            val (height, start) = given { room(rail(WindowInsetsSchema.CaptionBar)) }
+
+            val (navigation, status, default) = whenever {
+                listOf(WindowInsetsSchema.NavigationBar, WindowInsetsSchema.StatusBar, null).map { room(rail(it)) }
+            }
 
             then {
-                assertEquals(height to start, room(rail(WindowInsetsSchema.NavigationBar)), "${rail.name} navigation bar")
-                assertEquals(height to start + 30, room(rail(WindowInsetsSchema.StatusBar)), "${rail.name} status bar")
-                assertEquals(height to start + 30, room(rail(null)), "${rail.name} default")
+                assertEquals(height to start, navigation, "navigation bar")
+                assertEquals(height to start + 30, status, "status bar")
+                assertEquals(height to start + 30, default, "default")
             }
         }
     }

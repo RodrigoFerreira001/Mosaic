@@ -30,6 +30,8 @@ CLOCK_IS_THE_SUBJECT = {
 }
 PHASE = r"\b(given|whenever|then)(?:\([^()\n]*\))?\s*\{"
 CASTS = {"assertNotNull", "assertIs"}
+# What renders, touches or provokes an error. The run of Kotlin takes a lambda, the one of the harness does not.
+ACTS = r"\b(show|showStill|looks|update|performTouchInput|performClick|performTextInput|performTextReplacement|failureOf|assertFails|assertFailsWith)(?:<[^>\n]*>)?\s*[({]|\b(?:harness\.)?(run|runToEnd)\("
 VALUE_ASSERT = r"\b(?:assert(?:Equals|NotEquals|ContentEquals|True|False|Null|NotNull|Same|NotSame|Contains|Is|IsNot|Fails|FailsWith)|fail)(?:<[^\n(]*>)?\s*[({]"
 OPERATORS = {
     "getValue", "setValue", "provideDelegate", "invoke", "plus", "minus", "times", "div", "rem", "get", "set", "contains", "iterator",
@@ -135,6 +137,8 @@ def format_problems(body, shared):
     for kind, inside in phases(body):
         if kind == "whenever" and verifies(inside):
             yield "asserts inside whenever; the check goes in then"
+        if kind == "then" and (act := re.search(ACTS, inside)):
+            yield f"acts inside then, with {act[1] or act[2]}; the action goes in whenever and what it is compared to in given"
 
 
 def unused_imports(text):

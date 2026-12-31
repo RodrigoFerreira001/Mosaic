@@ -133,23 +133,27 @@ class IconToggleButtonTileTest : PlatformUiTest() {
         val add = given { IconSchema("add", blue, 24) }
         val off = given { looks(toggle(icon = star, checkedIcon = add)) }
 
+        val without = given { looks(toggle(icon = star, checked = true)) }
+
         given { assertTrue(off.boundsOf(redColor) != null && off.boundsOf(blueColor) == null) }
 
         val on = whenever { looks(toggle(icon = star, checkedIcon = add, checked = true)) }
 
         then {
             assertTrue(on.boundsOf(redColor) == null && on.boundsOf(blueColor) != null)
-            assertNotNull(looks(toggle(icon = star, checked = true)).boundsOf(redColor), "without one, the icon stays")
+            assertNotNull(without.boundsOf(redColor), "without one, the icon stays")
         }
     }
 
     @Test
     fun anIconWithoutSizeIsTwentyFourDpAndOneWithSizeKeepsIt() = tileScreenTest {
+        val (standard, larger) = given { listOf(24, 34).map { looks(toggle(icon = IconSchema("star", red, it))) } }
+
         val default = whenever { looks(toggle(icon = IconSchema("star", red))) }
 
         then {
-            assertTrue(default.sameAs(looks(toggle(icon = IconSchema("star", red, 24)))))
-            assertFalse(default.sameAs(looks(toggle(icon = IconSchema("star", red, 34)))))
+            assertTrue(default.sameAs(standard))
+            assertFalse(default.sameAs(larger))
         }
     }
 
@@ -180,11 +184,13 @@ class IconToggleButtonTileTest : PlatformUiTest() {
 
     @Test
     fun theOutlinedVariantHasItsOwnOutlineOnlyWhileUnchecked() = tileScreenTest {
-        val outlined = whenever { toggle(Type.OUTLINED, colors = redContainers, shape = ShapeSchema.Rectangle) }
+        val outlined = given { toggle(Type.OUTLINED, colors = redContainers, shape = ShapeSchema.Rectangle) }
+
+        val (unchecked, checked) = whenever { listOf(false, true).map { looks(outlined.copy(checked = it)).at(20, 0) } }
 
         then {
-            assertNotEquals(redColor, looks(outlined.copy(checked = false)).at(20, 0))
-            assertEquals(redColor, looks(outlined.copy(checked = true)).at(20, 0))
+            assertNotEquals(redColor, unchecked)
+            assertEquals(redColor, checked)
         }
     }
 

@@ -26,7 +26,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.ModalNavigation
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 
 @OptIn(ExperimentalTestApi::class)
 class ModalNavigationDrawerTileTest : PlatformUiTest() {
@@ -113,18 +113,21 @@ class ModalNavigationDrawerTileTest : PlatformUiTest() {
 
     @Test
     fun itSlidesOverTheContentUnderAScrim() = tileScreenTest {
+        val scrim = given { ColorSchema.Hex("#FF0000") }
+
         given { show(drawer(opened = false)) }
 
         val still = given { place("main") }
         val plain = given { pixels().at(590, 290) }
+        val closed = given { looks(drawer(opened = false).copy(scrimColor = scrim)).at(590, 290) }
 
-        whenever { show(drawer()) }
+        val (default, colored) = whenever { listOf(drawer(), drawer().copy(scrimColor = scrim)).map { looks(it).at(590, 290) } }
 
         then {
             assertEquals(still, place("main"))
-            assertFalse(plain == looks(drawer()).at(590, 290), "the default scrim")
-            assertEquals(redColor, looks(drawer().copy(scrimColor = ColorSchema.Hex("#FF0000"))).at(590, 290))
-            assertEquals(plain, looks(drawer(opened = false).copy(scrimColor = ColorSchema.Hex("#FF0000"))).at(590, 290))
+            assertNotEquals(plain, default, "the default scrim")
+            assertEquals(redColor, colored)
+            assertEquals(plain, closed)
         }
     }
 }

@@ -226,11 +226,13 @@ class ListItemTileTest : PlatformUiTest() {
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsAPlainRow() = tileScreenTest {
+        val expected = given { looks(row(Row(events = emptyList(), slots = false, style = wrapStyle))) }
+
         val decoded = whenever { looks(rowPayload("ListItem")) }
 
         then {
             node().assert(isNotInteractive)
-            assertTrue(decoded.sameAs(looks(row(Row(events = emptyList(), slots = false, style = wrapStyle)))))
+            assertTrue(decoded.sameAs(expected))
             assertEquals(themeColor { surface }, decoded.at(2, 2))
         }
     }

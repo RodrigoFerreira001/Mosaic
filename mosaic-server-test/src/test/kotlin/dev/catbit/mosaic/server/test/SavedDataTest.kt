@@ -1,19 +1,20 @@
 package dev.catbit.mosaic.server.test
 
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.server.builder.data.batchAccessMode
 import dev.catbit.mosaic.server.builder.data.plainDataBase
 import dev.catbit.mosaic.server.builder.data.segmentedDataBase
+import dev.catbit.mosaic.server.builder.event.builders.data.GetData
 import dev.catbit.mosaic.server.builder.event.builders.data.UpdateData
 import dev.catbit.mosaic.server.builder.event.builders.data.explicitUpdateData
 import dev.catbit.mosaic.server.builder.event.builders.navigation.Navigate
+import dev.catbit.mosaic.server.builder.screen.Screen
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
-import dev.catbit.mosaic.server.builder.data.batchAccessMode
-import dev.catbit.mosaic.server.builder.event.builders.data.GetData
-import dev.catbit.mosaic.server.builder.screen.Screen
+import dev.catbit.mosaic.test.failureOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class SavedDataTest {
@@ -106,8 +107,10 @@ class SavedDataTest {
 
     @Test
     fun `seeding after start fails`() = mosaicTestCase(server()) {
-        whenever { start() }
+        given { start() }
 
-        then { assertFailsWith<IllegalStateException> { seedPlainData("theme", "light") } }
+        val failure = whenever { failureOf { seedPlainData("theme", "light") } }
+
+        then { assertIs<IllegalStateException>(failure) }
     }
 }

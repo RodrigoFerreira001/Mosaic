@@ -104,6 +104,8 @@ class IconTileTest : PlatformUiTest() {
 
     @Test
     fun theNameAndTheStylePickTheGlyph() = tileScreenTest {
+        val withoutStyle = given { looks(icon(IconSchema("mail", red, 96))) }
+
         val drawn = whenever {
             IconSchema.Style.entries.map { style -> "mail $style" to looks(icon(IconSchema("mail", red, 96, style))) } +
                 ("home" to looks(icon(IconSchema("home", red, 96))))
@@ -113,7 +115,7 @@ class IconTileTest : PlatformUiTest() {
             drawn.forEachIndexed { index, (name, pixels) ->
                 drawn.drop(index + 1).forEach { (other, otherPixels) -> assertFalse(pixels.sameAs(otherPixels), "$name looks like $other") }
             }
-            assertTrue(drawn.first().second.sameAs(looks(icon(IconSchema("mail", red, 96)))), "outlined is the default")
+            assertTrue(drawn.first().second.sameAs(withoutStyle), "outlined is the default")
         }
     }
 
@@ -121,12 +123,14 @@ class IconTileTest : PlatformUiTest() {
     fun withoutAColorItTakesTheContentColor() = tileScreenTest {
         val onBackground = given { themeColor { onBackground } }
 
+        val painted = given { looks(icon(IconSchema("mail", red, 96))) }
+
         val drawn = whenever { looks(icon(IconSchema("mail", size = 96))) }
 
         then {
             assertNotNull(drawn.boundsOf(onBackground))
             assertNull(drawn.boundsOf(redColor))
-            assertNotNull(looks(icon(IconSchema("mail", red, 96))).boundsOf(redColor))
+            assertNotNull(painted.boundsOf(redColor))
         }
     }
 
