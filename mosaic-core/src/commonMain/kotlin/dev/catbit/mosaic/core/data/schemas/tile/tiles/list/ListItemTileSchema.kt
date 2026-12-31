@@ -54,6 +54,9 @@ import kotlinx.serialization.Serializable
  * A toggleable row flips [checked] by itself on a tap, before its triggers fire, so their events see the new state and
  * can change it back. [enabled] set to `false` stops an interactive row from
  * reacting and from firing its triggers.
+ *
+ * **Value production:** with [checked] set, the tile exposes it under the key a data read asks for; with it `null`,
+ * it exposes nothing.
  */
 @Immutable
 @Triggers(

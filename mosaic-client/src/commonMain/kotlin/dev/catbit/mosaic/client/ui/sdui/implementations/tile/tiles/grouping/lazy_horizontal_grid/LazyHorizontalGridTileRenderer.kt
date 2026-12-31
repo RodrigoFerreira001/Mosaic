@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -49,7 +50,10 @@ object LazyHorizontalGridTileRenderer : TileRenderer<LazyHorizontalGridTileSchem
                 contentPadding = contentPadding?.toPaddingValues() ?: PaddingValues(0.dp),
                 reverseLayout = reverseLayout ?: false,
                 verticalArrangement = Arrangement.spacedBy((verticalSpacing ?: 0).dp),
-                horizontalArrangement = Arrangement.spacedBy((horizontalSpacing ?: 0).dp),
+                horizontalArrangement = Arrangement.spacedBy(
+                    (horizontalSpacing ?: 0).dp,
+                    if (reverseLayout == true) Alignment.End else Alignment.Start
+                ),
                 userScrollEnabled = userScrollEnabled ?: true
             ) {
                 items(displayedTiles, key = { it.id }) { tileSchema ->

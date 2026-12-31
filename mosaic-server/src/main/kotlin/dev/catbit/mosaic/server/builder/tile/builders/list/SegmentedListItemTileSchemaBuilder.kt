@@ -75,7 +75,7 @@ internal class SegmentedListItemTileSchemaBuilder(
  * @param elevation Elevation overrides of the row built with `listItemElevation(...)`; each state left out keeps the Compose default. Defaults to none.
  * @param enabled `false` stops an interactive row from reacting and from firing its triggers. Defaults to `null`, which is `true`.
  * @param selected Makes the row selectable and sets its selected state. Defaults to `null`, which is not selectable.
- * @param checked Makes the row toggleable and sets its checked state; wins over [selected]. Defaults to `null`, which is not toggleable.
+ * @param checked Makes the row toggleable and sets its checked state; wins over [selected]. A data read gets it from the tile. Defaults to `null`, which is not toggleable and exposes nothing.
  * @param verticalAlignment How the parts are aligned vertically, any `alignVerticallyTo...()`. Defaults to `null`, which keeps the Compose default.
  * @param contentPadding Padding inside the row built with `paddingValues(...)`. Defaults to `null`, which keeps the Material 3 list item padding.
  * @param onLongClickLabel Accessibility label of the long-press action. Defaults to none.

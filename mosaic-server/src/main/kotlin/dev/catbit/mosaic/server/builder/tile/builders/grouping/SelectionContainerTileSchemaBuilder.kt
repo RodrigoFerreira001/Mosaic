@@ -35,7 +35,8 @@ internal class SelectionContainerTileSchemaBuilder(
  * triggers at all — not even `onDisplay` — so any `events` declared on this tile are never
  * fired; wire events on the children instead. Children are rendered without a scope
  * CompositionLocal (behaves like a `Box` for layout) — put a `Column` or `Row` inside when a
- * specific arrangement is needed.
+ * specific arrangement is needed. When [style] gives this tile a size, every child is stretched to at
+ * least that size.
  *
  * @param id Unique identifier of the tile. Defaults to a random id.
  * @param events Events owned by this tile. Never fired, since the tile dispatches no triggers.

@@ -15,10 +15,10 @@ import dev.catbit.mosaic.client.test.support.wrapStyle
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ListItemShapesSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.list.SegmentedListItemTileSchema
-import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.collections.immutable.toPersistentList
 
 @OptIn(ExperimentalTestApi::class)
 class SegmentedListItemTileTest : PlatformUiTest() {
@@ -59,7 +59,13 @@ class SegmentedListItemTileTest : PlatformUiTest() {
     fun eachStateHasItsDefaultLooks() = tileScreenTest { eachStateHasItsDefaultLooks(::row) }
 
     @Test
-    fun eachColorPaintsOnlyItsPartInItsState() = tileScreenTest { eachRowColorPaintsOnlyItsPart(::row) }
+    fun eachColorPaintsOnlyItsPartInARowThatIsNotSelected() = tileScreenTest { eachRowColorPaintsOnlyItsPart(plainStates, ::row) }
+
+    @Test
+    fun eachColorPaintsOnlyItsPartInASelectedRow() = tileScreenTest { eachRowColorPaintsOnlyItsPart(selectedStates, ::row) }
+
+    @Test
+    fun eachColorPaintsOnlyItsPartInADisabledRow() = tileScreenTest { eachRowColorPaintsOnlyItsPart(disabledStates, ::row) }
 
     @Test
     fun eachInteractionAndBeingSelectedHaveTheirOwnShape() = tileScreenTest { eachInteractionHasItsOwnShape(::row) }
@@ -75,6 +81,9 @@ class SegmentedListItemTileTest : PlatformUiTest() {
 
     @Test
     fun itFiresTheGesturesItDeclares() = tileScreenTest { firesItsGesturesInBothForms(::row) }
+
+    @Test
+    fun aToggleableRowExposesWhetherItIsChecked() = tileScreenTest { exposesWhetherItIsChecked(::row) }
 
     @Test
     fun aToggleableRowFlipsAndThenTells() = tileScreenTest { flipsAndThenTells(::checkedOf, ::row) }

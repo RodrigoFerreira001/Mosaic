@@ -110,7 +110,7 @@ val sizePage = stylePage(
                     listOf("fixedHorizontally(value)\nfixedVertically(value)", "value: Int, in dp", "Exactly that many dp. The content is cut or overflows if it does not fit; avoid it for text."),
                     listOf("weightHorizontally(value)", "value: Float", "A share of the width a Row has left after its fixed and wrapped children. Only inside Row and FlowRow."),
                     listOf("weightVertically(value)", "value: Float", "A share of the height a Column has left. Only inside Column."),
-                    listOf("spanHorizontally(n)\nspanVertically(n)", "n: Int, in tracks", "The cell covers n columns or n rows of a Grid. It sizes the cell, not what you draw inside it."),
+                    listOf("spanHorizontally(n)\nspanVertically(n)", "n: Int, in tracks", "The cell covers n columns or n rows of a Grid, or both when used together. It sizes the cell, not what you draw inside it."),
                     listOf("fillRowHeight(fraction)", "fraction: Float = 1f", "A fraction of the height of the line a FlowRow child landed in. Only inside FlowRow."),
                     listOf("flexHorizontally(grow, shrink, basis, alignSelf, order)", "grow, shrink: Float?\nbasis: auto, fixed(dp) or fraction(0..1)\nalignSelf: auto, start, center, end, stretch, baseline\norder: Int?", "The Flexbox model for a child of FlexBox: the basis is the starting width, grow shares the extra space and shrink gives space back when the line is tight. Only inside FlexBox."),
                 )

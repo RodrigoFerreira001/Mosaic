@@ -893,7 +893,6 @@ private fun gridEditorial() = ShowroomEditorial(
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "`rows` is required by the builder. Use `gridRowAuto()` for rows that size to their content."),
         ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "Grid composes every child. For long or dynamic content use a lazy grid."),
     ),
-    replacesVariations = true,
 )
 
 private fun adaptiveEditorial() = ShowroomEditorial(

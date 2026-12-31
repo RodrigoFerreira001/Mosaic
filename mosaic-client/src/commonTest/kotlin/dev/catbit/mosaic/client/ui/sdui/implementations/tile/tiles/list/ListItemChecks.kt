@@ -33,6 +33,7 @@ import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.shadowOf
 import dev.catbit.mosaic.client.test.support.themeColor
+import dev.catbit.mosaic.client.test.support.valuesReadBy
 import dev.catbit.mosaic.client.test.support.wrapStyle
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
@@ -53,12 +54,11 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.CheckboxTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.SimpleTextTileSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toPersistentList
-import kotlinx.serialization.PolymorphicSerializer
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.serialization.PolymorphicSerializer
 
 /** The parts of a row that have a color of their own. */
 enum class RowPart { CONTAINER, HEADLINE, OVERLINE, SUPPORTING, LEADING, TRAILING }
@@ -116,11 +116,15 @@ fun TileScreen.rowColors(): Map<RowPart, Color> =
 fun TileScreen.slotBounds(text: String): Rect =
     onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.translate(-node().fetchSemanticsNode().boundsInRoot.topLeft)
 
+val plainStates = listOf(RowState.CLICKABLE, RowState.UNSELECTED, RowState.UNCHECKED)
+val selectedStates = listOf(RowState.SELECTED, RowState.CHECKED)
+val disabledStates = RowState.entries - plainStates - selectedStates
+
 /** A red for each of the colors of a row, by the parts it paints and the states it paints them in. */
 val rowReds: List<RedColor<ListItemColorsSchema, RowPart, RowState>> = run {
-    val plain = setOf(RowState.CLICKABLE, RowState.UNSELECTED, RowState.UNCHECKED)
-    val selected = setOf(RowState.SELECTED, RowState.CHECKED)
-    val disabled = setOf(RowState.DISABLED, RowState.DISABLED_SELECTED, RowState.DISABLED_CHECKED)
+    val plain = plainStates.toSet()
+    val selected = selectedStates.toSet()
+    val disabled = disabledStates.toSet()
     fun red(name: String, part: RowPart, states: Set<RowState>, colors: ListItemColorsSchema) = RedColor(name, colors, setOf(part), states)
     listOf(
         red("containerColor", RowPart.CONTAINER, plain, ListItemColorsSchema(containerColor = redSchema)),
@@ -175,8 +179,8 @@ suspend fun TileScreen.eachStateHasItsDefaultLooks(make: (Row) -> TileSchema) = 
 }
 
 /** Checks each color paints only its part, in its states, in every interactive form of the row [make] builds. */
-suspend fun TileScreen.eachRowColorPaintsOnlyItsPart(make: (Row) -> TileSchema) =
-    eachColorPaintsOnlyItsPart(RowState.entries, rowReds, { rowColors() }) { state, colors ->
+suspend fun TileScreen.eachRowColorPaintsOnlyItsPart(states: List<RowState>, make: (Row) -> TileSchema) =
+    eachColorPaintsOnlyItsPart(states, rowReds, { rowColors() }) { state, colors ->
         make(Row(colors = colors, enabled = state.enabled, selected = state.selected, checked = state.checked))
     }
 
@@ -386,4 +390,14 @@ fun rowPayload(type: String, fields: String = ""): TileSchema {
         PolymorphicSerializer(TileSchema::class),
         """{"type":"$type","id":"tile",$base,"headline":{"type":"SimpleText","id":"Headline",$base,"text":"Headline"}$fields}"""
     )
+}
+
+/** Checks a toggleable row gives its state to a data read, and one that is not toggleable gives nothing. */
+suspend fun TileScreen.exposesWhetherItIsChecked(make: (Row) -> TileSchema) {
+    listOf(true, false, null).forEach { checked ->
+        show(make(Row(checked = checked, selected = true)))
+        val read = valuesReadBy("read")
+        run(listener("read", EventTriggers.onClick()))
+        assertEquals(listOf<Any?>(checked), read)
+    }
 }

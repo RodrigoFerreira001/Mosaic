@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  * - [Behavior.Vertical.Fixed] — `height(value.dp)`.
  * - [Behavior.Vertical.Weight] — `Modifier.weight(value)` inside a `Column`. **Requires `LocalColumnScope`.**
  * - [Behavior.Vertical.Span] — `gridItem(rowSpan = value)` inside a `Grid`: the cell occupies `value` row
- *   tracks. **Requires `LocalGridScope`.**
+ *   tracks. It can be combined with [Behavior.Horizontal.Span]. **Requires `LocalGridScope`.**
  * - [Behavior.Vertical.FillRow] — `fillMaxRowHeight(fraction)` inside a `FlowRow`. **Requires
  *   `LocalFlowRowScope`; defaults to `fraction = 1f` (full row height).**
  *

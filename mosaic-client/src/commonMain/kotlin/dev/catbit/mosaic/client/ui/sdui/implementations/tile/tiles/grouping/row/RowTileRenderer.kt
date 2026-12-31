@@ -38,7 +38,7 @@ object RowTileRenderer : TileRenderer<RowTileSchema> {
             val scrollState = rememberScrollState()
 
             observeScrollCommands<RowTileScreenTilesBroadcastData> { data ->
-                when (data) {
+                if (scrollable) when (data) {
                     is RowTileScreenTilesBroadcastData.ScrollToStart -> if (data.smoothly)
                         scrollState.animateScrollTo(0)
                     else scrollState.scrollTo(0)

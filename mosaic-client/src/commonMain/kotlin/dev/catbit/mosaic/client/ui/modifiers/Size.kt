@@ -38,6 +38,9 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
  * of `ColumnScope`/`RowScope` to their children (see `tiles-catalog.md`'s `LazyColumn`/`LazyRow`
  * entries).
  *
+ * A cell of a `Grid` that spans both columns and rows is the exception to resolving each axis on its own:
+ * only the first `gridItem` of a chain counts, so the width's one carries both spans.
+ *
  * @param size the schema to resolve.
  * @return a `Modifier` applying the resolved width and height behavior.
  */
@@ -68,9 +71,14 @@ fun Modifier.size(size: SizeSchema): Modifier {
                 is SizeSchema.Behavior.Horizontal.Span -> {
                     LocalGridScope.current?.let { gridScope ->
                         with(gridScope) {
-                            gridItem(
-                                columnSpan = width.value
-                            )
+                            when (val height = size.height) {
+                                is SizeSchema.Behavior.Vertical.Span -> gridItem(
+                                    rowSpan = height.value,
+                                    columnSpan = width.value
+                                )
+
+                                else -> gridItem(columnSpan = width.value)
+                            }
                         }
                     } ?: Modifier
                 }
@@ -136,7 +144,7 @@ fun Modifier.size(size: SizeSchema): Modifier {
                 }
 
                 is SizeSchema.Behavior.Vertical.Span -> {
-                    LocalGridScope.current?.let { gridScope ->
+                    LocalGridScope.current?.takeIf { size.width !is SizeSchema.Behavior.Horizontal.Span }?.let { gridScope ->
                         with(gridScope) {
                             gridItem(
                                 rowSpan = height.value

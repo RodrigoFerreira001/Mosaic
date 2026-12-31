@@ -2,8 +2,10 @@ package dev.catbit.mosaic.client.test.support
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.InputMode
@@ -11,7 +13,9 @@ import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -26,6 +30,10 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntSize
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import dev.catbit.mosaic.client.ui.sdui.foundation.graph.ScreenNavKey
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigatorsHolder
@@ -44,16 +52,17 @@ import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.BoxTileSchema
+import kotlin.math.roundToInt
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.DrawableResource
 import org.koin.compose.KoinIsolatedContext
 import org.koin.compose.koinInject
 import org.koin.core.module.Module
 import org.koin.dsl.module
-import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeSource
 
 private const val MAX_FRAMES = 60
 
@@ -88,6 +97,16 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
 
     /** Whether the user is on a keyboard, which can focus what a finger cannot. Set before [show]. */
     var onKeyboard = false
+
+    /** The size of the window as the tiles read it, or `null` for the real one. */
+    var window: DpSize? by mutableStateOf(null)
+
+    /** The lifecycle of the app, or `null` for the real one. Set before [show]. */
+    var lifecycle: LifecycleOwner? = null
+
+    private class Window(real: WindowInfo, override val containerDpSize: DpSize, private val density: Density) : WindowInfo by real {
+        override val containerSize get() = with(density) { containerDpSize.toSize().let { IntSize(it.width.roundToInt(), it.height.roundToInt()) } }
+    }
 
     private val keyboardMode = object : InputModeManager {
         override val inputMode = InputMode.Keyboard
@@ -132,7 +151,7 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
             started = true
             shown.value = next
             setContent {
-                CompositionLocalProvider(LocalDensity provides Density(pixelsPerDp), LocalUriHandler provides uriHandler, LocalNavigationEventDispatcherOwner provides backGesture, LocalInputModeManager provides if (onKeyboard) keyboardMode else LocalInputModeManager.current) {
+                CompositionLocalProvider(LocalDensity provides Density(pixelsPerDp), LocalUriHandler provides uriHandler, LocalNavigationEventDispatcherOwner provides backGesture, LocalLifecycleOwner provides (lifecycle ?: LocalLifecycleOwner.current), LocalInputModeManager provides if (onKeyboard) keyboardMode else LocalInputModeManager.current, LocalWindowInfo provides (window?.let { Window(LocalWindowInfo.current, it, Density(pixelsPerDp)) } ?: LocalWindowInfo.current)) {
                     val current = harness
                     key(current) {
                         KoinIsolatedContext(current.screen.application) {

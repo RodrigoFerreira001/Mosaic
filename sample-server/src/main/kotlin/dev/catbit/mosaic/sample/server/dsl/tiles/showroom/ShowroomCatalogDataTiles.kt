@@ -684,7 +684,7 @@ private fun tileSurface() = ShowroomCatalogData(
         ShowroomProperty("checked", "Boolean?", "null", "Makes the surface toggleable and sets its checked state; wins over selected."),
     ),
     triggers = "OnClick (a clickable or selectable surface, only if declared), OnCheck, OnUncheck and OnCheckChanged (a toggleable surface). A plain surface fires none, and OnDisplay is not fired.",
-    notes = "the mode comes from what the tile declares: plain with no OnClick event and neither selected nor checked; clickable with an OnClick event; selectable with selected; toggleable with checked, which wins over selected. A toggleable surface flips checked by itself on a tap, keeping it as state. A selectable surface does not change its own look: drive the selection with UpdateTiles. Unlike the Compose Surface, the children are not forced to fill it: they keep their own size and use align like in a Box.",
+    notes = "the mode comes from what the tile declares: plain with no OnClick event and neither selected nor checked; clickable with an OnClick event; selectable with selected; toggleable with checked, which wins over selected. A toggleable surface flips checked by itself on a tap, keeping it as state. With checked set, the tile exposes it under the key a data read asks for, so GetData and EvaluateData can read it; without it, it exposes nothing. A selectable surface does not change its own look: drive the selection with UpdateTiles. Unlike the Compose Surface, the children are not forced to fill it: they keep their own size and use align like in a Box.",
 )
 
 private fun tileColumn() = ShowroomCatalogData(
@@ -696,7 +696,7 @@ private fun tileColumn() = ShowroomCatalogData(
         ShowroomProperty("alignment", "AlignmentSchema.Horizontal", "alignHorizontallyToStart()", "Cross-axis alignment. Breaking in 2.0.0: the centered value's wire name is now center_horizontally (was center); a payload from an older server that centers a Column no longer decodes."),
         ShowroomProperty("scrollable", "Boolean", "false", "Whether the column can be scrolled vertically."),
     ),
-    triggers = "OnDisplay (always), OnClick/OnLongPress (only if declared), OnScrolled (fires when scroll direction changes — ScrollDirection.Bottom forward, ScrollDirection.Top backward; only meaningful when scrollable is true).",
+    triggers = "OnDisplay (always), OnClick/OnLongPress (only if declared), OnScrolled (fires when scroll direction changes, so once however long the scroll is — ScrollDirection.Bottom forward, ScrollDirection.Top backward; only meaningful when scrollable is true).",
     notes = "its children get only the Column scope, so weightVertically works and weightHorizontally is ignored. A scroll command waits for the tiles added or removed just before it in the same chain. Also listens on the screen broadcast channel for programmatic scroll-to-top/bottom/offset commands addressed to its id — the offset variant is a pixel offset, not an item index (contrast with LazyColumn, below).",
 )
 
@@ -714,7 +714,7 @@ private fun tileLazyColumn() = ShowroomCatalogData(
         ShowroomProperty("userScrollEnabled", "Boolean?", "null (true)", "false stops scrolling by touch or wheel; the scroll commands addressed to this tile's id still work."),
         ShowroomProperty("displayScrollbar", "Boolean", "false", "Draws a vertical scrollbar on the trailing edge — honoured on every platform, typically useful on desktop/web."),
     ),
-    triggers = "OnDisplay (always), OnClick and OnLongPress (each only if declared), OnScrolled (ScrollDirection.Bottom/Top), OnScrollThresholdReached (only when scrollThreshold is set — fires at most once per item count, see Notes).",
+    triggers = "OnDisplay (always), OnClick and OnLongPress (each only if declared), OnScrolled (ScrollDirection.Bottom/Top, when the direction changes), OnScrollThresholdReached (only when scrollThreshold is set — fires at most once per item count, see Notes).",
     notes = "its items get only the lazy item scope: a weight means that fraction of the list (fillParentMaxHeight), not a share of what is left. The list itself obeys its style in its parent like any tile (weightVertically, align, matchParentSize, zIndex), and the scrollbar follows its margin and visibility.\n\nA scroll command waits for the tiles added or removed just before it in the same chain. Scrolling to the bottom shows the end of the last item even when it is taller than the list. Programmatic scroll-to-item commands take a child index, not a pixel offset (contrast with the non-lazy Column).\n\nOnScrollThresholdReached fires when the end comes within scrollThreshold items, and again each time the list grows while it stays that close, so pages too short to fill the list keep asking for the next one. It never repeats a failed page by itself: after the loading placeholder leaves without a page, it fires when the user scrolls away from the end and back. Cutting the list by two items or more starts it over. A scrollThreshold changed by the server takes effect at once.\n\nFor pagination via scrollThreshold, give the list a bounded height: a fixed one, fillVertically(), or weightVertically(1f) inside a Column. With a wrapped height inside a scrollable parent every item is laid out at once and it never scrolls. See skill/mosaic-server/SKILL.md §9 for the full pagination recipe.",
 )
 
@@ -732,7 +732,7 @@ private fun tileLazyRow() = ShowroomCatalogData(
         ShowroomProperty("userScrollEnabled", "Boolean?", "null (true)", "false stops scrolling by touch or wheel; the scroll commands addressed to this tile's id still work."),
         ShowroomProperty("displayScrollbar", "Boolean", "false", "Draws a horizontal scrollbar along the bottom edge."),
     ),
-    triggers = "OnDisplay, OnClick and OnLongPress (each only if declared), OnScrolled (ScrollDirection.End/Start), OnScrollThresholdReached (same semantics as LazyColumn).",
+    triggers = "OnDisplay, OnClick and OnLongPress (each only if declared), OnScrolled (ScrollDirection.End/Start, when the direction changes), OnScrollThresholdReached (same semantics as LazyColumn).",
     notes = "its items get only the lazy item scope: a weight means that fraction of the list (fillParentMaxWidth), not a share of what is left. The list itself obeys its style in its parent like any tile (weightHorizontally, align, matchParentSize, zIndex), and the scrollbar follows its margin and visibility.\n\nA scroll command waits for the tiles added or removed just before it in the same chain. Scrolling to the end shows the end of the last item even when it is wider than the list. Scroll-to-item commands take a child index.\n\nscrollThreshold behaves as in LazyColumn. For pagination, give the list a bounded width: a fixed one, fillHorizontally(), or weightHorizontally(1f) inside a Row. See skill/mosaic-server/SKILL.md §9 for the full pagination recipe.",
 )
 
@@ -745,7 +745,7 @@ private fun tileRow() = ShowroomCatalogData(
         ShowroomProperty("alignment", "AlignmentSchema.Vertical", "alignVerticallyToTop()", "Cross-axis alignment. Breaking in 2.0.0: the centered value's wire name is now center_vertically (was center); a payload from an older server that centers a Row no longer decodes."),
         ShowroomProperty("scrollable", "Boolean", "false", "Whether the row can be scrolled horizontally."),
     ),
-    triggers = "OnDisplay, OnClick/OnLongPress (only if declared), OnScrolled (ScrollDirection.End/Start; only meaningful when scrollable is true).",
+    triggers = "OnDisplay, OnClick/OnLongPress (only if declared), OnScrolled (ScrollDirection.End/Start, when the direction changes; only meaningful when scrollable is true).",
     notes = "its children get only the Row scope, so weightHorizontally works and weightVertically is ignored. A scroll command waits for the tiles added or removed just before it in the same chain. Scroll-to-offset commands are a pixel offset, same as Column.",
 )
 
@@ -755,7 +755,7 @@ private fun tileSelectionContainer() = ShowroomCatalogData(
         ShowroomProperty("tiles", "List<TileSchema>", "{} (empty)", "Children whose text becomes selectable."),
     ),
     triggers = "none — not even OnDisplay. events declared on this tile are never fired; wire events on the children instead.",
-    notes = "its children get no parent scope (weight, align and matchParentSize are ignored) and are stacked, put a Column/Row inside for a specific arrangement.",
+    notes = "its children get no parent scope (weight, align and matchParentSize are ignored) and are stacked, put a Column/Row inside for a specific arrangement. When style gives this tile a size, every child is stretched to at least that size.",
 )
 
 private fun tileShimmer() = ShowroomCatalogData(
@@ -825,7 +825,7 @@ private fun tileGrid() = ShowroomCatalogData(
         ShowroomProperty("flow", "GridFlowSchema (Row/Column)", "flowGridThroughRows()", "Whether children are placed row-first or column-first."),
     ),
     triggers = "OnDisplay (always), OnClick/OnLongPress (only if declared).",
-    notes = "the DSL function's rows parameter has no default, even though the underlying schema defaults it to an empty list — pass rows = emptyList() explicitly to get the \"derive row tracks implicitly\" behavior via the DSL. Its children get only the Grid scope (spanHorizontally and spanVertically). Never scrollable, every child composed eagerly.",
+    notes = "the DSL function's rows parameter has no default, even though the underlying schema defaults it to an empty list — pass rows = emptyList() explicitly to get the \"derive row tracks implicitly\" behavior via the DSL. Its children get only the Grid scope (spanHorizontally and spanVertically, alone or together). Never scrollable, every child composed eagerly.",
 )
 
 private fun tileLazyTiles() = ShowroomCatalogData(
@@ -901,7 +901,7 @@ private fun tileLazyVerticalGrid() = ShowroomCatalogData(
         ShowroomProperty("userScrollEnabled", "Boolean?", "null", "false stops scrolling. Defaults to null, which is true."),
     ),
     triggers = "OnDisplayEventTrigger — fired once when the tile enters composition (keyed by tile id). OnClickEventTrigger — fired when the grid itself is tapped, but only if an OnClick event is declared on this tile. OnLongPressEventTrigger — fired when the grid is long-pressed, but only if an OnLongPress event is declared on this tile.",
-    notes = "contentPadding pads the content, verticalSpacing and horizontalSpacing are the gaps between cells in dp (none when null), reverseLayout lays the items out from the end (false when null) and userScrollEnabled false stops the user from scrolling it (true when null). when filterChildrenByTerm is set, only children whose own searchableTerms contain it (case-insensitive) are shown; a child without searchableTerms is hidden while the filter is active. unlike LazyColumn and LazyRow, the grids have no scroll threshold, scroll direction triggers or scroll commands: Mosaic's pagination helpers observe a LazyListState, which grids do not have.",
+    notes = "contentPadding pads the content, verticalSpacing and horizontalSpacing are the gaps between cells in dp (none when null), reverseLayout lays the items out from the end, where they stay when they do not fill the grid (false when null) and userScrollEnabled false stops the user from scrolling it (true when null). when filterChildrenByTerm is set, only children whose own searchableTerms contain it (case-insensitive) are shown; a child without searchableTerms is hidden while the filter is active. unlike LazyColumn and LazyRow, the grids have no scroll threshold, scroll direction triggers or scroll commands: Mosaic's pagination helpers observe a LazyListState, which grids do not have.",
 )
 
 private fun tileLazyHorizontalGrid() = ShowroomCatalogData(
@@ -917,7 +917,7 @@ private fun tileLazyHorizontalGrid() = ShowroomCatalogData(
         ShowroomProperty("userScrollEnabled", "Boolean?", "null", "false stops scrolling. Defaults to null, which is true."),
     ),
     triggers = "OnDisplayEventTrigger — fired once when the tile enters composition (keyed by tile id). OnClickEventTrigger — fired when the grid itself is tapped, but only if an OnClick event is declared on this tile. OnLongPressEventTrigger — fired when the grid is long-pressed, but only if an OnLongPress event is declared on this tile.",
-    notes = "contentPadding pads the content, verticalSpacing and horizontalSpacing are the gaps between cells in dp (none when null), reverseLayout lays the items out from the end (false when null) and userScrollEnabled false stops the user from scrolling it (true when null). when filterChildrenByTerm is set, only children whose own searchableTerms contain it (case-insensitive) are shown; a child without searchableTerms is hidden while the filter is active. unlike LazyColumn and LazyRow, the grids have no scroll threshold, scroll direction triggers or scroll commands: Mosaic's pagination helpers observe a LazyListState, which grids do not have.",
+    notes = "contentPadding pads the content, verticalSpacing and horizontalSpacing are the gaps between cells in dp (none when null), reverseLayout lays the items out from the end, where they stay when they do not fill the grid (false when null) and userScrollEnabled false stops the user from scrolling it (true when null). when filterChildrenByTerm is set, only children whose own searchableTerms contain it (case-insensitive) are shown; a child without searchableTerms is hidden while the filter is active. unlike LazyColumn and LazyRow, the grids have no scroll threshold, scroll direction triggers or scroll commands: Mosaic's pagination helpers observe a LazyListState, which grids do not have.",
 )
 
 private fun tileLazyVerticalStaggeredGrid() = ShowroomCatalogData(
@@ -933,7 +933,7 @@ private fun tileLazyVerticalStaggeredGrid() = ShowroomCatalogData(
         ShowroomProperty("userScrollEnabled", "Boolean?", "null", "false stops scrolling. Defaults to null, which is true."),
     ),
     triggers = "OnDisplayEventTrigger — fired once when the tile enters composition (keyed by tile id). OnClickEventTrigger — fired when the grid itself is tapped, but only if an OnClick event is declared on this tile. OnLongPressEventTrigger — fired when the grid is long-pressed, but only if an OnLongPress event is declared on this tile.",
-    notes = "contentPadding pads the content, verticalSpacing and horizontalSpacing are the gaps between cells in dp (none when null), reverseLayout lays the items out from the end (false when null) and userScrollEnabled false stops the user from scrolling it (true when null). when filterChildrenByTerm is set, only children whose own searchableTerms contain it (case-insensitive) are shown; a child without searchableTerms is hidden while the filter is active. unlike LazyColumn and LazyRow, the grids have no scroll threshold, scroll direction triggers or scroll commands: Mosaic's pagination helpers observe a LazyListState, which grids do not have.",
+    notes = "contentPadding pads the content, verticalSpacing and horizontalSpacing are the gaps between cells in dp (none when null), reverseLayout lays the items out from the end, where they stay when they do not fill the grid (false when null) and userScrollEnabled false stops the user from scrolling it (true when null). when filterChildrenByTerm is set, only children whose own searchableTerms contain it (case-insensitive) are shown; a child without searchableTerms is hidden while the filter is active. unlike LazyColumn and LazyRow, the grids have no scroll threshold, scroll direction triggers or scroll commands: Mosaic's pagination helpers observe a LazyListState, which grids do not have.",
 )
 
 private fun tileLazyHorizontalStaggeredGrid() = ShowroomCatalogData(
@@ -949,7 +949,7 @@ private fun tileLazyHorizontalStaggeredGrid() = ShowroomCatalogData(
         ShowroomProperty("userScrollEnabled", "Boolean?", "null", "false stops scrolling. Defaults to null, which is true."),
     ),
     triggers = "OnDisplayEventTrigger — fired once when the tile enters composition (keyed by tile id). OnClickEventTrigger — fired when the grid itself is tapped, but only if an OnClick event is declared on this tile. OnLongPressEventTrigger — fired when the grid is long-pressed, but only if an OnLongPress event is declared on this tile.",
-    notes = "contentPadding pads the content, verticalSpacing and horizontalSpacing are the gaps between cells in dp (none when null), reverseLayout lays the items out from the end (false when null) and userScrollEnabled false stops the user from scrolling it (true when null). when filterChildrenByTerm is set, only children whose own searchableTerms contain it (case-insensitive) are shown; a child without searchableTerms is hidden while the filter is active. unlike LazyColumn and LazyRow, the grids have no scroll threshold, scroll direction triggers or scroll commands: Mosaic's pagination helpers observe a LazyListState, which grids do not have.",
+    notes = "contentPadding pads the content, verticalSpacing and horizontalSpacing are the gaps between cells in dp (none when null), reverseLayout lays the items out from the end, where they stay when they do not fill the grid (false when null) and userScrollEnabled false stops the user from scrolling it (true when null). when filterChildrenByTerm is set, only children whose own searchableTerms contain it (case-insensitive) are shown; a child without searchableTerms is hidden while the filter is active. unlike LazyColumn and LazyRow, the grids have no scroll threshold, scroll direction triggers or scroll commands: Mosaic's pagination helpers observe a LazyListState, which grids do not have.",
 )
 
 private fun tileHorizontalCenteredHeroCarousel() = ShowroomCatalogData(
@@ -1306,7 +1306,7 @@ private fun tileListItem() = ShowroomCatalogData(
         ShowroomProperty("onLongClickLabel", "String?", "null", "Accessibility label of the long-press action. Interactive forms only."),
     ),
     triggers = "OnClick (clickable or selectable row, only if declared), OnLongPress (interactive row, only if declared), OnCheck, OnUncheck and OnCheckChanged (toggleable row).",
-    notes = "the form comes from what the tile declares. With no OnClick or OnLongPress event and neither selected nor checked, it is the stable ListItem; with one of those events it is clickable; selected makes it selectable; checked makes it toggleable and wins over selected. A toggleable row flips checked by itself on a tap, before its triggers fire, so their events see the new state and can change it back. The interactive forms are experimental in Material 3 (ExperimentalMaterial3ExpressiveApi). The fields marked \"interactive forms only\" are ignored by the stable form, and tonalElevation and shadowElevation by the interactive ones. Adding a click event to a row changes its form, which changes its paddings and shape. The dragged colors, elevation and shape matter only to a client that sets the dragged state, which nothing in Mosaic does.",
+    notes = "the form comes from what the tile declares. With no OnClick or OnLongPress event and neither selected nor checked, it is the stable ListItem; with one of those events it is clickable; selected makes it selectable; checked makes it toggleable and wins over selected. A toggleable row flips checked by itself on a tap, before its triggers fire, so their events see the new state and can change it back. With checked set, the tile exposes it under the key a data read asks for, so GetData and EvaluateData can read it; without it, it exposes nothing. The interactive forms are experimental in Material 3 (ExperimentalMaterial3ExpressiveApi). The fields marked \"interactive forms only\" are ignored by the stable form, and tonalElevation and shadowElevation by the interactive ones. Adding a click event to a row changes its form, which changes its paddings and shape. The dragged colors, elevation and shape matter only to a client that sets the dragged state, which nothing in Mosaic does.",
 )
 
 private fun tileSegmentedListItem() = ShowroomCatalogData(
@@ -1328,7 +1328,7 @@ private fun tileSegmentedListItem() = ShowroomCatalogData(
         ShowroomProperty("onLongClickLabel", "String?", "null", "Accessibility label of the long-press action."),
     ),
     triggers = "same as ListItem.",
-    notes = "it is selectable with selected, toggleable with checked (which wins) and clickable otherwise; a row that declares no event is a clickable one whose click does nothing, because the Compose overloads need one. Experimental in Material 3 (ExperimentalMaterial3ExpressiveApi).",
+    notes = "it is selectable with selected, toggleable with checked (which wins) and clickable otherwise; a row that declares no event is a clickable one whose click does nothing, because the Compose overloads need one. With checked set, the tile exposes it under the key a data read asks for, so GetData and EvaluateData can read it; without it, it exposes nothing. Experimental in Material 3 (ExperimentalMaterial3ExpressiveApi).",
 )
 
 private fun tileBadge() = ShowroomCatalogData(

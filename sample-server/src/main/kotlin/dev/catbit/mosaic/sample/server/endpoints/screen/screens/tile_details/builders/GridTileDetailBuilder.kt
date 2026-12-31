@@ -26,6 +26,7 @@ import dev.catbit.mosaic.server.builder.tile.builders.grouping.gridColumnFixed
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.gridColumnFlexible
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.gridColumnFraction
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.gridRowAuto
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.gridRowFixed
 import dev.catbit.mosaic.server.builder.tile.builders.image.Icon
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 import dev.catbit.mosaic.server.builder.typography.typographyTitleMedium
@@ -95,9 +96,19 @@ object GridTileDetailBuilder : TileDetailBuilder {
                         GridCell("spanHorizontally(2)", themeColorTertiaryContainer(), themeColorOnTertiaryContainer(), spanColumns = 2)
                     }
                 }
+                ShowroomDemoCard(title = "Both spans: the featured cell covers 2 columns and 2 rows of a 3-column grid, and the others flow around it") {
+                    Grid(
+                        style = { size(width = fillHorizontally(), height = wrapVertically()) },
+                        columns = List(3) { gridColumnFraction(1f / 3) },
+                        rows = List(3) { gridRowFixed(56) }
+                    ) {
+                        GridCell("2 columns x 2 rows", themeColorPrimaryContainer(), themeColorOnPrimaryContainer(), spanColumns = 2, spanRows = 2)
+                        repeat(5) { GridCell("${it + 1}", themeColorSecondaryContainer(), themeColorOnSecondaryContainer(), spanColumns = 1) }
+                    }
+                }
                 ShowroomNote(
                     text = "spanHorizontally(n) makes a cell occupy n column tracks and spanVertically(n) n row " +
-                        "tracks. Both are Style DSL size() behaviors — see the Style " +
+                        "tracks, and a cell can use both. They are Style DSL size() behaviors — see the Style " +
                         "tile detail page for the full span vs. FlexBox's flexHorizontally comparison."
                 )
 
@@ -140,11 +151,12 @@ private fun TileSchemaBuilderScope.GridCell(
     label: String,
     containerColor: ColorSchema.Theme.Color,
     contentColor: ColorSchema.Theme.Color,
-    spanColumns: Int
+    spanColumns: Int,
+    spanRows: Int? = null
 ) {
     Box(
         id = randomId(),
-        style = { size(width = spanHorizontally(spanColumns), height = fixedVertically(56)) }
+        style = { size(width = spanHorizontally(spanColumns), height = spanRows?.let { spanVertically(it) } ?: fixedVertically(56)) }
     ) {
         Box(
             id = randomId(),

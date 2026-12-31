@@ -38,7 +38,7 @@ object ColumnTileRenderer : TileRenderer<ColumnTileSchema> {
             val scrollState = rememberScrollState()
 
             observeScrollCommands<ColumnTileScreenTilesBroadcastData> { data ->
-                when (data) {
+                if (scrollable) when (data) {
                     is ColumnTileScreenTilesBroadcastData.ScrollToTop -> if (data.smoothly)
                         scrollState.animateScrollTo(0)
                     else scrollState.scrollTo(0)

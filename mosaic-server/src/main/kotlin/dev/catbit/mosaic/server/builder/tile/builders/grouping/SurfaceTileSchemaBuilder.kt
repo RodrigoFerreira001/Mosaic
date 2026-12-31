@@ -74,7 +74,7 @@ internal class SurfaceTileSchemaBuilder(
  * @param border The surface's own border built with `borderStroke(...)`, drawn along its shape. Not `style { border(...) }`, which wraps the whole tile box. Defaults to none.
  * @param enabled `false` turns off the reaction of a clickable, selectable or toggleable surface; no effect on a plain one. Defaults to `null`, which is `true`.
  * @param selected Makes the surface selectable and sets its selected state. Defaults to `null`, which is not selectable.
- * @param checked Makes the surface toggleable and sets its checked state; wins over [selected]. Defaults to `null`, which is not toggleable.
+ * @param checked Makes the surface toggleable and sets its checked state; wins over [selected]. A data read gets it from the tile. Defaults to `null`, which is not toggleable and exposes nothing.
  * @param tiles Child tiles stacked inside the surface.
  */
 fun TileSchemaBuilderScope.Surface(

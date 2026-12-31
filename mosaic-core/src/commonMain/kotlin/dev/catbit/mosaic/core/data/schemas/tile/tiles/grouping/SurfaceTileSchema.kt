@@ -46,9 +46,12 @@ import kotlinx.serialization.Serializable
  * - `OnClickEventTrigger` — fired when a clickable or selectable surface is tapped, but **only if** an `OnClick`
  *   event is declared.
  * - `OnCheckEventTrigger` and `OnUncheckEventTrigger` — fired when a toggleable surface becomes checked or unchecked.
- * - `OnCheckChangedEventTrigger` — fired on every change of a toggleable surface, carrying the new state.
+ * - `OnCheckChangedEventTrigger` — fired on every change of a toggleable surface, after the trigger above.
  *
  * A toggleable surface flips [checked] by itself on a tap and a plain one fires no trigger.
+ *
+ * **Value production:** with [checked] set, the tile exposes it under the key a data read asks for; with it `null`,
+ * it exposes nothing.
  */
 @Immutable
 @Triggers(

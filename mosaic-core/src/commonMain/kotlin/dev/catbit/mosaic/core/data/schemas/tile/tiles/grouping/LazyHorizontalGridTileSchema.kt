@@ -19,7 +19,8 @@ import kotlinx.serialization.Serializable
  * [rows] ([GridCellsSchema.Fixed], [GridCellsSchema.Adaptive] or [GridCellsSchema.FixedSize]).
  *
  * **Layout:** [contentPadding] pads the content, [verticalSpacing] and [horizontalSpacing] are the gaps between
- * cells in dp (none when `null`), [reverseLayout] lays the items out from the end (`false` when `null`) and
+ * cells in dp (none when `null`), [reverseLayout] lays the items out from the end, where they stay when they do not
+ * fill the grid (`false` when `null`) and
  * [userScrollEnabled] `false` stops the user from scrolling it (`true` when `null`).
  *
  * **Filtering:** when [filterChildrenByTerm] is set, only children whose own `searchableTerms` contain it

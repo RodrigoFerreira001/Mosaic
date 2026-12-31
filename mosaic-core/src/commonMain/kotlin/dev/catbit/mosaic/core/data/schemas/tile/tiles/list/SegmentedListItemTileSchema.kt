@@ -43,6 +43,9 @@ import kotlinx.serialization.Serializable
  * - `OnLongPressEventTrigger` — fired when the row is long-pressed, only if declared.
  * - `OnCheckEventTrigger`, `OnUncheckEventTrigger` and `OnCheckChangedEventTrigger` — fired by a toggleable row, after it
  *   flips [checked].
+ *
+ * **Value production:** with [checked] set, the tile exposes it under the key a data read asks for; with it `null`,
+ * it exposes nothing.
  */
 @Immutable
 @Triggers(

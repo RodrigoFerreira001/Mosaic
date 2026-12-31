@@ -19,7 +19,7 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  *
  * **Notes:** children get no parent scope (`weight`, `align` and `matchParentSize` are ignored in
  * them) and are stacked — put a `Column` or `Row` inside when you need a
- * specific arrangement.
+ * specific arrangement. When `style` gives this tile a size, every child is stretched to at least that size.
  */
 @Immutable
 @Triggers([])

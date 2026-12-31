@@ -38,4 +38,8 @@ class ListItemTileHolder(
             }
         }
     }
+
+    override fun produceValueWithKey(
+        key: String
+    ) = tile.checked?.let { checked -> mapOf(key to checked) }
 }
