@@ -2,7 +2,6 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.badges
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
@@ -12,6 +11,8 @@ import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.blueColor
 import dev.catbit.mosaic.client.test.support.boundsOf
+import dev.catbit.mosaic.client.test.support.colorsAmong
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isNotInteractive
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.redColor
@@ -45,63 +46,83 @@ class BadgeTileTest : PlatformUiTest() {
 
     @Test
     fun withoutContentItIsASmallDot() = tileScreenTest {
-        val dot = looks(badge())
+        val dot = whenever { looks(badge()) }
 
-        assertEquals(6 to 6, dot.width to dot.height)
-        assertEquals(themeColor { error }, dot.at(3, 3))
+        then {
+            assertEquals(6 to 6, dot.width to dot.height)
+            assertEquals(themeColor { error }, dot.at(3, 3))
+        }
     }
 
     @Test
     fun withContentItIsAPillWithThatText() = tileScreenTest {
-        val short = looks(badge("8"))
-        onNode(hasText("8")).assertExists()
-        val long = looks(badge("1234567890"))
-        onNode(hasText("1234567890")).assertExists()
+        val short = given { looks(badge("8")) }
 
-        assertEquals(16 to 16, short.width to short.height)
-        assertEquals(16, long.height)
-        assertTrue(long.width > 32, "a long text widens it: ${long.width}")
-        assertNotNull(long.boundsOf(themeColor { error }))
+        given { onNode(hasText("8")).assertExists() }
+
+        val long = whenever { looks(badge("1234567890")) }
+
+        then {
+            onNode(hasText("1234567890")).assertExists()
+            assertEquals(16 to 16, short.width to short.height)
+            assertEquals(16, long.height)
+            assertTrue(long.width > 32, "a long text widens it: ${long.width}")
+            assertNotNull(long.boundsOf(themeColor { error }))
+        }
     }
 
     @Test
     fun containerColorAndContentColorPaintTheBadgeAndItsText() = tileScreenTest(density = 4f) {
-        val map = looks(badge("888", containerColor = red, contentColor = ColorSchema.Hex("#0000FF")))
+        val map = whenever { looks(badge("888", containerColor = red, contentColor = ColorSchema.Hex("#0000FF"))) }
 
-        assertNotNull(map.boundsOf(redColor))
-        assertNotNull(map.boundsOf(blueColor))
-        assertNull(map.boundsOf(themeColor { error }))
+        then {
+            assertNotNull(map.boundsOf(redColor))
+            assertNotNull(map.boundsOf(blueColor))
+            assertNull(map.boundsOf(themeColor { error }))
+        }
     }
 
     @Test
     fun withoutAContentColorTheTextFollowsTheContainerColor() = tileScreenTest(density = 4f) {
-        val onDefault = looks(badge("888"))
-        assertNotNull(onDefault.boundsOf(themeColor { onError }))
+        val table = given {
+            mapOf(
+                badge("888") to themeColor { onError },
+                badge("888", containerColor = ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY_CONTAINER)) to themeColor { onPrimaryContainer }
+            )
+        }
 
-        val onContainer = looks(badge("888", containerColor = ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY_CONTAINER)))
-        assertNotNull(onContainer.boundsOf(themeColor { primaryContainer }))
-        assertNotNull(onContainer.boundsOf(themeColor { onPrimaryContainer }))
+        forEachCase(table) { (tile, content) ->
+            val drawn = whenever { looks(tile) }
+
+            then { assertEquals(setOf(content), drawn.colorsAmong(table.values.toSet())) }
+        }
     }
 
     @Test
     fun aTapFiresOnlyOnClickAndALongPressOnlyOnLongPressWithoutData() = tileScreenTest {
-        show(badge("888", events = listOf(listener("click", EventTriggers.onClick()), listener("long", EventTriggers.onLongPress()))))
+        given {
+            show(badge("888", events = listOf(listener("click", EventTriggers.onClick()), listener("long", EventTriggers.onLongPress()))))
+            node().performTouchInput { click() }
+            waitForIdle()
+            assertEquals<List<Pair<String, Any?>>>(listOf("click" to null), harness.received)
+        }
 
-        node().performTouchInput { click() }
-        waitForIdle()
-        assertEquals<List<Pair<String, Any?>>>(listOf("click" to null), harness.received)
+        whenever {
+            node().performTouchInput { longClick() }
+            waitForIdle()
+        }
 
-        node().performTouchInput { longClick() }
-        waitForIdle()
-        assertEquals<List<Pair<String, Any?>>>(listOf("click" to null, "long" to null), harness.received)
+        then { assertEquals<List<Pair<String, Any?>>>(listOf("click" to null, "long" to null), harness.received) }
     }
 
     @Test
     fun withoutAnEventForThemItOffersNoClickAndNoLongPress() = tileScreenTest {
-        show(badge("888", events = listOf(listener("display", EventTriggers.onDisplay()))))
+        whenever { show(badge("888", events = listOf(listener("display", EventTriggers.onDisplay())))) }
 
-        node().assert(isNotInteractive)
-        assertEquals(emptyList(), harness.ran)
+        then {
+            node().assert(isNotInteractive)
+            assertEquals(emptyList(), harness.ran)
+        }
     }
 
     @Test

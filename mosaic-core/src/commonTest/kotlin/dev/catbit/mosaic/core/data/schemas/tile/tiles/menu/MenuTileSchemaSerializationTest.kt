@@ -44,10 +44,10 @@ class MenuTileSchemaSerializationTest {
     @Test
     fun anUntouchedMenuEncodesNoneOfTheNewKeys() = testCase {
         forEachCase(listOf("offsetX", "offsetY", "focusable", "dismissOnBackPress", "dismissOnClickOutside", "shape", "containerColor", "tonalElevation", "shadowElevation", "border", "colors", "contentPadding", "enabled")
-            ) { case ->
-            val result = whenever { enc(menu(false)).contains("\"$case\"") }
+            ) { key ->
+            val result = whenever { enc(menu(false)).contains("\"$key\"") }
 
-            then { assertFalse(result, case) }
+            then { assertFalse(result, key) }
         }
     }
 

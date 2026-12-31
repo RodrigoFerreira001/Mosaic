@@ -26,67 +26,83 @@ class ChangeScreenStateEventTest {
 
     @Test
     fun successWithDataDisplaysItsTilesDrawerAndEventsAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        harness.run(
-            change(State.Success(State.Success.ScreenData(persistentListOf(checkbox("a"), checkbox("b")), persistentListOf(checkbox("drawer")), persistentListOf(shown)))),
-            data = "ignored"
-        )
+        val root = whenever {
+            harness.run(
+                change(State.Success(State.Success.ScreenData(persistentListOf(checkbox("a"), checkbox("b")), persistentListOf(checkbox("drawer")), persistentListOf(shown)))),
+                data = "ignored"
+            )
+            harness.screen.root
+        }
 
-        val root = harness.screen.root
-        assertEquals(ScreenTileSchema.State.DISPLAYING, root.state)
-        assertEquals(listOf("a", "b"), root.tiles.map { it.id })
-        assertEquals(listOf("drawer"), root.navigationDrawerTiles?.map { it.id })
-        assertEquals(listOf("shown"), root.events?.map { it.id })
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertEquals(ScreenTileSchema.State.DISPLAYING, root.state)
+            assertEquals(listOf("a", "b"), root.tiles.map { it.id })
+            assertEquals(listOf("drawer"), root.navigationDrawerTiles?.map { it.id })
+            assertEquals(listOf("shown"), root.events?.map { it.id })
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun successWithoutDataDisplaysTheScreenModelItReceived() = eventTest { harness ->
-        harness.run(change(State.Success(null)), data = ScreenModel(persistentListOf(checkbox("fetched")), null, null))
+        whenever { harness.run(change(State.Success(null)), data = ScreenModel(persistentListOf(checkbox("fetched")), null, null)) }
 
-        assertEquals(ScreenTileSchema.State.DISPLAYING, harness.screen.root.state)
-        assertEquals(listOf("fetched"), harness.screen.root.tiles.map { it.id })
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals(ScreenTileSchema.State.DISPLAYING, harness.screen.root.state)
+            assertEquals(listOf("fetched"), harness.screen.root.tiles.map { it.id })
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun successWithoutDataNorAScreenModelFailsWithoutDataLogsAndLeavesTheScreen() = eventTest { harness ->
-        harness.run(change(State.Success(null)), data = mapOf("tiles" to emptyList<Any>()))
+        whenever { harness.run(change(State.Success(null)), data = mapOf("tiles" to emptyList<Any>())) }
 
-        assertEquals(ScreenTileSchema.State.INITIAL, harness.screen.root.state)
-        assertEquals(listOf("group"), harness.screen.root.tiles.map { it.id })
-        assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received)
-        harness.screen.logger.errors.single().let { assertTrue(it.startsWith("ChangeScreenStateEventRunner") && "ChangeScreenState needs a valid ScreenModel" in it, it) }
+        then {
+            assertEquals(ScreenTileSchema.State.INITIAL, harness.screen.root.state)
+            assertEquals(listOf("group"), harness.screen.root.tiles.map { it.id })
+            assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received)
+            harness.screen.logger.errors.single().let { assertTrue(it.startsWith("ChangeScreenStateEventRunner") && "ChangeScreenState needs a valid ScreenModel" in it, it) }
+        }
     }
 
     @Test
     fun failureAndInitialShowTheScreensFailureAndInitialTiles() = eventTest { harness ->
-        harness.run(change(State.Failure))
-        assertEquals(ScreenTileSchema.State.FAILURE, harness.screen.root.state)
-        assertEquals(listOf("failed"), harness.screen.root.tiles.map { it.id })
+        given {
+            harness.run(change(State.Failure))
+            assertEquals(ScreenTileSchema.State.FAILURE, harness.screen.root.state)
+            assertEquals(listOf("failed"), harness.screen.root.tiles.map { it.id })
+        }
 
-        harness.run(change(State.Initial))
-        assertEquals(ScreenTileSchema.State.INITIAL, harness.screen.root.state)
-        assertEquals(listOf("group"), harness.screen.root.tiles.map { it.id })
-        assertEquals(List(2) { "onSuccess" }, harness.ran)
+        whenever { harness.run(change(State.Initial)) }
+
+        then {
+            assertEquals(ScreenTileSchema.State.INITIAL, harness.screen.root.state)
+            assertEquals(listOf("group"), harness.screen.root.tiles.map { it.id })
+            assertEquals(List(2) { "onSuccess" }, harness.ran)
+        }
     }
 
     @Test
     fun theSameStateAgainRebuildsTheTilesFromScratch() = eventTest { harness ->
-        harness.run(addTilesEvent("add", "group", checkbox("added")))
-        assertEquals(listOf("added"), harness.screen.childIds("group"))
+        given {
+            harness.run(addTilesEvent("add", "group", checkbox("added")))
+            assertEquals(listOf("added"), harness.screen.childIds("group"))
+        }
 
-        harness.run(change(State.Initial))
+        whenever { harness.run(change(State.Initial)) }
 
-        assertEquals(emptyList(), harness.screen.childIds("group"))
+        then { assertEquals(emptyList(), harness.screen.childIds("group")) }
     }
 
     @Test
     fun childEventsRunAfterTheStateIsApplied() = eventTest { harness ->
-        val seen = mutableListOf<ScreenTileSchema.State>()
-        harness.scripts["onSuccess"] = { seen += harness.screen.root.state }
+        val seen = given { mutableListOf<ScreenTileSchema.State>() }
 
-        harness.run(change(State.Failure))
+        given { harness.scripts["onSuccess"] = { seen += harness.screen.root.state } }
 
-        assertEquals(listOf(ScreenTileSchema.State.FAILURE), seen)
+        whenever { harness.run(change(State.Failure)) }
+
+        then { assertEquals(listOf(ScreenTileSchema.State.FAILURE), seen) }
     }
 }

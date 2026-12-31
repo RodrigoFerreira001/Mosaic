@@ -6,6 +6,7 @@ import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.fixedStyle
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.tileScreenTest
@@ -42,15 +43,18 @@ class ColumnTileTest : PlatformUiTest() {
     @Test
     fun itIsAContainer() = tileScreenTest {
         isAContainer { column(it) }
+
         isAContainer { column(it).copy(scrollable = true) }
     }
 
     @Test
-    fun itFiltersItsChildren() = tileScreenTest { filtersItsChildren { term, tiles -> column(Base(tiles), filter = term) } }
+    fun itFiltersItsChildren() = tileScreenTest {
+        filtersItsChildren { term, tiles -> column(Base(tiles), filter = term) }
+    }
 
     @Test
     fun theArrangementSharesTheFreeHeight() = tileScreenTest {
-        mapOf(
+        forEachCase(mapOf(
             ArrangementSchema.Vertical.Top to listOf("0,0", "0,20"),
             ArrangementSchema.Vertical.Bottom to listOf("0,60", "0,80"),
             ArrangementSchema.HorizontalOrVertical.Center to listOf("0,30", "0,50"),
@@ -60,113 +64,240 @@ class ColumnTileTest : PlatformUiTest() {
             ArrangementSchema.Vertical.SpacedBy(10, AlignmentSchema.Vertical.Top) to listOf("0,0", "0,30"),
             ArrangementSchema.Vertical.SpacedBy(10, AlignmentSchema.Vertical.Center) to listOf("0,25", "0,55"),
             ArrangementSchema.Vertical.SpacedBy(10, AlignmentSchema.Vertical.Bottom) to listOf("0,50", "0,80")
-        ).forEach { (arrangement, expected) ->
-            show(column(twoSquares, arrangement))
-            assertEquals(expected, starts(2), "$arrangement")
+        )) { (arrangement, expected) ->
+            whenever { show(column(twoSquares, arrangement)) }
+
+            then { assertEquals(expected, starts(2), "$arrangement") }
         }
     }
 
     @Test
     fun theAlignmentPlacesTheChildrenAcrossUnlessOnePlacesItself() = tileScreenTest {
-        mapOf(
-            AlignmentSchema.Horizontal.Start to "0,0",
-            AlignmentSchema.Horizontal.Center to "40,0",
-            AlignmentSchema.Horizontal.End to "80,0"
-        ).forEach { (alignment, expected) ->
-            show(column(twoSquares, alignment = alignment))
-            assertEquals(expected, starts(1).single(), "$alignment")
+        val table = given {
+            mapOf(
+                AlignmentSchema.Horizontal.Start to "0,0",
+                AlignmentSchema.Horizontal.Center to "40,0",
+                AlignmentSchema.Horizontal.End to "80,0"
+            )
         }
 
-        val own = block("i0", 20, 20, style = fixedStyle(20, 20).copy(align = AlignmentSchema.Horizontal.End))
-        show(column(Base(listOf(own, square("i1", 20)))))
-        assertEquals(listOf("80,0", "0,20"), starts(2))
+        forEachCase(table) { (alignment, expected) ->
+            whenever { show(column(twoSquares, alignment = alignment)) }
+
+            then { assertEquals(expected, starts(1).single()) }
+        }
+
+        case("a child that places itself") {
+            val own = given { block("i0", 20, 20, style = fixedStyle(20, 20).copy(align = AlignmentSchema.Horizontal.End)) }
+
+            whenever { show(column(Base(listOf(own, square("i1", 20))))) }
+
+            then { assertEquals(listOf("80,0", "0,20"), starts(2)) }
+        }
     }
 
     @Test
     fun aChildCannotPlaceItselfTheWayAnotherParentAllows() = tileScreenTest {
-        listOf(AlignmentSchema.Vertical.Bottom, AlignmentSchema.TwoDimensional.BottomEnd).forEach { align ->
-            show(column(Base(listOf(block("i0", 20, 20, style = fixedStyle(20, 20).copy(align = align, matchParentSize = true))))))
-            assertEquals("0,0 20x20", place("i0"), "$align")
+        forEachCase(listOf(AlignmentSchema.Vertical.Bottom, AlignmentSchema.TwoDimensional.BottomEnd)) { align ->
+            whenever { show(column(Base(listOf(block("i0", 20, 20, style = fixedStyle(20, 20).copy(align = align, matchParentSize = true)))))) }
+
+            then { assertEquals("0,0 20x20", place("i0"), "$align") }
         }
     }
 
     @Test
     fun weightsShareTheHeightTheOthersLeave() = tileScreenTest {
-        fun weighted(id: String, weight: Float) = block(id, 0, 0, style = sized(SizeSchema.Behavior.Horizontal.Fixed(10), SizeSchema.Behavior.Vertical.Weight(weight)))
-        show(column(Base(listOf(square("i0", 20), weighted("i1", 1f), weighted("i2", 3f)))))
-        assertEquals(listOf("0,0 20x20", "0,20 10x20", "0,40 10x60"), List(3) { place("i$it") })
+        fun TileScreen.weighted(id: String, weight: Float) = block(id, 0, 0, style = sized(SizeSchema.Behavior.Horizontal.Fixed(10), SizeSchema.Behavior.Vertical.Weight(weight)))
+
+        whenever { show(column(Base(listOf(square("i0", 20), weighted("i1", 1f), weighted("i2", 3f))))) }
+
+        then { assertEquals(listOf("0,0 20x20", "0,20 10x20", "0,40 10x60"), List(3) { place("i$it") }) }
     }
 
     @Test
     fun itDoesNotScrollUnlessTold() = tileScreenTest {
-        val events = listOf(listener("bottom", EventTriggers.onScrolled(ScrollDirection.Bottom)), listener("top", EventTriggers.onScrolled(ScrollDirection.Top)))
-        show(column(Base(squares(6), events)))
-        node().performTouchInput { swipeUp() }
-        waitForIdle()
-        assertEquals("0,0", starts(1).single())
-        assertEquals(emptyList(), harness.ran)
+        val events = given {
+            listOf(listener("bottom", EventTriggers.onScrolled(ScrollDirection.Bottom)), listener("top", EventTriggers.onScrolled(ScrollDirection.Top)))
+        }
 
-        update("scrollable" to true)
-        node().performTouchInput { swipeUp() }
-        waitForIdle()
-        assertTrue(0 !in visibleSquares(6), "a swipe scrolls it: ${visibleSquares(6)}")
-        assertEquals<List<Pair<String, Any?>>>(listOf("bottom" to null), harness.received)
+        given { show(column(Base(squares(6), events))) }
 
-        node().performTouchInput { swipeDown() }
-        waitForIdle()
-        assertEquals("0,0", starts(1).single())
-        assertEquals(listOf("bottom", "top"), harness.ran)
+        whenever {
+            node().performTouchInput { swipeUp() }
+            waitForIdle()
+        }
+
+        then {
+            assertEquals("0,0", starts(1).single())
+            assertEquals(emptyList(), harness.ran)
+        }
+    }
+
+    @Test
+    fun onceToldItScrollsAndTellsTheDirection() = tileScreenTest {
+        val events = given {
+            listOf(listener("bottom", EventTriggers.onScrolled(ScrollDirection.Bottom)), listener("top", EventTriggers.onScrolled(ScrollDirection.Top)))
+        }
+
+        given {
+            show(column(Base(squares(6), events)))
+            node().performTouchInput { swipeUp() }
+            waitForIdle()
+        }
+
+        whenever {
+            update("scrollable" to true)
+            node().performTouchInput { swipeUp() }
+            waitForIdle()
+        }
+
+        then {
+            assertTrue(0 !in visibleSquares(6), "a swipe scrolls it: ${visibleSquares(6)}")
+            assertEquals<List<Pair<String, Any?>>>(listOf("bottom" to null), harness.received)
+        }
+    }
+
+    @Test
+    fun scrollingBackTellsTheOtherDirection() = tileScreenTest {
+        val events = given {
+            listOf(listener("bottom", EventTriggers.onScrolled(ScrollDirection.Bottom)), listener("top", EventTriggers.onScrolled(ScrollDirection.Top)))
+        }
+
+        given {
+            show(column(Base(squares(6), events)))
+            node().performTouchInput { swipeUp() }
+            waitForIdle()
+            update("scrollable" to true)
+            node().performTouchInput { swipeUp() }
+            waitForIdle()
+        }
+
+        whenever {
+            node().performTouchInput { swipeDown() }
+            waitForIdle()
+        }
+
+        then {
+            assertEquals("0,0", starts(1).single())
+            assertEquals(listOf("bottom", "top"), harness.ran)
+        }
     }
 
     @Test
     fun aCommandToOneThatDoesNotScrollMovesNothingAndTellsNothing() = tileScreenTest {
-        val events = ScrollDirection.entries.map { listener("$it", EventTriggers.onScrolled(it)) }
-        show(column(Base(squares(6), events)))
-        run(scroll(ScrollColumnTileEventSchema.Where.Bottom))
-        assertEquals("0,0", starts(1).single())
-        assertEquals(emptyList(), harness.ran)
-        update("scrollable" to true)
-        assertEquals("0,0", starts(1).single(), "it starts at its first child when it becomes scrollable")
+        val events = given { ScrollDirection.entries.map { listener("$it", EventTriggers.onScrolled(it)) } }
+
+        given {
+            show(column(Base(squares(6), events)))
+            run(scroll(ScrollColumnTileEventSchema.Where.Bottom))
+            assertEquals("0,0", starts(1).single())
+            assertEquals(emptyList(), harness.ran)
+        }
+
+        whenever { update("scrollable" to true) }
+
+        then { assertEquals("0,0", starts(1).single(), "it starts at its first child when it becomes scrollable") }
     }
 
     @Test
-    fun eachChangeOfDirectionIsToldOnceHoweverItScrolls() = tileScreenTest {
-        val events = ScrollDirection.entries.map { listener("$it", EventTriggers.onScrolled(it)) }
-        show(column(Base(squares(6), events)).copy(scrollable = true))
-        run(scroll(ScrollColumnTileEventSchema.Where.To(50)), scroll(ScrollColumnTileEventSchema.Where.To(100), smoothly = true))
-        node().performTouchInput { swipeUp() }
-        waitForIdle()
-        assertEquals(listOf("Bottom"), harness.ran, "three movements the same way")
-        run(scroll(ScrollColumnTileEventSchema.Where.Bottom))
-        assertEquals(listOf("Bottom"), harness.ran, "a command to where it already is")
-        run(scroll(ScrollColumnTileEventSchema.Where.To(100)), scroll(ScrollColumnTileEventSchema.Where.Top, smoothly = true))
-        assertEquals(listOf("Bottom", "Top"), harness.ran)
-        run(scroll(ScrollColumnTileEventSchema.Where.To(1)))
-        assertEquals(listOf("Bottom", "Top", "Bottom"), harness.ran)
+    fun movementsTheSameWayAreToldOnce() = tileScreenTest {
+        val events = given { ScrollDirection.entries.map { listener("$it", EventTriggers.onScrolled(it)) } }
+
+        given { show(column(Base(squares(6), events)).copy(scrollable = true)) }
+
+        whenever {
+            run(scroll(ScrollColumnTileEventSchema.Where.To(50)), scroll(ScrollColumnTileEventSchema.Where.To(100), smoothly = true))
+            node().performTouchInput { swipeUp() }
+            waitForIdle()
+        }
+
+        then { assertEquals(listOf("Bottom"), harness.ran, "three movements the same way") }
+    }
+
+    @Test
+    fun aCommandToWhereItAlreadyIsTellsNothing() = tileScreenTest {
+        val events = given { ScrollDirection.entries.map { listener("$it", EventTriggers.onScrolled(it)) } }
+
+        given {
+            show(column(Base(squares(6), events)).copy(scrollable = true))
+            run(scroll(ScrollColumnTileEventSchema.Where.To(50)), scroll(ScrollColumnTileEventSchema.Where.To(100), smoothly = true))
+            node().performTouchInput { swipeUp() }
+            waitForIdle()
+        }
+
+        whenever { run(scroll(ScrollColumnTileEventSchema.Where.Bottom)) }
+
+        then { assertEquals(listOf("Bottom"), harness.ran, "a command to where it already is") }
+    }
+
+    @Test
+    fun aChangeOfDirectionIsTold() = tileScreenTest {
+        val events = given { ScrollDirection.entries.map { listener("$it", EventTriggers.onScrolled(it)) } }
+
+        given {
+            show(column(Base(squares(6), events)).copy(scrollable = true))
+            run(scroll(ScrollColumnTileEventSchema.Where.To(50)), scroll(ScrollColumnTileEventSchema.Where.To(100), smoothly = true))
+            node().performTouchInput { swipeUp() }
+            waitForIdle()
+            run(scroll(ScrollColumnTileEventSchema.Where.Bottom))
+        }
+
+        whenever { run(scroll(ScrollColumnTileEventSchema.Where.To(100)), scroll(ScrollColumnTileEventSchema.Where.Top, smoothly = true)) }
+
+        then { assertEquals(listOf("Bottom", "Top"), harness.ran) }
+    }
+
+    @Test
+    fun goingBackToTheFirstDirectionIsToldAgain() = tileScreenTest {
+        val events = given { ScrollDirection.entries.map { listener("$it", EventTriggers.onScrolled(it)) } }
+
+        given {
+            show(column(Base(squares(6), events)).copy(scrollable = true))
+            run(scroll(ScrollColumnTileEventSchema.Where.To(50)), scroll(ScrollColumnTileEventSchema.Where.To(100), smoothly = true))
+            node().performTouchInput { swipeUp() }
+            waitForIdle()
+            run(scroll(ScrollColumnTileEventSchema.Where.Bottom))
+            run(scroll(ScrollColumnTileEventSchema.Where.To(100)), scroll(ScrollColumnTileEventSchema.Where.Top, smoothly = true))
+        }
+
+        whenever { run(scroll(ScrollColumnTileEventSchema.Where.To(1))) }
+
+        then { assertEquals(listOf("Bottom", "Top", "Bottom"), harness.ran) }
     }
 
     @Test
     fun aCommandSentWithTheUpdateThatMakesItScrollableIsObeyed() = tileScreenTest {
-        show(column(Base(squares(6))))
-        run(
-            UpdateTilesEventSchema("update", EventTriggers.onClick(), null, persistentListOf(UpdateTilesEventSchema.Update(TILE, UpdateData.Inline(mapOf("scrollable" to true))))),
-            scroll(ScrollColumnTileEventSchema.Where.Bottom)
-        )
-        assertEquals("0,-200", starts(1).single())
+        given { show(column(Base(squares(6)))) }
+
+        whenever {
+            run(
+                UpdateTilesEventSchema("update", EventTriggers.onClick(), null, persistentListOf(UpdateTilesEventSchema.Update(TILE, UpdateData.Inline(mapOf("scrollable" to true))))),
+                scroll(ScrollColumnTileEventSchema.Where.Bottom)
+            )
+        }
+
+        then { assertEquals("0,-200", starts(1).single()) }
     }
 
     @Test
     fun aCommandScrollsItToAnEndOrToAnOffset() = tileScreenTest {
-        listOf(false, true).forEach { smoothly ->
-            show(column(Base(squares(6))).copy(scrollable = true))
-            run(scroll(ScrollColumnTileEventSchema.Where.Bottom, smoothly))
-            assertEquals("0,-200", starts(1).single(), "to the bottom, smoothly: $smoothly")
-            run(scroll(ScrollColumnTileEventSchema.Where.To(70), smoothly))
-            assertEquals("0,-70", starts(1).single(), "to 70, smoothly: $smoothly")
-            run(scroll(ScrollColumnTileEventSchema.Where.Top, smoothly))
-            assertEquals("0,0", starts(1).single(), "to the top, smoothly: $smoothly")
-            run(scroll(ScrollColumnTileEventSchema.Where.Bottom, smoothly, tile = "another"))
-            assertEquals("0,0", starts(1).single(), "a command to another tile")
+        forEachCase(listOf(false, true)) { smoothly ->
+            given { show(column(Base(squares(6))).copy(scrollable = true)) }
+
+            val commands = given {
+                listOf(
+                    scroll(ScrollColumnTileEventSchema.Where.Bottom, smoothly) to "0,-200",
+                    scroll(ScrollColumnTileEventSchema.Where.To(70), smoothly) to "0,-70",
+                    scroll(ScrollColumnTileEventSchema.Where.Top, smoothly) to "0,0",
+                    scroll(ScrollColumnTileEventSchema.Where.Bottom, smoothly, tile = "another") to "0,0"
+                )
+            }
+
+            forEachCase(commands) { (command, expected) ->
+                whenever { run(command) }
+
+                then { assertEquals(expected, starts(1).single()) }
+            }
         }
     }
 

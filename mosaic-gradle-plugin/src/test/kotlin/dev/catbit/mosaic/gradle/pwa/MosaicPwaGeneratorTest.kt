@@ -33,10 +33,12 @@ class MosaicPwaGeneratorTest {
         given {
             ImageIO.write(BufferedImage(512, 512, BufferedImage.TYPE_INT_ARGB), "png", icon)
             MosaicPwaGenerator.generate(distribution, icon, options("#111111"))
-            MosaicPwaGenerator.generate(distribution, icon, options("#222222"))
         }
 
-        val index = whenever { File(distribution, "index.html").readText() }
+        val index = whenever {
+            MosaicPwaGenerator.generate(distribution, icon, options("#222222"))
+            File(distribution, "index.html").readText()
+        }
 
         then {
             assertEquals(1, Regex("rel=\"manifest\"").findAll(index).count())

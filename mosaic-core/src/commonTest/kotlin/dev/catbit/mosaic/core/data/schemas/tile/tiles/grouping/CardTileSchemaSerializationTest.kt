@@ -15,7 +15,6 @@ import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -58,13 +57,9 @@ class CardTileSchemaSerializationTest {
 
     @Test
     fun anUntouchedCardEncodesNoneOfTheNewKeys() = testCase {
-        val json = given { encode(card()) }
+        val json = whenever { encode(card()) }
 
-        forEachCase(listOf("shape", "colors", "elevation", "border", "enabled")) { key ->
-            val result = whenever { json.contains("\"$key\"") }
-
-            then { assertFalse(result, "$key in $json") }
-        }
+        then { assertEquals(emptyList(), listOf("shape", "colors", "elevation", "border", "enabled").filter { "\"$it\"" in json }, json) }
     }
 
     @Test

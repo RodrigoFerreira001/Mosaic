@@ -30,42 +30,51 @@ class BroadcastToSystemEventTest {
 
     @Test
     fun inlinePublishesTheLiteralUnderTheIdAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(broadcast(BroadcastData.Inline(mapOf("k" to 1)), id = "cart"), data = "ignored")
+        whenever { harness.run(broadcast(BroadcastData.Inline(mapOf("k" to 1)), id = "cart"), data = "ignored") }
 
-        assertEquals(listOf(SystemBroadcastData("cart", mapOf("k" to 1))), heard)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertEquals(listOf(SystemBroadcastData("cart", mapOf("k" to 1))), heard)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun incomingPublishesTheIncomingData() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(broadcast(BroadcastData.Incoming), data = listOf(1, 2))
+        whenever { harness.run(broadcast(BroadcastData.Incoming), data = listOf(1, 2)) }
 
-        assertEquals(listOf(SystemBroadcastData("channel", listOf(1, 2))), heard)
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals(listOf(SystemBroadcastData("channel", listOf(1, 2))), heard)
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun incomingWithoutIncomingDataPublishesNothingAndOnFailureFiresWithoutData() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(broadcast(BroadcastData.Incoming))
+        whenever { harness.run(broadcast(BroadcastData.Incoming)) }
 
-        assertEquals(emptyList(), heard)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received)
+        then {
+            assertEquals(emptyList(), heard)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received)
+        }
     }
 
     @Test
     fun theChannelDoesNotReplayToALaterReceiver() = eventTest { harness ->
-        harness.run(broadcast(BroadcastData.Inline("early")))
-        val heard = listen(harness)
+        given { harness.run(broadcast(BroadcastData.Inline("early"))) }
 
-        harness.run(broadcast(BroadcastData.Inline("late")))
+        val heard = given { listen(harness) }
 
-        assertEquals(listOf(SystemBroadcastData("channel", "late")), heard)
-        assertEquals(List(2) { "onSuccess" }, harness.ran)
+        whenever { harness.run(broadcast(BroadcastData.Inline("late"))) }
+
+        then {
+            assertEquals(listOf(SystemBroadcastData("channel", "late")), heard)
+            assertEquals(List(2) { "onSuccess" }, harness.ran)
+        }
     }
 }

@@ -1,6 +1,5 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.popup
 
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -47,28 +46,36 @@ class PopupFocusTest : PlatformUiTest() {
 
     @Test
     fun goingBackReachesOnlyAFocusableOne() = tileScreenTest {
-        show(popup(focusable = false))
-        goBack()
-        assertTrue(isOpen())
+        given {
+            show(popup(focusable = false))
+            goBack()
+            assertTrue(isOpen())
+            show(popup(focusable = true))
+        }
 
-        show(popup(focusable = true))
-        goBack()
-        assertFalse(isOpen())
+        whenever { goBack() }
+
+        then { assertFalse(isOpen()) }
     }
 
     @Test
     fun aTapOnTheAnchorClosesAFocusableOneAndReopensOneThatIsNot() = tileScreenTest {
-        suspend fun tapTheAnchorOf(popup: PopupTileSchema) {
+        suspend fun TileScreen.tapTheAnchorOf(popup: PopupTileSchema) {
             show(popup)
             tapOutsidePopup(node("anchor").fetchSemanticsNode().boundsInRoot.center)
         }
 
-        tapTheAnchorOf(popup(focusable = true))
-        assertFalse(isOpen())
-        node("anchor").assertIsOff()
+        given {
+            tapTheAnchorOf(popup(focusable = true))
+            assertFalse(isOpen())
+            node("anchor").assertIsOff()
+        }
 
-        tapTheAnchorOf(popup(focusable = false))
-        assertTrue(isOpen())
-        node("anchor").assertIsOn()
+        whenever { tapTheAnchorOf(popup(focusable = false)) }
+
+        then {
+            assertTrue(isOpen())
+            node("anchor").assertIsOn()
+        }
     }
 }

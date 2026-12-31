@@ -17,18 +17,20 @@ class DisplayNavigationDrawerEventTest {
 
     @Test
     fun theCommandIsBroadcastToTheScreenAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(event, data = "ignored")
+        whenever { harness.run(event, data = "ignored") }
 
-        assertEquals<List<ScreenTilesBroadcastData>>(listOf(ScreenTileScreenTilesBroadcastData.DisplayNavigationDrawer()), heard)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertEquals<List<ScreenTilesBroadcastData>>(listOf(ScreenTileScreenTilesBroadcastData.DisplayNavigationDrawer()), heard)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun onSuccessFiresEvenWithNothingListening() = eventTest { harness ->
-        harness.run(event)
+        whenever { harness.run(event) }
 
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then { assertEquals(listOf("onSuccess"), harness.ran) }
     }
 }

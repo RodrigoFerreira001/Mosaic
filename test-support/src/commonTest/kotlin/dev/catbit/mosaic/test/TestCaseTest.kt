@@ -67,8 +67,8 @@ class TestCaseTest {
 
     @Test
     fun aFailureInATableTellsItsCase() = testCase {
-        val failure = whenever {
-            failureOf {
+        val table = given {
+            {
                 testCase {
                     forEachCase(listOf("a", "b")) { row ->
                         val shown = whenever { row }
@@ -77,6 +77,8 @@ class TestCaseTest {
                 }
             }
         }
+
+        val failure = whenever { failureOf { table() } }
 
         then { assertEquals(true, assertIs<AssertionError>(failure).message?.startsWith("Case b: wrong letter"), failure.message) }
     }

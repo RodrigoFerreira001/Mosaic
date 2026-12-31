@@ -24,6 +24,7 @@ import dev.catbit.mosaic.core.data.schemas.event.events.animation.ResumeAnimatio
 import dev.catbit.mosaic.core.data.schemas.event.events.animation.SeekAnimationEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.animation.StopAnimationEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.runBlocking
 import org.koin.dsl.koinApplication
@@ -69,67 +70,77 @@ class AnimationEventRunnersTest {
     private fun run(event: EventSchema) = runBlocking { manager().runEvent(event, data = null) }
 
     @Test
-    fun playBroadcastsItsParametersToTheTargetTile() {
-        run(PlayAnimationEventSchema("e", EventTriggers.onClick(), null, "spin", fromStart = false, reverse = true, speed = 2.5f))
+    fun playBroadcastsItsParametersToTheTargetTile() = testCase {
+        whenever { run(PlayAnimationEventSchema("e", EventTriggers.onClick(), null, "spin", fromStart = false, reverse = true, speed = 2.5f)) }
 
-        assertEquals(listOf<ScreenTilesBroadcastData>(AnimationScreenTilesBroadcastData.Play("spin", false, true, 2.5f)), broadcasts)
+        then { assertEquals(listOf<ScreenTilesBroadcastData>(AnimationScreenTilesBroadcastData.Play("spin", false, true, 2.5f)), broadcasts) }
     }
 
     @Test
-    fun playKeepsItsDefaults() {
-        run(PlayAnimationEventSchema("e", EventTriggers.onClick(), null, "spin"))
+    fun playKeepsItsDefaults() = testCase {
+        whenever { run(PlayAnimationEventSchema("e", EventTriggers.onClick(), null, "spin")) }
 
-        assertEquals(listOf<ScreenTilesBroadcastData>(AnimationScreenTilesBroadcastData.Play("spin", true, false, 1f)), broadcasts)
+        then { assertEquals(listOf<ScreenTilesBroadcastData>(AnimationScreenTilesBroadcastData.Play("spin", true, false, 1f)), broadcasts) }
     }
 
     @Test
-    fun pauseAndResumeBroadcastTheirCommands() {
-        run(PauseAnimationEventSchema("e", EventTriggers.onClick(), null, "spin"))
-        run(ResumeAnimationEventSchema("e", EventTriggers.onClick(), null, "spin"))
+    fun pauseAndResumeBroadcastTheirCommands() = testCase {
+        whenever {
+            run(PauseAnimationEventSchema("e", EventTriggers.onClick(), null, "spin"))
+            run(ResumeAnimationEventSchema("e", EventTriggers.onClick(), null, "spin"))
+        }
 
-        assertEquals(
-            listOf<ScreenTilesBroadcastData>(AnimationScreenTilesBroadcastData.Pause("spin"), AnimationScreenTilesBroadcastData.Resume("spin")),
-            broadcasts
-        )
+        then {
+            assertEquals(
+                listOf<ScreenTilesBroadcastData>(AnimationScreenTilesBroadcastData.Pause("spin"), AnimationScreenTilesBroadcastData.Resume("spin")),
+                broadcasts
+            )
+        }
     }
 
     @Test
-    fun stopBroadcastsTheResetFlag() {
-        run(StopAnimationEventSchema("e", EventTriggers.onClick(), null, "spin"))
-        run(StopAnimationEventSchema("e", EventTriggers.onClick(), null, "spin", reset = false))
+    fun stopBroadcastsTheResetFlag() = testCase {
+        whenever {
+            run(StopAnimationEventSchema("e", EventTriggers.onClick(), null, "spin"))
+            run(StopAnimationEventSchema("e", EventTriggers.onClick(), null, "spin", reset = false))
+        }
 
-        assertEquals(
-            listOf<ScreenTilesBroadcastData>(AnimationScreenTilesBroadcastData.Stop("spin", true), AnimationScreenTilesBroadcastData.Stop("spin", false)),
-            broadcasts
-        )
+        then {
+            assertEquals(
+                listOf<ScreenTilesBroadcastData>(AnimationScreenTilesBroadcastData.Stop("spin", true), AnimationScreenTilesBroadcastData.Stop("spin", false)),
+                broadcasts
+            )
+        }
     }
 
     @Test
-    fun seekBroadcastsTheFractionUnclamped() {
-        run(SeekAnimationEventSchema("e", EventTriggers.onClick(), null, "spin", fraction = 7f))
+    fun seekBroadcastsTheFractionUnclamped() = testCase {
+        whenever { run(SeekAnimationEventSchema("e", EventTriggers.onClick(), null, "spin", fraction = 7f)) }
 
-        assertEquals(listOf<ScreenTilesBroadcastData>(AnimationScreenTilesBroadcastData.Seek("spin", 7f)), broadcasts)
+        then { assertEquals(listOf<ScreenTilesBroadcastData>(AnimationScreenTilesBroadcastData.Seek("spin", 7f)), broadcasts) }
     }
 
     @Test
-    fun onlyTheChildrenOnSuccessRunAfterTheBroadcast() {
-        val onSuccess = PauseAnimationEventSchema("a", EventTriggers.onSuccess(), null, "after")
-        val onFailure = PauseAnimationEventSchema("b", EventTriggers.onFailure(), null, "never")
+    fun onlyTheChildrenOnSuccessRunAfterTheBroadcast() = testCase {
+        val onSuccess = given { PauseAnimationEventSchema("a", EventTriggers.onSuccess(), null, "after") }
+        val onFailure = given { PauseAnimationEventSchema("b", EventTriggers.onFailure(), null, "never") }
 
-        run(PlayAnimationEventSchema("e", EventTriggers.onClick(), persistentListOf(onSuccess, onFailure), "spin"))
+        whenever { run(PlayAnimationEventSchema("e", EventTriggers.onClick(), persistentListOf(onSuccess, onFailure), "spin")) }
 
-        assertEquals(
-            listOf<ScreenTilesBroadcastData>(AnimationScreenTilesBroadcastData.Play("spin", true, false, 1f), AnimationScreenTilesBroadcastData.Pause("after")),
-            broadcasts
-        )
+        then {
+            assertEquals(
+                listOf<ScreenTilesBroadcastData>(AnimationScreenTilesBroadcastData.Play("spin", true, false, 1f), AnimationScreenTilesBroadcastData.Pause("after")),
+                broadcasts
+            )
+        }
     }
 
     @Test
-    fun anUnknownTileIdIsStillBroadcastAndSucceeds() {
-        val child = PauseAnimationEventSchema("a", EventTriggers.onSuccess(), null, "child")
+    fun anUnknownTileIdIsStillBroadcastAndSucceeds() = testCase {
+        val child = given { PauseAnimationEventSchema("a", EventTriggers.onSuccess(), null, "child") }
 
-        run(StopAnimationEventSchema("e", EventTriggers.onClick(), persistentListOf(child), "does_not_exist"))
+        whenever { run(StopAnimationEventSchema("e", EventTriggers.onClick(), persistentListOf(child), "does_not_exist")) }
 
-        assertEquals(2, broadcasts.size)
+        then { assertEquals(2, broadcasts.size) }
     }
 }

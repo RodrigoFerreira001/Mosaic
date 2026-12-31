@@ -16,6 +16,7 @@ import dev.catbit.mosaic.client.test.support.blueColor
 import dev.catbit.mosaic.client.test.support.corner
 import dev.catbit.mosaic.client.test.support.fixedStyle
 import dev.catbit.mosaic.client.test.support.flipsAndTellsOnEachTap
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isDisabledForReal
 import dev.catbit.mosaic.client.test.support.isNotInteractive
 import dev.catbit.mosaic.client.test.support.listener
@@ -71,95 +72,128 @@ class SurfaceTileTest : PlatformUiTest() {
 
     @Test
     fun itFollowsTheBaseContractInEveryMode() = tileScreenTest {
-        modes().values.forEach { mode ->
+        forEachCase(modes().values) { mode ->
             followsTheBaseContract { mode.copy(visibility = it, color = red) }
         }
     }
 
     @Test
     fun itStacksItsChildrenLikeABox() = tileScreenTest {
-        val corner = block("i1", 20, 20, style = fixedStyle(20, 20).copy(align = AlignmentSchema.TwoDimensional.BottomEnd))
-        val match = block("i2", 0, 0, style = sized().copy(matchParentSize = true))
-        show(surface(Base(listOf(square("i0", 20), corner, match))))
-        assertEquals("0,0", starts(1).single())
-        assertEquals("0,0 100x100", place("i2"))
-        assertEquals("80,80", starts(2).last())
+        val corner = given { block("i1", 20, 20, style = fixedStyle(20, 20).copy(align = AlignmentSchema.TwoDimensional.BottomEnd)) }
+        val match = given { block("i2", 0, 0, style = sized().copy(matchParentSize = true)) }
+
+        whenever { show(surface(Base(listOf(square("i0", 20), corner, match)))) }
+
+        then {
+            assertEquals("0,0", starts(1).single())
+            assertEquals("0,0 100x100", place("i2"))
+            assertEquals("80,80", starts(2).last())
+        }
     }
 
     @Test
     fun everyModeIsDrawnTheSame() = tileScreenTest {
-        modes().forEach { (name, mode) ->
-            suspend fun drawn(tile: SurfaceTileSchema) = looks(tile)
-            with(drawn(mode.copy(tiles = persistentListOf(text("text", "x"))))) {
-                assertEquals(themeColor { surface }, at(50, 50), "$name: the default color")
-                assertEquals(themeColor { surface }, at(0, 0), "$name: a rectangle by default")
+        forEachCase(modes()) { (name, mode) ->
+            suspend fun TileScreen.drawn(tile: SurfaceTileSchema) = looks(tile)
+
+            given {
+                with(drawn(mode.copy(tiles = persistentListOf(text("text", "x"))))) {
+                    assertEquals(themeColor { surface }, at(50, 50), "$name: the default color")
+                    assertEquals(themeColor { surface }, at(0, 0), "$name: a rectangle by default")
+                }
+                assertEquals(themeColor { onSurface }, textLayout("text").layoutInput.style.color, "$name: the default content color")
+                with(drawn(mode.copy(color = ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY), shape = ShapeSchema.Circle, border = BorderStrokeSchema(red, 3), tiles = persistentListOf(text("text", "x"))))) {
+                    assertEquals(themeColor { primary }, at(50, 50), name)
+                    assertEquals(themeColor { background }, at(5, 5), "$name: outside of the circle")
+                    assertEquals(listOf(redColor, themeColor { primary }), listOf(1, 5).map { at(50, it) }, "$name: the border")
+                }
+                assertEquals(themeColor { onPrimary }, textLayout("text").layoutInput.style.color, "$name: the color that contrasts")
             }
-            assertEquals(themeColor { onSurface }, textLayout("text").layoutInput.style.color, "$name: the default content color")
 
-            with(drawn(mode.copy(color = ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY), shape = ShapeSchema.Circle, border = BorderStrokeSchema(red, 3), tiles = persistentListOf(text("text", "x"))))) {
-                assertEquals(themeColor { primary }, at(50, 50), name)
-                assertEquals(themeColor { background }, at(5, 5), "$name: outside of the circle")
-                assertEquals(listOf(redColor, themeColor { primary }), listOf(1, 5).map { at(50, it) }, "$name: the border")
+            whenever { drawn(mode.copy(contentColor = blue, tiles = persistentListOf(text("text", "x")))) }
+
+            then {
+                assertEquals(blueColor, textLayout("text").layoutInput.style.color, name)
+                assertNotEquals(themeColor { surface }, drawn(mode.copy(tonalElevation = ElevationSchema.Dp(12))).at(50, 50), "$name: tinted")
+                assertEquals(0, shadowOf(mode), "$name: flat by default")
+                assertTrue(shadowOf(mode.copy(shadowElevation = ElevationSchema.Dp(12))) > 0, "$name: raised")
             }
-            assertEquals(themeColor { onPrimary }, textLayout("text").layoutInput.style.color, "$name: the color that contrasts")
-
-            drawn(mode.copy(contentColor = blue, tiles = persistentListOf(text("text", "x"))))
-            assertEquals(blueColor, textLayout("text").layoutInput.style.color, name)
-
-            assertNotEquals(themeColor { surface }, drawn(mode.copy(tonalElevation = ElevationSchema.Dp(12))).at(50, 50), "$name: tinted")
-            assertEquals(0, shadowOf(mode), "$name: flat by default")
-            assertTrue(shadowOf(mode.copy(shadowElevation = ElevationSchema.Dp(12))) > 0, "$name: raised")
         }
     }
 
     @Test
     fun aPlainSurfaceFiresNothing() = tileScreenTest {
-        val events = everyEvent.filter { it.id != "click" }
-        assertEquals(emptyList(), tapped(surface(Base(emptyList(), events))))
-        node().performTouchInput { longClick() }
-        waitForIdle()
-        assertEquals(emptyList(), harness.ran)
-        node().assert(isNotInteractive)
+        val events = given { everyEvent.filter { it.id != "click" } }
+
+        given { assertEquals(emptyList(), tapped(surface(Base(emptyList(), events)))) }
+
+        whenever {
+            node().performTouchInput { longClick() }
+            waitForIdle()
+        }
+
+        then {
+            assertEquals(emptyList(), harness.ran)
+            node().assert(isNotInteractive)
+        }
     }
 
     @Test
     fun aClickableOrSelectableSurfaceFiresOnlyOnClick() = tileScreenTest {
-        val clickable = surface(Base(emptyList(), everyEvent))
-        assertEquals<List<Pair<String, Any?>>>(listOf("click" to null), tapped(clickable))
-        assertEquals<List<Pair<String, Any?>>>(listOf("click" to null), tapped(clickable.copy(selected = false)))
-        node().assertIsNotSelected()
-        update("selected" to true)
-        node().assertIsSelected()
-        assertEquals(emptyList(), tapped(surface().copy(selected = true)), "without events")
+        val clickable = given { surface(Base(emptyList(), everyEvent)) }
+
+        given {
+            assertEquals<List<Pair<String, Any?>>>(listOf("click" to null), tapped(clickable))
+            assertEquals<List<Pair<String, Any?>>>(listOf("click" to null), tapped(clickable.copy(selected = false)))
+            node().assertIsNotSelected()
+        }
+
+        whenever { update("selected" to true) }
+
+        then {
+            node().assertIsSelected()
+            assertEquals(emptyList(), tapped(surface().copy(selected = true)), "without events")
+        }
     }
 
     @Test
     fun aToggleableSurfaceFlipsItselfEvenIfItIsAlsoSelectable() = tileScreenTest {
-        listOf(null, true).forEach { selected ->
+        forEachCase(listOf(null, true)) { selected ->
             flipsAndTellsOnEachTap({ (it as SurfaceTileSchema).checked == true }) { surface(Base(emptyList(), it)).copy(checked = false, selected = selected) }
         }
     }
 
     @Test
     fun oneThatIsNotToggleableExposesNoValue() = tileScreenTest {
-        show(surface(Base(emptyList())).copy(selected = true))
-        val read = valuesReadBy("read")
-        run(listener("read", EventTriggers.onClick()))
-        assertEquals(listOf<Any?>(null), read)
+        given { show(surface(Base(emptyList())).copy(selected = true)) }
+
+        val read = given { valuesReadBy("read") }
+
+        whenever { run(listener("read", EventTriggers.onClick())) }
+
+        then { assertEquals(listOf<Any?>(null), read) }
     }
 
     @Test
     fun anEventOfTheTapDecidesWhetherItIsChecked() = tileScreenTest {
-        listOf(false to EventTriggers.onCheck(), true to EventTriggers.onUncheck()).forEach { (checked, trigger) ->
-            val back = UpdateTilesEventSchema("back", trigger, null, persistentListOf(Update(TILE, UpdateData.Inline(mapOf("checked" to checked)))))
-            assertEquals(listOf("changed"), tapped(surface(Base(emptyList(), listOf(back, listener("changed", EventTriggers.onCheckChanged())))).copy(checked = checked)).map { it.first })
-            assertEquals(checked, (harness.screen.find(TILE) as SurfaceTileSchema).checked)
+        forEachCase(mapOf(false to EventTriggers.onCheck(), true to EventTriggers.onUncheck())) { (checked, trigger) ->
+            val back = given { UpdateTilesEventSchema("back", trigger, null, persistentListOf(Update(TILE, UpdateData.Inline(mapOf("checked" to checked))))) }
+
+            val told = whenever { tapped(surface(Base(emptyList(), listOf(back, listener("changed", EventTriggers.onCheckChanged())))).copy(checked = checked)) }
+
+            then {
+                assertEquals(listOf("changed"), told.map { it.first })
+                assertEquals(checked, (harness.screen.find(TILE) as SurfaceTileSchema).checked)
+            }
         }
     }
 
     @Test
     fun aDisabledSurfaceIsAnnouncedAsSuchAndFiresNothing() = tileScreenTest {
-        (modes(everyEvent) - "plain").values.forEach { isDisabledForReal(it.copy(enabled = false)) }
-        node().assertIsOff()
+        forEachCase((modes(everyEvent) - "plain").values) { listeners ->
+            isDisabledForReal(listeners.copy(enabled = false))
+        }
+
+        then { node().assertIsOff() }
     }
 }

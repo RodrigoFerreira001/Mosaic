@@ -136,11 +136,15 @@ class InteractionTest {
 
     @Test
     fun `scrolling brings a tile below the fold into view`() = mosaicTestCase(longServer()) {
-        whenever { start() }
+        given {
+            start()
+            tile("row_79").assertExists().assertHidden()
+        }
+
+        whenever { tile("row_79").scrollTo() }
 
         then {
-            tile("row_79").assertExists().assertHidden()
-            tile("row_79").scrollTo().assertVisible()
+            tile("row_79").assertVisible()
             tile("row_0").assertHidden()
         }
     }

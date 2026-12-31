@@ -2,6 +2,8 @@
 
 package dev.catbit.mosaic.client.data.data_sources.database
 
+import dev.catbit.mosaic.test.TestCase
+import dev.catbit.mosaic.test.testCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.w3c.dom.MessageEvent
@@ -67,10 +69,10 @@ private class WorkerClient {
 
 class SqliteWasmWorkerTest {
 
-    private fun test(block: suspend WorkerClient.() -> Unit) = runTest {
+    private fun test(block: suspend TestCase<WorkerClient>.() -> Unit) = runTest {
         val client = WorkerClient()
         try {
-            client.block()
+            testCase(client) { block() }
         } finally {
             client.terminate()
         }
@@ -78,36 +80,46 @@ class SqliteWasmWorkerTest {
 
     @Test
     fun theFirstDatabaseIsClosed() = test {
-        val databaseId = open()
-        assertEquals(0, databaseId)
+        val databaseId = given { open() }
 
-        tell { closeDatabaseRequest(it, databaseId) }
+        given {
+            assertEquals(0, databaseId)
+            tell { closeDatabaseRequest(it, databaseId) }
+        }
 
-        val afterClose = ask { prepareRequest(it, databaseId, "SELECT 1") }
-        assertEquals("Invalid database ID: 0", errorOf(afterClose))
+        val afterClose = whenever { ask { prepareRequest(it, databaseId, "SELECT 1") } }
+
+        then { assertEquals("Invalid database ID: 0", errorOf(afterClose)) }
     }
 
     @Test
     fun theFirstStatementIsClosed() = test {
-        val databaseId = open()
-        val statementId = dataField(ask { prepareRequest(it, databaseId, "SELECT 1") }, "statementId")
-        assertEquals(0, statementId)
+        val databaseId = given { open() }
+        val statementId = given { dataField(ask { prepareRequest(it, databaseId, "SELECT 1") }, "statementId") }
 
-        tell { closeStatementRequest(it, statementId) }
+        given {
+            assertEquals(0, statementId)
+            tell { closeStatementRequest(it, statementId) }
+        }
 
-        val afterClose = ask { stepRequest(it, statementId) }
-        assertEquals("Invalid statement ID: 0", errorOf(afterClose))
+        val afterClose = whenever { ask { stepRequest(it, statementId) } }
+
+        then { assertEquals("Invalid statement ID: 0", errorOf(afterClose)) }
     }
 
     @Test
     fun laterIdsAreClosedToo() = test {
-        open()
-        val databaseId = open()
-        assertEquals(1, databaseId)
+        given { open() }
 
-        tell { closeDatabaseRequest(it, databaseId) }
+        val databaseId = given { open() }
 
-        val afterClose = ask { prepareRequest(it, databaseId, "SELECT 1") }
-        assertEquals("Invalid database ID: 1", errorOf(afterClose))
+        given {
+            assertEquals(1, databaseId)
+            tell { closeDatabaseRequest(it, databaseId) }
+        }
+
+        val afterClose = whenever { ask { prepareRequest(it, databaseId, "SELECT 1") } }
+
+        then { assertEquals("Invalid database ID: 1", errorOf(afterClose)) }
     }
 }

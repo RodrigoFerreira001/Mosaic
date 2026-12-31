@@ -11,6 +11,7 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.screen.Event
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.extensions.toAny
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -21,7 +22,9 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.serialization.SerializationException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EventRunnerDataProcessorTest {
@@ -61,40 +64,50 @@ class EventRunnerDataProcessorTest {
     }
 
     @Test
-    fun oneSerializedEventRuns() {
-        process { addTilesEvent("add", "group", checkbox("a")).asData() }
+    fun oneSerializedEventRuns() = testCase {
+        whenever { process { addTilesEvent("add", "group", checkbox("a")).asData() } }
 
-        assertTrue(results.single().isSuccess)
-        assertEquals(listOf("a"), screen.childIds("group"))
+        then {
+            assertTrue(results.single().isSuccess)
+            assertEquals(listOf("a"), screen.childIds("group"))
+        }
     }
 
     @Test
-    fun everyEventOfAListRunsInOrderAndOtherEntriesAreSkipped() {
-        process {
-            listOf(
-                addTilesEvent("first", "group", checkbox("a")).asData(),
-                "not an event",
-                addTilesEvent("second", "group", checkbox("b")).asData()
-            )
+    fun everyEventOfAListRunsInOrderAndOtherEntriesAreSkipped() = testCase {
+        whenever {
+            process {
+                listOf(
+                    addTilesEvent("first", "group", checkbox("a")).asData(),
+                    "not an event",
+                    addTilesEvent("second", "group", checkbox("b")).asData()
+                )
+            }
         }
 
-        assertTrue(results.single().isSuccess)
-        assertEquals(listOf("a", "b"), screen.childIds("group"))
+        then {
+            assertTrue(results.single().isSuccess)
+            assertEquals(listOf("a", "b"), screen.childIds("group"))
+        }
     }
 
     @Test
-    fun aValueThatIsNotAnObjectOrAListDoesNothing() {
-        process { "just text" }
+    fun aValueThatIsNotAnObjectOrAListDoesNothing() = testCase {
+        whenever { process { "just text" } }
 
-        assertTrue(results.single().isSuccess)
-        assertEquals(emptyList(), screen.childIds("group"))
+        then {
+            assertTrue(results.single().isSuccess)
+            assertEquals(emptyList(), screen.childIds("group"))
+        }
     }
 
     @Test
-    fun anObjectThatIsNotAnEventFails() {
-        process { mapOf("type" to "NoSuchEvent", "id" to "x") }
+    fun anObjectThatIsNotAnEventFails() = testCase {
+        whenever { process { mapOf("type" to "NoSuchEvent", "id" to "x") } }
 
-        assertTrue(results.single().isFailure)
-        assertEquals(emptyList(), screen.childIds("group"))
+        then {
+            assertIs<SerializationException>(results.single().exceptionOrNull())
+            assertEquals(emptyList(), screen.childIds("group"))
+        }
     }
 }

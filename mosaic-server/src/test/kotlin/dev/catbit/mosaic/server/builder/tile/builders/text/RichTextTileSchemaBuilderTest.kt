@@ -50,7 +50,7 @@ class RichTextTileSchemaBuilderTest {
 
     @Test
     fun everyShortcutRecordsItsStyle() = testCase {
-        val tile = given {
+        val tile = whenever {
             build {
                 RichText {
                     italic("a")
@@ -66,9 +66,8 @@ class RichTextTileSchemaBuilderTest {
             }
         }
 
-        val styles = whenever { tile.spans!!.map { (it as TextSpan.Style).style } }
-
         then {
+            val styles = tile.spans!!.map { (it as TextSpan.Style).style }
             assertEquals(italicFontStyle(), styles[0].fontStyle)
             assertEquals(underlineTextDecoration(), styles[1].textDecoration)
             assertEquals(lineThroughTextDecoration(), styles[2].textDecoration)
@@ -84,7 +83,7 @@ class RichTextTileSchemaBuilderTest {
 
     @Test
     fun aBlockCanHoldOtherPiecesAndTheOuterSpanComesFirst() = testCase {
-        val tile = given {
+        val tile = whenever {
             build {
                 RichText {
                     styled(spanStyle(color = color(themeColorPrimary()))) {
@@ -95,9 +94,8 @@ class RichTextTileSchemaBuilderTest {
             }
         }
 
-        val spans = whenever { tile.spans!!.toList() }
-
         then {
+            val spans = tile.spans!!.toList()
             assertEquals("one two", tile.text)
             assertEquals(TextSpan.Style(0, 7, spanStyle(color = color(themeColorPrimary()))), spans[0])
             assertEquals(TextSpan.Style(4, 7, spanStyle(fontWeight = boldFontWeight())), spans[1])

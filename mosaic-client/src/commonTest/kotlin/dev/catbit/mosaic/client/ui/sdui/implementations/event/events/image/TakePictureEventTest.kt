@@ -12,6 +12,7 @@ import dev.catbit.mosaic.core.data.schemas.event.events.image.ImageResizeOptions
 import dev.catbit.mosaic.core.data.schemas.event.events.image.TakePictureEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.image.TakePictureEventSchema.OutputType
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.test.TestCase
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.CompletableDeferred
@@ -23,6 +24,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.test.Test
+import kotlinx.coroutines.test.TestScope
 
 class TakePictureEventTest : PlatformUiTest() {
 
@@ -38,7 +40,7 @@ class TakePictureEventTest : PlatformUiTest() {
         compression, resize, outputType
     )
 
-    private fun withCamera(shoot: suspend () -> ByteArray?, block: suspend (EventHarness) -> Unit) = eventTest(
+    private fun withCamera(shoot: suspend () -> ByteArray?, block: suspend TestCase<TestScope>.(EventHarness) -> Unit) = eventTest(
         additionalModule = module {
             single<CameraManager> {
                 object : CameraManager {
@@ -59,71 +61,86 @@ class TakePictureEventTest : PlatformUiTest() {
 
     @Test
     fun withoutCompressionTheOriginalBytesComeUntouchedAndResizeHasNoEffect() = withCamera({ photo }) { harness ->
-        assertContentEquals(photo, harness.pictureOf(take()))
-        assertContentEquals(photo, harness.pictureOf(take(resize = ImageResizeOptions(maxLongEdgePx = 30))))
-        assertEquals(listOf("onSuccess"), harness.ran)
+        forEachCase(listOf(take(), take(resize = ImageResizeOptions(maxLongEdgePx = 30)))) { event ->
+            val picture = whenever { harness.pictureOf(event) }
+
+            then {
+                assertContentEquals(photo, picture)
+                assertEquals(listOf("onSuccess"), harness.ran)
+            }
+        }
     }
 
     @Test
     fun base64EncodesThePicture() = withCamera({ photo }) { harness ->
-        harness.runToEnd(take(OutputType.Base64))
+        whenever { harness.runToEnd(take(OutputType.Base64)) }
 
-        assertContentEquals(photo, Base64.decode(assertIs<String>(harness.dataOf("onSuccess"))))
+        then { assertContentEquals(photo, Base64.decode(assertIs<String>(harness.dataOf("onSuccess")))) }
     }
 
     @Test
     fun aLowerQualityGivesASmallerPictureOfTheSameSize() = withCamera({ photo }) { harness ->
-        val high = harness.pictureOf(take(compression = CompressionScheme.ByQuality(90f)))
-        val low = harness.pictureOf(take(compression = CompressionScheme.ByQuality(10f)))
+        val high = given { harness.pictureOf(take(compression = CompressionScheme.ByQuality(90f))) }
 
-        assertTrue(low.size < high.size && high.size < photo.size, "${low.size} < ${high.size} < ${photo.size}")
-        assertEquals(listOf(120 to 60, 120 to 60), listOf(sizeOf(high), sizeOf(low)))
+        val low = whenever { harness.pictureOf(take(compression = CompressionScheme.ByQuality(10f))) }
+
+        then {
+            assertTrue(low.size < high.size && high.size < photo.size, "${low.size} < ${high.size} < ${photo.size}")
+            assertEquals(listOf(120 to 60, 120 to 60), listOf(sizeOf(high), sizeOf(low)))
+        }
     }
 
     @Test
     fun aTargetSizeGivesAPictureThatFitsInIt() = withCamera({ photo }) { harness ->
-        val picture = harness.pictureOf(take(compression = CompressionScheme.ByTargetSize(5)))
+        val picture = whenever { harness.pictureOf(take(compression = CompressionScheme.ByTargetSize(5))) }
 
-        assertTrue(picture.size in 1..5 * 1024, "${picture.size}")
+        then { assertTrue(picture.size in 1..5 * 1024, "${picture.size}") }
     }
 
     @Test
     fun resizeIsAppliedWithTheCompression() = withCamera({ photo }) { harness ->
-        val capped = harness.pictureOf(take(compression = CompressionScheme.ByQuality(80f), resize = ImageResizeOptions(maxLongEdgePx = 60)))
-        val enlarged = harness.pictureOf(
-            take(compression = CompressionScheme.ByQuality(80f), resize = ImageResizeOptions(maxLongEdgePx = 240, downscaleOnly = false))
-        )
+        val capped = given { harness.pictureOf(take(compression = CompressionScheme.ByQuality(80f), resize = ImageResizeOptions(maxLongEdgePx = 60))) }
 
-        assertEquals(listOf(60 to 30, 240 to 120), listOf(sizeOf(capped), sizeOf(enlarged)))
+        val enlarged = whenever {
+            harness.pictureOf(
+                take(compression = CompressionScheme.ByQuality(80f), resize = ImageResizeOptions(maxLongEdgePx = 240, downscaleOnly = false))
+            )
+        }
+
+        then { assertEquals(listOf(60 to 30, 240 to 120), listOf(sizeOf(capped), sizeOf(enlarged))) }
     }
 
     @Test
     fun noPictureFiresOnlyOnCancelledWithoutData() = withCamera({ null }) { harness ->
-        harness.runToEnd(take(compression = CompressionScheme.ByQuality(80f)))
+        whenever { harness.runToEnd(take(compression = CompressionScheme.ByQuality(80f))) }
 
-        assertEquals<List<Pair<String, Any?>>>(listOf("onCancelled" to null), harness.received)
+        then { assertEquals<List<Pair<String, Any?>>>(listOf("onCancelled" to null), harness.received) }
     }
 
     @Test
     fun aCameraThatThrowsFiresOnlyOnFailureWithTheError() = withCamera({ error("no camera") }) { harness ->
-        harness.runToEnd(take())
+        whenever { harness.runToEnd(take()) }
 
-        assertEquals("no camera", assertIs<IllegalStateException>(harness.dataOf("onFailure")).message)
-        assertEquals(listOf("onFailure"), harness.ran)
+        then {
+            assertEquals("no camera", assertIs<IllegalStateException>(harness.dataOf("onFailure")).message)
+            assertEquals(listOf("onFailure"), harness.ran)
+        }
     }
 
     @Test
     fun compressingSomethingThatIsNotAnImageFails() = withCamera({ "not an image".encodeToByteArray() }) { harness ->
-        harness.runToEnd(take(compression = CompressionScheme.ByQuality(80f)))
+        whenever { harness.runToEnd(take(compression = CompressionScheme.ByQuality(80f))) }
 
-        assertIs<Throwable>(harness.dataOf("onFailure"))
-        assertEquals(listOf("onFailure"), harness.ran)
+        then {
+            assertIs<Throwable>(harness.dataOf("onFailure"))
+            assertEquals(listOf("onFailure"), harness.ran)
+        }
     }
 
     @Test
     fun cancellingTheEventWhileTheCameraIsOpenFiresNothing() = withCamera({ cameraOpened.complete(Unit); awaitCancellation() }) { harness ->
-        harness.cancelDuring(take()) { cameraOpened.await() }
+        whenever { harness.cancelDuring(take()) { cameraOpened.await() } }
 
-        assertEquals(emptyList(), harness.ran)
+        then { assertEquals(emptyList(), harness.ran) }
     }
 }

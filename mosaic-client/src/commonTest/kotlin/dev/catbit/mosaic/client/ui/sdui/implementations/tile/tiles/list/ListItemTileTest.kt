@@ -14,6 +14,7 @@ import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.checkListeners
 import dev.catbit.mosaic.client.test.support.eachColorPaintsOnlyItsPart
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isNotInteractive
 import dev.catbit.mosaic.client.test.support.sameAs
 import dev.catbit.mosaic.client.test.support.shadowOf
@@ -32,7 +33,6 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.list.ListItemTileSchema
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.collections.immutable.toPersistentList
 
@@ -66,13 +66,19 @@ class ListItemTileTest : PlatformUiTest() {
     private fun checkedOf(tile: TileSchema?) = (tile as ListItemTileSchema).checked
 
     @Test
-    fun theSlotsAreAroundTheHeadlineAndOneLeftOutTakesNoSpace() = tileScreenTest { theSlotsAreAroundTheHeadline(::row) }
+    fun theSlotsAreAroundTheHeadlineAndOneLeftOutTakesNoSpace() = tileScreenTest {
+        theSlotsAreAroundTheHeadline(::row)
+    }
 
     @Test
-    fun theSlotsAreTilesOfTheirOwn() = tileScreenTest { theSlotsAreTilesOfTheirOwn(::slotsOf, ::row) }
+    fun theSlotsAreTilesOfTheirOwn() = tileScreenTest {
+        theSlotsAreTilesOfTheirOwn(::slotsOf, ::row)
+    }
 
     @Test
-    fun eachStateHasItsDefaultLooks() = tileScreenTest { eachStateHasItsDefaultLooks(::row) }
+    fun eachStateHasItsDefaultLooks() = tileScreenTest {
+        eachStateHasItsDefaultLooks(::row)
+    }
 
     @Test
     fun eachColorPaintsOnlyItsPartInARowThatIsNotSelected() = tileScreenTest { eachRowColorPaintsOnlyItsPart(plainStates, ::row) }
@@ -84,94 +90,154 @@ class ListItemTileTest : PlatformUiTest() {
     fun eachColorPaintsOnlyItsPartInADisabledRow() = tileScreenTest { eachRowColorPaintsOnlyItsPart(disabledStates, ::row) }
 
     @Test
-    fun eachInteractionAndBeingSelectedHaveTheirOwnShape() = tileScreenTest { eachInteractionHasItsOwnShape(::row) }
+    fun eachInteractionAndBeingSelectedHaveTheirOwnShape() = tileScreenTest {
+        eachInteractionHasItsOwnShape(::row)
+    }
 
     @Test
-    fun theElevationIsItsShadow() = tileScreenTest { theElevationIsItsShadow(::row) }
+    fun theElevationIsItsShadow() = tileScreenTest {
+        theElevationIsItsShadow(::row)
+    }
 
     @Test
-    fun theContentPaddingIsTheSpaceAroundTheSlots() = tileScreenTest { theContentPaddingIsTheSpaceAroundTheSlots(::row) }
+    fun theContentPaddingIsTheSpaceAroundTheSlots() = tileScreenTest {
+        theContentPaddingIsTheSpaceAroundTheSlots(::row)
+    }
 
     @Test
-    fun theSideSlotsAreAlignedAsToldOrByTheHeightOfTheRow() = tileScreenTest { theSideSlotsAreAligned(::row) }
+    fun theSideSlotsAreAlignedAsToldOrByTheHeightOfTheRow() = tileScreenTest {
+        theSideSlotsAreAligned(::row)
+    }
 
     @Test
-    fun itFiresTheGesturesItDeclares() = tileScreenTest { firesItsGesturesInBothForms(::row) }
+    fun itFiresTheGesturesItDeclares() = tileScreenTest {
+        firesItsGesturesInBothForms(::row)
+    }
 
     @Test
-    fun aToggleableRowExposesWhetherItIsChecked() = tileScreenTest { exposesWhetherItIsChecked(::row) }
+    fun aToggleableRowExposesWhetherItIsChecked() = tileScreenTest {
+        exposesWhetherItIsChecked(::row)
+    }
 
     @Test
-    fun aToggleableRowFlipsAndThenTells() = tileScreenTest { flipsAndThenTells(::checkedOf, ::row) }
+    fun aToggleableRowFlipsAndThenTells() = tileScreenTest {
+        flipsAndThenTells(::checkedOf, ::row)
+    }
 
     @Test
-    fun anEventCanRefuseTheCheck() = tileScreenTest { anEventCanRefuseTheCheck(::row) }
+    fun anEventCanRefuseTheCheck() = tileScreenTest {
+        anEventCanRefuseTheCheck(::row)
+    }
 
     @Test
-    fun aDisabledRowIgnoresTheUser() = tileScreenTest { isDisabledInEveryForm(::row) }
+    fun aDisabledRowIgnoresTheUser() = tileScreenTest {
+        isDisabledInEveryForm(::row)
+    }
 
     @Test
-    fun theLongPressHasItsLabel() = tileScreenTest { theLongPressHasItsLabel(::row) }
+    fun theLongPressHasItsLabel() = tileScreenTest {
+        theLongPressHasItsLabel(::row)
+    }
 
     @Test
     fun withNoGestureAndNoStateItIsNotInteractive() = tileScreenTest {
-        show(row(Row(events = checkListeners)))
-        node().assert(isNotInteractive).performTouchInput { click() }
-        waitForIdle()
-        assertEquals(emptyList(), harness.ran)
+        given {
+            show(row(Row(events = checkListeners)))
+            node().assert(isNotInteractive)
+        }
 
-        listOf(Row(events = clickListeners.take(1)), Row(events = clickListeners.drop(1)), Row(events = emptyList(), selected = false), Row(events = emptyList(), checked = false)).forEach {
-            show(row(it))
-            node().assertHasClickAction()
+        whenever {
+            node().performTouchInput { click() }
+            waitForIdle()
+        }
+
+        then { assertEquals(emptyList(), harness.ran) }
+    }
+
+    @Test
+    fun aGestureOrAStateMakesItInteractive() = tileScreenTest {
+        val rows = given {
+            listOf(
+                Row(events = clickListeners.take(1)), Row(events = clickListeners.drop(1)),
+                Row(events = emptyList(), selected = false), Row(events = emptyList(), checked = false)
+            )
+        }
+
+        forEachCase(rows) { parts ->
+            whenever { show(row(parts)) }
+
+            then { node().assertHasClickAction() }
         }
     }
 
     @Test
     fun theStableFormHasOnlyThePlainColorsAndElevations() = tileScreenTest {
         fun stable(colors: ListItemColorsSchema? = null) = row(Row(events = emptyList(), colors = colors))
-        val plain = setOf("containerColor", "contentColor", "leadingContentColor", "trailingContentColor", "overlineContentColor", "supportingContentColor")
-        val reds = rowReds.map { RedColor(it.name, it.colors, it.parts, if (it.name in plain) setOf(Unit) else emptySet()) }
+
+        val plain = given {
+            setOf("containerColor", "contentColor", "leadingContentColor", "trailingContentColor", "overlineContentColor", "supportingContentColor")
+        }
+
+        val (painting, ignored) = given { rowReds.partition { it.name in plain } }
+
+        val reds = given {
+            painting.map { RedColor(it.name, it.colors, it.parts, setOf(Unit)) } + ignored.map { RedColor(it.name, it.colors, it.parts, emptySet<Unit>()) }
+        }
 
         eachColorPaintsOnlyItsPart(listOf(Unit), reds, { rowColors() }) { _, colors -> stable(colors) }
     }
 
     @Test
     fun theStableFormTintsAndRaisesWhatTheInteractiveOnesIgnore() = tileScreenTest {
-        val high = ElevationSchema.Dp(12)
         fun elevated(events: List<EventSchema>, tonal: ElevationSchema?, shadow: ElevationSchema?) =
             (row(Row(events, slots = false, style = fixedStyle(width = 160))) as ListItemTileSchema).copy(tonalElevation = tonal, shadowElevation = shadow)
 
-        assertFalse(looks(elevated(emptyList(), high, null)).sameAs(looks(elevated(emptyList(), null, null))))
-        assertEquals(0, shadowOf(elevated(emptyList(), high, null)))
-        assertTrue(shadowOf(elevated(emptyList(), null, high)) > 0)
-        assertTrue(looks(elevated(clickListeners, high, null)).sameAs(looks(elevated(clickListeners, null, null))))
-        assertEquals(0, shadowOf(elevated(clickListeners, null, high)))
+        val high = given { ElevationSchema.Dp(12) }
+
+        forEachCase(mapOf(emptyList<EventSchema>() to true, clickListeners to false)) { (events, stable) ->
+            val (flat, tinted) = whenever { listOf(null, high).map { looks(elevated(events, tonal = it, shadow = null)) } }
+
+            then {
+                assertEquals(stable, !flat.sameAs(tinted), "a tint")
+                assertEquals(stable, shadowOf(elevated(events, null, high)) > 0, "a shadow")
+                assertEquals(0, shadowOf(elevated(events, high, null)), "a tonal elevation casts no shadow")
+            }
+        }
     }
 
     @Test
     fun theStableFormIgnoresWhatIsOfTheInteractiveOnes() = tileScreenTest {
-        val plain = Row(events = emptyList())
-        val dressed = plain.copy(
-            enabled = false, shapes = ListItemShapesSchema(shape = ShapeSchema.Circle), elevation = ListItemElevationSchema(ElevationSchema.Dp(12)),
-            verticalAlignment = AlignmentSchema.Vertical.Bottom, contentPadding = PaddingSchema(40, 40, 40, 40), onLongClickLabel = "Show more"
-        )
+        val plain = given { Row(events = emptyList()) }
 
-        assertTrue(looks(row(plain)).sameAs(looks(row(dressed))))
-        node().assert(isNotInteractive)
+        val dressed = given {
+            plain.copy(
+                enabled = false, shapes = ListItemShapesSchema(shape = ShapeSchema.Circle), elevation = ListItemElevationSchema(ElevationSchema.Dp(12)),
+                verticalAlignment = AlignmentSchema.Vertical.Bottom, contentPadding = PaddingSchema(40, 40, 40, 40), onLongClickLabel = "Show more"
+            )
+        }
+
+        val (bare, ignoring) = whenever { listOf(plain, dressed).map { looks(row(it)) } }
+
+        then {
+            assertTrue(bare.sameAs(ignoring))
+            node().assert(isNotInteractive)
+        }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsAPlainRow() = tileScreenTest {
-        val decoded = looks(rowPayload("ListItem"))
-        node().assert(isNotInteractive)
+        val decoded = whenever { looks(rowPayload("ListItem")) }
 
-        assertTrue(decoded.sameAs(looks(row(Row(events = emptyList(), slots = false, style = wrapStyle)))))
-        assertEquals(themeColor { surface }, decoded.at(2, 2))
+        then {
+            node().assert(isNotInteractive)
+            assertTrue(decoded.sameAs(looks(row(Row(events = emptyList(), slots = false, style = wrapStyle)))))
+            assertEquals(themeColor { surface }, decoded.at(2, 2))
+        }
     }
 
     @Test
     fun itFollowsTheBaseContract() = tileScreenTest {
-        followsTheBaseContract { row(Row(visibility = it)) }
-        followsTheBaseContract { row(Row(events = emptyList(), visibility = it)) }
+        case("interactive") { followsTheBaseContract { row(Row(visibility = it)) } }
+        case("without events") { followsTheBaseContract { row(Row(events = emptyList(), visibility = it)) } }
     }
 }

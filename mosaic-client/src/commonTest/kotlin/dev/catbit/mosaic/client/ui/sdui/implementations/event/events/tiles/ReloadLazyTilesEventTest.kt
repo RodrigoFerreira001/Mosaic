@@ -7,9 +7,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.LazyTilesTileSchema
 import kotlin.test.assertFalse
 import dev.catbit.mosaic.client.exceptions.TileNotFoundException
-import dev.catbit.mosaic.client.test.support.EventHarness
 import dev.catbit.mosaic.client.test.support.checkbox
-import dev.catbit.mosaic.client.test.support.column
 import dev.catbit.mosaic.client.test.support.eventTest
 import dev.catbit.mosaic.client.test.support.outcomes
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
@@ -33,28 +31,34 @@ class ReloadLazyTilesEventTest {
 
     @Test
     fun theTileLeavesItsFailureStateAndOnSuccessFiresWithoutData() = eventTest(listOf(failedLazy)) { harness ->
-        harness.run(reload("lazy"))
+        whenever { harness.run(reload("lazy")) }
 
-        val lazy = assertIs<LazyTilesTileSchema>(harness.screen.find("lazy"))
-        assertFalse(lazy.isFailureState)
-        assertEquals(null, lazy.tiles)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            val lazy = assertIs<LazyTilesTileSchema>(harness.screen.find("lazy"))
+            assertFalse(lazy.isFailureState)
+            assertEquals(null, lazy.tiles)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun aTileThatIsNotLazyTilesIgnoresTheSignalAndOnSuccessStillFires() = eventTest(listOf(failedLazy, checkbox("leaf", checked = true))) { harness ->
-        harness.run(reload("leaf"))
+        whenever { harness.run(reload("leaf")) }
 
-        assertEquals(checkbox("leaf", checked = true), assertIs<CheckboxTileSchema>(harness.screen.find("leaf")).copy(events = null))
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals(checkbox("leaf", checked = true), assertIs<CheckboxTileSchema>(harness.screen.find("leaf")).copy(events = null))
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun anUnknownIdFiresOnFailureWithTheError() = eventTest(listOf(failedLazy)) { harness ->
-        harness.run(reload("missing"))
+        whenever { harness.run(reload("missing")) }
 
-        val failure = assertIs<TileNotFoundException>(harness.dataOf("onFailure"))
-        assertEquals("No tile with id 'missing' found", failure.message)
-        assertTrue(assertIs<LazyTilesTileSchema>(harness.screen.find("lazy")).isFailureState)
+        then {
+            val failure = assertIs<TileNotFoundException>(harness.dataOf("onFailure"))
+            assertEquals("No tile with id 'missing' found", failure.message)
+            assertTrue(assertIs<LazyTilesTileSchema>(harness.screen.find("lazy")).isFailureState)
+        }
     }
 }

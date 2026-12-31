@@ -10,7 +10,6 @@ import dev.catbit.mosaic.client.test.support.eventTest
 import dev.catbit.mosaic.client.test.support.outcomes
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.CheckboxTileSchema
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -61,39 +60,47 @@ class AddTilesEventTest {
 
     @Test
     fun theAddedTilesAreLiveTilesOfTheScreen() = eventTest(screenTiles) { harness ->
-        harness.run(add("group", InsertionPosition.End, "x"))
+        whenever { harness.run(add("group", InsertionPosition.End, "x")) }
 
-        assertIs<CheckboxTileSchema>(harness.screen.find("x"))
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertIs<CheckboxTileSchema>(harness.screen.find("x"))
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun idsAreNotCheckedForUniqueness() = eventTest(screenTiles) { harness ->
-        harness.run(add("group", InsertionPosition.End, "a"))
+        whenever { harness.run(add("group", InsertionPosition.End, "a")) }
 
-        assertEquals(listOf("a", "b", "c", "a"), harness.screen.childIds("group"))
+        then { assertEquals(listOf("a", "b", "c", "a"), harness.screen.childIds("group")) }
     }
 
     @Test
     fun aLeafTileAsTheGroupInsertsNothingAndStillSucceeds() = eventTest(screenTiles) { harness ->
-        harness.run(add("leaf", InsertionPosition.End, "x"))
+        whenever { harness.run(add("leaf", InsertionPosition.End, "x")) }
 
-        assertEquals(null, harness.screen.find("x"))
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals(null, harness.screen.find("x"))
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun anUnknownGroupFiresOnFailureWithTheErrorAndLogsIt() = eventTest(screenTiles) { harness ->
-        harness.run(add("missing", InsertionPosition.End, "x"))
+        whenever { harness.run(add("missing", InsertionPosition.End, "x")) }
 
-        assertEquals(listOf("onFailure"), harness.ran)
-        harness.assertNotFound("missing")
+        then {
+            assertEquals(listOf("onFailure"), harness.ran)
+            harness.assertNotFound("missing")
+        }
     }
 
     private fun assertInserted(position: InsertionPosition, vararg expected: String) = eventTest(screenTiles) { harness ->
-        harness.run(add("group", position, "x", "y"))
+        whenever { harness.run(add("group", position, "x", "y")) }
 
-        assertEquals(expected.toList(), harness.screen.childIds("group"))
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals(expected.toList(), harness.screen.childIds("group"))
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 }

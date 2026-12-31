@@ -5,8 +5,10 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.boundsOf
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.label
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.redColor
@@ -97,93 +99,130 @@ class TimePickerTileTest : PlatformUiTest() {
 
     @Test
     fun withoutATimeOrWithOneThatDoesNotParseItOpensAtMidnight() = tileScreenTest {
-        listOf(null, "noon", "9", "a:b", "25:70", "-1:00").forEach {
-            show(picker(time = it))
-            tapButton("OK")
-            assertEquals("00:00", fieldValue(), "$it")
+        forEachCase(listOf(null, "noon", "9", "a:b", "25:70", "-1:00")) { text ->
+            given { show(picker(time = text)) }
+
+            whenever { tapButton("OK") }
+
+            then { assertEquals("00:00", fieldValue(), "$text") }
         }
     }
 
     @Test
     fun theTimeKeptIsAlwaysTheIsoOneWhateverTheClock() = tileScreenTest {
-        listOf(null to 0, true to 0, false to 1).forEach { (is24Hour, choices) ->
-            show(picker(time = "21:05").copy(is24Hour = is24Hour))
-            assertEquals(choices, onAllNodes(hasText("PM")).fetchSemanticsNodes().size, "$is24Hour")
-            tapButton("OK")
-            assertEquals("21:05", fieldValue(), "$is24Hour")
+        forEachCase(mapOf(null to 0, true to 0, false to 1)) { (is24Hour, choices) ->
+            given {
+                show(picker(time = "21:05").copy(is24Hour = is24Hour))
+                assertEquals(choices, onAllNodes(hasText("PM")).fetchSemanticsNodes().size)
+            }
+
+            whenever { tapButton("OK") }
+
+            then { assertEquals("21:05", fieldValue()) }
         }
 
-        show(picker(time = "21:05").copy(is24Hour = false))
-        onNode(hasText("AM")).performClick()
-        waitForIdle()
-        tapButton("OK")
-        assertEquals("09:05", fieldValue())
+        case("a change to AM") {
+            given { show(picker(time = "21:05").copy(is24Hour = false)) }
+
+            whenever {
+                onNode(hasText("AM")).performClick()
+                waitForIdle()
+                tapButton("OK")
+            }
+
+            then { assertEquals("09:05", fieldValue()) }
+        }
     }
 
     @Test
     fun theDialogHasATitleOnlyWhenSet() = tileScreenTest {
-        show(picker())
-        assertFalse(shows("Set the alarm"))
-        show(picker().copy(dialogTitle = "Set the alarm"))
-        assertTrue(shows("Set the alarm"))
+        given {
+            show(picker())
+            assertFalse(shows("Set the alarm"))
+        }
+
+        whenever { show(picker().copy(dialogTitle = "Set the alarm")) }
+
+        then { assertTrue(shows("Set the alarm")) }
     }
 
     @Test
     fun theDialogTakesItsColorAndShape() = tileScreenTest {
-        suspend fun cornerIsFilled(shape: ShapeSchema?): Boolean {
+        suspend fun TileScreen.cornerIsFilled(shape: ShapeSchema?): Boolean {
             show(picker().copy(dialogShape = shape, dialogContainerColor = red))
             val pixels = dialogPixels()
             val (left, top) = assertNotNull(pixels.boundsOf(redColor))
             return pixels.at(left, top) == redColor
         }
 
-        assertTrue(cornerIsFilled(ShapeSchema.Rectangle))
-        assertFalse(cornerIsFilled(null))
-        show(picker())
-        assertNull(dialogPixels().boundsOf(redColor))
+        given {
+            assertTrue(cornerIsFilled(ShapeSchema.Rectangle))
+            assertFalse(cornerIsFilled(null))
+        }
+
+        whenever { show(picker()) }
+
+        then { assertNull(dialogPixels().boundsOf(redColor)) }
     }
 
     @Test
     fun theColorsReachTheClock() = tileScreenTest {
-        show(picker())
-        assertNull(dialogPixels().boundsOf(redColor))
-        listOf(
-            TimePickerColorsSchema(clockDialColor = red), TimePickerColorsSchema(selectorColor = red),
-            TimePickerColorsSchema(timeSelectorSelectedContainerColor = red), TimePickerColorsSchema(timeSelectorUnselectedContainerColor = red)
-        ).forEach {
-            show(picker().copy(pickerColors = it))
-            assertNotNull(dialogPixels().boundsOf(redColor), "$it")
+        val table = given {
+            listOf(
+                TimePickerColorsSchema(clockDialColor = red), TimePickerColorsSchema(selectorColor = red),
+                TimePickerColorsSchema(timeSelectorSelectedContainerColor = red), TimePickerColorsSchema(timeSelectorUnselectedContainerColor = red)
+            )
+        }
+
+        given {
+            show(picker())
+            assertNull(dialogPixels().boundsOf(redColor))
+        }
+
+        forEachCase(table) { colors ->
+            whenever { show(picker().copy(pickerColors = colors)) }
+
+            then { assertNotNull(dialogPixels().boundsOf(redColor)) }
         }
     }
 
     @Test
     fun theHorizontalLayoutIsWiderAndTheDefaultIsVertical() = tileScreenTest {
-        suspend fun size(layout: TimePickerTileSchema.LayoutType?): Pair<Int, Int> {
+        suspend fun TileScreen.size(layout: TimePickerTileSchema.LayoutType?): Pair<Int, Int> {
             show(picker().copy(pickerLayoutType = layout, dialogContainerColor = red))
             val (left, top, right, bottom) = assertNotNull(dialogPixels().boundsOf(redColor))
             return right - left to bottom - top
         }
 
-        val vertical = size(TimePickerTileSchema.LayoutType.VERTICAL)
-        assertEquals(vertical, size(null))
-        val horizontal = size(TimePickerTileSchema.LayoutType.HORIZONTAL)
-        assertTrue(horizontal.first > vertical.first, "$horizontal $vertical")
+        val vertical = given { size(TimePickerTileSchema.LayoutType.VERTICAL) }
+
+        given { assertEquals(vertical, size(null)) }
+
+        val horizontal = whenever { size(TimePickerTileSchema.LayoutType.HORIZONTAL) }
+
+        then { assertTrue(horizontal.first > vertical.first, "$horizontal $vertical") }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsAClosedPickerWithTheDefaultLooks() = tileScreenTest {
-        val decoded = looks(
-            plainPayload(
-                "TimePicker",
-                """"expanded":false,"selectedTime":"09:30","enabled":true,"kind":"OUTLINED","confirmLabel":"OK","cancelLabel":"Cancel",
-                "supportingText":null,"state":"NORMAL","iconStyle":"OUTLINED""""
+        val decoded = whenever {
+            looks(
+                plainPayload(
+                    "TimePicker",
+                    """"expanded":false,"selectedTime":"09:30","enabled":true,"kind":"OUTLINED","confirmLabel":"OK","cancelLabel":"Cancel",
+                    "supportingText":null,"state":"NORMAL","iconStyle":"OUTLINED""""
+                )
             )
-        )
+        }
 
-        assertFalse(isDialogOpen())
-        assertTrue(looks(picker(PickerField()).copy(style = wrapStyle)).sameAs(decoded))
+        then {
+            assertFalse(isDialogOpen())
+            assertTrue(looks(picker(PickerField()).copy(style = wrapStyle)).sameAs(decoded))
+        }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { picker(PickerField(), visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { picker(PickerField(), visibility = it) }
+    }
 }

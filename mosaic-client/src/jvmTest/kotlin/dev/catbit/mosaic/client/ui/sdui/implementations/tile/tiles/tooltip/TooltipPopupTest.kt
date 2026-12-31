@@ -25,7 +25,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.tooltip.TooltipTileSchema
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
-import kotlin.test.assertFalse
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -49,32 +49,38 @@ class TooltipPopupTest : PlatformUiTest() {
 
     @Test
     fun theShadowElevationIsTheShadowAroundIt() = tileScreenTest {
-        suspend fun surface(shadow: Int?): PixelMap {
+        suspend fun TileScreen.surface(shadow: Int?): PixelMap {
             hover(tooltip(shadow))
             return onNode(isPopup()).captureToImage().toPixelMap()
         }
 
-        assertTrue(surface(0).sameAs(surface(null)))
-        assertFalse(surface(0).sameAs(surface(12)))
+        val results = whenever { listOf(surface(0).sameAs(surface(null)), surface(0).sameAs(surface(12))) }
+
+        then { assertEquals(listOf(true, false), results) }
     }
 
     @Test
     fun theCaretIsDrawnOnlyWhenAsked() = tileScreenTest {
-        suspend fun height(caret: Boolean): Int {
+        suspend fun TileScreen.height(caret: Boolean): Int {
             hover(tooltip().copy(containerColor = ColorSchema.Hex("#FF0000"), spacing = 20, showCaret = caret))
             return assertNotNull(onNode(isPopup()).captureToImage().toPixelMap().boundsOf(redColor)).let { it[3] - it[1] }
         }
 
-        assertTrue(height(caret = true) > height(caret = false))
+        val result = whenever { height(caret = true) > height(caret = false) }
+
+        then { assertTrue(result) }
     }
 
     @Test
     fun aTapReachesWhatIsAroundItEvenWhenFocusable() = tileScreenTest {
-        listOf(null to null, true to null, null to true).forEach { (focusable, hasAction) ->
-            hover(tooltip(focusable = focusable, hasAction = hasAction))
-            node("other").performTouchInput { click() }
-            waitForIdle()
-            node("other").assertIsOn()
+        forEachCase(listOf(null to null, true to null, null to true)) { (focusable, hasAction) ->
+            whenever {
+                hover(tooltip(focusable = focusable, hasAction = hasAction))
+                node("other").performTouchInput { click() }
+                waitForIdle()
+            }
+
+            then { node("other").assertIsOn() }
         }
     }
 }

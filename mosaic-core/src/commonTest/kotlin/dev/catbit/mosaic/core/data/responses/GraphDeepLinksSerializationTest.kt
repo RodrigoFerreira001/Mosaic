@@ -80,10 +80,11 @@ class GraphDeepLinksSerializationTest {
     fun `the model keeps the deep links of the response`() = testCase {
         val links = given { listOf(DeepLinkSchema("tiles/{event}", listOf(RouteStep("tileDetails")))) }
 
-        val model = given { GraphModel.fromGraphResponse(graph(entry(links))) }
+        val model = whenever { GraphModel.fromGraphResponse(graph(entry(links))) }
 
-        val result = whenever { model.entries.single().deepLinks }
-
-        then { assertEquals(links, result) }
+        then {
+            val result = model.entries.single().deepLinks
+            assertEquals(links, result)
+        }
     }
 }

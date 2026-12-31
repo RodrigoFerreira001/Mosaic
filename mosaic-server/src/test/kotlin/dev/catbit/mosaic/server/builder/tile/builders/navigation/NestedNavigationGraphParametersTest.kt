@@ -39,7 +39,17 @@ class NestedNavigationGraphParametersTest {
         val push = given { slideHorizontalTransition(AnimationSpecSchema.Tween(durationMillis = 101)) }
         val pop = given { slideHorizontalReverseTransition(AnimationSpecSchema.Tween(durationMillis = 102)) }
 
-        val predictive = whenever { fadeTransition(AnimationSpecSchema.Tween(durationMillis = 103)) }
+        val predictive = given { fadeTransition(AnimationSpecSchema.Tween(durationMillis = 103)) }
+
+        val built = whenever {
+            single {
+                NestedNavigationGraph(
+                    id = "t", events = events, style = style, visibility = gone(), searchableTerms = terms,
+                    navigatorId = "tabs", startEntryId = "profile", defaultTransition = push,
+                    defaultPopTransition = pop, defaultPredictivePopTransition = predictive, entries = entries
+                )
+            }
+        }
 
         then {
             assertEquals(
@@ -56,13 +66,7 @@ class NestedNavigationGraphParametersTest {
                     defaultPopTransition = pop,
                     defaultPredictivePopTransition = predictive
                 ),
-                single {
-                    NestedNavigationGraph(
-                        id = "t", events = events, style = style, visibility = gone(), searchableTerms = terms,
-                        navigatorId = "tabs", startEntryId = "profile", defaultTransition = push,
-                        defaultPopTransition = pop, defaultPredictivePopTransition = predictive, entries = entries
-                    )
-                }
+                built
             )
         }
     }

@@ -2,7 +2,6 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation
 
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.REQUIRED
 import androidx.compose.foundation.layout.visible
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -10,8 +9,10 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.IntSize
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.assertSameColor
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.blueColor
@@ -19,6 +20,7 @@ import dev.catbit.mosaic.client.test.support.boundsOf
 import dev.catbit.mosaic.client.test.support.column
 import dev.catbit.mosaic.client.test.support.countInColumn
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.label
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.sameAs
@@ -37,7 +39,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
@@ -70,166 +72,250 @@ class TabsTileTest : PlatformUiTest() {
 
     @Test
     fun aTapSelectsAndTellsInEveryKindOfRow() = tileScreenTest {
-        kinds.forEach { aTapSelectsAndTells(kindOf(it)) }
+        forEachCase(kinds) { kind ->
+            aTapSelectsAndTells(kindOf(kind))
+        }
+
         aTapSelectsAndTells(kindOf(kinds.first(), TabsTileSchema.IconPosition.START))
     }
 
     @Test
-    fun anEventOfTheTapDecidesTheSelection() = tileScreenTest { anEventOfTheTapDecidesTheSelection(tile) }
+    fun anEventOfTheTapDecidesTheSelection() = tileScreenTest {
+        anEventOfTheTapDecidesTheSelection(tile)
+    }
 
     @Test
     fun aDisabledTabDoesNothing() = tileScreenTest {
-        aDisabledItemDoesNothing(tile)
-        aDisabledItemDoesNothing(kindOf(kinds.first(), TabsTileSchema.IconPosition.START))
+        case("an icon above the text") { aDisabledItemDoesNothing(tile) }
+
+        case("an icon beside the text") { aDisabledItemDoesNothing(kindOf(kinds.first(), TabsTileSchema.IconPosition.START)) }
     }
 
     @Test
     fun aDisabledTabLooksLikeTheOthers() = tileScreenTest {
-        val colored = tabs().copy(unselectedContentColor = green)
-        val enabled = looks(colored)
-        assertTrue(enabled.sameAs(looks(colored.copy(tabItems = persistentListOf(colored.tabItems[0], colored.tabItems[1].copy(enabled = false))))))
+        val colored = given { tabs().copy(unselectedContentColor = green) }
+
+        val enabled = whenever { looks(colored) }
+
+        then {
+            assertTrue(enabled.sameAs(looks(colored.copy(tabItems = persistentListOf(colored.tabItems[0], colored.tabItems[1].copy(enabled = false))))))
+        }
     }
 
     @Test
     fun theBadgeIsNothingADotOrATextWithAndWithoutAnIcon() = tileScreenTest {
-        theBadgeIsNothingADotOrAText(tile)
-        theBadgeIsNothingADotOrAText(DestinationsTile({ items, selected, events -> tabs(items, selected, events, icons = false) }, EventTriggers::onTabItemClick, { "" }))
+        case("with an icon") { theBadgeIsNothingADotOrAText(tile) }
+
+        case("without an icon") { theBadgeIsNothingADotOrAText(DestinationsTile({ items, selected, events -> tabs(items, selected, events, icons = false) }, EventTriggers::onTabItemClick, { "" })) }
     }
 
     @Test
     fun theSelectionFollowsTheNavigator() = tileScreenTest { theSelectionFollowsTheNavigator(tile) }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { tabs().copy(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { tabs().copy(visibility = it) }
+    }
 
     @Test
     fun anUnknownSelectionPutsTheIndicatorUnderTheFirstTabAndSelectsNone() = tileScreenTest {
-        suspend fun indicator(selected: String) = looks(tabs(selected = selected).copy(indicator = TabIndicatorSchema(color = red))).boundsOf(redColor)
+        val (first, second, unknown) = whenever {
+            listOf("a", "b", "gone").map { looks(tabs(selected = it).copy(indicator = TabIndicatorSchema(color = red))).boundsOf(redColor) }
+        }
 
-        assertEquals(indicator("a"), indicator("gone"))
-        assertFalse(indicator("a") == indicator("b"))
-        show(tabs(selected = "gone"))
-        onlySelected("gone")
+        then {
+            assertEquals(first, unknown)
+            assertNotEquals(first, second)
+            onlySelected("gone")
+        }
     }
 
     @Test
     fun withoutTabsItIsNotThere() = tileScreenTest {
-        show(column("root", tabs(emptyList())))
-        node().assertDoesNotExist()
+        whenever { show(column("root", tabs(emptyList()))) }
+
+        then { node().assertDoesNotExist() }
     }
 
     @Test
     fun aTabCanHaveOnlyALabelOrOnlyAnIcon() = tileScreenTest {
-        listOf(null, TabsTileSchema.IconPosition.START).forEach { position ->
-            show(tabs(listOf(Destination("a", label = null), Destination("b")), icons = true).copy(iconPosition = position))
-            onNodeWithText("a", useUnmergedTree = true).assertDoesNotExist()
-            assertTrue(pixels(item("a")).let { map -> (10 until 38).any { y -> (0 until map.width).any { map.at(it, y) != map.at(0, 0) } } }, "the icon is drawn")
-            show(tabs(icons = false).copy(iconPosition = position))
-            onNodeWithText("a", useUnmergedTree = true).assertIsDisplayed()
+        forEachCase(listOf(null, TabsTileSchema.IconPosition.START)) { position ->
+            given {
+                show(tabs(listOf(Destination("a", label = null), Destination("b")), icons = true).copy(iconPosition = position))
+                onNodeWithText("a", useUnmergedTree = true).assertDoesNotExist()
+                assertTrue(pixels(item("a")).let { map -> (10 until 38).any { y -> (0 until map.width).any { map.at(it, y) != map.at(0, 0) } } }, "the icon is drawn")
+            }
+
+            whenever { show(tabs(icons = false).copy(iconPosition = position)) }
+
+            then { onNodeWithText("a", useUnmergedTree = true).assertIsDisplayed() }
         }
     }
 
     @Test
     fun theIconGoesAboveItsLabelOrBeforeIt() = tileScreenTest {
-        suspend fun height(position: TabsTileSchema.IconPosition?) = show(tabs().copy(iconPosition = position)).let { itemPlace("a").height }
+        suspend fun TileScreen.height(position: TabsTileSchema.IconPosition?) = show(tabs().copy(iconPosition = position)).let { itemPlace("a").height }
 
-        assertEquals(72f, height(null))
-        assertEquals(72f, height(TabsTileSchema.IconPosition.TOP))
-        assertEquals(48f, height(TabsTileSchema.IconPosition.START))
+        val results = whenever { listOf(height(null), height(TabsTileSchema.IconPosition.TOP), height(TabsTileSchema.IconPosition.START)) }
+
+        then { assertEquals(listOf(72f, 72f, 48f), results) }
     }
 
     @Test
-    fun theRowTakesItsColorsInEveryKind() = tileScreenTest {
-        kinds.forEach { kind ->
-            assertSameColor(themeColor { surface }, looks(tabs(kind = kind)).at(2, 2), "$kind")
-            assertEquals(redColor, looks(tabs(kind = kind).copy(containerColor = red)).at(2, 2), "$kind")
-            show(tabs(kind = kind))
-            val default = label("b").layoutInput.style.color
-            assertSameColor(if (kind.first == TabsTileSchema.Type.PRIMARY) themeColor { primary } else themeColor { onSurface }, default, "$kind content")
-            show(tabs(kind = kind).copy(contentColor = red))
-            assertEquals(listOf(redColor, redColor), listOf("a", "b").map { label(it).layoutInput.style.color }, "$kind")
+    fun theContainerIsTheSurfaceUnlessAnotherColorIsGiven() = tileScreenTest {
+        forEachCase(kinds) { kind ->
+            val (default, colored) = whenever { listOf(null, red).map { looks(tabs(kind = kind).copy(containerColor = it)).at(2, 2) } }
+
+            then {
+                assertSameColor(themeColor { surface }, default, "$kind")
+                assertEquals(redColor, colored)
+            }
+        }
+    }
+
+    @Test
+    fun theContentHasTheColorOfItsTypeUnlessAnotherIsGiven() = tileScreenTest {
+        val defaults = given { mapOf(TabsTileSchema.Type.PRIMARY to themeColor { primary }, TabsTileSchema.Type.SECONDARY to themeColor { onSurface }) }
+
+        forEachCase(kinds) { kind ->
+            given {
+                show(tabs(kind = kind))
+                assertSameColor(defaults.getValue(kind.first), label("b").layoutInput.style.color, "$kind by default")
+            }
+
+            whenever { show(tabs(kind = kind).copy(contentColor = red)) }
+
+            then { assertEquals(listOf(redColor, redColor), listOf("a", "b").map { label(it).layoutInput.style.color }, "$kind") }
         }
     }
 
     @Test
     fun theSelectedTabAndTheOthersHaveTheirOwnColors() = tileScreenTest {
-        suspend fun colors(selected: ColorSchema?, unselected: ColorSchema?): List<Color> {
+        suspend fun TileScreen.colors(selected: ColorSchema?, unselected: ColorSchema?): List<Color> {
             show(tabs().copy(contentColor = ColorSchema.Hex("#0000FF"), selectedContentColor = selected, unselectedContentColor = unselected))
             return listOf("a", "b").map { label(it).layoutInput.style.color }
         }
 
-        assertEquals(listOf(redColor, Color.Green), colors(red, green))
-        assertEquals(listOf(redColor, redColor), colors(red, null))
-        assertEquals(listOf(blueColor, Color.Green), colors(null, green))
+        val results = whenever { listOf(colors(red, green), colors(red, null), colors(null, green)) }
+
+        then { assertEquals(listOf(listOf(redColor, Color.Green), listOf(redColor, redColor), listOf(blueColor, Color.Green)), results) }
     }
 
     @Test
-    fun theIndicatorIsTheGivenOneInEveryKind() = tileScreenTest {
-        kinds.forEach { kind ->
-            suspend fun size(indicator: TabIndicatorSchema) = checkNotNull(looks(tabs(kind = kind).copy(indicator = indicator)).boundsOf(redColor)).let { (left, top, right, bottom) -> right - left + 1 to bottom - top + 1 }
-            val square = ShapeSchema.Rectangle
+    fun theIndicatorIsThreeDpHighUnlessAnotherHeightIsGiven() = tileScreenTest {
+        forEachCase(kinds) { kind ->
+            val results = whenever {
+                mapOf(
+                    "$kind by default" to indicatorSize(kind, TabIndicatorSchema(color = red, shape = ShapeSchema.Rectangle)).height,
+                    "$kind" to indicatorSize(kind, TabIndicatorSchema(color = red, height = 8, shape = ShapeSchema.Rectangle)).height
+                )
+            }
 
-            assertEquals(3, size(TabIndicatorSchema(color = red, shape = square)).second, "$kind default height")
-            val wide = size(TabIndicatorSchema(color = red, width = 60, height = 8, shape = square))
-            assertEquals(8, wide.second, "$kind")
-            if (kind.first == TabsTileSchema.Type.PRIMARY) assertEquals(60, wide.first, "$kind")
-            else assertEquals(itemPlace("a").width.toInt(), wide.first, "$kind spans its tab")
+            then {
+                assertEquals(
+                    mapOf(
+                        "$kind by default" to 3,
+                        "$kind" to 8
+                    ),
+                    results
+                )
+            }
         }
+    }
+
+    @Test
+    fun theIndicatorOfPrimaryTabsTakesAWidth() = tileScreenTest {
+        forEachCase(kinds.filter { it.first == TabsTileSchema.Type.PRIMARY }) { kind ->
+            val result = whenever { indicatorSize(kind, TabIndicatorSchema(color = red, width = 60, shape = ShapeSchema.Rectangle)).width }
+
+            then { assertEquals(60, result, "$kind") }
+        }
+    }
+
+    @Test
+    fun theIndicatorOfSecondaryTabsSpansItsTabWhateverTheWidth() = tileScreenTest {
+        forEachCase(kinds.filter { it.first == TabsTileSchema.Type.SECONDARY }) { kind ->
+            val shown = whenever { indicatorSize(kind, TabIndicatorSchema(color = red, width = 60, shape = ShapeSchema.Rectangle)) }
+
+            then { assertEquals(itemPlace("a").width.toInt(), shown.width, "$kind") }
+        }
+    }
+
+    private suspend fun TileScreen.indicatorSize(kind: Pair<TabsTileSchema.Type, Boolean>, indicator: TabIndicatorSchema): IntSize {
+        val (left, top, right, bottom) = checkNotNull(looks(tabs(kind = kind).copy(indicator = indicator)).boundsOf(redColor))
+        return IntSize(right - left + 1, bottom - top + 1)
     }
 
     @Test
     fun theIndicatorOfAPrimaryRowHasItsShape() = tileScreenTest {
-        suspend fun top(shape: ShapeSchema?): Int = looks(tabs().copy(indicator = TabIndicatorSchema(color = red, width = 60, height = 20, shape = shape))).let { map ->
+        suspend fun TileScreen.top(shape: ShapeSchema?): Int = looks(tabs().copy(indicator = TabIndicatorSchema(color = red, width = 60, height = 20, shape = shape))).let { map ->
             val (_, top, _, _) = checkNotNull(map.boundsOf(redColor))
             (0 until map.width).count { map.at(it, top) == redColor }
         }
 
-        assertEquals(60, top(ShapeSchema.Rectangle))
-        assertTrue(top(null) in 50..58, "${top(null)}")
-        assertTrue(top(ShapeSchema.Circle) < top(null))
+        val (rectangle, default, circle) = whenever { listOf(ShapeSchema.Rectangle, null, ShapeSchema.Circle).map { top(it) } }
+
+        then {
+            assertEquals(60, rectangle)
+            assertTrue(default in 50..58, "$default")
+            assertTrue(circle < default, "$circle")
+        }
     }
 
     @Test
     fun theDividerIsTheGivenOneInEveryKind() = tileScreenTest {
-        val color = themeColor { outlineVariant }
-        kinds.forEach { kind ->
-            suspend fun height(divider: TabDividerSchema?, of: Color) =
-                looks(tabs(kind = kind).copy(divider = divider)).let { it.countInColumn(it.width - 1, of) }
+        val dividers = given {
+            val default = themeColor { outlineVariant }
+            listOf(
+                Triple(null, default, 1),
+                Triple(TabDividerSchema(), default, 1),
+                Triple(TabDividerSchema(visible = false), default, 0),
+                Triple(TabDividerSchema(color = red, thickness = 4), redColor, 4)
+            )
+        }
 
-            assertEquals(1, height(null, color), "$kind")
-            assertEquals(1, height(TabDividerSchema(), color), "$kind")
-            assertEquals(0, height(TabDividerSchema(visible = false), color), "$kind")
-            assertEquals(4, height(TabDividerSchema(color = red, thickness = 4), redColor), "$kind")
+        forEachCase(kinds) { kind ->
+            forEachCase(dividers) { (divider, color, height) ->
+                val drawn = whenever { looks(tabs(kind = kind).copy(divider = divider)) }
+
+                then { assertEquals(height, drawn.countInColumn(drawn.width - 1, color)) }
+            }
         }
     }
 
     @Test
     fun edgePaddingAndMinTabWidthAreForAScrollableRow() = tileScreenTest {
-        TabsTileSchema.Type.entries.forEach { type ->
-            suspend fun first(scrollable: Boolean, padding: Int?, width: Int?): Rect {
-                show(tabs(kind = type to scrollable).copy(edgePadding = padding, minTabWidth = width))
-                return itemPlace("a")
-            }
+        val table = given { listOf(Triple(true, null, 52f to 90f), Triple(true, 20 to 150, 20f to 150f), Triple(false, 20 to 150, 0f to 200f)) }
 
-            assertEquals(52f to 90f, first(true, null, null).let { it.left to it.width }, "$type")
-            assertEquals(20f to 150f, first(true, 20, 150).let { it.left to it.width }, "$type")
-            assertEquals(0f to 200f, first(false, 20, 150).let { it.left to it.width }, "$type")
+        forEachCase(TabsTileSchema.Type.entries) { type ->
+            forEachCase(table) { (scrollable, sizes, expected) ->
+                whenever { show(tabs(kind = type to scrollable).copy(edgePadding = sizes?.first, minTabWidth = sizes?.second)) }
+
+                then { assertEquals(expected, itemPlace("a").let { it.left to it.width }) }
+            }
         }
     }
 
     @Test
     fun aScrollableRowBringsTheSelectedTabIntoView() = tileScreenTest {
-        val many = List(12) { Destination("t$it") }
-        show(tabs(many, "t0", kind = TabsTileSchema.Type.PRIMARY to true))
-        assertTrue(itemPlace("t11").left > 400)
+        val many = given { List(12) { Destination("t$it") } }
 
-        update("selectedTabId" to "t11")
-        assertTrue(itemPlace("t11").right <= 400, "${itemPlace("t11")}")
+        given {
+            show(tabs(many, "t0", kind = TabsTileSchema.Type.PRIMARY to true))
+            assertTrue(itemPlace("t11").left > 400)
+        }
+
+        whenever { update("selectedTabId" to "t11") }
+
+        then { assertTrue(itemPlace("t11").right <= 400, "${itemPlace("t11")}") }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsShown() = tileScreenTest {
-        show(decodeTile("""{"type":"Tabs",$REQUIRED,"selectedTabId":"a","tabItems":[{"id":"a","label":"One"}],"tabType":"PRIMARY","scrollable":false}"""))
-        node(item("a")).assertIsSelected().assertIsEnabled()
+        whenever {
+            show(decodeTile("""{"type":"Tabs",$REQUIRED,"selectedTabId":"a","tabItems":[{"id":"a","label":"One"}],"tabType":"PRIMARY","scrollable":false}"""))
+        }
+
+        then { node(item("a")).assertIsSelected().assertIsEnabled() }
     }
 }

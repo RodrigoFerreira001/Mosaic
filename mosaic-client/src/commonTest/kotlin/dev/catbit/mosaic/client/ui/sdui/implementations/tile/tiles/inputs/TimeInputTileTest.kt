@@ -11,6 +11,7 @@ import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.boundsOf
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.tileScreenTest
@@ -59,108 +60,152 @@ class TimeInputTileTest : PlatformUiTest() {
 
     @Test
     fun typingAnHourOrAMinuteKeepsTheTimeAndTellsIt() = tileScreenTest {
-        show(input())
-        val read = valuesReadBy("time")
+        given { show(input()) }
 
-        type(0, "11")
-        type(1, "45")
+        val read = given { valuesReadBy("time") }
 
-        assertEquals("11:45", time())
-        assertEquals<Any?>("11:45", told().last())
-        assertEquals(told(), read, "its events already read the new time")
-        assertTrue("11:20" in told())
+        whenever {
+            type(0, "11")
+            type(1, "45")
+        }
+
+        then {
+            assertEquals("11:45", time())
+            assertEquals<Any?>("11:45", told().last())
+            assertEquals(told(), read, "its events already read the new time")
+            assertTrue("11:20" in told())
+        }
     }
 
     @Test
     fun comingBackToTheFirstTimeIsTold() = tileScreenTest {
-        show(input())
-        type(0, "11")
-        type(0, "10")
+        given { show(input()) }
 
-        assertEquals("10:20", time())
-        assertEquals<Any?>("10:20", told().last())
+        whenever {
+            type(0, "11")
+            type(0, "10")
+        }
+
+        then {
+            assertEquals("10:20", time())
+            assertEquals<Any?>("10:20", told().last())
+        }
     }
 
     @Test
     fun aTimeFromTheServerReplacesTheTypedOneAndFiresNothing() = tileScreenTest {
-        show(input())
-        type(0, "11")
-        val before = told()
+        given {
+            show(input())
+            type(0, "11")
+        }
 
-        update("time" to "14:50")
+        val before = given { told() }
 
-        assertEquals(listOf("14", "50"), shown())
-        assertEquals("14:50", time())
-        assertEquals(before, told())
+        whenever { update("time" to "14:50") }
+
+        then {
+            assertEquals(listOf("14", "50"), shown())
+            assertEquals("14:50", time())
+            assertEquals(before, told())
+        }
     }
 
     @Test
     fun withoutATimeOrWithOneThatDoesNotParseItIsMidnightAndFiresNothing() = tileScreenTest {
-        listOf(null, "noon", "9", "a:b", "25:70", "-1:00").forEach {
-            show(input(it))
-            assertEquals(listOf("00", "00"), shown(), "$it")
-            assertEquals(emptyList(), harness.ran, "$it")
+        forEachCase(listOf(null, "noon", "9", "a:b", "25:70", "-1:00")) { text ->
+            whenever { show(input(text)) }
+
+            then {
+                assertEquals(listOf("00", "00"), shown(), "$text")
+                assertEquals(emptyList(), harness.ran, "$text")
+            }
         }
     }
 
     @Test
     fun aTimeFromTheServerThatDoesNotParseIsMidnightAndFiresNothing() = tileScreenTest {
-        show(input())
-        update("time" to "25:70")
+        given {
+            show(input())
+            update("time" to "25:70")
+            assertEquals(listOf("00", "00"), shown())
+            assertEquals(emptyList(), harness.ran - "update")
+        }
 
-        assertEquals(listOf("00", "00"), shown())
-        assertEquals(emptyList(), harness.ran - "update")
-        type(0, "11")
-        assertEquals("11:00", time())
+        whenever { type(0, "11") }
+
+        then { assertEquals("11:00", time()) }
     }
 
     @Test
     fun withoutATimeThereIsNothingToRead() = tileScreenTest {
-        show(input(null))
-        val found = mutableListOf<Any?>()
-        harness.scripts["ask"] = { found += tilesValueProducer.getValueWithKey(TILE, "value") }
-        run(listener("ask", EventTriggers.onClick()))
+        given { show(input(null)) }
 
-        assertNull(found.single())
+        val found = given { mutableListOf<Any?>() }
+
+        whenever {
+            harness.scripts["ask"] = { found += tilesValueProducer.getValueWithKey(TILE, "value") }
+            run(listener("ask", EventTriggers.onClick()))
+        }
+
+        then { assertNull(found.single()) }
     }
 
     @Test
     fun theTwelveHourFormHasAnAmAndPmChoiceAndKeepsTheIsoTime() = tileScreenTest {
-        listOf(null, true).forEach {
-            show(input("21:05").copy(is24Hour = it))
-            onAllNodes(hasText("PM")).assertCountEquals(0)
+        forEachCase(listOf(null, true)) { is24Hour ->
+            whenever { show(input("21:05").copy(is24Hour = is24Hour)) }
+
+            then { onAllNodes(hasText("PM")).assertCountEquals(0) }
         }
 
-        show(input("21:05").copy(is24Hour = false))
-        assertEquals("09", shown().first())
-        onNode(hasText("AM")).performClick()
-        waitForIdle()
+        case("the twelve hour form") {
+            given {
+                show(input("21:05").copy(is24Hour = false))
+                assertEquals("09", shown().first())
+            }
 
-        assertEquals("09:05", time())
-        assertEquals<List<Any?>>(listOf("09:05"), told())
+            whenever {
+                onNode(hasText("AM")).performClick()
+                waitForIdle()
+            }
+
+            then {
+                assertEquals("09:05", time())
+                assertEquals<List<Any?>>(listOf("09:05"), told())
+            }
+        }
     }
 
     @Test
     fun theColorsReachTheFields() = tileScreenTest {
-        assertNull(looks(input()).boundsOf(redColor))
-        listOf(TimePickerColorsSchema(timeSelectorSelectedContainerColor = red), TimePickerColorsSchema(timeSelectorUnselectedContainerColor = red)).forEach {
-            assertNotNull(looks(input().copy(colors = it)).boundsOf(redColor), "$it")
+        given { assertNull(looks(input()).boundsOf(redColor)) }
+
+        forEachCase(listOf(TimePickerColorsSchema(timeSelectorSelectedContainerColor = red), TimePickerColorsSchema(timeSelectorUnselectedContainerColor = red))) { colors ->
+            val drawn = whenever { looks(input().copy(colors = colors)) }
+
+            then { assertNotNull(drawn.boundsOf(redColor)) }
         }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsMidnightOnA24HourClock() = tileScreenTest {
-        show(
-            MosaicSerializer().decodeFromString(
-                PolymorphicSerializer(TileSchema::class),
-                """{"type":"TimeInput","id":"tile","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE"}"""
+        whenever {
+            show(
+                MosaicSerializer().decodeFromString(
+                    PolymorphicSerializer(TileSchema::class),
+                    """{"type":"TimeInput","id":"tile","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE"}"""
+                )
             )
-        )
+        }
 
-        assertEquals(listOf("00", "00"), shown())
-        onAllNodes(hasText("PM")).assertCountEquals(0)
+        then {
+            assertEquals(listOf("00", "00"), shown())
+            onAllNodes(hasText("PM")).assertCountEquals(0)
+        }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { input(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { input(visibility = it) }
+    }
 }

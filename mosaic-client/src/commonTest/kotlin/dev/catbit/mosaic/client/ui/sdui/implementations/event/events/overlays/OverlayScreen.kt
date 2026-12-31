@@ -15,8 +15,11 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.scre
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.event.events.screen.ChangeScreenStateEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.test.TestCase
+import dev.catbit.mosaic.test.testCase
 import org.koin.compose.KoinIsolatedContext
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.TestResult
 
 /** The overlay of [kind] the screen holds under [id], or `null`. */
 fun EventHarness.overlay(id: String, kind: OverlayKind): ScreenTileSchema.StackableOverlay? =
@@ -29,7 +32,7 @@ fun EventHarness.overlay(id: String, kind: OverlayKind): ScreenTileSchema.Stacka
 @OptIn(ExperimentalTestApi::class)
 fun shownScreenTest(
     inComposition: MutableState<Boolean> = mutableStateOf(true),
-    block: suspend ComposeUiTest.(EventHarness) -> Unit
+    block: suspend TestCase<ComposeUiTest>.(EventHarness) -> Unit
 ) = runComposeUiTest {
     val harness = EventHarness()
     setContent {
@@ -44,7 +47,7 @@ fun shownScreenTest(
         }
     }
     waitForIdle()
-    block(harness)
+    testCase(this) { block(harness) }
 }
 
 /** Runs [events] on the shown screen and waits until the UI has settled. */
@@ -70,64 +73,79 @@ class OnDismissChecks(
 ) {
 
     fun firesOnceAfterTheOverlayLeftTheScreenWithItsIdFreeByThen() = shownScreenTest { harness ->
-        var overlayWhenDismissed: Any? = "not dismissed"
-        harness.scripts["onDismiss"] = { overlayWhenDismissed = harness.overlay(id, kind) }
+        val whenDismissed = given { mutableListOf<Any?>() }
 
-        runShown(harness, display("display"))
-        runShown(harness, dismiss)
+        given {
+            harness.scripts["onDismiss"] = { whenDismissed += harness.overlay(id, kind) }
+            runShown(harness, display("display"))
+        }
 
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null, "onDisplay" to null, "onDismiss" to null), harness.received)
-        assertEquals(null, overlayWhenDismissed)
+        whenever { runShown(harness, dismiss) }
+
+        then {
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null, "onDisplay" to null, "onDismiss" to null), harness.received)
+            assertEquals(listOf<Any?>(null), whenDismissed)
+        }
     }
 
     fun firesWhenANewStateOfTheScreenRemovesTheShownOverlay() = shownScreenTest { harness ->
-        runShown(harness, display("display"))
+        given { runShown(harness, display("display")) }
 
-        runShown(harness, newScreenState)
+        whenever { runShown(harness, newScreenState) }
 
-        assertEquals(null, harness.overlay(id, kind))
-        assertEquals(listOf("onSuccess", "onDisplay", "onDismiss"), harness.ran)
-    }
-
-    fun neverFiresForAnOverlayThatWasNotShown() = eventTest { harness ->
-        harness.run(display("display"))
-
-        harness.run(newScreenState)
-
-        assertEquals(null, harness.overlay(id, kind))
-        assertEquals(listOf("onSuccess"), harness.ran)
-    }
-
-    fun neverFiresTwiceForTheSameOverlay() = shownScreenTest { harness ->
-        runShown(harness, display("display"))
-        runShown(harness, dismiss)
-        runShown(harness, dismiss)
-
-        runShown(harness, newScreenState)
-
-        assertEquals(1, harness.ran.count { it == "onDismiss" })
-    }
-
-    fun displayAndDismissFireOnceWhenTheScreenLeavesTheCompositionAndComesBack(): Unit {
-        val inComposition = mutableStateOf(true)
-        shownScreenTest(inComposition) { harness ->
-            runShown(harness, display("display"))
-
-            inComposition.value = false
-            waitForIdle()
-            inComposition.value = true
-            waitForIdle()
-            runShown(harness, dismiss)
-
+        then {
+            assertEquals(null, harness.overlay(id, kind))
             assertEquals(listOf("onSuccess", "onDisplay", "onDismiss"), harness.ran)
         }
     }
 
+    fun neverFiresForAnOverlayThatWasNotShown() = eventTest { harness ->
+        given { harness.run(display("display")) }
+
+        whenever { harness.run(newScreenState) }
+
+        then {
+            assertEquals(null, harness.overlay(id, kind))
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
+    }
+
+    fun neverFiresTwiceForTheSameOverlay() = shownScreenTest { harness ->
+        given {
+            runShown(harness, display("display"))
+            runShown(harness, dismiss)
+        }
+
+        whenever {
+            runShown(harness, dismiss)
+            runShown(harness, newScreenState)
+        }
+
+        then { assertEquals(1, harness.ran.count { it == "onDismiss" }) }
+    }
+
+    fun displayAndDismissFireOnceWhenTheScreenLeavesTheCompositionAndComesBack(): TestResult {
+        val inComposition = mutableStateOf(true)
+        return shownScreenTest(inComposition) { harness ->
+            given { runShown(harness, display("display")) }
+
+            whenever {
+                inComposition.value = false
+                waitForIdle()
+                inComposition.value = true
+                waitForIdle()
+                runShown(harness, dismiss)
+            }
+
+            then { assertEquals(listOf("onSuccess", "onDisplay", "onDismiss"), harness.ran) }
+        }
+    }
+
     fun aFailedDisplayFiresNothingWhenTheFirstOverlayCloses() = shownScreenTest { harness ->
-        runShown(harness, display("display"), display("again"))
+        given { runShown(harness, display("display"), display("again")) }
 
-        runShown(harness, dismiss)
+        whenever { runShown(harness, dismiss) }
 
-        assertEquals(listOf("onSuccess", "onFailure", "onDisplay", "onDismiss"), harness.ran)
+        then { assertEquals(listOf("onSuccess", "onFailure", "onDisplay", "onDismiss"), harness.ran) }
     }
 }

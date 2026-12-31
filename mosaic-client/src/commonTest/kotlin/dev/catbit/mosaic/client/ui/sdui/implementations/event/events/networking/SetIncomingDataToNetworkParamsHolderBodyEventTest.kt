@@ -22,22 +22,28 @@ class SetIncomingDataToNetworkParamsHolderBodyEventTest {
 
     @Test
     fun theLastValueIsStagedAsItIs() = eventTest { harness ->
-        harness.run(stage, data = "text")
-        harness.run(stage, data = mapOf("id" to listOf(1, null)))
+        whenever {
+            harness.run(stage, data = "text")
+            harness.run(stage, data = mapOf("id" to listOf(1, null)))
+        }
 
-        assertEquals(staged(mapOf("id" to listOf(1, null))), harness.staged)
-        assertEquals<List<Pair<String, Any?>>>(List(2) { "onSuccess" to null }, harness.received)
+        then {
+            assertEquals(staged(mapOf("id" to listOf(1, null))), harness.staged)
+            assertEquals<List<Pair<String, Any?>>>(List(2) { "onSuccess" to null }, harness.received)
+        }
     }
 
     @Test
     fun noDataIsRefused() = eventTest { harness ->
-        val refused = listOf(null)
+        val refused = given { listOf(null) }
 
-        refused.forEach { harness.run(stage, data = it) }
+        whenever { refused.forEach { harness.run(stage, data = it) } }
 
-        assertEquals<List<Pair<String, Any?>>>(refused.map { "onFailure" to null }, harness.received)
-        assertEquals(staged(null), harness.staged)
-        assertEquals(refused.size, harness.screen.logger.errors.size)
-        harness.screen.logger.errors.forEach { assertTrue(it.startsWith("SetIncomingDataToNetworkParamsHolderBodyEventRunner"), it) }
+        then {
+            assertEquals<List<Pair<String, Any?>>>(refused.map { "onFailure" to null }, harness.received)
+            assertEquals(staged(null), harness.staged)
+            assertEquals(refused.size, harness.screen.logger.errors.size)
+            harness.screen.logger.errors.forEach { assertTrue(it.startsWith("SetIncomingDataToNetworkParamsHolderBodyEventRunner"), it) }
+        }
     }
 }

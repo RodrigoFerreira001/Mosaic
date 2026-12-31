@@ -41,13 +41,13 @@ class DividerTilesSerializationTest {
 
     @Test
     fun anUntouchedDividerEncodesNeitherField() = testCase {
-        forEachCase(listOf(horizontal(), vertical())) { case ->
-            val encoded = whenever { json.encodeToString(tileSerializer, case) }
+        forEachCase(listOf(horizontal(), vertical())) { divider ->
+            val encoded = whenever { json.encodeToString(tileSerializer, divider) }
 
             then {
                 assertFalse(encoded.contains("\"thickness\""), encoded)
                 assertFalse(encoded.contains("\"color\""), encoded)
-                assertEquals(case, roundTrip(case), "$case")
+                assertEquals(divider, roundTrip(divider), "$divider")
             }
         }
     }

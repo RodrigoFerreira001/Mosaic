@@ -17,6 +17,7 @@ import dev.catbit.mosaic.client.ui.modifiers.styledWith
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.test.support.at
+import dev.catbit.mosaic.client.test.support.composeTestCase
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.box.BoxTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.row.RowTileRenderer
 import dev.catbit.mosaic.client.test.support.renderTile
@@ -38,11 +39,14 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TranslateSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.BoxTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.RowTileSchema
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.math.abs
 import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
@@ -102,160 +106,215 @@ class StyleEffectsRendererTest {
         assertTrue(abs(expected.toFloat() - actual.toFloat()) <= tolerance, "expected ~$expected but was $actual $note")
 
     @Test
-    fun alphaFadesTheWholeTileAndItsChildren() = runComposeUiTest {
-        val child = box("c", style(50, 50, "#0000FF"))
-        show(box("p", style(100, 100, "#FF0000").copy(alpha = 0.5f), listOf(child)))
-        val map = shot()
+    fun alphaFadesTheWholeTileAndItsChildren() = composeTestCase {
+        val child = given { box("c", style(50, 50, "#0000FF")) }
 
-        near(0.5f, map.at(100, 100).green, 0.05f)
-        near(0.5f, map.at(33, 33).red, 0.05f)
+        val map = whenever {
+            show(box("p", style(100, 100, "#FF0000").copy(alpha = 0.5f), listOf(child)))
+            shot()
+        }
+
+        then {
+            near(0.5f, map.at(100, 100).green, 0.05f)
+            near(0.5f, map.at(33, 33).red, 0.05f)
+        }
     }
 
     @Test
-    fun alphaAndTheBackgroundAlphaMultiply() = runComposeUiTest {
-        show(box("p", style(100, 100, "#FF0000", alpha = 0.5f).copy(alpha = 0.5f)))
+    fun alphaAndTheBackgroundAlphaMultiply() = composeTestCase {
+        val map = whenever {
+            show(box("p", style(100, 100, "#FF0000", alpha = 0.5f).copy(alpha = 0.5f)))
+            shot()
+        }
 
-        near(0.75f, shot().at(58, 58).green, 0.05f)
+        then { near(0.75f, map.at(58, 58).green, 0.05f) }
     }
 
     @Test
-    fun anUntouchedStyleDrawsTheSolidColor() = runComposeUiTest {
-        show(box("p", style(100, 100, "#FF0000")))
+    fun anUntouchedStyleDrawsTheSolidColor() = composeTestCase {
+        whenever { show(box("p", style(100, 100, "#FF0000"))) }
 
-        assertEquals(red, shot().at(58, 58))
+        then { assertEquals(red, shot().at(58, 58)) }
     }
 
     @Test
-    fun rotateTurnsTheTileAndLeavesItsNeighborWhereItWas() = runComposeUiTest {
-        val neighbor = box("n", style(20, 20, "#0000FF"))
-        show(row(box("a", style(100, 40, "#FF0000").copy(rotate = 90f)), neighbor))
-        val map = shot()
-        val turned = map.bounds(red)!!
+    fun rotateTurnsTheTileAndLeavesItsNeighborWhereItWas() = composeTestCase {
+        val neighbor = given { box("n", style(20, 20, "#0000FF")) }
 
-        near(40, turned.width)
-        near(100, turned.height)
-        assertEquals(208, map.bounds(blue)!!.left)
+        given { show(row(box("a", style(100, 40, "#FF0000").copy(rotate = 90f)), neighbor)) }
+
+        val map = whenever { shot() }
+
+        then {
+            val turned = map.bounds(red)!!
+            near(40, turned.width)
+            near(100, turned.height)
+            assertEquals(208, map.bounds(blue)!!.left)
+        }
     }
 
     @Test
-    fun scaleGrowsTheTileAroundItsCenterWithoutMovingTheNeighbor() = runComposeUiTest {
-        show(row(box("a", style(50, 50, "#FF0000").copy(scale = ScaleSchema(2f))), box("n", style(20, 20, "#0000FF"))))
-        val map = shot()
-        val grown = map.bounds(red)!!
+    fun scaleGrowsTheTileAroundItsCenterWithoutMovingTheNeighbor() = composeTestCase {
+        given { show(row(box("a", style(50, 50, "#FF0000").copy(scale = ScaleSchema(2f))), box("n", style(20, 20, "#0000FF")))) }
 
-        near(100, grown.width)
-        near(100, grown.height)
-        assertEquals(158, map.bounds(blue)!!.left)
-    }
+        val map = whenever { shot() }
 
-    @Test
-    fun scaleWithOnlyXKeepsYSameAsX() = runComposeUiTest {
-        show(row(box("a", style(40, 40, "#FF0000").copy(scale = ScaleSchema(2f, 0.5f)))))
-        val b = shot().bounds(red)!!
-
-        near(80, b.width)
-        near(20, b.height)
-    }
-
-    @Test
-    fun translateMovesTheDrawnTileAndAClickLandsThere() {
-        val received = mutableListOf<UIEvent>()
-        runComposeUiTest {
-            val moved = box("a", style(50, 50, "#FF0000").copy(translate = TranslateSchema(20, 10)), clickable = true)
-            show(row(moved, box("n", style(20, 20, "#0000FF"))), onEvent = { received += it })
-            val map = shot()
-
-            assertEquals(128, map.bounds(red)!!.left)
-            assertEquals(93, map.bounds(red)!!.top)
+        then {
+            val grown = map.bounds(red)!!
+            near(100, grown.width)
+            near(100, grown.height)
             assertEquals(158, map.bounds(blue)!!.left)
-
-            val baseline = received.size
-            onRoot().performTouchInput { click(Offset(110f, 85f)) }
-            waitForIdle()
-            assertEquals(baseline, received.size, "a tap where the tile was must not click it")
-
-            onRoot().performTouchInput { click(Offset(170f, 140f)) }
-            waitForIdle()
-            assertEquals(baseline + 1, received.size, "a tap where the tile is drawn clicks it")
         }
     }
 
     @Test
-    fun aShadowIsDrawnOutsideTheTileEdge() = runComposeUiTest {
-        val shadow = ShadowSchema(ElevationSchema.Dp(16), clip = false)
-        show(box("a", style(50, 50, "#FF0000").copy(shadow = shadow), listOf()), providers = emptyArray())
-        val map = shot()
+    fun scaleWithOnlyXKeepsYSameAsX() = composeTestCase {
+        val map = whenever {
+            show(row(box("a", style(40, 40, "#FF0000").copy(scale = ScaleSchema(2f, 0.5f)))))
+            shot()
+        }
 
-        assertTrue(map.at(33, 8 + 50 + 4) != Color.White, "a shadow under the bottom edge")
+        then {
+            val bounds = assertNotNull(map.bounds(red))
+            near(80, bounds.width)
+            near(20, bounds.height)
+        }
     }
 
     @Test
-    fun aShadowShapeCutsTheContentUnlessClipIsOff() {
-        fun corner(clip: Boolean?): Color {
-            var c = Color.Unspecified
-            runComposeUiTest {
-                val shadow = ShadowSchema(ElevationSchema.Dp(8), ShapeSchema.Circle, clip)
-                show(box("a", style(50, 50, "#FF0000").copy(shadow = shadow)))
-                c = shot().at(9, 9)
+    fun translateMovesTheDrawnTileAndAClickLandsThere() = composeTestCase {
+        val received = given { mutableListOf<UIEvent>() }
+
+        case("what is drawn") {
+            val map = whenever {
+                val moved = box("a", style(50, 50, "#FF0000").copy(translate = TranslateSchema(20, 10)), clickable = true)
+                show(row(moved, box("n", style(20, 20, "#0000FF"))), onEvent = { received += it })
+                shot()
             }
-            return c
+
+            then {
+                assertEquals(128 to 93, map.bounds(red)!!.run { left to top })
+                assertEquals(158, map.bounds(blue)!!.left)
+            }
         }
 
-        assertEquals(red, corner(false))
-        assertTrue(corner(null) != red, "the default clips to the circle")
+        forEachCase(mapOf(Offset(110f, 85f) to 0, Offset(170f, 140f) to 1)) { (place, clicks) ->
+            val before = given { received.size }
+
+            whenever {
+                onRoot().performTouchInput { click(place) }
+                waitForIdle()
+            }
+
+            then { assertEquals(clicks, received.size - before, "only a tap where the tile is drawn clicks it") }
+        }
     }
 
     @Test
-    fun theShadowFollowsTheClipShapeWhenItHasNone() = runComposeUiTest {
-        val s = style(50, 50, "#FF0000").copy(clip = ClipSchema(ShapeSchema.Circle), shadow = ShadowSchema(ElevationSchema.Dp(8)))
-        show(box("a", s))
+    fun aShadowIsDrawnOutsideTheTileEdge() = composeTestCase {
+        val shadow = given { ShadowSchema(ElevationSchema.Dp(16), clip = false) }
 
-        assertTrue(shot().at(9, 9) != red)
+        given { show(box("a", style(50, 50, "#FF0000").copy(shadow = shadow), listOf()), providers = emptyArray()) }
+
+        val map = whenever { shot() }
+
+        then { assertTrue(map.at(33, 8 + 50 + 4) != Color.White, "a shadow under the bottom edge") }
     }
 
     @Test
-    fun anAspectRatioGivesTheHeightFromTheWidth() = runComposeUiTest {
-        show(box("a", style(100, null, "#FF0000").copy(aspectRatio = AspectRatioSchema(2f))))
-        val b = shot().bounds(red)!!
+    fun aShadowShapeCutsTheContentByDefault() = composeTestCase {
+        val corner = whenever {
+            show(box("a", style(50, 50, "#FF0000").copy(shadow = ShadowSchema(ElevationSchema.Dp(8), ShapeSchema.Circle, null))))
+            shot().at(9, 9)
+        }
 
-        near(100, b.width)
-        near(50, b.height)
+        then { assertNotEquals(red, corner) }
     }
 
     @Test
-    fun aSquareRatioMakesAWrappedHeightEqualTheWidth() = runComposeUiTest {
-        show(box("a", style(80, null, "#FF0000").copy(aspectRatio = AspectRatioSchema(1f))))
-        val b = shot().bounds(red)!!
+    fun aShadowShapeDoesNotCutTheContentWhenClipIsOff() = composeTestCase {
+        val corner = whenever {
+            show(box("a", style(50, 50, "#FF0000").copy(shadow = ShadowSchema(ElevationSchema.Dp(8), ShapeSchema.Circle, false))))
+            shot().at(9, 9)
+        }
 
-        near(80, b.height)
+        then { assertEquals(red, corner) }
     }
 
     @Test
-    fun aRatioOfZeroIsIgnoredAndFixedSizesWin() {
-        runComposeUiTest {
+    fun theShadowFollowsTheClipShapeWhenItHasNone() = composeTestCase {
+        val s = given { style(50, 50, "#FF0000").copy(clip = ClipSchema(ShapeSchema.Circle), shadow = ShadowSchema(ElevationSchema.Dp(8))) }
+
+        whenever { show(box("a", s)) }
+
+        then { assertTrue(shot().at(9, 9) != red) }
+    }
+
+    @Test
+    fun anAspectRatioGivesTheHeightFromTheWidth() = composeTestCase {
+        val map = whenever {
+            show(box("a", style(100, null, "#FF0000").copy(aspectRatio = AspectRatioSchema(2f))))
+            shot()
+        }
+
+        then {
+            val bounds = assertNotNull(map.bounds(red))
+            near(100, bounds.width)
+            near(50, bounds.height)
+        }
+    }
+
+    @Test
+    fun aSquareRatioMakesAWrappedHeightEqualTheWidth() = composeTestCase {
+        val map = whenever {
+            show(box("a", style(80, null, "#FF0000").copy(aspectRatio = AspectRatioSchema(1f))))
+            shot()
+        }
+
+        then {
+            val bounds = assertNotNull(map.bounds(red))
+            near(80, bounds.height)
+        }
+    }
+
+    @Test
+    fun aRatioOfZeroIsIgnored() = composeTestCase {
+        val map = whenever {
             show(box("a", style(100, 30, "#FF0000").copy(aspectRatio = AspectRatioSchema(0f))))
-            val b = shot().bounds(red)!!
-            near(30, b.height, 3f, "ratio 0 $b")
+            shot()
         }
-        runComposeUiTest {
+
+        then { near(30, assertNotNull(map.bounds(red)).height) }
+    }
+
+    @Test
+    fun aFixedHeightWinsOverTheRatio() = composeTestCase {
+        val map = whenever {
             show(box("a", style(100, 30, "#FF0000").copy(aspectRatio = AspectRatioSchema(1f))))
-            val b = shot().bounds(red)!!
-            near(30, b.height, 3f, "ratio 1 $b")
+            shot()
+        }
+
+        then { near(30, assertNotNull(map.bounds(red)).height) }
+    }
+
+    @Test
+    fun matchParentSizeIgnoresTheAspectRatio() = composeTestCase {
+        val filler = given { box("f", style(60, 60, "#FF0000").copy(matchParentSize = true, aspectRatio = AspectRatioSchema(5f))) }
+
+        val map = whenever {
+            show(box("p", style(60, 60, "#0000FF"), listOf(filler)))
+            shot()
+        }
+
+        then {
+            val bounds = assertNotNull(map.bounds(red))
+            near(60, bounds.width)
+            near(60, bounds.height)
         }
     }
 
     @Test
-    fun matchParentSizeIgnoresTheAspectRatio() = runComposeUiTest {
-        val filler = box("f", style(60, 60, "#FF0000").copy(matchParentSize = true, aspectRatio = AspectRatioSchema(5f)))
-        show(box("p", style(60, 60, "#0000FF"), listOf(filler)))
-        val b = shot().bounds(red)!!
-
-        near(60, b.width)
-        near(60, b.height)
-    }
-
-    @Test
-    fun aHigherZIndexIsDrawnOverALaterSibling() {
+    fun aHigherZIndexIsDrawnOverALaterSibling() = testCase {
         fun center(zIndex: Float?): Color {
             var c = Color.Unspecified
             runComposeUiTest {
@@ -267,12 +326,13 @@ class StyleEffectsRendererTest {
             return c
         }
 
-        assertEquals(blue, center(null))
-        assertEquals(red, center(1f))
+        val results = whenever { listOf(center(null), center(1f)) }
+
+        then { assertEquals(listOf(blue, red), results) }
     }
 
     @Test
-    fun theHandCursorIsInTheChainOnlyWhenTheTileHandlesAClick() {
+    fun theHandCursorIsInTheChainOnlyWhenTheTileHandlesAClick() = testCase {
         fun hasHand(onClick: (() -> Unit)?, onLongClick: (() -> Unit)?): Boolean {
             var chain: Modifier = Modifier
             runComposeUiTest {
@@ -282,8 +342,8 @@ class StyleEffectsRendererTest {
             return chain.any { it::class.qualifiedName.orEmpty().contains("PointerHoverIcon") }
         }
 
-        assertTrue(hasHand({}, null))
-        assertTrue(hasHand(null, {}))
-        assertTrue(!hasHand(null, null))
+        val results = whenever { listOf(hasHand({}, null), hasHand(null, {}), !hasHand(null, null)) }
+
+        then { assertEquals(listOf(true, true, true), results) }
     }
 }

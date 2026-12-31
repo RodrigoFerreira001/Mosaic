@@ -24,6 +24,7 @@ import dev.catbit.mosaic.client.test.support.boundsOf
 import dev.catbit.mosaic.client.test.support.checkbox
 import dev.catbit.mosaic.client.test.support.drawnOver
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.sameAs
@@ -41,6 +42,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.BoxTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.tooltip.TooltipTileSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.TestCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.serialization.PolymorphicSerializer
@@ -105,174 +107,254 @@ class TooltipTileTest : PlatformUiTest() {
     }
 
     @Test
-    fun aLongPressShowsItAndItGoesAwayByItselfSilently() = tileScreenTest {
-        show(tooltip(events = listOf(listener("dismissed", EventTriggers.onTooltipDismiss()))))
-        assertFalse(isShown())
-        mainClock.autoAdvance = false
+    fun aLongPressShowsIt() = tileScreenTest {
+        given {
+            show(tooltip(events = listOf(listener("dismissed", EventTriggers.onTooltipDismiss()))))
+            assertFalse(isShown())
+        }
 
-        node("anchor").performTouchInput { longClick() }
-        mainClock.advanceTimeBy(300)
-        assertTrue(isShown())
-        mainClock.autoAdvance = true
-        awaitUntil { !isShown() }
+        whenever {
+            mainClock.autoAdvance = false
+            node("anchor").performTouchInput { longClick() }
+            mainClock.advanceTimeBy(300)
+        }
 
-        assertEquals(emptyList(), harness.ran)
+        then { assertTrue(isShown()) }
+    }
+
+    @Test
+    fun itGoesAwayByItselfSilently() = tileScreenTest {
+        given {
+            show(tooltip(events = listOf(listener("dismissed", EventTriggers.onTooltipDismiss()))))
+            mainClock.autoAdvance = false
+            node("anchor").performTouchInput { longClick() }
+            mainClock.advanceTimeBy(300)
+        }
+
+        whenever {
+            mainClock.autoAdvance = true
+            awaitUntil { !isShown() }
+        }
+
+        then { assertEquals(emptyList(), harness.ran) }
     }
 
     @Test
     fun aHoverShowsItForAsLongAsItLasts() = tileScreenTest {
-        hover(tooltip())
-        mainClock.advanceTimeBy(5_000)
-        assertTrue(isShown())
+        given {
+            hover(tooltip())
+            mainClock.advanceTimeBy(5_000)
+            assertTrue(isShown())
+        }
 
-        node("anchor").performMouseInput { exit() }
-        mainClock.advanceTimeBy(1_000)
-        waitForIdle()
-        assertFalse(isShown())
+        whenever {
+            node("anchor").performMouseInput { exit() }
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+        }
+
+        then { assertFalse(isShown()) }
     }
 
     @Test
     fun aTapOnTheAnchorStillReachesIt() = tileScreenTest {
-        show(tooltip(anchor = checkbox("anchor")))
+        given { show(tooltip(anchor = checkbox("anchor"))) }
 
-        node("anchor").performTouchInput { click() }
-        waitForIdle()
+        whenever {
+            node("anchor").performTouchInput { click() }
+            waitForIdle()
+        }
 
-        node("anchor").assertIsOn()
+        then { node("anchor").assertIsOn() }
     }
 
     @Test
     fun theServerCanTurnTheGesturesOffAndOnAgain() = tileScreenTest {
-        hover(tooltip().copy(enableUserInput = false))
-        assertFalse(isShown())
-        node("anchor").performMouseInput { exit() }
+        given {
+            hover(tooltip().copy(enableUserInput = false))
+            assertFalse(isShown())
+            node("anchor").performMouseInput { exit() }
+        }
 
-        update("enableUserInput" to true)
-        node("anchor").performMouseInput { moveTo(center) }
-        mainClock.advanceTimeBy(1_000)
-        assertTrue(isShown())
+        whenever {
+            update("enableUserInput" to true)
+            node("anchor").performMouseInput { moveTo(center) }
+            mainClock.advanceTimeBy(1_000)
+        }
+
+        then { assertTrue(isShown()) }
     }
 
     @Test
     fun withUserInputOffALongPressDoesNotShowItEither() = tileScreenTest {
-        show(tooltip().copy(enableUserInput = false))
-        mainClock.autoAdvance = false
+        given {
+            show(tooltip().copy(enableUserInput = false))
+            mainClock.autoAdvance = false
+        }
 
-        node("anchor").performTouchInput { longClick() }
-        mainClock.advanceTimeBy(300)
+        whenever {
+            node("anchor").performTouchInput { longClick() }
+            mainClock.advanceTimeBy(300)
+        }
 
-        assertFalse(isShown())
+        then { assertFalse(isShown()) }
     }
 
-    /** Shows [tile] by a long press and dismisses it before it would go away by itself. */
-    private suspend fun TileScreen.dismiss(tile: TooltipTileSchema) {
-        show(tile)
-        mainClock.autoAdvance = false
-        node("anchor").performTouchInput { longClick() }
-        mainClock.advanceTimeBy(300)
-        assertTrue(isShown())
-        tapOutsidePopup(Offset(700f, 600f))
-        mainClock.advanceTimeBy(500)
-        assertFalse(isShown())
+    /** Checks that a tap outside of [tile], shown by a long press, dismisses it before it would go away by itself and fires only [told]. */
+    private suspend fun TestCase<TileScreen>.isDismissedByATapOutside(tile: TooltipTileSchema, told: List<Pair<String, Any?>>) {
+        given {
+            show(tile)
+            mainClock.autoAdvance = false
+            node("anchor").performTouchInput { longClick() }
+            mainClock.advanceTimeBy(300)
+            assertTrue(isShown())
+        }
+
+        whenever {
+            tapOutsidePopup(Offset(700f, 600f))
+            mainClock.advanceTimeBy(500)
+        }
+
+        then {
+            assertFalse(isShown())
+            assertEquals(told, harness.received)
+        }
     }
 
     @Test
     fun aTapOutsideDismissesItSilently() = tileScreenTest {
-        dismiss(tooltip())
-
-        assertEquals(emptyList(), harness.fired)
+        isDismissedByATapOutside(tooltip(), told = emptyList())
     }
 
     @Test
     fun aTapOutsideTellsWhoDeclaredTheTrigger() = tileScreenTest {
-        dismiss(tooltip(events = listOf(listener("dismissed", EventTriggers.onTooltipDismiss()), listener("never", EventTriggers.onClick()))))
-
-        assertEquals<List<Pair<String, Any?>>>(listOf("dismissed" to null), harness.received)
+        isDismissedByATapOutside(
+            tooltip(events = listOf(listener("dismissed", EventTriggers.onTooltipDismiss()), listener("never", EventTriggers.onClick()))),
+            told = listOf("dismissed" to null)
+        )
     }
 
     @Test
     fun theTextFollowsTheServer() = tileScreenTest {
-        hover(tooltip())
+        given { hover(tooltip()) }
 
-        update("text" to "Another hint")
+        whenever { update("text" to "Another hint") }
 
-        onAllNodesWithText("Another hint", useUnmergedTree = true).assertCountEquals(1)
-        assertFalse(isShown())
+        then {
+            onAllNodesWithText("Another hint", useUnmergedTree = true).assertCountEquals(1)
+            assertFalse(isShown())
+        }
     }
 
     @Test
     fun eachPositionIsOnItsSideOfTheAnchorCenteredOnTheOther() = tileScreenTest {
-        val gap = 10f
-        TooltipTileSchema.Position.entries.forEach { position ->
-            val (place, size) = place(tooltip().copy(position = position, spacing = 10))
-            val across = Offset((80 - size.width) / 2f, (80 - size.height) / 2f)
-            val expected = when (position) {
-                TooltipTileSchema.Position.ABOVE -> Offset(across.x, -size.height - gap)
-                TooltipTileSchema.Position.BELOW -> Offset(across.x, 80 + gap)
-                TooltipTileSchema.Position.LEFT, TooltipTileSchema.Position.START -> Offset(-size.width - gap, across.y)
-                TooltipTileSchema.Position.RIGHT, TooltipTileSchema.Position.END -> Offset(80 + gap, across.y)
-            }
-            assertTrue((place - expected).getDistance() <= 1f, "$position is at $place, not at $expected")
+        val (_, size) = given { place(tooltip()) }
+
+        val centered = given { Offset((80 - size.width) / 2f, (80 - size.height) / 2f) }
+
+        val before = given { Offset(-size.width - 10f, centered.y) }
+
+        val after = given { Offset(90f, centered.y) }
+
+        forEachCase(mapOf(
+            TooltipTileSchema.Position.ABOVE to Offset(centered.x, -size.height - 10f), TooltipTileSchema.Position.BELOW to Offset(centered.x, 90f),
+            TooltipTileSchema.Position.LEFT to before, TooltipTileSchema.Position.START to before,
+            TooltipTileSchema.Position.RIGHT to after, TooltipTileSchema.Position.END to after
+        )) { (position, expected) ->
+            val (place, _) = whenever { place(tooltip().copy(position = position, spacing = 10)) }
+
+            then { assertTrue((place - expected).getDistance() <= 1f, "$position is at $place, not at $expected") }
         }
     }
 
     @Test
     fun theSpacingIsInDpAndMaterialsWhenAbsent() = tileScreenTest(density = 2f) {
-        assertEquals(160f + 40f, place(tooltip().copy(spacing = 20)).first.y)
-        assertEquals(160f + 8f, place(tooltip()).first.y, "4dp")
+        forEachCase(mapOf(20 to 40f, null to 8f)) { (spacing, distance) ->
+            val top = whenever { place(tooltip().copy(spacing = spacing)).first.y }
+
+            then { assertEquals(160f + distance, top) }
+        }
     }
 
     @Test
     fun aLongTextWrapsAtTheMaxWidthAndMaterialsIs200() = tileScreenTest {
-        val long = tooltip(text = "a hint that is long enough to need more than one line whatever the font")
+        val long = given { tooltip(text = "a hint that is long enough to need more than one line whatever the font") }
 
-        assertTrue(place(long).second.width in 150..200)
-        assertTrue(place(long.copy(maxWidth = 100)).second.width in 60..100)
-        assertTrue(place(long.copy(maxWidth = 400)).second.width > 200)
+        forEachCase(mapOf(null to 150..200, 100 to 60..100, 400 to 201..400)) { (maxWidth, expected) ->
+            val width = whenever { place(long.copy(maxWidth = maxWidth)).second.width }
+
+            then { assertTrue(width in expected, "$width") }
+        }
     }
 
     @Test
     fun theSurfaceHasItsOwnShapeAndColors() = tileScreenTest {
-        val filled = tooltip().copy(containerColor = red)
-        suspend fun corner(shape: ShapeSchema?): Int = surfaceOf(filled.copy(shape = shape)).let { pixels ->
+        val filled = given { tooltip().copy(containerColor = red) }
+
+        suspend fun TileScreen.corner(shape: ShapeSchema?): Int = surfaceOf(filled.copy(shape = shape)).let { pixels ->
             val (left, top) = assertNotNull(pixels.boundsOf(redColor))
             (left until pixels.width).first { pixels.at(it, top) == redColor } - left
         }
-        assertEquals(0, corner(square))
-        val default = corner(null)
-        assertTrue(default > 0)
-        assertEquals(corner(ShapeSchema.Theme(ShapeSchema.Theme.Shape.EXTRA_SMALL)), default, "the extra small theme shape is the default")
-        assertTrue(corner(ShapeSchema.Theme(ShapeSchema.Theme.Shape.MEDIUM)) > default)
 
-        suspend fun background(tile: TooltipTileSchema) = surfaceOf(tile).let { it.at(4, it.height / 2) }
-        assertEquals(themeColor { inverseSurface }, background(tooltip()))
-        assertNull(surfaceOf(tooltip()).boundsOf(redColor))
-        surfaceOf(tooltip(text = "HHH").copy(contentColor = red)).let { pixels ->
-            assertReddish(pixels.drawnOver(pixels.at(4, pixels.height / 2), 0 until pixels.width, 4 until pixels.height - 4), "text")
+        case("the shape") {
+            val (square, small, default, medium) = whenever {
+                listOf(square, ShapeSchema.Theme(ShapeSchema.Theme.Shape.EXTRA_SMALL), null, ShapeSchema.Theme(ShapeSchema.Theme.Shape.MEDIUM)).map { corner(it) }
+            }
+
+            then {
+                assertEquals(0, square)
+                assertTrue(small > 0)
+                assertEquals(small, default, "the extra small theme shape is the default")
+                assertTrue(medium > default)
+            }
+        }
+
+        case("the container color") {
+            val drawn = whenever { surfaceOf(tooltip()) }
+
+            then {
+                assertEquals(themeColor { inverseSurface }, drawn.at(4, drawn.height / 2))
+                assertNull(drawn.boundsOf(redColor))
+            }
+        }
+
+        case("the content color") {
+            val drawn = whenever { surfaceOf(tooltip(text = "HHH").copy(contentColor = red)) }
+
+            then { assertReddish(drawn.drawnOver(drawn.at(4, drawn.height / 2), 0 until drawn.width, 4 until drawn.height - 4), "text") }
         }
     }
 
     @Test
     fun theTonalElevationTintsASurfaceColoredTooltip() = tileScreenTest {
-        val surface = tooltip().copy(containerColor = ColorSchema.Theme(ColorSchema.Theme.Color.SURFACE))
-        suspend fun color(dp: Int?) = surfaceOf(surface.copy(tonalElevation = dp?.let { ElevationSchema.Dp(it) })).let { it.at(4, it.height / 2) }
+        val surface = given { tooltip().copy(containerColor = ColorSchema.Theme(ColorSchema.Theme.Color.SURFACE)) }
 
-        assertEquals(themeColor { this.surface }, color(0))
-        assertEquals(color(0), color(null))
-        assertNotEquals(color(0), color(12))
+        val (flat, omitted, raised) = whenever {
+            listOf(0, null, 12).map { dp -> surfaceOf(surface.copy(tonalElevation = dp?.let { ElevationSchema.Dp(it) })).let { it.at(4, it.height / 2) } }
+        }
+
+        then {
+            assertEquals(themeColor { this.surface }, flat)
+            assertEquals(flat, omitted)
+            assertNotEquals(flat, raised)
+        }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsATooltipWithTheDefaultLooks() = tileScreenTest {
-        val decoded = MosaicSerializer().decodeFromString(
-            PolymorphicSerializer(TileSchema::class),
-            """{"type":"Tooltip","id":"tile","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE",
-               "tiles":[],"text":"Hint","position":"below","showCaret":false}"""
-        ) as TooltipTileSchema
+        val decoded = whenever {
+            MosaicSerializer().decodeFromString(
+                PolymorphicSerializer(TileSchema::class),
+                """{"type":"Tooltip","id":"tile","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE",
+                   "tiles":[],"text":"Hint","position":"below","showCaret":false}"""
+            ) as TooltipTileSchema
+        }
 
-        assertTrue(surfaceOf(decoded.copy(tiles = persistentListOf(box("anchor", 80, 80)))).sameAs(surfaceOf(tooltip())))
+        then { assertTrue(surfaceOf(decoded.copy(tiles = persistentListOf(box("anchor", 80, 80)))).sameAs(surfaceOf(tooltip()))) }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { tooltip(visibility = it, anchor = checkbox("anchor")) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { tooltip(visibility = it, anchor = checkbox("anchor")) }
+    }
 }

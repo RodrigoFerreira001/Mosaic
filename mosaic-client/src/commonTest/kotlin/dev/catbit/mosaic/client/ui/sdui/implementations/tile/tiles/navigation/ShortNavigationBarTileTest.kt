@@ -13,9 +13,11 @@ import androidx.compose.ui.test.onNodeWithText
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.RedColor
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.assertSameColor
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isNotInteractive
 import dev.catbit.mosaic.client.test.support.label
 import dev.catbit.mosaic.client.test.support.redColor
@@ -56,53 +58,75 @@ class ShortNavigationBarTileTest : PlatformUiTest() {
     private val tile = DestinationsTile(::bar, EventTriggers::onNavigationBarItemClick, { (it as ShortNavigationBarTileSchema).selectedItemId })
 
     @Test
-    fun aTapSelectsAndTells() = tileScreenTest { aTapSelectsAndTells(tile) }
+    fun aTapSelectsAndTells() = tileScreenTest {
+        aTapSelectsAndTells(tile)
+    }
 
     @Test
-    fun anEventOfTheTapDecidesTheSelection() = tileScreenTest { anEventOfTheTapDecidesTheSelection(tile) }
+    fun anEventOfTheTapDecidesTheSelection() = tileScreenTest {
+        anEventOfTheTapDecidesTheSelection(tile)
+    }
 
     @Test
-    fun aDisabledItemDoesNothing() = tileScreenTest { aDisabledItemDoesNothing(tile) }
+    fun aDisabledItemDoesNothing() = tileScreenTest {
+        aDisabledItemDoesNothing(tile)
+    }
 
     @Test
-    fun theBadgeIsNothingADotOrAText() = tileScreenTest { theBadgeIsNothingADotOrAText(tile) }
+    fun theBadgeIsNothingADotOrAText() = tileScreenTest {
+        theBadgeIsNothingADotOrAText(tile)
+    }
 
     @Test
-    fun theSelectedItemHasItsOwnIcon() = tileScreenTest(density = 2f) { theSelectedItemHasItsOwnIcon(tile) }
+    fun theSelectedItemHasItsOwnIcon() = tileScreenTest(density = 2f) {
+        theSelectedItemHasItsOwnIcon(tile)
+    }
 
     @Test
     fun theSelectionFollowsTheNavigator() = tileScreenTest { theSelectionFollowsTheNavigator(tile) }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { bar().copy(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { bar().copy(visibility = it) }
+    }
 
     @Test
     fun aSelectedItemThatIsNotThereSelectsNone() = tileScreenTest {
-        show(tile.make(tile.two, selected = "gone"))
-        onlySelected("gone")
+        whenever { show(tile.make(tile.two, selected = "gone")) }
+
+        then { onlySelected("gone") }
     }
 
     @Test
     fun aLabelLeftOutIsNotDrawn() = tileScreenTest {
-        show(tile.make(listOf(Destination("a", label = null), Destination("b"))))
-        onNodeWithText("a", useUnmergedTree = true).assertDoesNotExist()
-        onNodeWithText("b", useUnmergedTree = true).assertIsDisplayed()
+        whenever { show(tile.make(listOf(Destination("a", label = null), Destination("b")))) }
+
+        then {
+            onNodeWithText("a", useUnmergedTree = true).assertDoesNotExist()
+            onNodeWithText("b", useUnmergedTree = true).assertIsDisplayed()
+        }
     }
 
     @Test
     fun itHasNoGestureOfItsOwn() = tileScreenTest {
-        show(bar(tile.two, events = gestures))
-        node().assert(isNotInteractive)
+        whenever { show(bar(tile.two, events = gestures)) }
+
+        then { node().assert(isNotInteractive) }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsShown() = tileScreenTest {
-        show(decodeTile("""{"type":"ShortNavigationBar",$REQUIRED,"items":[{"id":"a","icon":{"name":"home"}}],"selectedItemId":"a"}"""))
-        node(item("a")).assertIsSelected().assertIsEnabled()
+        whenever {
+            show(decodeTile("""{"type":"ShortNavigationBar",$REQUIRED,"items":[{"id":"a","icon":{"name":"home"}}],"selectedItemId":"a"}"""))
+        }
+
+        then { node(item("a")).assertIsSelected().assertIsEnabled() }
     }
 
     @Test
-    fun theItemsShareTheWidth() = tileScreenTest { theItemsShareTheWidth({ bar().copy(style = it) }) { it / 2 } }
+    fun theItemsShareTheWidth() = tileScreenTest {
+        theItemsShareTheWidth({ bar().copy(style = it) }) { it / 2 }
+    }
 
     @Test
     fun eachItemColorPaintsOnlyItsPart() = tileScreenTest(density = 2f) {
@@ -122,34 +146,49 @@ class ShortNavigationBarTileTest : PlatformUiTest() {
 
     @Test
     fun theArrangementSharesTheBarOrGathersTheItems() = tileScreenTest {
-        suspend fun edges(arrangement: ShortNavigationBarTileSchema.Arrangement?) =
+        suspend fun TileScreen.edges(arrangement: ShortNavigationBarTileSchema.Arrangement?) =
             show(bar().copy(arrangement = arrangement)).let { itemPlace("a").left to itemPlace("b").right }
 
-        assertEquals(0f to 400f, edges(null))
-        assertEquals(0f to 400f, edges(ShortNavigationBarTileSchema.Arrangement.EQUAL_WEIGHT))
-        assertEquals(100f to 300f, edges(ShortNavigationBarTileSchema.Arrangement.CENTERED))
+        val results = whenever {
+            listOf(
+                edges(null),
+                edges(ShortNavigationBarTileSchema.Arrangement.EQUAL_WEIGHT),
+                edges(ShortNavigationBarTileSchema.Arrangement.CENTERED)
+            )
+        }
+
+        then { assertEquals(listOf(0f to 400f, 0f to 400f, 100f to 300f), results) }
     }
 
     @Test
     fun theIconGoesAboveItsLabelOrBeforeIt() = tileScreenTest {
-        suspend fun labelStart(position: NavigationItemIconPositionSchema?): Float {
+        suspend fun TileScreen.labelStart(position: NavigationItemIconPositionSchema?): Float {
             show(bar().copy(iconPosition = position))
             return onNodeWithText("a", useUnmergedTree = true).fetchSemanticsNode().positionInRoot.x
         }
 
-        val above = labelStart(NavigationItemIconPositionSchema.TOP)
-        assertEquals(above, labelStart(null))
-        assertTrue(labelStart(NavigationItemIconPositionSchema.START) > above + 8)
+        val above = whenever { labelStart(NavigationItemIconPositionSchema.TOP) }
+
+        then {
+            assertEquals(above, labelStart(null))
+            assertTrue(labelStart(NavigationItemIconPositionSchema.START) > above + 8)
+        }
     }
 
     @Test
     fun theContainerTakesItsColor() = tileScreenTest {
-        assertSameColor(themeColor { surfaceContainer }, looks(bar()).at(2, 2), "the default container")
-        assertEquals(redColor, looks(bar().copy(containerColor = red)).at(2, 2))
+        val (default, colored) = whenever { listOf(null, red).map { looks(bar().copy(containerColor = it)).at(2, 2) } }
+
+        then {
+            assertSameColor(themeColor { surfaceContainer }, default, "the default container")
+            assertEquals(redColor, colored)
+        }
     }
 
     @Test
     fun theContentColorPaintsNothingOfTheItems() = tileScreenTest {
-        assertTrue(looks(bar()).sameAs(looks(bar().copy(contentColor = red))))
+        val result = whenever { looks(bar()).sameAs(looks(bar().copy(contentColor = red))) }
+
+        then { assertTrue(result) }
     }
 }

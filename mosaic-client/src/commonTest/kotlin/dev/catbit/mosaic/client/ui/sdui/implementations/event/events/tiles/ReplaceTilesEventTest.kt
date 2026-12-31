@@ -8,8 +8,6 @@ import dev.catbit.mosaic.client.test.support.column
 import dev.catbit.mosaic.client.test.support.eventTest
 import dev.catbit.mosaic.client.test.support.outcomes
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.CheckboxTileSchema
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,33 +29,41 @@ class ReplaceTilesEventTest {
 
     @Test
     fun theChildrenBecomeTheGivenTilesAndOnSuccessFiresWithoutData() = eventTest(screenTiles) { harness ->
-        harness.run(replace("group", "y", "x"))
+        whenever { harness.run(replace("group", "y", "x")) }
 
-        assertEquals(listOf("y", "x"), harness.screen.childIds("group"))
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertEquals(listOf("y", "x"), harness.screen.childIds("group"))
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun anEmptyListEmptiesTheGroup() = eventTest(screenTiles) { harness ->
-        harness.run(replace("group"))
+        whenever { harness.run(replace("group")) }
 
-        assertEquals(emptyList(), harness.screen.childIds("group"))
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals(emptyList(), harness.screen.childIds("group"))
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun aLeafTileAsTheGroupChangesNothingAndStillSucceeds() = eventTest(screenTiles) { harness ->
-        harness.run(replace("leaf", "x"))
+        whenever { harness.run(replace("leaf", "x")) }
 
-        assertEquals(null, harness.screen.find("x"))
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals(null, harness.screen.find("x"))
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun anUnknownGroupFiresOnFailureWithTheErrorAndLogsIt() = eventTest(screenTiles) { harness ->
-        harness.run(replace("missing", "x"))
+        whenever { harness.run(replace("missing", "x")) }
 
-        assertEquals(listOf("a", "b", "c"), harness.screen.childIds("group"))
-        harness.assertNotFound("missing")
+        then {
+            assertEquals(listOf("a", "b", "c"), harness.screen.childIds("group"))
+            harness.assertNotFound("missing")
+        }
     }
 }

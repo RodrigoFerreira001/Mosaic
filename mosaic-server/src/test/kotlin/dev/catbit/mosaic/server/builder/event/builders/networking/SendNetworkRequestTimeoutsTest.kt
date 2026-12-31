@@ -65,11 +65,10 @@ class SendNetworkRequestTimeoutsTest {
             )
         }
 
-        val json = given { serializer.encodeEventToJsonElement(event) }
-
-        val timeoutsJson = whenever { json.jsonObject.getValue("timeouts").jsonObject }
+        val json = whenever { serializer.encodeEventToJsonElement(event) }
 
         then {
+            val timeoutsJson = json.jsonObject.getValue("timeouts").jsonObject
             assertEquals(60_000, timeoutsJson.getValue("requestTimeoutMillis").jsonPrimitive.long)
             assertEquals(60_000, timeoutsJson.getValue("socketTimeoutMillis").jsonPrimitive.long)
             assertEquals(event, roundTrip(event))

@@ -26,7 +26,9 @@ class VerticalPagerTileTest : PlatformUiTest() {
     private val filling = Base(List(3) { block("i$it", 0, 0, style = sized(SizeSchema.Behavior.Horizontal.Fill(), SizeSchema.Behavior.Vertical.Fill())) })
 
     @Test
-    fun itIsAContainerThatIgnoresTaps() = tileScreenTest { isAContainer(Gestures.ONLY_LONG_PRESS) { pager(it) } }
+    fun itIsAContainerThatIgnoresTaps() = tileScreenTest {
+        isAContainer(Gestures.ONLY_LONG_PRESS) { pager(it) }
+    }
 
     @Test
     fun itTellsEachPageItIsOn() = tileScreenTest {
@@ -35,40 +37,53 @@ class VerticalPagerTileTest : PlatformUiTest() {
 
     @Test
     fun aPageFillsItUnlessItHasASizeOfItsOwn() = tileScreenTest {
-        show(pager(filling))
-        assertEquals("0,0 100x100", place("i0"))
-        assertEquals(false, isShown("i1"), "only the page on the screen is composed")
-        show(pager(filling).copy(pageSize = PageSizeSchema.Fixed(40)))
-        assertEquals(listOf("0,0 100x40", "0,40 100x40", "0,80 100x40"), List(3) { place("i$it") })
+        given {
+            show(pager(filling))
+            assertEquals("0,0 100x100", place("i0"))
+            assertEquals(false, isShown("i1"), "only the page on the screen is composed")
+        }
+
+        whenever { show(pager(filling).copy(pageSize = PageSizeSchema.Fixed(40))) }
+
+        then { assertEquals(listOf("0,0 100x40", "0,40 100x40", "0,80 100x40"), List(3) { place("i$it") }) }
     }
 
     @Test
-    fun theSpacingSeparatesThePagesAndThePaddingShrinksThem() = tileScreenTest {
-        show(pager(filling).copy(pageSize = PageSizeSchema.Fixed(40), pageSpacing = 10))
-        assertEquals(listOf("0,0 100x40", "0,50 100x40"), List(2) { place("i$it") })
-        show(pager(filling).copy(contentPadding = 15))
-        assertEquals(listOf("0,15 100x70", "0,85 100x70"), List(2) { place("i$it") }, "the padding shows the next page")
+    fun theSpacingSeparatesThePages() = tileScreenTest {
+        whenever { show(pager(filling).copy(pageSize = PageSizeSchema.Fixed(40), pageSpacing = 10)) }
+
+        then { assertEquals(listOf("0,0 100x40", "0,50 100x40"), List(2) { place("i$it") }) }
+    }
+
+    @Test
+    fun theContentPaddingShrinksThePagesAndShowsTheNextOne() = tileScreenTest {
+        whenever { show(pager(filling).copy(contentPadding = 15)) }
+
+        then { assertEquals(listOf("0,15 100x70", "0,85 100x70"), List(2) { place("i$it") }) }
     }
 
     @Test
     fun pagesBeyondTheViewportStayComposed() = tileScreenTest {
-        listOf(0, 1, 2).forEach { count ->
-            show(pager(filling).copy(beyondViewportPageCount = count))
-            assertEquals(List(3) { it <= count }, List(3) { isShown("i$it") }, "$count beyond")
+        forEachCase(listOf(0, 1, 2)) { count ->
+            whenever { show(pager(filling).copy(beyondViewportPageCount = count)) }
+
+            then { assertEquals(List(3) { it <= count }, List(3) { isShown("i$it") }, "$count beyond") }
         }
     }
 
     @Test
     fun aNarrowerPageIsAlignedAcross() = tileScreenTest {
-        mapOf(null to "40,0", AlignmentSchema.Horizontal.Start to "0,0", AlignmentSchema.Horizontal.Center to "40,0", AlignmentSchema.Horizontal.End to "80,0").forEach { (alignment, expected) ->
-            show(pager(Base(listOf(square("i0", 20)))).copy(horizontalAlignment = alignment))
-            assertEquals(expected, starts(1).single(), "$alignment")
+        forEachCase(mapOf(null to "40,0", AlignmentSchema.Horizontal.Start to "0,0", AlignmentSchema.Horizontal.Center to "40,0", AlignmentSchema.Horizontal.End to "80,0")) { (alignment, expected) ->
+            whenever { show(pager(Base(listOf(square("i0", 20)))).copy(horizontalAlignment = alignment)) }
+
+            then { assertEquals(expected, starts(1).single(), "$alignment") }
         }
     }
 
     @Test
     fun aReversedPagerStartsAtItsFirstPageOnTheOtherSide() = tileScreenTest {
-        show(pager(filling).copy(pageSize = PageSizeSchema.Fixed(40), reverseLayout = true))
-        assertEquals(listOf("0,60", "0,20"), starts(2))
+        whenever { show(pager(filling).copy(pageSize = PageSizeSchema.Fixed(40), reverseLayout = true)) }
+
+        then { assertEquals(listOf("0,60", "0,20"), starts(2)) }
     }
 }

@@ -45,6 +45,7 @@ import dev.catbit.mosaic.client.test.support.assertSameColor
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.boundsOf
 import dev.catbit.mosaic.client.test.support.drawnOver
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.label
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.redColor
@@ -68,6 +69,8 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.TextFieldColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TextSelectionColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.TextFieldTileSchema
 import dev.catbit.mosaic.core.data.schemas.typography.TypographySchema
+import dev.catbit.mosaic.test.TestCase
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -121,8 +124,6 @@ class TextFieldTileTest : PlatformUiTest() {
         visualTransformation = null
     )
 
-    private suspend fun TileScreen.onEachKind(check: suspend (TextFieldTileSchema.Kind) -> Unit) = TextFieldTileSchema.Kind.entries.forEach { check(it) }
-
     private fun TileScreen.typedStyle() = typedLayout().layoutInput.style
 
     private fun TileScreen.typedLayout(): TextLayoutResult = mutableListOf<TextLayoutResult>().also {
@@ -133,234 +134,353 @@ class TextFieldTileTest : PlatformUiTest() {
 
     @Test
     fun theOutlinedKindHasAnOutlineAndTheFilledOneAContainer() = tileScreenTest {
-        val filled = looks(field())
-        val outlined = looks(field(kind = TextFieldTileSchema.Kind.OUTLINED))
+        val filled = given { looks(field()) }
 
-        assertEquals(themeColor { surfaceContainerHighest }, filled.at(filled.width - 6, filled.height / 2))
-        assertEquals(themeColor { background }, outlined.at(outlined.width - 6, outlined.height / 2))
-        assertEquals(themeColor { outline }, outlined.at(0, outlined.height / 2))
+        val outlined = whenever { looks(field(kind = TextFieldTileSchema.Kind.OUTLINED)) }
+
+        then {
+            assertEquals(themeColor { surfaceContainerHighest }, filled.at(filled.width - 6, filled.height / 2))
+            assertEquals(themeColor { background }, outlined.at(outlined.width - 6, outlined.height / 2))
+            assertEquals(themeColor { outline }, outlined.at(0, outlined.height / 2))
+        }
     }
 
     @Test
     fun theTextsAroundTheValueShowOnlyWhenSet() = tileScreenTest {
-        val texts = listOf("Label", "Prefix", "Suffix", "Help")
-        onEachKind { kind ->
-            show(field(kind = kind))
-            texts.forEach { assertFalse(shows(it), "$kind $it") }
-            show(field(kind = kind).copy(label = "Label", prefixText = "Prefix", suffixText = "Suffix", supportingText = "Help"))
-            texts.forEach { assertTrue(shows(it), "$kind $it") }
+        val texts = given { listOf("Label", "Prefix", "Suffix", "Help") }
+
+        forEachCase(TextFieldTileSchema.Kind.entries) { kind ->
+            case("none") {
+                whenever { show(field(kind = kind)) }
+
+                then { texts.forEach { assertFalse(shows(it), it) } }
+            }
+
+            case("all") {
+                whenever { show(field(kind = kind).copy(label = "Label", prefixText = "Prefix", suffixText = "Suffix", supportingText = "Help")) }
+
+                then { texts.forEach { assertTrue(shows(it), it) } }
+            }
         }
     }
 
     @Test
     fun thePlaceholderShowsOnlyWhileTheValueIsEmpty() = tileScreenTest {
-        onEachKind { kind ->
-            show(field("", kind).copy(placeholder = "Hint"))
-            assertTrue(shows("Hint"), "$kind")
-            show(field("a", kind).copy(placeholder = "Hint"))
-            assertFalse(shows("Hint"), "$kind")
+        forEachCase(TextFieldTileSchema.Kind.entries.flatMap { kind -> listOf(kind to "", kind to "a") }) { (kind, value) ->
+            whenever { show(field(value, kind).copy(placeholder = "Hint")) }
+
+            then { assertEquals(value.isEmpty(), shows("Hint")) }
         }
     }
 
     @Test
     fun typingKeepsEachTextAndTellsIt() = tileScreenTest {
-        onEachKind { kind ->
-            show(field("", kind))
-            val read = valuesReadBy("text")
+        forEachCase(TextFieldTileSchema.Kind.entries) { kind ->
+            given { show(field("", kind)) }
 
-            node().performTextInput("a")
-            waitForIdle()
-            node().performTextInput("b")
-            waitForIdle()
+            val read = given { valuesReadBy("text") }
 
-            assertEquals<List<Any?>>(listOf("a", "ab"), heard(), "$kind")
-            assertEquals<List<Any?>>(listOf("a", "ab"), read, "each event already reads the text it is told")
-            assertEquals("ab", fieldValue())
+            whenever {
+                listOf("a", "b").forEach {
+                    node().performTextInput(it)
+                    waitForIdle()
+                }
+            }
+
+            then {
+                assertEquals<List<Any?>>(listOf("a", "ab"), heard())
+                assertEquals<List<Any?>>(listOf("a", "ab"), read, "each event already reads the text it is told")
+                assertEquals("ab", fieldValue())
+            }
         }
     }
 
     @Test
     fun theTextIsTypedWhereTheCaretIsAndMovingItTellsNothing() = tileScreenTest {
-        show(field("ad"))
-        node().performTextInputSelection(TextRange(1))
-        waitForIdle()
-        assertEquals(emptyList(), harness.ran)
+        given {
+            show(field("ad"))
+            node().performTextInputSelection(TextRange(1))
+            waitForIdle()
+            assertEquals(emptyList(), harness.ran)
+        }
 
-        node().performTextInput("b")
-        waitForIdle()
-        node().performTextInput("c")
-        waitForIdle()
+        whenever {
+            node().performTextInput("b")
+            waitForIdle()
+            node().performTextInput("c")
+            waitForIdle()
+        }
 
-        assertEquals("abcd", fieldValue())
-        assertEquals<List<Any?>>(listOf("abd", "abcd"), heard())
+        then {
+            assertEquals("abcd", fieldValue())
+            assertEquals<List<Any?>>(listOf("abd", "abcd"), heard())
+        }
     }
 
     @Test
     fun anEmptyFieldHasNoValueToRead() = tileScreenTest {
-        show(field("a"))
-        val found = mutableListOf<Map<String, Any?>?>()
-        harness.scripts["text"] = { found += tilesValueProducer.getValueWithKey(TILE, "value") }
+        given { show(field("a")) }
 
-        node().performTextClearance()
-        waitForIdle()
+        val found = given { mutableListOf<Map<String, Any?>?>() }
 
-        assertEquals<List<Any?>>(listOf(""), heard())
-        assertNull(found.single())
+        given { harness.scripts["text"] = { found += tilesValueProducer.getValueWithKey(TILE, "value") } }
+
+        whenever {
+            node().performTextClearance()
+            waitForIdle()
+        }
+
+        then {
+            assertEquals<List<Any?>>(listOf(""), heard())
+            assertNull(found.single())
+        }
     }
 
     @Test
     fun aTextFromTheServerReplacesTheTypedOneAndPutsTheCaretAtItsEnd() = tileScreenTest {
-        show(field(""))
-        node().performTextInput("typed")
-        node().performTextInputSelection(TextRange(0))
-        waitForIdle()
-        val before = heard()
+        given {
+            show(field(""))
+            node().performTextInput("typed")
+            node().performTextInputSelection(TextRange(0))
+            waitForIdle()
+        }
 
-        update("value" to "server")
+        val before = given { heard() }
 
-        assertEquals("server", fieldValue())
-        assertEquals(TextRange(6), node().fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange])
-        assertEquals(before, heard(), "a change from the server fires nothing")
-        node().performTextInput("!")
-        waitForIdle()
-        assertEquals<Any?>("server!", heard().last())
+        given {
+            update("value" to "server")
+            assertEquals("server", fieldValue())
+            assertEquals(TextRange(6), node().fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange])
+            assertEquals(before, heard(), "a change from the server fires nothing")
+        }
+
+        whenever {
+            node().performTextInput("!")
+            waitForIdle()
+        }
+
+        then { assertEquals<Any?>("server!", heard().last()) }
     }
 
     @Test
     fun aReadOnlyFieldTakesTheFocusButNoText() = tileScreenTest {
-        onEachKind { kind ->
-            show(field(kind = kind).copy(readOnly = true))
-            node().assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetText)).requestFocus()
-            waitForIdle()
-            node().assertIsFocused()
+        forEachCase(TextFieldTileSchema.Kind.entries) { kind ->
+            case("read only") {
+                given { show(field(kind = kind).copy(readOnly = true)) }
 
-            listOf(null, false).forEach {
-                show(field(kind = kind).copy(readOnly = it))
-                node().assert(SemanticsMatcher.keyIsDefined(SemanticsActions.SetText))
+                whenever {
+                    node().requestFocus()
+                    waitForIdle()
+                }
+
+                then { node().assertIsFocused().assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetText)) }
+            }
+
+            forEachCase(listOf(null, false)) { readOnly ->
+                whenever { show(field(kind = kind).copy(readOnly = readOnly)) }
+
+                then { node().assert(SemanticsMatcher.keyIsDefined(SemanticsActions.SetText)) }
             }
         }
     }
 
     @Test
     fun aDisabledFieldTakesNeitherFocusNorText() = tileScreenTest {
-        onEachKind { kind ->
-            show(field(kind = kind).copy(enabled = false))
-            node().assertIsNotEnabled().performTouchInput { click() }
-            waitForIdle()
+        forEachCase(TextFieldTileSchema.Kind.entries) { kind ->
+            given { show(field(kind = kind).copy(enabled = false)) }
 
-            node().assert(!isFocused()).assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetText))
+            whenever {
+                node().performTouchInput { click() }
+                waitForIdle()
+            }
+
+            then { node().assertIsNotEnabled().assert(!isFocused()).assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetText)) }
         }
     }
 
     @Test
     fun onlyTheErrorStateIsAnError() = tileScreenTest {
-        onEachKind { kind ->
-            show(field(kind = kind))
-            assertFalse(isInError(), "$kind")
-            show(field(kind = kind).copy(state = TextFieldTileSchema.State.ERROR))
-            assertTrue(isInError(), "$kind")
+        forEachCase(TextFieldTileSchema.Kind.entries.flatMap { kind -> TextFieldTileSchema.State.entries.map { kind to it } }) { (kind, state) ->
+            whenever { show(field(kind = kind).copy(state = state)) }
+
+            then { assertEquals(state == TextFieldTileSchema.State.ERROR, isInError()) }
         }
     }
 
     @Test
     fun anIconIsAButtonOnlyWhenItIsClickable() = tileScreenTest {
-        val buttons = hasClickAction() and !isField
-        onEachKind { kind ->
-            val icons = field(kind = kind).copy(leadingIcon = IconSchema("search"), trailingIcon = IconSchema("close"))
-            show(icons)
-            onAllNodes(buttons, useUnmergedTree = true).assertCountEquals(0)
+        val buttons = given { hasClickAction() and !isField }
 
-            show(icons.copy(clickableLeadingIcon = true, clickableTrailingIcon = true))
-            onAllNodes(buttons, useUnmergedTree = true).assertCountEquals(2)
-            node().performTouchInput { click(Offset(24f, centerY)) }
-            waitForIdle()
-            node().performTouchInput { click(Offset(width - 24f, centerY)) }
-            waitForIdle()
-            assertEquals<List<Pair<String, Any?>>>(listOf("leading" to null, "trailing" to null), harness.received, "$kind")
+        forEachCase(TextFieldTileSchema.Kind.entries) { kind ->
+            val icons = given { field(kind = kind).copy(leadingIcon = IconSchema("search"), trailingIcon = IconSchema("close")) }
 
-            show(field(kind = kind).copy(clickableLeadingIcon = true, clickableTrailingIcon = true))
-            onAllNodes(buttons, useUnmergedTree = true).assertCountEquals(0)
+            val clickableWithoutIcons = given { field(kind = kind).copy(clickableLeadingIcon = true, clickableTrailingIcon = true) }
+
+            forEachCase(listOf(icons, clickableWithoutIcons)) { tile ->
+                whenever { show(tile) }
+
+                then { onAllNodes(buttons, useUnmergedTree = true).assertCountEquals(0) }
+            }
+
+            case("a tap on each") {
+                given {
+                    show(icons.copy(clickableLeadingIcon = true, clickableTrailingIcon = true))
+                    onAllNodes(buttons, useUnmergedTree = true).assertCountEquals(2)
+                }
+
+                whenever {
+                    node().performTouchInput { click(Offset(24f, centerY)) }
+                    waitForIdle()
+                    node().performTouchInput { click(Offset(width - 24f, centerY)) }
+                    waitForIdle()
+                }
+
+                then { assertEquals<List<Pair<String, Any?>>>(listOf("leading" to null, "trailing" to null), harness.received) }
+            }
+        }
+    }
+
+    private fun keyboardOptions(edit: TextFieldTileSchema.KeyboardOptions.() -> TextFieldTileSchema.KeyboardOptions) =
+        field().copy(keyboardOptions = keyboard(TextFieldTileSchema.KeyboardOptions.ImeAction.Unspecified).edit()).keyboardOptions()
+
+    @Test
+    fun withoutOptionsTheKeyboardIsTheDefaultOne() = testCase {
+        val options = whenever { field().keyboardOptions() }
+
+        then { assertEquals(KeyboardOptions.Default, options) }
+    }
+
+    @Test
+    fun theKeyboardIsAskedForWithTheFlagsItIsGiven() = testCase {
+        forEachCase(listOf(true, false, null)) { flag ->
+            val (autoCorrect, showOnFocus) = whenever {
+                listOf(keyboardOptions { copy(autoCorrectEnabled = flag) }, keyboardOptions { copy(showKeyboardOnFocus = flag) })
+            }
+
+            then {
+                assertEquals(KeyboardOptions(autoCorrectEnabled = flag), autoCorrect)
+                assertEquals(KeyboardOptions(showKeyboardOnFocus = flag), showOnFocus)
+            }
         }
     }
 
     @Test
-    fun theKeyboardIsAskedForWithTheOptionsItIsGiven() {
-        fun options(edit: TextFieldTileSchema.KeyboardOptions.() -> TextFieldTileSchema.KeyboardOptions) =
-            field().copy(keyboardOptions = keyboard(TextFieldTileSchema.KeyboardOptions.ImeAction.Unspecified).edit()).keyboardOptions()
-
-        assertEquals(KeyboardOptions.Default, field().keyboardOptions())
-        listOf(true, false, null).forEach {
-            assertEquals(KeyboardOptions(autoCorrectEnabled = it), options { copy(autoCorrectEnabled = it) })
-            assertEquals(KeyboardOptions(showKeyboardOnFocus = it), options { copy(showKeyboardOnFocus = it) })
+    fun everyCapitalizationIsAskedForAsItself() = testCase {
+        val table = given {
+            mapOf(
+                TextFieldTileSchema.KeyboardOptions.KeyboardCapitalization.Unspecified to KeyboardCapitalization.Unspecified,
+                TextFieldTileSchema.KeyboardOptions.KeyboardCapitalization.None to KeyboardCapitalization.None,
+                TextFieldTileSchema.KeyboardOptions.KeyboardCapitalization.Characters to KeyboardCapitalization.Characters,
+                TextFieldTileSchema.KeyboardOptions.KeyboardCapitalization.Words to KeyboardCapitalization.Words,
+                TextFieldTileSchema.KeyboardOptions.KeyboardCapitalization.Sentences to KeyboardCapitalization.Sentences
+            )
         }
-        mapOf(
-            TextFieldTileSchema.KeyboardOptions.KeyboardCapitalization.Unspecified to KeyboardCapitalization.Unspecified,
-            TextFieldTileSchema.KeyboardOptions.KeyboardCapitalization.None to KeyboardCapitalization.None,
-            TextFieldTileSchema.KeyboardOptions.KeyboardCapitalization.Characters to KeyboardCapitalization.Characters,
-            TextFieldTileSchema.KeyboardOptions.KeyboardCapitalization.Words to KeyboardCapitalization.Words,
-            TextFieldTileSchema.KeyboardOptions.KeyboardCapitalization.Sentences to KeyboardCapitalization.Sentences
-        ).forEach { (schema, compose) -> assertEquals(KeyboardOptions(capitalization = compose), options { copy(capitalization = schema) }) }
-        mapOf(
-            TextFieldTileSchema.KeyboardOptions.KeyboardType.Unspecified to KeyboardType.Unspecified,
-            TextFieldTileSchema.KeyboardOptions.KeyboardType.Text to KeyboardType.Text,
-            TextFieldTileSchema.KeyboardOptions.KeyboardType.Ascii to KeyboardType.Ascii,
-            TextFieldTileSchema.KeyboardOptions.KeyboardType.Number to KeyboardType.Number,
-            TextFieldTileSchema.KeyboardOptions.KeyboardType.Phone to KeyboardType.Phone,
-            TextFieldTileSchema.KeyboardOptions.KeyboardType.Uri to KeyboardType.Uri,
-            TextFieldTileSchema.KeyboardOptions.KeyboardType.Email to KeyboardType.Email,
-            TextFieldTileSchema.KeyboardOptions.KeyboardType.Password to KeyboardType.Password,
-            TextFieldTileSchema.KeyboardOptions.KeyboardType.NumberPassword to KeyboardType.NumberPassword,
-            TextFieldTileSchema.KeyboardOptions.KeyboardType.Decimal to KeyboardType.Decimal
-        ).forEach { (schema, compose) -> assertEquals(KeyboardOptions(keyboardType = compose), options { copy(keyboardType = schema) }) }
-        mapOf(
-            TextFieldTileSchema.KeyboardOptions.ImeAction.Unspecified to ImeAction.Unspecified,
-            TextFieldTileSchema.KeyboardOptions.ImeAction.Default to ImeAction.Default,
-            TextFieldTileSchema.KeyboardOptions.ImeAction.None to ImeAction.None,
-            TextFieldTileSchema.KeyboardOptions.ImeAction.Go to ImeAction.Go,
-            TextFieldTileSchema.KeyboardOptions.ImeAction.Search to ImeAction.Search,
-            TextFieldTileSchema.KeyboardOptions.ImeAction.Send to ImeAction.Send,
-            TextFieldTileSchema.KeyboardOptions.ImeAction.Previous to ImeAction.Previous,
-            TextFieldTileSchema.KeyboardOptions.ImeAction.Next to ImeAction.Next,
-            TextFieldTileSchema.KeyboardOptions.ImeAction.Done to ImeAction.Done
-        ).forEach { (schema, compose) -> assertEquals(KeyboardOptions(imeAction = compose), options { copy(imeAction = schema) }) }
+
+        forEachCase(table) { (schema, expected) ->
+            val options = whenever { keyboardOptions { copy(capitalization = schema) } }
+
+            then { assertEquals(KeyboardOptions(capitalization = expected), options) }
+        }
+    }
+
+    @Test
+    fun everyKeyboardTypeIsAskedForAsItself() = testCase {
+        val table = given {
+            mapOf(
+                TextFieldTileSchema.KeyboardOptions.KeyboardType.Unspecified to KeyboardType.Unspecified,
+                TextFieldTileSchema.KeyboardOptions.KeyboardType.Text to KeyboardType.Text,
+                TextFieldTileSchema.KeyboardOptions.KeyboardType.Ascii to KeyboardType.Ascii,
+                TextFieldTileSchema.KeyboardOptions.KeyboardType.Number to KeyboardType.Number,
+                TextFieldTileSchema.KeyboardOptions.KeyboardType.Phone to KeyboardType.Phone,
+                TextFieldTileSchema.KeyboardOptions.KeyboardType.Uri to KeyboardType.Uri,
+                TextFieldTileSchema.KeyboardOptions.KeyboardType.Email to KeyboardType.Email,
+                TextFieldTileSchema.KeyboardOptions.KeyboardType.Password to KeyboardType.Password,
+                TextFieldTileSchema.KeyboardOptions.KeyboardType.NumberPassword to KeyboardType.NumberPassword,
+                TextFieldTileSchema.KeyboardOptions.KeyboardType.Decimal to KeyboardType.Decimal
+            )
+        }
+
+        forEachCase(table) { (schema, expected) ->
+            val options = whenever { keyboardOptions { copy(keyboardType = schema) } }
+
+            then { assertEquals(KeyboardOptions(keyboardType = expected), options) }
+        }
+    }
+
+    @Test
+    fun everyImeActionIsAskedForAsItself() = testCase {
+        val table = given {
+            mapOf(
+                TextFieldTileSchema.KeyboardOptions.ImeAction.Unspecified to ImeAction.Unspecified,
+                TextFieldTileSchema.KeyboardOptions.ImeAction.Default to ImeAction.Default,
+                TextFieldTileSchema.KeyboardOptions.ImeAction.None to ImeAction.None,
+                TextFieldTileSchema.KeyboardOptions.ImeAction.Go to ImeAction.Go,
+                TextFieldTileSchema.KeyboardOptions.ImeAction.Search to ImeAction.Search,
+                TextFieldTileSchema.KeyboardOptions.ImeAction.Send to ImeAction.Send,
+                TextFieldTileSchema.KeyboardOptions.ImeAction.Previous to ImeAction.Previous,
+                TextFieldTileSchema.KeyboardOptions.ImeAction.Next to ImeAction.Next,
+                TextFieldTileSchema.KeyboardOptions.ImeAction.Done to ImeAction.Done
+            )
+        }
+
+        forEachCase(table) { (schema, expected) ->
+            val options = whenever { keyboardOptions { copy(imeAction = schema) } }
+
+            then { assertEquals(KeyboardOptions(imeAction = expected), options) }
+        }
     }
 
     @Test
     fun theLeadingIconIsBeforeTheTextAndTheTrailingOneAfterIt() = tileScreenTest {
-        val leading = looks(field().copy(leadingIcon = IconSchema("star", red)))
-        val trailing = looks(field().copy(trailingIcon = IconSchema("star", red)))
+        val leading = given { looks(field().copy(leadingIcon = IconSchema("star", red))) }
 
-        assertTrue(assertNotNull(leading.boundsOf(redColor))[2] < 48)
-        assertTrue(assertNotNull(trailing.boundsOf(redColor))[0] >= trailing.width - 48)
+        val trailing = whenever { looks(field().copy(trailingIcon = IconSchema("star", red))) }
+
+        then {
+            assertTrue(assertNotNull(leading.boundsOf(redColor))[2] < 48)
+            assertTrue(assertNotNull(trailing.boundsOf(redColor))[0] >= trailing.width - 48)
+        }
     }
 
     @Test
     fun minLinesReservesRoomAndMaxLinesLimitsItButNotTheText() = tileScreenTest {
-        val text = "1\n2\n3\n4\n5"
-        suspend fun height(value: String, min: Int, max: Int, kind: TextFieldTileSchema.Kind) = looks(field(value, kind).copy(minLines = min, maxLines = max)).height
-        onEachKind { kind ->
-            val one = height("a", 1, 9, kind)
-            val four = height("a", 4, 9, kind)
-            assertTrue(four > one, "$kind: $one $four")
-            assertEquals(four, height("1\n2\n3\n4", 1, 9, kind), "$kind")
-            assertEquals(four, height(text, 1, 4, kind), "$kind")
-            assertEquals(text, fieldValue())
+        val text = given { "1\n2\n3\n4\n5" }
+
+        suspend fun TileScreen.height(value: String, min: Int, max: Int, kind: TextFieldTileSchema.Kind) = looks(field(value, kind).copy(minLines = min, maxLines = max)).height
+
+        forEachCase(TextFieldTileSchema.Kind.entries) { kind ->
+            val (one, fourLines) = given { height("a", 1, 9, kind) to height("1\n2\n3\n4", 1, 9, kind) }
+
+            val (reserved, limited) = whenever { height("a", 4, 9, kind) to height(text, 1, 4, kind) }
+
+            then {
+                assertTrue(fourLines > one, "$one $fourLines")
+                assertEquals(fourLines to fourLines, reserved to limited)
+                assertEquals(text, fieldValue())
+            }
         }
     }
 
     @Test
     fun eachKeyboardActionFiresItsOwnTrigger() = tileScreenTest {
-        val actions = mapOf(
-            TextFieldTileSchema.KeyboardOptions.ImeAction.Done to "done", TextFieldTileSchema.KeyboardOptions.ImeAction.Go to "go",
-            TextFieldTileSchema.KeyboardOptions.ImeAction.Next to "next", TextFieldTileSchema.KeyboardOptions.ImeAction.Previous to "previous",
-            TextFieldTileSchema.KeyboardOptions.ImeAction.Search to "search", TextFieldTileSchema.KeyboardOptions.ImeAction.Send to "send"
-        )
-        onEachKind { kind ->
-            actions.forEach { (action, fired) ->
-                show(field(kind = kind).copy(keyboardOptions = keyboard(action)))
-                node().performImeAction()
-                waitForIdle()
-                assertEquals<List<Pair<String, Any?>>>(listOf(fired to null), harness.received, "$kind $action")
+        val actions = given {
+            mapOf(
+                TextFieldTileSchema.KeyboardOptions.ImeAction.Done to "done", TextFieldTileSchema.KeyboardOptions.ImeAction.Go to "go",
+                TextFieldTileSchema.KeyboardOptions.ImeAction.Next to "next", TextFieldTileSchema.KeyboardOptions.ImeAction.Previous to "previous",
+                TextFieldTileSchema.KeyboardOptions.ImeAction.Search to "search", TextFieldTileSchema.KeyboardOptions.ImeAction.Send to "send"
+            )
+        }
+
+        forEachCase(TextFieldTileSchema.Kind.entries) { kind ->
+            forEachCase(actions) { (action, fired) ->
+                given { show(field(kind = kind).copy(keyboardOptions = keyboard(action))) }
+
+                whenever {
+                    node().performImeAction()
+                    waitForIdle()
+                }
+
+                then { assertEquals<List<Pair<String, Any?>>>(listOf(fired to null), harness.received) }
             }
         }
     }
@@ -375,38 +495,57 @@ class TextFieldTileTest : PlatformUiTest() {
 
     @Test
     fun aPasswordShowsDotsAndKeepsItsText() = tileScreenTest {
-        onEachKind { kind ->
-            show(field("", kind).copy(visualTransformation = TextFieldTileSchema.VisualTransformation.Password))
-            node().performTextInput("abc")
-            waitForIdle()
+        forEachCase(TextFieldTileSchema.Kind.entries) { kind ->
+            given { show(field("", kind).copy(visualTransformation = TextFieldTileSchema.VisualTransformation.Password)) }
 
-            assertEquals("•••", typedLayout().layoutInput.text.text, "$kind")
-            assertEquals<Any?>("abc", heard().last())
+            whenever {
+                node().performTextInput("abc")
+                waitForIdle()
+            }
+
+            then {
+                assertEquals("•••", typedLayout().layoutInput.text.text)
+                assertEquals<Any?>("abc", heard().last())
+            }
         }
     }
 
     @Test
     fun aMaskShapesWhatIsShownAndNotTheText() = tileScreenTest {
-        onEachKind { kind ->
-            show(field("", kind).copy(visualTransformation = TextFieldTileSchema.VisualTransformation.Custom("(##) ##-#")))
-            node().performTextInput("12")
-            waitForIdle()
-            node().performTextInput("34")
-            waitForIdle()
+        forEachCase(TextFieldTileSchema.Kind.entries) { kind ->
+            given { show(field("", kind).copy(visualTransformation = TextFieldTileSchema.VisualTransformation.Custom("(##) ##-#"))) }
 
-            assertTrue(typedLayout().layoutInput.text.text.startsWith("(12) 34"), typedLayout().layoutInput.text.text)
-            assertEquals<List<Any?>>(listOf("12", "1234"), heard(), "$kind")
+            case("within the mask") {
+                whenever {
+                    listOf("12", "34").forEach {
+                        node().performTextInput(it)
+                        waitForIdle()
+                    }
+                }
 
-            node().performTextInput("567")
-            waitForIdle()
-            assertEquals("(12) 34-5", typedLayout().layoutInput.text.text, "it shows no more than the mask has room for")
-            assertEquals<Any?>("1234567", heard().last(), "but the text has it all")
+                then {
+                    assertTrue(typedLayout().layoutInput.text.text.startsWith("(12) 34"), typedLayout().layoutInput.text.text)
+                    assertEquals<List<Any?>>(listOf("12", "1234"), heard())
+                }
+            }
+
+            case("past the mask") {
+                whenever {
+                    node().performTextInput("567")
+                    waitForIdle()
+                }
+
+                then {
+                    assertEquals("(12) 34-5", typedLayout().layoutInput.text.text, "it shows no more than the mask has room for")
+                    assertEquals<Any?>("1234567", heard().last(), "but the text has it all")
+                }
+            }
         }
     }
 
     @Test
     fun theShapeAndTheContainerColorsAreItsOwn() = tileScreenTest {
-        onEachKind { kind ->
+        forEachCase(TextFieldTileSchema.Kind.entries) { kind ->
             theFieldTakesItsShapeAndColors(listOf(FieldState.UNFOCUSED, FieldState.DISABLED, FieldState.ERROR)) { state, shape, colors ->
                 stateful(kind, state).copy(shape = shape, colors = colors)
             }
@@ -425,7 +564,7 @@ class TextFieldTileTest : PlatformUiTest() {
     fun eachColorOfAnOutlinedFieldPaintsOnlyItsPartInItsState() = eachColorPaintsOnlyItsPart(TextFieldTileSchema.Kind.OUTLINED)
 
     private fun eachColorPaintsOnlyItsPart(kind: TextFieldTileSchema.Kind) = tileScreenTest(density = 4f) {
-        FieldState.entries.forEach { state ->
+        forEachCase(FieldState.entries) { state ->
             colorsPaint(kind, state, FieldPart.entries - FieldPart.PLACEHOLDER) {
                 stateful(kind, state).copy(
                     label = "HHLL", prefixText = "HPH", suffixText = "HSH", supportingText = "HTH", leadingIcon = IconSchema("stop"),
@@ -436,21 +575,29 @@ class TextFieldTileTest : PlatformUiTest() {
         }
     }
 
-    private suspend fun TileScreen.colorsPaint(kind: TextFieldTileSchema.Kind, state: FieldState, parts: List<FieldPart>, make: (TextFieldColorsSchema?) -> TileSchema) {
-        suspend fun shown(colors: TextFieldColorsSchema?): Map<FieldPart, Color> {
+    private suspend fun TestCase<TileScreen>.colorsPaint(kind: TextFieldTileSchema.Kind, state: FieldState, parts: List<FieldPart>, make: (TextFieldColorsSchema?) -> TileSchema) {
+        suspend fun TileScreen.shown(colors: TextFieldColorsSchema?): Map<FieldPart, Color> {
             show(make(colors))
             if (state.focused) node().requestFocus()
             waitForIdle()
             return colorsOf(kind, parts)
         }
 
-        val default = shown(null)
-        val others = shown(fieldColors(red, FieldPart.entries.toSet(), FieldState.entries.toSet() - state))
-        parts.forEach { assertSameColor(default.getValue(it), others.getValue(it), "$it while $state, with the other states red") }
-        parts.forEach { painted ->
-            val colored = shown(fieldColors(red, setOf(painted), setOf(state)))
-            assertSameColor(redColor, colored.getValue(painted), "$painted while $state")
-            if (painted != FieldPart.CONTAINER) (parts - painted).forEach { assertSameColor(default.getValue(it), colored.getValue(it), "$painted while $state leaves $it") }
+        val default = given { shown(null) }
+
+        case("the other states red") {
+            val others = whenever { shown(fieldColors(red, FieldPart.entries.toSet(), FieldState.entries.toSet() - state)) }
+
+            then { parts.forEach { assertSameColor(default.getValue(it), others.getValue(it), "$it while $state") } }
+        }
+
+        forEachCase(parts) { painted ->
+            val colored = whenever { shown(fieldColors(red, setOf(painted), setOf(state))) }
+
+            then {
+                assertSameColor(redColor, colored.getValue(painted), "$painted while $state")
+                if (painted != FieldPart.CONTAINER) (parts - painted).forEach { assertSameColor(default.getValue(it), colored.getValue(it), "$painted while $state leaves $it") }
+            }
         }
     }
 
@@ -484,72 +631,98 @@ class TextFieldTileTest : PlatformUiTest() {
 
     @Test
     fun theCursorAndTheSelectionTakeTheirColors() = tileScreenTest {
-        val yellow = Color(0xFFFFFF00)
-        suspend fun focused(state: FieldState, colors: TextFieldColorsSchema): PixelMap {
+        suspend fun TileScreen.focused(state: FieldState, colors: TextFieldColorsSchema): PixelMap {
             show(stateful(TextFieldTileSchema.Kind.FILLED, state).copy(colors = colors))
             node().requestFocus()
             waitForIdle()
             return pixels()
         }
 
-        assertNotNull(focused(FieldState.FOCUSED, TextFieldColorsSchema(cursorColor = red)).boundsOf(redColor))
-        assertNull(focused(FieldState.FOCUSED, TextFieldColorsSchema(errorCursorColor = red)).boundsOf(redColor))
-        assertNotNull(focused(FieldState.ERROR, TextFieldColorsSchema(errorCursorColor = red)).boundsOf(redColor))
-        assertNull(focused(FieldState.ERROR, TextFieldColorsSchema(cursorColor = red)).boundsOf(redColor))
+        val yellow = given { Color(0xFFFFFF00) }
 
-        focused(FieldState.FOCUSED, TextFieldColorsSchema(selectionColors = TextSelectionColorsSchema(backgroundColor = ColorSchema.Hex("#FFFF00"))))
-        node().performTextInputSelection(TextRange(0, 4))
-        waitForIdle()
-        assertNotNull(pixels().boundsOf(yellow))
+        given {
+            assertNotNull(focused(FieldState.FOCUSED, TextFieldColorsSchema(cursorColor = red)).boundsOf(redColor))
+            assertNull(focused(FieldState.FOCUSED, TextFieldColorsSchema(errorCursorColor = red)).boundsOf(redColor))
+            assertNotNull(focused(FieldState.ERROR, TextFieldColorsSchema(errorCursorColor = red)).boundsOf(redColor))
+            assertNull(focused(FieldState.ERROR, TextFieldColorsSchema(cursorColor = red)).boundsOf(redColor))
+        }
+
+        whenever {
+            focused(FieldState.FOCUSED, TextFieldColorsSchema(selectionColors = TextSelectionColorsSchema(backgroundColor = ColorSchema.Hex("#FFFF00"))))
+            node().performTextInputSelection(TextRange(0, 4))
+            waitForIdle()
+        }
+
+        then { assertNotNull(pixels().boundsOf(yellow)) }
     }
 
     @Test
     fun theTypedTextHasTheTypographyWithEachOverrideOnTop() = tileScreenTest {
-        onEachKind { kind ->
-            show(field(kind = kind).copy(typography = TypographySchema.DISPLAY_SMALL, fontWeight = FontWeightSchema.BOLD))
-            assertEquals(Typography().displaySmall.fontSize, typedStyle().fontSize)
-            assertEquals(FontWeight.Bold, typedStyle().fontWeight)
+        forEachCase(TextFieldTileSchema.Kind.entries) { kind ->
+            case("a typography and a weight") {
+                whenever { show(field(kind = kind).copy(typography = TypographySchema.DISPLAY_SMALL, fontWeight = FontWeightSchema.BOLD)) }
 
-            show(
-                field(kind = kind).copy(
-                    color = red, fontSize = 20f, fontStyle = FontStyleSchema.ITALIC, fontWeight = FontWeightSchema.EXTRA_BOLD, letterSpacing = 2f,
-                    fontFamily = FontFamilySchema.MONOSPACE, textDecoration = TextDecorationSchema.UNDERLINE, textAlign = TextAlignSchema.CENTER, lineHeight = 30f
-                )
-            )
-            val style = typedStyle()
-            assertEquals(redColor, style.color)
-            assertEquals(listOf(20.sp, 2.sp, 30.sp), listOf(style.fontSize, style.letterSpacing, style.lineHeight))
-            assertEquals(FontStyle.Italic, style.fontStyle)
-            assertEquals(FontWeight.ExtraBold, style.fontWeight)
-            assertEquals<Any?>(FontFamily.Monospace, style.fontFamily)
-            assertEquals(TextDecoration.Underline, style.textDecoration)
-            assertEquals(TextAlign.Center, style.textAlign)
+                then { assertEquals(Typography().displaySmall.fontSize to FontWeight.Bold, typedStyle().fontSize to typedStyle().fontWeight) }
+            }
 
-            show(field(kind = kind))
-            assertEquals(Typography().bodyLarge.fontSize, typedStyle().fontSize)
-            assertEquals(Typography().bodyLarge.fontWeight, typedStyle().fontWeight)
+            case("every override") {
+                whenever {
+                    show(
+                        field(kind = kind).copy(
+                            color = red, fontSize = 20f, fontStyle = FontStyleSchema.ITALIC, fontWeight = FontWeightSchema.EXTRA_BOLD, letterSpacing = 2f,
+                            fontFamily = FontFamilySchema.MONOSPACE, textDecoration = TextDecorationSchema.UNDERLINE, textAlign = TextAlignSchema.CENTER, lineHeight = 30f
+                        )
+                    )
+                }
+
+                then {
+                    val style = typedStyle()
+                    assertEquals(redColor, style.color)
+                    assertEquals(listOf(20.sp, 2.sp, 30.sp), listOf(style.fontSize, style.letterSpacing, style.lineHeight))
+                    assertEquals(FontStyle.Italic, style.fontStyle)
+                    assertEquals(FontWeight.ExtraBold, style.fontWeight)
+                    assertEquals<Any?>(FontFamily.Monospace, style.fontFamily)
+                    assertEquals(TextDecoration.Underline, style.textDecoration)
+                    assertEquals(TextAlign.Center, style.textAlign)
+                }
+            }
+
+            case("nothing") {
+                whenever { show(field(kind = kind)) }
+
+                then { assertEquals(Typography().bodyLarge.run { fontSize to fontWeight }, typedStyle().fontSize to typedStyle().fontWeight) }
+            }
         }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsAnEditableFieldWithTheDefaultLooks() = tileScreenTest {
-        val decoded = looks(
-            plainPayload(
-                "TextField",
-                """"value":"abc","enabled":true,"clickableLeadingIcon":false,"clickableTrailingIcon":false,"leadingIcon":null,"trailingIcon":null,
-                "prefixText":null,"suffixText":null,"placeholder":null,"label":null,"supportingText":null,"minLines":1,"maxLines":1,
-                "kind":"FILLED","state":"NORMAL","keyboardOptions":null,"visualTransformation":null"""
+        val plain = given {
+            field().copy(
+                style = wrapStyle, shape = null, colors = null, readOnly = null, color = null, typography = null, fontSize = null, fontStyle = null,
+                fontWeight = null, fontFamily = null, letterSpacing = null, textDecoration = null, textAlign = null, lineHeight = null
             )
-        )
+        }
 
-        node().assert(SemanticsMatcher.keyIsDefined(SemanticsActions.SetText))
-        val plain = field().copy(
-            style = wrapStyle, shape = null, colors = null, readOnly = null, color = null, typography = null, fontSize = null, fontStyle = null,
-            fontWeight = null, fontFamily = null, letterSpacing = null, textDecoration = null, textAlign = null, lineHeight = null
-        )
-        assertTrue(looks(plain).sameAs(decoded))
+        val decoded = whenever {
+            looks(
+                plainPayload(
+                    "TextField",
+                    """"value":"abc","enabled":true,"clickableLeadingIcon":false,"clickableTrailingIcon":false,"leadingIcon":null,"trailingIcon":null,
+                    "prefixText":null,"suffixText":null,"placeholder":null,"label":null,"supportingText":null,"minLines":1,"maxLines":1,
+                    "kind":"FILLED","state":"NORMAL","keyboardOptions":null,"visualTransformation":null"""
+                )
+            )
+        }
+
+        then {
+            node().assert(SemanticsMatcher.keyIsDefined(SemanticsActions.SetText))
+            assertTrue(looks(plain).sameAs(decoded))
+        }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { field(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { field(visibility = it) }
+    }
 }

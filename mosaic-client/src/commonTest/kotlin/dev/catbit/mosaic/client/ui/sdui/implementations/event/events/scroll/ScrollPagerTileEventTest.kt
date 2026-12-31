@@ -19,54 +19,62 @@ class ScrollPagerTileEventTest {
 
     @Test
     fun eachTargetIsBroadcastToTheTileAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(
-            scroll(Where.Begin, tileId = "onboarding"),
-            scroll(Where.PreviousPage, tileId = "onboarding"),
-            scroll(Where.NextPage, tileId = "onboarding"),
-            scroll(Where.End, tileId = "onboarding"),
-            data = "ignored"
-        )
+        whenever {
+            harness.run(
+                scroll(Where.Begin, tileId = "onboarding"),
+                scroll(Where.PreviousPage, tileId = "onboarding"),
+                scroll(Where.NextPage, tileId = "onboarding"),
+                scroll(Where.End, tileId = "onboarding"),
+                data = "ignored"
+            )
+        }
 
-        assertEquals<List<ScreenTilesBroadcastData>>(
-            listOf(
-                PagerTileScreenTilesBroadcastData.ScrollToBegin("onboarding", false),
-                PagerTileScreenTilesBroadcastData.ScrollToPreviousPage("onboarding", false),
-                PagerTileScreenTilesBroadcastData.ScrollToNextPage("onboarding", false),
-                PagerTileScreenTilesBroadcastData.ScrollToEnd("onboarding", false)
-            ),
-            heard
-        )
-        assertEquals<List<Pair<String, Any?>>>(List(4) { "onSuccess" to null }, harness.received)
+        then {
+            assertEquals<List<ScreenTilesBroadcastData>>(
+                listOf(
+                    PagerTileScreenTilesBroadcastData.ScrollToBegin("onboarding", false),
+                    PagerTileScreenTilesBroadcastData.ScrollToPreviousPage("onboarding", false),
+                    PagerTileScreenTilesBroadcastData.ScrollToNextPage("onboarding", false),
+                    PagerTileScreenTilesBroadcastData.ScrollToEnd("onboarding", false)
+                ),
+                heard
+            )
+            assertEquals<List<Pair<String, Any?>>>(List(4) { "onSuccess" to null }, harness.received)
+        }
     }
 
     @Test
     fun smoothlyIsCarriedForEveryTarget() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(
-            scroll(Where.Begin, smoothly = true),
-            scroll(Where.PreviousPage, smoothly = true),
-            scroll(Where.NextPage, smoothly = true),
-            scroll(Where.End, smoothly = true)
-        )
+        whenever {
+            harness.run(
+                scroll(Where.Begin, smoothly = true),
+                scroll(Where.PreviousPage, smoothly = true),
+                scroll(Where.NextPage, smoothly = true),
+                scroll(Where.End, smoothly = true)
+            )
+        }
 
-        assertEquals<List<ScreenTilesBroadcastData>>(
-            listOf(
-                PagerTileScreenTilesBroadcastData.ScrollToBegin("pager", true),
-                PagerTileScreenTilesBroadcastData.ScrollToPreviousPage("pager", true),
-                PagerTileScreenTilesBroadcastData.ScrollToNextPage("pager", true),
-                PagerTileScreenTilesBroadcastData.ScrollToEnd("pager", true)
-            ),
-            heard
-        )
+        then {
+            assertEquals<List<ScreenTilesBroadcastData>>(
+                listOf(
+                    PagerTileScreenTilesBroadcastData.ScrollToBegin("pager", true),
+                    PagerTileScreenTilesBroadcastData.ScrollToPreviousPage("pager", true),
+                    PagerTileScreenTilesBroadcastData.ScrollToNextPage("pager", true),
+                    PagerTileScreenTilesBroadcastData.ScrollToEnd("pager", true)
+                ),
+                heard
+            )
+        }
     }
 
     @Test
     fun onSuccessFiresEvenWhenNoTileListens() = eventTest { harness ->
-        harness.run(scroll(Where.NextPage))
+        whenever { harness.run(scroll(Where.NextPage)) }
 
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then { assertEquals(listOf("onSuccess"), harness.ran) }
     }
 }

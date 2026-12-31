@@ -115,12 +115,12 @@ class ValueControlTilesSerializationTest {
 
     @Test
     fun aTriStateCheckboxRoundTripsInEveryState() = testCase {
-        forEachCase(ToggleableStateSchema.entries) { case ->
-            val tile = given { triState(case, false, CheckboxColorsSchema(checkedBoxColor = ColorSchema.Hex("#112233"))) }
+        forEachCase(ToggleableStateSchema.entries) { state ->
+            val tile = given { triState(state, false, CheckboxColorsSchema(checkedBoxColor = ColorSchema.Hex("#112233"))) }
 
             val result = whenever { roundTrip(tile) }
 
-            then { assertEquals(tile, result, "$case") }
+            then { assertEquals(tile, result, "$state") }
         }
     }
 

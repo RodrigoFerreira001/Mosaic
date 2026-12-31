@@ -62,9 +62,10 @@ class TimeEventsTest {
 
         val startedAt = given { System.currentTimeMillis() }
 
-        given { advanceTimeBy(60_000) }
-
-        val real = whenever { System.currentTimeMillis() - startedAt }
+        val real = whenever {
+            advanceTimeBy(60_000)
+            System.currentTimeMillis() - startedAt
+        }
 
         then {
             assertEquals(60, count("trigger:minute:OnTimeTick"))

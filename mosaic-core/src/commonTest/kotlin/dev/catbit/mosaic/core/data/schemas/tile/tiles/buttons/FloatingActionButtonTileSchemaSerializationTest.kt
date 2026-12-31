@@ -12,7 +12,6 @@ import dev.catbit.mosaic.core.serialization.MosaicSerializer
 import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 
 class FloatingActionButtonTileSchemaSerializationTest {
 
@@ -53,13 +52,9 @@ class FloatingActionButtonTileSchemaSerializationTest {
 
     @Test
     fun untouchedFabEncodesNoneOfTheNewKeys() = testCase {
-        val json = given { encode(fab()) }
+        val json = whenever { encode(fab()) }
 
-        forEachCase(listOf("shape", "containerColor", "contentColor", "elevation")) { key ->
-            val result = whenever { json.contains("\"$key\"") }
-
-            then { assertFalse(result, "$key in $json") }
-        }
+        then { assertEquals(emptyList(), listOf("shape", "containerColor", "contentColor", "elevation").filter { "\"$it\"" in json }, json) }
     }
 
     @Test

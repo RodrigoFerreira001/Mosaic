@@ -59,9 +59,11 @@ class TileInteractionDetailTest {
 
     @Test
     fun `an id shared by two tiles fails saying ids must be unique`() = mosaicTestCase(server()) {
-        whenever { start() }
+        given { start() }
 
-        then { assertEquals("Tile 'dup' matches 2 nodes; tile ids must be unique on a screen", failure { tile("dup").click() }) }
+        val message = whenever { failure { tile("dup").click() } }
+
+        then { assertEquals("Tile 'dup' matches 2 nodes; tile ids must be unique on a screen", message) }
     }
 
     @Test

@@ -10,15 +10,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.TileScreen
-import dev.catbit.mosaic.client.test.support.checkbox
 import dev.catbit.mosaic.client.test.support.fixedStyle
 import dev.catbit.mosaic.client.test.support.tileScreenTest
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.WindowInsetsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.BottomAppBarTileSchema
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.FlexibleBottomAppBarTileSchema
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.TopAppBarTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.NavigationBarTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.NavigationRailTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.ShortNavigationBarTileSchema
@@ -72,23 +68,27 @@ class NavigationInsetsTest : PlatformUiTest() {
 
     @Test
     fun aBarMakesRoomForTheAreaItIsGivenAndForTheNavigationBarByDefault() = tileScreenTest {
-        listOf(::bar, ::shortBar).forEach { bar ->
-            val (none, start) = room(bar(WindowInsetsSchema.CaptionBar))
+        forEachCase(listOf(::bar, ::shortBar)) { bar ->
+            val (none, start) = whenever { room(bar(WindowInsetsSchema.CaptionBar)) }
 
-            assertEquals(none + 20 to start, room(bar(WindowInsetsSchema.NavigationBar)), "${bar.name} navigation bar")
-            assertEquals(none + 30 to start + 30, room(bar(WindowInsetsSchema.StatusBar)), "${bar.name} status bar")
-            assertEquals(none + 20 to start, room(bar(null)), "${bar.name} default")
+            then {
+                assertEquals(none + 20 to start, room(bar(WindowInsetsSchema.NavigationBar)), "${bar.name} navigation bar")
+                assertEquals(none + 30 to start + 30, room(bar(WindowInsetsSchema.StatusBar)), "${bar.name} status bar")
+                assertEquals(none + 20 to start, room(bar(null)), "${bar.name} default")
+            }
         }
     }
 
     @Test
     fun aRailMakesRoomForTheAreaItIsGivenAndForTheStatusBarByDefault() = tileScreenTest {
-        listOf(::rail, ::wideRail).forEach { rail ->
-            val (height, start) = room(rail(WindowInsetsSchema.CaptionBar))
+        forEachCase(listOf(::rail, ::wideRail)) { rail ->
+            val (height, start) = whenever { room(rail(WindowInsetsSchema.CaptionBar)) }
 
-            assertEquals(height to start, room(rail(WindowInsetsSchema.NavigationBar)), "${rail.name} navigation bar")
-            assertEquals(height to start + 30, room(rail(WindowInsetsSchema.StatusBar)), "${rail.name} status bar")
-            assertEquals(height to start + 30, room(rail(null)), "${rail.name} default")
+            then {
+                assertEquals(height to start, room(rail(WindowInsetsSchema.NavigationBar)), "${rail.name} navigation bar")
+                assertEquals(height to start + 30, room(rail(WindowInsetsSchema.StatusBar)), "${rail.name} status bar")
+                assertEquals(height to start + 30, room(rail(null)), "${rail.name} default")
+            }
         }
     }
 }

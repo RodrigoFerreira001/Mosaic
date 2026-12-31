@@ -12,6 +12,7 @@ import dev.catbit.mosaic.client.test.support.checkListeners
 import dev.catbit.mosaic.client.test.support.drawnOver
 import dev.catbit.mosaic.client.test.support.eachColorPaintsOnlyItsPart
 import dev.catbit.mosaic.client.test.support.flipsAndTellsOnEachTap
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isDisabledForReal
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.sameAs
@@ -77,46 +78,54 @@ class SwitchTileTest : PlatformUiTest() {
 
     @Test
     fun eachStateHasItsOwnColors() = tileScreenTest(ZOOM) {
-        show(switch(checked = true, thumbIcon = IconSchema("check", size = 16)))
-        assertEquals(
-            mapOf(
-                Part.THUMB to themeColor { onPrimary }, Part.TRACK to themeColor { primary },
-                Part.BORDER to themeColor { primary }, Part.ICON to themeColor { onPrimaryContainer }
-            ),
-            colorsOf(true)
-        )
+        given {
+            show(switch(checked = true, thumbIcon = IconSchema("check", size = 16)))
+            assertEquals(
+                mapOf(
+                    Part.THUMB to themeColor { onPrimary }, Part.TRACK to themeColor { primary },
+                    Part.BORDER to themeColor { primary }, Part.ICON to themeColor { onPrimaryContainer }
+                ),
+                colorsOf(true)
+            )
+        }
 
-        show(switch(thumbIcon = IconSchema("check", size = 16)))
-        assertEquals(
-            mapOf(
-                Part.THUMB to themeColor { outline }, Part.TRACK to themeColor { surfaceContainerHighest },
-                Part.BORDER to themeColor { outline }, Part.ICON to themeColor { surfaceContainerHighest }
-            ),
-            colorsOf(false)
-        )
+        whenever { show(switch(thumbIcon = IconSchema("check", size = 16))) }
+
+        then {
+            assertEquals(
+                mapOf(
+                    Part.THUMB to themeColor { outline }, Part.TRACK to themeColor { surfaceContainerHighest },
+                    Part.BORDER to themeColor { outline }, Part.ICON to themeColor { surfaceContainerHighest }
+                ),
+                colorsOf(false)
+            )
+        }
     }
 
     @Test
     fun eachColorPaintsOnlyItsPartInItsState() = tileScreenTest(ZOOM) {
-        val reds = listOf(
-            RedColor("checkedThumbColor", SwitchColorsSchema(checkedThumbColor = red), setOf(Part.THUMB), setOf(State.ON)),
-            RedColor("checkedTrackColor", SwitchColorsSchema(checkedTrackColor = red), setOf(Part.TRACK), setOf(State.ON)),
-            RedColor("checkedBorderColor", SwitchColorsSchema(checkedBorderColor = red), setOf(Part.BORDER), setOf(State.ON)),
-            RedColor("checkedIconColor", SwitchColorsSchema(checkedIconColor = red), setOf(Part.ICON), setOf(State.ON)),
-            RedColor("uncheckedThumbColor", SwitchColorsSchema(uncheckedThumbColor = red), setOf(Part.THUMB), setOf(State.OFF)),
-            RedColor("uncheckedTrackColor", SwitchColorsSchema(uncheckedTrackColor = red), setOf(Part.TRACK), setOf(State.OFF)),
-            RedColor("uncheckedBorderColor", SwitchColorsSchema(uncheckedBorderColor = red), setOf(Part.BORDER), setOf(State.OFF)),
-            RedColor("uncheckedIconColor", SwitchColorsSchema(uncheckedIconColor = red), setOf(Part.ICON), setOf(State.OFF)),
-            RedColor("disabledCheckedThumbColor", SwitchColorsSchema(disabledCheckedThumbColor = red), setOf(Part.THUMB), setOf(State.DISABLED_ON)),
-            RedColor("disabledCheckedTrackColor", SwitchColorsSchema(disabledCheckedTrackColor = red), setOf(Part.TRACK), setOf(State.DISABLED_ON)),
-            RedColor("disabledCheckedBorderColor", SwitchColorsSchema(disabledCheckedBorderColor = red), setOf(Part.BORDER), setOf(State.DISABLED_ON)),
-            RedColor("disabledCheckedIconColor", SwitchColorsSchema(disabledCheckedIconColor = red), setOf(Part.ICON), setOf(State.DISABLED_ON)),
-            RedColor("disabledUncheckedThumbColor", SwitchColorsSchema(disabledUncheckedThumbColor = red), setOf(Part.THUMB), setOf(State.DISABLED_OFF)),
-            RedColor("disabledUncheckedTrackColor", SwitchColorsSchema(disabledUncheckedTrackColor = red), setOf(Part.TRACK), setOf(State.DISABLED_OFF)),
-            RedColor("disabledUncheckedBorderColor", SwitchColorsSchema(disabledUncheckedBorderColor = red), setOf(Part.BORDER), setOf(State.DISABLED_OFF)),
-            RedColor("disabledUncheckedIconColor", SwitchColorsSchema(disabledUncheckedIconColor = red), setOf(Part.ICON), setOf(State.DISABLED_OFF))
-        )
-        State.entries.forEach { state ->
+        val reds = given {
+            listOf(
+                RedColor("checkedThumbColor", SwitchColorsSchema(checkedThumbColor = red), setOf(Part.THUMB), setOf(State.ON)),
+                RedColor("checkedTrackColor", SwitchColorsSchema(checkedTrackColor = red), setOf(Part.TRACK), setOf(State.ON)),
+                RedColor("checkedBorderColor", SwitchColorsSchema(checkedBorderColor = red), setOf(Part.BORDER), setOf(State.ON)),
+                RedColor("checkedIconColor", SwitchColorsSchema(checkedIconColor = red), setOf(Part.ICON), setOf(State.ON)),
+                RedColor("uncheckedThumbColor", SwitchColorsSchema(uncheckedThumbColor = red), setOf(Part.THUMB), setOf(State.OFF)),
+                RedColor("uncheckedTrackColor", SwitchColorsSchema(uncheckedTrackColor = red), setOf(Part.TRACK), setOf(State.OFF)),
+                RedColor("uncheckedBorderColor", SwitchColorsSchema(uncheckedBorderColor = red), setOf(Part.BORDER), setOf(State.OFF)),
+                RedColor("uncheckedIconColor", SwitchColorsSchema(uncheckedIconColor = red), setOf(Part.ICON), setOf(State.OFF)),
+                RedColor("disabledCheckedThumbColor", SwitchColorsSchema(disabledCheckedThumbColor = red), setOf(Part.THUMB), setOf(State.DISABLED_ON)),
+                RedColor("disabledCheckedTrackColor", SwitchColorsSchema(disabledCheckedTrackColor = red), setOf(Part.TRACK), setOf(State.DISABLED_ON)),
+                RedColor("disabledCheckedBorderColor", SwitchColorsSchema(disabledCheckedBorderColor = red), setOf(Part.BORDER), setOf(State.DISABLED_ON)),
+                RedColor("disabledCheckedIconColor", SwitchColorsSchema(disabledCheckedIconColor = red), setOf(Part.ICON), setOf(State.DISABLED_ON)),
+                RedColor("disabledUncheckedThumbColor", SwitchColorsSchema(disabledUncheckedThumbColor = red), setOf(Part.THUMB), setOf(State.DISABLED_OFF)),
+                RedColor("disabledUncheckedTrackColor", SwitchColorsSchema(disabledUncheckedTrackColor = red), setOf(Part.TRACK), setOf(State.DISABLED_OFF)),
+                RedColor("disabledUncheckedBorderColor", SwitchColorsSchema(disabledUncheckedBorderColor = red), setOf(Part.BORDER), setOf(State.DISABLED_OFF)),
+                RedColor("disabledUncheckedIconColor", SwitchColorsSchema(disabledUncheckedIconColor = red), setOf(Part.ICON), setOf(State.DISABLED_OFF))
+            )
+        }
+
+        forEachCase(State.entries) { state ->
             eachColorPaintsOnlyItsPart(listOf(state), reds, { colorsOf(state.checked) }, mapOf(Part.TRACK to setOf(Part.BORDER))) { _, colors ->
                 switch(state.checked, state.enabled, colors, IconSchema("check", size = 16))
             }
@@ -125,22 +134,28 @@ class SwitchTileTest : PlatformUiTest() {
 
     @Test
     fun theIconIsDrawnInTheMiddleOfTheThumbInBothStates() = tileScreenTest(ZOOM) {
-        listOf(true to 10f, false to -10f).forEach { (checked, thumb) ->
-            assertNull(looks(switch(checked)).boundsOf(redColor))
-            val drawn = looks(switch(checked, thumbIcon = IconSchema("star", red, size = 16)))
-            val (left, top, right, bottom) = assertNotNull(drawn.boundsOf(redColor), "checked $checked")
-            assertEquals(drawn.width / 2 + thumb * ZOOM, (left + right + 1) / 2f, ZOOM, "checked $checked")
-            assertEquals(drawn.height / 2f, (top + bottom + 1) / 2f, ZOOM, "checked $checked")
+        forEachCase(listOf(true to 10f, false to -10f)) { (checked, thumb) ->
+            given { assertNull(looks(switch(checked)).boundsOf(redColor), "$checked") }
+
+            val drawn = whenever { looks(switch(checked, thumbIcon = IconSchema("star", red, size = 16))) }
+
+            then {
+                val (left, top, right, bottom) = assertNotNull(drawn.boundsOf(redColor), "checked $checked")
+                assertEquals(drawn.width / 2 + thumb * ZOOM, (left + right + 1) / 2f, ZOOM, "checked $checked")
+                assertEquals(drawn.height / 2f, (top + bottom + 1) / 2f, ZOOM, "checked $checked")
+            }
         }
     }
 
     @Test
     fun theUncheckedThumbGrowsToHoldAnIcon() = tileScreenTest(ZOOM) {
-        val colors = SwitchColorsSchema(uncheckedThumbColor = red, uncheckedIconColor = red)
-        suspend fun thumbWidth(icon: IconSchema?) = looks(switch(colors = colors, thumbIcon = icon)).boundsOf(redColor)!!.let { it[2] - it[0] + 1 } / ZOOM
+        val colors = given { SwitchColorsSchema(uncheckedThumbColor = red, uncheckedIconColor = red) }
 
-        assertEquals(16f, thumbWidth(null), 0.5f)
-        assertEquals(24f, thumbWidth(IconSchema("check", size = 16)), 0.5f)
+        forEachCase(mapOf(null to 16f, IconSchema("check", size = 16) to 24f)) { (icon, expected) ->
+            val drawn = whenever { looks(switch(colors = colors, thumbIcon = icon)) }
+
+            then { assertEquals(expected, drawn.boundsOf(redColor)!!.let { it[2] - it[0] + 1 } / ZOOM, 0.5f) }
+        }
     }
 
     @Test
@@ -150,15 +165,20 @@ class SwitchTileTest : PlatformUiTest() {
 
     @Test
     fun aDisabledSwitchIgnoresTaps() = tileScreenTest {
-        isDisabledForReal(switch(enabled = false))
-        node().assertIsOff()
+        case("a tap") { isDisabledForReal(switch(enabled = false)) }
+
+        then { node().assertIsOff() }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsHasAPlainThumbAndTheDefaultColors() = tileScreenTest {
-        assertTrue(looks(switch(checked = true)).sameAs(looks(plainPayload("Switch", """"checked":true,"enabled":true"""))))
+        val result = whenever { looks(switch(checked = true)).sameAs(looks(plainPayload("Switch", """"checked":true,"enabled":true"""))) }
+
+        then { assertTrue(result) }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { switch(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { switch(visibility = it) }
+    }
 }

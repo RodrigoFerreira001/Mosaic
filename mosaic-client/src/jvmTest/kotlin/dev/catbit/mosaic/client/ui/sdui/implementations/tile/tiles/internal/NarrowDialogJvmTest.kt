@@ -10,6 +10,7 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.squa
 import dev.catbit.mosaic.core.data.schemas.event.events.overlays.dialog.DisplayDialogEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.collections.immutable.persistentListOf
@@ -19,12 +20,16 @@ class NarrowDialogJvmTest {
 
     @Test
     fun aNarrowWindowIsFilledOrLeftWithAMargin() = runSkikoComposeUiTest(size = Size(390f, 844f)) {
-        val screen = TileScreen(this, 1f)
-        suspend fun width(platformWidth: Boolean): Int {
-            screen.show(square("behind"))
-            screen.run(DisplayDialogEventSchema("open", EventTriggers.onClick(), null, "o", persistentListOf(block("inside", 0, 0, style = sized(SizeSchema.Behavior.Horizontal.Fill(), SizeSchema.Behavior.Vertical.Fixed(20)))), true, platformWidth))
-            return screen.node("inside").fetchSemanticsNode().size.width + 48
+        testCase(TileScreen(this, 1f)) {
+            val inside = given { block("inside", 0, 0, style = sized(SizeSchema.Behavior.Horizontal.Fill(), SizeSchema.Behavior.Vertical.Fixed(20))) }
+
+            forEachCase(mapOf(false to 390, true to 320)) { (platformWidth, expected) ->
+                given { show(square("behind")) }
+
+                whenever { run(DisplayDialogEventSchema("open", EventTriggers.onClick(), null, "o", persistentListOf(inside), true, platformWidth)) }
+
+                then { assertEquals(expected, node("inside").fetchSemanticsNode().size.width + 48) }
+            }
         }
-        assertEquals(listOf(390, 320), listOf(width(false), width(true)))
     }
 }

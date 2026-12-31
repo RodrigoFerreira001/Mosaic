@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.inputs
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -13,6 +14,7 @@ import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.checkListeners
 import dev.catbit.mosaic.client.test.support.eachColorPaintsOnlyItsPart
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isDisabledForReal
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.sameAs
@@ -53,19 +55,31 @@ class TriStateCheckboxTileTest : PlatformUiTest() {
 
     @Test
     fun eachStateHasItsOwnMark() = tileScreenTest(ZOOM) {
-        val on = looks(checkbox(ToggleableStateSchema.ON))
-        node().assert(hasState(ToggleableState.On))
-        val indeterminate = looks(checkbox(ToggleableStateSchema.INDETERMINATE))
-        node().assert(hasState(ToggleableState.Indeterminate))
-        val off = looks(checkbox(ToggleableStateSchema.OFF))
-        node().assert(hasState(ToggleableState.Off))
+        val states = given {
+            mapOf(
+                ToggleableStateSchema.ON to ToggleableState.On, ToggleableStateSchema.INDETERMINATE to ToggleableState.Indeterminate,
+                ToggleableStateSchema.OFF to ToggleableState.Off
+            )
+        }
 
-        val filled = themeColor { primary }
-        val mark = themeColor { onPrimary }
-        assertEquals(listOf(filled, filled), listOf(on.fromCenter(-5f, -5f), indeterminate.fromCenter(-5f, -5f)))
-        assertEquals(listOf(mark, mark, mark), listOf(-3f, 0f, 3f).map { indeterminate.fromCenter(it, 0f) }, "a dash")
-        assertEquals(listOf(filled, mark), listOf(on.fromCenter(-4f, -2f), on.fromCenter(2f, 0f)), "a check")
-        assertEquals(themeColor { background }, off.fromCenter(0f, 0f))
+        val drawn = given { mutableMapOf<ToggleableStateSchema, PixelMap>() }
+
+        forEachCase(states) { (state, announced) ->
+            whenever { drawn[state] = looks(checkbox(state)) }
+
+            then { node().assert(hasState(announced)) }
+        }
+
+        then {
+            val on = drawn.getValue(ToggleableStateSchema.ON)
+            val indeterminate = drawn.getValue(ToggleableStateSchema.INDETERMINATE)
+            val filled = themeColor { primary }
+            val mark = themeColor { onPrimary }
+            assertEquals(listOf(filled, filled), listOf(on.fromCenter(-5f, -5f), indeterminate.fromCenter(-5f, -5f)))
+            assertEquals(listOf(mark, mark, mark), listOf(-3f, 0f, 3f).map { indeterminate.fromCenter(it, 0f) }, "a dash")
+            assertEquals(listOf(filled, mark), listOf(on.fromCenter(-4f, -2f), on.fromCenter(2f, 0f)), "a check")
+            assertEquals(themeColor { background }, drawn.getValue(ToggleableStateSchema.OFF).fromCenter(0f, 0f))
+        }
     }
 
     private fun hasState(state: ToggleableState) = SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, state)
@@ -78,51 +92,81 @@ class TriStateCheckboxTileTest : PlatformUiTest() {
     }
 
     @Test
-    fun aTapTurnsAnOffOrIndeterminateOneOnAndAnOnOneOff() = tileScreenTest {
-        mapOf(
-            ToggleableStateSchema.OFF to "on", ToggleableStateSchema.INDETERMINATE to "on", ToggleableStateSchema.ON to "off"
-        ).forEach { (state, after) ->
-            show(checkbox(state))
-            val read = valuesReadBy("changed")
+    fun aTapTurnsAnOffOrIndeterminateOneOn() = tileScreenTest {
+        forEachCase(listOf(ToggleableStateSchema.OFF, ToggleableStateSchema.INDETERMINATE)) { state ->
+            given { show(checkbox(state)) }
+
+            val read = given { valuesReadBy("changed") }
+
+            whenever {
+                node().performTouchInput { click() }
+                waitForIdle()
+            }
+
+            then {
+                assertEquals<List<Pair<String, Any?>>>(listOf("check" to null, "changed" to "on"), harness.received, "$state")
+                assertEquals<List<Any?>>(listOf("on"), read, "$state")
+                node().assert(hasState(ToggleableState.On))
+            }
+        }
+    }
+
+    @Test
+    fun aTapTurnsAnOnOneOff() = tileScreenTest {
+        given { show(checkbox(ToggleableStateSchema.ON)) }
+
+        val read = given { valuesReadBy("changed") }
+
+        whenever {
             node().performTouchInput { click() }
             waitForIdle()
+        }
 
-            val direction = if (after == "on") "check" else "uncheck"
-            assertEquals<List<Pair<String, Any?>>>(listOf(direction to null, "changed" to after), harness.received, "$state")
-            assertEquals<List<Any?>>(listOf(after), read, "$state")
-            node().assert(hasState(if (after == "on") ToggleableState.On else ToggleableState.Off))
+        then {
+            assertEquals<List<Pair<String, Any?>>>(listOf("uncheck" to null, "changed" to "off"), harness.received)
+            assertEquals<List<Any?>>(listOf("off"), read)
+            node().assert(hasState(ToggleableState.Off))
         }
     }
 
     @Test
     fun theServerCanSetAnyStateAndItIsReadByName() = tileScreenTest {
-        show(checkbox())
-        val read = valuesReadBy("ask")
+        given { show(checkbox()) }
 
-        listOf("indeterminate" to ToggleableState.Indeterminate, "on" to ToggleableState.On, "off" to ToggleableState.Off).forEach { (name, state) ->
-            update("state" to name)
-            node().assert(hasState(state))
-            run(listener("ask", EventTriggers.onClick()))
+        val read = given { valuesReadBy("ask") }
+
+        forEachCase(mapOf("indeterminate" to ToggleableState.Indeterminate, "on" to ToggleableState.On, "off" to ToggleableState.Off)) { (name, state) ->
+            whenever { update("state" to name) }
+
+            then {
+                node().assert(hasState(state))
+                run(listener("ask", EventTriggers.onClick()))
+                assertEquals<Any?>(name, read.last())
+            }
         }
 
-        assertEquals<List<Any?>>(listOf("indeterminate", "on", "off"), read)
-        assertEquals(listOf("ask", "ask", "ask"), harness.ran.filter { it != "update" }, "a change from the server fires nothing")
+        then { assertEquals(listOf("ask", "ask", "ask"), harness.ran.filter { it != "update" }, "a change from the server fires nothing") }
     }
 
     @Test
     fun aDisabledCheckboxIgnoresTaps() = tileScreenTest {
-        isDisabledForReal(checkbox(ToggleableStateSchema.INDETERMINATE, enabled = false))
-        node().assert(hasState(ToggleableState.Indeterminate))
+        case("a tap") { isDisabledForReal(checkbox(ToggleableStateSchema.INDETERMINATE, enabled = false)) }
+
+        then { node().assert(hasState(ToggleableState.Indeterminate)) }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsEnabledWithTheDefaultColors() = tileScreenTest {
-        val decoded = looks(plainPayload("TriStateCheckbox", """"state":"indeterminate""""))
+        val decoded = whenever { looks(plainPayload("TriStateCheckbox", """"state":"indeterminate"""")) }
 
-        node().assertIsEnabled()
-        assertTrue(looks(checkbox(ToggleableStateSchema.INDETERMINATE)).sameAs(decoded))
+        then {
+            node().assertIsEnabled()
+            assertTrue(looks(checkbox(ToggleableStateSchema.INDETERMINATE)).sameAs(decoded))
+        }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { checkbox(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { checkbox(visibility = it) }
+    }
 }

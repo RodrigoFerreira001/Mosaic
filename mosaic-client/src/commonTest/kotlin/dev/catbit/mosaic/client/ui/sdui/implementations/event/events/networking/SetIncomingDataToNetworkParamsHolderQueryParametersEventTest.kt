@@ -22,22 +22,28 @@ class SetIncomingDataToNetworkParamsHolderQueryParametersEventTest {
 
     @Test
     fun theLastMapReplacesTheEarlierOneAndKeepsEveryValue() = eventTest { harness ->
-        harness.run(stage, data = mapOf("q" to "a"))
-        harness.run(stage, data = mapOf("page" to 2, "none" to null))
+        whenever {
+            harness.run(stage, data = mapOf("q" to "a"))
+            harness.run(stage, data = mapOf("page" to 2, "none" to null))
+        }
 
-        assertEquals(staged(mapOf("page" to 2, "none" to null)), harness.staged)
-        assertEquals<List<Pair<String, Any?>>>(List(2) { "onSuccess" to null }, harness.received)
+        then {
+            assertEquals(staged(mapOf("page" to 2, "none" to null)), harness.staged)
+            assertEquals<List<Pair<String, Any?>>>(List(2) { "onSuccess" to null }, harness.received)
+        }
     }
 
     @Test
     fun anythingButAMapIsRefused() = eventTest { harness ->
-        val refused = listOf(null, "page=2", listOf(1))
+        val refused = given { listOf(null, "page=2", listOf(1)) }
 
-        refused.forEach { harness.run(stage, data = it) }
+        whenever { refused.forEach { harness.run(stage, data = it) } }
 
-        assertEquals<List<Pair<String, Any?>>>(refused.map { "onFailure" to null }, harness.received)
-        assertEquals(staged(null), harness.staged)
-        assertEquals(refused.size, harness.screen.logger.errors.size)
-        harness.screen.logger.errors.forEach { assertTrue(it.startsWith("SetIncomingDataToNetworkParamsHolderQueryParametersEventRunner"), it) }
+        then {
+            assertEquals<List<Pair<String, Any?>>>(refused.map { "onFailure" to null }, harness.received)
+            assertEquals(staged(null), harness.staged)
+            assertEquals(refused.size, harness.screen.logger.errors.size)
+            harness.screen.logger.errors.forEach { assertTrue(it.startsWith("SetIncomingDataToNetworkParamsHolderQueryParametersEventRunner"), it) }
+        }
     }
 }

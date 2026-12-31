@@ -138,7 +138,41 @@ class InputsTileParametersTest {
         val pickerShowModeToggleValue = given { true }
         val yearRangeValue = given { datePickerYearRange(1950, 2702) }
 
-        val displayModeValue = whenever { DatePickerTileSchema.DisplayMode.INPUT }
+        val displayModeValue = given { DatePickerTileSchema.DisplayMode.INPUT }
+
+        val built = whenever {
+            single {
+                DatePicker(
+                    id = "t",
+                    events = events,
+                    style = style,
+                    searchableTerms = terms,
+                    visibility = gone(),
+                    selectedDate = selectedDateValue,
+                    enabled = enabledValue,
+                    kind = kindValue,
+                    confirmLabel = confirmLabelValue,
+                    cancelLabel = cancelLabelValue,
+                    supportingText = supportingTextValue,
+                    state = stateValue,
+                    iconStyle = iconStyleValue,
+                    label = labelValue,
+                    placeholder = placeholderValue,
+                    shape = shapeValue,
+                    colors = colorsValue,
+                    dialogShape = dialogShapeValue,
+                    dialogTonalElevation = dialogTonalElevationValue,
+                    dialogDismissOnBackPress = dialogDismissOnBackPressValue,
+                    dialogDismissOnClickOutside = dialogDismissOnClickOutsideValue,
+                    pickerColors = pickerColorsValue,
+                    pickerTitle = pickerTitleValue,
+                    pickerHeadline = pickerHeadlineValue,
+                    pickerShowModeToggle = pickerShowModeToggleValue,
+                    yearRange = yearRangeValue,
+                    displayMode = displayModeValue
+                )
+            }
+        }
 
         then {
             assertEquals(
@@ -172,37 +206,7 @@ class InputsTileParametersTest {
                     yearRange = yearRangeValue,
                     displayMode = displayModeValue
                 ),
-                single {
-                    DatePicker(
-                        id = "t",
-                        events = events,
-                        style = style,
-                        searchableTerms = terms,
-                        visibility = gone(),
-                        selectedDate = selectedDateValue,
-                        enabled = enabledValue,
-                        kind = kindValue,
-                        confirmLabel = confirmLabelValue,
-                        cancelLabel = cancelLabelValue,
-                        supportingText = supportingTextValue,
-                        state = stateValue,
-                        iconStyle = iconStyleValue,
-                        label = labelValue,
-                        placeholder = placeholderValue,
-                        shape = shapeValue,
-                        colors = colorsValue,
-                        dialogShape = dialogShapeValue,
-                        dialogTonalElevation = dialogTonalElevationValue,
-                        dialogDismissOnBackPress = dialogDismissOnBackPressValue,
-                        dialogDismissOnClickOutside = dialogDismissOnClickOutsideValue,
-                        pickerColors = pickerColorsValue,
-                        pickerTitle = pickerTitleValue,
-                        pickerHeadline = pickerHeadlineValue,
-                        pickerShowModeToggle = pickerShowModeToggleValue,
-                        yearRange = yearRangeValue,
-                        displayMode = displayModeValue
-                    )
-                }
+                built
             )
         }
     }
@@ -258,7 +262,27 @@ class InputsTileParametersTest {
         val titleValue = given { "title" }
         val headlineValue = given { "headline" }
 
-        val showModeToggleValue = whenever { false }
+        val showModeToggleValue = given { false }
+
+        val built = whenever {
+            single {
+                DateRangePicker(
+                    id = "t",
+                    events = events,
+                    style = style,
+                    visibility = gone(),
+                    searchableTerms = terms,
+                    startDate = startDateValue,
+                    endDate = endDateValue,
+                    displayMode = displayModeValue,
+                    yearRange = yearRangeValue,
+                    colors = colorsValue,
+                    title = titleValue,
+                    headline = headlineValue,
+                    showModeToggle = showModeToggleValue
+                )
+            }
+        }
 
         then {
             assertEquals(
@@ -277,23 +301,7 @@ class InputsTileParametersTest {
                     headline = headlineValue,
                     showModeToggle = showModeToggleValue
                 ),
-                single {
-                    DateRangePicker(
-                        id = "t",
-                        events = events,
-                        style = style,
-                        visibility = gone(),
-                        searchableTerms = terms,
-                        startDate = startDateValue,
-                        endDate = endDateValue,
-                        displayMode = displayModeValue,
-                        yearRange = yearRangeValue,
-                        colors = colorsValue,
-                        title = titleValue,
-                        headline = headlineValue,
-                        showModeToggle = showModeToggleValue
-                    )
-                }
+                built
             )
         }
     }
@@ -722,7 +730,49 @@ class InputsTileParametersTest {
         val textDecorationValue = given { TextDecorationSchema.LINE_THROUGH }
         val textAlignValue = given { TextAlignSchema.END }
 
-        val lineHeightValue = whenever { 812.5f }
+        val lineHeightValue = given { 812.5f }
+
+        val built = whenever {
+            single {
+                TextField(
+                    id = "t",
+                    events = events,
+                    style = style,
+                    visibility = gone(),
+                    searchableTerms = terms,
+                    value = valueValue,
+                    enabled = enabledValue,
+                    leadingIcon = leadingIconValue,
+                    clickableLeadingIcon = clickableLeadingIconValue,
+                    trailingIcon = trailingIconValue,
+                    clickableTrailingIcon = clickableTrailingIconValue,
+                    prefixText = prefixTextValue,
+                    suffixText = suffixTextValue,
+                    placeholder = placeholderValue,
+                    label = labelValue,
+                    supportingText = supportingTextValue,
+                    minLines = minLinesValue,
+                    maxLines = maxLinesValue,
+                    kind = kindValue,
+                    state = stateValue,
+                    keyboardOptions = keyboardOptionsValue,
+                    visualTransformation = visualTransformationValue,
+                    shape = shapeValue,
+                    colors = colorsValue,
+                    readOnly = readOnlyValue,
+                    color = colorValue,
+                    typography = typographyValue,
+                    fontSize = fontSizeValue,
+                    fontStyle = fontStyleValue,
+                    fontWeight = fontWeightValue,
+                    fontFamily = fontFamilyValue,
+                    letterSpacing = letterSpacingValue,
+                    textDecoration = textDecorationValue,
+                    textAlign = textAlignValue,
+                    lineHeight = lineHeightValue
+                )
+            }
+        }
 
         then {
             assertEquals(
@@ -763,45 +813,7 @@ class InputsTileParametersTest {
                     textAlign = textAlignValue,
                     lineHeight = lineHeightValue
                 ),
-                single {
-                    TextField(
-                        id = "t",
-                        events = events,
-                        style = style,
-                        visibility = gone(),
-                        searchableTerms = terms,
-                        value = valueValue,
-                        enabled = enabledValue,
-                        leadingIcon = leadingIconValue,
-                        clickableLeadingIcon = clickableLeadingIconValue,
-                        trailingIcon = trailingIconValue,
-                        clickableTrailingIcon = clickableTrailingIconValue,
-                        prefixText = prefixTextValue,
-                        suffixText = suffixTextValue,
-                        placeholder = placeholderValue,
-                        label = labelValue,
-                        supportingText = supportingTextValue,
-                        minLines = minLinesValue,
-                        maxLines = maxLinesValue,
-                        kind = kindValue,
-                        state = stateValue,
-                        keyboardOptions = keyboardOptionsValue,
-                        visualTransformation = visualTransformationValue,
-                        shape = shapeValue,
-                        colors = colorsValue,
-                        readOnly = readOnlyValue,
-                        color = colorValue,
-                        typography = typographyValue,
-                        fontSize = fontSizeValue,
-                        fontStyle = fontStyleValue,
-                        fontWeight = fontWeightValue,
-                        fontFamily = fontFamilyValue,
-                        letterSpacing = letterSpacingValue,
-                        textDecoration = textDecorationValue,
-                        textAlign = textAlignValue,
-                        lineHeight = lineHeightValue
-                    )
-                }
+                built
             )
         }
     }

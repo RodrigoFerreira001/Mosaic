@@ -29,6 +29,8 @@ import dev.catbit.mosaic.core.data.schemas.event.events.event.RunCancellableEven
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
+import dev.catbit.mosaic.test.TestCase
+import dev.catbit.mosaic.test.testCase
 
 /**
  * A real screen whose [ScriptedEvent]s record, in order, each run as its id and the incomingData it
@@ -102,13 +104,22 @@ fun listener(id: String, trigger: EventTrigger) = ScriptedEvent(id, trigger)
 fun outcomes() = listOf(listener("onSuccess", EventTriggers.onSuccess()), listener("onFailure", EventTriggers.onFailure()))
 
 /**
- * Runs [block] on a fresh [EventHarness] over [initialTiles], in virtual time with an unconfined main
+ * Runs [block] as a [TestCase] on a fresh [EventHarness] over [initialTiles], in virtual time with an unconfined main
  * dispatcher. With [storage], the screen runs over the real platform storage as [withTestStorage]
  * sets it up: a database of its own, an empty files root after the migration, and the graph as the
  * global Koin context.
  */
-@OptIn(ExperimentalCoroutinesApi::class)
 fun eventTest(
+    initialTiles: List<TileSchema> = listOf(column("group")),
+    storage: Boolean = false,
+    additionalModule: Module = module { },
+    navigationData: Map<String, Any>? = null,
+    block: suspend TestCase<TestScope>.(EventHarness) -> Unit
+) = withEventHarness(initialTiles, storage, additionalModule, navigationData) { harness -> testCase(this) { block(harness) } }
+
+/** The harness of [eventTest] for a test whose phases run on something else than the [TestScope]. */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun withEventHarness(
     initialTiles: List<TileSchema> = listOf(column("group")),
     storage: Boolean = false,
     additionalModule: Module = module { },

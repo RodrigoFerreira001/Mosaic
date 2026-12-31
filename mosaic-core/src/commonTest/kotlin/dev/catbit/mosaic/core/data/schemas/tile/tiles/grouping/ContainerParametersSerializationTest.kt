@@ -70,19 +70,19 @@ class ContainerParametersSerializationTest {
 
     @Test
     fun untouchedTilesEncodeNoneOfTheNewKeys() = testCase {
-        val encoded = given {
-            listOf(
-                json.encodeToString(LazyColumnTileSchema.serializer(), lazyColumn()) to listOf("contentPadding", "reverseLayout", "userScrollEnabled"),
-                json.encodeToString(LazyRowTileSchema.serializer(), lazyRow()) to listOf("contentPadding", "reverseLayout", "userScrollEnabled"),
-                json.encodeToString(PagerTileSchema.serializer(), pager()) to listOf("verticalAlignment", "userScrollEnabled", "reverseLayout"),
-                json.encodeToString(FlowRowTileSchema.serializer(), flowRow()) to listOf("itemVerticalAlignment", "maxLines", "overflow")
+        val table = given {
+            listOf<Pair<() -> String, List<String>>>(
+                { json.encodeToString(LazyColumnTileSchema.serializer(), lazyColumn()) } to listOf("contentPadding", "reverseLayout", "userScrollEnabled"),
+                { json.encodeToString(LazyRowTileSchema.serializer(), lazyRow()) } to listOf("contentPadding", "reverseLayout", "userScrollEnabled"),
+                { json.encodeToString(PagerTileSchema.serializer(), pager()) } to listOf("verticalAlignment", "userScrollEnabled", "reverseLayout"),
+                { json.encodeToString(FlowRowTileSchema.serializer(), flowRow()) } to listOf("itemVerticalAlignment", "maxLines", "overflow")
             )
         }
 
-        forEachCase(encoded) { (json, keys) ->
-            val present = whenever { keys.filter { "\"$it\"" in json } }
+        forEachCase(table) { (encode, keys) ->
+            val json = whenever { encode() }
 
-            then { assertEquals(emptyList(), present, json) }
+            then { assertEquals(emptyList(), keys.filter { "\"$it\"" in json }, json) }
         }
     }
 

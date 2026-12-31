@@ -2,7 +2,6 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.buttons
 
 import androidx.compose.foundation.background
 import androidx.compose.runtime.key
-import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
@@ -13,6 +12,7 @@ import dev.catbit.mosaic.client.test.support.checkListeners
 import dev.catbit.mosaic.client.test.support.container
 import dev.catbit.mosaic.client.test.support.corner
 import dev.catbit.mosaic.client.test.support.flipsAndTellsOnEachTap
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isDisabledForReal
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.sameAs
@@ -32,6 +32,7 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -40,6 +41,7 @@ class IconToggleButtonTileTest : PlatformUiTest() {
 
     private val red = ColorSchema.Hex("#FF0000")
     private val blue = ColorSchema.Hex("#0000FF")
+    private val redContainers = IconToggleButtonColorsSchema(containerColor = red, checkedContainerColor = red)
 
     private fun toggle(
         type: Type = Type.DEFAULT,
@@ -70,99 +72,151 @@ class IconToggleButtonTileTest : PlatformUiTest() {
 
     @Test
     fun eachVariantHasItsOwnColorsInEachState() = tileScreenTest {
-        val expected = mapOf(
-            (Type.DEFAULT to false) to (themeColor { background } to themeColor { onBackground }),
-            (Type.DEFAULT to true) to (themeColor { background } to themeColor { primary }),
-            (Type.FILLED to false) to (themeColor { surfaceContainer } to themeColor { onSurfaceVariant }),
-            (Type.FILLED to true) to (themeColor { primary } to themeColor { onPrimary }),
-            (Type.FILLED_TONAL to false) to (themeColor { secondaryContainer } to themeColor { onSecondaryContainer }),
-            (Type.FILLED_TONAL to true) to (themeColor { secondary } to themeColor { onSecondary }),
-            (Type.OUTLINED to false) to (themeColor { background } to themeColor { onBackground }),
-            (Type.OUTLINED to true) to (themeColor { inverseSurface } to themeColor { inverseOnSurface })
-        )
+        val expected = given {
+            mapOf(
+                (Type.DEFAULT to false) to (themeColor { background } to themeColor { onBackground }),
+                (Type.DEFAULT to true) to (themeColor { background } to themeColor { primary }),
+                (Type.FILLED to false) to (themeColor { surfaceContainer } to themeColor { onSurfaceVariant }),
+                (Type.FILLED to true) to (themeColor { primary } to themeColor { onPrimary }),
+                (Type.FILLED_TONAL to false) to (themeColor { secondaryContainer } to themeColor { onSecondaryContainer }),
+                (Type.FILLED_TONAL to true) to (themeColor { secondary } to themeColor { onSecondary }),
+                (Type.OUTLINED to false) to (themeColor { background } to themeColor { onBackground }),
+                (Type.OUTLINED to true) to (themeColor { inverseSurface } to themeColor { inverseOnSurface })
+            )
+        }
 
-        expected.forEach { (key, colors) ->
-            val drawn = looks(toggle(key.first, key.second))
-            assertEquals(colors.first, drawn.container(), "$key container")
-            assertNotNull(drawn.boundsOf(colors.second), "$key content")
+        forEachCase(expected) { (key, colors) ->
+            val drawn = whenever { looks(toggle(key.first, key.second)) }
+
+            then {
+                assertEquals(colors.first, drawn.container(), "$key container")
+                assertNotNull(drawn.boundsOf(colors.second), "$key content")
+            }
         }
     }
 
     @Test
     fun theColorsOfEachStateApplyOnlyToItInEveryVariant() = tileScreenTest {
-        Type.entries.forEach { type ->
-            fun check(drawn: PixelMap, applied: Boolean, name: String) {
-                assertEquals(applied, drawn.container() == redColor, "$type, $name: container")
-                assertEquals(applied, drawn.boundsOf(blueColor) != null, "$type, $name: content")
-            }
+        class Applied(val name: String, val colors: IconToggleButtonColorsSchema, val checked: Boolean, val enabled: Boolean, val applied: Boolean) {
+            override fun toString() = name
+        }
 
+        val table = given {
             val unchecked = IconToggleButtonColorsSchema(containerColor = red, contentColor = blue)
-            check(looks(toggle(type, colors = unchecked)), true, "unchecked")
-            check(looks(toggle(type, colors = unchecked, checked = true)), false, "unchecked colors while checked")
-
             val checked = IconToggleButtonColorsSchema(checkedContainerColor = red, checkedContentColor = blue)
-            check(looks(toggle(type, colors = checked, checked = true)), true, "checked")
-            check(looks(toggle(type, colors = checked)), false, "checked colors while unchecked")
-
             val disabled = IconToggleButtonColorsSchema(disabledContainerColor = red, disabledContentColor = blue)
-            check(looks(toggle(type, colors = disabled, enabled = false)), true, "disabled")
-            check(looks(toggle(type, colors = disabled)), false, "disabled colors while enabled")
+            listOf(
+                Applied("unchecked", unchecked, checked = false, enabled = true, applied = true),
+                Applied("unchecked colors while checked", unchecked, checked = true, enabled = true, applied = false),
+                Applied("checked", checked, checked = true, enabled = true, applied = true),
+                Applied("checked colors while unchecked", checked, checked = false, enabled = true, applied = false),
+                Applied("disabled", disabled, checked = false, enabled = false, applied = true),
+                Applied("disabled colors while enabled", disabled, checked = false, enabled = true, applied = false)
+            )
+        }
+
+        forEachCase(Type.entries) { type ->
+            forEachCase(table) { row ->
+                val drawn = whenever { looks(toggle(type, colors = row.colors, checked = row.checked, enabled = row.enabled)) }
+
+                then {
+                    assertEquals(row.applied, drawn.container() == redColor, "container")
+                    assertEquals(row.applied, drawn.boundsOf(blueColor) != null, "content")
+                }
+            }
         }
     }
 
     @Test
     fun theCheckedIconIsDrawnOnlyWhileChecked() = tileScreenTest {
-        val star = IconSchema("star", red, 24)
-        val add = IconSchema("add", blue, 24)
+        val star = given { IconSchema("star", red, 24) }
+        val add = given { IconSchema("add", blue, 24) }
+        val off = given { looks(toggle(icon = star, checkedIcon = add)) }
 
-        val off = looks(toggle(icon = star, checkedIcon = add))
-        assertTrue(off.boundsOf(redColor) != null && off.boundsOf(blueColor) == null)
-        val on = looks(toggle(icon = star, checkedIcon = add, checked = true))
-        assertTrue(on.boundsOf(redColor) == null && on.boundsOf(blueColor) != null)
-        assertNotNull(looks(toggle(icon = star, checked = true)).boundsOf(redColor), "without one, the icon stays")
-    }
+        given { assertTrue(off.boundsOf(redColor) != null && off.boundsOf(blueColor) == null) }
 
-    @Test
-    fun anIconWithoutSizeIsTwentyFourDpAndOneWithSizeKeepsIt() = tileScreenTest {
-        val default = looks(toggle(icon = IconSchema("star", red)))
-        assertTrue(default.sameAs(looks(toggle(icon = IconSchema("star", red, 24)))))
-        assertFalse(default.sameAs(looks(toggle(icon = IconSchema("star", red, 34)))))
-    }
+        val on = whenever { looks(toggle(icon = star, checkedIcon = add, checked = true)) }
 
-    @Test
-    fun everyVariantTakesAShapeAndIsRoundWithoutOne() = tileScreenTest {
-        val colors = IconToggleButtonColorsSchema(containerColor = red)
-
-        Type.entries.forEach { type ->
-            assertTrue(looks(toggle(type, colors = colors)).corner() > 8, "$type is round")
-            assertEquals(0, looks(toggle(type, colors = colors, shape = ShapeSchema.Rectangle)).corner(), "$type")
+        then {
+            assertTrue(on.boundsOf(redColor) == null && on.boundsOf(blueColor) != null)
+            assertNotNull(looks(toggle(icon = star, checked = true)).boundsOf(redColor), "without one, the icon stays")
         }
     }
 
     @Test
-    fun onlyTheOutlinedVariantTakesABorderAndItLosesItsOwnWhileChecked() = tileScreenTest {
-        val colors = IconToggleButtonColorsSchema(containerColor = red, checkedContainerColor = red)
+    fun anIconWithoutSizeIsTwentyFourDpAndOneWithSizeKeepsIt() = tileScreenTest {
+        val default = whenever { looks(toggle(icon = IconSchema("star", red))) }
 
-        Type.entries.forEach { type ->
-            listOf(false, true).forEach { checked ->
-                val custom = looks(toggle(type, checked, colors = colors, shape = ShapeSchema.Rectangle, border = BorderStrokeSchema(blue, 3)))
-                val default = looks(toggle(type, checked, colors = colors, shape = ShapeSchema.Rectangle))
-                assertEquals(if (type == Type.OUTLINED) blueColor else redColor, custom.at(20, 2), "$type, checked $checked")
-                assertEquals(type == Type.OUTLINED && !checked, default.at(20, 0) != redColor, "$type, checked $checked: default outline")
+        then {
+            assertTrue(default.sameAs(looks(toggle(icon = IconSchema("star", red, 24)))))
+            assertFalse(default.sameAs(looks(toggle(icon = IconSchema("star", red, 34)))))
+        }
+    }
+
+    @Test
+    fun everyVariantTakesAShapeAndIsRoundWithoutOne() = tileScreenTest {
+        val colors = given { IconToggleButtonColorsSchema(containerColor = red) }
+
+        forEachCase(Type.entries) { type ->
+            val (default, rectangle) = whenever { listOf(null, ShapeSchema.Rectangle).map { looks(toggle(type, colors = colors, shape = it)).corner() } }
+
+            then {
+                assertTrue(default > 8, "$default")
+                assertEquals(0, rectangle)
+            }
+        }
+    }
+
+    @Test
+    fun theOutlinedVariantTakesABorderInBothStates() = tileScreenTest {
+        forEachCase(listOf(false, true)) { checked ->
+            val shown = whenever {
+                looks(toggle(Type.OUTLINED, checked, colors = redContainers, shape = ShapeSchema.Rectangle, border = BorderStrokeSchema(blue, 3)))
+            }
+
+            then { assertEquals(blueColor, shown.at(20, 2), "checked $checked") }
+        }
+    }
+
+    @Test
+    fun theOutlinedVariantHasItsOwnOutlineOnlyWhileUnchecked() = tileScreenTest {
+        val outlined = whenever { toggle(Type.OUTLINED, colors = redContainers, shape = ShapeSchema.Rectangle) }
+
+        then {
+            assertNotEquals(redColor, looks(outlined.copy(checked = false)).at(20, 0))
+            assertEquals(redColor, looks(outlined.copy(checked = true)).at(20, 0))
+        }
+    }
+
+    @Test
+    fun theOtherVariantsHaveNoOutlineAndTakeNoBorder() = tileScreenTest {
+        forEachCase((Type.entries - Type.OUTLINED)) { type ->
+            forEachCase(listOf(false, true)) { checked ->
+                forEachCase(listOf(null, BorderStrokeSchema(blue, 3))) { border ->
+                    val shown = whenever { looks(toggle(type, checked, colors = redContainers, shape = ShapeSchema.Rectangle, border = border)) }
+
+                    then { assertEquals(redColor, shown.at(20, 0), "$type, checked $checked, with $border") }
+                }
             }
         }
     }
 
     @Test
     fun aDisabledButtonIgnoresTaps() = tileScreenTest {
-        Type.entries.forEach { isDisabledForReal(toggle(it, enabled = false, events = checkListeners)) }
+        forEachCase(Type.entries) { type ->
+            isDisabledForReal(toggle(type, enabled = false, events = checkListeners))
+        }
     }
 
     @Test
     fun eachTapFlipsItAndFiresTheTriggers() = tileScreenTest {
-        Type.entries.forEach { type -> flipsAndTellsOnEachTap({ (it as IconToggleButtonTileSchema).checked }) { toggle(type, events = it) } }
+        forEachCase(Type.entries) { type ->
+            flipsAndTellsOnEachTap({ (it as IconToggleButtonTileSchema).checked }) { toggle(type, events = it) }
+        }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { toggle(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { toggle(visibility = it) }
+    }
 }

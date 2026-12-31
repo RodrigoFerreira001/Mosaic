@@ -10,12 +10,12 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import dev.catbit.mosaic.client.test.PlatformUiTest
-import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.boundsOf
 import dev.catbit.mosaic.client.test.support.eachColorPaintsOnlyItsPart
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.tileScreenTest
 import dev.catbit.mosaic.client.test.support.valuesReadBy
@@ -64,112 +64,163 @@ class SliderTileTest : PlatformUiTest() {
 
     @Test
     fun theThumbSitsAtTheValueWithinItsRange() = tileScreenTest {
-        val start = thumbOf(0f)
-        val end = thumbOf(1f)
-        assertTrue(start < 12 && end > SLIDER_WIDTH - 12, "from $start to $end")
+        val start = given { thumbOf(0f) }
 
-        assertEquals(start + (end - start) / 4, thumbOf(0.25f), 1f)
-        assertEquals(start + (end - start) / 4, thumbOf(-5f, FloatRangeSchema(-10f, 10f)), 1f)
+        val end = whenever { thumbOf(1f) }
+
+        then {
+            assertTrue(start < 12 && end > SLIDER_WIDTH - 12, "from $start to $end")
+            assertEquals(start + (end - start) / 4, thumbOf(0.25f), 1f)
+            assertEquals(start + (end - start) / 4, thumbOf(-5f, FloatRangeSchema(-10f, 10f)), 1f)
+        }
     }
 
     @Test
     fun itAnnouncesTheRangeAndTheStepsItIsGiven() = tileScreenTest {
-        assertEquals(ProgressBarRangeInfo(0.5f, 0f..1f, 0), announced(slider()))
-        assertEquals(ProgressBarRangeInfo(20f, 0f..40f, 3), announced(slider(20f, FloatRangeSchema(0f, 40f), 3)))
+        val results = whenever { listOf(announced(slider()), announced(slider(20f, FloatRangeSchema(0f, 40f), 3))) }
+
+        then { assertEquals(listOf(ProgressBarRangeInfo(0.5f, 0f..1f, 0), ProgressBarRangeInfo(20f, 0f..40f, 3)), results) }
     }
 
     @Test
     fun aValueOutsideTheRangeIsBroughtIntoIt() = tileScreenTest {
-        assertEquals(40f, announced(slider(90f, FloatRangeSchema(10f, 40f))).current)
-        assertEquals(10f, announced(slider(-3f, FloatRangeSchema(10f, 40f))).current)
+        val results = whenever {
+            listOf(announced(slider(90f, FloatRangeSchema(10f, 40f))).current, announced(slider(-3f, FloatRangeSchema(10f, 40f))).current)
+        }
+
+        then { assertEquals(listOf(40f, 10f), results) }
     }
 
     @Test
     fun anInvalidRangeIsZeroToOneAndNegativeStepsAreNone() = tileScreenTest {
-        listOf(FloatRangeSchema(5f, 1f), FloatRangeSchema(3f, 3f)).forEach {
-            assertEquals(0f..1f, announced(slider(valueRange = it)).range, "$it")
+        forEachCase(listOf(FloatRangeSchema(5f, 1f), FloatRangeSchema(3f, 3f))) { range ->
+            val result = whenever { announced(slider(valueRange = range)).range }
+
+            then { assertEquals(0f..1f, result, "$range") }
         }
-        assertEquals(0, announced(slider(steps = -4)).steps)
+
+        then { assertEquals(0, announced(slider(steps = -4)).steps) }
     }
 
     @Test
     fun eachColorPaintsOnlyItsPartInItsState() = tileScreenTest(SLIDER_ZOOM) {
         val parts: TileScreen.() -> Map<SliderPart, Color> = { sliderColors(thumb = 0.5f, active = 0.375f, inactive = 0.625f, activeTick = 0.27f, inactiveTick = 0.73f) }
-        show(slider(steps = 3))
-        assertEquals(defaultSliderColors, parts())
+
+        case("the default colors") {
+            whenever { show(slider(steps = 3)) }
+
+            then { assertEquals(defaultSliderColors, parts()) }
+        }
 
         eachColorPaintsOnlyItsPart(listOf(true, false), sliderReds, parts, ticksOverTrack) { enabled, colors -> slider(steps = 3, enabled = enabled, colors = colors) }
     }
 
     @Test
     fun aDragTellsEachValueAndTheLastOneOnceWhenItEnds() = tileScreenTest {
-        show(slider(value = 0f, valueRange = FloatRangeSchema(0f, 100f)))
-        val read = valuesReadBy("change")
-        val readAtTheEnd = valuesReadBy("finish")
+        given { show(slider(value = 0f, valueRange = FloatRangeSchema(0f, 100f))) }
 
-        node().performTouchInput {
-            down(Offset(4f, centerY))
-            repeat(6) { moveBy(Offset(30f, 0f)) }
+        case("while the finger is down") {
+            val read = given { valuesReadBy("change") }
+
+            whenever {
+                node().performTouchInput {
+                    down(Offset(4f, centerY))
+                    repeat(6) { moveBy(Offset(30f, 0f)) }
+                }
+                waitForIdle()
+            }
+
+            then {
+                assertEquals(setOf("change"), harness.ran.toSet(), "nothing has ended")
+                val told = harness.received.map { it.second as Float }
+                assertTrue(told.size > 2 && told == told.sorted() && told.last() in 60f..85f, "$told")
+                assertEquals<List<Any?>>(told, read, "each event already reads the value it is told")
+            }
         }
-        waitForIdle()
-        assertEquals(setOf("change"), harness.ran.toSet(), "nothing has ended while the finger is down")
-        node().performTouchInput { up() }
-        waitForIdle()
 
-        val told = harness.received.filter { it.first == "change" }.map { it.second as Float }
-        assertTrue(told.size > 2 && told == told.sorted() && told.last() in 60f..85f, "$told")
-        assertEquals<List<Any?>>(told, read, "each event already reads the value it is told")
-        assertEquals(listOf<Pair<String, Any?>>("finish" to told.last()), harness.received.filter { it.first == "finish" })
-        assertEquals("finish", harness.ran.last())
-        assertEquals<List<Any?>>(listOf(told.last()), readAtTheEnd)
-        assertEquals(told.last(), progress(node()).current, "the thumb stays where it was left")
+        case("the finger lifts") {
+            val read = given { valuesReadBy("finish") }
+
+            whenever {
+                node().performTouchInput { up() }
+                waitForIdle()
+            }
+
+            then {
+                val last = harness.received.last { it.first == "change" }.second as Float
+                assertEquals(listOf<Pair<String, Any?>>("finish" to last), harness.received.filter { it.first == "finish" })
+                assertEquals("finish", harness.ran.last())
+                assertEquals<List<Any?>>(listOf(last), read)
+                assertEquals(last, progress(node()).current, "the thumb stays where it was left")
+            }
+        }
     }
 
     @Test
     fun withStepsItStopsOnlyAtThem() = tileScreenTest {
-        show(slider(value = 0f, valueRange = FloatRangeSchema(0f, 100f), steps = 3))
+        given { show(slider(value = 0f, valueRange = FloatRangeSchema(0f, 100f), steps = 3)) }
 
-        node().performTouchInput {
-            down(Offset(4f, centerY))
-            repeat(28) { moveBy(Offset(10f, 0f)) }
-            up()
+        whenever {
+            node().performTouchInput {
+                down(Offset(4f, centerY))
+                repeat(28) { moveBy(Offset(10f, 0f)) }
+                up()
+            }
+            waitForIdle()
         }
-        waitForIdle()
 
-        assertEquals<List<Any?>>(listOf(25f, 50f, 75f, 100f), harness.received.filter { it.first == "change" }.map { it.second })
-        assertEquals<Any?>(100f, harness.dataOf("finish"))
+        then {
+            assertEquals<List<Any?>>(listOf(25f, 50f, 75f, 100f), harness.received.filter { it.first == "change" }.map { it.second })
+            assertEquals<Any?>(100f, harness.dataOf("finish"))
+        }
     }
 
     @Test
     fun theServerCanMoveItBackAfterADrag() = tileScreenTest {
-        show(slider())
-        node().performTouchInput { swipe(center, Offset(width - 5f, centerY)) }
-        waitForIdle()
-        assertTrue(progress(node()).current > 0.9f)
-        val before = harness.ran.count { it != "update" }
+        given {
+            show(slider())
+            node().performTouchInput { swipe(center, Offset(width - 5f, centerY)) }
+            waitForIdle()
+            assertTrue(progress(node()).current > 0.9f)
+        }
 
-        update("value" to 0.25f)
+        val before = given { harness.ran.count { it != "update" } }
 
-        assertEquals(0.25f, progress(node()).current)
-        assertEquals(before, harness.ran.count { it != "update" }, "a change from the server fires nothing")
+        whenever { update("value" to 0.25f) }
+
+        then {
+            assertEquals(0.25f, progress(node()).current)
+            assertEquals(before, harness.ran.count { it != "update" }, "a change from the server fires nothing")
+        }
     }
 
     @Test
     fun aDisabledSliderIgnoresTheFinger() = tileScreenTest {
-        show(slider(enabled = false))
-        node().assertIsNotEnabled().performTouchInput { swipe(center, Offset(width - 5f, centerY)) }
-        waitForIdle()
+        given { show(slider(enabled = false)) }
 
-        assertEquals(emptyList(), harness.ran)
-        assertEquals(0.5f, progress(node()).current)
+        whenever {
+            node().assertIsNotEnabled().performTouchInput { swipe(center, Offset(width - 5f, centerY)) }
+            waitForIdle()
+        }
+
+        then {
+            assertEquals(emptyList(), harness.ran)
+            assertEquals(0.5f, progress(node()).current)
+        }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsAnEnabledContinuousSlider() = tileScreenTest {
-        assertEquals(ProgressBarRangeInfo(0.5f, 0f..1f, 0), announced(plainPayload("Slider", """"value":0.5""")))
-        node().assertIsEnabled()
+        val range = whenever { announced(plainPayload("Slider", """"value":0.5""")) }
+
+        then {
+            assertEquals(ProgressBarRangeInfo(0.5f, 0f..1f, 0), range)
+            node().assertIsEnabled()
+        }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { slider(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { slider(visibility = it) }
+    }
 }

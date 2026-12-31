@@ -20,32 +20,38 @@ class DismissSnackbarEventTest : PlatformUiTest() {
 
     @Test
     fun theDismissIsBroadcastAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(dismiss, data = "ignored")
+        whenever { harness.run(dismiss, data = "ignored") }
 
-        assertEquals<List<ScreenTilesBroadcastData>>(listOf(ScreenTileScreenTilesBroadcastData.DismissSnackbar()), heard)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertEquals<List<ScreenTilesBroadcastData>>(listOf(ScreenTileScreenTilesBroadcastData.DismissSnackbar()), heard)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun theSnackbarShowingIsHidden() = shownScreenTest { harness ->
-        runShown(
-            harness,
-            DisplaySnackbarEventSchema("snackbar", EventTriggers.onClick(), null, "Saved", DisplaySnackbarEventSchema.SnackbarDuration.Indefinite)
-        )
-        onNodeWithText("Saved").assertExists()
+        given {
+            runShown(
+                harness,
+                DisplaySnackbarEventSchema("snackbar", EventTriggers.onClick(), null, "Saved", DisplaySnackbarEventSchema.SnackbarDuration.Indefinite)
+            )
+            onNodeWithText("Saved").assertExists()
+        }
 
-        runShown(harness, dismiss)
+        whenever { runShown(harness, dismiss) }
 
-        onNodeWithText("Saved").assertDoesNotExist()
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            onNodeWithText("Saved").assertDoesNotExist()
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun onSuccessFiresWithNoSnackbarShowing() = shownScreenTest { harness ->
-        runShown(harness, dismiss)
+        whenever { runShown(harness, dismiss) }
 
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then { assertEquals(listOf("onSuccess"), harness.ran) }
     }
 }

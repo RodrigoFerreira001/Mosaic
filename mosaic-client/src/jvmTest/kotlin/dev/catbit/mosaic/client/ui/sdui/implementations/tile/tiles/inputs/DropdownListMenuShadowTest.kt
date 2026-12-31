@@ -7,6 +7,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isPopup
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.sameAs
 import dev.catbit.mosaic.client.test.support.tileScreenTest
 import dev.catbit.mosaic.client.test.support.wrapStyle
@@ -23,7 +24,7 @@ class DropdownListMenuShadowTest : PlatformUiTest() {
 
     @Test
     fun theShadowElevationIsTheShadowAroundTheMenu() = tileScreenTest {
-        suspend fun menu(shadow: Int): PixelMap {
+        suspend fun TileScreen.menu(shadow: Int): PixelMap {
             show(
                 DropdownListTileSchema(
                     id = TILE,
@@ -44,6 +45,8 @@ class DropdownListMenuShadowTest : PlatformUiTest() {
             return onNode(isPopup()).captureToImage().toPixelMap()
         }
 
-        assertFalse(menu(0).sameAs(menu(12)))
+        val result = whenever { menu(0).sameAs(menu(12)) }
+
+        then { assertFalse(result) }
     }
 }

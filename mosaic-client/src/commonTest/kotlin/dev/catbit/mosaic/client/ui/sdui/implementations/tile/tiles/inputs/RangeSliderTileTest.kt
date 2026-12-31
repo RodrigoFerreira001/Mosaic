@@ -11,12 +11,12 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import dev.catbit.mosaic.client.test.PlatformUiTest
-import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.boundsOf
 import dev.catbit.mosaic.client.test.support.eachColorPaintsOnlyItsPart
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.runsInRow
 import dev.catbit.mosaic.client.test.support.sameAs
@@ -31,7 +31,6 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -74,102 +73,181 @@ class RangeSliderTileTest : PlatformUiTest() {
 
     @Test
     fun aThumbSitsAtEachEndOfTheValue() = tileScreenTest {
-        val drawn = looks(slider(0.25f, 0.75f, colors = SliderColorsSchema(thumbColor = red)))
+        val drawn = whenever { looks(slider(0.25f, 0.75f, colors = SliderColorsSchema(thumbColor = red))) }
 
-        val middle = drawn.height / 2
-        assertEquals(2, drawn.runsInRow(middle, redColor))
-        val (left, _, right, _) = assertNotNull(drawn.boundsOf(redColor))
-        assertEquals(SLIDER_WIDTH / 4f, left + 2f, 4f)
-        assertEquals(SLIDER_WIDTH * 3 / 4f, right - 1f, 4f)
+        then {
+            assertEquals(2, drawn.runsInRow(drawn.height / 2, redColor))
+            val (left, _, right, _) = assertNotNull(drawn.boundsOf(redColor))
+            assertEquals(SLIDER_WIDTH / 4f, left + 2f, 4f)
+            assertEquals(SLIDER_WIDTH * 3 / 4f, right - 1f, 4f)
+        }
     }
 
     @Test
     fun theValueIsBroughtIntoTheRangeAndPutInOrder() = tileScreenTest {
-        val range = FloatRangeSchema(10f, 40f)
-        assertEquals(listOf(15f, 30f), valuesOf(slider(15f, 30f, range)))
-        assertEquals(listOf(10f, 40f), valuesOf(slider(-5f, 90f, range)))
-        assertEquals(listOf(15f, 30f), valuesOf(slider(30f, 15f, range)))
-        assertEquals(listOf(0.25f, 0.75f), valuesOf(slider(valueRange = FloatRangeSchema(5f, 1f))), "an invalid range is 0 to 1")
+        val range = given { FloatRangeSchema(10f, 40f) }
+
+        val table = given {
+            mapOf(
+                slider(15f, 30f, range) to listOf(15f, 30f),
+                slider(-5f, 90f, range) to listOf(10f, 40f),
+                slider(30f, 15f, range) to listOf(15f, 30f),
+                slider(valueRange = FloatRangeSchema(5f, 1f)) to listOf(0.25f, 0.75f)
+            )
+        }
+
+        forEachCase(table) { (tile, expected) ->
+            val values = whenever { valuesOf(tile) }
+
+            then { assertEquals(expected, values, "an invalid range is 0 to 1") }
+        }
     }
 
     @Test
     fun eachColorPaintsOnlyItsPartInItsState() = tileScreenTest(SLIDER_ZOOM) {
         val parts: TileScreen.() -> Map<SliderPart, Color> = { sliderColors(thumb = 0.27f, active = 0.44f, inactive = 0.88f, activeTick = 0.5f, inactiveTick = 0.156f) }
-        show(slider(steps = 7))
-        assertEquals(defaultSliderColors, parts())
+
+        case("the default colors") {
+            whenever { show(slider(steps = 7)) }
+
+            then { assertEquals(defaultSliderColors, parts()) }
+        }
 
         eachColorPaintsOnlyItsPart(listOf(true, false), sliderReds, parts, ticksOverTrack) { enabled, colors -> slider(steps = 7, enabled = enabled, colors = colors) }
     }
 
     @Test
-    fun draggingEachThumbTellsTheWholeRange() = tileScreenTest {
-        listOf(0 to 30f, 1 to -30f).forEach { (thumb, step) ->
-            show(slider(20f, 80f, FloatRangeSchema(0f, 100f)))
-            val read = valuesReadBy("change")
+    fun draggingTheStartTellsTheWholeRange() = tileScreenTest {
+        given { show(slider(20f, 80f, FloatRangeSchema(0f, 100f))) }
 
-            thumbs()[thumb].performTouchInput {
-                down(center)
-                repeat(2) { moveBy(Offset(step, 0f)) }
-            }
-            waitForIdle()
-            assertEquals(setOf("change"), harness.ran.toSet(), "nothing has ended while the finger is down")
-            onRoot().performTouchInput { up() }
-            waitForIdle()
+        val told = whenever { draggedRanges(thumb = 0, step = 30f) }
 
-            val told = harness.received.filter { it.first == "change" }.map { it.second as List<*> }
-            val moved = told.map { it[thumb] as Float }
-            assertTrue(told.all { it.size == 2 && abs(it[1 - thumb] as Float - (if (thumb == 0) 80f else 20f)) < 0.01f }, "the other thumb stays: $told")
-            assertTrue(if (thumb == 0) moved.last() in 30f..50f else moved.last() in 50f..70f, "$moved")
-            assertEquals<List<Any?>>(told, read, "each event already reads the range it is told")
-            assertEquals(listOf<Pair<String, Any?>>("finish" to told.last()), harness.received.filter { it.first == "finish" })
-            assertEquals<List<Any?>>(told.last(), values())
+        then {
+            assertTrue(told.last().first() in 30f..50f, "$told")
+            assertTrue(told.all { it.size == 2 && abs(it[1] - 80f) < 0.01f }, "the end stays: $told")
         }
+    }
+
+    @Test
+    fun draggingTheEndTellsTheWholeRange() = tileScreenTest {
+        given { show(slider(20f, 80f, FloatRangeSchema(0f, 100f))) }
+
+        val told = whenever { draggedRanges(thumb = 1, step = -30f) }
+
+        then {
+            assertTrue(told.last().last() in 50f..70f, "$told")
+            assertTrue(told.all { it.size == 2 && abs(it[0] - 20f) < 0.01f }, "the start stays: $told")
+        }
+    }
+
+    @Test
+    fun aDragFinishesOnceWhenTheFingerLiftsWithTheLastRangeTold() = tileScreenTest {
+        given {
+            show(slider(20f, 80f, FloatRangeSchema(0f, 100f)))
+            drag(thumb = 0, step = 30f)
+            assertEquals(setOf("change"), harness.ran.toSet(), "nothing has ended while the finger is down")
+        }
+
+        whenever { lift() }
+
+        then {
+            val last = harness.received.last { it.first == "change" }.second
+            assertEquals(listOf<Pair<String, Any?>>("finish" to last), harness.received.filter { it.first == "finish" })
+            assertEquals<Any?>(last, values())
+        }
+    }
+
+    @Test
+    fun eachChangeAlreadyReadsTheRangeItIsTold() = tileScreenTest {
+        given { show(slider(20f, 80f, FloatRangeSchema(0f, 100f))) }
+
+        val read = given { valuesReadBy("change") }
+
+        val told = whenever { draggedRanges(thumb = 0, step = 30f) }
+
+        then { assertEquals<List<Any?>>(told, read) }
+    }
+
+    private fun TileScreen.drag(thumb: Int, step: Float) {
+        thumbs()[thumb].performTouchInput {
+            down(center)
+            repeat(2) { moveBy(Offset(step, 0f)) }
+        }
+        waitForIdle()
+    }
+
+    private fun TileScreen.lift() {
+        onRoot().performTouchInput { up() }
+        waitForIdle()
+    }
+
+    /** Drags a thumb two [step]s, lets it go and answers every range told on the way. */
+    private fun TileScreen.draggedRanges(thumb: Int, step: Float): List<List<Float>> {
+        drag(thumb, step)
+        lift()
+        return harness.received.filter { it.first == "change" }.map { (_, range) -> (range as List<*>).map { it as Float } }
     }
 
     @Test
     fun withStepsAThumbStopsOnlyAtThem() = tileScreenTest {
-        show(slider(0f, 100f, FloatRangeSchema(0f, 100f), steps = 3))
+        given { show(slider(0f, 100f, FloatRangeSchema(0f, 100f), steps = 3)) }
 
-        thumbs()[1].performTouchInput {
-            down(center)
-            repeat(12) { moveBy(Offset(-10f, 0f)) }
-            up()
+        whenever {
+            thumbs()[1].performTouchInput {
+                down(center)
+                repeat(12) { moveBy(Offset(-10f, 0f)) }
+                up()
+            }
+            waitForIdle()
         }
-        waitForIdle()
 
-        assertEquals<List<Any?>>(listOf(listOf(0f, 75f), listOf(0f, 50f)), harness.received.filter { it.first == "change" }.map { it.second })
+        then {
+            assertEquals<List<Any?>>(listOf(listOf(0f, 75f), listOf(0f, 50f)), harness.received.filter { it.first == "change" }.map { it.second })
+        }
     }
 
     @Test
     fun negativeStepsAreNone() = tileScreenTest {
-        assertTrue(looks(slider(steps = -2)).sameAs(looks(slider())))
-        assertFalse(looks(slider(steps = 3)).sameAs(looks(slider())))
+        val results = whenever { listOf(looks(slider(steps = -2)).sameAs(looks(slider())), looks(slider(steps = 3)).sameAs(looks(slider()))) }
+
+        then { assertEquals(listOf(true, false), results) }
     }
 
     @Test
     fun theServerCanMoveIt() = tileScreenTest {
-        show(slider())
+        given { show(slider()) }
 
-        update("value" to mapOf("start" to 0.5f, "end" to 1f))
+        whenever { update("value" to mapOf("start" to 0.5f, "end" to 1f)) }
 
-        assertEquals(listOf(0.5f, 1f), values())
-        assertEquals(emptyList(), harness.ran - "update")
+        then {
+            assertEquals(listOf(0.5f, 1f), values())
+            assertEquals(emptyList(), harness.ran - "update")
+        }
     }
 
     @Test
     fun aDisabledSliderIgnoresTheFinger() = tileScreenTest {
-        show(slider(enabled = false))
-        node().performTouchInput { swipe(Offset(width * 0.75f, centerY), center) }
-        waitForIdle()
+        given { show(slider(enabled = false)) }
 
-        assertEquals(emptyList(), harness.ran)
+        whenever {
+            node().performTouchInput { swipe(Offset(width * 0.75f, centerY), center) }
+            waitForIdle()
+        }
+
+        then { assertEquals(emptyList(), harness.ran) }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsAnEnabledContinuousSlider() = tileScreenTest {
-        assertTrue(looks(slider()).sameAs(looks(plainPayload("RangeSlider", """"value":{"start":0.25,"end":0.75}""").let { (it as RangeSliderTileSchema).copy(style = fixedStyle(width = SLIDER_WIDTH)) })))
+        val result = whenever {
+            looks(slider()).sameAs(looks(plainPayload("RangeSlider", """"value":{"start":0.25,"end":0.75}""").let { (it as RangeSliderTileSchema).copy(style = fixedStyle(width = SLIDER_WIDTH)) }))
+        }
+
+        then { assertTrue(result) }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { slider(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { slider(visibility = it) }
+    }
 }

@@ -7,7 +7,9 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTouchInput
 import dev.catbit.mosaic.client.test.support.TileScreen
+import dev.catbit.mosaic.client.test.support.firesOnlyTheGesturesItDeclares
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isNotInteractive
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.decodeTile
@@ -20,6 +22,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.BackgroundSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.BoxTileSchema
+import dev.catbit.mosaic.test.TestCase
 import kotlin.test.assertEquals
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -78,83 +81,136 @@ internal fun TileScreen.isShown(id: String) =
  * a child with its own events keeps for itself.
  */
 @OptIn(ExperimentalTestApi::class)
-internal suspend fun TileScreen.isAContainer(gestures: Gestures = Gestures.CLICK_AND_LONG_PRESS, displays: Boolean = true, make: (Base) -> TileSchema) {
-    val child = block("i0", 40, 40, "#00FF00")
-    followsTheBaseContract { make(Base(listOf(child), visibility = it)) }
+internal suspend fun TestCase<TileScreen>.isAContainer(gestures: Gestures = Gestures.CLICK_AND_LONG_PRESS, displays: Boolean = true, make: (Base) -> TileSchema) {
+    val child = given { block("i0", 40, 40, "#00FF00") }
+    val onClick = given { listener("click", EventTriggers.onClick()) }
+    val onLongPress = given { listener("long", EventTriggers.onLongPress()) }
 
-    val display = listener("display", EventTriggers.onDisplay())
-    show(make(Base(listOf(child), listOf(display))))
-    update("visibility" to "INVISIBLE")
-    update("visibility" to "VISIBLE")
-    assertEquals(if (displays) listOf("display") else emptyList(), harness.ran, "it tells once that it is on the screen")
+    case("the base contract") { followsTheBaseContract { make(Base(listOf(child), visibility = it)) } }
 
-    val onClick = listener("click", EventTriggers.onClick())
-    val onLongPress = listener("long", EventTriggers.onLongPress())
+    case("shown, hidden and shown again") {
+        given { show(make(Base(listOf(child), listOf(listener("display", EventTriggers.onDisplay()))))) }
+
+        whenever {
+            update("visibility" to "INVISIBLE")
+            update("visibility" to "VISIBLE")
+        }
+
+        then { assertEquals(if (displays) listOf("display") else emptyList(), harness.ran, "it tells once that it is on the screen") }
+    }
+
     when (gestures) {
         Gestures.CLICK_AND_LONG_PRESS -> {
             firesOnlyTheGesturesItDeclares { make(Base(listOf(child), it)) }
 
-            show(make(Base(listOf(child), listOf(onClick))))
-            node().performTouchInput { click() }
-            waitForIdle()
-            assertEquals(listOf("click"), harness.ran, "a container with only OnClick")
+            case("a tap on one with only OnClick") {
+                given { show(make(Base(listOf(child), listOf(onClick)))) }
+
+                whenever {
+                    node().performTouchInput { click() }
+                    waitForIdle()
+                }
+
+                then { assertEquals(listOf("click"), harness.ran) }
+            }
         }
         Gestures.ONLY_LONG_PRESS -> {
-            show(make(Base(listOf(child), listOf(onClick, onLongPress))))
-            node().performTouchInput { click() }
-            waitForIdle()
-            assertEquals(emptyList(), harness.ran, "a tap")
-            node().performTouchInput { longClick() }
-            waitForIdle()
-            assertEquals<List<Pair<String, Any?>>>(listOf("long" to null), harness.received, "a long press")
+            case("a tap") {
+                given { show(make(Base(listOf(child), listOf(onClick, onLongPress)))) }
 
-            show(make(Base(listOf(child))))
-            node().assert(isNotInteractive)
+                whenever {
+                    node().performTouchInput { click() }
+                    waitForIdle()
+                }
+
+                then { assertEquals(emptyList(), harness.ran) }
+            }
+
+            case("a long press") {
+                whenever {
+                    node().performTouchInput { longClick() }
+                    waitForIdle()
+                }
+
+                then { assertEquals<List<Pair<String, Any?>>>(listOf("long" to null), harness.received) }
+            }
+
+            case("without events") {
+                whenever { show(make(Base(listOf(child)))) }
+
+                then { node().assert(isNotInteractive) }
+            }
         }
-        Gestures.NONE -> {
-            show(make(Base(listOf(child), listOf(onClick, onLongPress))))
-            node().performTouchInput { click() }
-            waitForIdle()
-            node().performTouchInput { longClick() }
-            waitForIdle()
-            assertEquals(emptyList(), harness.ran)
-            node().assert(isNotInteractive)
+        Gestures.NONE -> case("a tap and a long press") {
+            given { show(make(Base(listOf(child), listOf(onClick, onLongPress)))) }
+
+            whenever {
+                node().performTouchInput { click() }
+                waitForIdle()
+                node().performTouchInput { longClick() }
+                waitForIdle()
+            }
+
+            then {
+                assertEquals(emptyList(), harness.ran)
+                node().assert(isNotInteractive)
+            }
         }
     }
 
-    val clickable = block("i0", 40, 40, "#00FF00", events = listOf(listener("child", EventTriggers.onClick())))
-    show(make(Base(listOf(clickable), listOf(onClick, onLongPress))))
-    node("i0").performTouchInput { click() }
-    waitForIdle()
-    assertEquals(listOf("child"), harness.ran, "a tap on a child that has its own OnClick")
+    case("a tap on a child that has its own OnClick") {
+        given {
+            val clickable = block("i0", 40, 40, "#00FF00", events = listOf(listener("child", EventTriggers.onClick())))
+            show(make(Base(listOf(clickable), listOf(onClick, onLongPress))))
+        }
+
+        whenever {
+            node("i0").performTouchInput { click() }
+            waitForIdle()
+        }
+
+        then { assertEquals(listOf("child"), harness.ran) }
+    }
 }
 
 /** Checks which children a filter leaves on the screen, for the container [make] builds with a term and those children. */
-internal suspend fun TileScreen.filtersItsChildren(make: (String?, List<TileSchema>) -> TileSchema) {
-    val children = listOf(
-        block("green apple", 10, 10, terms = listOf("Green", "Apple")),
-        block("grape", 10, 10, terms = listOf("grape")),
-        block("banana", 10, 10, terms = listOf("banana")),
-        block("no term", 10, 10),
-        block("empty", 10, 10, terms = emptyList())
-    )
-    fun shown() = children.map { it.id }.filter { isShown(it) }
-    val all = children.map { it.id }
+internal suspend fun TestCase<TileScreen>.filtersItsChildren(make: (String?, List<TileSchema>) -> TileSchema) {
+    val children = given {
+        listOf(
+            block("green apple", 10, 10, terms = listOf("Green", "Apple")),
+            block("grape", 10, 10, terms = listOf("grape")),
+            block("banana", 10, 10, terms = listOf("banana")),
+            block("no term", 10, 10),
+            block("empty", 10, 10, terms = emptyList())
+        )
+    }
 
-    mapOf(
+    fun TileScreen.shown() = children.map { it.id }.filter { isShown(it) }
+
+    val all = given { children.map { it.id } }
+
+    forEachCase(mapOf(
         null to all,
         "" to all,
         "apple" to listOf("green apple"),
         "AP" to listOf("green apple", "grape"),
         "an" to listOf("banana"),
         "kiwi" to emptyList()
-    ).forEach { (term, expected) ->
-        show(make(term, children))
-        assertEquals(expected, shown(), "filtered by $term")
+    )) { (term, expected) ->
+        whenever { show(make(term, children)) }
+
+        then { assertEquals(expected, shown(), "filtered by $term") }
     }
 
-    update("filterChildrenByTerm" to "banana")
-    assertEquals(listOf("banana"), shown(), "after the server changes the term")
-    update("filterChildrenByTerm" to "")
-    assertEquals(all, shown(), "after the server clears it")
+    case("after the server changes the term") {
+        whenever { update("filterChildrenByTerm" to "banana") }
+
+        then { assertEquals(listOf("banana"), shown(), "after the server changes the term") }
+    }
+
+    case("after the server clears it") {
+        whenever { update("filterChildrenByTerm" to "") }
+
+        then { assertEquals(all, shown(), "after the server clears it") }
+    }
 }

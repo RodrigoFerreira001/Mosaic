@@ -106,29 +106,55 @@ class ScreenOverlayLooksTest : PlatformUiTest() {
     }
 
     @Test
-    fun theContainerHasItsColorAndItsElevation() = tileScreenTest {
-        OverlayKind.entries.forEach { kind ->
-            open(kind)
-            assertSameColor(if (kind == OverlayKind.DIALOG) themeColor { surface } else themeColor { surfaceContainerLow }, middle(), "$kind by default")
-            open(kind, looks = Looks(container = red))
-            assertSameColor(Color.Red, middle(), "$kind")
+    fun theContainerHasTheColorOfItsKindUnlessAnotherIsGiven() = tileScreenTest {
+        val defaults = given {
+            mapOf(
+                OverlayKind.DIALOG to themeColor { surface },
+                OverlayKind.BOTTOM_SHEET to themeColor { surfaceContainerLow },
+                OverlayKind.MODAL_BOTTOM_SHEET to themeColor { surfaceContainerLow }
+            )
+        }
 
-            open(kind, looks = Looks(container = surface, elevation = ElevationSchema.Dp(0)))
-            val flat = middle()
-            assertSameColor(themeColor { surface }, flat, "$kind, flat")
-            open(kind, looks = Looks(container = surface, elevation = ElevationSchema.Dp(12)))
-            assertNotEquals(flat, middle(), "$kind, raised")
+        forEachCase(defaults) { (kind, default) ->
+            given {
+                open(kind)
+                assertSameColor(default, middle(), "$kind by default")
+            }
+
+            whenever { open(kind, looks = Looks(container = red)) }
+
+            then { assertSameColor(Color.Red, middle(), "$kind") }
+        }
+    }
+
+    @Test
+    fun theElevationTintsTheContainerOfEveryKind() = tileScreenTest {
+        forEachCase(OverlayKind.entries) { kind ->
+            given { open(kind, looks = Looks(container = surface, elevation = ElevationSchema.Dp(0))) }
+
+            val flat = given { middle() }
+
+            given { assertSameColor(themeColor { surface }, flat, "$kind, flat") }
+
+            whenever { open(kind, looks = Looks(container = surface, elevation = ElevationSchema.Dp(12))) }
+
+            then { assertNotEquals(flat, middle(), "$kind, raised") }
         }
     }
 
     @Test
     fun theContentHasItsColor() = tileScreenTest {
         fun TileScreen.ink() = pixels("inside").let { it.drawnOver(middleOf(it), 0 until it.width, 0 until it.height) }
-        OverlayKind.entries.forEach { kind ->
-            open(kind, text("inside", "Hello", 40), looks = Looks(shape = ShapeSchema.Rectangle))
-            assertSameColor(themeColor { onSurface }, ink(), "$kind by default")
-            open(kind, text("inside", "Hello", 40), looks = Looks(shape = ShapeSchema.Rectangle, content = red))
-            assertReddish(ink(), "$kind")
+
+        forEachCase(OverlayKind.entries) { kind ->
+            given {
+                open(kind, text("inside", "Hello", 40), looks = Looks(shape = ShapeSchema.Rectangle))
+                assertSameColor(themeColor { onSurface }, ink(), "$kind by default")
+            }
+
+            whenever { open(kind, text("inside", "Hello", 40), looks = Looks(shape = ShapeSchema.Rectangle, content = red)) }
+
+            then { assertReddish(ink(), "$kind") }
         }
     }
 
@@ -136,15 +162,29 @@ class ScreenOverlayLooksTest : PlatformUiTest() {
 
     @Test
     fun theShapeCutsItsCorners() = tileScreenTest {
-        suspend fun corner(kind: OverlayKind, shape: ShapeSchema?): Color {
+        suspend fun TileScreen.corner(kind: OverlayKind, shape: ShapeSchema?): Color {
             open(kind, clear(300), looks = Looks(shape = shape, container = red))
             return pixels("inside").at(0, 0)
         }
-        assertSameColor(Color.Red, corner(OverlayKind.DIALOG, null), "a dialog, whose padding is wider than its corner")
-        assertNotEquals(Color.Red, corner(OverlayKind.DIALOG, ShapeSchema.RoundedCornerRectangle(RadiusSchema(140, 140, 140, 140))))
-        sheets.forEach { kind ->
-            assertNotEquals(Color.Red, corner(kind, null), "$kind by default")
-            assertSameColor(Color.Red, corner(kind, ShapeSchema.Rectangle), "$kind")
+
+        case("a dialog, whose padding is wider than its default corner") {
+            val (default, rounded) = whenever {
+                listOf(null, ShapeSchema.RoundedCornerRectangle(RadiusSchema(140, 140, 140, 140))).map { corner(OverlayKind.DIALOG, it) }
+            }
+
+            then {
+                assertSameColor(Color.Red, default, "by default")
+                assertNotEquals(Color.Red, rounded)
+            }
+        }
+
+        forEachCase(sheets) { kind ->
+            val (default, rectangle) = whenever { listOf(null, ShapeSchema.Rectangle).map { corner(kind, it) } }
+
+            then {
+                assertNotEquals(Color.Red, default)
+                assertSameColor(Color.Red, rectangle, "$kind")
+            }
         }
     }
 
@@ -156,111 +196,170 @@ class ScreenOverlayLooksTest : PlatformUiTest() {
 
     @Test
     fun aDialogIsAsWideAsItsContentFrom280To560() = tileScreenTest {
-        assertEquals(280f, dialogAround(block("inside", 40, 40), platformWidth = false))
-        val widest = minOf(window().width, 560).toFloat()
-        assertEquals(348f, dialogAround(block("inside", 300, 40), platformWidth = false))
-        assertEquals(widest, dialogAround(clear(), platformWidth = false))
-        assertEquals(widest.toInt() - 48, width())
-        assertEquals(widest, dialogAround(block("inside", 900, 40), platformWidth = false))
+        val widest = given {
+            dialogAround(block("inside", 40, 40), platformWidth = false)
+            minOf(window().width, 560).toFloat()
+        }
+
+        forEachCase(mapOf(block("inside", 40, 40) to 280f, block("inside", 300, 40) to 348f, block("inside", 900, 40) to widest)) { (content, expected) ->
+            val width = whenever { dialogAround(content, platformWidth = false) }
+
+            then { assertEquals(expected, width) }
+        }
+
+        case("a content that fills it") {
+            val width = whenever { dialogAround(clear(), platformWidth = false) }
+
+            then {
+                assertEquals(widest, width)
+                assertEquals(widest.toInt() - 48, width())
+            }
+        }
     }
 
     @Test
     fun aDialogWithThePlatformWidthIgnoresItsContent() = tileScreenTest {
-        val widths = listOf(block("inside", 40, 40), clear()).map { dialogAround(it, platformWidth = true) }
-        assertEquals(widths.last(), widths.first())
-        assertTrue(widths.first() > 280f, "was ${widths.first()}")
+        val widths = whenever { listOf(block("inside", 40, 40), clear()).map { dialogAround(it, platformWidth = true) } }
+
+        then {
+            assertEquals(widths.last(), widths.first())
+            assertTrue(widths.first() > 280f, "was ${widths.first()}")
+        }
     }
 
     @Test
     fun aSheetIsAsWideAsToldOr400() = tileScreenTest {
-        sheets.forEach { kind ->
-            open(kind)
-            assertEquals(minOf(window().width, 400), width(), "$kind")
-            open(kind, sheet = SheetAppearanceSchema(maxWidth = 250))
-            assertEquals(250, width(), "$kind")
+        forEachCase(sheets) { kind ->
+            given {
+                open(kind)
+                assertEquals(minOf(window().width, 400), width(), "$kind")
+            }
+
+            whenever { open(kind, sheet = SheetAppearanceSchema(maxWidth = 250)) }
+
+            then { assertEquals(250, width(), "$kind") }
         }
     }
 
     @Test
     fun theTopOfASheetHasAHandleASpaceOrNothing() = tileScreenTest {
-        sheets.forEach { kind ->
-            suspend fun top(handle: Boolean?, cancellable: Boolean): Float {
+        forEachCase(sheets) { kind ->
+            suspend fun TileScreen.top(handle: Boolean?, cancellable: Boolean): Float {
                 open(kind, cancellable = cancellable, fill = true, sheet = SheetAppearanceSchema(dragHandle = handle))
                 return top()
             }
-            val bare = top(false, cancellable = true)
-            assertEquals(bare, top(false, cancellable = false), "$kind")
-            val withHandle = top(true, cancellable = false)
-            assertTrue(withHandle > bare, "$kind")
-            assertEquals(withHandle, top(null, cancellable = true), "$kind")
-            assertEquals(bare + 44f, top(null, cancellable = false), "$kind")
+
+            val bare = given { top(false, cancellable = true) }
+
+            given { assertEquals(bare, top(false, cancellable = false), "$kind") }
+
+            val withHandle = whenever { top(true, cancellable = false) }
+
+            then {
+                assertTrue(withHandle > bare, "$kind")
+                assertEquals(withHandle, top(null, cancellable = true), "$kind")
+                assertEquals(bare + 44f, top(null, cancellable = false), "$kind")
+            }
         }
     }
 
     @Test
     fun aSheetIsAsTallAsItsContentOrTheWindow() = tileScreenTest {
-        sheets.forEach { kind ->
-            open(kind)
-            val bottom = window().height
-            assertTrue(top() >= bottom - 100f - 60f, "$kind at the bottom, was ${top()} of $bottom")
-            open(kind, fill = true)
-            assertTrue(top() < bottom / 4f, "$kind up to the top, was ${top()} of $bottom")
+        forEachCase(sheets) { kind ->
+            given { open(kind) }
+
+            val bottom = given { window().height }
+
+            given { assertTrue(top() >= bottom - 100f - 60f, "$kind at the bottom, was ${top()} of $bottom") }
+
+            whenever { open(kind, fill = true) }
+
+            then { assertTrue(top() < bottom / 4f, "$kind up to the top, was ${top()} of $bottom") }
         }
     }
 
     @Test
     fun aSheetCanStopHalfwayFirst() = tileScreenTest {
-        sheets.forEach { kind ->
-            open(kind, fill = true)
-            val expanded = top()
-            open(kind, fill = true, partial = true)
-            assertTrue(top() > window().height / 3f, "$kind, was ${top()}")
-            swipeInside(-window().height / 3f, millis = 1000)
-            assertEquals(expanded, top(), "$kind after a swipe up")
+        forEachCase(sheets) { kind ->
+            given { open(kind, fill = true) }
+
+            val expanded = given { top() }
+
+            given {
+                open(kind, fill = true, partial = true)
+                assertTrue(top() > window().height / 3f, "$kind, was ${top()}")
+            }
+
+            whenever { swipeInside(-window().height / 3f, millis = 1000) }
+
+            then { assertEquals(expanded, top(), "$kind after a swipe up") }
         }
     }
 
     @Test
     fun onlyTheScrimOfAModalSheetHasAColor() = tileScreenTest {
         fun TileScreen.cutCorner() = pixels("inside").at(0, 0)
-        open(OverlayKind.MODAL_BOTTOM_SHEET, sheet = SheetAppearanceSchema(scrimColor = red, dragHandle = false))
-        assertReddish(cutCorner(), "modal")
-        open(OverlayKind.BOTTOM_SHEET, sheet = SheetAppearanceSchema(scrimColor = red, dragHandle = false))
-        assertSameColor(themeColor { surface }, cutCorner(), "not modal")
+
+        given {
+            open(OverlayKind.MODAL_BOTTOM_SHEET, sheet = SheetAppearanceSchema(scrimColor = red, dragHandle = false))
+            assertReddish(cutCorner(), "modal")
+        }
+
+        whenever { open(OverlayKind.BOTTOM_SHEET, sheet = SheetAppearanceSchema(scrimColor = red, dragHandle = false)) }
+
+        then { assertSameColor(themeColor { surface }, cutCorner(), "not modal") }
     }
 
     @Test
     fun aCancellableOneIsClosedByTheUserInEachOfItsWays() = tileScreenTest {
-        val outside: TileScreen.() -> Unit = { tapOutsidePopup(Offset(5f, 5f)); waitForIdle() }
-        val back: TileScreen.() -> Unit = { goBack() }
-        val swipe: TileScreen.() -> Unit = { swipeInside(300f) }
-        val ways = mapOf(
-            OverlayKind.DIALOG to mapOf("outside" to outside, "back" to back),
-            OverlayKind.MODAL_BOTTOM_SHEET to mapOf("outside" to outside, "back" to back, "swipe" to swipe),
-            OverlayKind.BOTTOM_SHEET to mapOf("back" to back, "swipe" to swipe)
-        )
-        ways.forEach { (kind, closings) ->
-            closings.forEach { (name, close) ->
-                open(kind)
-                close()
-                assertFalse(isShown("inside"), "$kind by $name")
-                assertEquals<List<Pair<String, Any?>>>(listOf("dismissed" to null), harness.received, "$kind by $name")
+        val outside: TileScreen.() -> Unit = given { { tapOutsidePopup(Offset(5f, 5f)); waitForIdle() } }
 
-                open(kind, cancellable = false)
-                close()
-                assertTrue(isShown("inside"), "$kind by $name, not cancellable")
-                assertEquals(emptyList(), harness.ran, "$kind by $name, not cancellable")
+        val back: TileScreen.() -> Unit = given { { goBack() } }
+
+        val swipe: TileScreen.() -> Unit = given { { swipeInside(300f) } }
+
+        val ways = given {
+            mapOf(
+                OverlayKind.DIALOG to mapOf("outside" to outside, "back" to back),
+                OverlayKind.MODAL_BOTTOM_SHEET to mapOf("outside" to outside, "back" to back, "swipe" to swipe),
+                OverlayKind.BOTTOM_SHEET to mapOf("back" to back, "swipe" to swipe)
+            )
+        }
+
+        forEachCase(ways) { (kind, closings) ->
+            forEachCase(closings) { (name, close) ->
+                given {
+                    open(kind)
+                    close()
+                    assertFalse(isShown("inside"), "$kind by $name")
+                    assertEquals<List<Pair<String, Any?>>>(listOf("dismissed" to null), harness.received, "$kind by $name")
+                }
+
+                whenever {
+                    open(kind, cancellable = false)
+                    close()
+                }
+
+                then {
+                    assertTrue(isShown("inside"), "$kind by $name, not cancellable")
+                    assertEquals(emptyList(), harness.ran, "$kind by $name, not cancellable")
+                }
             }
         }
     }
 
     @Test
     fun whatIsBehindASheetWorksOnlyWhenItIsNotModal() = tileScreenTest {
-        open(OverlayKind.BOTTOM_SHEET)
-        node("behind").performTouchInput { click(Offset(5f, 5f)) }
-        waitForIdle()
-        assertEquals(listOf("behind"), harness.ran)
-        assertTrue(isShown("inside"))
+        whenever {
+            open(OverlayKind.BOTTOM_SHEET)
+            node("behind").performTouchInput { click(Offset(5f, 5f)) }
+            waitForIdle()
+        }
+
+        then {
+            assertEquals(listOf("behind"), harness.ran)
+            assertTrue(isShown("inside"))
+        }
     }
 
     private fun snackbar(appearance: SnackbarAppearanceSchema? = null) = DisplaySnackbarEventSchema(
@@ -273,42 +372,60 @@ class ScreenOverlayLooksTest : PlatformUiTest() {
 
     @Test
     fun aSnackbarHasItsColors() = tileScreenTest {
-        show(behind)
-        run(snackbar())
-        assertSameColor(themeColor { inverseSurface }, middleOf(textPixels("Saved")), "the container by default")
-        assertSameColor(themeColor { inverseOnSurface }, inkOf("Saved"), "the message by default")
-        assertSameColor(themeColor { inversePrimary }, inkOf("Undo"), "the action by default")
+        given {
+            show(behind)
+            run(snackbar())
+            assertSameColor(themeColor { inverseSurface }, middleOf(textPixels("Saved")), "the container by default")
+            assertSameColor(themeColor { inverseOnSurface }, inkOf("Saved"), "the message by default")
+            assertSameColor(themeColor { inversePrimary }, inkOf("Undo"), "the action by default")
+        }
 
-        val green = ColorSchema.Hex("#00FF00")
-        val blue = ColorSchema.Hex("#0000FF")
-        show(behind)
-        run(snackbar(SnackbarAppearanceSchema(containerColor = red, contentColor = green, actionContentColor = blue)))
-        assertSameColor(Color.Red, middleOf(textPixels("Saved")), "the container")
-        inkOf("Saved").let { assertTrue(it.green > 0.6f && it.red < 0.4f, "the message was $it") }
-        inkOf("Undo").let { assertTrue(it.blue > 0.6f && it.red < 0.4f, "the action was $it") }
+        val green = given { ColorSchema.Hex("#00FF00") }
+        val blue = given { ColorSchema.Hex("#0000FF") }
+
+        given { show(behind) }
+
+        whenever { run(snackbar(SnackbarAppearanceSchema(containerColor = red, contentColor = green, actionContentColor = blue))) }
+
+        then {
+            assertSameColor(Color.Red, middleOf(textPixels("Saved")), "the container")
+            inkOf("Saved").let { assertTrue(it.green > 0.6f && it.red < 0.4f, "the message was $it") }
+            inkOf("Undo").let { assertTrue(it.blue > 0.6f && it.red < 0.4f, "the action was $it") }
+        }
     }
 
     @Test
     fun aSnackbarIsAtTheBottomOverTheOverlaysAndLeavesThemWorking() = tileScreenTest {
-        open(OverlayKind.BOTTOM_SHEET, tile = block("inside", 100, 300, events = listOf(listener("inside", EventTriggers.onClick()))))
-        run(snackbar())
+        given {
+            open(OverlayKind.BOTTOM_SHEET, tile = block("inside", 100, 300, events = listOf(listener("inside", EventTriggers.onClick()))))
+            run(snackbar())
+        }
 
-        val message = onNodeWithText("Saved", useUnmergedTree = true).fetchSemanticsNode()
-        val bottom = window().height - message.positionOnScreen.y - message.size.height
-        assertTrue(bottom in 45f..70f, "it ends $bottom above the end")
-        node("inside").performTouchInput { click(Offset(50f, 5f)) }
-        waitForIdle()
-        assertEquals(listOf("inside"), harness.ran)
+        val message = given { onNodeWithText("Saved", useUnmergedTree = true).fetchSemanticsNode() }
+        val bottom = given { window().height - message.positionOnScreen.y - message.size.height }
+
+        given { assertTrue(bottom in 45f..70f, "it ends $bottom above the end") }
+
+        whenever {
+            node("inside").performTouchInput { click(Offset(50f, 5f)) }
+            waitForIdle()
+        }
+
+        then { assertEquals(listOf("inside"), harness.ran) }
     }
 
     @Test
     fun snackbarsWaitForEachOther() = tileScreenTest {
-        show(behind)
-        run(snackbar(), snackbar().copy(id = "second", message = "Sent"))
-        fun shown() = listOf("Saved", "Sent").filter { onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
-        assertEquals(listOf("Saved"), shown())
+        fun TileScreen.shown() = listOf("Saved", "Sent").filter { onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
 
-        run(DismissSnackbarEventSchema("dismiss", EventTriggers.onClick(), null))
-        assertEquals(listOf("Sent"), shown())
+        given {
+            show(behind)
+            run(snackbar(), snackbar().copy(id = "second", message = "Sent"))
+            assertEquals(listOf("Saved"), shown())
+        }
+
+        whenever { run(DismissSnackbarEventSchema("dismiss", EventTriggers.onClick(), null)) }
+
+        then { assertEquals(listOf("Sent"), shown()) }
     }
 }

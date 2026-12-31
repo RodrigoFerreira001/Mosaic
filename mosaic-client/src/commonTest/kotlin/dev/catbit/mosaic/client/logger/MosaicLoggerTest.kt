@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.logger
 
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -16,49 +17,59 @@ class MosaicLoggerTest {
     }
 
     @Test
-    fun eachShortcutLogsAtItsLevel() {
-        val logger = Recording(Level.DEBUG)
+    fun eachShortcutLogsAtItsLevel() = testCase {
+        val logger = given { Recording(Level.DEBUG) }
 
-        logger.debug("d")
-        logger.info("i")
-        logger.warn("w")
-        logger.error("e")
+        whenever {
+            logger.debug("d")
+            logger.info("i")
+            logger.warn("w")
+            logger.error("e")
+        }
 
-        assertEquals(listOf(Level.DEBUG to "d", Level.INFO to "i", Level.WARNING to "w", Level.ERROR to "e"), logger.shown)
+        then { assertEquals(listOf(Level.DEBUG to "d", Level.INFO to "i", Level.WARNING to "w", Level.ERROR to "e"), logger.shown) }
     }
 
     @Test
-    fun messagesBelowTheLoggerLevelAreDropped() {
-        val logger = Recording(Level.WARNING)
+    fun messagesBelowTheLoggerLevelAreDropped() = testCase {
+        val logger = given { Recording(Level.WARNING) }
 
-        logger.debug("d")
-        logger.info("i")
-        logger.warn("w")
-        logger.log(Level.ERROR, "e")
+        whenever {
+            logger.debug("d")
+            logger.info("i")
+            logger.warn("w")
+            logger.log(Level.ERROR, "e")
+        }
 
-        assertEquals(listOf(Level.WARNING to "w", Level.ERROR to "e"), logger.shown)
-        assertFalse(logger.isAt(Level.INFO))
-        assertTrue(logger.isAt(Level.ERROR))
+        then {
+            assertEquals(listOf(Level.WARNING to "w", Level.ERROR to "e"), logger.shown)
+            assertFalse(logger.isAt(Level.INFO))
+            assertTrue(logger.isAt(Level.ERROR))
+        }
     }
 
     @Test
-    fun aLazyMessageIsBuiltOnlyWhenItIsShown() {
-        val logger = Recording(Level.INFO)
-        val built = mutableListOf<String>()
+    fun aLazyMessageIsBuiltOnlyWhenItIsShown() = testCase {
+        val logger = given { Recording(Level.INFO) }
+        val built = given { mutableListOf<String>() }
 
-        logger.log(Level.DEBUG) { "hidden".also { built += it } }
-        logger.log(Level.INFO) { "shown".also { built += it } }
+        whenever {
+            logger.log(Level.DEBUG) { "hidden".also { built += it } }
+            logger.log(Level.INFO) { "shown".also { built += it } }
+        }
 
-        assertEquals(listOf("shown"), built)
-        assertEquals(listOf(Level.INFO to "shown"), logger.shown)
+        then {
+            assertEquals(listOf("shown"), built)
+            assertEquals(listOf(Level.INFO to "shown"), logger.shown)
+        }
     }
 
     @Test
-    fun noneShowsNothing() {
-        val logger = Recording(Level.NONE)
+    fun noneShowsNothing() = testCase {
+        val logger = given { Recording(Level.NONE) }
 
-        logger.error("e")
+        whenever { logger.error("e") }
 
-        assertEquals(emptyList(), logger.shown)
+        then { assertEquals(emptyList(), logger.shown) }
     }
 }

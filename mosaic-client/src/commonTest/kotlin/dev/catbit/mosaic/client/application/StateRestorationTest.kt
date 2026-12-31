@@ -1,21 +1,10 @@
 package dev.catbit.mosaic.client.application
 
 import dev.catbit.mosaic.client.test.PlatformUiTest
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
-import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
-import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.v2.runComposeUiTest
-import dev.catbit.mosaic.client.data.repository.MosaicRepository
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationRouteRegistry
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigatorsHolder
 import dev.catbit.mosaic.core.data.models.graph.GraphModel
@@ -28,7 +17,6 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.NestedNavigatio
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.SimpleTextTileSchema
 import kotlinx.collections.immutable.persistentListOf
 import org.koin.core.context.stopKoin
-import org.koin.dsl.module
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,6 +25,7 @@ import dev.catbit.mosaic.client.test.support.Recreation
 import dev.catbit.mosaic.client.test.support.mosaicContent
 import dev.catbit.mosaic.client.test.support.recreate
 import dev.catbit.mosaic.client.test.support.awaitText
+import dev.catbit.mosaic.client.test.support.composeTestCase
 
 @OptIn(ExperimentalTestApi::class)
 class StateRestorationTest : PlatformUiTest() {
@@ -105,22 +94,36 @@ class StateRestorationTest : PlatformUiTest() {
         waitUntil(timeoutMillis = 15_000) { holder.snapshot().root.size == 2 }
     }
 
-    private fun assertRestoredRootAndPendingTab(processDeath: Boolean) = runComposeUiTest {
-        val recreation = Recreation(processDeath)
-        coldStartOnDetail(recreation)
-        val before = holder.snapshot().root
-        assertEquals(listOf("home", "detail"), before.map { it.screenId })
-        assertEquals(7, before.last().arguments["id"])
+    private fun assertRestoredRootAndPendingTab(processDeath: Boolean) = composeTestCase {
+        val recreation = given { Recreation(processDeath) }
 
-        recreate(recreation)
-        awaitText("DETAIL")
-        waitUntil(timeoutMillis = 15_000) { holder.snapshot().root.size == 2 }
+        given { coldStartOnDetail(recreation) }
 
-        assertEquals(before, holder.snapshot().root)
+        val before = given { holder.snapshot().root }
 
-        runOnIdle { holder["root"]!!.goBack() }
-        awaitText("TAB_EVENTS")
-        assertEquals(listOf("events"), holder["tabs"]!!.snapshot().map { it.screenId })
+        case("the root stack") {
+            given {
+                assertEquals(listOf("home", "detail"), before.map { it.screenId })
+                assertEquals(7, before.last().arguments["id"])
+            }
+
+            whenever {
+                recreate(recreation)
+                awaitText("DETAIL")
+                waitUntil(timeoutMillis = 15_000) { holder.snapshot().root.size == 2 }
+            }
+
+            then { assertEquals(before, holder.snapshot().root) }
+        }
+
+        case("the pending tab") {
+            whenever {
+                runOnIdle { holder["root"]!!.goBack() }
+                awaitText("TAB_EVENTS")
+            }
+
+            then { assertEquals(listOf("events"), holder["tabs"]!!.snapshot().map { it.screenId }) }
+        }
     }
 
     @Test
@@ -130,20 +133,28 @@ class StateRestorationTest : PlatformUiTest() {
     fun `after process death the root stack and the pending tab are restored`() = assertRestoredRootAndPendingTab(processDeath = true)
 
     @Test
-    fun `a nested stack navigated after launch is restored after process death`() = runComposeUiTest {
-        val recreation = Recreation(processDeath = true)
-        mosaicContent(recreation, graph, holder, MosaicNavigationConfig())
-        awaitText("TAB_ABOUT")
-        waitUntil(timeoutMillis = 15_000) { holder["tabs"] != null }
-        runOnIdle { holder["tabs"]!!.navigate("events", mapOf("source" to "test")) }
-        awaitText("TAB_EVENTS")
-        val before = holder["tabs"]!!.snapshot()
+    fun `a nested stack navigated after launch is restored after process death`() = composeTestCase {
+        val recreation = given { Recreation(processDeath = true) }
 
-        recreate(recreation)
-        awaitText("TAB_EVENTS")
-        waitUntil(timeoutMillis = 15_000) { holder["tabs"] != null }
+        given {
+            mosaicContent(recreation, graph, holder, MosaicNavigationConfig())
+            awaitText("TAB_ABOUT")
+            waitUntil(timeoutMillis = 15_000) { holder["tabs"] != null }
+            runOnIdle { holder["tabs"]!!.navigate("events", mapOf("source" to "test")) }
+            awaitText("TAB_EVENTS")
+        }
 
-        assertEquals(before, holder["tabs"]!!.snapshot())
-        assertTrue(before.size == 2)
+        val before = given { holder["tabs"]!!.snapshot() }
+
+        whenever {
+            recreate(recreation)
+            awaitText("TAB_EVENTS")
+            waitUntil(timeoutMillis = 15_000) { holder["tabs"] != null }
+        }
+
+        then {
+            assertEquals(before, holder["tabs"]!!.snapshot())
+            assertTrue(before.size == 2)
+        }
     }
 }

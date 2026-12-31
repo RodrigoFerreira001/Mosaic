@@ -52,7 +52,35 @@ class TextTileParametersTest {
         val softWrapValue = given { false }
         val maxLinesValue = given { 1198 }
 
-        val minLinesValue = whenever { 1199 }
+        val minLinesValue = given { 1199 }
+
+        val built = whenever {
+            single {
+                SimpleText(
+                    text = textValue,
+                    id = "t",
+                    events = events,
+                    style = style,
+                    visibility = gone(),
+                    searchableTerms = terms,
+                    color = colorValue,
+                    typography = typographyValue,
+                    autoSize = autoSizeValue,
+                    fontSize = fontSizeValue,
+                    fontStyle = fontStyleValue,
+                    fontWeight = fontWeightValue,
+                    fontFamily = fontFamilyValue,
+                    letterSpacing = letterSpacingValue,
+                    textDecoration = textDecorationValue,
+                    textAlign = textAlignValue,
+                    lineHeight = lineHeightValue,
+                    overflow = overflowValue,
+                    softWrap = softWrapValue,
+                    maxLines = maxLinesValue,
+                    minLines = minLinesValue
+                )
+            }
+        }
 
         then {
             assertEquals(
@@ -79,31 +107,7 @@ class TextTileParametersTest {
                     maxLines = maxLinesValue,
                     minLines = minLinesValue
                 ),
-                single {
-                    SimpleText(
-                        text = textValue,
-                        id = "t",
-                        events = events,
-                        style = style,
-                        visibility = gone(),
-                        searchableTerms = terms,
-                        color = colorValue,
-                        typography = typographyValue,
-                        autoSize = autoSizeValue,
-                        fontSize = fontSizeValue,
-                        fontStyle = fontStyleValue,
-                        fontWeight = fontWeightValue,
-                        fontFamily = fontFamilyValue,
-                        letterSpacing = letterSpacingValue,
-                        textDecoration = textDecorationValue,
-                        textAlign = textAlignValue,
-                        lineHeight = lineHeightValue,
-                        overflow = overflowValue,
-                        softWrap = softWrapValue,
-                        maxLines = maxLinesValue,
-                        minLines = minLinesValue
-                    )
-                }
+                built
             )
         }
     }

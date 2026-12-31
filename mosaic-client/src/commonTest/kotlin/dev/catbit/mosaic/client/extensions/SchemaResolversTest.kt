@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import dev.catbit.mosaic.client.test.support.composeTestCase
+import dev.catbit.mosaic.client.test.support.composing
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ButtonColorsSchema
@@ -24,6 +26,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.RadiusSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TextFieldColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TextSelectionColorsSchema
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -36,157 +39,248 @@ class SchemaResolversTest : PlatformUiTest() {
     private val redColor = Color(0xFFFF0000)
 
     @Test
-    fun themeRoleResolvesAgainstTheActiveColorScheme() = inComposition {
-        val scheme = MaterialTheme.colorScheme
+    fun themeRoleResolvesAgainstTheActiveColorScheme() = composeTestCase {
+        val (expected, resolved) = whenever {
+            composing {
+                val scheme = MaterialTheme.colorScheme
 
-        assertEquals(scheme.primaryFixedDim, ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY_FIXED_DIM).toComposeColor())
-        assertEquals(scheme.onTertiaryFixedVariant, ColorSchema.Theme(ColorSchema.Theme.Color.ON_TERTIARY_FIXED_VARIANT).toComposeColor())
-        assertEquals(scheme.surfaceTint, ColorSchema.Theme(ColorSchema.Theme.Color.SURFACE_TINT).toComposeColor())
-    }
-
-    @Test
-    fun themeAlphaIsAppliedAndClamped() = inComposition {
-        val onSurface = MaterialTheme.colorScheme.onSurface
-
-        assertEquals(onSurface.copy(alpha = 0.38f), ColorSchema.Theme(ColorSchema.Theme.Color.ON_SURFACE, 0.38f).toComposeColor())
-        assertEquals(onSurface.copy(alpha = 1f), ColorSchema.Theme(ColorSchema.Theme.Color.ON_SURFACE, 3f).toComposeColor())
-        assertEquals(onSurface.copy(alpha = 0f), ColorSchema.Theme(ColorSchema.Theme.Color.ON_SURFACE, -1f).toComposeColor())
-        assertEquals(onSurface, ColorSchema.Theme(ColorSchema.Theme.Color.ON_SURFACE).toComposeColor())
-    }
-
-    @Test
-    fun absentColorResolvesToUnspecifiedAndInvalidHexToo() = inComposition {
-        assertEquals(Color.Unspecified, (null as ColorSchema?).toComposeColorOrUnspecified())
-        assertEquals(Color.Unspecified, ColorSchema.Hex("not a color").toComposeColor())
-        listOf("#12", "#FFF", "12345", "#1234567", "#123456789", "FF12345678", "-1234567", "+1234567", "#12345G").forEach {
-            assertEquals(Color.Unspecified, ColorSchema.Hex(it).toComposeColor(), it)
+                listOf(
+                    scheme.primaryFixedDim,
+                    scheme.onTertiaryFixedVariant,
+                    scheme.surfaceTint
+                ) to listOf(
+                    ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY_FIXED_DIM).toComposeColor(),
+                    ColorSchema.Theme(ColorSchema.Theme.Color.ON_TERTIARY_FIXED_VARIANT).toComposeColor(),
+                    ColorSchema.Theme(ColorSchema.Theme.Color.SURFACE_TINT).toComposeColor()
+                )
+            }
         }
-        assertEquals(Color(0xFF12AB34), ColorSchema.Hex("#12ab34").toComposeColor())
-        assertEquals(Color(0x8012AB34), ColorSchema.Hex("8012AB34").toComposeColor())
-        assertEquals(Color(0f, 0f, 0f, 0f), ColorSchema.Rgba(0f, 0f, 0f, 0f).toComposeColor())
+
+        then { assertEquals(expected, resolved) }
     }
 
     @Test
-    fun noColorsSchemaKeepsTheBase() = inComposition {
-        val base = ButtonDefaults.buttonColors()
+    fun themeAlphaIsAppliedAndClamped() = composeTestCase {
+        val (expected, resolved) = whenever {
+            composing {
+                val onSurface = MaterialTheme.colorScheme.onSurface
 
-        assertEquals(base, (null as ButtonColorsSchema?).resolve(base))
-        assertEquals(base, ButtonColorsSchema().resolve(base))
+                listOf(
+                    onSurface.copy(alpha = 0.38f),
+                    onSurface.copy(alpha = 1f),
+                    onSurface.copy(alpha = 0f),
+                    onSurface
+                ) to listOf(
+                    ColorSchema.Theme(ColorSchema.Theme.Color.ON_SURFACE, 0.38f).toComposeColor(),
+                    ColorSchema.Theme(ColorSchema.Theme.Color.ON_SURFACE, 3f).toComposeColor(),
+                    ColorSchema.Theme(ColorSchema.Theme.Color.ON_SURFACE, -1f).toComposeColor(),
+                    ColorSchema.Theme(ColorSchema.Theme.Color.ON_SURFACE).toComposeColor()
+                )
+            }
+        }
+
+        then { assertEquals(expected, resolved) }
     }
 
     @Test
-    fun overridingOneColorChangesOnlyThatColor() = inComposition {
-        val base = ButtonDefaults.outlinedButtonColors()
+    fun absentColorResolvesToUnspecifiedAndInvalidHexToo() = composeTestCase {
+        val invalid = given { listOf("not a color", "#12", "#FFF", "12345", "#1234567", "#123456789", "FF12345678", "-1234567", "+1234567", "#12345G") }
 
-        assertEquals(
-            base.copy(containerColor = redColor),
-            ButtonColorsSchema(containerColor = red).resolve(base)
-        )
+        val (absent, unreadable, valid) = whenever {
+            composing {
+                Triple(
+                    (null as ColorSchema?).toComposeColorOrUnspecified(),
+                    invalid.map { ColorSchema.Hex(it).toComposeColor() },
+                    listOf(ColorSchema.Hex("#12ab34"), ColorSchema.Hex("8012AB34"), ColorSchema.Rgba(0f, 0f, 0f, 0f)).map { it.toComposeColor() }
+                )
+            }
+        }
+
+        then {
+            assertEquals(Color.Unspecified, absent)
+            invalid.zip(unreadable).forEach { (hex, color) -> assertEquals(Color.Unspecified, color, hex) }
+            assertEquals(listOf(Color(0xFF12AB34), Color(0x8012AB34), Color(0f, 0f, 0f, 0f)), valid)
+        }
     }
 
     @Test
-    fun filterChipIconColorPaintsBothIcons() = inComposition {
-        val base = FilterChipDefaults.filterChipColors()
+    fun noColorsSchemaKeepsTheBase() = composeTestCase {
+        val (expected, resolved) = whenever {
+            composing {
+                val base = ButtonDefaults.buttonColors()
 
-        assertEquals(
-            base.copy(leadingIconColor = redColor, trailingIconColor = redColor),
-            FilterChipColorsSchema(iconColor = red).resolve(base)
-        )
+                listOf(
+                    base,
+                    base
+                ) to listOf(
+                    (null as ButtonColorsSchema?).resolve(base),
+                    ButtonColorsSchema().resolve(base)
+                )
+            }
+        }
+
+        then { assertEquals(expected, resolved) }
     }
 
     @Test
-    fun navigationItemIndicatorColorIsTheSelectedIndicatorColor() = inComposition {
-        val base = NavigationBarItemDefaults.colors()
+    fun overridingOneColorChangesOnlyThatColor() = composeTestCase {
+        val (expected, resolved) = whenever {
+            composing {
+                val base = ButtonDefaults.outlinedButtonColors()
 
-        assertEquals(
-            base.copy(selectedIndicatorColor = redColor),
-            NavigationBarItemColorsSchema(indicatorColor = red).resolve(base)
-        )
+                base.copy(containerColor = redColor) to ButtonColorsSchema(containerColor = red).resolve(base)
+            }
+        }
+
+        then { assertEquals(expected, resolved) }
     }
 
     @Test
-    fun textFieldSelectionColorsKeepTheUntouchedHalf() = inComposition {
-        val base = TextFieldDefaults.colors()
+    fun filterChipIconColorPaintsBothIcons() = composeTestCase {
+        val (expected, resolved) = whenever {
+            composing {
+                val base = FilterChipDefaults.filterChipColors()
 
-        val resolved = TextFieldColorsSchema(
-            focusedIndicatorColor = red,
-            selectionColors = TextSelectionColorsSchema(handleColor = red)
-        ).resolve(base)
+                base.copy(leadingIconColor = redColor, trailingIconColor = redColor) to FilterChipColorsSchema(iconColor = red).resolve(base)
+            }
+        }
 
-        assertEquals(redColor, resolved.focusedIndicatorColor)
-        assertEquals(redColor, resolved.textSelectionColors.handleColor)
-        assertEquals(base.textSelectionColors.backgroundColor, resolved.textSelectionColors.backgroundColor)
-        assertEquals(base.unfocusedIndicatorColor, resolved.unfocusedIndicatorColor)
+        then { assertEquals(expected, resolved) }
     }
 
     @Test
-    fun existingShapesResolveAsBefore() = inComposition {
-        assertEquals(RoundedCornerShape(8.dp, 4.dp, 16.dp, 0.dp), ShapeSchema.RoundedCornerRectangle(RadiusSchema(8, 4, 0, 16)).toShape())
+    fun navigationItemIndicatorColorIsTheSelectedIndicatorColor() = composeTestCase {
+        val (expected, resolved) = whenever {
+            composing {
+                val base = NavigationBarItemDefaults.colors()
+
+                base.copy(selectedIndicatorColor = redColor) to NavigationBarItemColorsSchema(indicatorColor = red).resolve(base)
+            }
+        }
+
+        then { assertEquals(expected, resolved) }
     }
 
     @Test
-    fun cutAndPercentShapesResolve() = inComposition {
-        assertEquals(CutCornerShape(8.dp, 4.dp, 16.dp, 0.dp), ShapeSchema.CutCornerRectangle(RadiusSchema(8, 4, 0, 16)).toShape())
-        assertEquals(
-            RoundedCornerShape(percent = 50),
-            ShapeSchema.RoundedCornerPercentRectangle(CornerPercentSchema(50, 50, 50, 50)).toShape()
-        )
-        assertEquals(
-            CutCornerShape(topStartPercent = 25, topEndPercent = 25, bottomEndPercent = 0, bottomStartPercent = 0),
-            ShapeSchema.CutCornerPercentRectangle(CornerPercentSchema(25, 25, 0, 0)).toShape()
-        )
+    fun textFieldSelectionColorsKeepTheUntouchedHalf() = composeTestCase {
+        val schema = given { TextFieldColorsSchema(focusedIndicatorColor = red, selectionColors = TextSelectionColorsSchema(handleColor = red)) }
+
+        val (base, resolved) = whenever { composing { TextFieldDefaults.colors().let { it to schema.resolve(it) } } }
+
+        then {
+            assertEquals(redColor, resolved.focusedIndicatorColor)
+            assertEquals(redColor, resolved.textSelectionColors.handleColor)
+            assertEquals(base.textSelectionColors.backgroundColor, resolved.textSelectionColors.backgroundColor)
+            assertEquals(base.unfocusedIndicatorColor, resolved.unfocusedIndicatorColor)
+        }
     }
 
     @Test
-    fun outOfRangeShapeValuesAreClamped() = inComposition {
-        assertEquals(RoundedCornerShape(0.dp), ShapeSchema.RoundedCornerRectangle(RadiusSchema(-5, -1, -9, -2)).toShape())
-        assertEquals(CutCornerShape(0.dp), ShapeSchema.CutCornerRectangle(RadiusSchema(-5, -1, -9, -2)).toShape())
-        assertEquals(RoundedCornerShape(percent = 100), ShapeSchema.RoundedCornerPercentRectangle(CornerPercentSchema(150, 200, 101, 999)).toShape())
-        assertEquals(RoundedCornerShape(percent = 0), ShapeSchema.RoundedCornerPercentRectangle(CornerPercentSchema(-10, -1, -50, -3)).toShape())
+    fun existingShapesResolveAsBefore() = composeTestCase {
+        val (expected, resolved) = whenever { composing { RoundedCornerShape(8.dp, 4.dp, 16.dp, 0.dp) to ShapeSchema.RoundedCornerRectangle(RadiusSchema(8, 4, 0, 16)).toShape() } }
+
+        then { assertEquals(expected, resolved) }
     }
 
     @Test
-    fun themeShapeFollowsMaterialThemeShapes() = inComposition {
-        val shapes = MaterialTheme.shapes
-        val expected = mapOf(
-            ShapeSchema.Theme.Shape.EXTRA_SMALL to shapes.extraSmall,
-            ShapeSchema.Theme.Shape.SMALL to shapes.small,
-            ShapeSchema.Theme.Shape.MEDIUM to shapes.medium,
-            ShapeSchema.Theme.Shape.LARGE to shapes.large,
-            ShapeSchema.Theme.Shape.LARGE_INCREASED to shapes.largeIncreased,
-            ShapeSchema.Theme.Shape.EXTRA_LARGE to shapes.extraLarge,
-            ShapeSchema.Theme.Shape.EXTRA_LARGE_INCREASED to shapes.extraLargeIncreased,
-            ShapeSchema.Theme.Shape.EXTRA_EXTRA_LARGE to shapes.extraExtraLarge
-        )
+    fun cutAndPercentShapesResolve() = composeTestCase {
+        val (expected, resolved) = whenever {
+            composing {
+                listOf(
+                    CutCornerShape(8.dp, 4.dp, 16.dp, 0.dp),
+                    RoundedCornerShape(percent = 50),
+                    CutCornerShape(topStartPercent = 25, topEndPercent = 25, bottomEndPercent = 0, bottomStartPercent = 0)
+                ) to listOf(
+                    ShapeSchema.CutCornerRectangle(RadiusSchema(8, 4, 0, 16)).toShape(),
+                    ShapeSchema.RoundedCornerPercentRectangle(CornerPercentSchema(50, 50, 50, 50)).toShape(),
+                    ShapeSchema.CutCornerPercentRectangle(CornerPercentSchema(25, 25, 0, 0)).toShape()
+                )
+            }
+        }
 
-        expected.forEach { (token, shape) -> assertEquals(shape, ShapeSchema.Theme(token).toComposeShape(), token.name) }
-        assertEquals(ShapeSchema.Theme.Shape.entries.toSet(), expected.keys)
+        then { assertEquals(expected, resolved) }
     }
 
     @Test
-    fun nonComposableToShapeResolvesThemeTokensToTheMaterialDefaults() {
-        assertEquals(ShapeDefaults.Medium, ShapeSchema.Theme(ShapeSchema.Theme.Shape.MEDIUM).toShape())
-        assertEquals(ShapeDefaults.ExtraExtraLarge, ShapeSchema.Theme(ShapeSchema.Theme.Shape.EXTRA_EXTRA_LARGE).toShape())
-        assertEquals(RoundedCornerShape(percent = 50), ShapeSchema.RoundedCornerPercentRectangle(CornerPercentSchema(50, 50, 50, 50)).toShape())
+    fun outOfRangeShapeValuesAreClamped() = composeTestCase {
+        val (expected, resolved) = whenever {
+            composing {
+                listOf(
+                    RoundedCornerShape(0.dp),
+                    CutCornerShape(0.dp),
+                    RoundedCornerShape(percent = 100),
+                    RoundedCornerShape(percent = 0)
+                ) to listOf(
+                    ShapeSchema.RoundedCornerRectangle(RadiusSchema(-5, -1, -9, -2)).toShape(),
+                    ShapeSchema.CutCornerRectangle(RadiusSchema(-5, -1, -9, -2)).toShape(),
+                    ShapeSchema.RoundedCornerPercentRectangle(CornerPercentSchema(150, 200, 101, 999)).toShape(),
+                    ShapeSchema.RoundedCornerPercentRectangle(CornerPercentSchema(-10, -1, -50, -3)).toShape()
+                )
+            }
+        }
+
+        then { assertEquals(expected, resolved) }
     }
 
     @Test
-    fun borderStrokeResolvesWidthAndColor() = inComposition {
-        val stroke = BorderStrokeSchema(red, 3).toBorderStroke()
+    fun themeShapeFollowsMaterialThemeShapes() = composeTestCase {
+        val (shapes, resolved) = whenever {
+            composing { MaterialTheme.shapes to ShapeSchema.Theme.Shape.entries.associateWith { ShapeSchema.Theme(it).toComposeShape() } }
+        }
 
-        assertEquals(3.dp, stroke.width)
-        assertEquals(redColor, (stroke.brush as androidx.compose.ui.graphics.SolidColor).value)
+        then {
+            assertEquals<Map<ShapeSchema.Theme.Shape, Any>>(
+                mapOf(
+                    ShapeSchema.Theme.Shape.EXTRA_SMALL to shapes.extraSmall,
+                    ShapeSchema.Theme.Shape.SMALL to shapes.small,
+                    ShapeSchema.Theme.Shape.MEDIUM to shapes.medium,
+                    ShapeSchema.Theme.Shape.LARGE to shapes.large,
+                    ShapeSchema.Theme.Shape.LARGE_INCREASED to shapes.largeIncreased,
+                    ShapeSchema.Theme.Shape.EXTRA_LARGE to shapes.extraLarge,
+                    ShapeSchema.Theme.Shape.EXTRA_LARGE_INCREASED to shapes.extraLargeIncreased,
+                    ShapeSchema.Theme.Shape.EXTRA_EXTRA_LARGE to shapes.extraExtraLarge
+                ),
+                resolved
+            )
+        }
     }
 
     @Test
-    fun borderStrokeThemeColorFollowsTheTheme() = inComposition {
-        val stroke = BorderStrokeSchema(ColorSchema.Theme(ColorSchema.Theme.Color.OUTLINE), 1).toBorderStroke()
+    fun nonComposableToShapeResolvesThemeTokensToTheMaterialDefaults() = testCase {
+        val shapes = whenever {
+            listOf(
+                ShapeSchema.Theme(ShapeSchema.Theme.Shape.MEDIUM),
+                ShapeSchema.Theme(ShapeSchema.Theme.Shape.EXTRA_EXTRA_LARGE),
+                ShapeSchema.RoundedCornerPercentRectangle(CornerPercentSchema(50, 50, 50, 50))
+            ).map { it.toShape() }
+        }
 
-        assertEquals(MaterialTheme.colorScheme.outline, (stroke.brush as androidx.compose.ui.graphics.SolidColor).value)
+        then { assertEquals<List<Any>>(listOf(ShapeDefaults.Medium, ShapeDefaults.ExtraExtraLarge, RoundedCornerShape(percent = 50)), shapes) }
     }
 
     @Test
-    fun negativeBorderStrokeThicknessResolvesAsZero() = inComposition {
-        assertEquals(0.dp, BorderStrokeSchema(red, -5).toBorderStroke().width)
+    fun borderStrokeResolvesWidthAndColor() = composeTestCase {
+        val stroke = whenever { composing { BorderStrokeSchema(red, 3).toBorderStroke() } }
+
+        then {
+            assertEquals(3.dp, stroke.width)
+            assertEquals(redColor, (stroke.brush as androidx.compose.ui.graphics.SolidColor).value)
+        }
+    }
+
+    @Test
+    fun borderStrokeThemeColorFollowsTheTheme() = composeTestCase {
+        val (outline, stroke) = whenever {
+            composing { MaterialTheme.colorScheme.outline to BorderStrokeSchema(ColorSchema.Theme(ColorSchema.Theme.Color.OUTLINE), 1).toBorderStroke() }
+        }
+
+        then { assertEquals(outline, (stroke.brush as androidx.compose.ui.graphics.SolidColor).value) }
+    }
+
+    @Test
+    fun negativeBorderStrokeThicknessResolvesAsZero() = composeTestCase {
+        val stroke = whenever { composing { BorderStrokeSchema(red, -5).toBorderStroke() } }
+
+        then { assertEquals(0.dp, stroke.width) }
     }
 }

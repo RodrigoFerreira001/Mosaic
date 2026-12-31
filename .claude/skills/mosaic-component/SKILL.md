@@ -37,7 +37,7 @@ Antes, leia uma implementação real: `TriggerEventEvent*` para events, `ButtonT
 6. Atualizar a skill relevante (Regra 8).
 7. Criar a página de detalhe em `sample-server/.../screens/tile_details/builders/[Name]TileDetailBuilder.kt`, registrá-la no `tileDetailBuilderManager` e adicionar o card no catálogo em `TilesScreenBuilder.kt` (Regra 8).
 
-Nos dois casos, escreva também a classe de teste (`docs/testing.md`, "O que cada componente cobre").
+Nos dois casos, escreva também a classe de teste, em `given`/`whenever`/`then` (`docs/testing.md`, "O formato" e "O que cada componente cobre").
 
 ## Cuidados
 

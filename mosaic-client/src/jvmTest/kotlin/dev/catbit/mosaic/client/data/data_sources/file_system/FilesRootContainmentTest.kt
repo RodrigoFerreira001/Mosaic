@@ -1,7 +1,7 @@
 package dev.catbit.mosaic.client.data.data_sources.file_system
 
+import dev.catbit.mosaic.test.coroutineTestCase
 import io.github.vinceglb.filekit.FileKit
-import kotlinx.coroutines.test.runTest
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
@@ -35,83 +35,121 @@ class FilesRootContainmentTest {
         sandbox.walkTopDown().filter { it.isFile && !it.startsWith(appData) }.map { it.name }.toList()
 
     @Test
-    fun climbingAboveTheRootDoesNotWriteOutsideIt() = runTest {
-        fileSystem.saveFile("../../escaped.txt", byteArrayOf(1))
-        assertEquals(emptyList(), filesOutside())
+    fun climbingAboveTheRootDoesNotWriteOutsideIt() = coroutineTestCase {
+        whenever { fileSystem.saveFile("../../escaped.txt", byteArrayOf(1)) }
+
+        then { assertEquals(emptyList(), filesOutside()) }
     }
 
     @Test
-    fun climbingAfterAFolderDoesNotWriteOutsideTheRoot() = runTest {
-        fileSystem.saveFile("a/../../x", byteArrayOf(1))
-        assertEquals(emptyList(), filesOutside())
+    fun climbingAfterAFolderDoesNotWriteOutsideTheRoot() = coroutineTestCase {
+        whenever { fileSystem.saveFile("a/../../x", byteArrayOf(1)) }
+
+        then { assertEquals(emptyList(), filesOutside()) }
     }
 
     @Test
-    fun readingAboveTheRootDoesNotReachOtherFiles() = runTest {
-        File(sandbox, "levels/secret.txt").writeBytes(byteArrayOf(9))
-        assertNull(fileSystem.getFile("../../secret.txt"))
-        assertFalse(fileSystem.fileExists("../../secret.txt"))
-    }
+    fun readingAboveTheRootDoesNotReachOtherFiles() = coroutineTestCase {
+        whenever { File(sandbox, "levels/secret.txt").writeBytes(byteArrayOf(9)) }
 
-    @Test
-    fun deletingAboveTheRootDoesNotDeleteOtherFiles() = runTest {
-        val outside = File(sandbox, "levels/secret.txt").also { it.writeBytes(byteArrayOf(9)) }
-        fileSystem.deleteFile("../../secret.txt")
-        assertTrue(outside.exists())
-    }
-
-    @Test
-    fun equivalentSpellingsReachTheSameFile() = runTest {
-        fileSystem.saveFile("a/b.txt", byteArrayOf(7))
-        listOf("a/./b.txt", "a//b.txt", "a\\b.txt", "x/../a/b.txt", "/a/b.txt", "../../a/b.txt").forEach {
-            assertContentEquals(byteArrayOf(7), fileSystem.getFile(it), it)
+        then {
+            assertNull(fileSystem.getFile("../../secret.txt"))
+            assertFalse(fileSystem.fileExists("../../secret.txt"))
         }
     }
 
     @Test
-    fun everyRootSpellingListsTheRoot() = runTest {
-        fileSystem.saveFile("one.txt", byteArrayOf(1))
-        listOf("", "/", ".", "../..", "a/..", "\\").forEach {
-            assertEquals(listOf("one.txt"), fileSystem.listFiles(it), "'$it'")
+    fun deletingAboveTheRootDoesNotDeleteOtherFiles() = coroutineTestCase {
+        val outside = given { File(sandbox, "levels/secret.txt").also { it.writeBytes(byteArrayOf(9)) } }
+
+        whenever { fileSystem.deleteFile("../../secret.txt") }
+
+        then { assertTrue(outside.exists()) }
+    }
+
+    @Test
+    fun equivalentSpellingsReachTheSameFile() = coroutineTestCase {
+        given { fileSystem.saveFile("a/b.txt", byteArrayOf(7)) }
+
+        forEachCase(listOf("a/./b.txt", "a//b.txt", "a\\b.txt", "x/../a/b.txt", "/a/b.txt", "../../a/b.txt")) { path ->
+            val read = whenever { fileSystem.getFile(path) }
+
+            then { assertContentEquals(byteArrayOf(7), read) }
         }
     }
 
     @Test
-    fun deletingTheRootDeletesTheFilesAndKeepsTheRoot() = runTest {
-        fileSystem.saveFile("one.txt", byteArrayOf(1))
-        fileSystem.saveFile("two.txt", byteArrayOf(2))
-        fileSystem.deleteFile("/")
-        assertEquals(emptyList(), fileSystem.listFiles(""))
-        assertTrue(fileSystem.fileExists("/"))
-    }
+    fun everyRootSpellingListsTheRoot() = coroutineTestCase {
+        given { fileSystem.saveFile("one.txt", byteArrayOf(1)) }
 
-    @Test
-    fun aNameThatUsedToBeReservedRoundTrips() = runTest {
-        fileSystem.saveFile("MyApp_database.db", byteArrayOf(5))
-        assertContentEquals(byteArrayOf(5), fileSystem.getFile("MyApp_database.db"))
-    }
+        forEachCase(listOf("", "/", ".", "../..", "a/..", "\\")) { path ->
+            val result = whenever { fileSystem.listFiles(path) }
 
-    @Test
-    fun savedFilesLiveInTheFilesDirectoryAndAreListedRelativeToIt() = runTest {
-        fileSystem.saveFile("docs/a.txt", byteArrayOf(1))
-        assertTrue(File(appData, "files/docs/a.txt").isFile)
-        assertEquals(listOf("docs/a.txt"), fileSystem.listFiles("docs"))
-    }
-
-    @Test
-    fun theDatabaseDirectoryIsNeverListedOrReachable() = runTest {
-        val database = File(appData, "databases/MyApp_database.db").also {
-            it.parentFile.mkdirs()
-            it.writeBytes(byteArrayOf(4))
+            then { assertEquals(listOf("one.txt"), result, "'$path'") }
         }
-        fileSystem.saveFile("one.txt", byteArrayOf(1))
-        assertEquals(listOf("one.txt"), fileSystem.listFiles(""))
-        listOf("databases/MyApp_database.db", "../databases/MyApp_database.db", "/databases/MyApp_database.db").forEach {
-            assertNull(fileSystem.getFile(it), it)
-            assertFalse(fileSystem.fileExists(it), it)
+    }
+
+    @Test
+    fun deletingTheRootDeletesTheFilesAndKeepsTheRoot() = coroutineTestCase {
+        whenever {
+            fileSystem.saveFile("one.txt", byteArrayOf(1))
+            fileSystem.saveFile("two.txt", byteArrayOf(2))
+            fileSystem.deleteFile("/")
         }
-        fileSystem.deleteFile("../databases/MyApp_database.db")
-        fileSystem.deleteFile("/")
-        assertTrue(database.exists())
+
+        then {
+            assertEquals(emptyList(), fileSystem.listFiles(""))
+            assertTrue(fileSystem.fileExists("/"))
+        }
+    }
+
+    @Test
+    fun aNameThatUsedToBeReservedRoundTrips() = coroutineTestCase {
+        whenever { fileSystem.saveFile("MyApp_database.db", byteArrayOf(5)) }
+
+        then { assertContentEquals(byteArrayOf(5), fileSystem.getFile("MyApp_database.db")) }
+    }
+
+    @Test
+    fun savedFilesLiveInTheFilesDirectoryAndAreListedRelativeToIt() = coroutineTestCase {
+        whenever { fileSystem.saveFile("docs/a.txt", byteArrayOf(1)) }
+
+        then {
+            assertTrue(File(appData, "files/docs/a.txt").isFile)
+            assertEquals(listOf("docs/a.txt"), fileSystem.listFiles("docs"))
+        }
+    }
+
+    @Test
+    fun theDatabaseDirectoryIsNeverListedOrReachable() = coroutineTestCase {
+        val database = given {
+            File(appData, "databases/MyApp_database.db").also {
+                it.parentFile.mkdirs()
+                it.writeBytes(byteArrayOf(4))
+            }
+        }
+
+        case("a listing") {
+            given { fileSystem.saveFile("one.txt", byteArrayOf(1)) }
+
+            val files = whenever { fileSystem.listFiles("") }
+
+            then { assertEquals(listOf("one.txt"), files) }
+        }
+
+        forEachCase(listOf("databases/MyApp_database.db", "../databases/MyApp_database.db", "/databases/MyApp_database.db")) { path ->
+            val (content, exists) = whenever { fileSystem.getFile(path) to fileSystem.fileExists(path) }
+
+            then {
+                assertNull(content)
+                assertFalse(exists)
+            }
+        }
+
+        case("a deletion") {
+            whenever { listOf("../databases/MyApp_database.db", "/").forEach { fileSystem.deleteFile(it) } }
+
+            then { assertTrue(database.exists()) }
+        }
     }
 }

@@ -13,6 +13,7 @@ import dev.catbit.mosaic.client.test.support.boundsOf
 import dev.catbit.mosaic.client.test.support.container
 import dev.catbit.mosaic.client.test.support.cornerOf
 import dev.catbit.mosaic.client.test.support.eachInteractionHasItsOwnElevation
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.label
 import dev.catbit.mosaic.client.test.support.labelStart
 import dev.catbit.mosaic.client.test.support.redColor
@@ -71,96 +72,128 @@ class ExtendedFloatingActionButtonTileTest : PlatformUiTest() {
 
     @Test
     fun eachSizeHasItsOwnHeight() = tileScreenTest {
-        val expected = mapOf(Size.DEFAULT to 56, Size.SMALL to 56, Size.MEDIUM to 80, Size.LARGE to 96)
+        val expected = given { mapOf(Size.DEFAULT to 56, Size.SMALL to 56, Size.MEDIUM to 80, Size.LARGE to 96) }
 
-        Size.entries.forEach { size ->
-            show(fab(size))
-            assertEquals(expected.getValue(size), node().fetchSemanticsNode().size.height, "$size")
+        forEachCase(Size.entries) { size ->
+            whenever { show(fab(size)) }
+
+            then { assertEquals(expected.getValue(size), node().fetchSemanticsNode().size.height, "$size") }
         }
     }
 
     @Test
     fun theIconComesBeforeTheLabelAtTheSizeAndDistanceOfTheButton() = tileScreenTest {
-        val iconAndSpace = mapOf(Size.DEFAULT to 24 + 12, Size.SMALL to 24 + 8, Size.MEDIUM to 28 + 12, Size.LARGE to 36 + 16)
+        val iconAndSpace = given { mapOf(Size.DEFAULT to 24 + 12, Size.SMALL to 24 + 8, Size.MEDIUM to 28 + 12, Size.LARGE to 36 + 16) }
 
-        Size.entries.forEach { size ->
-            show(fab(size, icon = null))
-            val alone = labelStart(LABEL)
-            show(fab(size))
-            assertEquals(iconAndSpace.getValue(size).toFloat(), labelStart(LABEL) - alone, 1f, "$size")
-            val drawn = looks(fab(size, icon = edit.copy(color = red, size = 20)))
-            assertEquals(20f + iconAndSpace.getValue(size) - mapOf(Size.MEDIUM to 28, Size.LARGE to 36).getOrElse(size) { 24 }, labelStart(LABEL) - alone, 1f, "$size: an icon keeps its own size")
-            assertTrue(assertNotNull(drawn.boundsOf(redColor))[2] < labelStart(LABEL), "$size")
+        forEachCase(Size.entries) { size ->
+            given { show(fab(size, icon = null)) }
+
+            val alone = given { labelStart(LABEL) }
+
+            given {
+                show(fab(size))
+                assertEquals(iconAndSpace.getValue(size).toFloat(), labelStart(LABEL) - alone, 1f, "$size")
+            }
+
+            val drawn = whenever { looks(fab(size, icon = edit.copy(color = red, size = 20))) }
+
+            then {
+                assertEquals(20f + iconAndSpace.getValue(size) - mapOf(Size.MEDIUM to 28, Size.LARGE to 36).getOrElse(size) { 24 }, labelStart(LABEL) - alone, 1f, "$size: an icon keeps its own size")
+                assertTrue(assertNotNull(drawn.boundsOf(redColor))[2] < labelStart(LABEL), "$size")
+            }
         }
     }
 
     @Test
     fun itCollapsesToTheIconAndOnlyWhenItHasOne() = tileScreenTest {
-        Size.entries.forEach { size ->
-            show(fab(size))
-            val open = node().fetchSemanticsNode().size.width
-            onNodeWithText(LABEL, useUnmergedTree = true).assertExists()
+        forEachCase(Size.entries) { size ->
+            val open = given {
+                show(fab(size))
+                onNodeWithText(LABEL, useUnmergedTree = true).assertExists()
+                node().fetchSemanticsNode().size.width
+            }
 
-            val collapsed = looks(fab(size, icon = edit.copy(color = red), expanded = false))
-            onAllNodesWithText(LABEL, useUnmergedTree = true).assertCountEquals(0)
-            assertNotNull(collapsed.boundsOf(redColor), "$size")
-            assertTrue(collapsed.width < open / 2, "$size: ${collapsed.width} of $open")
+            case("with an icon") {
+                val collapsed = whenever { looks(fab(size, icon = edit.copy(color = red), expanded = false)) }
 
-            show(fab(size, icon = null, expanded = false))
-            onNodeWithText(LABEL, useUnmergedTree = true).assertExists()
+                then {
+                    onAllNodesWithText(LABEL, useUnmergedTree = true).assertCountEquals(0)
+                    assertNotNull(collapsed.boundsOf(redColor))
+                    assertTrue(collapsed.width < open / 2, "${collapsed.width} of $open")
+                }
+            }
+
+            case("without an icon") {
+                whenever { show(fab(size, icon = null, expanded = false)) }
+
+                then { onNodeWithText(LABEL, useUnmergedTree = true).assertExists() }
+            }
         }
     }
 
     @Test
     fun updateTilesCollapsesAndExpandsIt() = tileScreenTest {
-        show(fab(expanded = true))
+        given {
+            show(fab(expanded = true))
+            update("expanded" to false)
+            onAllNodesWithText(LABEL, useUnmergedTree = true).assertCountEquals(0)
+        }
 
-        update("expanded" to false)
-        onAllNodesWithText(LABEL, useUnmergedTree = true).assertCountEquals(0)
+        whenever { update("expanded" to true) }
 
-        update("expanded" to true)
-        onNodeWithText(LABEL, useUnmergedTree = true).assertExists()
+        then { onNodeWithText(LABEL, useUnmergedTree = true).assertExists() }
     }
 
     @Test
     fun everySizeTakesAShapeAndHasRoundedCornersWithoutOne() = tileScreenTest {
-        Size.entries.forEach { size ->
-            assertEquals(0, looks(fab(size, shape = ShapeSchema.Rectangle, containerColor = red)).cornerOf(redColor), "$size")
-            assertTrue(looks(fab(size, containerColor = red)).cornerOf(redColor) > 0, "$size")
+        forEachCase(Size.entries) { size ->
+            val (rectangle, default) = whenever { listOf(ShapeSchema.Rectangle, null).map { looks(fab(size, shape = it, containerColor = red)).cornerOf(redColor) } }
+
+            then {
+                assertEquals(0, rectangle)
+                assertTrue(default > 0, "$default")
+            }
         }
     }
 
     @Test
     fun theContentColorContrastsWithTheContainerUnlessItIsSet() = tileScreenTest {
-        val primary = ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY)
+        val primary = given { ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY) }
 
-        Size.entries.forEach { size ->
-            assertEquals(themeColor { primaryContainer }, looks(fab(size)).container(), "$size")
-            assertEquals(themeColor { onPrimaryContainer }, label(LABEL).layoutInput.style.color, "$size")
+        forEachCase(Size.entries) { size ->
+            given {
+                assertEquals(themeColor { primaryContainer }, looks(fab(size)).container(), "$size")
+                assertEquals(themeColor { onPrimaryContainer }, label(LABEL).layoutInput.style.color, "$size")
+                assertEquals(themeColor { this.primary }, looks(fab(size, containerColor = primary)).container(), "$size")
+                assertEquals(themeColor { onPrimary }, label(LABEL).layoutInput.style.color, "$size")
+            }
 
-            assertEquals(themeColor { this.primary }, looks(fab(size, containerColor = primary)).container(), "$size")
-            assertEquals(themeColor { onPrimary }, label(LABEL).layoutInput.style.color, "$size")
+            whenever { show(fab(size, containerColor = primary, contentColor = blue)) }
 
-            show(fab(size, containerColor = primary, contentColor = blue))
-            assertEquals(blueColor, label(LABEL).layoutInput.style.color, "$size")
+            then { assertEquals(blueColor, label(LABEL).layoutInput.style.color, "$size") }
         }
     }
 
     @Test
     fun eachStateHasItsOwnElevationInEverySize() = tileScreenTest {
-        Size.entries.forEach { size ->
+        forEachCase(Size.entries) { size ->
             eachInteractionHasItsOwnElevation {
                 fab(size, expanded = false, elevation = FloatingActionButtonElevationSchema(it[Interaction.NONE], it[Interaction.PRESSED], it[Interaction.FOCUSED], it[Interaction.HOVERED]))
             }
-            assertTrue(shadowOf(fab(size, expanded = false)) > 0, "$size: it is raised by default")
+
+            then { assertTrue(shadowOf(fab(size, expanded = false)) > 0, "$size: it is raised by default") }
         }
     }
 
     @Test
     fun aTapFiresOnClick() = tileScreenTest {
-        Size.entries.forEach { size -> aTapFiresOnClickOnce { fab(size, events = it) } }
+        forEachCase(Size.entries) { size ->
+            aTapFiresOnClickOnce { fab(size, events = it) }
+        }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { fab(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { fab(visibility = it) }
+    }
 }

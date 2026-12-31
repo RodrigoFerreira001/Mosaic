@@ -162,10 +162,12 @@ class MosaicPwaPluginTest {
             File(root, "build.gradle.kts").writeText(
                 File(root, "build.gradle.kts").readText().replace("console.log('app')", "console.log('changed')")
             )
-            run(root, "wasmJsBrowserDistribution").build()
         }
 
-        val second = whenever { Regex("mosaic-pwa-' \\+ '(\\w+)'|CACHE_PREFIX \\+ '(\\w+)'").find(File(dist(root), "sw.js").readText())!!.value }
+        val second = whenever {
+            run(root, "wasmJsBrowserDistribution").build()
+            Regex("mosaic-pwa-' \\+ '(\\w+)'|CACHE_PREFIX \\+ '(\\w+)'").find(File(dist(root), "sw.js").readText())!!.value
+        }
 
         then { assertTrue(first != second) }
     }

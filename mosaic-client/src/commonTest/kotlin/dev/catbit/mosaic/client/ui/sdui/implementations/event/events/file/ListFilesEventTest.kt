@@ -23,38 +23,42 @@ class ListFilesEventTest : PlatformUiTest() {
 
     @Test
     fun theFilesDirectlyInsideComeSortedAsPathsFromTheRoot() = eventTest(storage = true) { harness ->
-        harness.save("$dir/c.txt" to "c", "$dir/a.txt" to "a", "$dir/b.txt" to "b", "$dir/sub/inner.txt" to "i")
+        given { harness.save("$dir/c.txt" to "c", "$dir/a.txt" to "a", "$dir/b.txt" to "b", "$dir/sub/inner.txt" to "i") }
 
-        harness.runToEnd(list("/$dir/other/.."), data = "ignored")
+        whenever { harness.runToEnd(list("/$dir/other/.."), data = "ignored") }
 
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to listOf("$dir/a.txt", "$dir/b.txt", "$dir/c.txt")), harness.received)
+        then { assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to listOf("$dir/a.txt", "$dir/b.txt", "$dir/c.txt")), harness.received) }
     }
 
     @Test
     fun anEmptyDirectoryOrASlashListsTheRoot() = eventTest(storage = true) { harness ->
-        harness.save("$dir-b.txt" to "b", "$dir-a.txt" to "a", "$dir/inner.txt" to "i")
+        given { harness.save("$dir-b.txt" to "b", "$dir-a.txt" to "a", "$dir/inner.txt" to "i") }
 
-        listOf("", "/", "..").forEach { harness.runToEnd(list(it)) }
+        whenever { listOf("", "/", "..").forEach { harness.runToEnd(list(it)) } }
 
-        assertEquals<List<Pair<String, Any?>>>(List(3) { "onSuccess" to listOf("$dir-a.txt", "$dir-b.txt") }, harness.received)
+        then { assertEquals<List<Pair<String, Any?>>>(List(3) { "onSuccess" to listOf("$dir-a.txt", "$dir-b.txt") }, harness.received) }
     }
 
     @Test
     fun aDirectoryWithoutFilesOfItsOwnFiresOnlyOnEmptyDirWithoutData() = eventTest(storage = true) { harness ->
-        harness.save("$dir/sub/inner.txt" to "i")
+        given { harness.save("$dir/sub/inner.txt" to "i") }
 
-        harness.runToEnd(list(dir))
-        harness.runToEnd(list("/"))
+        whenever {
+            harness.runToEnd(list(dir))
+            harness.runToEnd(list("/"))
+        }
 
-        assertEquals<List<Pair<String, Any?>>>(List(2) { "onEmptyDir" to null }, harness.received)
+        then { assertEquals<List<Pair<String, Any?>>>(List(2) { "onEmptyDir" to null }, harness.received) }
     }
 
     @Test
     fun aMissingDirectoryFiresOnFailureWithADirNotFoundExceptionAndIsLogged() = eventTest(storage = true) { harness ->
-        harness.runToEnd(list("$dir/none"))
+        whenever { harness.runToEnd(list("$dir/none")) }
 
-        assertIs<DirNotFoundException>(harness.dataOf("onFailure"))
-        assertEquals(listOf("onFailure"), harness.ran)
-        harness.screen.logger.errors.single().let { assertTrue(it.startsWith("ListFilesEventRunner"), it) }
+        then {
+            assertIs<DirNotFoundException>(harness.dataOf("onFailure"))
+            assertEquals(listOf("onFailure"), harness.ran)
+            harness.screen.logger.errors.single().let { assertTrue(it.startsWith("ListFilesEventRunner"), it) }
+        }
     }
 }

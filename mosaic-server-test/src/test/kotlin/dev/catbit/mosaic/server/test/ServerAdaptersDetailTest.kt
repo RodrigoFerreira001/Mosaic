@@ -141,29 +141,28 @@ class ServerAdaptersDetailTest {
 
     @Test
     fun `a lambda route for a host wins over the same route without one, which answers the other hosts`() = coroutineTestCase {
-        val server = whenever {
+        val server = given {
             lambdaServer {
                 route("get", "/who") { TestResponse.json("\"any\"") }
                 route("GET", "/who", host = "cdn.example") { TestResponse.json("\"cdn\"") }
             }
         }
 
-        then {
-            assertEquals("\"cdn\"", server.handle(TestRequest("GET", "/who", emptyMap(), emptyMap(), null, host = "cdn.example")).text())
-            assertEquals("\"any\"", server.handle(TestRequest("GET", "/who", emptyMap(), emptyMap(), null, host = "api.example")).text())
-            assertEquals("\"any\"", server.handle(request("GET", "/who")).text())
+        forEachCase(mapOf("cdn.example" to "\"cdn\"", "api.example" to "\"any\"", null to "\"any\"")) { (host, expected) ->
+            val answer = whenever { server.handle(TestRequest("GET", "/who", emptyMap(), emptyMap(), null, host = host)) }
+
+            then { assertEquals(expected, answer.text()) }
         }
     }
 
     @Test
     fun `the lambda server answers version 1 until a version handler replaces it`() = coroutineTestCase {
-        val default = given { lambdaServer {} }
+        val servers = given { mapOf(lambdaServer {} to 1L, lambdaServer { version { VersionResponse(version = 7) } } to 7L) }
 
-        val custom = whenever { lambdaServer { version { VersionResponse(version = 7) } } }
+        forEachCase(servers) { (server, version) ->
+            val answer = whenever { server.handle(request("GET", "/version")) }
 
-        then {
-            assertEquals(VersionResponse(1), json.decodeFromString(VersionResponse.serializer(), default.handle(request("GET", "/version")).text()))
-            assertEquals(VersionResponse(7), json.decodeFromString(VersionResponse.serializer(), custom.handle(request("GET", "/version")).text()))
+            then { assertEquals(VersionResponse(version), json.decodeFromString(VersionResponse.serializer(), answer.text())) }
         }
     }
 
@@ -176,14 +175,22 @@ class ServerAdaptersDetailTest {
             }
         }
 
-        val noGraph = whenever { lambdaServer { screen("home") { screenOf("home") {} } } }
+        val noGraph = given { lambdaServer { screen("home") { screenOf("home") {} } } }
 
-        then {
-            assertTrue(server.handle(request("POST", "/screens/home")).matched)
-            assertFalse(server.handle(request("DELETE", "/screens/home")).matched)
-            assertFalse(server.handle(request("POST", "/initialGraph")).matched)
-            assertFalse(server.handle(request("POST", "/version")).matched)
-            assertFalse(noGraph.handle(request("GET", "/initialGraph")).matched)
+        val table = given {
+            listOf(
+                Triple(server, request("POST", "/screens/home"), true),
+                Triple(server, request("DELETE", "/screens/home"), false),
+                Triple(server, request("POST", "/initialGraph"), false),
+                Triple(server, request("POST", "/version"), false),
+                Triple(noGraph, request("GET", "/initialGraph"), false)
+            )
+        }
+
+        forEachCase(table) { (server, request, matched) ->
+            val answer = whenever { server.handle(request) }
+
+            then { assertEquals(matched, answer.matched) }
         }
     }
 }

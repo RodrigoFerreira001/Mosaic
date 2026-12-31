@@ -94,11 +94,11 @@ import dev.catbit.mosaic.server.builder.event.builders.time.StartCountdownTimer
 import dev.catbit.mosaic.server.builder.event.builders.time.StartTimeLoop
 import dev.catbit.mosaic.server.builder.event.builders.time.milliseconds
 import dev.catbit.mosaic.server.builder.event.builders.time.seconds
+import dev.catbit.mosaic.test.failureOf
 import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -307,9 +307,9 @@ class MediaAndScreenEventBuildersTest {
             { seconds(delay = 0) } to "delay must be a positive value, was 0",
             { milliseconds(delay = -5) } to "delay must be a positive value, was -5"
         )) { (build, message) ->
-            val result = whenever { assertFailsWith<IllegalArgumentException> { build() }.message }
+            val failure = whenever { failureOf { build() } }
 
-            then { assertEquals(message, result, "the case of: $message") }
+            then { assertEquals(message, assertIs<IllegalArgumentException>(failure).message) }
         }
     }
 

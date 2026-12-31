@@ -4,9 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.ViewModelStore
 import dev.catbit.mosaic.client.test.PlatformUiTest
+import dev.catbit.mosaic.client.test.support.composeTestCase
+import dev.catbit.mosaic.test.coroutineTestCase
+import dev.catbit.mosaic.test.testCase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -19,7 +21,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.coroutines.CoroutineContext
 import kotlin.test.AfterTest
@@ -75,57 +76,72 @@ class ScreenStateHolderTest : PlatformUiTest() {
     private fun Counter.clear() = ViewModelStore().also { it.put("counter", this) }.clear()
 
     @Test
-    fun anEventUpdatesTheStateAndEmitsItsEffect() = runTest {
-        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
-        val holder = Counter()
-        val effect = async(UnconfinedTestDispatcher(testScheduler)) { holder.effects.first() }
+    fun anEventUpdatesTheStateAndEmitsItsEffect() = coroutineTestCase {
+        given { Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler)) }
 
-        holder.onEvent("tap")
+        val holder = given { Counter() }
+        val effect = given { async(UnconfinedTestDispatcher(testScheduler)) { holder.effects.first() } }
 
-        assertEquals(1, holder.uiState.value)
-        assertEquals("handled tap", effect.await())
+        whenever { holder.onEvent("tap") }
+
+        then {
+            assertEquals(1, holder.uiState.value)
+            assertEquals("handled tap", effect.await())
+        }
     }
 
     @Test
-    fun clearingStopsTheHolderAndCancelsItsScope() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-        val holder = Counter()
-        val before = holder.scope
+    fun clearingStopsTheHolderAndCancelsItsScope() = testCase {
+        given { Dispatchers.setMain(UnconfinedTestDispatcher()) }
 
-        holder.clear()
+        val holder = given { Counter() }
+        val before = given { holder.scope }
 
-        assertEquals(listOf("stop"), holder.calls)
-        assertFalse(before.isActive)
-        val after = holder.scope
-        assertNotSame(before, after)
-        assertTrue(after.isActive)
-        assertSame(after, holder.scope)
+        whenever { holder.clear() }
+
+        then {
+            assertEquals(listOf("stop"), holder.calls)
+            assertFalse(before.isActive)
+            val after = holder.scope
+            assertNotSame(before, after)
+            assertTrue(after.isActive)
+            assertSame(after, holder.scope)
+        }
     }
 
     @Test
-    fun aMainDispatcherWithoutImmediateStillGivesAWorkingScope() = runTest {
-        Dispatchers.setMain(NoImmediateMain(StandardTestDispatcher(testScheduler)))
-        val holder = Counter()
-        val effect = async(UnconfinedTestDispatcher(testScheduler)) { holder.effects.first() }
+    fun aMainDispatcherWithoutImmediateStillGivesAWorkingScope() = coroutineTestCase {
+        given { Dispatchers.setMain(NoImmediateMain(StandardTestDispatcher(testScheduler))) }
 
-        holder.onEvent("tap")
+        val holder = given { Counter() }
+        val effect = given { async(UnconfinedTestDispatcher(testScheduler)) { holder.effects.first() } }
 
-        assertTrue(holder.scope.isActive)
-        assertEquals("handled tap", effect.await())
+        whenever { holder.onEvent("tap") }
+
+        then {
+            assertTrue(holder.scope.isActive)
+            assertEquals("handled tap", effect.await())
+        }
     }
 
     @Test
-    fun theFirstDisplayHappensOnceAndEveryDisplayEndsInAPause() = runComposeUiTest {
-        val holder = Counter()
+    fun theFirstDisplayHappensOnceAndEveryDisplayEndsInAPause() = composeTestCase {
+        val holder = given { Counter() }
+
         var shown by mutableStateOf(true)
-        setContent { if (shown) holder.bindScreenLifecycle() }
-        waitForIdle()
 
-        shown = false
-        waitForIdle()
-        shown = true
-        waitForIdle()
+        given {
+            setContent { if (shown) holder.bindScreenLifecycle() }
+            waitForIdle()
+        }
 
-        assertEquals(listOf("first display", "display", "pause", "display"), holder.calls)
+        whenever {
+            shown = false
+            waitForIdle()
+            shown = true
+            waitForIdle()
+        }
+
+        then { assertEquals(listOf("first display", "display", "pause", "display"), holder.calls) }
     }
 }

@@ -7,11 +7,13 @@ import dev.catbit.mosaic.client.test.support.outcomes
 import dev.catbit.mosaic.client.test.support.TransferServer
 import dev.catbit.mosaic.client.test.support.transferServer
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.test.TestCase
 import kotlinx.collections.immutable.toPersistentList
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.TestScope
 
 /** A listener for every trigger a download fires, each named after its trigger. */
 fun downloadListeners() = (
@@ -26,7 +28,7 @@ fun downloadListeners() = (
 ).toPersistentList()
 
 /** An [eventTest] over the real storage whose downloads and uploads reach a [TransferServer]. */
-fun transferTest(additionalModule: Module = module { }, block: suspend (EventHarness, TransferServer) -> Unit) = run {
+fun transferTest(additionalModule: Module = module { }, block: suspend TestCase<TestScope>.(EventHarness, TransferServer) -> Unit) = run {
     val server = transferServer()
     eventTest(storage = true, additionalModule = module { includes(server.module, additionalModule) }) { harness ->
         try {

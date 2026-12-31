@@ -10,6 +10,9 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
 import kotlinx.collections.immutable.toPersistentList
+import dev.catbit.mosaic.client.test.support.EventHarness
+import dev.catbit.mosaic.test.TestCase
+import kotlinx.coroutines.test.TestScope
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -19,33 +22,42 @@ class CheckIfHasInternetConnectionEventTest : PlatformUiTest() {
         "check", EventTriggers.onClick(), (listOf(listener("onStart", EventTriggers.onStart())) + outcomes()).toPersistentList()
     )
 
-    private fun withServer(answer: HttpStatusCode?, block: suspend (FakeServer, List<String>, List<Pair<String, Any?>>) -> Unit) = run {
+    private fun withServer(answer: HttpStatusCode?, block: suspend TestCase<TestScope>.(FakeServer, EventHarness) -> Unit) = run {
         val server = FakeServer().apply {
             this.answer = { if (answer == null) error("offline") else respond("", answer) }
         }
-        eventTest(storage = true, additionalModule = server.module) { harness ->
-            harness.runToEnd(check, data = "ignored")
-            block(server, harness.ran, harness.received)
+        eventTest(storage = true, additionalModule = server.module) { harness -> block(server, harness) }
+    }
+
+    @Test
+    fun aSuccessfulAnswerFromTheVersionEndpointIsAConnection() = withServer(HttpStatusCode.OK) { server, harness ->
+        whenever { harness.runToEnd(check, data = "ignored") }
+
+        then {
+            assertEquals(listOf("http://localhost/version"), server.requests.map { it.url.toString() })
+            assertEquals(listOf("onStart", "onSuccess"), harness.ran)
+            assertEquals(listOf<Any?>(null, null), harness.received.map { it.second })
         }
     }
 
     @Test
-    fun aSuccessfulAnswerFromTheVersionEndpointIsAConnection() = withServer(HttpStatusCode.OK) { server, ran, received ->
-        assertEquals(listOf("http://localhost/version"), server.requests.map { it.url.toString() })
-        assertEquals(listOf("onStart", "onSuccess"), ran)
-        assertEquals(listOf<Any?>(null, null), received.map { it.second })
+    fun anErrorStatusIsNoConnection() = withServer(HttpStatusCode.ServiceUnavailable) { server, harness ->
+        whenever { harness.runToEnd(check, data = "ignored") }
+
+        then {
+            assertEquals(listOf("http://localhost/version"), server.requests.map { it.url.toString() })
+            assertEquals(listOf("onStart", "onFailure"), harness.ran)
+            assertEquals(listOf<Any?>(null, null), harness.received.map { it.second })
+        }
     }
 
     @Test
-    fun anErrorStatusIsNoConnection() = withServer(HttpStatusCode.ServiceUnavailable) { server, ran, received ->
-        assertEquals(listOf("http://localhost/version"), server.requests.map { it.url.toString() })
-        assertEquals(listOf("onStart", "onFailure"), ran)
-        assertEquals(listOf<Any?>(null, null), received.map { it.second })
-    }
+    fun aRequestThatFailsIsNoConnection() = withServer(null) { server, harness ->
+        whenever { harness.runToEnd(check, data = "ignored") }
 
-    @Test
-    fun aRequestThatFailsIsNoConnection() = withServer(null) { server, ran, _ ->
-        assertEquals(1, server.requests.size)
-        assertEquals(listOf("onStart", "onFailure"), ran)
+        then {
+            assertEquals(1, server.requests.size)
+            assertEquals(listOf("onStart", "onFailure"), harness.ran)
+        }
     }
 }

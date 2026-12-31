@@ -36,86 +36,110 @@ class DisplaySnackbarEventTest : PlatformUiTest() {
 
     @Test
     fun theSnackbarIsBroadcastWithItsMessageActionAndAppearanceAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        val heard = listen(harness)
-        val appearance = SnackbarAppearanceSchema(containerColor = ColorSchema.Hex("#FF0000"))
+        val heard = given { listen(harness) }
+        val appearance = given { SnackbarAppearanceSchema(containerColor = ColorSchema.Hex("#FF0000")) }
 
-        harness.run(display(message = "Deleted", actionLabel = "Undo", appearance = appearance), data = "ignored")
+        whenever { harness.run(display(message = "Deleted", actionLabel = "Undo", appearance = appearance), data = "ignored") }
 
-        val snackbar = assertIs<ScreenTileScreenTilesBroadcastData.DisplaySnackbar>(heard.single())
-        assertEquals("Deleted", snackbar.message)
-        assertEquals("Undo", snackbar.actionLabel)
-        assertEquals(appearance, snackbar.appearance)
-        assertEquals(SnackbarDuration.Short, snackbar.duration)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            val snackbar = assertIs<ScreenTileScreenTilesBroadcastData.DisplaySnackbar>(heard.single())
+            assertEquals("Deleted", snackbar.message)
+            assertEquals("Undo", snackbar.actionLabel)
+            assertEquals(appearance, snackbar.appearance)
+            assertEquals(SnackbarDuration.Short, snackbar.duration)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun eachDurationMapsOntoMaterials() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(*DisplaySnackbarEventSchema.SnackbarDuration.entries.map { display(duration = it) }.toTypedArray())
+        whenever { harness.run(*DisplaySnackbarEventSchema.SnackbarDuration.entries.map { display(duration = it) }.toTypedArray()) }
 
-        assertEquals(
-            listOf(SnackbarDuration.Short, SnackbarDuration.Long, SnackbarDuration.Indefinite),
-            heard.map { (it as ScreenTileScreenTilesBroadcastData.DisplaySnackbar).duration }
-        )
+        then {
+            assertEquals(
+                listOf(SnackbarDuration.Short, SnackbarDuration.Long, SnackbarDuration.Indefinite),
+                heard.map { (it as ScreenTileScreenTilesBroadcastData.DisplaySnackbar).duration }
+            )
+        }
     }
 
     @Test
     fun theDefaultsAreAShortSnackbarWithNoActionAndNoAppearance() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(DisplaySnackbarEventSchema("snackbar", EventTriggers.onClick(), null, "Saved"))
+        whenever { harness.run(DisplaySnackbarEventSchema("snackbar", EventTriggers.onClick(), null, "Saved")) }
 
-        val snackbar = assertIs<ScreenTileScreenTilesBroadcastData.DisplaySnackbar>(heard.single())
-        assertEquals(SnackbarDuration.Short, snackbar.duration)
-        assertEquals(null, snackbar.actionLabel)
-        assertEquals(null, snackbar.appearance)
+        then {
+            val snackbar = assertIs<ScreenTileScreenTilesBroadcastData.DisplaySnackbar>(heard.single())
+            assertEquals(SnackbarDuration.Short, snackbar.duration)
+            assertEquals(null, snackbar.actionLabel)
+            assertEquals(null, snackbar.appearance)
+        }
     }
 
     @Test
     fun pressingTheActionFiresOnSnackbarAction() = shownScreenTest { harness ->
-        runShown(harness, display(actionLabel = "Undo", duration = DisplaySnackbarEventSchema.SnackbarDuration.Indefinite))
-        onNodeWithText("Saved").assertExists()
+        given {
+            runShown(harness, display(actionLabel = "Undo", duration = DisplaySnackbarEventSchema.SnackbarDuration.Indefinite))
+            onNodeWithText("Saved").assertExists()
+        }
 
-        onNodeWithText("Undo").performClick()
-        waitForIdle()
+        whenever {
+            onNodeWithText("Undo").performClick()
+            waitForIdle()
+        }
 
-        onNodeWithText("Saved").assertDoesNotExist()
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null, "onAction" to null), harness.received)
+        then {
+            onNodeWithText("Saved").assertDoesNotExist()
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null, "onAction" to null), harness.received)
+        }
     }
 
     @Test
     fun aShortSnackbarGoesAwayOnItsOwnAndFiresOnSnackbarDismissed() = shownScreenTest { harness ->
-        runShown(harness, display())
-        onNodeWithText("Saved").assertExists()
-        assertEquals(listOf("onSuccess"), harness.ran)
+        given {
+            runShown(harness, display())
+            onNodeWithText("Saved").assertExists()
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
 
-        mainClock.advanceTimeBy(10_000)
-        waitForIdle()
+        whenever {
+            mainClock.advanceTimeBy(10_000)
+            waitForIdle()
+        }
 
-        onNodeWithText("Saved").assertDoesNotExist()
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null, "onDismissed" to null), harness.received)
+        then {
+            onNodeWithText("Saved").assertDoesNotExist()
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null, "onDismissed" to null), harness.received)
+        }
     }
 
     @Test
     fun dismissingTheSnackbarFiresOnSnackbarDismissed() = shownScreenTest { harness ->
-        runShown(harness, display(actionLabel = "Undo", duration = DisplaySnackbarEventSchema.SnackbarDuration.Indefinite))
+        given { runShown(harness, display(actionLabel = "Undo", duration = DisplaySnackbarEventSchema.SnackbarDuration.Indefinite)) }
 
-        runShown(harness, dismiss)
+        whenever { runShown(harness, dismiss) }
 
-        onNodeWithText("Saved").assertDoesNotExist()
-        assertEquals(listOf("onSuccess", "onDismissed"), harness.ran)
+        then {
+            onNodeWithText("Saved").assertDoesNotExist()
+            assertEquals(listOf("onSuccess", "onDismissed"), harness.ran)
+        }
     }
 
     @Test
     fun anIndefiniteSnackbarStaysUntilItIsDismissed() = shownScreenTest { harness ->
-        runShown(harness, display(duration = DisplaySnackbarEventSchema.SnackbarDuration.Indefinite))
+        given { runShown(harness, display(duration = DisplaySnackbarEventSchema.SnackbarDuration.Indefinite)) }
 
-        mainClock.advanceTimeBy(60_000)
-        waitForIdle()
+        whenever {
+            mainClock.advanceTimeBy(60_000)
+            waitForIdle()
+        }
 
-        onNodeWithText("Saved").assertExists()
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            onNodeWithText("Saved").assertExists()
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 }

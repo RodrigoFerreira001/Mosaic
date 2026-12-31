@@ -48,98 +48,129 @@ class UploadFileEventTest : PlatformUiTest() {
 
     @Test
     fun theIncomingFileIsSentWithTheMethodHeadersContentTypeAndTimeout() = transferTest { harness, server ->
-        server.respond(status = 201, contentType = "application/json; charset=utf-8", body = """{"id":7}""".encodeToByteArray())
+        given { server.respond(status = 201, contentType = "application/json; charset=utf-8", body = """{"id":7}""".encodeToByteArray()) }
 
-        harness.runToEnd(
-            upload(method = HttpMethod.PUT, headers = mapOf("X-Call" to "1"), contentType = "text/plain", timeouts = TimeoutsSchema(requestTimeoutMillis = 7_000)),
-            data = harness.file()
-        )
+        val sent = whenever {
+            harness.runToEnd(
+                upload(method = HttpMethod.PUT, headers = mapOf("X-Call" to "1"), contentType = "text/plain", timeouts = TimeoutsSchema(requestTimeoutMillis = 7_000)),
+                data = harness.file()
+            )
+            server.transfers.single()
+        }
 
-        val sent = server.transfers.single()
-        assertEquals(listOf("PUT", url, "hello", "1", "text/plain"), listOf(sent.method, sent.url, sent.body, sent.headers["X-Call"], sent.headers["Content-Type"]))
-        assertEquals(7_000, sent.timeoutMillis)
-        assertEquals(listOf("onStart", "onSuccess"), harness.ranWithoutProgress())
-        assertEquals<Any?>(mapOf("id" to 7), harness.dataOf("onSuccess"))
-        assertEquals(null, harness.dataOf("onStart"))
-        harness.assertProgressReachesTheEnd("onUploadProgress")
+        then {
+            assertEquals(listOf("PUT", url, "hello", "1", "text/plain"), listOf(sent.method, sent.url, sent.body, sent.headers["X-Call"], sent.headers["Content-Type"]))
+            assertEquals(7_000, sent.timeoutMillis)
+            assertEquals(listOf("onStart", "onSuccess"), harness.ranWithoutProgress())
+            assertEquals<Any?>(mapOf("id" to 7), harness.dataOf("onSuccess"))
+            assertEquals(null, harness.dataOf("onStart"))
+            harness.assertProgressReachesTheEnd("onUploadProgress")
+        }
     }
 
     @Test
     fun aResponseThatIsNotJsonComesAsBytesAndBrokenJsonAsNull() = transferTest { harness, server ->
-        val file = harness.file()
+        val file = given { harness.file() }
 
-        server.respond(contentType = "text/plain", body = "ok".encodeToByteArray())
-        harness.runToEnd(upload(), data = file)
-        server.respond(contentType = "application/json", body = "{broken".encodeToByteArray())
-        harness.runToEnd(upload(), data = file)
+        whenever {
+            server.respond(contentType = "text/plain", body = "ok".encodeToByteArray())
+            harness.runToEnd(upload(), data = file)
+            server.respond(contentType = "application/json", body = "{broken".encodeToByteArray())
+            harness.runToEnd(upload(), data = file)
+        }
 
-        val (bytes, broken) = harness.received.filter { it.first == "onSuccess" }.map { it.second }
-        assertContentEquals("ok".encodeToByteArray(), assertIs<ByteArray>(bytes))
-        assertEquals(null, broken)
+        then {
+            val (bytes, broken) = harness.received.filter { it.first == "onSuccess" }.map { it.second }
+            assertContentEquals("ok".encodeToByteArray(), assertIs<ByteArray>(bytes))
+            assertEquals(null, broken)
+        }
     }
 
     @Test
     fun aListenerForTheExactStatusReplacesOnSuccessOrOnFailure() = transferTest { harness, server ->
-        val statuses = arrayOf<EventSchema>(listener("on201", EventTriggers.onNetworkResponse(201)), listener("on413", EventTriggers.onNetworkFailure(413)))
-        val file = harness.file()
-
-        listOf(201, 413, 200, 500).forEach {
-            server.respond(status = it, contentType = "application/json", body = "$it".encodeToByteArray())
-            harness.runToEnd(upload(*statuses), data = file)
+        val statuses = given {
+            arrayOf<EventSchema>(listener("on201", EventTriggers.onNetworkResponse(201)), listener("on413", EventTriggers.onNetworkFailure(413)))
         }
 
-        assertEquals<List<Pair<String, Any?>>>(
-            listOf("on201" to 201, "on413" to 413, "onSuccess" to 200, "onFailure" to 500),
-            harness.received.filter { it.first != "onStart" && it.first != "onUploadProgress" }
-        )
+        val file = given { harness.file() }
+
+        whenever {
+            listOf(201, 413, 200, 500).forEach {
+                server.respond(status = it, contentType = "application/json", body = "$it".encodeToByteArray())
+                harness.runToEnd(upload(*statuses), data = file)
+            }
+        }
+
+        then {
+            assertEquals<List<Pair<String, Any?>>>(
+                listOf("on201" to 201, "on413" to 413, "onSuccess" to 200, "onFailure" to 500),
+                harness.received.filter { it.first != "onStart" && it.first != "onUploadProgress" }
+            )
+        }
     }
 
     @Test
     fun incomingDataThatIsNotAFileFiresOnlyOnFailureWithoutDataAndSendsNothing() = transferTest { harness, server ->
-        harness.runToEnd(upload(), data = "path/a.txt")
-        harness.runToEnd(upload())
+        whenever {
+            harness.runToEnd(upload(), data = "path/a.txt")
+            harness.runToEnd(upload())
+        }
 
-        assertEquals<List<Pair<String, Any?>>>(List(2) { "onFailure" to null }, harness.received)
-        assertEquals(emptyList(), server.transfers)
-        assertEquals(2, harness.screen.logger.errors.size)
-        harness.screen.logger.errors.forEach { assertTrue(it.startsWith("UploadFileEventRunner"), it) }
+        then {
+            assertEquals<List<Pair<String, Any?>>>(List(2) { "onFailure" to null }, harness.received)
+            assertEquals(emptyList(), server.transfers)
+            assertEquals(2, harness.screen.logger.errors.size)
+            harness.screen.logger.errors.forEach { assertTrue(it.startsWith("UploadFileEventRunner"), it) }
+        }
     }
 
     @Test
     fun withoutAnyUrlOrWithGetItFailsWithoutARequestAndIsLogged() = transferTest { harness, server ->
-        val file = harness.file()
+        val file = given { harness.file() }
 
-        harness.runToEnd(upload(url = null), data = file)
-        harness.runToEnd(upload(method = HttpMethod.GET), data = file)
+        whenever {
+            harness.runToEnd(upload(url = null), data = file)
+            harness.runToEnd(upload(method = HttpMethod.GET), data = file)
+        }
 
-        assertEquals(listOf("onStart", "onFailure", "onStart", "onFailure"), harness.ran)
-        assertIs<MissingRequestUrlException>(harness.received[1].second)
-        assertIs<GetRequestWithBodyException>(harness.received[3].second)
-        assertEquals(emptyList(), server.transfers)
-        assertEquals(2, harness.screen.logger.errors.size)
+        then {
+            assertEquals(listOf("onStart", "onFailure", "onStart", "onFailure"), harness.ran)
+            assertIs<MissingRequestUrlException>(harness.received[1].second)
+            assertIs<GetRequestWithBodyException>(harness.received[3].second)
+            assertEquals(emptyList(), server.transfers)
+            assertEquals(2, harness.screen.logger.errors.size)
+        }
     }
 
     @Test
     fun withoutAUrlTheStagedOneIsUsedWithTheOtherStagedValuesAndAllAreCleared() = transferTest { harness, server ->
-        val staged = harness.screen.koin.get<NetworkParametersHolder>()
-        staged.setUrl("http://files.test/staged")
-        staged.setHeaders(mapOf("X-Staged" to "1"))
-        staged.setQueryParameters(mapOf("page" to 2, "none" to null))
+        val staged = given { harness.screen.koin.get<NetworkParametersHolder>() }
 
-        harness.runToEnd(upload(url = null), data = harness.file())
+        given {
+            staged.setUrl("http://files.test/staged")
+            staged.setHeaders(mapOf("X-Staged" to "1"))
+            staged.setQueryParameters(mapOf("page" to 2, "none" to null))
+        }
 
-        val sent = server.transfers.single()
-        assertEquals("http://files.test/staged?page=2" to "1", sent.url to sent.headers["X-Staged"])
-        assertEquals(NetworkParametersHolder.NetworkParameters(null, null, null, null), staged.peek())
+        val sent = whenever {
+            harness.runToEnd(upload(url = null), data = harness.file())
+            server.transfers.single()
+        }
+
+        then {
+            assertEquals("http://files.test/staged?page=2" to "1", sent.url to sent.headers["X-Staged"])
+            assertEquals(NetworkParametersHolder.NetworkParameters(null, null, null, null), staged.peek())
+        }
     }
 
     @Test
     fun cancellingTheEventDuringTheUploadFiresNothingElse() = transferTest { harness, server ->
-        val file = harness.file()
-        server.hold()
+        val file = given { harness.file() }
 
-        harness.cancelDuring(upload(), data = file) { server.awaitTransfer() }
+        given { server.hold() }
 
-        assertEquals(listOf("onStart"), harness.ranWithoutProgress())
+        whenever { harness.cancelDuring(upload(), data = file) { server.awaitTransfer() } }
+
+        then { assertEquals(listOf("onStart"), harness.ranWithoutProgress()) }
     }
 }

@@ -12,6 +12,7 @@ import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.checkbox
 import dev.catbit.mosaic.client.test.support.container
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.themeColor
 import dev.catbit.mosaic.client.test.support.tileScreenTest
@@ -26,7 +27,6 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class ModalNavigationDrawerTileTest : PlatformUiTest() {
@@ -45,10 +45,14 @@ class ModalNavigationDrawerTileTest : PlatformUiTest() {
     )
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { drawer().copy(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { drawer().copy(visibility = it) }
+    }
 
     @Test
-    fun bothSidesAreColumnsOfLiveTiles() = tileScreenTest { bothSidesAreColumnsOfLiveTiles { inside, content -> drawer(inside, content) } }
+    fun bothSidesAreColumnsOfLiveTiles() = tileScreenTest {
+        bothSidesAreColumnsOfLiveTiles { inside, content -> drawer(inside, content) }
+    }
 
     @Test
     fun theSheetLooksAsAsked() = tileScreenTest {
@@ -57,8 +61,9 @@ class ModalNavigationDrawerTileTest : PlatformUiTest() {
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsShown() = tileScreenTest {
-        show(decodeTile("""{"type":"ModalNavigationDrawer",$REQUIRED,"drawerContent":[],"content":[]}"""))
-        node().assertExists()
+        whenever { show(decodeTile("""{"type":"ModalNavigationDrawer",$REQUIRED,"drawerContent":[],"content":[]}""")) }
+
+        then { node().assertExists() }
     }
 
     private fun openedIn(tile: TileSchema?) = (tile as ModalNavigationDrawerTileSchema).opened
@@ -74,13 +79,19 @@ class ModalNavigationDrawerTileTest : PlatformUiTest() {
     }
 
     @Test
-    fun anEventCanReopenIt() = tileScreenTest { anEventCanReopenTheDrawer(::openedIn) { drawer(events = it) } }
+    fun anEventCanReopenIt() = tileScreenTest {
+        anEventCanReopenTheDrawer(::openedIn) { drawer(events = it) }
+    }
 
     @Test
-    fun itSettlesWithoutAStepBack() = tileScreenTest { theDrawerSettlesWithoutAStepBack { drawer(events = drawerListeners, opened = it) } }
+    fun itSettlesWithoutAStepBack() = tileScreenTest {
+        theDrawerSettlesWithoutAStepBack { drawer(events = drawerListeners, opened = it) }
+    }
 
     @Test
-    fun escapeAndDismissCloseItWithoutGestures() = tileScreenTest { escapeAndDismissCloseItWithoutGestures { drawer(events = drawerListeners, gestures = false) } }
+    fun escapeAndDismissCloseItWithoutGestures() = tileScreenTest {
+        escapeAndDismissCloseItWithoutGestures { drawer(events = drawerListeners, gestures = false) }
+    }
 
     private suspend fun TileScreen.tapTheScrim(gestures: Boolean?) {
         show(drawer(events = drawerListeners, gestures = gestures))
@@ -90,26 +101,30 @@ class ModalNavigationDrawerTileTest : PlatformUiTest() {
 
     @Test
     fun aTapOnTheScrimClosesItUnlessTheGesturesAreOff() = tileScreenTest {
-        listOf(null, true).forEach {
-            tapTheScrim(it)
-            assertFalse(isInView("inside"), "gesturesEnabled = $it")
-            assertEquals(listOf("close"), harness.ran)
+        forEachCase(mapOf(null to listOf("close"), true to listOf("close"), false to emptyList())) { (gestures, told) ->
+            whenever { tapTheScrim(gestures) }
+
+            then {
+                assertEquals(told.isEmpty(), isInView("inside"))
+                assertEquals(told, harness.ran)
+            }
         }
-        tapTheScrim(false)
-        assertTrue(isInView("inside"))
-        assertEquals(emptyList(), harness.ran)
     }
 
     @Test
     fun itSlidesOverTheContentUnderAScrim() = tileScreenTest {
-        show(drawer(opened = false))
-        val still = place("main")
-        val plain = pixels().at(590, 290)
-        show(drawer())
-        assertEquals(still, place("main"))
+        given { show(drawer(opened = false)) }
 
-        assertFalse(plain == looks(drawer()).at(590, 290), "the default scrim")
-        assertEquals(redColor, looks(drawer().copy(scrimColor = ColorSchema.Hex("#FF0000"))).at(590, 290))
-        assertEquals(plain, looks(drawer(opened = false).copy(scrimColor = ColorSchema.Hex("#FF0000"))).at(590, 290))
+        val still = given { place("main") }
+        val plain = given { pixels().at(590, 290) }
+
+        whenever { show(drawer()) }
+
+        then {
+            assertEquals(still, place("main"))
+            assertFalse(plain == looks(drawer()).at(590, 290), "the default scrim")
+            assertEquals(redColor, looks(drawer().copy(scrimColor = ColorSchema.Hex("#FF0000"))).at(590, 290))
+            assertEquals(plain, looks(drawer(opened = false).copy(scrimColor = ColorSchema.Hex("#FF0000"))).at(590, 290))
+        }
     }
 }

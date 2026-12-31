@@ -50,10 +50,10 @@ class SearchBarTileSchemaSerializationTest {
     @Test
     fun anUntouchedSearchBarEncodesNoneOfTheNewKeys() = testCase {
         forEachCase(listOf("shape", "containerColor", "contentColor", "tonalElevation", "shadowElevation", "border", "suggestions", "expanded")
-            ) { case ->
-            val result = whenever { enc(bar(false)).contains("\"$case\"") }
+            ) { key ->
+            val result = whenever { enc(bar(false)).contains("\"$key\"") }
 
-            then { assertFalse(result, case) }
+            then { assertFalse(result, key) }
         }
     }
 

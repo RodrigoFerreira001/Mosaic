@@ -7,6 +7,7 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.InMemo
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationSnapshot
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationSnapshotCodec
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.StartupNavigation
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -36,77 +37,101 @@ class StartupNavigationTest {
         StartupNavigation.choose(link, stored, screens, store, logger)
 
     @Test
-    fun `nothing stored and no link starts at the start entry`() {
-        assertNull(choose(null, null))
+    fun `nothing stored and no link starts at the start entry`() = testCase {
+        val result = whenever { choose(null, null) }
+
+        then { assertNull(result) }
     }
 
     @Test
-    fun `no link restores the stored tree`() {
-        val stored = tree(entry("home"), entry("detail", 3))
-        assertEquals(stored, choose(null, encoded(stored)))
+    fun `no link restores the stored tree`() = testCase {
+        val stored = whenever { tree(entry("home"), entry("detail", 3)) }
+
+        then { assertEquals(stored, choose(null, encoded(stored))) }
     }
 
     @Test
-    fun `a link without stored state opens the link`() {
-        val link = tree(entry("home"), entry("detail", 1))
-        assertEquals(link, choose(link, null))
+    fun `a link without stored state opens the link`() = testCase {
+        val link = whenever { tree(entry("home"), entry("detail", 1)) }
+
+        then { assertEquals(link, choose(link, null)) }
     }
 
     @Test
-    fun `a link that resolves to the stored location restores the deeper stored tree`() {
-        val link = tree(entry("home"), entry("detail", 1, "x"))
-        val stored = tree(entry("home"), entry("detail", 1), entry("about"))
-        assertEquals(stored, choose(link, encoded(stored)))
+    fun `a link that resolves to the stored location restores the deeper stored tree`() = testCase {
+        val link = given { tree(entry("home"), entry("detail", 1, "x")) }
+
+        val stored = whenever { tree(entry("home"), entry("detail", 1), entry("about")) }
+
+        then { assertEquals(stored, choose(link, encoded(stored))) }
     }
 
     @Test
-    fun `a link to the screen on top of the stored tree restores the stored path to it`() {
-        val link = tree(entry("home"), entry("detail", 1))
-        val stored = tree(entry("about"), entry("detail", 1, "kept"))
-        assertEquals(stored, choose(link, encoded(stored)))
+    fun `a link to the screen on top of the stored tree restores the stored path to it`() = testCase {
+        val link = given { tree(entry("home"), entry("detail", 1)) }
+
+        val stored = whenever { tree(entry("about"), entry("detail", 1, "kept")) }
+
+        then { assertEquals(stored, choose(link, encoded(stored))) }
     }
 
     @Test
-    fun `a different link wins over the stored tree`() {
-        val link = tree(entry("home"), entry("detail", 1))
-        val stored = tree(entry("home"), entry("about"))
-        assertEquals(link, choose(link, encoded(stored)))
+    fun `a different link wins over the stored tree`() = testCase {
+        val link = given { tree(entry("home"), entry("detail", 1)) }
+
+        val stored = whenever { tree(entry("home"), entry("about")) }
+
+        then { assertEquals(link, choose(link, encoded(stored))) }
     }
 
     @Test
-    fun `the same screen with other arguments is a different location`() {
-        val link = tree(entry("home"), entry("detail", 1))
-        val stored = tree(entry("home"), entry("detail", 2))
-        assertEquals(link, choose(link, encoded(stored)))
+    fun `the same screen with other arguments is a different location`() = testCase {
+        val link = given { tree(entry("home"), entry("detail", 1)) }
+
+        val stored = whenever { tree(entry("home"), entry("detail", 2)) }
+
+        then { assertEquals(link, choose(link, encoded(stored))) }
     }
 
     @Test
-    fun `unreadable stored state is discarded and logged`() {
-        store.write("not json")
-        assertNull(choose(null, "not json"))
-        assertNull(store.read())
-        assertTrue(logger.messages.any { "cannot be read" in it })
+    fun `unreadable stored state is discarded and logged`() = testCase {
+        whenever { store.write("not json") }
+
+        then {
+            assertNull(choose(null, "not json"))
+            assertNull(store.read())
+            assertTrue(logger.messages.any { "cannot be read" in it })
+        }
     }
 
     @Test
-    fun `one unknown stored entry is dropped and the others are kept`() {
-        val stored = tree(entry("home"), entry("removed"), entry("detail", 3))
-        val result = choose(null, encoded(stored))
-        assertEquals(listOf("home", "detail"), result!!.root.map { it.screenId })
-        assertTrue(logger.messages.any { "dropped 1" in it })
+    fun `one unknown stored entry is dropped and the others are kept`() = testCase {
+        val stored = given { tree(entry("home"), entry("removed"), entry("detail", 3)) }
+
+        val result = whenever { choose(null, encoded(stored)) }
+
+        then {
+            assertEquals(listOf("home", "detail"), result!!.root.map { it.screenId })
+            assertTrue(logger.messages.any { "dropped 1" in it })
+        }
     }
 
     @Test
-    fun `a stored tree with no known screen is discarded`() {
-        val stored = tree(entry("removed"))
-        store.write(encoded(stored))
-        assertNull(choose(null, encoded(stored)))
-        assertNull(store.read())
+    fun `a stored tree with no known screen is discarded`() = testCase {
+        val stored = given { tree(entry("removed")) }
+
+        whenever { store.write(encoded(stored)) }
+
+        then {
+            assertNull(choose(null, encoded(stored)))
+            assertNull(store.read())
+        }
     }
 
     @Test
-    fun `an unresolved link falls back to the stored tree`() {
-        val stored = tree(entry("home"), entry("about"))
-        assertEquals(stored, choose(null, encoded(stored)))
+    fun `an unresolved link falls back to the stored tree`() = testCase {
+        val stored = whenever { tree(entry("home"), entry("about")) }
+
+        then { assertEquals(stored, choose(null, encoded(stored))) }
     }
 }

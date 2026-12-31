@@ -97,13 +97,11 @@ class MosaicPwaGeneratorEdgeCasesTest {
     fun aLargeIconIsScaledDownToEveryInstalledSize() = testCase {
         val distribution = given { distribution() }
 
-        given { MosaicPwaGenerator.generate(distribution, icon(2048), options) }
+        whenever { MosaicPwaGenerator.generate(distribution, icon(2048), options) }
 
-        forEachCase(mapOf("icon-192.png" to 192, "icon-512.png" to 512, "apple-touch-icon.png" to 180, "icon-maskable-512.png" to 512)
-            ) { (name, size) ->
-            val image = whenever { ImageIO.read(File(distribution, "pwa/$name")) }
-
-            then {
+        then {
+            mapOf("icon-192.png" to 192, "icon-512.png" to 512, "apple-touch-icon.png" to 180, "icon-maskable-512.png" to 512).forEach { (name, size) ->
+                val image = ImageIO.read(File(distribution, "pwa/$name"))
                 assertEquals(size to size, image.width to image.height, name)
                 assertEquals(Color.RED.rgb, image.getRGB(size / 2, size / 2), name)
             }
@@ -114,9 +112,10 @@ class MosaicPwaGeneratorEdgeCasesTest {
     fun aThreeDigitColorIsExpandedAndPaintsTheMaskableMargin() = testCase {
         val distribution = given { distribution() }
 
-        given { MosaicPwaGenerator.generate(distribution, icon(512), options.copy(backgroundColor = "#0f0")) }
-
-        val maskable = whenever { ImageIO.read(File(distribution, "pwa/icon-maskable-512.png")) }
+        val maskable = whenever {
+            MosaicPwaGenerator.generate(distribution, icon(512), options.copy(backgroundColor = "#0f0"))
+            ImageIO.read(File(distribution, "pwa/icon-maskable-512.png"))
+        }
 
         then {
             assertEquals(Color.GREEN.rgb, maskable.getRGB(2, 2))
@@ -191,9 +190,10 @@ class MosaicPwaGeneratorEdgeCasesTest {
     fun theHeadInjectionEscapesHtmlInTheAttributes() = testCase {
         val distribution = given { distribution() }
 
-        given { MosaicPwaGenerator.generate(distribution, icon(512), options.copy(shortName = "<A & \"B\">")) }
-
-        val index = whenever { File(distribution, "index.html").readText() }
+        val index = whenever {
+            MosaicPwaGenerator.generate(distribution, icon(512), options.copy(shortName = "<A & \"B\">"))
+            File(distribution, "index.html").readText()
+        }
 
         then { assertTrue(index.contains("<meta name=\"apple-mobile-web-app-title\" content=\"&lt;A &amp; &quot;B&quot;&gt;\">")) }
     }
@@ -212,24 +212,16 @@ class MosaicPwaGeneratorEdgeCasesTest {
 
     @Test
     fun aMarkerWithoutItsPairIsNotTreatedAsAPreviousInjection() = testCase {
-        val onlyStart = given { distribution("<html><head>${MosaicPwaGenerator.INJECTION_START}</head></html>") }
-
-        val endBeforeStart = given {
-            distribution(
-                "<html><head>${MosaicPwaGenerator.INJECTION_END}${MosaicPwaGenerator.INJECTION_START}</head></html>"
-            )
+        val table = given {
+            listOf(MosaicPwaGenerator.INJECTION_START, "${MosaicPwaGenerator.INJECTION_END}${MosaicPwaGenerator.INJECTION_START}")
         }
 
-        given {
-            MosaicPwaGenerator.generate(onlyStart, icon(512), options)
-            MosaicPwaGenerator.generate(endBeforeStart, icon(512), options)
-        }
+        forEachCase(table) { head ->
+            val distribution = given { distribution("<html><head>$head</head></html>") }
 
-        val starts = whenever { { file: File -> Regex(MosaicPwaGenerator.INJECTION_START).findAll(File(file, "index.html").readText()).count() } }
+            whenever { MosaicPwaGenerator.generate(distribution, icon(512), options) }
 
-        then {
-            assertEquals(2, starts(onlyStart))
-            assertEquals(2, starts(endBeforeStart))
+            then { assertEquals(2, Regex(MosaicPwaGenerator.INJECTION_START).findAll(File(distribution, "index.html").readText()).count()) }
         }
     }
 
@@ -244,14 +236,15 @@ class MosaicPwaGeneratorEdgeCasesTest {
             File(distribution, "a/.DS_Store").writeText("x")
             File(distribution, "coi-serviceworker.js").writeText("old")
             File(distribution, "sw.js").writeText("stale")
-            MosaicPwaGenerator.generate(distribution, icon(512), options.copy(crossOriginIsolation = false))
         }
 
-        val worker = given { File(distribution, "sw.js").readText() }
-
-        val shell = whenever { worker.substringAfter("const SHELL = ").substringBefore(";\n") }
+        val worker = whenever {
+            MosaicPwaGenerator.generate(distribution, icon(512), options.copy(crossOriginIsolation = false))
+            File(distribution, "sw.js").readText()
+        }
 
         then {
+            val shell = worker.substringAfter("const SHELL = ").substringBefore(";\n")
             assertEquals(
                 """
                 [
@@ -274,17 +267,16 @@ class MosaicPwaGeneratorEdgeCasesTest {
 
     @Test
     fun theCacheNameIsTheSameForTheSameShell() = testCase {
-        val first = given { distribution() }
-        val second = given { distribution() }
         val icon = given { icon(512) }
 
-        given {
-            MosaicPwaGenerator.generate(first, icon, options)
-            MosaicPwaGenerator.generate(second, icon, options)
+        val (first, second) = whenever {
+            List(2) {
+                val distribution = distribution()
+                MosaicPwaGenerator.generate(distribution, icon, options)
+                Regex("CACHE_PREFIX \\+ '(\\w{12})'").find(File(distribution, "sw.js").readText())!!.groupValues[1]
+            }
         }
 
-        val cacheName = whenever { { dir: File -> Regex("CACHE_PREFIX \\+ '(\\w{12})'").find(File(dir, "sw.js").readText())!!.groupValues[1] } }
-
-        then { assertEquals(cacheName(first), cacheName(second)) }
+        then { assertEquals(first, second) }
     }
 }

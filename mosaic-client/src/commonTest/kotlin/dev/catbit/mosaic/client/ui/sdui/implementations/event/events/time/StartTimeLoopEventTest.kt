@@ -20,6 +20,7 @@ import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration
+import kotlinx.coroutines.test.TestResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class StartTimeLoopEventTest {
@@ -37,64 +38,76 @@ class StartTimeLoopEventTest {
 
     @Test
     fun millisecondsFireOncePerPeriodAfterTheFirstWaitWithoutData() = eventTest { harness ->
-        val timeline = timeline(harness)
+        val timeline = given { timeline(harness) }
 
-        harness.run(loop(TimeData.Milliseconds(250)))
-        advanceTimeBy(1_001)
-        harness.leave()
+        whenever {
+            harness.run(loop(TimeData.Milliseconds(250)))
+            advanceTimeBy(1_001)
+            harness.leave()
+        }
 
-        assertEquals(listOf("250 null", "500 null", "750 null", "1000 null"), timeline)
+        then { assertEquals(listOf("250 null", "500 null", "750 null", "1000 null"), timeline) }
     }
 
     @Test
     fun secondsFireOncePerPeriod() = eventTest { harness ->
-        val timeline = timeline(harness)
+        val timeline = given { timeline(harness) }
 
-        harness.run(loop(TimeData.Seconds(2)))
-        advanceTimeBy(6_001)
-        harness.leave()
+        whenever {
+            harness.run(loop(TimeData.Seconds(2)))
+            advanceTimeBy(6_001)
+            harness.leave()
+        }
 
-        assertEquals(listOf("2000 null", "4000 null", "6000 null"), timeline)
+        then { assertEquals(listOf("2000 null", "4000 null", "6000 null"), timeline) }
     }
 
     @Test
     fun aLoopStopsWithTheScreen() = eventTest { harness ->
-        val timeline = timeline(harness)
+        val timeline = given { timeline(harness) }
 
-        harness.run(loop(TimeData.Seconds(1)))
-        advanceTimeBy(1_500)
-        harness.leave()
-        advanceUntilIdle()
+        whenever {
+            harness.run(loop(TimeData.Seconds(1)))
+            advanceTimeBy(1_500)
+            harness.leave()
+            advanceUntilIdle()
+        }
 
-        assertEquals(listOf("1000 null"), timeline)
+        then { assertEquals(listOf("1000 null"), timeline) }
     }
 
     @Test
     fun insideARunCancellableEventsItRunsUntilCancelled() = eventTest { harness ->
-        val timeline = timeline(harness)
+        val timeline = given { timeline(harness) }
 
-        harness.run(RunCancellableEventsEventSchema("job", EventTriggers.onClick(), persistentListOf(loop(TimeData.Seconds(1)).copy(trigger = EventTriggers.inline())), "loop"))
-        harness.leave()
-        advanceTimeBy(2_500)
-        harness.run(CancelEventsEventSchema("cancel", EventTriggers.onClick(), null, "loop"))
-        advanceUntilIdle()
+        whenever {
+            harness.run(RunCancellableEventsEventSchema("job", EventTriggers.onClick(), persistentListOf(loop(TimeData.Seconds(1)).copy(trigger = EventTriggers.inline())), "loop"))
+            harness.leave()
+            advanceTimeBy(2_500)
+            harness.run(CancelEventsEventSchema("cancel", EventTriggers.onClick(), null, "loop"))
+            advanceUntilIdle()
+        }
 
-        assertEquals(listOf("1000 null", "2000 null"), timeline)
+        then { assertEquals(listOf("1000 null", "2000 null"), timeline) }
     }
 
     @Test
-    fun aHostClockReplacesTheWaits() = run {
+    fun aHostClockReplacesTheWaits(): TestResult {
         val waits = mutableListOf<Duration>()
         val clock = module { single<MosaicEventClock> { MosaicEventClock { waits += it; if (waits.size == 3) kotlinx.coroutines.awaitCancellation() } } }
 
-        eventTest(additionalModule = clock) { harness ->
-            val timeline = timeline(harness)
+        return eventTest(additionalModule = clock) { harness ->
+            val timeline = given { timeline(harness) }
 
-            harness.run(loop(TimeData.Seconds(3)))
-            harness.leave()
+            whenever {
+                harness.run(loop(TimeData.Seconds(3)))
+                harness.leave()
+            }
 
-            assertEquals(listOf("0 null", "0 null"), timeline)
-            assertEquals(listOf("3s", "3s", "3s"), waits.map { it.toString() })
+            then {
+                assertEquals(listOf("0 null", "0 null"), timeline)
+                assertEquals(listOf("3s", "3s", "3s"), waits.map { it.toString() })
+            }
         }
     }
 }

@@ -10,6 +10,7 @@ import dev.catbit.mosaic.client.test.support.assertSameColor
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.checkbox
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.label
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.themeColor
@@ -35,13 +36,19 @@ class FlexibleBottomAppBarTileTest : PlatformUiTest() {
     )
 
     @Test
-    fun theContentSharesTheWidthByWeight() = tileScreenTest { theRowSharesItsWidthByWeight(::bar) }
+    fun theContentSharesTheWidthByWeight() = tileScreenTest {
+        theRowSharesItsWidthByWeight(::bar)
+    }
 
     @Test
-    fun eachTileCanBeAlignedOnItsOwn() = tileScreenTest { theRowAlignsEachTile(::bar) }
+    fun eachTileCanBeAlignedOnItsOwn() = tileScreenTest {
+        theRowAlignsEachTile(::bar)
+    }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { bar().copy(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { bar().copy(visibility = it) }
+    }
 
     private val red = ColorSchema.Hex("#FF0000")
     private val surface = ColorSchema.Theme(ColorSchema.Theme.Color.SURFACE)
@@ -51,61 +58,83 @@ class FlexibleBottomAppBarTileTest : PlatformUiTest() {
 
     @Test
     fun eachArrangementPlacesTheContent() = tileScreenTest {
-        suspend fun lefts(arrangement: ArrangementSchema.Horizontal?): List<Int> {
-            show(bar(listOf(plainText("a", fixedStyle(40, 10)), plainText("b", fixedStyle(40, 10)))).copy(horizontalArrangement = arrangement, contentPadding = PaddingSchema(0, 0, 0, 0)))
-            return listOf(place("a").left.toInt(), place("b").left.toInt())
+        val table = given {
+            mapOf(
+                ArrangementSchema.Horizontal.Start to listOf(0f, 40f),
+                ArrangementSchema.Horizontal.End to listOf(320f, 360f),
+                ArrangementSchema.Horizontal.SpacedBy(10, AlignmentSchema.Horizontal.Start) to listOf(0f, 50f),
+                ArrangementSchema.HorizontalOrVertical.Center to listOf(160f, 200f),
+                ArrangementSchema.HorizontalOrVertical.SpaceBetween to listOf(0f, 360f),
+                ArrangementSchema.HorizontalOrVertical.SpaceAround to listOf(80f, 280f),
+                ArrangementSchema.HorizontalOrVertical.SpaceEvenly to listOf(320 / 3f, 320 / 3f * 2 + 40),
+                null to listOf(0f, 360f)
+            )
         }
 
-        assertEquals(listOf(0, 40), lefts(ArrangementSchema.Horizontal.Start))
-        assertEquals(listOf(320, 360), lefts(ArrangementSchema.Horizontal.End))
-        assertEquals(listOf(0, 50), lefts(ArrangementSchema.Horizontal.SpacedBy(10, AlignmentSchema.Horizontal.Start)))
-        assertEquals(listOf(160, 200), lefts(ArrangementSchema.HorizontalOrVertical.Center))
-        assertEquals(listOf(0, 360), lefts(ArrangementSchema.HorizontalOrVertical.SpaceBetween))
-        assertEquals(listOf(80, 280), lefts(ArrangementSchema.HorizontalOrVertical.SpaceAround))
-        lefts(ArrangementSchema.HorizontalOrVertical.SpaceEvenly).zip(listOf(320 / 3f, 320 / 3f * 2 + 40)).forEach { (left, expected) -> assertEquals(expected, left.toFloat(), 1f) }
-        assertEquals(listOf(0, 360), lefts(null), "the default spreads them")
+        forEachCase(table) { (arrangement, expected) ->
+            whenever {
+                show(bar(listOf(plainText("a", fixedStyle(40, 10)), plainText("b", fixedStyle(40, 10)))).copy(horizontalArrangement = arrangement, contentPadding = PaddingSchema(0, 0, 0, 0)))
+            }
+
+            then { listOf("a", "b").zip(expected).forEach { (id, left) -> assertEquals(left, place(id).left, 1f, id) } }
+        }
     }
 
     @Test
     fun theExpandedHeightIsItsHeight() = tileScreenTest {
-        assertEquals(64, looks(bar()).height)
-        assertEquals(96, looks(bar().copy(expandedHeight = 96)).height)
+        val results = whenever { listOf(looks(bar()).height, looks(bar().copy(expandedHeight = 96)).height) }
+
+        then { assertEquals(listOf(64, 96), results) }
     }
 
     @Test
     fun theContentPaddingIsAroundTheContent() = tileScreenTest {
-        val start = bar(listOf(plainText("text", fixedStyle(20, 10)))).copy(horizontalArrangement = ArrangementSchema.Horizontal.Start)
-        show(start)
-        assertEquals(16f, place("text").left)
-        show(start.copy(contentPadding = PaddingSchema(top = 0, end = 0, bottom = 0, start = 50)))
-        assertEquals(50f, place("text").left)
+        val start = given { bar(listOf(plainText("text", fixedStyle(20, 10)))).copy(horizontalArrangement = ArrangementSchema.Horizontal.Start) }
+
+        given {
+            show(start)
+            assertEquals(16f, place("text").left)
+        }
+
+        whenever { show(start.copy(contentPadding = PaddingSchema(top = 0, end = 0, bottom = 0, start = 50))) }
+
+        then { assertEquals(50f, place("text").left) }
     }
 
     @Test
     fun updateTilesReachesTheContent() = tileScreenTest {
-        show(bar())
-        update("checked" to true, id = "action")
-        node("action").assertIsOn()
+        given { show(bar()) }
+
+        whenever { update("checked" to true, id = "action") }
+
+        then { node("action").assertIsOn() }
     }
 
     @Test
-    fun onlyItsContentIsClickable() = tileScreenTest { onlyItsTilesAreClickable(bar().copy(events = barListeners), "action") }
+    fun onlyItsContentIsClickable() = tileScreenTest {
+        onlyItsTilesAreClickable(bar().copy(events = barListeners), "action")
+    }
 
     @Test
     fun theContainerAndTheContentTakeTheirColorsAndTheDefaultsAreTheThemes() = tileScreenTest {
-        val text = bar(listOf(plainText("text")))
-        assertSameColor(themeColor { surfaceContainer }, looks(text).at(4, 4), "the default container")
-        assertSameColor(themeColor { onSurface }, textColor("text"), "the default content")
+        val text = given { bar(listOf(plainText("text"))) }
 
-        assertSameColor(themeColor { primary }, looks(text.copy(containerColor = primary)).at(4, 4), "the container")
-        assertSameColor(themeColor { onPrimary }, textColor("text"), "the content that goes with it")
-        show(text.copy(containerColor = surface, contentColor = red))
-        assertEquals(redColor, textColor("text"))
+        given {
+            assertSameColor(themeColor { surfaceContainer }, looks(text).at(4, 4), "the default container")
+            assertSameColor(themeColor { onSurface }, textColor("text"), "the default content")
+            assertSameColor(themeColor { primary }, looks(text.copy(containerColor = primary)).at(4, 4), "the container")
+            assertSameColor(themeColor { onPrimary }, textColor("text"), "the content that goes with it")
+        }
+
+        whenever { show(text.copy(containerColor = surface, contentColor = red)) }
+
+        then { assertEquals(redColor, textColor("text")) }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsShown() = tileScreenTest {
-        show(decodeTile("""{"type":"FlexibleBottomAppBar",$REQUIRED,"content":[]}"""))
-        node().assertExists()
+        whenever { show(decodeTile("""{"type":"FlexibleBottomAppBar",$REQUIRED,"content":[]}""")) }
+
+        then { node().assertExists() }
     }
 }

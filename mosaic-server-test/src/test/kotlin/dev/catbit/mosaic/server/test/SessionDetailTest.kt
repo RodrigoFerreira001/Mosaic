@@ -62,19 +62,21 @@ class SessionDetailTest {
     fun `a device time zone becomes the default and a device without one restores the JVM's`() = testCase {
         val jvm = given { TimeZone.getDefault() }
 
-        val other = whenever { if (jvm.id == "Asia/Tokyo") "America/Sao_Paulo" else "Asia/Tokyo" }
+        val other = given { if (jvm.id == "Asia/Tokyo") "America/Sao_Paulo" else "Asia/Tokyo" }
 
-        then {
-            mosaicTest(server()) {
-                start()
-                device = device.copy(timezone = other)
-                assertEquals(other, TimeZone.getDefault().id)
-
-                device = device.copy(timezone = null)
-
-                assertEquals(jvm, TimeZone.getDefault())
+        val seen = whenever {
+            buildList {
+                mosaicTest(server()) {
+                    start()
+                    listOf(other, null).forEach {
+                        device = device.copy(timezone = it)
+                        add(TimeZone.getDefault().id)
+                    }
+                }
             }
         }
+
+        then { assertEquals(listOf(other, jvm.id), seen) }
     }
 
     @Test

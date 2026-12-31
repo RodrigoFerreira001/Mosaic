@@ -1,7 +1,11 @@
 package dev.catbit.mosaic.client.data.data_sources.file_system
 
+import kotlinx.coroutines.awaitAll
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.withTestStorage
+import dev.catbit.mosaic.test.TestCase
+import dev.catbit.mosaic.test.testCase
+import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.flowOf
@@ -16,133 +20,184 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.koin.core.Koin
 
 class MosaicFileSystemTest : PlatformUiTest() {
 
     private val dir = "t${Random.nextLong().toULong()}"
 
-    private fun test(block: suspend (MosaicFileSystem) -> Unit) = runTest {
-        withTestStorage { block(get()) }
+    private fun test(block: suspend TestCase<Koin>.(MosaicFileSystem) -> Unit) = runTest {
+        withTestStorage { testCase(this) { block(this@withTestStorage.get()) } }
     }
 
     private fun bytes(text: String) = text.encodeToByteArray()
 
     @Test
     fun aSavedFileIsReadBackAndSavingAgainReplacesIt() = test { files ->
-        files.saveFile("$dir/a.txt", bytes("one"))
-        files.saveFile("$dir/a.txt", bytes("two"))
+        whenever {
+            files.saveFile("$dir/a.txt", bytes("one"))
+            files.saveFile("$dir/a.txt", bytes("two"))
+        }
 
-        assertContentEquals(bytes("two"), files.getFile("$dir/a.txt"))
-        assertTrue(files.fileExists("$dir/a.txt"))
+        then {
+            assertContentEquals(bytes("two"), files.getFile("$dir/a.txt"))
+            assertTrue(files.fileExists("$dir/a.txt"))
+        }
     }
 
     @Test
     fun aMissingFileReadsAsNullEverywhere() = test { files ->
-        assertNull(files.getFile("$dir/none"))
-        assertNull(files.getFilePlatformFile("$dir/none"))
-        assertNull(files.getFileStreaming("$dir/none"))
-        assertFalse(files.fileExists("$dir/none"))
+        val results = whenever {
+            listOf(
+                files.getFile("$dir/none"),
+                files.getFilePlatformFile("$dir/none"),
+                files.getFileStreaming("$dir/none"),
+                files.fileExists("$dir/none")
+            )
+        }
+
+        then { assertEquals(listOf(null, null, null, false), results) }
     }
 
     @Test
     fun everySpellingOfAPathNamesTheSameFile() = test { files ->
-        files.saveFile("$dir/sub/a.txt", bytes("a"))
+        given { files.saveFile("$dir/sub/a.txt", bytes("a")) }
 
-        listOf("/$dir/sub/a.txt", "$dir//sub/./a.txt", "$dir\\sub\\a.txt", "$dir/other/../sub/a.txt").forEach {
-            assertContentEquals(bytes("a"), files.getFile(it), it)
+        forEachCase(listOf("/$dir/sub/a.txt", "$dir//sub/./a.txt", "$dir\\sub\\a.txt", "$dir/other/../sub/a.txt")) { path ->
+            val read = whenever { files.getFile(path) }
+
+            then { assertContentEquals(bytes("a"), read) }
         }
     }
 
     @Test
     fun climbingAboveTheRootStopsAtTheRoot() = test { files ->
-        files.saveFile("../../$dir.txt", bytes("x"))
+        whenever { files.saveFile("../../$dir.txt", bytes("x")) }
 
-        assertContentEquals(bytes("x"), files.getFile("$dir.txt"))
-        assertTrue(files.listFiles("..").orEmpty().contains("$dir.txt"))
+        then {
+            assertContentEquals(bytes("x"), files.getFile("$dir.txt"))
+            assertTrue(files.listFiles("..").orEmpty().contains("$dir.txt"))
+        }
     }
 
     @Test
     fun everyNameOfTheRootExists() = test { files ->
-        listOf("", "/", ".", "..", "../..").forEach { assertTrue(files.fileExists(it), it) }
+        forEachCase(listOf("", "/", ".", "..", "../..")) { root ->
+            val exists = whenever { files.fileExists(root) }
+
+            then { assertTrue(exists) }
+        }
     }
 
     @Test
     fun aListingHoldsTheFilesDirectlyInsideAndSkipsFolders() = test { files ->
-        files.saveFile("$dir/b.txt", bytes("b"))
-        files.saveFile("$dir/a.txt", bytes("a"))
-        files.saveFile("$dir/sub/c.txt", bytes("c"))
+        whenever {
+            files.saveFile("$dir/b.txt", bytes("b"))
+            files.saveFile("$dir/a.txt", bytes("a"))
+            files.saveFile("$dir/sub/c.txt", bytes("c"))
+        }
 
-        assertEquals(listOf("$dir/a.txt", "$dir/b.txt"), files.listFiles(dir)?.sorted())
-        assertEquals(listOf("$dir/sub/c.txt"), files.listFiles("$dir/sub"))
-        assertNull(files.listFiles("$dir/none"))
+        then {
+            assertEquals(listOf("$dir/a.txt", "$dir/b.txt"), files.listFiles(dir)?.sorted())
+            assertEquals(listOf("$dir/sub/c.txt"), files.listFiles("$dir/sub"))
+            assertNull(files.listFiles("$dir/none"))
+        }
     }
 
     @Test
     fun deletingAFileRemovesOnlyThatFile() = test { files ->
-        files.saveFile("$dir/a.txt", bytes("a"))
-        files.saveFile("$dir/b.txt", bytes("b"))
+        given {
+            files.saveFile("$dir/a.txt", bytes("a"))
+            files.saveFile("$dir/b.txt", bytes("b"))
+        }
 
-        files.deleteFile("$dir/a.txt")
+        whenever { files.deleteFile("$dir/a.txt") }
 
-        assertFalse(files.fileExists("$dir/a.txt"))
-        assertEquals(listOf("$dir/b.txt"), files.listFiles(dir))
+        then {
+            assertFalse(files.fileExists("$dir/a.txt"))
+            assertEquals(listOf("$dir/b.txt"), files.listFiles(dir))
+        }
     }
 
     @Test
     fun deletingTheRootDeletesTheFilesListedThereAndKeepsTheRest() = test { files ->
-        files.saveFile("$dir-top.txt", bytes("top"))
-        files.saveFile("$dir/inner.txt", bytes("inner"))
+        given {
+            files.saveFile("$dir-top.txt", bytes("top"))
+            files.saveFile("$dir/inner.txt", bytes("inner"))
+        }
 
-        files.deleteFile("/")
+        whenever { files.deleteFile("/") }
 
-        assertFalse(files.fileExists("$dir-top.txt"))
-        assertEquals(emptyList(), files.listFiles(""))
-        assertTrue(files.fileExists(""))
-        assertContentEquals(bytes("inner"), files.getFile("$dir/inner.txt"))
+        then {
+            assertFalse(files.fileExists("$dir-top.txt"))
+            assertEquals(emptyList(), files.listFiles(""))
+            assertTrue(files.fileExists(""))
+            assertContentEquals(bytes("inner"), files.getFile("$dir/inner.txt"))
+        }
     }
 
     @Test
     fun aStreamedFileIsWrittenAndReadInChunks() = test { files ->
-        val parts = List(5) { index -> ByteArray(100_000) { (it + index).toByte() } }
+        val parts = given { List(5) { index -> ByteArray(100_000) { (it + index).toByte() } } }
 
-        files.saveFileStreaming("$dir/big.bin", flowOf(*parts.toTypedArray()))
+        val read = whenever {
+            files.saveFileStreaming("$dir/big.bin", flowOf(*parts.toTypedArray()))
+            assertNotNull(files.getFileStreaming("$dir/big.bin")).toList()
+        }
 
-        val expected = parts.fold(ByteArray(0)) { all, part -> all + part }
-        assertContentEquals(expected, files.getFile("$dir/big.bin"))
-        val read = assertNotNull(files.getFileStreaming("$dir/big.bin")).toList()
-        assertContentEquals(expected, read.fold(ByteArray(0)) { all, part -> all + part })
+        then {
+            val expected = parts.fold(ByteArray(0)) { all, part -> all + part }
+            assertContentEquals(expected, files.getFile("$dir/big.bin"))
+            assertContentEquals(expected, read.fold(ByteArray(0)) { all, part -> all + part })
+        }
     }
 
     @Test
     fun aPlatformFileReachesTheSavedFile() = test { files ->
-        files.saveFile("$dir/a.txt", bytes("a"))
+        whenever { files.saveFile("$dir/a.txt", bytes("a")) }
 
-        assertNotNull(files.getFilePlatformFile("/$dir/./a.txt"))
+        then { assertEquals("a", assertNotNull(files.getFilePlatformFile("/$dir/./a.txt")).readBytes().decodeToString()) }
     }
 
     @Test
     fun everyOperationWaitsForTheStorageToBeReady() = runTest {
-        val ready = CompletableDeferred<Unit>()
         withTestStorage {
-            get<MosaicFileSystem>().saveFile("$dir/old.txt", bytes("old"))
-            val files = MosaicFileSystemImpl(awaitStorageReady = { ready.await() })
-            val saved = async { files.saveFile("$dir/a.txt", bytes("a")) }
-            val read = async { files.getFile("$dir/a.txt") }
-            val exists = async { files.fileExists("") }
-            val listed = async { files.listFiles(dir) }
-            val streamed = async { files.getFileStreaming("$dir/a.txt") }
-            val platform = async { files.getFilePlatformFile("$dir/a.txt") }
-            val deleted = async { files.deleteFile("$dir/old.txt") }
-            val savedStreaming = async { files.saveFileStreaming("$dir/s.bin", flowOf(bytes("s"))) }
-            yield()
+            testCase(this@runTest) {
+                val ready = given { CompletableDeferred<Unit>() }
 
-            val waiting = listOf(saved, read, exists, listed, streamed, platform, deleted, savedStreaming)
-            assertTrue(waiting.none { it.isCompleted })
+                val files = given {
+                    get<MosaicFileSystem>().saveFile("$dir/old.txt", bytes("old"))
+                    MosaicFileSystemImpl(awaitStorageReady = { ready.await() })
+                }
 
-            ready.complete(Unit)
-            waiting.forEach { it.await() }
-            assertContentEquals(bytes("a"), files.getFile("$dir/a.txt"))
-            assertFalse(files.fileExists("$dir/old.txt"))
+                val waiting = given {
+                    listOf(
+                        async { files.saveFile("$dir/a.txt", bytes("a")) },
+                        async { files.getFile("$dir/a.txt") },
+                        async { files.fileExists("") },
+                        async { files.listFiles(dir) },
+                        async { files.getFileStreaming("$dir/a.txt") },
+                        async { files.getFilePlatformFile("$dir/a.txt") },
+                        async { files.deleteFile("$dir/old.txt") },
+                        async { files.saveFileStreaming("$dir/s.bin", flowOf(bytes("s"))) }
+                    )
+                }
+
+                given {
+                    yield()
+                    assertTrue(waiting.none { it.isCompleted })
+                }
+
+                whenever {
+                    ready.complete(Unit)
+                    waiting.awaitAll()
+                }
+
+                then {
+                    assertContentEquals(bytes("a"), files.getFile("$dir/a.txt"))
+                    assertFalse(files.fileExists("$dir/old.txt"))
+                }
+            }
         }
     }
 }

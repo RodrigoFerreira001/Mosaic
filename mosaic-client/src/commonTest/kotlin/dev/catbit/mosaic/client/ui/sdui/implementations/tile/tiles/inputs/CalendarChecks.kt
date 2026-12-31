@@ -17,7 +17,7 @@ import dev.catbit.mosaic.client.test.support.drawnOver
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.DatePickerColorsSchema
-import kotlin.test.assertTrue
+import dev.catbit.mosaic.test.TestCase
 
 /** The day [day] of March 2026 on the calendar shown now, whichever of the two the device's region puts first. */
 fun TileScreen.march(day: Int): SemanticsNodeInteraction =
@@ -37,25 +37,35 @@ private fun TileScreen.ink(node: SemanticsNodeInteraction): Color =
  * own part of it. Letters too small to have a pixel of a single color, as at a low density, are only checked to have
  * changed: those are not [exact].
  */
-suspend fun TileScreen.theColorsReachTheCalendar(exact: Boolean = true, show: suspend (DatePickerColorsSchema?) -> Unit) {
-    val red = ColorSchema.Hex("#FF0000")
-    val parts = mapOf<String, TileScreen.() -> Color>(
-        "title" to { ink(onNodeWithText("HTH", useUnmergedTree = true)) },
-        "headline" to { ink(onNodeWithText("HDH", useUnmergedTree = true)) },
-        "day" to { ink(march(11)) },
-        "chosen day" to { march(5).captureToImage().toPixelMap().let { it.at(it.width / 2, it.height / 6) } }
-    )
-    show(null)
-    val default = parts.mapValues { (_, read) -> read() }
-    mapOf(
+suspend fun TestCase<TileScreen>.theColorsReachTheCalendar(exact: Boolean = true, show: suspend TileScreen.(DatePickerColorsSchema?) -> Unit) {
+    val red = given { ColorSchema.Hex("#FF0000") }
+
+    val parts = given {
+        mapOf<String, TileScreen.() -> Color>(
+            "title" to { ink(onNodeWithText("HTH", useUnmergedTree = true)) },
+            "headline" to { ink(onNodeWithText("HDH", useUnmergedTree = true)) },
+            "day" to { ink(march(11)) },
+            "chosen day" to { march(5).captureToImage().toPixelMap().let { it.at(it.width / 2, it.height / 6) } }
+        )
+    }
+
+    given { show(null) }
+
+    val default = given { parts.mapValues { (_, read) -> read() } }
+
+    forEachCase(mapOf(
         "title" to DatePickerColorsSchema(titleContentColor = red), "headline" to DatePickerColorsSchema(headlineContentColor = red),
         "day" to DatePickerColorsSchema(dayContentColor = red), "chosen day" to DatePickerColorsSchema(selectedDayContainerColor = red)
-    ).forEach { (painted, colors) ->
-        show(colors)
-        parts.forEach { (part, read) ->
-            val shown = read()
-            if (part != painted || exact) assertSameColor(if (part == painted) redColor else default.getValue(part), shown, "$painted: $part")
-            else assertReddish(shown, painted)
+    )) { (painted, colors) ->
+        given { show(colors) }
+
+        forEachCase(parts) { (part, read) ->
+            val shown = whenever { read() }
+
+            then {
+                if (part != painted || exact) assertSameColor(if (part == painted) redColor else default.getValue(part), shown, "$painted: $part")
+                else assertReddish(shown, painted)
+            }
         }
     }
 }

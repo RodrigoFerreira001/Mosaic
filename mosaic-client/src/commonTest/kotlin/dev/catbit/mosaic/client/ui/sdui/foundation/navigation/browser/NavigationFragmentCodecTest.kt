@@ -5,9 +5,9 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.EntryS
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationSnapshot
 import dev.catbit.mosaic.core.data.schemas.navigation.DeepLinkSchema
 import dev.catbit.mosaic.core.data.schemas.navigation.RouteStep
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class NavigationFragmentCodecTest {
@@ -30,47 +30,65 @@ class NavigationFragmentCodecTest {
         NavigationSnapshot(root, nested)
 
     @Test
-    fun `a deep-linkable location is written as its link`() {
-        val location = tree(listOf(entry("home"), entry("tileDetails", "event" to "Button")))
-        assertEquals("tiles/Button", codec.encode(location))
+    fun `a deep-linkable location is written as its link`() = testCase {
+        val location = whenever { tree(listOf(entry("home"), entry("tileDetails", "event" to "Button"))) }
+
+        then { assertEquals("tiles/Button", codec.encode(location)) }
     }
 
     @Test
-    fun `a typed placeholder is written with its value`() {
-        val location = tree(listOf(entry("home"), entry("item", "id" to 42)))
-        assertEquals("items/42", codec.encode(location))
-        assertEquals(42, codec.decode("items/42")!!.root.last().arguments["id"])
+    fun `a typed placeholder is written with its value`() = testCase {
+        val location = whenever { tree(listOf(entry("home"), entry("item", "id" to 42))) }
+
+        then {
+            assertEquals("items/42", codec.encode(location))
+            assertEquals(42, codec.decode("items/42")!!.root.last().arguments["id"])
+        }
     }
 
     @Test
-    fun `a nested tab is part of the link`() {
-        val location = tree(listOf(entry("home")), mapOf("tabs" to listOf(entry("events"))))
-        assertEquals("home/events", codec.encode(location))
+    fun `a nested tab is part of the link`() = testCase {
+        val location = whenever { tree(listOf(entry("home")), mapOf("tabs" to listOf(entry("events")))) }
+
+        then { assertEquals("home/events", codec.encode(location)) }
     }
 
     @Test
-    fun `a location without a link uses the reserved form and round-trips`() {
-        val location = tree(
-            listOf(entry("home"), entry("plain", "name" to "a b/ç?&=#", "n" to 3, "ok" to true, "tags" to listOf("x", "y"))),
-            mapOf("tabs" to listOf(entry("about"), entry("events")))
-        )
-        val fragment = codec.encode(location)
-        assertTrue(fragment.startsWith("~/"))
-        assertTrue(fragment.removePrefix("~/").none { it in "?&=# /ç" })
-        assertEquals(location, codec.decode(fragment))
+    fun `a location without a link uses the reserved form and round-trips`() = testCase {
+        val location = given {
+            tree(
+                listOf(entry("home"), entry("plain", "name" to "a b/ç?&=#", "n" to 3, "ok" to true, "tags" to listOf("x", "y"))),
+                mapOf("tabs" to listOf(entry("about"), entry("events")))
+            )
+        }
+
+        val fragment = whenever { codec.encode(location) }
+
+        then {
+            assertTrue(fragment.startsWith("~/"))
+            assertTrue(fragment.removePrefix("~/").none { it in "?&=# /ç" })
+            assertEquals(location, codec.decode(fragment))
+        }
     }
 
     @Test
-    fun `arguments that the pattern cannot hold fall back to the reserved form`() {
-        val location = tree(listOf(entry("home"), entry("item", "id" to "not a number")))
-        assertTrue(codec.encode(location).startsWith("~/"))
+    fun `arguments that the pattern cannot hold fall back to the reserved form`() = testCase {
+        val location = whenever { tree(listOf(entry("home"), entry("item", "id" to "not a number"))) }
+
+        then { assertTrue(codec.encode(location).startsWith("~/")) }
     }
 
     @Test
-    fun `a fragment with a leading slash and an unknown fragment`() {
-        assertEquals("tileDetails", codec.decode("/tiles/Button")!!.root.last().screenId)
-        assertNull(codec.decode("nothing/here"))
-        assertNull(codec.decode(""))
-        assertNull(codec.decode("~/%7Bnot-json"))
+    fun `a fragment with a leading slash and an unknown fragment`() = testCase {
+        val results = whenever {
+            listOf(
+                codec.decode("/tiles/Button")!!.root.last().screenId,
+                codec.decode("nothing/here"),
+                codec.decode(""),
+                codec.decode("~/%7Bnot-json")
+            )
+        }
+
+        then { assertEquals(listOf("tileDetails", null, null, null), results) }
     }
 }

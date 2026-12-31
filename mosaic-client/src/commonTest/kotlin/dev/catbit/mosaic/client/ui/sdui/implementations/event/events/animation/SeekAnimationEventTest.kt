@@ -18,18 +18,20 @@ class SeekAnimationEventTest {
 
     @Test
     fun theFractionIsBroadcastToTheTileAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(seek(0.25f, tileId = "badge"), data = "ignored")
+        whenever { harness.run(seek(0.25f, tileId = "badge"), data = "ignored") }
 
-        assertEquals<List<ScreenTilesBroadcastData>>(listOf(AnimationScreenTilesBroadcastData.Seek("badge", 0.25f)), heard)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertEquals<List<ScreenTilesBroadcastData>>(listOf(AnimationScreenTilesBroadcastData.Seek("badge", 0.25f)), heard)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun onSuccessFiresEvenWhenNoTileListens() = eventTest { harness ->
-        harness.run(seek(0.5f))
+        whenever { harness.run(seek(0.5f)) }
 
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then { assertEquals(listOf("onSuccess"), harness.ran) }
     }
 }

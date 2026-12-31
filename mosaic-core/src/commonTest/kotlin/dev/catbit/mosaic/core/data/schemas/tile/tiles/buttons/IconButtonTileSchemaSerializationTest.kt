@@ -12,7 +12,6 @@ import dev.catbit.mosaic.core.serialization.MosaicSerializer
 import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 
 class IconButtonTileSchemaSerializationTest {
 
@@ -51,13 +50,9 @@ class IconButtonTileSchemaSerializationTest {
 
     @Test
     fun untouchedIconButtonEncodesNoneOfTheNewKeys() = testCase {
-        val json = given { encode(iconButton()) }
+        val json = whenever { encode(iconButton()) }
 
-        forEachCase(listOf("colors", "shape", "border")) { key ->
-            val result = whenever { json.contains("\"$key\"") }
-
-            then { assertFalse(result, "$key in $json") }
-        }
+        then { assertEquals(emptyList(), listOf("colors", "shape", "border").filter { "\"$it\"" in json }, json) }
     }
 
     @Test

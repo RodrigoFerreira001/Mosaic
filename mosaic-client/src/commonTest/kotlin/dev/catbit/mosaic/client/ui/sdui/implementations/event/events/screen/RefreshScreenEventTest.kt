@@ -36,69 +36,86 @@ class RefreshScreenEventTest : PlatformUiTest() {
 
     @Test
     fun theScreenGoesToItsInitialStateThenShowsWhatCameBack() = screenTest { harness, server ->
-        val duringTheRequest = mutableListOf<ScreenTileSchema.State>()
-        val response = harness.serve(server, checkbox("fetched")).let { server.answer }
-        server.answer = { request -> duringTheRequest += harness.screen.root.state; response(request) }
-        harness.runToEnd(refresh(events = emptyList()))
-        assertEquals(ScreenTileSchema.State.DISPLAYING, harness.screen.root.state)
+        val duringTheRequest = given { mutableListOf<ScreenTileSchema.State>() }
+        val response = given { harness.serve(server, checkbox("fetched")).let { server.answer } }
 
-        harness.runToEnd(refresh(), data = "ignored")
+        given {
+            server.answer = { request -> duringTheRequest += harness.screen.root.state; response(request) }
+            harness.runToEnd(refresh(events = emptyList()))
+            assertEquals(ScreenTileSchema.State.DISPLAYING, harness.screen.root.state)
+        }
 
-        assertEquals(listOf(ScreenTileSchema.State.INITIAL, ScreenTileSchema.State.INITIAL), duringTheRequest)
-        assertEquals(ScreenTileSchema.State.DISPLAYING, harness.screen.root.state)
-        assertEquals(listOf("fetched"), harness.rootTileIds)
-        assertEquals(listOf("onSuccess"), harness.ran)
-        assertEquals(listOf("fetched"), assertIs<ScreenModel>(harness.dataOf("onSuccess")).tiles.map { it.id })
+        whenever { harness.runToEnd(refresh(), data = "ignored") }
+
+        then {
+            assertEquals(listOf(ScreenTileSchema.State.INITIAL, ScreenTileSchema.State.INITIAL), duringTheRequest)
+            assertEquals(ScreenTileSchema.State.DISPLAYING, harness.screen.root.state)
+            assertEquals(listOf("fetched"), harness.rootTileIds)
+            assertEquals(listOf("onSuccess"), harness.ran)
+            assertEquals(listOf("fetched"), assertIs<ScreenModel>(harness.dataOf("onSuccess")).tiles.map { it.id })
+        }
     }
 
     @Test
     fun theRequestIsShapedLikeGetScreens() = screenTest(navigationData = mapOf("s" to "x", "n" to 3, "l" to listOf(1))) { harness, server ->
-        harness.serve(server)
+        given { harness.serve(server) }
 
-        harness.runToEnd(refresh(method = HttpMethod.PUT, body = "b", headers = mapOf("x-k" to "v"), timeouts = TimeoutsSchema(requestTimeoutMillis = 99), navigationDataKeys = listOf("n", "l")))
-        harness.runToEnd(refresh(sendNavigationData = false))
+        val (shaped, bare) = whenever {
+            harness.runToEnd(refresh(method = HttpMethod.PUT, body = "b", headers = mapOf("x-k" to "v"), timeouts = TimeoutsSchema(requestTimeoutMillis = 99), navigationDataKeys = listOf("n", "l")))
+            harness.runToEnd(refresh(sendNavigationData = false))
+            server.requests
+        }
 
-        val (shaped, bare) = server.requests
-        assertEquals("http://localhost/screens/home?n=3", shaped.url.toString())
-        assertEquals("PUT", shaped.method.value)
-        assertEquals("v", shaped.headers["x-k"])
-        assertEquals(99L, shaped.getCapabilityOrNull(HttpTimeoutCapability)?.requestTimeoutMillis)
-        assertEquals("http://localhost/screens/home", bare.url.toString())
+        then {
+            assertEquals("http://localhost/screens/home?n=3", shaped.url.toString())
+            assertEquals("PUT", shaped.method.value)
+            assertEquals("v", shaped.headers["x-k"])
+            assertEquals(99L, shaped.getCapabilityOrNull(HttpTimeoutCapability)?.requestTimeoutMillis)
+            assertEquals("http://localhost/screens/home", bare.url.toString())
+        }
     }
 
     @Test
     fun aFailureLeavesTheScreenInItsFailureStateFiresOnFailureWithTheErrorAndIsLogged() = screenTest { harness, server ->
-        server.answer = { error("offline") }
+        given { server.answer = { error("offline") } }
 
-        harness.runToEnd(refresh())
+        whenever { harness.runToEnd(refresh()) }
 
-        assertEquals(ScreenTileSchema.State.FAILURE, harness.screen.root.state)
-        assertEquals(listOf("failed"), harness.rootTileIds)
-        assertEquals(listOf("onFailure"), harness.ran)
-        assertIs<Throwable>(harness.dataOf("onFailure"))
-        harness.screen.logger.errors.single().let { assertTrue(it.startsWith("RefreshScreenEventRunner"), it) }
+        then {
+            assertEquals(ScreenTileSchema.State.FAILURE, harness.screen.root.state)
+            assertEquals(listOf("failed"), harness.rootTileIds)
+            assertEquals(listOf("onFailure"), harness.ran)
+            assertIs<Throwable>(harness.dataOf("onFailure"))
+            harness.screen.logger.errors.single().let { assertTrue(it.startsWith("RefreshScreenEventRunner"), it) }
+        }
     }
 
     @Test
     fun aGetWithABodyFailsTheScreenBeforeAnythingIsSent() = screenTest { harness, server ->
-        harness.serve(server, checkbox("fresh"))
+        given { harness.serve(server, checkbox("fresh")) }
 
-        harness.runToEnd(refresh(body = mapOf("q" to 1)))
+        whenever { harness.runToEnd(refresh(body = mapOf("q" to 1))) }
 
-        assertEquals(emptyList(), server.requests)
-        assertEquals(ScreenTileSchema.State.FAILURE, harness.screen.root.state)
-        assertIs<GetRequestWithBodyException>(harness.dataOf("onFailure"))
+        then {
+            assertEquals(emptyList(), server.requests)
+            assertEquals(ScreenTileSchema.State.FAILURE, harness.screen.root.state)
+            assertIs<GetRequestWithBodyException>(harness.dataOf("onFailure"))
+        }
     }
 
     @Test
     fun anHttpErrorGoesToTheListenerOfItsStatusAndTheScreenStillFails() = screenTest { harness, server ->
-        server.answer = { respond("missing", HttpStatusCode.NotFound) }
+        given { server.answer = { respond("missing", HttpStatusCode.NotFound) } }
 
-        harness.runToEnd(refresh(events = outcomes() + listener("404", EventTriggers.onNetworkFailure(404))))
-        harness.runToEnd(refresh(events = outcomes() + listener("500", EventTriggers.onNetworkFailure(500))))
+        whenever {
+            harness.runToEnd(refresh(events = outcomes() + listener("404", EventTriggers.onNetworkFailure(404))))
+            harness.runToEnd(refresh(events = outcomes() + listener("500", EventTriggers.onNetworkFailure(500))))
+        }
 
-        assertEquals(listOf("404", "onFailure"), harness.ran)
-        assertEquals(HttpStatusCode.NotFound, assertIs<NetworkResponseException>(harness.dataOf("404")).status)
-        assertEquals(ScreenTileSchema.State.FAILURE, harness.screen.root.state)
+        then {
+            assertEquals(listOf("404", "onFailure"), harness.ran)
+            assertEquals(HttpStatusCode.NotFound, assertIs<NetworkResponseException>(harness.dataOf("404")).status)
+            assertEquals(ScreenTileSchema.State.FAILURE, harness.screen.root.state)
+        }
     }
 }

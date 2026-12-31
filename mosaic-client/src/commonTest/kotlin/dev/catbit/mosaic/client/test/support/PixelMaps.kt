@@ -18,6 +18,9 @@ fun PixelMap.boundsOf(color: Color): List<Int>? {
     return if (right < 0) null else listOf(left, top, right, bottom)
 }
 
+/** Which of [colors] have at least one pixel. */
+fun PixelMap.colorsAmong(colors: Set<Color>): Set<Color> = colors.filterTo(mutableSetOf()) { boundsOf(it) != null }
+
 /** Whether both captures have the same size and the same pixels. */
 fun PixelMap.sameAs(other: PixelMap): Boolean =
     width == other.width && height == other.height &&

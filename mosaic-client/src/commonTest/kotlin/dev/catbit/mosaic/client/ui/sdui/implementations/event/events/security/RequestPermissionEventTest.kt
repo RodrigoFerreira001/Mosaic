@@ -10,6 +10,9 @@ import dev.catbit.mosaic.core.data.schemas.event.events.security.RequestPermissi
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import kotlinx.collections.immutable.toPersistentList
 import org.koin.dsl.module
+import dev.catbit.mosaic.client.test.support.EventHarness
+import dev.catbit.mosaic.test.TestCase
+import kotlinx.coroutines.test.TestScope
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -37,31 +40,36 @@ class RequestPermissionEventTest {
         listOf(Permissions.CAMERA, Permissions.LOCATION, Permissions.CONTACTS).toPersistentList()
     )
 
-    private fun answering(result: PermissionResult, block: (AnsweringPermissionManager, List<Pair<String, Any?>>) -> Unit) = run {
+    private fun answering(result: PermissionResult, block: suspend TestCase<TestScope>.(AnsweringPermissionManager, EventHarness) -> Unit) = run {
         val manager = AnsweringPermissionManager(result)
-        eventTest(additionalModule = module { single<PermissionManager> { manager } }) { harness ->
-            harness.run(request, data = "ignored")
-            block(manager, harness.received)
-        }
+        eventTest(additionalModule = module { single<PermissionManager> { manager } }) { harness -> block(manager, harness) }
     }
 
     @Test
-    fun theListedPermissionsAreAskedForInOneRequest() = answering(PermissionResult.Granted) { manager, _ ->
-        assertEquals(listOf(listOf(Permissions.CAMERA, Permissions.LOCATION, Permissions.CONTACTS)), manager.requests)
+    fun theListedPermissionsAreAskedForInOneRequest() = answering(PermissionResult.Granted) { manager, harness ->
+        whenever { harness.run(request, data = "ignored") }
+
+        then { assertEquals(listOf(listOf(Permissions.CAMERA, Permissions.LOCATION, Permissions.CONTACTS)), manager.requests) }
     }
 
     @Test
-    fun grantedFiresOnPermissionsAcquiredThenOnSuccessWithoutData() = answering(PermissionResult.Granted) { _, received ->
-        assertEquals<List<Pair<String, Any?>>>(listOf("acquired" to null, "onSuccess" to null), received)
+    fun grantedFiresOnPermissionsAcquiredThenOnSuccessWithoutData() = answering(PermissionResult.Granted) { _, harness ->
+        whenever { harness.run(request, data = "ignored") }
+
+        then { assertEquals<List<Pair<String, Any?>>>(listOf("acquired" to null, "onSuccess" to null), harness.received) }
     }
 
     @Test
-    fun deniedFiresOnPermissionsDeniedThenOnFailureWithoutData() = answering(PermissionResult.Denied) { _, received ->
-        assertEquals<List<Pair<String, Any?>>>(listOf("denied" to null, "onFailure" to null), received)
+    fun deniedFiresOnPermissionsDeniedThenOnFailureWithoutData() = answering(PermissionResult.Denied) { _, harness ->
+        whenever { harness.run(request, data = "ignored") }
+
+        then { assertEquals<List<Pair<String, Any?>>>(listOf("denied" to null, "onFailure" to null), harness.received) }
     }
 
     @Test
-    fun aRationaleFiresOnlyOnPermissionRationaleWithoutData() = answering(PermissionResult.Rationale) { _, received ->
-        assertEquals<List<Pair<String, Any?>>>(listOf("rationale" to null), received)
+    fun aRationaleFiresOnlyOnPermissionRationaleWithoutData() = answering(PermissionResult.Rationale) { _, harness ->
+        whenever { harness.run(request, data = "ignored") }
+
+        then { assertEquals<List<Pair<String, Any?>>>(listOf("rationale" to null), harness.received) }
     }
 }

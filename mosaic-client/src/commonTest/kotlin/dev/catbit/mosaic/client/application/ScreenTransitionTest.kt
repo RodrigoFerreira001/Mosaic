@@ -7,11 +7,11 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.BackGesture
 import dev.catbit.mosaic.client.test.support.Recreation
 import dev.catbit.mosaic.client.test.support.awaitText
+import dev.catbit.mosaic.client.test.support.composeTestCase
 import dev.catbit.mosaic.client.test.support.mosaicContent
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationController
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationRouteRegistry
@@ -69,15 +69,17 @@ class ScreenTransitionTest : PlatformUiTest() {
     }
 
     @Test
-    fun theTransitionOfAScreenWins() = runComposeUiTest {
-        val lengths = lengths(own = fade(300), default = fade(1500))
-        assertTrue(lengths.all { it in 200..450 }, "$lengths")
+    fun theTransitionOfAScreenWins() = composeTestCase {
+        val lengths = whenever { lengths(own = fade(300), default = fade(1500)) }
+
+        then { assertTrue(lengths.all { it in 200..450 }, "$lengths") }
     }
 
     @Test
-    fun aScreenWithoutOneUsesThatOfTheGraph() = runComposeUiTest {
-        val lengths = lengths(own = null, default = fade(1000))
-        assertTrue(lengths.all { it in 750..1050 }, "$lengths")
+    fun aScreenWithoutOneUsesThatOfTheGraph() = composeTestCase {
+        val lengths = whenever { lengths(own = null, default = fade(1000)) }
+
+        then { assertTrue(lengths.all { it in 750..1050 }, "$lengths") }
     }
 
     /** Whether `detail` is partly faded halfway through the back gesture that leaves it. */
@@ -109,23 +111,30 @@ class ScreenTransitionTest : PlatformUiTest() {
     }
 
     @Test
-    fun theBackGestureUsesThePredictiveTransitionOfTheScreen() = runComposeUiTest {
-        assertTrue(fadesWithTheGesture(own = fade(1000), default = null))
+    fun theBackGestureUsesThePredictiveTransitionOfTheScreen() = composeTestCase {
+        val result = whenever { fadesWithTheGesture(own = fade(1000), default = null) }
+
+        then { assertTrue(result) }
     }
 
     @Test
-    fun theBackGestureOfAScreenWithoutOneUsesThatOfTheGraph() = runComposeUiTest {
-        assertTrue(fadesWithTheGesture(own = null, default = fade(1000)))
+    fun theBackGestureOfAScreenWithoutOneUsesThatOfTheGraph() = composeTestCase {
+        val result = whenever { fadesWithTheGesture(own = null, default = fade(1000)) }
+
+        then { assertTrue(result) }
     }
 
     @Test
-    fun theBackGestureWithoutAnyHasNoTransition() = runComposeUiTest {
-        assertFalse(fadesWithTheGesture(own = null, default = null))
+    fun theBackGestureWithoutAnyHasNoTransition() = composeTestCase {
+        val result = whenever { fadesWithTheGesture(own = null, default = null) }
+
+        then { assertFalse(result) }
     }
 
     @Test
-    fun withoutAnyItChangesAtOnce() = runComposeUiTest {
-        val lengths = lengths(own = null, default = null)
-        assertTrue(lengths.all { it <= 50 }, "$lengths")
+    fun withoutAnyItChangesAtOnce() = composeTestCase {
+        val lengths = whenever { lengths(own = null, default = null) }
+
+        then { assertTrue(lengths.all { it <= 50 }, "$lengths") }
     }
 }

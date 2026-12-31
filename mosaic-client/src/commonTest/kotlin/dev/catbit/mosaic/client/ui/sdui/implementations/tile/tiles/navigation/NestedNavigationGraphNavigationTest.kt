@@ -6,12 +6,12 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.catbit.material_symbols.MaterialSymbolFontsConfig
 import dev.catbit.material_symbols.MaterialSymbolsRenderingScope
 import dev.catbit.mosaic.client.application.MosaicColorScheme
 import dev.catbit.mosaic.client.di.MosaicModules
 import dev.catbit.mosaic.client.logger.DefaultMosaicLogger
+import dev.catbit.mosaic.client.test.support.composeTestCase
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigatorsHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.EntrySnapshot
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationSnapshot
@@ -30,7 +30,6 @@ import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.koin.core.module.Module
 
 @OptIn(ExperimentalTestApi::class)
 class NestedNavigationGraphNavigationTest : PlatformUiTest() {
@@ -98,45 +97,58 @@ class NestedNavigationGraphNavigationTest : PlatformUiTest() {
     )
 
     @Test
-    fun `the graph starts at its start entry when nothing is pending`() = runComposeUiTest {
-        render(koin())
+    fun `the graph starts at its start entry when nothing is pending`() = composeTestCase {
+        whenever { render(koin()) }
 
-        onNodeWithText("ABOUT").assertExists()
-        onNodeWithText("EVENTS").assertDoesNotExist()
+        then {
+            onNodeWithText("ABOUT").assertExists()
+            onNodeWithText("EVENTS").assertDoesNotExist()
+        }
     }
 
     @Test
-    fun `a step held before the navigator exists makes it start at that entry`() = runComposeUiTest {
-        val koin = koin()
-        koin.koin.get<NavigatorsHolder>().apply(tabsEntries("events"))
+    fun `a step held before the navigator exists makes it start at that entry`() = composeTestCase {
+        val koin = given { koin() }
 
-        render(koin)
+        given { koin.koin.get<NavigatorsHolder>().apply(tabsEntries("events")) }
 
-        onNodeWithText("EVENTS").assertExists()
-        onNodeWithText("ABOUT").assertDoesNotExist()
+        whenever { render(koin) }
+
+        then {
+            onNodeWithText("EVENTS").assertExists()
+            onNodeWithText("ABOUT").assertDoesNotExist()
+        }
     }
 
     @Test
-    fun `a step applied after the navigator exists resets it`() = runComposeUiTest {
-        val koin = koin()
-        render(koin)
-        onNodeWithText("ABOUT").assertExists()
+    fun `a step applied after the navigator exists resets it`() = composeTestCase {
+        val koin = given { koin() }
 
-        runOnIdle { koin.koin.get<NavigatorsHolder>().apply(tabsEntries("events")) }
-        waitForIdle()
+        given {
+            render(koin)
+            onNodeWithText("ABOUT").assertExists()
+        }
 
-        onNodeWithText("EVENTS").assertExists()
+        whenever {
+            runOnIdle { koin.koin.get<NavigatorsHolder>().apply(tabsEntries("events")) }
+            waitForIdle()
+        }
+
+        then { onNodeWithText("EVENTS").assertExists() }
     }
 
     @Test
-    fun `the navigator is registered while shown and the held step is consumed once`() = runComposeUiTest {
-        val koin = koin()
-        val holder = koin.koin.get<NavigatorsHolder>()
-        holder.apply(tabsEntries("events"))
+    fun `the navigator is registered while shown and the held step is consumed once`() = composeTestCase {
+        val koin = given { koin() }
+        val holder = given { koin.koin.get<NavigatorsHolder>() }
 
-        render(koin)
+        given { holder.apply(tabsEntries("events")) }
 
-        assertEquals(null, holder.consumePending("tabs"))
-        assertEquals(listOf("events"), holder["tabs"]?.snapshot()?.map { it.screenId })
+        whenever { render(koin) }
+
+        then {
+            assertEquals(null, holder.consumePending("tabs"))
+            assertEquals(listOf("events"), holder["tabs"]?.snapshot()?.map { it.screenId })
+        }
     }
 }

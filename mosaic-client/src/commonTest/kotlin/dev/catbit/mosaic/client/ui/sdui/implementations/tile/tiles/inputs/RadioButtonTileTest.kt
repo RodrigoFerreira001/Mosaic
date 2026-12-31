@@ -14,6 +14,7 @@ import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.column
 import dev.catbit.mosaic.client.test.support.eachColorPaintsOnlyItsPart
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.sameAs
 import dev.catbit.mosaic.client.test.support.themeColor
@@ -63,23 +64,31 @@ class RadioButtonTileTest : PlatformUiTest() {
 
     @Test
     fun itHasADotOnlyWhileSelected() = tileScreenTest(ZOOM) {
-        show(radio(selected = true))
-        assertEquals(mapOf(Part.RING to themeColor { primary }, Part.DOT to themeColor { primary }), colorsShown())
+        given {
+            show(radio(selected = true))
+            assertEquals(mapOf(Part.RING to themeColor { primary }, Part.DOT to themeColor { primary }), colorsShown())
+        }
 
-        show(radio())
-        assertEquals(mapOf(Part.RING to themeColor { onSurfaceVariant }, Part.DOT to themeColor { background }), colorsShown())
+        whenever { show(radio()) }
+
+        then { assertEquals(mapOf(Part.RING to themeColor { onSurfaceVariant }, Part.DOT to themeColor { background }), colorsShown()) }
     }
 
     @Test
     fun eachColorPaintsOnlyItsState() = tileScreenTest(ZOOM) {
-        val both = setOf(Part.RING, Part.DOT)
-        val ring = setOf(Part.RING)
-        val reds = listOf(
-            RedColor("selectedColor", RadioButtonColorsSchema(selectedColor = red), both, setOf(State.ON)),
-            RedColor("unselectedColor", RadioButtonColorsSchema(unselectedColor = red), ring, setOf(State.OFF)),
-            RedColor("disabledSelectedColor", RadioButtonColorsSchema(disabledSelectedColor = red), both, setOf(State.DISABLED_ON)),
-            RedColor("disabledUnselectedColor", RadioButtonColorsSchema(disabledUnselectedColor = red), ring, setOf(State.DISABLED_OFF))
-        )
+        val both = given { setOf(Part.RING, Part.DOT) }
+
+        val ring = given { setOf(Part.RING) }
+
+        val reds = given {
+            listOf(
+                RedColor("selectedColor", RadioButtonColorsSchema(selectedColor = red), both, setOf(State.ON)),
+                RedColor("unselectedColor", RadioButtonColorsSchema(unselectedColor = red), ring, setOf(State.OFF)),
+                RedColor("disabledSelectedColor", RadioButtonColorsSchema(disabledSelectedColor = red), both, setOf(State.DISABLED_ON)),
+                RedColor("disabledUnselectedColor", RadioButtonColorsSchema(disabledUnselectedColor = red), ring, setOf(State.DISABLED_OFF))
+            )
+        }
+
         eachColorPaintsOnlyItsPart(State.entries, reds, { colorsShown() }) { state, colors ->
             radio(selected = state.selected, enabled = state.enabled, colors = colors)
         }
@@ -87,63 +96,90 @@ class RadioButtonTileTest : PlatformUiTest() {
 
     @Test
     fun selectingOneClearsTheOthersOfItsGroupWhereverTheyAre() = tileScreenTest {
-        show(column("all", radio("a", selected = true), column("nested", radio("b"), radio("other", selected = true, groupId = "color")), radio("c")))
-        val read = mutableListOf<Any?>()
-        harness.scripts["select b"] = { listOf("a", "b", "c", "other").forEach { read += tilesValueProducer.getValueWithKey(it, "value")?.get("value") } }
+        given {
+            show(column("all", radio("a", selected = true), column("nested", radio("b"), radio("other", selected = true, groupId = "color")), radio("c")))
+        }
 
-        node("b").performTouchInput { click() }
-        waitForIdle()
+        val read = given { mutableListOf<Any?>() }
 
-        node("a").assertIsNotSelected()
-        node("b").assertIsSelected()
-        node("c").assertIsNotSelected()
-        node("other").assertIsSelected()
-        assertEquals<List<Pair<String, Any?>>>(listOf("select b" to null), harness.received, "only the one that becomes selected tells it")
-        assertEquals<List<Any?>>(listOf(false, true, false, true), read, "its event already reads the new selection")
+        given {
+            harness.scripts["select b"] = { listOf("a", "b", "c", "other").forEach { read += tilesValueProducer.getValueWithKey(it, "value")?.get("value") } }
+            node("b").performTouchInput { click() }
+            waitForIdle()
+            node("a").assertIsNotSelected()
+            node("b").assertIsSelected()
+            node("c").assertIsNotSelected()
+            node("other").assertIsSelected()
+            assertEquals<List<Pair<String, Any?>>>(listOf("select b" to null), harness.received, "only the one that becomes selected tells it")
+            assertEquals<List<Any?>>(listOf(false, true, false, true), read, "its event already reads the new selection")
+        }
 
-        node("c").performTouchInput { click() }
-        waitForIdle()
-        node("b").assertIsNotSelected()
-        assertEquals(listOf("select b", "select c"), harness.ran)
+        whenever {
+            node("c").performTouchInput { click() }
+            waitForIdle()
+        }
+
+        then {
+            node("b").assertIsNotSelected()
+            assertEquals(listOf("select b", "select c"), harness.ran)
+        }
     }
 
     @Test
     fun aTapOnTheSelectedOneKeepsItAndFiresNothing() = tileScreenTest {
-        show(radio(selected = true))
-        node().performTouchInput { click() }
-        waitForIdle()
+        given { show(radio(selected = true)) }
 
-        node().assertIsSelected()
-        assertEquals(emptyList(), harness.ran)
+        whenever {
+            node().performTouchInput { click() }
+            waitForIdle()
+        }
+
+        then {
+            node().assertIsSelected()
+            assertEquals(emptyList(), harness.ran)
+        }
     }
 
     @Test
     fun aDisabledRadioIgnoresTaps() = tileScreenTest {
-        show(column("all", radio("a", selected = true), radio(enabled = false)))
-        node().assertIsNotEnabled().performTouchInput { click() }
-        waitForIdle()
+        given { show(column("all", radio("a", selected = true), radio(enabled = false))) }
 
-        node().assertIsNotSelected()
-        node("a").assertIsSelected()
-        assertEquals(emptyList(), harness.ran)
+        whenever {
+            node().assertIsNotEnabled().performTouchInput { click() }
+            waitForIdle()
+        }
+
+        then {
+            node().assertIsNotSelected()
+            node("a").assertIsSelected()
+            assertEquals(emptyList(), harness.ran)
+        }
     }
 
     @Test
     fun aChangeFromTheServerTouchesOnlyItsOwnTile() = tileScreenTest {
-        show(column("all", radio("a", selected = true), radio("b")))
+        given { show(column("all", radio("a", selected = true), radio("b"))) }
 
-        update("selected" to true, id = "b")
+        whenever { update("selected" to true, id = "b") }
 
-        node("b").assertIsSelected()
-        node("a").assertIsSelected()
-        assertEquals(emptyList(), harness.ran - "update")
+        then {
+            node("b").assertIsSelected()
+            node("a").assertIsSelected()
+            assertEquals(emptyList(), harness.ran - "update")
+        }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsHasTheDefaultColors() = tileScreenTest {
-        assertTrue(looks(radio(selected = true)).sameAs(looks(plainPayload("RadioButton", """"selected":true,"enabled":true,"groupId":"plan""""))))
+        val result = whenever {
+            looks(radio(selected = true)).sameAs(looks(plainPayload("RadioButton", """"selected":true,"enabled":true,"groupId":"plan"""")))
+        }
+
+        then { assertTrue(result) }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { radio(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { radio(visibility = it) }
+    }
 }

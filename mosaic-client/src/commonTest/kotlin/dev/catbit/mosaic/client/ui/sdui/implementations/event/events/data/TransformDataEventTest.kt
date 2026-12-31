@@ -3,10 +3,9 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.event.events.data
 import dev.catbit.mosaic.core.data.schemas.event.events.data.TransformDataEventSchema
 import dev.catbit.mosaic.client.test.support.EventHarness
 import dev.catbit.mosaic.client.test.support.eventTest
-import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.outcomes
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import kotlinx.collections.immutable.persistentListOf
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -40,108 +39,152 @@ class TransformDataEventTest {
 
     @Test
     fun aWholeRawPlaceholderKeepsTheNativeType() = eventTest { harness ->
-        assertEquals(30, harness.result("<|age|>", person))
-        assertEquals(listOf("a", "b"), harness.result("<|tags|>", person))
-        assertEquals(mapOf("city" to "Recife"), harness.result("<|address|>", person))
+        val results = whenever { listOf(harness.result("<|age|>", person), harness.result("<|tags|>", person), harness.result("<|address|>", person)) }
+
+        then { assertEquals(listOf(30, listOf("a", "b"), mapOf("city" to "Recife")), results) }
     }
 
     @Test
     fun aWholeStringPlaceholderAlwaysGivesAString() = eventTest { harness ->
-        assertEquals("30", harness.result("</age/>", person))
-        assertEquals("null", harness.result("</nickname/>", person))
+        val results = whenever { listOf(harness.result("</age/>", person), harness.result("</nickname/>", person)) }
+
+        then { assertEquals(listOf("30", "null"), results) }
     }
 
     @Test
     fun anEmptyPathIsTheWholeValue() = eventTest { harness ->
-        assertEquals(person, harness.result("<||>", person))
-        assertEquals("7", harness.result("<//>", 7))
+        val results = whenever { listOf(harness.result("<||>", person), harness.result("<//>", 7)) }
+
+        then { assertEquals(listOf(person, "7"), results) }
     }
 
     @Test
     fun textAroundPlaceholdersMakesAString() = eventTest { harness ->
-        assertEquals("Ana is 30 from Recife", harness.result("<|name|> is </age/> from <|address.city|>", person))
+        val result = whenever { harness.result("<|name|> is </age/> from <|address.city|>", person) }
+
+        then { assertEquals("Ana is 30 from Recife", result) }
     }
 
     @Test
     fun dotsFollowMapKeysAndBracketsFollowListItems() = eventTest { harness ->
-        val data = mapOf("people" to listOf(mapOf("names" to listOf("x", "y"))))
+        val data = given { mapOf("people" to listOf(mapOf("names" to listOf("x", "y")))) }
 
-        assertEquals("y", harness.result("<|people[0].names[1]|>", data))
-        assertEquals("b", harness.result("<|[1]|>", listOf("a", "b")))
+        val results = whenever {
+            listOf(
+                harness.result("<|people[0].names[1]|>", data),
+                harness.result("<|[1]|>", listOf("a", "b"))
+            )
+        }
+
+        then { assertEquals<List<Any?>>(listOf("y", "b"), results) }
     }
 
     @Test
     fun mapAndListTemplatesAreAppliedToEveryValueAndOtherValuesPassThrough() = eventTest { harness ->
-        val template = mapOf("who" to "<|name|>", "list" to listOf("</age/>", 5, true), "fixed" to 1.5)
+        val template = given { mapOf("who" to "<|name|>", "list" to listOf("</age/>", 5, true), "fixed" to 1.5) }
 
-        assertEquals(mapOf("who" to "Ana", "list" to listOf("30", 5, true), "fixed" to 1.5), harness.result(template, person))
-        assertEquals("plain", harness.result("plain", person))
-        assertEquals(42, harness.result(42, person))
+        val results = whenever {
+            listOf(
+                harness.result(template, person),
+                harness.result("plain", person),
+                harness.result(42, person)
+            )
+        }
+
+        then { assertEquals<List<Any?>>(listOf(mapOf("who" to "Ana", "list" to listOf("30", 5, true), "fixed" to 1.5), "plain", 42), results) }
     }
 
     @Test
     fun aKeyHoldingNullGivesNullWhenItIsTheWholeTemplate() = eventTest { harness ->
-        assertEquals(null, harness.result("<|nickname|>", person))
-        assertEquals(listOf("onSuccess"), harness.ran)
+        val result = whenever { harness.result("<|nickname|>", person) }
+
+        then {
+            assertEquals(null, result)
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun applyPerItemAppliesTheTemplateToEachItemInOrder() = eventTest { harness ->
-        val people = listOf(mapOf("name" to "Ana"), mapOf("name" to "Bia"))
+        val people = given { listOf(mapOf("name" to "Ana"), mapOf("name" to "Bia")) }
 
-        assertEquals(listOf("Hi Ana", "Hi Bia"), harness.result("Hi <|name|>", people, applyPerItem = true))
-        assertEquals(listOf(1, 2), harness.result("<||>", listOf(1, 2), applyPerItem = true))
-        assertEquals(emptyList<Any?>(), harness.result("<||>", emptyList<Any?>(), applyPerItem = true))
+        val results = whenever {
+            listOf(
+                harness.result("Hi <|name|>", people, applyPerItem = true),
+                harness.result("<||>", listOf(1, 2), applyPerItem = true),
+                harness.result("<||>", emptyList<Any?>(), applyPerItem = true)
+            )
+        }
+
+        then { assertEquals<List<Any?>>(listOf(listOf("Hi Ana", "Hi Bia"), listOf(1, 2), emptyList<Any?>()), results) }
     }
 
     @Test
     fun withoutApplyPerItemAListIsTransformedAsAWhole() = eventTest { harness ->
-        assertEquals("a", harness.result("<|[0]|>", listOf("a", "b")))
+        val result = whenever { harness.result("<|[0]|>", listOf("a", "b")) }
+
+        then { assertEquals("a", result) }
     }
 
     @Test
     fun applyPerItemOnAValueThatIsNotAListTransformsItAsAWhole() = eventTest { harness ->
-        assertEquals("Ana", harness.result("<|name|>", person, applyPerItem = true))
+        val result = whenever { harness.result("<|name|>", person, applyPerItem = true) }
+
+        then { assertEquals("Ana", result) }
     }
 
     @Test
     fun aMissingKeyFailsWithTheThrowableAndIsLogged() = eventTest { harness ->
-        val failure = harness.failure("<|missing|>", person)
+        val failure = whenever { harness.failure("<|missing|>", person) }
 
-        assertIs<NoSuchElementException>(failure)
-        assertEquals("Key 'missing' not found in map", failure.message)
-        assertTrue(harness.screen.logger.errors.any { "missing" in it }, "${harness.screen.logger.errors}")
+        then {
+            assertIs<NoSuchElementException>(failure)
+            assertEquals("Key 'missing' not found in map", failure.message)
+            assertTrue(harness.screen.logger.errors.any { "missing" in it }, "${harness.screen.logger.errors}")
+        }
     }
 
     @Test
     fun aKeyOnSomethingThatIsNotAMapFails() = eventTest { harness ->
-        assertEquals("Expected a Map for key 'x' but got String", harness.failure("<|name.x|>", person).message)
-        assertEquals("Expected a Map for key 'x' but got null", harness.failure("<|x|>", null).message)
+        val results = whenever { listOf(harness.failure("<|name.x|>", person).message, harness.failure("<|x|>", null).message) }
+
+        then { assertEquals(listOf("Expected a Map for key 'x' but got String", "Expected a Map for key 'x' but got null"), results) }
     }
 
     @Test
     fun anIndexOnSomethingThatIsNotAListFails() = eventTest { harness ->
-        assertEquals("Expected a List for index [0] but got String", harness.failure("<|name[0]|>", person).message)
+        val result = whenever { harness.failure("<|name[0]|>", person).message }
+
+        then { assertEquals("Expected a List for index [0] but got String", result) }
     }
 
     @Test
     fun anIndexOutOfRangeFails() = eventTest { harness ->
-        assertIs<IndexOutOfBoundsException>(harness.failure("<|tags[2]|>", person))
-        assertIs<IndexOutOfBoundsException>(harness.failure("<|tags[-1]|>", person))
+        forEachCase(listOf("<|tags[2]|>", "<|tags[-1]|>")) { template ->
+            val failure = whenever { harness.failure(template, person) }
+
+            then { assertIs<IndexOutOfBoundsException>(failure) }
+        }
     }
 
     @Test
     fun anIndexThatIsNotANumberFails() = eventTest { harness ->
-        assertEquals("Invalid array index 'x' in path 'tags[x]'", harness.failure("<|tags[x]|>", person).message)
+        val result = whenever { harness.failure("<|tags[x]|>", person).message }
+
+        then { assertEquals("Invalid array index 'x' in path 'tags[x]'", result) }
     }
 
     @Test
     fun aNullInsideSurroundingTextFails() = eventTest { harness ->
-        assertEquals("Path 'nickname' resolved to null in mixed-content string", harness.failure("Hi <|nickname|>", person).message)
+        val result = whenever { harness.failure("Hi <|nickname|>", person).message }
+
+        then { assertEquals("Path 'nickname' resolved to null in mixed-content string", result) }
     }
 
     @Test
-    fun applyTemplateFalseIsTheDefault() {
-        assertEquals(false, TransformDataEventSchema("t", EventTriggers.onClick(), null, "x").applyPerItem)
+    fun applyTemplateFalseIsTheDefault() = testCase {
+        val event = whenever { TransformDataEventSchema("t", EventTriggers.onClick(), null, "x") }
+
+        then { assertEquals(false, event.applyPerItem) }
     }
 }

@@ -18,27 +18,33 @@ class PlayAnimationEventTest {
 
     @Test
     fun theDefaultsPlayFromTheStartForwardAtNormalSpeedAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(PlayAnimationEventSchema("play", EventTriggers.onClick(), outcomes().toPersistentList(), "logo"), data = "ignored")
+        whenever {
+            harness.run(PlayAnimationEventSchema("play", EventTriggers.onClick(), outcomes().toPersistentList(), "logo"), data = "ignored")
+        }
 
-        assertEquals<List<ScreenTilesBroadcastData>>(listOf(AnimationScreenTilesBroadcastData.Play("logo", fromStart = true, reverse = false, speed = 1f)), heard)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertEquals<List<ScreenTilesBroadcastData>>(listOf(AnimationScreenTilesBroadcastData.Play("logo", fromStart = true, reverse = false, speed = 1f)), heard)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun fromStartReverseAndSpeedAreCarried() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(play(tileId = "badge", fromStart = false, reverse = true, speed = 2.5f))
+        whenever { harness.run(play(tileId = "badge", fromStart = false, reverse = true, speed = 2.5f)) }
 
-        assertEquals<List<ScreenTilesBroadcastData>>(listOf(AnimationScreenTilesBroadcastData.Play("badge", fromStart = false, reverse = true, speed = 2.5f)), heard)
+        then {
+            assertEquals<List<ScreenTilesBroadcastData>>(listOf(AnimationScreenTilesBroadcastData.Play("badge", fromStart = false, reverse = true, speed = 2.5f)), heard)
+        }
     }
 
     @Test
     fun onSuccessFiresEvenWhenNoTileListens() = eventTest { harness ->
-        harness.run(play())
+        whenever { harness.run(play()) }
 
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then { assertEquals(listOf("onSuccess"), harness.ran) }
     }
 }

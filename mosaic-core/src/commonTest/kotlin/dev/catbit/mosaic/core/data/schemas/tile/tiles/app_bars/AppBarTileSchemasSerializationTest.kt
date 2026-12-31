@@ -65,17 +65,17 @@ class AppBarTileSchemasSerializationTest {
 
     @Test
     fun untouchedBarsEncodeNoneOfTheNewKeys() = testCase {
-        val encoded = given {
-            listOf(
-                encode(top()) to listOf("colors", "containerInsets", "expandedHeight", "collapsedHeight", "contentPadding", "subtitle", "titleHorizontalAlignment", "scrollBehavior"),
-                encode(bottom()) to listOf("containerColor", "contentColor", "tonalElevation", "contentPadding", "containerInsets")
+        val table = given {
+            listOf<Pair<() -> String, List<String>>>(
+                { encode(top()) } to listOf("colors", "containerInsets", "expandedHeight", "collapsedHeight", "contentPadding", "subtitle", "titleHorizontalAlignment", "scrollBehavior"),
+                { encode(bottom()) } to listOf("containerColor", "contentColor", "tonalElevation", "contentPadding", "containerInsets")
             )
         }
 
-        forEachCase(encoded) { (json, keys) ->
-            val present = whenever { keys.filter { "\"$it\"" in json } }
+        forEachCase(table) { (encode, keys) ->
+            val json = whenever { encode() }
 
-            then { assertEquals(emptyList(), present, json) }
+            then { assertEquals(emptyList(), keys.filter { "\"$it\"" in json }, json) }
         }
     }
 
@@ -100,12 +100,12 @@ class AppBarTileSchemasSerializationTest {
 
     @Test
     fun everyScrollBehaviorRoundTrips() = testCase {
-        forEachCase(TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.entries) { case ->
-            val t = given { top(scrollBehavior = case) }
+        forEachCase(TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.entries) { behavior ->
+            val t = given { top(scrollBehavior = behavior) }
 
             val result = whenever { json.decodeFromString(TopAppBarTileSchema.serializer(), encode(t)).scrollBehavior }
 
-            then { assertEquals(case, result, "$case") }
+            then { assertEquals(behavior, result, "$behavior") }
         }
     }
 

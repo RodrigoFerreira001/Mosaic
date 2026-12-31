@@ -12,6 +12,7 @@ import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.checkbox
 import dev.catbit.mosaic.client.test.support.container
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.themeColor
 import dev.catbit.mosaic.client.test.support.tileScreenTest
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.decodeTile
@@ -42,10 +43,14 @@ class DismissibleNavigationDrawerTileTest : PlatformUiTest() {
     )
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { drawer().copy(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { drawer().copy(visibility = it) }
+    }
 
     @Test
-    fun bothSidesAreColumnsOfLiveTiles() = tileScreenTest { bothSidesAreColumnsOfLiveTiles { inside, content -> drawer(inside, content) } }
+    fun bothSidesAreColumnsOfLiveTiles() = tileScreenTest {
+        bothSidesAreColumnsOfLiveTiles { inside, content -> drawer(inside, content) }
+    }
 
     @Test
     fun theSheetLooksAsAsked() = tileScreenTest {
@@ -54,8 +59,9 @@ class DismissibleNavigationDrawerTileTest : PlatformUiTest() {
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsShown() = tileScreenTest {
-        show(decodeTile("""{"type":"DismissibleNavigationDrawer",$REQUIRED,"drawerContent":[],"content":[]}"""))
-        node().assertExists()
+        whenever { show(decodeTile("""{"type":"DismissibleNavigationDrawer",$REQUIRED,"drawerContent":[],"content":[]}""")) }
+
+        then { node().assertExists() }
     }
 
     private fun openedIn(tile: TileSchema?) = (tile as DismissibleNavigationDrawerTileSchema).opened
@@ -71,27 +77,50 @@ class DismissibleNavigationDrawerTileTest : PlatformUiTest() {
     }
 
     @Test
-    fun anEventCanReopenIt() = tileScreenTest { anEventCanReopenTheDrawer(::openedIn) { drawer(events = it) } }
+    fun anEventCanReopenIt() = tileScreenTest {
+        anEventCanReopenTheDrawer(::openedIn) { drawer(events = it) }
+    }
 
     @Test
-    fun itSettlesWithoutAStepBack() = tileScreenTest { theDrawerSettlesWithoutAStepBack { drawer(events = drawerListeners, opened = it) } }
+    fun itSettlesWithoutAStepBack() = tileScreenTest {
+        theDrawerSettlesWithoutAStepBack { drawer(events = drawerListeners, opened = it) }
+    }
 
     @Test
-    fun escapeAndDismissCloseItWithoutGestures() = tileScreenTest { escapeAndDismissCloseItWithoutGestures { drawer(events = drawerListeners, gestures = false) } }
+    fun escapeAndDismissCloseItWithoutGestures() = tileScreenTest {
+        escapeAndDismissCloseItWithoutGestures { drawer(events = drawerListeners, gestures = false) }
+    }
 
     @Test
-    fun itPushesTheContentWhichStaysUsable() = tileScreenTest {
-        show(drawer(opened = false, events = drawerListeners))
-        assertEquals(12f, place("main").left)
-        update("opened" to true)
-        assertEquals(252f, place("main").left)
+    fun openingItPushesTheContent() = tileScreenTest {
+        given {
+            show(drawer(opened = false, events = drawerListeners))
+            assertEquals(12f, place("main").left)
+        }
 
-        node("main").performClick()
-        waitForIdle()
-        node("main").assertIsOn()
-        node().performTouchInput { click(Offset(550f, 200f)) }
-        waitForIdle()
-        assertTrue(isInView("inside"), "a tap outside does not close it")
-        assertEquals(listOf("open"), harness.ran)
+        whenever { update("opened" to true) }
+
+        then { assertEquals(252f, place("main").left) }
+    }
+
+    @Test
+    fun theContentStaysUsableWhileItIsOpenAndATapThereDoesNotCloseIt() = tileScreenTest {
+        given {
+            show(drawer(opened = false, events = drawerListeners))
+            update("opened" to true)
+            node("main").performClick()
+            waitForIdle()
+            node("main").assertIsOn()
+        }
+
+        whenever {
+            node().performTouchInput { click(Offset(550f, 200f)) }
+            waitForIdle()
+        }
+
+        then {
+            assertTrue(isInView("inside"))
+            assertEquals(listOf("open"), harness.ran)
+        }
     }
 }

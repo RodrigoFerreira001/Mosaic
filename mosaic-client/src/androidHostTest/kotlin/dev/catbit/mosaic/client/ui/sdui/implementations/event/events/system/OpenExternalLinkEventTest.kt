@@ -26,25 +26,32 @@ class OpenExternalLinkEventTest : PlatformUiTest() {
 
     @Test
     fun theUrlIsHandedToThePlatformAsAViewIntentAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
-        ActivityHolder.provideActivity(activity)
+        val activity = given { Robolectric.buildActivity(Activity::class.java).setup().get() }
 
-        harness.run(open("https://example.test/page?x=1"), data = "ignored")
+        given {
+            ActivityHolder.provideActivity(activity)
+            harness.run(open("https://example.test/page?x=1"), data = "ignored")
+        }
 
-        val intent = shadowOf(activity).nextStartedActivity
-        assertEquals(Intent.ACTION_VIEW, intent.action)
-        assertEquals("https://example.test/page?x=1", intent.dataString)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        val intent = whenever { shadowOf(activity).nextStartedActivity }
+
+        then {
+            assertEquals(Intent.ACTION_VIEW, intent.action)
+            assertEquals("https://example.test/page?x=1", intent.dataString)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun whenOpeningThrowsOnFailureFiresWithTheErrorAndItIsLogged() = eventTest { harness ->
-        ActivityHolder.release()
+        given { ActivityHolder.release() }
 
-        harness.run(open("https://example.test"))
+        whenever { harness.run(open("https://example.test")) }
 
-        assertEquals("ActivityHolder: Activity not provided", assertIs<RuntimeException>(harness.dataOf("onFailure")).message)
-        assertEquals(listOf("onFailure"), harness.ran)
-        harness.screen.logger.errors.single().let { assertTrue(it.startsWith("OpenExternalLinkEventRunner"), it) }
+        then {
+            assertEquals("ActivityHolder: Activity not provided", assertIs<RuntimeException>(harness.dataOf("onFailure")).message)
+            assertEquals(listOf("onFailure"), harness.ran)
+            harness.screen.logger.errors.single().let { assertTrue(it.startsWith("OpenExternalLinkEventRunner"), it) }
+        }
     }
 }

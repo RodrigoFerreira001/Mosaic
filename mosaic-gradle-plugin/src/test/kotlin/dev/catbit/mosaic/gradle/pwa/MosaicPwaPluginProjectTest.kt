@@ -125,10 +125,12 @@ class MosaicPwaPluginProjectTest {
                 icon.set(project.file("icon.png"))
                 distributionDirectory.set(out)
             }
-            project.assets().generate()
         }
 
-        val manifest = whenever { File(out, "manifest.webmanifest").readText() }
+        val manifest = whenever {
+            project.assets().generate()
+            File(out, "manifest.webmanifest").readText()
+        }
 
         then {
             assertTrue(manifest.contains("\"name\": \"My App\""))

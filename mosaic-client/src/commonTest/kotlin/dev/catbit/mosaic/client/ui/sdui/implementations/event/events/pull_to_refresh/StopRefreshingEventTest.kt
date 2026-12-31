@@ -32,35 +32,43 @@ class StopRefreshingEventTest {
 
     @Test
     fun aRefreshingTileStopsAndOnSuccessFiresWithoutData() = eventTest(listOf(refresh(true))) { harness ->
-        harness.run(stop("refresh"))
+        whenever { harness.run(stop("refresh")) }
 
-        assertFalse(harness.refreshing)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertFalse(harness.refreshing)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun aTileThatIsNotRefreshingStaysSoAndOnSuccessStillFires() = eventTest(listOf(refresh(false))) { harness ->
-        harness.run(stop("refresh"), stop("refresh"))
+        whenever { harness.run(stop("refresh"), stop("refresh")) }
 
-        assertFalse(harness.refreshing)
-        assertEquals(List(2) { "onSuccess" }, harness.ran)
+        then {
+            assertFalse(harness.refreshing)
+            assertEquals(List(2) { "onSuccess" }, harness.ran)
+        }
     }
 
     @Test
     fun aTileOfAnotherTypeIgnoresTheSignalAndOnSuccessStillFires() = eventTest(listOf(refresh(true), checkbox("leaf", checked = true))) { harness ->
-        harness.run(stop("leaf"))
+        whenever { harness.run(stop("leaf")) }
 
-        assertEquals(checkbox("leaf", checked = true), assertIs<CheckboxTileSchema>(harness.screen.find("leaf")).copy(events = null))
-        assertTrue(harness.refreshing)
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals(checkbox("leaf", checked = true), assertIs<CheckboxTileSchema>(harness.screen.find("leaf")).copy(events = null))
+            assertTrue(harness.refreshing)
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun anUnknownIdFiresOnFailureWithTheError() = eventTest(listOf(refresh(true))) { harness ->
-        harness.run(stop("missing"))
+        whenever { harness.run(stop("missing")) }
 
-        assertEquals("No tile with id 'missing' found", assertIs<TileNotFoundException>(harness.dataOf("onFailure")).message)
-        assertEquals(listOf("onFailure"), harness.ran)
-        assertTrue(harness.refreshing)
+        then {
+            assertEquals("No tile with id 'missing' found", assertIs<TileNotFoundException>(harness.dataOf("onFailure")).message)
+            assertEquals(listOf("onFailure"), harness.ran)
+            assertTrue(harness.refreshing)
+        }
     }
 }

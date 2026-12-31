@@ -6,6 +6,9 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.EntryS
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationSnapshot
 import dev.catbit.mosaic.core.data.schemas.navigation.DeepLinkSchema
 import dev.catbit.mosaic.core.data.schemas.navigation.RouteStep
+import dev.catbit.mosaic.test.TestCase
+import dev.catbit.mosaic.test.coroutineTestCase
+import dev.catbit.mosaic.test.testCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.TestScope
 
 class BrowserNavigationBinderTest {
 
@@ -69,14 +73,14 @@ class BrowserNavigationBinderTest {
         mode: BrowserNavigationMode,
         start: NavigationSnapshot,
         api: FakeBrowserApi = FakeBrowserApi(),
-        body: suspend (FakeBrowserApi, FakeTree) -> Unit
+        body: suspend TestCase<TestScope>.(FakeBrowserApi, FakeTree) -> Unit
     ) = runTest {
         val tree = FakeTree(start)
         val binder = BrowserNavigationBinder(api, mode, codec, tree, settleMillis = 20)
         val job: Job = launch { binder.run(tree.locations) }
         delay(100)
         try {
-            body(api, tree)
+            testCase<TestScope>(this) { body(api, tree) }
         } finally {
             job.cancel()
         }
@@ -85,88 +89,156 @@ class BrowserNavigationBinderTest {
     private suspend fun settle() = delay(120)
 
     @Test
-    fun `chronological start writes the location over the first entry`() = scenario(BrowserNavigationMode.Chronological, home()) { api, _ ->
-        assertEquals(1, api.length)
-        assertEquals("home/about", api.fragment)
+    fun `chronological start writes the location over the first entry`() = coroutineTestCase {
+        val (api, tree) = given { FakeBrowserApi() to FakeTree(home()) }
+
+        whenever {
+            backgroundScope.launch { BrowserNavigationBinder(api, BrowserNavigationMode.Chronological, codec, tree, settleMillis = 20).run(tree.locations) }
+            settle()
+        }
+
+        then {
+            assertEquals(1, api.length)
+            assertEquals("home/about", api.fragment)
+        }
     }
 
     @Test
-    fun `chronological navigation adds entries and back and forward move through them`() =
-        scenario(BrowserNavigationMode.Chronological, home()) { api, tree ->
+    fun `chronological navigation adds an entry`() = scenario(BrowserNavigationMode.Chronological, home()) { api, tree ->
+        whenever {
             tree.navigate(details("Button"))
             settle()
+        }
+
+        then {
             assertEquals(2, api.length)
             assertEquals("tiles/Button", api.fragment)
+        }
+    }
 
+    @Test
+    fun `chronological back returns to the previous entry`() = scenario(BrowserNavigationMode.Chronological, home()) { api, tree ->
+        given {
+            tree.navigate(details("Button"))
+            settle()
+        }
+
+        whenever {
             api.back()
             settle()
+        }
+
+        then {
             assertEquals(home(), tree.applied.last().let { home(it.nested.getValue("tabs").last().screenId) })
             assertTrue(api.canGoForward)
+        }
+    }
 
+    @Test
+    fun `chronological forward returns to the entry that back left`() = scenario(BrowserNavigationMode.Chronological, home()) { api, tree ->
+        given {
+            tree.navigate(details("Button"))
+            settle()
+            api.back()
+            settle()
+        }
+
+        whenever {
             api.forward()
             settle()
+        }
+
+        then {
             assertEquals("tileDetails", tree.applied.last().root.last().screenId)
             assertEquals("Button", tree.applied.last().root.last().arguments["event"])
             assertEquals(2, api.length)
         }
-
-    @Test
-    fun `chronological nested tab change is a history entry`() = scenario(BrowserNavigationMode.Chronological, home("about")) { api, tree ->
-        tree.navigate(home("events"))
-        settle()
-        assertEquals(2, api.length)
-        api.back()
-        settle()
-        assertEquals("about", tree.applied.last().nested.getValue("tabs").last().screenId)
     }
 
     @Test
-    fun `chronological typed fragment becomes a normal entry and back returns`() =
-        scenario(BrowserNavigationMode.Chronological, home()) { api, tree ->
+    fun `chronological nested tab change is a history entry`() = scenario(BrowserNavigationMode.Chronological, home("about")) { api, tree ->
+        given {
+            tree.navigate(home("events"))
+            settle()
+            assertEquals(2, api.length)
+        }
+
+        whenever {
+            api.back()
+            settle()
+        }
+
+        then { assertEquals("about", tree.applied.last().nested.getValue("tabs").last().screenId) }
+    }
+
+    @Test
+    fun `chronological typed fragment becomes a normal entry and back returns`() = scenario(BrowserNavigationMode.Chronological, home()) { api, tree ->
+        given {
             api.type("/tiles/Button")
             settle()
             assertEquals("Button", tree.applied.last().root.last().arguments["event"])
             assertEquals("tiles/Button", api.fragment)
             assertEquals(2, api.length)
             assertTrue(api.state!!.startsWith("c:"))
-
-            api.back()
-            settle()
-            assertEquals("about", tree.applied.last().nested.getValue("tabs").last().screenId)
         }
 
-    @Test
-    fun `chronological unknown fragment restores the address bar`() = scenario(BrowserNavigationMode.Chronological, home()) { api, tree ->
-        api.type("nothing/here")
-        settle()
-        assertEquals("home/about", api.fragment)
-        assertTrue(tree.applied.isEmpty())
+        whenever {
+            api.back()
+            settle()
+        }
+
+        then { assertEquals("about", tree.applied.last().nested.getValue("tabs").last().screenId) }
     }
 
     @Test
-    fun `hierarchical start keeps two entries and later navigation does not grow history`() =
-        scenario(BrowserNavigationMode.Hierarchical, home()) { api, tree ->
+    fun `chronological unknown fragment restores the address bar`() = scenario(BrowserNavigationMode.Chronological, home()) { api, tree ->
+        whenever {
+            api.type("nothing/here")
+            settle()
+        }
+
+        then {
+            assertEquals("home/about", api.fragment)
+            assertTrue(tree.applied.isEmpty())
+        }
+    }
+
+    @Test
+    fun `hierarchical start keeps two entries and later navigation does not grow history`() = scenario(BrowserNavigationMode.Hierarchical, home()) { api, tree ->
+        given {
             assertEquals(2, api.length)
             assertTrue(api.state!!.startsWith("top:"))
+        }
+
+        whenever {
             tree.navigate(details("Button"))
             settle()
             tree.navigate(details("Switch"))
             settle()
             tree.navigate(NavigationSnapshot(listOf(entry("home"), entry("pagination"))))
             settle()
+        }
+
+        then {
             assertEquals(2, api.length)
             assertEquals("pagination", api.fragment)
         }
+    }
 
     @Test
     fun `hierarchical back pops the stack and keeps the page`() = scenario(BrowserNavigationMode.Hierarchical, details("Button")) { api, tree ->
-        api.back()
-        settle()
-        assertEquals(listOf("home"), tree.locations.value.root.map { it.screenId })
-        assertFalse(api.leftThePage)
-        assertTrue(api.state!!.startsWith("top:"))
-        assertEquals(2, api.length)
-        assertEquals("home", api.fragment)
+        whenever {
+            api.back()
+            settle()
+        }
+
+        then {
+            assertEquals(listOf("home"), tree.locations.value.root.map { it.screenId })
+            assertFalse(api.leftThePage)
+            assertTrue(api.state!!.startsWith("top:"))
+            assertEquals(2, api.length)
+            assertEquals("home", api.fragment)
+        }
     }
 
     @Test
@@ -174,63 +246,96 @@ class BrowserNavigationBinderTest {
         BrowserNavigationMode.Hierarchical,
         NavigationSnapshot(listOf(entry("home")), mapOf("tabs" to listOf(entry("about"), entry("events"))))
     ) { api, tree ->
-        api.back()
-        settle()
-        assertEquals(listOf("about"), tree.locations.value.nested.getValue("tabs").map { it.screenId })
-        assertFalse(api.leftThePage)
+        whenever {
+            api.back()
+            settle()
+        }
+
+        then {
+            assertEquals(listOf("about"), tree.locations.value.nested.getValue("tabs").map { it.screenId })
+            assertFalse(api.leftThePage)
+        }
     }
 
     @Test
     fun `hierarchical back with nothing to pop leaves the page`() = scenario(BrowserNavigationMode.Hierarchical, home()) { api, _ ->
-        api.back()
-        settle()
-        assertTrue(api.leftThePage)
+        whenever {
+            api.back()
+            settle()
+        }
+
+        then { assertTrue(api.leftThePage) }
     }
 
     @Test
     fun `hierarchical forward has no effect`() = scenario(BrowserNavigationMode.Hierarchical, details("Button")) { api, tree ->
-        api.back()
-        settle()
-        val before = tree.locations.value
-        api.forward()
-        settle()
-        assertEquals(before, tree.locations.value)
+        given {
+            api.back()
+            settle()
+        }
+
+        val before = given { tree.locations.value }
+
+        whenever {
+            api.forward()
+            settle()
+        }
+
+        then { assertEquals(before, tree.locations.value) }
     }
 
     @Test
     fun `hierarchical typed fragment applies the link and back pops it`() = scenario(BrowserNavigationMode.Hierarchical, home()) { api, tree ->
-        api.type("tiles/Button")
-        settle()
-        assertEquals("Button", tree.locations.value.root.last().arguments["event"])
-        assertTrue(api.state!!.startsWith("top:"))
-        api.back()
-        settle()
-        assertEquals(listOf("home"), tree.locations.value.root.map { it.screenId })
-        assertFalse(api.leftThePage)
+        given {
+            api.type("tiles/Button")
+            settle()
+            assertEquals("Button", tree.locations.value.root.last().arguments["event"])
+            assertTrue(api.state!!.startsWith("top:"))
+        }
+
+        whenever {
+            api.back()
+            settle()
+        }
+
+        then {
+            assertEquals(listOf("home"), tree.locations.value.root.map { it.screenId })
+            assertFalse(api.leftThePage)
+        }
     }
 
     @Test
-    fun `hierarchical back after an edited address walks out through the leftover entries`() =
-        scenario(BrowserNavigationMode.Hierarchical, home()) { api, _ ->
+    fun `hierarchical back after an edited address walks out through the leftover entries`() = scenario(BrowserNavigationMode.Hierarchical, home()) { api, _ ->
+        given {
             api.type("tiles/Button")
             settle()
             api.back()
             settle()
             assertFalse(api.leftThePage)
-            api.back()
-            settle()
-            api.back()
-            settle()
-            assertTrue(api.leftThePage)
         }
+
+        whenever {
+            api.back()
+            settle()
+            api.back()
+            settle()
+        }
+
+        then { assertTrue(api.leftThePage) }
+    }
 
     @Test
     fun `hierarchical unknown fragment restores the address bar`() = scenario(BrowserNavigationMode.Hierarchical, home()) { api, tree ->
-        api.type("nothing/here")
-        settle()
-        assertEquals("home/about", api.fragment)
-        assertTrue(api.state!!.startsWith("top:"))
-        assertTrue(tree.applied.isEmpty())
+        whenever {
+            api.type("nothing/here")
+            settle()
+        }
+
+        then {
+            assertEquals("home/about", api.fragment)
+            assertTrue(api.state!!.startsWith("top:"))
+            assertTrue(tree.applied.isEmpty())
+        }
     }
 
     @Test
@@ -239,13 +344,20 @@ class BrowserNavigationBinderTest {
         details("Button"),
         FakeBrowserApi("tiles/Button", "base").also { it.entries.add(FakeBrowserApi.Entry("tiles/Button", "top:4")) }.also { it.forward() }
     ) { api, tree ->
-        assertEquals(listOf(FakeBrowserApi.Entry("tiles/Button", "base"), FakeBrowserApi.Entry("tiles/Button", "top:4")), api.entries)
-        assertEquals(1, api.index)
+        given {
+            assertEquals(listOf(FakeBrowserApi.Entry("tiles/Button", "base"), FakeBrowserApi.Entry("tiles/Button", "top:4")), api.entries)
+            assertEquals(1, api.index)
+        }
 
-        tree.navigate(details("Card"))
-        settle()
-        assertEquals(FakeBrowserApi.Entry("tiles/Card", "top:4"), api.entries.last())
-        assertEquals(2, api.length)
+        whenever {
+            tree.navigate(details("Card"))
+            settle()
+        }
+
+        then {
+            assertEquals(FakeBrowserApi.Entry("tiles/Card", "top:4"), api.entries.last())
+            assertEquals(2, api.length)
+        }
     }
 
     @Test
@@ -254,12 +366,17 @@ class BrowserNavigationBinderTest {
         home(),
         FakeBrowserApi("home/about", "c:3")
     ) { api, tree ->
-        assertEquals(listOf(FakeBrowserApi.Entry("home/about", "c:3")), api.entries)
+        given { assertEquals(listOf(FakeBrowserApi.Entry("home/about", "c:3")), api.entries) }
 
-        tree.navigate(details("Button"))
-        settle()
-        assertEquals(FakeBrowserApi.Entry("tiles/Button", "c:4"), api.entries.last())
-        assertEquals(2, api.length)
+        whenever {
+            tree.navigate(details("Button"))
+            settle()
+        }
+
+        then {
+            assertEquals(FakeBrowserApi.Entry("tiles/Button", "c:4"), api.entries.last())
+            assertEquals(2, api.length)
+        }
     }
 
     @Test
@@ -267,13 +384,17 @@ class BrowserNavigationBinderTest {
         BrowserNavigationMode.Chronological,
         NavigationSnapshot(listOf(entry("home")))
     ) { api, tree ->
-        assertEquals("home", api.fragment)
+        given { assertEquals("home", api.fragment) }
 
-        tree.navigate(home("about"))
-        settle()
+        whenever {
+            tree.navigate(home("about"))
+            settle()
+        }
 
-        assertEquals(1, api.length)
-        assertEquals("home/about", api.fragment)
+        then {
+            assertEquals(1, api.length)
+            assertEquals("home/about", api.fragment)
+        }
     }
 
     @Test
@@ -281,10 +402,14 @@ class BrowserNavigationBinderTest {
         BrowserNavigationMode.Chronological,
         home("about")
     ) { api, tree ->
-        tree.navigate(NavigationSnapshot(listOf(entry("home")), mapOf("tabs" to listOf(entry("events")), "drawer" to listOf(entry("menu")))))
-        settle()
+        whenever {
+            tree.navigate(NavigationSnapshot(listOf(entry("home")), mapOf("tabs" to listOf(entry("events")), "drawer" to listOf(entry("menu")))))
+            settle()
+        }
 
-        assertEquals(2, api.length)
-        assertEquals(1, api.index)
+        then {
+            assertEquals(2, api.length)
+            assertEquals(1, api.index)
+        }
     }
 }

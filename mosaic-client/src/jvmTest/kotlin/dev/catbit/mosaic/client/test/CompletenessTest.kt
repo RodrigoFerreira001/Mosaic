@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.client.test
 
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -35,43 +36,55 @@ class CompletenessTest {
     private val testSources: String by lazy { testFiles.joinToString("\n") { it.readText() } }
 
     @Test
-    fun theRepositoryIsFound() {
-        assertTrue(File(repository, "settings.gradle.kts").isFile, "Expected the repository root at $repository")
+    fun theRepositoryIsFound() = testCase {
+        val settings = whenever { File(repository, "settings.gradle.kts") }
+
+        then { assertTrue(settings.isFile, "Expected the repository root at $repository") }
     }
 
     @Test
-    fun everyTileHasItsOwnTest() {
-        report("tiles without their own test", MosaicSerializer.defaultTileSerializers.keys.map { it.simpleName!!.removeSuffix("Schema") + "Test" }.filterNot { it in testClassNames })
+    fun everyTileHasItsOwnTest() = testCase {
+        val missing = whenever { MosaicSerializer.defaultTileSerializers.keys.map { it.simpleName!!.removeSuffix("Schema") + "Test" }.filterNot { it in testClassNames } }
+
+        then { report("tiles without their own test", missing) }
     }
 
     @Test
-    fun everyEventHasItsOwnTest() {
-        report("events without their own test", MosaicSerializer.defaultEventSerializers.keys.map { it.simpleName!!.removeSuffix("Schema") + "Test" }.filterNot { it in testClassNames })
+    fun everyEventHasItsOwnTest() = testCase {
+        val missing = whenever { MosaicSerializer.defaultEventSerializers.keys.map { it.simpleName!!.removeSuffix("Schema") + "Test" }.filterNot { it in testClassNames } }
+
+        then { report("events without their own test", missing) }
     }
 
     @Test
-    fun everyTriggerIsUsedByATest() {
-        val unused = MosaicSerializer.defaultEventTriggerSerializers.keys.map { it.simpleName!! }.filterNot { trigger ->
-            val factory = trigger.removeSuffix("EventTrigger").replaceFirstChar { it.lowercase() }
-            Regex("""\b$trigger\b|\b$factory\(""").containsMatchIn(testSources)
-        }
-        report("triggers no test uses", unused)
-    }
-
-    @Test
-    fun everyPlatformFileWithAnActualHasATestOnItsPlatform() {
-        val missing = listOf("mosaic-core", "mosaic-client").flatMap { module ->
-            platformTestSourceSets.flatMap { (mainSourceSet, testSourceSet) ->
-                val testNames = File(repository, "$module/src/$testSourceSet").walkTopDown().filter { it.isFile }.map { it.name }.toSet()
-                File(repository, "$module/src/$mainSourceSet").walkTopDown()
-                    .filter { it.isFile && it.extension == "kt" && Regex("""\bactual\b""").containsMatchIn(it.readText()) }
-                    .map { it.name.substringBefore('.') + mainSourceSet.removeSuffix("Main").replaceFirstChar { c -> c.uppercase() } + "Test.kt" }
-                    .filterNot { it in testNames }
-                    .map { "$module/src/$testSourceSet/$it" }
-                    .toList()
+    fun everyTriggerIsUsedByATest() = testCase {
+        val unused = whenever {
+            MosaicSerializer.defaultEventTriggerSerializers.keys.map { it.simpleName!! }.filterNot { trigger ->
+                val factory = trigger.removeSuffix("EventTrigger").replaceFirstChar { it.lowercase() }
+                Regex("""\b$trigger\b|\b$factory\(""").containsMatchIn(testSources)
             }
         }
-        report("platform files with an actual and no test on their platform", missing)
+
+        then { report("triggers no test uses", unused) }
+    }
+
+    @Test
+    fun everyPlatformFileWithAnActualHasATestOnItsPlatform() = testCase {
+        val missing = whenever {
+            listOf("mosaic-core", "mosaic-client").flatMap { module ->
+                platformTestSourceSets.flatMap { (mainSourceSet, testSourceSet) ->
+                    val testNames = File(repository, "$module/src/$testSourceSet").walkTopDown().filter { it.isFile }.map { it.name }.toSet()
+                    File(repository, "$module/src/$mainSourceSet").walkTopDown()
+                        .filter { it.isFile && it.extension == "kt" && Regex("""\bactual\b""").containsMatchIn(it.readText()) }
+                        .map { it.name.substringBefore('.') + mainSourceSet.removeSuffix("Main").replaceFirstChar { c -> c.uppercase() } + "Test.kt" }
+                        .filterNot { it in testNames }
+                        .map { "$module/src/$testSourceSet/$it" }
+                        .toList()
+                }
+            }
+        }
+
+        then { report("platform files with an actual and no test on their platform", missing) }
     }
 
     private fun report(title: String, missing: List<String>) {

@@ -2,27 +2,23 @@ package dev.catbit.mosaic.client.test.support
 
 import kotlinx.coroutines.test.TestResult
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.PixelMap
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.colorspace.ColorSpaces
-import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -39,6 +35,8 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingS
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
+import dev.catbit.mosaic.test.TestCase
+import dev.catbit.mosaic.test.testCase
 import org.jetbrains.compose.resources.DrawableResource
 import org.koin.compose.KoinIsolatedContext
 import org.koin.core.module.Module
@@ -175,42 +173,10 @@ fun <T : TileSchema> tileTest(
     density: Float? = null,
     drawables: Map<String, DrawableResource>? = null,
     koinModule: Module? = null,
-    block: suspend TileSwitcher<T>.() -> Unit
+    block: suspend TestCase<TileSwitcher<T>>.() -> Unit
 ): TestResult = runComposeUiTest {
-    TileSwitcher(this, renderer, onEvent, childRenderers, density, drawables, koinModule).block()
+    testCase(TileSwitcher(this, renderer, onEvent, childRenderers, density, drawables, koinModule)) { block() }
 }
-
-/**
- * Renders each of [tiles] in turn with [renderer] in one compose test, takes [measure] of each, and
- * hands every measure, in the order of [tiles], to [verify].
- *
- * Each tile starts with fresh state, as [renderTile]'s returned function does.
- */
-@OptIn(ExperimentalTestApi::class)
-fun <T : TileSchema, R> measureEach(
-    renderer: TileRenderer<T>,
-    tiles: List<T>,
-    childRenderers: Map<KClass<out TileSchema>, TileRenderer<*>> = emptyMap(),
-    density: Float? = null,
-    measure: ComposeUiTest.() -> R,
-    verify: ComposeUiTest.(List<R>) -> Unit
-): TestResult = runComposeUiTest {
-    val show = renderTile(renderer, tiles.first(), childRenderers = childRenderers, density = density)
-    verify(tiles.map { show(it); measure() })
-}
-
-/**
- * Renders any tile through the renderers passed to [renderTile] as `childRenderers`, so one test
- * can show tiles of different kinds in turn.
- */
-val anyTileRenderer = object : TileRenderer<TileSchema> {
-    @Composable
-    override fun TileRenderingScope.Render(tileSchema: TileSchema) = RenderChild(tileSchema)
-}
-
-/** Captures the only clickable node as pixels; fails when there is none or more than one. */
-@OptIn(ExperimentalTestApi::class)
-fun ComposeUiTest.clickablePixels(): PixelMap = onNode(hasClickAction()).captureToImage().toPixelMap()
 
 /** The pixel at [x], [y], converted to sRGB. */
 fun PixelMap.at(x: Int, y: Int): Color = this[x, y].convert(ColorSpaces.Srgb)

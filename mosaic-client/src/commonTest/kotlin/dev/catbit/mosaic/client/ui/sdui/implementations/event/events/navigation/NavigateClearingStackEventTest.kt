@@ -21,72 +21,84 @@ class NavigateClearingStackEventTest {
 
     @Test
     fun theDestinationBecomesTheOnlyEntryAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        val nav = harness.navigator("a", "b", "c")
+        val nav = given { harness.navigator("a", "b", "c") }
 
-        harness.run(clear("d"))
+        whenever { harness.run(clear("d")) }
 
-        assertEquals(listOf("d"), nav.ids)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertEquals(listOf("d"), nav.ids)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun aMapIncomingDataIsMergedUnderDataWithoutItsNulls() = eventTest { harness ->
-        val nav = harness.navigator("a")
+        val nav = given { harness.navigator("a") }
 
-        harness.run(clear("d", data = mapOf("id" to 7, "from" to "server")), data = mapOf("from" to "chain", "q" to "x", "gone" to null))
+        whenever {
+            harness.run(clear("d", data = mapOf("id" to 7, "from" to "server")), data = mapOf("from" to "chain", "q" to "x", "gone" to null))
+        }
 
-        assertEquals(mapOf<String, Any>("from" to "server", "q" to "x", "id" to 7), nav.topData)
+        then { assertEquals(mapOf<String, Any>("from" to "server", "q" to "x", "id" to 7), nav.topData) }
     }
 
     @Test
     fun incomingDataThatIsNotAMapContributesNothing() = eventTest { harness ->
-        val nav = harness.navigator("a")
+        val nav = given { harness.navigator("a") }
 
-        harness.run(clear("d"), data = 3)
+        whenever { harness.run(clear("d"), data = 3) }
 
-        assertEquals(null, nav.topData)
+        then { assertEquals(null, nav.topData) }
     }
 
     @Test
     fun byDefaultClearingToTheScreenOnTopDoesNothingAtAllAndOnSuccessStillFires() = eventTest { harness ->
-        val nav = harness.navigator("a", "b")
-        val top = nav.backStack.last()
+        val nav = given { harness.navigator("a", "b") }
+        val top = given { nav.backStack.last() }
 
-        harness.run(clear("b", data = mapOf("id" to 7)))
+        whenever { harness.run(clear("b", data = mapOf("id" to 7))) }
 
-        assertEquals(listOf("a", "b"), nav.ids)
-        assertEquals(top, nav.backStack.last())
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals(listOf("a", "b"), nav.ids)
+            assertEquals(top, nav.backStack.last())
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun withoutSingleTopTheScreenOnTopIsReplacedByANewEntry() = eventTest { harness ->
-        val nav = harness.navigator("a", "b")
-        val top = nav.backStack.last()
+        val nav = given { harness.navigator("a", "b") }
+        val top = given { nav.backStack.last() }
 
-        harness.run(clear("b", launchSingleTop = false, data = mapOf("id" to 7)))
+        whenever { harness.run(clear("b", launchSingleTop = false, data = mapOf("id" to 7))) }
 
-        assertEquals(listOf("b"), nav.ids)
-        assertNotEquals(top.instanceId, nav.backStack.last().instanceId)
-        assertEquals(mapOf<String, Any>("id" to 7), nav.topData)
+        then {
+            assertEquals(listOf("b"), nav.ids)
+            assertNotEquals(top.instanceId, nav.backStack.last().instanceId)
+            assertEquals(mapOf<String, Any>("id" to 7), nav.topData)
+        }
     }
 
     @Test
     fun aDestinationTheGraphDoesNotDeclareFailsWithoutDataAndIsLogged() = eventTest { harness ->
-        val nav = harness.navigator("a", "b")
+        val nav = given { harness.navigator("a", "b") }
 
-        harness.run(clear("z"))
+        whenever { harness.run(clear("z")) }
 
-        assertEquals(listOf("a", "b"), nav.ids)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received)
-        harness.screen.logger.errors.single().let { assertTrue(it.startsWith("NavigateClearingStackEventRunner") && "Destination z is not declared by nav" in it, it) }
+        then {
+            assertEquals(listOf("a", "b"), nav.ids)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received)
+            harness.screen.logger.errors.single().let { assertTrue(it.startsWith("NavigateClearingStackEventRunner") && "Destination z is not declared by nav" in it, it) }
+        }
     }
 
     @Test
     fun aNavigatorNobodyRegisteredFailsWithoutDataAndIsLogged() = eventTest { harness ->
-        harness.run(clear("d", navigatorId = "ghost"))
+        whenever { harness.run(clear("d", navigatorId = "ghost")) }
 
-        assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received)
-        harness.screen.logger.errors.single().let { assertTrue(it.startsWith("NavigateClearingStackEventRunner") && "No navigator registered under ghost" in it, it) }
+        then {
+            assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received)
+            harness.screen.logger.errors.single().let { assertTrue(it.startsWith("NavigateClearingStackEventRunner") && "No navigator registered under ghost" in it, it) }
+        }
     }
 }

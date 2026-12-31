@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.foundation.data_holder
 
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -24,63 +25,110 @@ abstract class DataHolderContract {
     protected abstract fun newStore(): Store
 
     @Test
-    fun plainEntriesAreKeptReplacedAndRemoved() {
-        val store = newStore()
+    fun plainEntriesAreKeptReplacedAndRemoved() = testCase {
+        val store = given { newStore() }
 
-        store.addPlain("Ana", "name")
-        store.addPlain(null, "nickname")
-        store.addPlain(30, "age")
-        store.addPlain(31, "age")
-        val before = store.allPlain()
-        store.removePlain("name")
-        store.removePlain("missing")
+        given {
+            store.addPlain("Ana", "name")
+            store.addPlain(null, "nickname")
+            store.addPlain(30, "age")
+            store.addPlain(31, "age")
+        }
 
-        assertEquals(mapOf("name" to "Ana", "nickname" to null, "age" to 31), before)
-        assertEquals(mapOf("nickname" to null, "age" to 31), store.allPlain())
-        assertEquals(31, store.plain("age"))
-        assertNull(store.plain("name"))
+        val before = given { store.allPlain() }
+
+        whenever {
+            store.removePlain("name")
+            store.removePlain("missing")
+        }
+
+        then {
+            assertEquals(mapOf("name" to "Ana", "nickname" to null, "age" to 31), before)
+            assertEquals(mapOf("nickname" to null, "age" to 31), store.allPlain())
+            assertEquals(31, store.plain("age"))
+            assertNull(store.plain("name"))
+        }
     }
 
     @Test
-    fun segmentsKeepTheirEntriesApart() {
-        val store = newStore()
+    fun segmentsKeepTheirEntriesApart() = testCase {
+        val store = given { newStore() }
 
-        store.addSegmented("a1", "a", "x")
-        store.addSegmented("a2", "a", "y")
-        store.addSegmented("b1", "b", "x")
-        store.removeSegmented("a", "y")
-        store.removeSegmented("nowhere", "x")
+        whenever {
+            store.addSegmented("a1", "a", "x")
+            store.addSegmented("a2", "a", "y")
+            store.addSegmented("b1", "b", "x")
+            store.removeSegmented("a", "y")
+            store.removeSegmented("nowhere", "x")
+        }
 
-        assertEquals("a1", store.segmented("x", "a"))
-        assertEquals("b1", store.segmented("x", "b"))
-        assertNull(store.segmented("y", "a"))
-        assertNull(store.segmented("x", "nowhere"))
-        assertEquals(mapOf("x" to "a1"), store.allSegmented("a"))
-        assertNull(store.allSegmented("nowhere"))
-        assertEquals(emptyMap(), store.allPlain())
+        then {
+            assertEquals("a1", store.segmented("x", "a"))
+            assertEquals("b1", store.segmented("x", "b"))
+            assertNull(store.segmented("y", "a"))
+            assertNull(store.segmented("x", "nowhere"))
+            assertEquals(mapOf("x" to "a1"), store.allSegmented("a"))
+            assertNull(store.allSegmented("nowhere"))
+            assertEquals(emptyMap(), store.allPlain())
+        }
     }
 
     @Test
-    fun wipingClearsOnlyWhatItNames() {
-        val store = newStore()
-        store.addPlain("p", "plain")
-        store.addSegmented("a1", "a", "x")
-        store.addSegmented("b1", "b", "x")
+    fun wipingASegmentLeavesTheOthers() = testCase {
+        val store = given { newStore() }
 
-        store.wipeSegment("a")
-        store.wipeSegment("nowhere")
-        assertEquals(emptyMap(), store.allSegmented("a"))
-        assertEquals(mapOf("x" to "b1"), store.allSegmented("b"))
+        given {
+            store.addPlain("p", "plain")
+            store.addSegmented("a1", "a", "x")
+            store.addSegmented("b1", "b", "x")
+        }
 
-        store.wipePlain()
-        assertEquals(emptyMap(), store.allPlain())
-        assertEquals("b1", store.segmented("x", "b"))
+        whenever {
+            store.wipeSegment("a")
+            store.wipeSegment("nowhere")
+        }
 
-        store.addPlain("p", "plain")
-        store.wipeSegments()
-        assertNull(store.allSegmented("a"))
-        assertNull(store.allSegmented("b"))
-        assertEquals("p", store.plain("plain"))
+        then {
+            assertEquals(emptyMap(), store.allSegmented("a"))
+            assertEquals(mapOf("x" to "b1"), store.allSegmented("b"))
+        }
+    }
+
+    @Test
+    fun wipingThePlainDataLeavesTheSegments() = testCase {
+        val store = given { newStore() }
+
+        given {
+            store.addPlain("p", "plain")
+            store.addSegmented("a1", "a", "x")
+            store.addSegmented("b1", "b", "x")
+        }
+
+        whenever { store.wipePlain() }
+
+        then {
+            assertEquals(emptyMap(), store.allPlain())
+            assertEquals("b1", store.segmented("x", "b"))
+        }
+    }
+
+    @Test
+    fun wipingTheSegmentsLeavesThePlainData() = testCase {
+        val store = given { newStore() }
+
+        given {
+            store.addPlain("p", "plain")
+            store.addSegmented("a1", "a", "x")
+            store.addSegmented("b1", "b", "x")
+        }
+
+        whenever { store.wipeSegments() }
+
+        then {
+            assertNull(store.allSegmented("a"))
+            assertNull(store.allSegmented("b"))
+            assertEquals("p", store.plain("plain"))
+        }
     }
 }
 
@@ -121,17 +169,21 @@ class ScreenDataHolderTest : DataHolderContract() {
     override fun newStore() = screenStore(DefaultScreenDataHolder(emptyMap()))
 
     @Test
-    fun navigationDataIsReadOnlyAndSurvivesEveryWipe() {
-        val holder = DefaultScreenDataHolder(mapOf("id" to "42"))
-        val store = screenStore(holder)
+    fun navigationDataIsReadOnlyAndSurvivesEveryWipe() = testCase {
+        val holder = given { DefaultScreenDataHolder(mapOf("id" to "42")) }
+        val store = given { screenStore(holder) }
 
-        store.addPlain("other", "id")
-        store.wipePlain()
-        store.wipeSegments()
+        whenever {
+            store.addPlain("other", "id")
+            store.wipePlain()
+            store.wipeSegments()
+        }
 
-        assertEquals("42", holder.getNavigationData("id"))
-        assertNull(holder.getNavigationData("missing"))
-        assertEquals(mapOf<String, Any>("id" to "42"), holder.getAllNavigationData())
-        assertTrue(holder.getAllPlainData().isEmpty())
+        then {
+            assertEquals("42", holder.getNavigationData("id"))
+            assertNull(holder.getNavigationData("missing"))
+            assertEquals(mapOf<String, Any>("id" to "42"), holder.getAllNavigationData())
+            assertTrue(holder.getAllPlainData().isEmpty())
+        }
     }
 }

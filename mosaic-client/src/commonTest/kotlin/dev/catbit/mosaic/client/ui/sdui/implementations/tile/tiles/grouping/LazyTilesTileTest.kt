@@ -19,6 +19,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.LazyTilesTileSchema
+import dev.catbit.mosaic.test.TestCase
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
@@ -35,141 +36,184 @@ class LazyTilesTileTest : PlatformUiTest() {
 
     @Test
     fun itAsksForItsTilesOnceAndPutsThemInItsPlace() = lazyTilesTest {
-        endpoint.answersWith(square("a"), square("b"))
-        show(lazyTiles(body = mapOf("page" to 1), headers = mapOf("X-Shelf" to "books")))
-        awaitUntil { "loaded" in fired() }
+        whenever {
+            endpoint.answersWith(square("a"), square("b"))
+            show(lazyTiles(body = mapOf("page" to 1), headers = mapOf("X-Shelf" to "books")))
+            awaitUntil { "loaded" in fired() }
+        }
 
-        assertEquals("0,0 50x50", place("a"))
-        assertEquals("0,50 50x50", place("b"))
-        node("placeholder").assertDoesNotExist()
-        assertEquals(listOf("started", "loaded"), fired())
-        with(endpoint.server.requests.single()) {
-            assertEquals("https://example.test/tiles", url.toString())
-            assertEquals("POST", method.value)
-            assertEquals("books", headers["X-Shelf"])
-            assertEquals("""{"page":1}""", bodyText)
+        then {
+            assertEquals("0,0 50x50", place("a"))
+            assertEquals("0,50 50x50", place("b"))
+            node("placeholder").assertDoesNotExist()
+            assertEquals(listOf("started", "loaded"), fired())
+            with(endpoint.server.requests.single()) {
+                assertEquals("https://example.test/tiles", url.toString())
+                assertEquals("POST", method.value)
+                assertEquals("books", headers["X-Shelf"])
+                assertEquals("""{"page":1}""", bodyText)
+            }
         }
     }
 
     @Test
     fun itShowsThePlaceholderWhileLoading() = lazyTilesTest {
-        val answer = CompletableDeferred<Unit>()
-        endpoint.server.answer = {
-            answer.await()
-            respond("[]", headers = headersOf("Content-Type", "application/json"))
-        }
-        show(lazyTiles())
-        awaitUntil { endpoint.server.requests.isNotEmpty() }
-        node("placeholder").assertExists()
-        assertEquals(listOf("started"), fired())
+        val answer = given { CompletableDeferred<Unit>() }
 
-        answer.complete(Unit)
-        awaitUntil { "loaded" in fired() }
-        node("placeholder").assertDoesNotExist()
+        given {
+            endpoint.server.answer = {
+                answer.await()
+                respond("[]", headers = headersOf("Content-Type", "application/json"))
+            }
+            show(lazyTiles())
+            awaitUntil { endpoint.server.requests.isNotEmpty() }
+            node("placeholder").assertExists()
+            assertEquals(listOf("started"), fired())
+        }
+
+        whenever {
+            answer.complete(Unit)
+            awaitUntil { "loaded" in fired() }
+        }
+
+        then { node("placeholder").assertDoesNotExist() }
     }
 
     @Test
     fun theLoadedTilesAlreadyExistWhenOnLoadTilesSuccessFires() = lazyTilesTest {
-        endpoint.answersWith(square("a"), square("b"))
-        show(lazyTiles(UpdateTilesEventSchema(
-            "hide", EventTriggers.onLoadTilesSuccess(), outcomes().toPersistentList(),
-            persistentListOf(Update("a", Update.UpdateData.Inline(mapOf("visibility" to "GONE"))))
-        )))
-        awaitUntil { harness.received.size == 3 }
+        whenever {
+            endpoint.answersWith(square("a"), square("b"))
+            show(lazyTiles(UpdateTilesEventSchema(
+                "hide", EventTriggers.onLoadTilesSuccess(), outcomes().toPersistentList(),
+                persistentListOf(Update("a", Update.UpdateData.Inline(mapOf("visibility" to "GONE"))))
+            )))
+            awaitUntil { harness.received.size == 3 }
+        }
 
-        assertEquals(listOf("started", "loaded", "onSuccess"), fired().sortedBy { listOf("started", "loaded", "onSuccess").indexOf(it) })
-        node("a").assertDoesNotExist()
-        assertEquals("0,0 50x50", place("b"))
+        then {
+            assertEquals(listOf("started", "loaded", "onSuccess"), fired().sortedBy { listOf("started", "loaded", "onSuccess").indexOf(it) })
+            node("a").assertDoesNotExist()
+            assertEquals("0,0 50x50", place("b"))
+        }
     }
 
     @Test
     fun aFailedRequestShowsTheFailureTilesAndFiresWithTheCause() = lazyTilesTest {
-        listOf<() -> Unit>(
-            { endpoint.server.answer = { error("no network") } },
-            { endpoint.server.json("this is no list of tiles") },
-        ).forEach { fail ->
-            fail()
-            show(lazyTiles())
-            awaitUntil { "failed" in fired() }
+        forEachCase(mapOf<String, () -> Unit>(
+            "no network" to { endpoint.server.answer = { error("no network") } },
+            "not a list of tiles" to { endpoint.server.json("this is no list of tiles") },
+        )) { (name, fail) ->
+            given { fail() }
 
-            node("failure").assertExists()
-            node("placeholder").assertDoesNotExist()
-            assertEquals(listOf("started", "failed"), fired())
-            assertIs<Throwable>(harness.received.last().second)
+            whenever {
+                show(lazyTiles())
+                awaitUntil { "failed" in fired() }
+            }
+
+            then {
+                node("failure").assertExists()
+                node("placeholder").assertDoesNotExist()
+                assertEquals(listOf("started", "failed"), fired(), name)
+                assertIs<Throwable>(harness.received.last().second, name)
+            }
         }
     }
 
     @Test
     fun aReloadFromOnLoadTilesFailureAsksAgain() = lazyTilesTest {
         var failures = 0
-        endpoint.server.answer = {
-            if (failures++ < 3) respond("busy", HttpStatusCode.OK)
-            else respond("[]", headers = headersOf("Content-Type", "application/json"))
-        }
-        show(lazyTiles(ReloadLazyTilesEventSchema("retry", EventTriggers.onLoadTilesFailure(), null, TILE)))
-        awaitUntil { "loaded" in fired() }
 
-        assertEquals(4, endpoint.server.requests.size)
-        assertEquals(List(3) { listOf("started", "failed") }.flatten() + listOf("started", "loaded"), fired())
-        node("failure").assertDoesNotExist()
+        whenever {
+            endpoint.server.answer = {
+                if (failures++ < 3) respond("busy", HttpStatusCode.OK)
+                else respond("[]", headers = headersOf("Content-Type", "application/json"))
+            }
+            show(lazyTiles(ReloadLazyTilesEventSchema("retry", EventTriggers.onLoadTilesFailure(), null, TILE)))
+            awaitUntil { "loaded" in fired() }
+        }
+
+        then {
+            assertEquals(4, endpoint.server.requests.size)
+            assertEquals(List(3) { listOf("started", "failed") }.flatten() + listOf("started", "loaded"), fired())
+            node("failure").assertDoesNotExist()
+        }
     }
 
     @Test
     fun aReloadReplacesWhatWasLoaded() = lazyTilesTest {
-        endpoint.answersWith(square("a"))
-        show(lazyTiles())
-        awaitUntil { "loaded" in fired() }
+        whenever {
+            endpoint.answersWith(square("a"))
+            show(lazyTiles())
+            awaitUntil { "loaded" in fired() }
+        }
 
-        repeat(3) { round ->
-            endpoint.answersWith(square("new$round"))
-            run(ReloadLazyTilesEventSchema("reload", EventTriggers.onClick(), null, TILE))
-            awaitUntil { fired().count { it == "loaded" } == round + 2 }
-            node("new$round").assertExists()
-            node("a").assertDoesNotExist()
+        then {
+            repeat(3) { round ->
+                endpoint.answersWith(square("new$round"))
+                run(ReloadLazyTilesEventSchema("reload", EventTriggers.onClick(), null, TILE))
+                awaitUntil { fired().count { it == "loaded" } == round + 2 }
+                node("new$round").assertExists()
+                node("a").assertDoesNotExist()
+            }
         }
     }
 
     @Test
     fun leavingWhileLoadingIsNotAFailure() = lazyTilesTest {
-        val answer = CompletableDeferred<Unit>()
-        endpoint.server.answer = {
-            answer.await()
-            respond("[]", headers = headersOf("Content-Type", "application/json"))
-        }
-        show(lazyTiles())
-        awaitUntil { endpoint.server.requests.isNotEmpty() }
-        update("visibility" to "GONE")
-        answer.complete(Unit)
-        waitForIdle()
-        assertEquals(listOf("started"), fired())
+        val answer = given { CompletableDeferred<Unit>() }
 
-        update("visibility" to "VISIBLE")
-        awaitUntil { "loaded" in fired() }
-        assertEquals(listOf("started", "started", "loaded"), fired())
+        given {
+            endpoint.server.answer = {
+                answer.await()
+                respond("[]", headers = headersOf("Content-Type", "application/json"))
+            }
+            show(lazyTiles())
+            awaitUntil { endpoint.server.requests.isNotEmpty() }
+            update("visibility" to "GONE")
+            answer.complete(Unit)
+            waitForIdle()
+            assertEquals(listOf("started"), fired())
+        }
+
+        whenever {
+            update("visibility" to "VISIBLE")
+            awaitUntil { "loaded" in fired() }
+        }
+
+        then { assertEquals(listOf("started", "started", "loaded"), fired()) }
     }
 
     @Test
     fun tilesTheServerAlreadySentAreNotRequested() = lazyTilesTest {
-        show(lazyTiles().copy(tiles = persistentListOf(square("a"))))
-        node("a").assertExists()
-        show(lazyTiles().copy(isFailureState = true))
-        node("failure").assertExists()
+        given {
+            show(lazyTiles().copy(tiles = persistentListOf(square("a"))))
+            node("a").assertExists()
+        }
 
-        assertEquals(emptyList(), harness.received)
-        assertEquals(0, endpoint.server.requests.size)
+        whenever { show(lazyTiles().copy(isFailureState = true)) }
+
+        then {
+            node("failure").assertExists()
+            assertEquals(emptyList(), harness.received)
+            assertEquals(0, endpoint.server.requests.size)
+        }
     }
 
     @Test
     fun itStacksItsTilesInAColumnTheyCanShareTheHeightOf() = lazyTilesTest {
-        val rest = inBox(id = "rest", style = StyleSchema(SizeSchema(SizeSchema.Behavior.Horizontal.Fixed(10), SizeSchema.Behavior.Vertical.Weight(1f))))
-        show(lazyTiles().copy(tiles = persistentListOf(square("a"), rest)))
-        assertEquals("0,50 10x150", place("rest"))
+        val rest = given {
+            inBox(id = "rest", style = StyleSchema(SizeSchema(SizeSchema.Behavior.Horizontal.Fixed(10), SizeSchema.Behavior.Vertical.Weight(1f))))
+        }
+
+        whenever { show(lazyTiles().copy(tiles = persistentListOf(square("a"), rest))) }
+
+        then { assertEquals("0,50 10x150", place("rest")) }
     }
 
     private fun TileScreen.fired() = harness.received.map { it.first }
 
-    private fun lazyTilesTest(block: suspend TileScreen.() -> Unit) = tileScreenTest {
-        additionalModule = endpoint.module
+    private fun lazyTilesTest(block: suspend TestCase<TileScreen>.() -> Unit) = tileScreenTest {
+        given { additionalModule = endpoint.module }
         block()
     }
 

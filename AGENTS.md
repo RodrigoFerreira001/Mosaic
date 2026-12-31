@@ -42,6 +42,7 @@ Ao terminar uma tarefa: marque o checkbox, registre a decisão no `design.md`, o
 | `mosaic-client` | Engine de renderização de UI para apps cliente. Deserializa JSON em árvores `TileSchema` e renderiza como Composables. Executa lógica `EventSchema` via `EventRunner`s. |
 | `mosaic-server-test` | Módulo JVM que o backend adiciona como `testImplementation`. Roda o `mosaic-client` real offscreen (compose ui-test no Desktop) contra o backend em memória (`ktorServer`/`lambdaServer`), com JSON real dos dois lados, tempo virtual e `DeviceProfile`/`NetworkProfile`/`DeviceResources` simulados; acha tiles pelo id (Regra 12), registra requests e a timeline de events, compara screenshots com goldens e valida telas sem client (`assertValid`). Skill: `skill/mosaic-server-test/`. |
 | `mosaic-gradle-plugin` | Plugin Gradle (`dev.catbit.mosaic.pwa`), build incluído via `pluginManagement`. Opcional: transforma a distribuição Wasm de um app web em PWA (manifest, ícones, service worker com precache e COOP/COEP, `index.html` ajustado). Desligado por padrão. |
+| `test-support` | Não publicado. O formato dos testes (`testCase`, `given`, `whenever`, `then`), usado pelos testes de todos os módulos. |
 | `sample-server` | Implementação Ktor de referência. Mostra como servir telas SDUI usando `mosaic-server` — também é o showroom interativo do framework. |
 | `sample-client` | App cliente de referência (Android, iOS, Desktop e Web). Bootstrap via `MosaicApplication(applicationId, baseUrl, ...)`. |
 
@@ -63,7 +64,7 @@ Os números são estáveis: specs, skills e código os citam.
 10. **Toda mudança atualiza tudo o que a menciona:** docs, skills, README, samples, scripts. Termine com um `grep` do valor antigo.
 11. **Página do showroom é completa e vista funcionando** em 1440x900 e 390x844. Padrão em `docs/showroom.md`.
 12. **Todo tile renderizado leva o próprio id como `testTag`**, logo antes de `styledWith`; item com id leva `itemTestTag(tileId, itemId)`, nunca montado à mão. Exceções (`ButtonGroup`, links do `RichText`) são documentadas no KDoc, no catálogo e na skill `mosaic-server-test`.
-13. **Teste prova comportamento e foi visto falhando.** Regras em `docs/testing.md`.
+13. **Teste prova comportamento, em `given`/`whenever`/`then`, e foi visto falhando.** Regras em `docs/testing.md`; `make check` confere o formato.
 
 ## Conduta
 

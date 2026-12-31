@@ -23,6 +23,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -52,9 +53,13 @@ import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.BoxTileSchema
+import dev.catbit.mosaic.test.TestCase
+import dev.catbit.mosaic.test.testCase
 import kotlin.math.roundToInt
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.collections.immutable.persistentListOf
@@ -239,64 +244,7 @@ class TileScreen(private val test: ComposeUiTest, private val pixelsPerDp: Float
     fun update(vararg fields: Pair<String, Any>, id: String = TILE) =
         run(UpdateTilesEventSchema("update", EventTriggers.onClick(), null, persistentListOf(Update(id, UpdateData.Inline(mapOf(*fields))))))
 
-    /**
-     * Checks what every tile does with its base fields, for the tile [make] builds with id [TILE]:
-     * the screen keeps its schema as declared, its node carries its id as test tag, `INVISIBLE` keeps
-     * its space without drawing it, and `GONE` removes it.
-     */
-    suspend fun followsTheBaseContract(make: (TileSchema.Visibility) -> TileSchema) {
-        suspend fun place(visibility: TileSchema.Visibility): Pair<Float, PixelMap> {
-            val tile = make(visibility)
-            mainClock.autoAdvance = false
-            show(column("root", tile, marker()))
-            mainClock.advanceTimeBy(100)
-            assertEquals(tile, harness.screen.find(TILE), "the holder keeps the schema")
-            val placed = node("marker").fetchSemanticsNode().positionInRoot.y to pixels("root")
-            mainClock.autoAdvance = true
-            return placed
-        }
-
-        val (visibleTop, visible) = place(TileSchema.Visibility.VISIBLE)
-        node().assertExists()
-        val (invisibleTop, invisible) = place(TileSchema.Visibility.INVISIBLE)
-        val (goneTop, _) = place(TileSchema.Visibility.GONE)
-        node().assertDoesNotExist()
-
-        assertEquals(visibleTop, invisibleTop, "an invisible tile keeps its space")
-        assertNotEquals(visibleTop, goneTop, "a gone tile leaves its space")
-        assertEquals(false, visible.sameAs(invisible), "an invisible tile is not drawn")
-        val background = invisible[invisible.width - 1, 0]
-        val rows = (visibleTop - goneTop).toInt()
-        assertEquals(true, (0 until rows).all { y -> (0 until invisible.width).all { x -> invisible[x, y] == background } }, "an invisible tile draws nothing")
-    }
-
-    /**
-     * Checks that the tile [make] builds with the given events fires `OnClick` for a tap and `OnLongPress`
-     * for a long press, without data and only when declared, and offers no action without them. Runs of the
-     * event [ignored] do not count.
-     */
-    suspend fun firesOnlyTheGesturesItDeclares(ignored: String? = null, make: (List<EventSchema>) -> TileSchema) {
-        val onClick = listener("click", EventTriggers.onClick())
-        val onLongPress = listener("long", EventTriggers.onLongPress())
-        fun received() = harness.received.filter { it.first != ignored }
-
-        show(make(listOf(onClick, onLongPress)))
-        node().performTouchInput { click() }
-        waitForIdle()
-        node().performTouchInput { longClick() }
-        waitForIdle()
-        assertEquals<List<Pair<String, Any?>>>(listOf("click" to null, "long" to null), received())
-
-        show(make(listOf(onLongPress)))
-        node().performTouchInput { click() }
-        waitForIdle()
-        assertEquals(emptyList(), received())
-
-        show(make(emptyList()))
-        node().assert(isNotInteractive)
-    }
-
-    private fun marker() = BoxTileSchema(
+    internal fun marker() = BoxTileSchema(
         id = "marker", events = null, tiles = persistentListOf(), style = fixedStyle(10, 10),
         searchableTerms = null, visibility = TileSchema.Visibility.VISIBLE, alignment = AlignmentSchema.TwoDimensional.TopStart
     )
@@ -307,6 +255,89 @@ val isNotInteractive = SemanticsMatcher("offers no click and no long click") {
     SemanticsActions.OnClick !in it.config && SemanticsActions.OnLongClick !in it.config
 }
 
-/** Runs [block] on a [TileScreen] of [density] pixels per dp. */
+/** Runs [block] as a [TestCase] whose phases run on a [TileScreen] of [density] pixels per dp. */
 @OptIn(ExperimentalTestApi::class)
-fun tileScreenTest(density: Float = 1f, block: suspend TileScreen.() -> Unit) = runComposeUiTest { TileScreen(this, density).block() }
+fun tileScreenTest(density: Float = 1f, block: suspend TestCase<TileScreen>.() -> Unit) =
+    runComposeUiTest { testCase(TileScreen(this, density)) { block() } }
+
+/** How a tile of some visibility is shown: where the one under it starts, what is drawn, whether it is in the tree and in the holder. */
+private class Placed(val top: Float, val pixels: PixelMap, val exists: Boolean, val keepsTheSchema: Boolean)
+
+/**
+ * Checks what every tile does with its base fields, for the tile [make] builds with id [TILE]:
+ * the screen keeps its schema as declared, its node carries its id as test tag, `INVISIBLE` keeps
+ * its space without drawing it, and `GONE` removes it.
+ */
+@OptIn(ExperimentalTestApi::class)
+suspend fun TestCase<TileScreen>.followsTheBaseContract(make: (TileSchema.Visibility) -> TileSchema) {
+    val placed = whenever {
+        TileSchema.Visibility.entries.associateWith { visibility ->
+            val tile = make(visibility)
+            mainClock.autoAdvance = false
+            show(column("root", tile, marker()))
+            mainClock.advanceTimeBy(100)
+            Placed(
+                top = node("marker").fetchSemanticsNode().positionInRoot.y,
+                pixels = pixels("root"),
+                exists = onAllNodes(hasTestTag(TILE), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(),
+                keepsTheSchema = harness.screen.find(TILE) == tile
+            ).also { mainClock.autoAdvance = true }
+        }
+    }
+
+    then {
+        val (visible, invisible, gone) = listOf(TileSchema.Visibility.VISIBLE, TileSchema.Visibility.INVISIBLE, TileSchema.Visibility.GONE).map { placed.getValue(it) }
+        assertEquals(emptySet(), placed.filterValues { !it.keepsTheSchema }.keys, "the holder keeps the schema")
+        assertTrue(visible.exists, "a visible tile is in the tree")
+        assertFalse(gone.exists, "a gone tile is not in the tree")
+        assertEquals(visible.top, invisible.top, "an invisible tile keeps its space")
+        assertNotEquals(visible.top, gone.top, "a gone tile leaves its space")
+        assertEquals(false, visible.pixels.sameAs(invisible.pixels), "an invisible tile is not drawn")
+        val background = invisible.pixels[invisible.pixels.width - 1, 0]
+        val rows = (visible.top - gone.top).toInt()
+        assertEquals(true, (0 until rows).all { y -> (0 until invisible.pixels.width).all { x -> invisible.pixels[x, y] == background } }, "an invisible tile draws nothing")
+    }
+}
+
+/**
+ * Checks that the tile [make] builds with the given events fires `OnClick` for a tap and `OnLongPress`
+ * for a long press, without data and only when declared, and offers no action without them. Runs of the
+ * event [ignored] do not count.
+ */
+@OptIn(ExperimentalTestApi::class)
+suspend fun TestCase<TileScreen>.firesOnlyTheGesturesItDeclares(ignored: String? = null, make: (List<EventSchema>) -> TileSchema) {
+    val onClick = given { listener("click", EventTriggers.onClick()) }
+    val onLongPress = given { listener("long", EventTriggers.onLongPress()) }
+
+    fun TileScreen.received() = harness.received.filter { it.first != ignored }
+
+    case("a tap and a long press on one that declares both") {
+        given { show(make(listOf(onClick, onLongPress))) }
+
+        whenever {
+            node().performTouchInput { click() }
+            waitForIdle()
+            node().performTouchInput { longClick() }
+            waitForIdle()
+        }
+
+        then { assertEquals<List<Pair<String, Any?>>>(listOf("click" to null, "long" to null), received()) }
+    }
+
+    case("a tap on one that declares only the long press") {
+        given { show(make(listOf(onLongPress))) }
+
+        whenever {
+            node().performTouchInput { click() }
+            waitForIdle()
+        }
+
+        then { assertEquals(emptyList(), received()) }
+    }
+
+    case("one that declares no event") {
+        whenever { show(make(emptyList())) }
+
+        then { node().assert(isNotInteractive) }
+    }
+}

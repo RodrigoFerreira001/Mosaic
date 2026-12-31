@@ -73,12 +73,14 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.menu.MenuTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.system.SystemBroadcastListenerTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.tooltip.TooltipTileSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import org.koin.dsl.koinApplication
 import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -132,7 +134,9 @@ class ChildrenTileHoldersUpdateTest {
         visibility = TileSchema.Visibility.VISIBLE, content = null
     )
 
-    private class Case(val host: String, val build: (BadgeTileSchema) -> TileSchema, val read: (TileSchema) -> List<TileSchema>)
+    private class Case(val host: String, val build: (BadgeTileSchema) -> TileSchema, val read: (TileSchema) -> List<TileSchema>) {
+        override fun toString() = host
+    }
 
     private val cases: List<Case> = listOf(
         Case("AdaptiveVisibility", { AdaptiveVisibilityTileSchema(id = "host", tiles = persistentListOf(it), events = null, style = wrapStyle, searchableTerms = null, visibility = TileSchema.Visibility.VISIBLE, widthVisibility = AdaptiveVisibilityTileSchema.WidthVisibility.VisibleFrom(AdaptiveVisibilityTileSchema.WidthBreakpoint.Compact), heightVisibility = AdaptiveVisibilityTileSchema.HeightVisibility.VisibleFrom(AdaptiveVisibilityTileSchema.HeightBreakpoint.Compact)) }, { (it as AdaptiveVisibilityTileSchema).tiles }),
@@ -172,52 +176,63 @@ class ChildrenTileHoldersUpdateTest {
     }
 
     @Test
-    fun anUpdateOnAChildTileReachesTheSchemaReadFromItsContainer() {
-        val failures = cases.mapNotNull { case ->
-            runCatching {
-                val host = holderOf(case.build(child()))
-                assertFalse(host.isDirty(), "fresh holder should be clean")
-                val childHolder = assertNotNull(host.getTileHolder("child"), "child not found by id")
-                with(childHolder) {
+    fun anUpdateOnAChildTileReachesTheSchemaReadFromItsContainer() = testCase {
+        forEachCase(cases) { container ->
+            val host = given { holderOf(container.build(child())) }
+
+            val child = given { assertNotNull(host.getTileHolder("child")) }
+
+            given { assertFalse(host.isDirty(), "a fresh holder is clean") }
+
+            whenever {
+                with(child) {
                     updateScope.update(mapOf("content" to "updated"))
                     markAsDirty()
                 }
-                assertTrue(host.isDirty(), "host not dirty")
-                val read = case.read(host.get()).single()
-                assertEquals("updated", (read as BadgeTileSchema).content, "stale content")
-            }.exceptionOrNull()?.let { "${case.host}: ${it.message ?: it::class.simpleName}" }
-        }
+            }
 
-        assertTrue(failures.isEmpty(), "Containers whose child update did not reach them:\n" + failures.joinToString("\n"))
+            then {
+                assertTrue(host.isDirty())
+                assertEquals("updated", assertIs<BadgeTileSchema>(container.read(host.get()).single()).content)
+            }
+        }
     }
 
     @Test
-    fun childrenAddedAndRemovedReachTheSchemaReadFromTheirContainer() {
+    fun childrenAddedAndRemovedReachTheSchemaReadFromTheirContainer() = testCase {
         fun added(id: String) = holderOf(child().copy(id = id))
-        val failures = cases.mapNotNull { case ->
-            runCatching {
-                val host = holderOf(case.build(child()))
-                fun ids(): List<String> {
-                    host.markAsDirty()
-                    return case.read(host.get()).map { it.id }
-                }
 
+        forEachCase(cases) { container ->
+            val host = given { holderOf(container.build(child())) }
+
+            fun ids(): List<String> {
+                host.markAsDirty()
+                return container.read(host.get()).map { it.id }
+            }
+
+            val (afterAdding, afterRemoving, afterWiping) = whenever {
                 host.addChild(added("first"), InsertionPosition.Start)
                 host.addChildren(listOf(added("x"), added("y")))
-                assertEquals(listOf("first", "child", "x", "y"), ids(), "after adding")
+                val afterAdding = ids()
                 host.removeChild("child")
                 host.removeChildren(listOf("x"))
-                assertEquals(listOf("first", "y"), ids(), "after removing")
+                val afterRemoving = ids()
                 host.wipeChildren()
-                assertEquals(emptyList(), ids(), "after wiping")
-            }.exceptionOrNull()?.let { "${case.host}: ${it.message ?: it::class.simpleName}" }
-        }
+                listOf(afterAdding, afterRemoving, ids())
+            }
 
-        assertTrue(failures.isEmpty(), "Containers that do not show what is added to or removed from them:\n" + failures.joinToString("\n"))
+            then {
+                assertEquals(listOf("first", "child", "x", "y"), afterAdding)
+                assertEquals(listOf("first", "y"), afterRemoving)
+                assertEquals(emptyList(), afterWiping)
+            }
+        }
     }
 
     @Test
-    fun everyContainerWithChildrenIsCovered() {
-        assertEquals(builders.size - 1, cases.map { it.host }.toSet().size)
+    fun everyContainerWithChildrenIsCovered() = testCase {
+        val result = whenever { cases.map { it.host }.toSet().size }
+
+        then { assertEquals(builders.size - 1, result) }
     }
 }

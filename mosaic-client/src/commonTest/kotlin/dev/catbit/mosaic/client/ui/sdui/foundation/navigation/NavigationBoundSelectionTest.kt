@@ -5,8 +5,8 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigation3.runtime.NavBackStack
+import dev.catbit.mosaic.client.test.support.composeTestCase
 import dev.catbit.mosaic.client.ui.sdui.foundation.graph.ScreenNavKey
 import org.koin.compose.KoinIsolatedContext
 import org.koin.dsl.koinApplication
@@ -38,51 +38,72 @@ class NavigationBoundSelectionTest : PlatformUiTest() {
     }
 
     @Test
-    fun `without bound items the schema selection is kept`() = runComposeUiTest {
-        show(listOf(NavigationBoundItem("a", null, null)))
-        onNodeWithText("selected=fallback").assertExists()
+    fun `without bound items the schema selection is kept`() = composeTestCase {
+        whenever { show(listOf(NavigationBoundItem("a", null, null))) }
+
+        then { onNodeWithText("selected=fallback").assertExists() }
     }
 
     @Test
-    fun `the item of the top screen is selected and follows navigation`() = runComposeUiTest {
-        show(items)
-        onNodeWithText("selected=home_item").assertExists()
-        runOnIdle { rootStack.add(ScreenNavKey("search")) }
-        onNodeWithText("selected=search_item").assertExists()
+    fun `the item of the top screen is selected and follows navigation`() = composeTestCase {
+        given {
+            show(items)
+            onNodeWithText("selected=home_item").assertExists()
+        }
+
+        whenever { runOnIdle { rootStack.add(ScreenNavKey("search")) } }
+
+        then { onNodeWithText("selected=search_item").assertExists() }
     }
 
     @Test
-    fun `a screen of no item keeps the last selected one`() = runComposeUiTest {
-        show(items)
-        runOnIdle { rootStack.add(ScreenNavKey("search")) }
-        onNodeWithText("selected=search_item").assertExists()
-        runOnIdle { rootStack.add(ScreenNavKey("detail")) }
-        waitForIdle()
-        onNodeWithText("selected=search_item").assertExists()
+    fun `a screen of no item keeps the last selected one`() = composeTestCase {
+        given {
+            show(items)
+            runOnIdle { rootStack.add(ScreenNavKey("search")) }
+            onNodeWithText("selected=search_item").assertExists()
+        }
+
+        whenever {
+            runOnIdle { rootStack.add(ScreenNavKey("detail")) }
+            waitForIdle()
+        }
+
+        then { onNodeWithText("selected=search_item").assertExists() }
     }
 
     @Test
-    fun `a stack that already has a detail on top highlights the item below it`() = runComposeUiTest {
-        rootStack.add(ScreenNavKey("search"))
-        rootStack.add(ScreenNavKey("detail"))
-        show(items)
-        onNodeWithText("selected=search_item").assertExists()
+    fun `a stack that already has a detail on top highlights the item below it`() = composeTestCase {
+        whenever {
+            rootStack.add(ScreenNavKey("search"))
+            rootStack.add(ScreenNavKey("detail"))
+            show(items)
+        }
+
+        then { onNodeWithText("selected=search_item").assertExists() }
     }
 
     @Test
-    fun `a stack with no screen of any item keeps the schema selection`() = runComposeUiTest {
-        rootStack.clear()
-        rootStack.add(ScreenNavKey("elsewhere"))
-        show(items)
-        onNodeWithText("selected=fallback").assertExists()
+    fun `a stack with no screen of any item keeps the schema selection`() = composeTestCase {
+        whenever {
+            rootStack.clear()
+            rootStack.add(ScreenNavKey("elsewhere"))
+            show(items)
+        }
+
+        then { onNodeWithText("selected=fallback").assertExists() }
     }
 
     @Test
-    fun `an item bound to a nested navigator reads that navigator`() = runComposeUiTest {
-        show(listOf(NavigationBoundItem("inner_a_item", "inner_a", "inner"), NavigationBoundItem("inner_item", "inner_b", "inner")))
-        onNodeWithText("selected=inner_a_item").assertExists()
-        runOnIdle { innerStack.add(ScreenNavKey("inner_b")) }
-        onNodeWithText("selected=inner_item").assertExists()
+    fun `an item bound to a nested navigator reads that navigator`() = composeTestCase {
+        given {
+            show(listOf(NavigationBoundItem("inner_a_item", "inner_a", "inner"), NavigationBoundItem("inner_item", "inner_b", "inner")))
+            onNodeWithText("selected=inner_a_item").assertExists()
+        }
+
+        whenever { runOnIdle { innerStack.add(ScreenNavKey("inner_b")) } }
+
+        then { onNodeWithText("selected=inner_item").assertExists() }
     }
 
     private fun ComposeUiTest.showLone(screenId: String?, navigatorId: String?, selected: Boolean) {
@@ -95,24 +116,33 @@ class NavigationBoundSelectionTest : PlatformUiTest() {
     }
 
     @Test
-    fun `a lone item without a screen keeps the schema flag`() = runComposeUiTest {
-        showLone(screenId = null, navigatorId = null, selected = true)
-        onNodeWithText("lone=true").assertExists()
+    fun `a lone item without a screen keeps the schema flag`() = composeTestCase {
+        whenever { showLone(screenId = null, navigatorId = null, selected = true) }
+
+        then { onNodeWithText("lone=true").assertExists() }
     }
 
     @Test
-    fun `a lone item is selected only while its screen is on top of the root`() = runComposeUiTest {
-        showLone(screenId = "home", navigatorId = null, selected = false)
-        onNodeWithText("lone=true").assertExists()
-        runOnIdle { rootStack.add(ScreenNavKey("detail")) }
-        onNodeWithText("lone=false").assertExists()
+    fun `a lone item is selected only while its screen is on top of the root`() = composeTestCase {
+        given {
+            showLone(screenId = "home", navigatorId = null, selected = false)
+            onNodeWithText("lone=true").assertExists()
+        }
+
+        whenever { runOnIdle { rootStack.add(ScreenNavKey("detail")) } }
+
+        then { onNodeWithText("lone=false").assertExists() }
     }
 
     @Test
-    fun `a lone item of a named navigator follows that navigator`() = runComposeUiTest {
-        showLone(screenId = "inner_b", navigatorId = "inner", selected = true)
-        onNodeWithText("lone=false").assertExists()
-        runOnIdle { innerStack.add(ScreenNavKey("inner_b")) }
-        onNodeWithText("lone=true").assertExists()
+    fun `a lone item of a named navigator follows that navigator`() = composeTestCase {
+        given {
+            showLone(screenId = "inner_b", navigatorId = "inner", selected = true)
+            onNodeWithText("lone=false").assertExists()
+        }
+
+        whenever { runOnIdle { innerStack.add(ScreenNavKey("inner_b")) } }
+
+        then { onNodeWithText("lone=true").assertExists() }
     }
 }

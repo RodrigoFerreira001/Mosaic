@@ -9,10 +9,10 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.ScriptedEvent
 import dev.catbit.mosaic.client.test.support.TestScreen
+import dev.catbit.mosaic.client.test.support.composeTestCase
 import dev.catbit.mosaic.client.test.support.scriptedEvents
 import dev.catbit.mosaic.client.test.support.wrapStyle
 import dev.catbit.mosaic.client.ui.sdui.foundation.definitions.EventTriggerDefinition
@@ -35,6 +35,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.extensions.immutableMapTo
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
 import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableList
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -105,39 +106,47 @@ class HostExtensionTest : PlatformUiTest() {
     )
 
     @Test
-    fun aHostTileAndTriggerAreReadFromTheServerJson() {
-        val tile = screen().koin.get<MosaicSerializer>().decodeTileFromJsonElement(Json.parseToJsonElement(badgeJson))
+    fun aHostTileAndTriggerAreReadFromTheServerJson() = testCase {
+        val tile = whenever { screen().koin.get<MosaicSerializer>().decodeTileFromJsonElement(Json.parseToJsonElement(badgeJson)) }
 
-        assertEquals(
-            BadgeTileSchema(
-                id = "badge",
-                label = "New",
-                events = persistentListOf(ScriptedEvent("tapped", OnBadgeTapped))
-            ),
-            tile
-        )
+        then {
+            assertEquals(
+                BadgeTileSchema(
+                    id = "badge",
+                    label = "New",
+                    events = persistentListOf(ScriptedEvent("tapped", OnBadgeTapped))
+                ),
+                tile
+            )
+        }
     }
 
     @Test
-    fun aHostTileIsRenderedByItsRendererAndItsTriggerRunsItsEvents() = runComposeUiTest {
-        val ran = mutableListOf<String>()
-        val screen = screen(ran)
-        val badge = screen.koin.get<MosaicSerializer>().decodeTileFromJsonElement(Json.parseToJsonElement(badgeJson))
-        setContent {
-            KoinIsolatedContext(screen.application) {
-                MosaicScreen(
-                    navigatorId = NavigatorsHolder.ROOT_NAVIGATOR_ID,
-                    screenId = "home",
-                    navigationData = ScreenNavKey.NavigationData(null),
-                    parent = null,
-                    stateHolder = screen.holder
-                )
+    fun aHostTileIsRenderedByItsRendererAndItsTriggerRunsItsEvents() = composeTestCase {
+        val ran = given { mutableListOf<String>() }
+        val screen = given { screen(ran) }
+        val badge = given { screen.koin.get<MosaicSerializer>().decodeTileFromJsonElement(Json.parseToJsonElement(badgeJson)) }
+
+        given {
+            setContent {
+                KoinIsolatedContext(screen.application) {
+                    MosaicScreen(
+                        navigatorId = NavigatorsHolder.ROOT_NAVIGATOR_ID,
+                        screenId = "home",
+                        navigationData = ScreenNavKey.NavigationData(null),
+                        parent = null,
+                        stateHolder = screen.holder
+                    )
+                }
             }
         }
 
-        runOnIdle { screen.holder.setState(ScreenBehaviorsHolder.State.Success(ScreenModel(persistentListOf(badge), null, null))) }
-        onNodeWithTag("badge").assertTextEquals("New").performClick()
+        given { runOnIdle { screen.holder.setState(ScreenBehaviorsHolder.State.Success(ScreenModel(persistentListOf(badge), null, null))) } }
 
-        runOnIdle { assertEquals(listOf("tapped"), ran) }
+        given { onNodeWithTag("badge").assertTextEquals("New") }
+
+        whenever { onNodeWithTag("badge").performClick() }
+
+        then { runOnIdle { assertEquals(listOf("tapped"), ran) } }
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isPopup
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.sameAs
 import dev.catbit.mosaic.client.test.support.tileScreenTest
 import dev.catbit.mosaic.client.test.support.wrapStyle
@@ -16,8 +17,8 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.menu.MenuTileSchema
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /**
  * Apart from `MenuTileTest` because Robolectric does not draw the shadow of what is in a popup's window, nor decides
@@ -41,24 +42,26 @@ class MenuPopupTest : PlatformUiTest() {
 
     @Test
     fun theShadowElevationIsTheShadowAroundTheMenu() = tileScreenTest {
-        suspend fun dropdown(shadow: Int): PixelMap {
+        suspend fun TileScreen.dropdown(shadow: Int): PixelMap {
             show(menu(shadow))
             return onNode(isPopup()).captureToImage().toPixelMap()
         }
 
-        assertFalse(dropdown(0).sameAs(dropdown(12)))
+        val result = whenever { dropdown(0).sameAs(dropdown(12)) }
+
+        then { assertFalse(result) }
     }
 
     @Test
     fun goingBackReachesOnlyAFocusableMenu() = tileScreenTest {
-        suspend fun closes(focusable: Boolean?): Boolean {
+        suspend fun TileScreen.closes(focusable: Boolean?): Boolean {
             show(menu(focusable = focusable))
             goBack()
             return onAllNodes(isPopup()).fetchSemanticsNodes().isEmpty()
         }
 
-        assertTrue(closes(null))
-        assertTrue(closes(true))
-        assertFalse(closes(false))
+        val results = whenever { listOf(closes(null), closes(true), closes(false)) }
+
+        then { assertEquals(listOf(true, true, false), results) }
     }
 }

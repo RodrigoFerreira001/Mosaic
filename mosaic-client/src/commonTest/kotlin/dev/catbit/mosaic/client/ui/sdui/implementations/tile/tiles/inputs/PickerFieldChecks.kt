@@ -24,6 +24,7 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TextFieldColorsSchema
+import dev.catbit.mosaic.test.TestCase
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -69,100 +70,176 @@ private fun TileScreen.tapField() {
  */
 class PickerFieldChecks(private val value: String, private val make: (PickerField) -> TileSchema) {
 
-    suspend fun TileScreen.aTapOpensTheDialogAndEachWayOutClosesItOnce() = listOf(false, true).forEach { filled ->
-        val waysOut = mapOf<String, TileScreen.() -> Unit>(
-            "cancel" to { tapButton("Cancel") },
-            "outside" to { tapOutsidePopup(Offset(2f, 2f)); waitForIdle() }
-        )
-        waysOut.forEach { (name, leave) ->
-            show(make(PickerField(filled = filled)))
-            assertFalse(isDialogOpen())
-            tapField()
-            assertTrue(isDialogOpen(), name)
+    suspend fun TestCase<TileScreen>.aTapOpensTheDialogAndEachWayOutClosesItOnce() {
+        val waysOut = given {
+            mapOf<String, TileScreen.() -> Unit>(
+                "cancel" to { tapButton("Cancel") },
+                "outside" to { tapOutsidePopup(Offset(2f, 2f)); waitForIdle() }
+            )
+        }
 
-            leave()
+        forEachCase(listOf(false, true)) { filled ->
+            forEachCase(waysOut) { (name, leave) ->
+                case("a tap") {
+                    given {
+                        show(make(PickerField(filled = filled)))
+                        assertFalse(isDialogOpen())
+                    }
 
-            assertFalse(isDialogOpen(), name)
-            assertEquals(listOf("open", "close"), harness.ran, name)
-            assertEquals(value, fieldValue(), name)
-            tapField()
-            assertTrue(isDialogOpen(), "it opens again after $name")
+                    whenever { tapField() }
+
+                    then { assertTrue(isDialogOpen(), name) }
+                }
+
+                case("the way out") {
+                    whenever { leave() }
+
+                    then {
+                        assertFalse(isDialogOpen(), name)
+                        assertEquals(listOf("open", "close"), harness.ran, name)
+                        assertEquals(value, fieldValue(), name)
+                    }
+                }
+
+                case("another tap") {
+                    whenever { tapField() }
+
+                    then { assertTrue(isDialogOpen(), "it opens again after $name") }
+                }
+            }
         }
     }
 
-    suspend fun TileScreen.confirmingKeepsTheValueAndTellsIt() = listOf(false, true).forEach { filled ->
-        show(make(PickerField(filled = filled)))
-        val read = valuesReadBy("pick")
-        tapField()
+    suspend fun TestCase<TileScreen>.confirmingKeepsTheValueAndTellsIt() {
+        forEachCase(listOf(false, true)) { filled ->
+            given { show(make(PickerField(filled = filled))) }
 
-        tapButton("OK")
+            val read = given { valuesReadBy("pick") }
 
-        assertFalse(isDialogOpen())
-        assertEquals<List<Pair<String, Any?>>>(listOf("open" to null, "pick" to value, "close" to null), harness.received)
-        assertEquals<List<Any?>>(listOf(value), read, "its events already read the chosen value")
+            given { tapField() }
+
+            whenever { tapButton("OK") }
+
+            then {
+                assertFalse(isDialogOpen())
+                assertEquals<List<Pair<String, Any?>>>(listOf("open" to null, "pick" to value, "close" to null), harness.received)
+                assertEquals<List<Any?>>(listOf(value), read, "its events already read the chosen value")
+            }
+        }
     }
 
-    suspend fun TileScreen.aTapOutsideKeepsItOpenWhenToldNotToDismiss() {
-        show(make(PickerField(expanded = true, dismissOnClickOutside = false)))
-        tapOutsidePopup(Offset(2f, 2f))
-        waitForIdle()
+    suspend fun TestCase<TileScreen>.aTapOutsideKeepsItOpenWhenToldNotToDismiss() {
+        given { show(make(PickerField(expanded = true, dismissOnClickOutside = false))) }
 
-        assertTrue(isDialogOpen())
-        assertEquals(emptyList(), harness.ran)
+        whenever {
+            tapOutsidePopup(Offset(2f, 2f))
+            waitForIdle()
+        }
+
+        then {
+            assertTrue(isDialogOpen())
+            assertEquals(emptyList(), harness.ran)
+        }
     }
 
-    suspend fun TileScreen.aDisabledOneDoesNotOpen() = listOf(false, true).forEach { filled ->
-        show(make(PickerField(filled = filled, enabled = false)))
-        node().assertIsNotEnabled()
-        tapField()
+    suspend fun TestCase<TileScreen>.aDisabledOneDoesNotOpen() {
+        forEachCase(listOf(false, true)) { filled ->
+            given {
+                show(make(PickerField(filled = filled, enabled = false)))
+                node().assertIsNotEnabled()
+            }
 
-        assertFalse(isDialogOpen())
-        assertEquals(emptyList(), harness.ran)
+            whenever { tapField() }
+
+            then {
+                assertFalse(isDialogOpen())
+                assertEquals(emptyList(), harness.ran)
+            }
+        }
     }
 
-    suspend fun TileScreen.theServerOpensAndClosesItWithoutFiringAnything() {
-        show(make(PickerField()))
-        update("expanded" to true)
-        assertTrue(isDialogOpen())
-        update("expanded" to false)
-        assertFalse(isDialogOpen())
-        assertEquals(emptyList(), harness.ran - "update")
+    suspend fun TestCase<TileScreen>.theServerOpensAndClosesItWithoutFiringAnything() {
+        case("the server opens it") {
+            given { show(make(PickerField())) }
+
+            whenever { update("expanded" to true) }
+
+            then { assertTrue(isDialogOpen()) }
+        }
+
+        case("the server closes it") {
+            whenever { update("expanded" to false) }
+
+            then {
+                assertFalse(isDialogOpen())
+                assertEquals(emptyList(), harness.ran - "update")
+            }
+        }
     }
 
-    suspend fun TileScreen.withoutAValueTheFieldIsEmptyAndThereIsNothingToRead() {
-        show(make(PickerField(empty = true)))
-        val found = mutableListOf<Any?>()
-        harness.scripts["ask"] = { found += tilesValueProducer.getValueWithKey(TILE, "value") }
-        run(listener("ask", EventTriggers.onClick()))
+    suspend fun TestCase<TileScreen>.withoutAValueTheFieldIsEmptyAndThereIsNothingToRead() {
+        given { show(make(PickerField(empty = true))) }
 
-        assertEquals("", fieldValue())
-        assertNull(found.single())
+        val found = given { mutableListOf<Any?>() }
+
+        whenever {
+            harness.scripts["ask"] = { found += tilesValueProducer.getValueWithKey(TILE, "value") }
+            run(listener("ask", EventTriggers.onClick()))
+        }
+
+        then {
+            assertEquals("", fieldValue())
+            assertNull(found.single())
+        }
     }
 
-    suspend fun TileScreen.theFieldTextsShowOnlyWhenSetAndOnlyTheErrorStateIsAnError() = listOf(false, true).forEach { filled ->
-        show(make(PickerField(filled = filled, empty = true)))
-        listOf("When", "Any", "Help").forEach { assertFalse(shows(it), it) }
-        assertFalse(isInError())
-        node().assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetText))
+    suspend fun TestCase<TileScreen>.theFieldTextsShowOnlyWhenSetAndOnlyTheErrorStateIsAnError() {
+        forEachCase(listOf(false, true)) { filled ->
+            case("without texts") {
+                whenever { show(make(PickerField(filled = filled, empty = true))) }
 
-        show(make(PickerField(filled = filled, label = "When", supportingText = "Help", error = true)))
-        assertTrue(shows("When") && shows("Help"))
-        assertTrue(isInError())
-        show(make(PickerField(filled = filled, empty = true, placeholder = "Any")))
-        assertTrue(shows("Any"))
+                then {
+                    listOf("When", "Any", "Help").forEach { assertFalse(shows(it), it) }
+                    assertFalse(isInError())
+                    node().assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetText))
+                }
+            }
+
+            case("in error, with its texts") {
+                whenever { show(make(PickerField(filled = filled, label = "When", supportingText = "Help", error = true))) }
+
+                then {
+                    assertTrue(shows("When") && shows("Help"))
+                    assertTrue(isInError())
+                }
+            }
+
+            case("empty, with a placeholder") {
+                whenever { show(make(PickerField(filled = filled, empty = true, placeholder = "Any"))) }
+
+                then { assertTrue(shows("Any")) }
+            }
+        }
     }
 
-    suspend fun TileScreen.theShapeAndTheColorsOfTheFieldAreItsOwn() = listOf(false, true).forEach { filled ->
-        theFieldTakesItsShapeAndColors(listOf(FieldState.UNFOCUSED, FieldState.DISABLED, FieldState.ERROR)) { state, shape, colors ->
-            make(PickerField(filled = filled, enabled = state.enabled, error = state.error, shape = shape, colors = colors))
+    suspend fun TestCase<TileScreen>.theShapeAndTheColorsOfTheFieldAreItsOwn() {
+        forEachCase(listOf(false, true)) { filled ->
+            theFieldTakesItsShapeAndColors(listOf(FieldState.UNFOCUSED, FieldState.DISABLED, FieldState.ERROR)) { state, shape, colors ->
+                make(PickerField(filled = filled, enabled = state.enabled, error = state.error, shape = shape, colors = colors))
+            }
         }
     }
 
     /** Draws the field with each of its [styles] of icon, which are all different but for the pairs in [alike], whose glyphs are the same. */
-    suspend fun <S> TileScreen.eachIconStyleHasItsOwnGlyph(styles: List<S>, alike: Set<Pair<S, S>> = emptySet(), styled: (S, filled: Boolean) -> TileSchema) = listOf(false, true).forEach { filled ->
-        val icons = styles.associateWith { looks(styled(it, filled)) }
-        styles.forEachIndexed { index, one ->
-            styles.drop(index + 1).forEach { other -> assertEquals((one to other) in alike, icons.getValue(one).sameAs(icons.getValue(other)), "$one $other") }
+    suspend fun <S> TestCase<TileScreen>.eachIconStyleHasItsOwnGlyph(styles: List<S>, alike: Set<Pair<S, S>> = emptySet(), styled: (S, filled: Boolean) -> TileSchema) {
+        forEachCase(listOf(false, true)) { filled ->
+            val icons = whenever { styles.associateWith { looks(styled(it, filled)) } }
+
+            then {
+                styles.forEachIndexed { index, one ->
+                    styles.drop(index + 1).forEach { other -> assertEquals((one to other) in alike, icons.getValue(one).sameAs(icons.getValue(other)), "$one $other") }
+                }
+            }
         }
     }
 }

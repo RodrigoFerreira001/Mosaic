@@ -12,6 +12,7 @@ import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.boundsOf
 import dev.catbit.mosaic.client.test.support.column
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isNotInteractive
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.redColor
@@ -45,35 +46,48 @@ class VerticalDividerTileTest : PlatformUiTest() {
 
     @Test
     fun byDefaultItIsOneDpOfTheThemesDividerColorAsTallAsItsParent() = tileScreenTest {
-        assertEquals(listOf(0, 0, 0, 99), inParent(divider()).boundsOf(themeColor { outlineVariant }))
+        val result = whenever { inParent(divider()).boundsOf(themeColor { outlineVariant }) }
+
+        then { assertEquals(listOf(0, 0, 0, 99), result) }
     }
 
     @Test
     fun thicknessAndColorPaintThatBand() = tileScreenTest {
-        assertEquals(listOf(0, 0, 3, 99), inParent(divider(thickness = 4, color = ColorSchema.Hex("#FF0000"))).boundsOf(redColor))
+        val result = whenever { inParent(divider(thickness = 4, color = ColorSchema.Hex("#FF0000"))).boundsOf(redColor) }
+
+        then { assertEquals(listOf(0, 0, 3, 99), result) }
     }
 
     @Test
     fun aThicknessOfZeroDrawsNoLine() = tileScreenTest {
-        val marked = divider(thickness = 0, color = ColorSchema.Hex("#FF0000"), style = fixedStyle(height = 100).copy(margin = MarginSchema(4, 4, 4, 4)))
+        val marked = given {
+            divider(thickness = 0, color = ColorSchema.Hex("#FF0000"), style = fixedStyle(height = 100).copy(margin = MarginSchema(4, 4, 4, 4)))
+        }
 
-        assertEquals(null, inParent(marked).boundsOf(redColor))
+        val drawn = whenever { inParent(marked) }
+
+        then { assertEquals(null, drawn.boundsOf(redColor)) }
     }
 
     @Test
     fun aMarginInTheStyleInsetsTheLine() = tileScreenTest {
-        val inset = divider(thickness = 2, color = ColorSchema.Hex("#FF0000"), style = wrapStyle.copy(margin = MarginSchema(top = 10, end = 0, bottom = 10, start = 0)))
+        val inset = given {
+            divider(thickness = 2, color = ColorSchema.Hex("#FF0000"), style = wrapStyle.copy(margin = MarginSchema(top = 10, end = 0, bottom = 10, start = 0)))
+        }
 
-        assertEquals(listOf(0, 10, 1, 89), inParent(inset).boundsOf(redColor))
+        val drawn = whenever { inParent(inset) }
+
+        then { assertEquals(listOf(0, 10, 1, 89), drawn.boundsOf(redColor)) }
     }
 
     @Test
     fun itsEventsNeverFire() = tileScreenTest {
-        show(divider(thickness = 40))
+        whenever { show(divider(thickness = 40)) }
 
-        node().assert(isNotInteractive).performTouchInput { click() }.performTouchInput { longClick() }
-
-        assertEquals(emptyList(), harness.ran)
+        then {
+            node().assert(isNotInteractive).performTouchInput { click() }.performTouchInput { longClick() }
+            assertEquals(emptyList(), harness.ran)
+        }
     }
 
     @Test

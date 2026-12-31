@@ -10,6 +10,8 @@ import dev.catbit.mosaic.core.data.schemas.animation.AnimationDirection
 import dev.catbit.mosaic.core.data.schemas.animation.AnimationIterations
 import dev.catbit.mosaic.core.data.schemas.animation.AnimationSpecSchema
 import dev.catbit.mosaic.core.data.schemas.animation.EasingType
+import dev.catbit.mosaic.test.TestCase
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -25,7 +27,7 @@ class AnimationControllerTest : PlatformUiTest() {
     private fun linear(ms: Int = 1000, delay: Int = 0) =
         AnimationSpecSchema.Tween(durationMillis = ms, delayMillis = delay, easing = EasingType.LINEAR)
 
-    private fun run(config: AnimationController.Config?, block: ComposeUiTest.(Probe) -> Unit) = runComposeUiTest {
+    private fun run(config: AnimationController.Config?, block: suspend TestCase<ComposeUiTest>.(Probe) -> Unit) = runComposeUiTest {
         mainClock.autoAdvance = false
         val probe = Probe()
         setContent {
@@ -42,21 +44,25 @@ class AnimationControllerTest : PlatformUiTest() {
                 }
             }
         }
-        block(probe)
+        testCase(this) { block(probe) }
     }
 
     @Test
     fun withoutAConfigOneDefaultTweenPlaysForward() = run(config = null) { p ->
-        assertEquals(AnimationController.Config(), p.controller.config)
+        given {
+            assertEquals(AnimationController.Config(), p.controller.config)
+            p.controller.play()
+            advance(150)
+            assertEquals(AnimationController.State.Running, p.controller.state)
+        }
 
-        p.controller.play()
-        advance(150)
-        assertEquals(AnimationController.State.Running, p.controller.state)
-        advance(200)
+        whenever { advance(200) }
 
-        assertEquals(AnimationController.State.Finished, p.controller.state)
-        assertEquals(1f, p.controller.progress)
-        assertEquals(listOf("start", "end"), p.log)
+        then {
+            assertEquals(AnimationController.State.Finished, p.controller.state)
+            assertEquals(1f, p.controller.progress)
+            assertEquals(listOf("start", "end"), p.log)
+        }
     }
 
     private fun ComposeUiTest.advance(ms: Long) = mainClock.advanceTimeBy(ms)
@@ -66,334 +72,569 @@ class AnimationControllerTest : PlatformUiTest() {
 
     @Test
     fun aTweenRunsFromZeroToOneAndFinishes() = run(AnimationController.Config(spec = linear())) { p ->
-        assertEquals(0f, p.controller.progress)
-        assertEquals(AnimationController.State.Idle, p.controller.state)
+        given {
+            assertEquals(0f, p.controller.progress)
+            assertEquals(AnimationController.State.Idle, p.controller.state)
+            p.controller.play()
+            advance(500)
+            assertNear(0.5f, p.controller.progress)
+            assertEquals(AnimationController.State.Running, p.controller.state)
+        }
 
-        p.controller.play()
-        advance(500)
-        assertNear(0.5f, p.controller.progress)
-        assertEquals(AnimationController.State.Running, p.controller.state)
+        whenever { advance(600) }
 
-        advance(600)
-        assertEquals(1f, p.controller.progress)
-        assertEquals(AnimationController.State.Finished, p.controller.state)
-        assertEquals(listOf("start", "end"), p.log)
+        then {
+            assertEquals(1f, p.controller.progress)
+            assertEquals(AnimationController.State.Finished, p.controller.state)
+            assertEquals(listOf("start", "end"), p.log)
+        }
     }
 
     @Test
-    fun pauseFreezesAndResumeContinuesWithTheRemainingTime() = run(AnimationController.Config(spec = linear())) { p ->
-        p.controller.play()
-        advance(400)
-        p.controller.pause()
-        val frozen = p.controller.progress
-        assertNear(0.4f, frozen)
-        assertEquals(AnimationController.State.Paused, p.controller.state)
+    fun pauseFreezesTheProgress() = run(AnimationController.Config(spec = linear())) { p ->
+        given {
+            p.controller.play()
+            advance(400)
+            p.controller.pause()
+        }
 
-        advance(1000)
-        assertEquals(frozen, p.controller.progress)
+        val frozen = given { p.controller.progress }
 
-        p.controller.resume()
-        advance(300)
-        assertNear(frozen + 0.3f, p.controller.progress)
-        advance(400)
-        assertEquals(AnimationController.State.Finished, p.controller.state)
-        assertEquals(listOf("start", "end"), p.log)
+        given {
+            assertNear(0.4f, frozen)
+            assertEquals(AnimationController.State.Paused, p.controller.state)
+        }
+
+        whenever { advance(1000) }
+
+        then { assertEquals(frozen, p.controller.progress) }
+    }
+
+    @Test
+    fun resumeContinuesFromWhereItStopped() = run(AnimationController.Config(spec = linear())) { p ->
+        given {
+            p.controller.play()
+            advance(400)
+            p.controller.pause()
+        }
+
+        val frozen = given { p.controller.progress }
+
+        given { advance(1000) }
+
+        whenever {
+            p.controller.resume()
+            advance(300)
+        }
+
+        then { assertNear(frozen + 0.3f, p.controller.progress) }
+    }
+
+    @Test
+    fun aResumedAnimationEndsAfterTheRemainingTime() = run(AnimationController.Config(spec = linear())) { p ->
+        given {
+            p.controller.play()
+            advance(400)
+            p.controller.pause()
+            advance(1000)
+            p.controller.resume()
+            advance(300)
+        }
+
+        whenever { advance(400) }
+
+        then {
+            assertEquals(AnimationController.State.Finished, p.controller.state)
+            assertEquals(listOf("start", "end"), p.log)
+        }
     }
 
     @Test
     fun stopWithResetReturnsToTheFromValuesAndFiresCancel() = run(AnimationController.Config(spec = linear())) { p ->
-        p.controller.play()
-        advance(500)
-        p.controller.stop()
+        given {
+            p.controller.play()
+            advance(500)
+            p.controller.stop()
+            assertEquals(0f, p.controller.progress)
+            assertEquals(AnimationController.State.Idle, p.controller.state)
+            assertEquals(listOf("start", "cancel"), p.log)
+        }
 
-        assertEquals(0f, p.controller.progress)
-        assertEquals(AnimationController.State.Idle, p.controller.state)
-        assertEquals(listOf("start", "cancel"), p.log)
-        advance(1000)
-        assertEquals(0f, p.controller.progress)
+        whenever { advance(1000) }
+
+        then { assertEquals(0f, p.controller.progress) }
     }
 
     @Test
     fun stopWithoutResetKeepsTheProgressReached() = run(AnimationController.Config(spec = linear())) { p ->
-        p.controller.play()
-        advance(500)
-        p.controller.stop(reset = false)
+        given {
+            p.controller.play()
+            advance(500)
+            p.controller.stop(reset = false)
+            assertNear(0.5f, p.controller.progress)
+        }
 
-        assertNear(0.5f, p.controller.progress)
-        advance(1000)
-        assertNear(0.5f, p.controller.progress)
-        assertEquals(listOf("start", "cancel"), p.log)
+        whenever { advance(1000) }
+
+        then {
+            assertNear(0.5f, p.controller.progress)
+            assertEquals(listOf("start", "cancel"), p.log)
+        }
     }
 
     @Test
     fun playingWithoutFromStartContinuesAnIdleAnimationFromItsProgress() = run(AnimationController.Config(spec = linear())) { p ->
-        p.controller.play()
-        advance(500)
-        p.controller.stop(reset = false)
-        val kept = p.controller.progress
+        given {
+            p.controller.play()
+            advance(500)
+            p.controller.stop(reset = false)
+        }
 
-        p.controller.play(fromStart = false)
-        assertNear(kept, p.controller.progress)
-        advance(300)
-        assertNear(kept + 0.3f, p.controller.progress)
-        assertEquals(listOf("start", "cancel", "start"), p.log)
+        val kept = given { p.controller.progress }
+
+        given {
+            p.controller.play(fromStart = false)
+            assertNear(kept, p.controller.progress)
+        }
+
+        whenever { advance(300) }
+
+        then {
+            assertNear(kept + 0.3f, p.controller.progress)
+            assertEquals(listOf("start", "cancel", "start"), p.log)
+        }
     }
 
     @Test
     fun playingWithoutFromStartResumesAPausedAnimationWithoutANewStart() = run(AnimationController.Config(spec = linear())) { p ->
-        p.controller.play()
-        advance(400)
-        p.controller.pause()
-        p.controller.play(fromStart = false)
-        advance(700)
+        whenever {
+            p.controller.play()
+            advance(400)
+            p.controller.pause()
+            p.controller.play(fromStart = false)
+            advance(700)
+        }
 
-        assertEquals(AnimationController.State.Finished, p.controller.state)
-        assertEquals(listOf("start", "end"), p.log)
+        then {
+            assertEquals(AnimationController.State.Finished, p.controller.state)
+            assertEquals(listOf("start", "end"), p.log)
+        }
     }
 
     @Test
     fun playingWithoutFromStartLeavesARunningAnimationAlone() = run(AnimationController.Config(spec = linear())) { p ->
-        p.controller.play()
-        advance(500)
-        p.controller.play(fromStart = false)
-        advance(100)
+        whenever {
+            p.controller.play()
+            advance(500)
+            p.controller.play(fromStart = false)
+            advance(100)
+        }
 
-        assertNear(0.6f, p.controller.progress)
-        assertEquals(listOf("start"), p.log)
+        then {
+            assertNear(0.6f, p.controller.progress)
+            assertEquals(listOf("start"), p.log)
+        }
     }
 
     @Test
     fun playingFromStartWhileRunningRestartsAndFiresStartAgain() = run(AnimationController.Config(spec = linear())) { p ->
-        p.controller.play()
-        advance(500)
-        p.controller.play()
-        assertEquals(0f, p.controller.progress)
-        advance(200)
-        assertNear(0.2f, p.controller.progress)
-        assertEquals(listOf("start", "start"), p.log)
+        given {
+            p.controller.play()
+            advance(500)
+            p.controller.play()
+            assertEquals(0f, p.controller.progress)
+        }
+
+        whenever { advance(200) }
+
+        then {
+            assertNear(0.2f, p.controller.progress)
+            assertEquals(listOf("start", "start"), p.log)
+        }
     }
 
     @Test
     fun aFinishedAnimationRestartsFromTheBeginning() = run(AnimationController.Config(spec = linear(200))) { p ->
-        p.controller.play()
-        advance(300)
-        assertEquals(AnimationController.State.Finished, p.controller.state)
+        given {
+            p.controller.play()
+            advance(300)
+            assertEquals(AnimationController.State.Finished, p.controller.state)
+        }
 
-        p.controller.play(fromStart = false)
-        assertEquals(0f, p.controller.progress)
-        assertEquals(AnimationController.State.Running, p.controller.state)
-        assertEquals(listOf("start", "end", "start"), p.log)
+        whenever { p.controller.play(fromStart = false) }
+
+        then {
+            assertEquals(0f, p.controller.progress)
+            assertEquals(AnimationController.State.Running, p.controller.state)
+            assertEquals(listOf("start", "end", "start"), p.log)
+        }
     }
 
     @Test
     fun commandsOutsideTheirStateDoNothing() = run(AnimationController.Config(spec = linear())) { p ->
-        p.controller.pause()
-        p.controller.resume()
-        p.controller.stop()
+        whenever {
+            p.controller.pause()
+            p.controller.resume()
+            p.controller.stop()
+        }
 
-        assertEquals(AnimationController.State.Idle, p.controller.state)
-        assertEquals(0f, p.controller.progress)
-        assertEquals(emptyList(), p.log)
+        then {
+            assertEquals(AnimationController.State.Idle, p.controller.state)
+            assertEquals(0f, p.controller.progress)
+            assertEquals(emptyList(), p.log)
+        }
     }
 
     @Test
-    fun seekClampsToTheUnitRangeAndPauses() = run(AnimationController.Config(spec = linear())) { p ->
-        p.controller.seek(3f)
-        assertEquals(1f, p.controller.time)
-        assertEquals(AnimationController.State.Paused, p.controller.state)
+    fun aSeekPastTheEndGoesToTheEndAndPauses() = run(AnimationController.Config(spec = linear())) { p ->
+        whenever { p.controller.seek(3f) }
 
-        p.controller.seek(-1f)
-        assertEquals(0f, p.controller.time)
+        then {
+            assertEquals(1f, p.controller.time)
+            assertEquals(AnimationController.State.Paused, p.controller.state)
+        }
+    }
 
-        p.controller.seek(Float.NaN)
-        assertEquals(0f, p.controller.time)
+    @Test
+    fun aNegativeSeekGoesToTheStart() = run(AnimationController.Config(spec = linear())) { p ->
+        given { p.controller.seek(3f) }
 
-        p.controller.seek(0.25f)
-        assertEquals(0.25f, p.controller.progress)
-        advance(1000)
-        assertEquals(0.25f, p.controller.progress)
-        assertEquals(emptyList(), p.log)
+        whenever { p.controller.seek(-1f) }
+
+        then { assertEquals(0f, p.controller.time) }
+    }
+
+    @Test
+    fun aSeekToNoNumberGoesToTheStart() = run(AnimationController.Config(spec = linear())) { p ->
+        given {
+            p.controller.seek(3f)
+        }
+
+        whenever { p.controller.seek(Float.NaN) }
+
+        then { assertEquals(0f, p.controller.time) }
+    }
+
+    @Test
+    fun aSeekGoesToThatPoint() = run(AnimationController.Config(spec = linear())) { p ->
+        whenever { p.controller.seek(0.25f) }
+
+        then { assertEquals(0.25f, p.controller.progress) }
+    }
+
+    @Test
+    fun aSeekDoesNotPlay() = run(AnimationController.Config(spec = linear())) { p ->
+        given { p.controller.seek(0.25f) }
+
+        whenever { advance(1000) }
+
+        then {
+            assertEquals(0.25f, p.controller.progress)
+            assertEquals(emptyList(), p.log)
+        }
     }
 
     @Test
     fun seekingARunningAnimationPausesItAndResumeContinuesFromThere() = run(AnimationController.Config(spec = linear())) { p ->
-        p.controller.play()
-        advance(300)
-        p.controller.seek(0.8f)
-        advance(500)
-        assertEquals(0.8f, p.controller.progress)
+        given {
+            p.controller.play()
+            advance(300)
+            p.controller.seek(0.8f)
+            advance(500)
+            assertEquals(0.8f, p.controller.progress)
+        }
 
-        p.controller.resume()
-        advance(300)
-        assertEquals(AnimationController.State.Finished, p.controller.state)
-        assertEquals(listOf("start", "end"), p.log)
+        whenever {
+            p.controller.resume()
+            advance(300)
+        }
+
+        then {
+            assertEquals(AnimationController.State.Finished, p.controller.state)
+            assertEquals(listOf("start", "end"), p.log)
+        }
     }
 
     @Test
-    fun speedScalesATweenAndASpeedOfZeroCountsAsOne() = run(AnimationController.Config(spec = linear())) { p ->
-        p.controller.play(speed = 2f)
-        advance(520)
-        assertEquals(AnimationController.State.Finished, p.controller.state)
+    fun speedScalesATween() = run(AnimationController.Config(spec = linear())) { p ->
+        whenever {
+            p.controller.play(speed = 2f)
+            advance(520)
+        }
 
-        p.controller.play(speed = 0f)
-        advance(500)
-        assertEquals(AnimationController.State.Running, p.controller.state)
-        advance(600)
-        assertEquals(AnimationController.State.Finished, p.controller.state)
+        then { assertEquals(AnimationController.State.Finished, p.controller.state) }
+    }
+
+    @Test
+    fun aSpeedOfZeroCountsAsOne() = run(AnimationController.Config(spec = linear())) { p ->
+        given {
+            p.controller.play(speed = 2f)
+            advance(520)
+            p.controller.play(speed = 0f)
+            advance(500)
+            assertEquals(AnimationController.State.Running, p.controller.state)
+        }
+
+        whenever { advance(600) }
+
+        then { assertEquals(AnimationController.State.Finished, p.controller.state) }
     }
 
     @Test
     fun speedDoesNotChangeASpring() = run(
         AnimationController.Config(spec = AnimationSpecSchema.Spring(dampingRatio = 1f, stiffness = 1500f))
     ) { p ->
-        p.controller.play(speed = 100f)
-        advance(30)
-        assertTrue(p.controller.progress < 0.99f)
-        advance(3000)
-        assertEquals(AnimationController.State.Finished, p.controller.state)
-        assertEquals(1f, p.controller.progress)
+        given {
+            p.controller.play(speed = 100f)
+            advance(30)
+            assertTrue(p.controller.progress < 0.99f)
+        }
+
+        whenever { advance(3000) }
+
+        then {
+            assertEquals(AnimationController.State.Finished, p.controller.state)
+            assertEquals(1f, p.controller.progress)
+        }
     }
 
     @Test
     fun theTweenEasingShapesTheProgressButNotTheTime() = run(
         AnimationController.Config(spec = AnimationSpecSchema.Tween(1000, 0, EasingType.EASE_IN))
     ) { p ->
-        p.controller.play()
-        advance(500)
+        whenever {
+            p.controller.play()
+            advance(500)
+        }
 
-        assertNear(0.5f, p.controller.time)
-        assertTrue(p.controller.progress < p.controller.time - 0.05f, "ease-in should lag the time: ${p.controller.progress}")
+        then {
+            assertNear(0.5f, p.controller.time)
+            assertTrue(p.controller.progress < p.controller.time - 0.05f, "ease-in should lag the time: ${p.controller.progress}")
+        }
     }
 
     @Test
     fun theStartDelayHoldsTheFromValuesBeforeTheFirstIteration() = run(
         AnimationController.Config(spec = linear(), delayMillis = 300)
     ) { p ->
-        p.controller.play()
-        advance(200)
-        assertEquals(0f, p.controller.progress)
-        advance(600)
-        assertNear(0.5f, p.controller.progress)
+        given {
+            p.controller.play()
+            advance(200)
+            assertEquals(0f, p.controller.progress)
+        }
+
+        whenever { advance(600) }
+
+        then { assertNear(0.5f, p.controller.progress) }
     }
 
     @Test
-    fun theSpecDelayRunsAtTheStartOfEveryIteration() = run(
+    fun theSpecDelayRunsAtTheStartOfTheFirstIteration() = run(
         AnimationController.Config(spec = linear(ms = 200, delay = 200), iterations = AnimationIterations.Finite(2))
     ) { p ->
-        p.controller.play()
-        advance(300)
+        whenever {
+            p.controller.play()
+            advance(300)
+        }
+
         // The test clock and the animation both move in 16 ms frames, and Android rounds the
         // clock to a frame differently from the other platforms: up to two frames of 200 ms.
-        assertNear(0.5f, p.controller.progress, tolerance = 32f / 200)
-        advance(150)
-        assertEquals(listOf("start", "repeat2"), p.log)
-        advance(100)
-        assertEquals(0f, p.controller.progress)
-        advance(500)
-        assertEquals(AnimationController.State.Finished, p.controller.state)
+        then { assertNear(0.5f, p.controller.progress, tolerance = 32f / 200) }
+    }
+
+    @Test
+    fun theSpecDelayRunsAtTheStartOfTheNextIteration() = run(
+        AnimationController.Config(spec = linear(ms = 200, delay = 200), iterations = AnimationIterations.Finite(2))
+    ) { p ->
+        given {
+            p.controller.play()
+            advance(300)
+        }
+
+        given {
+            advance(150)
+            assertEquals(listOf("start", "repeat2"), p.log)
+        }
+
+        whenever { advance(100) }
+
+        then { assertEquals(0f, p.controller.progress) }
+    }
+
+    @Test
+    fun theDelayedIterationsEnd() = run(
+        AnimationController.Config(spec = linear(ms = 200, delay = 200), iterations = AnimationIterations.Finite(2))
+    ) { p ->
+        given {
+            p.controller.play()
+            advance(300)
+        }
+
+        given {
+            advance(150)
+            advance(100)
+        }
+
+        whenever { advance(500) }
+
+        then { assertEquals(AnimationController.State.Finished, p.controller.state) }
     }
 
     @Test
     fun aFiniteCountFiresRepeatForEveryIterationAfterTheFirstAndThenEnd() = run(
         AnimationController.Config(spec = linear(200), iterations = AnimationIterations.Finite(3))
     ) { p ->
-        p.controller.play()
-        advance(900)
+        whenever {
+            p.controller.play()
+            advance(900)
+        }
 
-        assertEquals(listOf("start", "repeat2", "repeat3", "end"), p.log)
-        assertEquals(AnimationController.State.Finished, p.controller.state)
+        then {
+            assertEquals(listOf("start", "repeat2", "repeat3", "end"), p.log)
+            assertEquals(AnimationController.State.Finished, p.controller.state)
+        }
     }
 
     @Test
     fun aCountOfZeroOrLessRunsOneIteration() = run(
         AnimationController.Config(spec = linear(200), iterations = AnimationIterations.Finite(0))
     ) { p ->
-        p.controller.play()
-        advance(500)
+        whenever {
+            p.controller.play()
+            advance(500)
+        }
 
-        assertEquals(listOf("start", "end"), p.log)
+        then { assertEquals(listOf("start", "end"), p.log) }
     }
 
     @Test
     fun anInfiniteAnimationNeverEndsAndStopCancelsIt() = run(
         AnimationController.Config(spec = linear(200), iterations = AnimationIterations.Infinite)
     ) { p ->
-        p.controller.play()
-        advance(5000)
-        assertEquals(AnimationController.State.Running, p.controller.state)
-        assertTrue(p.log.none { it == "end" })
-        assertTrue(p.log.count { it.startsWith("repeat") } >= 20)
+        given {
+            p.controller.play()
+            advance(5000)
+            assertEquals(AnimationController.State.Running, p.controller.state)
+            assertTrue(p.log.none { it == "end" })
+            assertTrue(p.log.count { it.startsWith("repeat") } >= 20)
+        }
 
-        p.controller.stop()
-        assertEquals("cancel", p.log.last())
+        whenever { p.controller.stop() }
+
+        then { assertEquals("cancel", p.log.last()) }
     }
 
     @Test
-    fun alternateRunsEverySecondIterationBackwards() = run(
+    fun alternateRunsTheSecondIterationBackwards() = run(
         AnimationController.Config(
             spec = linear(1000), iterations = AnimationIterations.Finite(2), direction = AnimationDirection.Alternate
         )
     ) { p ->
-        p.controller.play()
-        advance(500)
-        assertNear(0.5f, p.controller.progress)
-        advance(700)
-        assertTrue(p.controller.progress > 0.55f && p.controller.progress < 0.9f, "backwards leg: ${p.controller.progress}")
-        advance(1000)
-        assertEquals(0f, p.controller.progress)
-        assertEquals(AnimationController.State.Finished, p.controller.state)
-        assertEquals(listOf("start", "repeat2", "end"), p.log)
+        given {
+            p.controller.play()
+            advance(500)
+            assertNear(0.5f, p.controller.progress)
+        }
+
+        whenever { advance(700) }
+
+        then { assertTrue(p.controller.progress > 0.55f && p.controller.progress < 0.9f, "backwards leg: ${p.controller.progress}") }
     }
 
     @Test
-    fun reverseDirectionRunsFromTheToValuesToTheFromValues() = run(
+    fun alternateEndsWhereItStartedAfterTwoIterations() = run(
+        AnimationController.Config(
+            spec = linear(1000), iterations = AnimationIterations.Finite(2), direction = AnimationDirection.Alternate
+        )
+    ) { p ->
+        given {
+            p.controller.play()
+            advance(500)
+            advance(700)
+        }
+
+        whenever { advance(1000) }
+
+        then {
+            assertEquals(0f, p.controller.progress)
+            assertEquals(AnimationController.State.Finished, p.controller.state)
+            assertEquals(listOf("start", "repeat2", "end"), p.log)
+        }
+    }
+
+    @Test
+    fun reverseDirectionStartsAtTheToValues() = run(
         AnimationController.Config(spec = linear(1000), direction = AnimationDirection.Reverse)
     ) { p ->
-        p.controller.play()
-        assertEquals(1f, p.controller.progress)
-        advance(500)
-        assertNear(0.5f, p.controller.progress)
-        advance(600)
-        assertEquals(0f, p.controller.progress)
+        whenever { p.controller.play() }
+
+        then { assertEquals(1f, p.controller.progress) }
+    }
+
+    @Test
+    fun reverseDirectionEndsAtTheFromValues() = run(
+        AnimationController.Config(spec = linear(1000), direction = AnimationDirection.Reverse)
+    ) { p ->
+        given {
+            p.controller.play()
+            advance(500)
+            assertNear(0.5f, p.controller.progress)
+        }
+
+        whenever { advance(600) }
+
+        then { assertEquals(0f, p.controller.progress) }
     }
 
     @Test
     fun theReverseFlagOfPlayFlipsTheDirection() = run(AnimationController.Config(spec = linear(1000))) { p ->
-        p.controller.play(reverse = true)
+        given {
+            p.controller.play(reverse = true)
+            assertEquals(1f, p.controller.progress)
+        }
 
-        assertEquals(1f, p.controller.progress)
-        advance(1100)
-        assertEquals(0f, p.controller.progress)
+        whenever { advance(1100) }
+
+        then { assertEquals(0f, p.controller.progress) }
     }
 
     @Test
     fun disposingARunningAnimationFiresCancelOnce() = run(AnimationController.Config(spec = linear())) { p ->
-        p.controller.play()
-        advance(300)
-        p.controller.dispose()
-        advance(2000)
+        whenever {
+            p.controller.play()
+            advance(300)
+            p.controller.dispose()
+            advance(2000)
+        }
 
-        assertEquals(listOf("start", "cancel"), p.log)
+        then { assertEquals(listOf("start", "cancel"), p.log) }
     }
 
     @Test
     fun disposingAPausedOrFinishedAnimationFiresNothing() = run(AnimationController.Config(spec = linear(200))) { p ->
-        p.controller.play()
-        advance(100)
-        p.controller.pause()
-        p.controller.dispose()
-        assertEquals(listOf("start"), p.log)
+        whenever {
+            p.controller.play()
+            advance(100)
+            p.controller.pause()
+            p.controller.dispose()
+        }
+
+        then { assertEquals(listOf("start"), p.log) }
     }
 
     @Test
     fun aSpringSettlesAtOne() = run(
         AnimationController.Config(spec = AnimationSpecSchema.Spring(dampingRatio = 0.5f, stiffness = 400f))
     ) { p ->
-        p.controller.play()
-        advance(5000)
+        whenever {
+            p.controller.play()
+            advance(5000)
+        }
 
-        assertEquals(AnimationController.State.Finished, p.controller.state)
-        assertEquals(1f, p.controller.progress)
-        assertEquals(listOf("start", "end"), p.log)
+        then {
+            assertEquals(AnimationController.State.Finished, p.controller.state)
+            assertEquals(1f, p.controller.progress)
+            assertEquals(listOf("start", "end"), p.log)
+        }
     }
 }

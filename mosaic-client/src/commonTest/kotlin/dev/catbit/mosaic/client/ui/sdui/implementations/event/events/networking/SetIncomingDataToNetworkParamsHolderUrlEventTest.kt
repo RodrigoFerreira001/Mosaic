@@ -22,22 +22,28 @@ class SetIncomingDataToNetworkParamsHolderUrlEventTest {
 
     @Test
     fun theLastStringIsStagedAndNothingElse() = eventTest { harness ->
-        harness.run(stage, data = "http://a")
-        harness.run(stage, data = "http://b")
+        whenever {
+            harness.run(stage, data = "http://a")
+            harness.run(stage, data = "http://b")
+        }
 
-        assertEquals(staged("http://b"), harness.staged)
-        assertEquals<List<Pair<String, Any?>>>(List(2) { "onSuccess" to null }, harness.received)
+        then {
+            assertEquals(staged("http://b"), harness.staged)
+            assertEquals<List<Pair<String, Any?>>>(List(2) { "onSuccess" to null }, harness.received)
+        }
     }
 
     @Test
     fun anythingButAStringIsRefused() = eventTest { harness ->
-        val refused = listOf(null, 1, mapOf("url" to "http://a"))
+        val refused = given { listOf(null, 1, mapOf("url" to "http://a")) }
 
-        refused.forEach { harness.run(stage, data = it) }
+        whenever { refused.forEach { harness.run(stage, data = it) } }
 
-        assertEquals<List<Pair<String, Any?>>>(refused.map { "onFailure" to null }, harness.received)
-        assertEquals(staged(null), harness.staged)
-        assertEquals(refused.size, harness.screen.logger.errors.size)
-        harness.screen.logger.errors.forEach { assertTrue(it.startsWith("SetIncomingDataToNetworkParamsHolderUrlEventRunner"), it) }
+        then {
+            assertEquals<List<Pair<String, Any?>>>(refused.map { "onFailure" to null }, harness.received)
+            assertEquals(staged(null), harness.staged)
+            assertEquals(refused.size, harness.screen.logger.errors.size)
+            harness.screen.logger.errors.forEach { assertTrue(it.startsWith("SetIncomingDataToNetworkParamsHolderUrlEventRunner"), it) }
+        }
     }
 }

@@ -11,6 +11,7 @@ import dev.catbit.mosaic.client.test.support.boundsOf
 import dev.catbit.mosaic.client.test.support.container
 import dev.catbit.mosaic.client.test.support.cornerOf
 import dev.catbit.mosaic.client.test.support.eachInteractionHasItsOwnElevation
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.sameAs
 import dev.catbit.mosaic.client.test.support.shadowOf
@@ -63,63 +64,81 @@ class FloatingActionButtonTileTest : PlatformUiTest() {
 
     @Test
     fun eachSizeIsASquareOfItsOwn() = tileScreenTest {
-        val expected = mapOf(
-            Size.SMALL to 40, Size.DEFAULT to 40, Size.STANDARD to 56, Size.MEDIUM to 56, Size.EXPRESSIVE_MEDIUM to 80, Size.LARGE to 96
-        )
-
-        Size.entries.forEach { size ->
-            show(fab(size))
-            val side = expected.getValue(size)
-            assertEquals(IntSize(side, side), node().fetchSemanticsNode().size, "$size")
+        val sides = given {
+            mapOf(
+                Size.SMALL to 40, Size.DEFAULT to 40, Size.STANDARD to 56, Size.MEDIUM to 56, Size.EXPRESSIVE_MEDIUM to 80, Size.LARGE to 96
+            )
         }
+
+        forEachCase(sides) { (size, side) ->
+            whenever { show(fab(size)) }
+
+            then { assertEquals(IntSize(side, side), node().fetchSemanticsNode().size) }
+        }
+
+        then { assertEquals(Size.entries.toSet(), sides.keys) }
     }
 
     @Test
     fun everySizeTakesAShapeAndHasItsOwnCornersWithoutOne() = tileScreenTest {
-        Size.entries.forEach { assertEquals(0, looks(fab(it, shape = ShapeSchema.Rectangle, containerColor = red)).cornerOf(redColor), "$it") }
+        given {
+            Size.entries.forEach { assertEquals(0, looks(fab(it, shape = ShapeSchema.Rectangle, containerColor = red)).cornerOf(redColor), "$it") }
+        }
 
-        val corners = listOf(Size.SMALL, Size.STANDARD, Size.EXPRESSIVE_MEDIUM, Size.LARGE).map { looks(fab(it, containerColor = red)).cornerOf(redColor) }
-        assertEquals(corners.distinct().sorted(), corners, "a bigger button has rounder corners")
-        assertTrue(corners.first() > 0)
-        assertTrue(looks(fab(Size.DEFAULT)).sameAs(looks(fab(Size.SMALL))))
-        assertTrue(looks(fab(Size.MEDIUM)).sameAs(looks(fab(Size.STANDARD))))
+        val corners = whenever {
+            listOf(Size.SMALL, Size.STANDARD, Size.EXPRESSIVE_MEDIUM, Size.LARGE).map { looks(fab(it, containerColor = red)).cornerOf(redColor) }
+        }
+
+        then {
+            assertEquals(corners.distinct().sorted(), corners, "a bigger button has rounder corners")
+            assertTrue(corners.first() > 0)
+            assertTrue(looks(fab(Size.DEFAULT)).sameAs(looks(fab(Size.SMALL))))
+            assertTrue(looks(fab(Size.MEDIUM)).sameAs(looks(fab(Size.STANDARD))))
+        }
     }
 
     @Test
     fun theContentColorContrastsWithTheContainerUnlessItIsSet() = tileScreenTest {
-        val primary = ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY)
+        val primary = given { ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY) }
 
-        Size.entries.forEach { size ->
-            val default = looks(fab(size))
-            assertEquals(themeColor { primaryContainer }, default.container(), "$size")
-            assertNotNull(default.boundsOf(themeColor { onPrimaryContainer }), "$size")
+        forEachCase(Size.entries) { size ->
+            val (default, contrasting, chosen) = whenever {
+                listOf(looks(fab(size)), looks(fab(size, containerColor = primary)), looks(fab(size, containerColor = primary, contentColor = blue)))
+            }
 
-            val contrasting = looks(fab(size, containerColor = primary))
-            assertEquals(themeColor { this.primary }, contrasting.container(), "$size")
-            assertNotNull(contrasting.boundsOf(themeColor { onPrimary }), "$size")
-
-            val chosen = looks(fab(size, containerColor = primary, contentColor = blue))
-            assertNotNull(chosen.boundsOf(blueColor), "$size")
-            assertNull(chosen.boundsOf(themeColor { onPrimary }), "$size")
+            then {
+                assertEquals(themeColor { primaryContainer }, default.container())
+                assertNotNull(default.boundsOf(themeColor { onPrimaryContainer }))
+                assertEquals(themeColor { this.primary }, contrasting.container())
+                assertNotNull(contrasting.boundsOf(themeColor { onPrimary }))
+                assertNotNull(chosen.boundsOf(blueColor))
+                assertNull(chosen.boundsOf(themeColor { onPrimary }))
+            }
         }
     }
 
     @Test
     fun theIconIsCenteredInItsOwnColorAndSize() = tileScreenTest {
-        Size.entries.forEach { size ->
-            val drawn = looks(fab(size, icon = IconSchema("add", red, 32)))
-            val icon = assertNotNull(drawn.boundsOf(redColor), "$size")
-            assertEquals(icon[0].toFloat(), (drawn.width - 1 - icon[2]).toFloat(), 1f, "$size")
-            assertEquals(icon[1].toFloat(), (drawn.height - 1 - icon[3]).toFloat(), 1f, "$size")
+        forEachCase(Size.entries) { size ->
+            val drawn = whenever { looks(fab(size, icon = IconSchema("add", red, 32))) }
+
+            then {
+                val icon = assertNotNull(drawn.boundsOf(redColor), "$size")
+                assertEquals(icon[0].toFloat(), (drawn.width - 1 - icon[2]).toFloat(), 1f, "$size")
+                assertEquals(icon[1].toFloat(), (drawn.height - 1 - icon[3]).toFloat(), 1f, "$size")
+            }
         }
-        val small = assertNotNull(looks(fab(icon = IconSchema("add", red, 24))).boundsOf(redColor))
-        val large = assertNotNull(looks(fab(icon = IconSchema("add", red, 48))).boundsOf(redColor))
-        assertTrue(large[2] - large[0] > (small[2] - small[0]) * 3 / 2, "$small, $large")
+
+        then {
+            val small = assertNotNull(looks(fab(icon = IconSchema("add", red, 24))).boundsOf(redColor))
+            val large = assertNotNull(looks(fab(icon = IconSchema("add", red, 48))).boundsOf(redColor))
+            assertTrue(large[2] - large[0] > (small[2] - small[0]) * 3 / 2, "$small, $large")
+        }
     }
 
     @Test
     fun eachStateHasItsOwnElevationInEverySize() = tileScreenTest {
-        Size.entries.forEach { size ->
+        forEachCase(Size.entries) { size ->
             eachInteractionHasItsOwnElevation {
                 fab(size, elevation = FloatingActionButtonElevationSchema(it[Interaction.NONE], it[Interaction.PRESSED], it[Interaction.FOCUSED], it[Interaction.HOVERED]))
             }
@@ -128,19 +147,27 @@ class FloatingActionButtonTileTest : PlatformUiTest() {
 
     @Test
     fun anElevationLeftOutKeepsTheDefault() = tileScreenTest {
-        Interaction.entries.forEach { interaction ->
-            val default = shadowOf(fab(), interaction)
-            assertTrue(default > 0, "$interaction")
-            assertEquals(default, shadowOf(fab(elevation = FloatingActionButtonElevationSchema()), interaction), "$interaction")
+        forEachCase(Interaction.entries) { interaction ->
+            val default = whenever { shadowOf(fab(), interaction) }
+
+            then {
+                assertTrue(default > 0, "$interaction")
+                assertEquals(default, shadowOf(fab(elevation = FloatingActionButtonElevationSchema()), interaction), "$interaction")
+            }
         }
-        assertTrue(shadowOf(fab(), Interaction.HOVERED) > shadowOf(fab()), "it rises under the mouse")
+
+        then { assertTrue(shadowOf(fab(), Interaction.HOVERED) > shadowOf(fab()), "it rises under the mouse") }
     }
 
     @Test
     fun aTapFiresOnClick() = tileScreenTest {
-        Size.entries.forEach { size -> aTapFiresOnClickOnce { fab(size, events = it) } }
+        forEachCase(Size.entries) { size ->
+            aTapFiresOnClickOnce { fab(size, events = it) }
+        }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { fab(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { fab(visibility = it) }
+    }
 }

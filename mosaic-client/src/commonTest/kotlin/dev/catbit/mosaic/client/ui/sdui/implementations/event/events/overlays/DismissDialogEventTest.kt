@@ -27,66 +27,91 @@ class DismissDialogEventTest : PlatformUiTest() {
 
     @Test
     fun theDialogStartsClosingAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        harness.run(display())
+        given { harness.run(display()) }
 
-        harness.run(dismiss(), data = "ignored")
+        whenever { harness.run(dismiss(), data = "ignored") }
 
-        assertEquals(true, harness.overlay("confirm", OverlayKind.DIALOG)?.isDismissing)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertEquals(true, harness.overlay("confirm", OverlayKind.DIALOG)?.isDismissing)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun anIdWithNoDialogFails() = eventTest { harness ->
-        harness.run(dismiss("missing"))
+        whenever { harness.run(dismiss("missing")) }
 
-        assertIs<OverlayNotExistsException>(harness.dataOf("onFailure"))
-        assertEquals(listOf("onFailure"), harness.ran)
+        then {
+            assertIs<OverlayNotExistsException>(harness.dataOf("onFailure"))
+            assertEquals(listOf("onFailure"), harness.ran)
+        }
     }
 
     @Test
     fun theIdOfAnotherKindFailsAndLeavesThatOverlayOpen() = eventTest { harness ->
-        harness.run(OverlayFixtures.bottomSheet("confirm"), OverlayFixtures.modalBottomSheet("confirm"))
+        given { harness.run(OverlayFixtures.bottomSheet("confirm"), OverlayFixtures.modalBottomSheet("confirm")) }
 
-        harness.run(dismiss())
+        whenever { harness.run(dismiss()) }
 
-        assertEquals(listOf("onFailure"), harness.ran)
-        assertEquals(false, harness.overlay("confirm", OverlayKind.BOTTOM_SHEET)?.isDismissing)
-        assertEquals(false, harness.overlay("confirm", OverlayKind.MODAL_BOTTOM_SHEET)?.isDismissing)
+        then {
+            assertEquals(listOf("onFailure"), harness.ran)
+            assertEquals(false, harness.overlay("confirm", OverlayKind.BOTTOM_SHEET)?.isDismissing)
+            assertEquals(false, harness.overlay("confirm", OverlayKind.MODAL_BOTTOM_SHEET)?.isDismissing)
+        }
     }
 
     @Test
     fun onlyTheNamedDialogCloses() = eventTest { harness ->
-        harness.run(display("a"), display("b"))
+        given { harness.run(display("a"), display("b")) }
 
-        harness.run(dismiss("a"))
+        whenever { harness.run(dismiss("a")) }
 
-        assertEquals(true, harness.overlay("a", OverlayKind.DIALOG)?.isDismissing)
-        assertEquals(false, harness.overlay("b", OverlayKind.DIALOG)?.isDismissing)
+        then {
+            assertEquals(true, harness.overlay("a", OverlayKind.DIALOG)?.isDismissing)
+            assertEquals(false, harness.overlay("b", OverlayKind.DIALOG)?.isDismissing)
+        }
     }
 
     @Test
     fun aSecondDismissWhileTheDialogIsStillClosingSucceedsToo() = eventTest { harness ->
-        harness.run(display(), dismiss())
-        harness.received.clear()
+        given {
+            harness.run(display(), dismiss())
+            harness.received.clear()
+        }
 
-        harness.run(dismiss())
+        whenever { harness.run(dismiss()) }
 
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then { assertEquals(listOf("onSuccess"), harness.ran) }
     }
 
     @Test
-    fun aDialogThatFinishedClosingIsGoneAndDismissingItAgainFails() = shownScreenTest { harness ->
-        runShown(harness, display())
-        onNodeWithTag("inside_confirm").assertExists()
+    fun aDialogThatFinishedClosingIsGone() = shownScreenTest { harness ->
+        given {
+            runShown(harness, display())
+            onNodeWithTag("inside_confirm").assertExists()
+        }
 
-        runShown(harness, dismiss())
+        whenever { runShown(harness, dismiss()) }
 
-        onNodeWithTag("inside_confirm").assertDoesNotExist()
-        assertEquals(null, harness.overlay("confirm", OverlayKind.DIALOG))
-        harness.received.clear()
+        then {
+            onNodeWithTag("inside_confirm").assertDoesNotExist()
+            assertEquals(null, harness.overlay("confirm", OverlayKind.DIALOG))
+        }
+    }
 
-        runShown(harness, dismiss())
+    @Test
+    fun dismissingAClosedDialogFails() = shownScreenTest { harness ->
+        given {
+            runShown(harness, display())
+            onNodeWithTag("inside_confirm").assertExists()
+            runShown(harness, dismiss())
+            harness.received.clear()
+        }
 
-        assertIs<OverlayNotExistsException>(harness.dataOf("onFailure"))
+        whenever {
+            runShown(harness, dismiss())
+        }
+
+        then { assertIs<OverlayNotExistsException>(harness.dataOf("onFailure")) }
     }
 }

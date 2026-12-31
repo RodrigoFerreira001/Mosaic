@@ -78,7 +78,22 @@ class GroupingTileParametersTest {
         val widthVisibilityValue = given { widthVisibleFromLarge() }
         val heightVisibilityValue = given { heightVisibleUntilMedium() }
 
-        val tiles: TileSchemaBuilderScope.() -> Unit = whenever { { SimpleText(id = "tiles", text = "tiles") } }
+        val tiles: TileSchemaBuilderScope.() -> Unit = given { { SimpleText(id = "tiles", text = "tiles") } }
+
+        val built = whenever {
+            single {
+                AdaptiveVisibility(
+                    id = "t",
+                    events = events,
+                    style = style,
+                    visibility = gone(),
+                    searchableTerms = terms,
+                    widthVisibility = widthVisibilityValue,
+                    heightVisibility = heightVisibilityValue,
+                    tiles = tiles
+                )
+            }
+        }
 
         then {
             assertEquals(
@@ -92,18 +107,7 @@ class GroupingTileParametersTest {
                     widthVisibility = widthVisibilityValue,
                     heightVisibility = heightVisibilityValue
                 ),
-                single {
-                    AdaptiveVisibility(
-                        id = "t",
-                        events = events,
-                        style = style,
-                        visibility = gone(),
-                        searchableTerms = terms,
-                        widthVisibility = widthVisibilityValue,
-                        heightVisibility = heightVisibilityValue,
-                        tiles = tiles
-                    )
-                }
+                built
             )
         }
     }
@@ -255,7 +259,24 @@ class GroupingTileParametersTest {
         val contentPaddingValue = given { 403 }
         val userScrollEnabledValue = given { false }
 
-        val tiles: TileSchemaBuilderScope.() -> Unit = whenever { { SimpleText(id = "tiles", text = "tiles") } }
+        val tiles: TileSchemaBuilderScope.() -> Unit = given { { SimpleText(id = "tiles", text = "tiles") } }
+
+        val built = whenever {
+            single {
+                Carousel(
+                    id = "t",
+                    events = events,
+                    style = style,
+                    visibility = gone(),
+                    searchableTerms = terms,
+                    type = typeValue,
+                    itemSpacing = itemSpacingValue,
+                    contentPadding = contentPaddingValue,
+                    userScrollEnabled = userScrollEnabledValue,
+                    tiles = tiles
+                )
+            }
+        }
 
         then {
             assertEquals(
@@ -271,20 +292,7 @@ class GroupingTileParametersTest {
                     userScrollEnabled = userScrollEnabledValue,
                     type = typeValue
                 ),
-                single {
-                    Carousel(
-                        id = "t",
-                        events = events,
-                        style = style,
-                        visibility = gone(),
-                        searchableTerms = terms,
-                        type = typeValue,
-                        itemSpacing = itemSpacingValue,
-                        contentPadding = contentPaddingValue,
-                        userScrollEnabled = userScrollEnabledValue,
-                        tiles = tiles
-                    )
-                }
+                built
             )
         }
     }
@@ -293,7 +301,9 @@ class GroupingTileParametersTest {
     fun carouselWithOnlyTheRequiredParametersTakesItsDefaults() = testCase {
         val typeValue = given { uncontained(itemWidth = 401) }
 
-        val tiles: TileSchemaBuilderScope.() -> Unit = whenever { { SimpleText(id = "tiles", text = "tiles") } }
+        val tiles: TileSchemaBuilderScope.() -> Unit = given { { SimpleText(id = "tiles", text = "tiles") } }
+
+        val built = whenever { single { Carousel(id = "t", type = typeValue, tiles = tiles) } }
 
         then {
             assertEquals(
@@ -309,7 +319,7 @@ class GroupingTileParametersTest {
                     userScrollEnabled = true,
                     type = typeValue
                 ),
-                single { Carousel(id = "t", type = typeValue, tiles = tiles) }
+                built
             )
         }
     }
@@ -1226,7 +1236,27 @@ class GroupingTileParametersTest {
         val userScrollEnabledValue = given { true }
         val reverseLayoutValue = given { false }
 
-        val tiles: TileSchemaBuilderScope.() -> Unit = whenever { { SimpleText(id = "tiles", text = "tiles") } }
+        val tiles: TileSchemaBuilderScope.() -> Unit = given { { SimpleText(id = "tiles", text = "tiles") } }
+
+        val built = whenever {
+            single {
+                Pager(
+                    id = "t",
+                    events = events,
+                    style = style,
+                    visibility = gone(),
+                    searchableTerms = terms,
+                    pageSize = pageSizeValue,
+                    pageSpacing = pageSpacingValue,
+                    contentPadding = contentPaddingValue,
+                    beyondViewportPageCount = beyondViewportPageCountValue,
+                    verticalAlignment = verticalAlignmentValue,
+                    userScrollEnabled = userScrollEnabledValue,
+                    reverseLayout = reverseLayoutValue,
+                    tiles = tiles
+                )
+            }
+        }
 
         then {
             assertEquals(
@@ -1245,23 +1275,7 @@ class GroupingTileParametersTest {
                     userScrollEnabled = userScrollEnabledValue,
                     reverseLayout = reverseLayoutValue
                 ),
-                single {
-                    Pager(
-                        id = "t",
-                        events = events,
-                        style = style,
-                        visibility = gone(),
-                        searchableTerms = terms,
-                        pageSize = pageSizeValue,
-                        pageSpacing = pageSpacingValue,
-                        contentPadding = contentPaddingValue,
-                        beyondViewportPageCount = beyondViewportPageCountValue,
-                        verticalAlignment = verticalAlignmentValue,
-                        userScrollEnabled = userScrollEnabledValue,
-                        reverseLayout = reverseLayoutValue,
-                        tiles = tiles
-                    )
-                }
+                built
             )
         }
     }
@@ -1606,7 +1620,27 @@ class GroupingTileParametersTest {
         val userScrollEnabledValue = given { true }
         val reverseLayoutValue = given { false }
 
-        val tiles: TileSchemaBuilderScope.() -> Unit = whenever { { SimpleText(id = "tiles", text = "tiles") } }
+        val tiles: TileSchemaBuilderScope.() -> Unit = given { { SimpleText(id = "tiles", text = "tiles") } }
+
+        val built = whenever {
+            single {
+                VerticalPager(
+                    id = "t",
+                    events = events,
+                    style = style,
+                    visibility = gone(),
+                    searchableTerms = terms,
+                    pageSize = pageSizeValue,
+                    pageSpacing = pageSpacingValue,
+                    contentPadding = contentPaddingValue,
+                    beyondViewportPageCount = beyondViewportPageCountValue,
+                    horizontalAlignment = horizontalAlignmentValue,
+                    userScrollEnabled = userScrollEnabledValue,
+                    reverseLayout = reverseLayoutValue,
+                    tiles = tiles
+                )
+            }
+        }
 
         then {
             assertEquals(
@@ -1625,23 +1659,7 @@ class GroupingTileParametersTest {
                     userScrollEnabled = userScrollEnabledValue,
                     reverseLayout = reverseLayoutValue
                 ),
-                single {
-                    VerticalPager(
-                        id = "t",
-                        events = events,
-                        style = style,
-                        visibility = gone(),
-                        searchableTerms = terms,
-                        pageSize = pageSizeValue,
-                        pageSpacing = pageSpacingValue,
-                        contentPadding = contentPaddingValue,
-                        beyondViewportPageCount = beyondViewportPageCountValue,
-                        horizontalAlignment = horizontalAlignmentValue,
-                        userScrollEnabled = userScrollEnabledValue,
-                        reverseLayout = reverseLayoutValue,
-                        tiles = tiles
-                    )
-                }
+                built
             )
         }
     }

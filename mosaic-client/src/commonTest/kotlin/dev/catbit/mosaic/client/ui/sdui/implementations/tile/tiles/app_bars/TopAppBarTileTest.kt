@@ -18,6 +18,7 @@ import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.checkbox
 import dev.catbit.mosaic.client.test.support.eachColorPaintsOnlyItsPart
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.tileScreenTest
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.list.plainText
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
@@ -40,13 +41,19 @@ class TopAppBarTileTest : PlatformUiTest() {
     )
 
     @Test
-    fun theActionsShareTheWidthByWeight() = tileScreenTest { theRowSharesItsWidthByWeight(::bar) }
+    fun theActionsShareTheWidthByWeight() = tileScreenTest {
+        theRowSharesItsWidthByWeight(::bar)
+    }
 
     @Test
-    fun eachActionCanBeAlignedOnItsOwn() = tileScreenTest { theRowAlignsEachTile(::bar) }
+    fun eachActionCanBeAlignedOnItsOwn() = tileScreenTest {
+        theRowAlignsEachTile(::bar)
+    }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { bar().copy(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { bar().copy(visibility = it) }
+    }
 
     private val red = ColorSchema.Hex("#FF0000")
 
@@ -65,73 +72,116 @@ class TopAppBarTileTest : PlatformUiTest() {
     private fun slot(name: String) = plainText(name, fixedStyle(width = 40, height = 12))
 
     @Test
-    fun eachStylePlacesTheTitleAndKeepsTheOtherSlotsAtTheSides() = tileScreenTest {
-        styles.forEach { style ->
-            show(texts(style))
-            val title = place("title")
-            assertTrue(place("navigation").right <= 60 && place("action").left >= 340, "$style")
-            when (style) {
-                TopAppBarTileSchema.TopAppBarStyle.DEFAULT -> assertTrue(title.left < 80, "$style $title")
-                TopAppBarTileSchema.TopAppBarStyle.CENTER_ALIGNED -> assertEquals(200f, title.center.x, 1f, "$style")
-                else -> assertTrue(title.left < 40 && title.top > place("navigation").bottom, "$style $title")
+    fun theNavigationAndTheActionsAreAtTheSidesOfEveryStyle() = tileScreenTest {
+        forEachCase(styles) { style ->
+            whenever { show(texts(style)) }
+
+            then {
+                assertTrue(place("navigation").right <= 60, "$style, navigation at ${place("navigation")}")
+                assertTrue(place("action").left >= 340, "$style, action at ${place("action")}")
+            }
+        }
+    }
+
+    @Test
+    fun theTitleOfTheDefaultBarStartsAfterTheNavigation() = tileScreenTest {
+        whenever { show(texts(TopAppBarTileSchema.TopAppBarStyle.DEFAULT)) }
+
+        then { assertTrue(place("title").left in place("navigation").right..80f, "${place("title")}") }
+    }
+
+    @Test
+    fun theTitleOfTheCenterAlignedBarIsInTheMiddle() = tileScreenTest {
+        whenever { show(texts(TopAppBarTileSchema.TopAppBarStyle.CENTER_ALIGNED)) }
+
+        then { assertEquals(200f, place("title").center.x, 1f) }
+    }
+
+    @Test
+    fun theTitleOfALargerBarIsUnderTheOtherSlots() = tileScreenTest {
+        forEachCase(listOf(TopAppBarTileSchema.TopAppBarStyle.MEDIUM, TopAppBarTileSchema.TopAppBarStyle.LARGE)) { style ->
+            whenever { show(texts(style)) }
+
+            then {
+                assertTrue(place("title").left < 40, "$style, title at ${place("title")}")
+                assertTrue(place("title").top > place("navigation").bottom, "$style, title at ${place("title")}")
             }
         }
     }
 
     @Test
     fun theTitleIsFoundOnceByItsId() = tileScreenTest {
-        styles.forEach { style ->
-            show(texts(style))
-            onAllNodesWithTag("title").assertCountEquals(1)
+        forEachCase(styles) { style ->
+            whenever { show(texts(style)) }
+
+            then { onAllNodesWithTag("title").assertCountEquals(1) }
         }
     }
 
     @Test
     fun eachStyleHasItsHeightsAndTakesAnother() = tileScreenTest {
-        val defaults = styles.map { looks(texts(it)).height }
-        assertEquals(listOf(64, 64, 112, 152), defaults)
-        styles.forEach { style -> assertEquals(200, looks(texts(style).copy(expandedHeight = 200)).height, "$style") }
-        styles.forEachIndexed { index, style ->
-            assertEquals(defaults[index], looks(texts(style).copy(collapsedHeight = 30)).height, "$style is not collapsed")
+        val defaults = whenever { styles.map { looks(texts(it)).height } }
+
+        then {
+            assertEquals(listOf(64, 64, 112, 152), defaults)
+            styles.forEach { style -> assertEquals(200, looks(texts(style).copy(expandedHeight = 200)).height, "$style") }
+            styles.forEachIndexed { index, style ->
+                assertEquals(defaults[index], looks(texts(style).copy(collapsedHeight = 30)).height, "$style is not collapsed")
+            }
         }
     }
 
     @Test
     fun theContentPaddingIsOnlyForTheSmallBars() = tileScreenTest {
-        styles.forEach { style ->
-            show(texts(style))
-            val before = place("navigation").left
-            show(texts(style).copy(contentPadding = PaddingSchema(top = 0, end = 0, bottom = 0, start = 50)))
-            assertEquals(style in small, place("navigation").left > before + 30, "$style")
+        forEachCase(styles) { style ->
+            given { show(texts(style)) }
+
+            val before = given { place("navigation").left }
+
+            whenever { show(texts(style).copy(contentPadding = PaddingSchema(top = 0, end = 0, bottom = 0, start = 50))) }
+
+            then { assertEquals(style in small, place("navigation").left > before + 30, "$style") }
         }
     }
 
     @Test
-    fun theSubtitleIsUnderTheTitleOfTheDefaultBarOnly() = tileScreenTest {
-        styles.forEach { style ->
-            show(texts(style, subtitle = true))
-            val isDefault = style == TopAppBarTileSchema.TopAppBarStyle.DEFAULT
-            assertEquals(isDefault, onAllNodesWithTag("subtitle", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(), "$style")
-            if (isDefault) assertTrue(place("subtitle").top >= place("title").bottom)
+    fun theSubtitleIsUnderTheTitleOfTheDefaultBar() = tileScreenTest {
+        whenever { show(texts(TopAppBarTileSchema.TopAppBarStyle.DEFAULT, subtitle = true)) }
+
+        then { assertTrue(place("subtitle").top >= place("title").bottom, "${place("subtitle")} under ${place("title")}") }
+    }
+
+    @Test
+    fun theOtherStylesHaveNoSubtitle() = tileScreenTest {
+        forEachCase((styles - TopAppBarTileSchema.TopAppBarStyle.DEFAULT)) { style ->
+            whenever { show(texts(style, subtitle = true)) }
+
+            then { assertEquals(0, onAllNodesWithTag("subtitle", useUnmergedTree = true).fetchSemanticsNodes().size, "$style") }
         }
     }
 
     @Test
     fun theTitleAlignmentMovesTheTitleOfTheDefaultBar() = tileScreenTest {
-        suspend fun left(alignment: AlignmentSchema.Horizontal?, subtitle: Boolean = false): Float {
+        suspend fun TileScreen.left(alignment: AlignmentSchema.Horizontal?, subtitle: Boolean = false): Float {
             show(texts(subtitle = subtitle).copy(titleHorizontalAlignment = alignment))
             return place("title").left
         }
-        val start = left(AlignmentSchema.Horizontal.Start)
-        assertEquals(left(null, subtitle = true), start)
-        assertTrue(left(AlignmentSchema.Horizontal.Center) > start + 60)
-        assertTrue(left(AlignmentSchema.Horizontal.End) > left(AlignmentSchema.Horizontal.Center))
+
+        val start = whenever { left(AlignmentSchema.Horizontal.Start) }
+
+        then {
+            assertEquals(left(null, subtitle = true), start)
+            assertTrue(left(AlignmentSchema.Horizontal.Center) > start + 60)
+            assertTrue(left(AlignmentSchema.Horizontal.End) > left(AlignmentSchema.Horizontal.Center))
+        }
     }
 
     @Test
     fun eachColorPaintsOnlyItsSlotInEveryStyle() = tileScreenTest {
-        val withSubtitle = setOf(TopAppBarTileSchema.TopAppBarStyle.DEFAULT)
-        val all = styles.toSet()
+        val withSubtitle = given { setOf(TopAppBarTileSchema.TopAppBarStyle.DEFAULT) }
+
+        val all = given { styles.toSet() }
+
         eachColorPaintsOnlyItsPart(
             states = styles,
             reds = listOf(
@@ -151,20 +201,30 @@ class TopAppBarTileTest : PlatformUiTest() {
 
     @Test
     fun updateTilesReachesEverySlot() = tileScreenTest {
-        show(bar(listOf(checkbox("action"))).copy(navigationIcon = checkbox("navigation"), subtitle = checkbox("subtitle"), expandedHeight = 200))
+        given {
+            show(bar(listOf(checkbox("action"))).copy(navigationIcon = checkbox("navigation"), subtitle = checkbox("subtitle"), expandedHeight = 200))
+        }
 
-        listOf("title", "navigation", "action", "subtitle").forEach {
-            node(it).assertIsOff()
-            update("checked" to true, id = it)
-            node(it).assertIsOn()
+        forEachCase(listOf("title", "navigation", "action", "subtitle")) { slot ->
+            given { node(slot).assertIsOff() }
+
+            whenever { update("checked" to true, id = slot) }
+
+            then { node(slot).assertIsOn() }
         }
     }
 
     @Test
-    fun onlyItsSlotsAreClickable() = tileScreenTest { onlyItsTilesAreClickable(bar(listOf(checkbox("action"))).copy(events = barListeners), "action") }
+    fun onlyItsSlotsAreClickable() = tileScreenTest {
+        onlyItsTilesAreClickable(bar(listOf(checkbox("action"))).copy(events = barListeners), "action")
+    }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsADefaultBar() = tileScreenTest {
-        assertEquals(64, looks(decodeTile("""{"type":"TopAppBar",$REQUIRED,"title":{"type":"FlexibleBottomAppBar","content":[],${REQUIRED.replace("tile", "title")}}}""")).height)
+        val result = whenever {
+            looks(decodeTile("""{"type":"TopAppBar",$REQUIRED,"title":{"type":"FlexibleBottomAppBar","content":[],${REQUIRED.replace("tile", "title")}}}""")).height
+        }
+
+        then { assertEquals(64, result) }
     }
 }

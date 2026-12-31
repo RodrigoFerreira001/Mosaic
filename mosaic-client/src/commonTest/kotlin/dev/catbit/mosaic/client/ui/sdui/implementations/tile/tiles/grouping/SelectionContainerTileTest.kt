@@ -7,11 +7,9 @@ import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.fixedStyle
 import dev.catbit.mosaic.client.test.support.sameAs
 import dev.catbit.mosaic.client.test.support.tileScreenTest
-import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.SelectionContainerTileSchema
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlinx.collections.immutable.toPersistentList
 
 class SelectionContainerTileTest : PlatformUiTest() {
@@ -22,30 +20,45 @@ class SelectionContainerTileTest : PlatformUiTest() {
     )
 
     @Test
-    fun itIsAContainerThatFiresNothing() = tileScreenTest { isAContainer(Gestures.NONE, displays = false) { selection(it) } }
+    fun itIsAContainerThatFiresNothing() = tileScreenTest {
+        isAContainer(Gestures.NONE, displays = false) { selection(it) }
+    }
 
     @Test
     fun itStacksItsChildren() = tileScreenTest {
-        val children = listOf(square("i0", 20), square("i1", 40))
-        show(selection(Base(children, style = sized())))
-        assertEquals(listOf("0,0 20x20", "0,0 40x40"), List(2) { place("i$it") })
-        show(selection(Base(children)))
-        assertEquals(listOf("0,0 100x100", "0,0 100x100"), List(2) { place("i$it") }, "a tile with a size of its own gives it to its children")
+        val children = given { listOf(square("i0", 20), square("i1", 40)) }
+
+        given {
+            show(selection(Base(children, style = sized())))
+            assertEquals(listOf("0,0 20x20", "0,0 40x40"), List(2) { place("i$it") })
+        }
+
+        whenever { show(selection(Base(children))) }
+
+        then {
+            assertEquals(listOf("0,0 100x100", "0,0 100x100"), List(2) { place("i$it") }, "a tile with a size of its own gives it to its children")
+        }
     }
 
     /** With the mouse: the magnifier of a selection by touch crashes under Robolectric, which gives it no surface. */
     @Test
     fun aDoubleClickSelectsTheWordUnderItOnlyInsideTheTile() = tileScreenTest {
-        val style = fixedStyle(200, 100)
-        suspend fun selects(tile: TileSchema): Boolean {
-            show(tile)
-            val before = pixels()
-            node("text").performMouseInput { doubleClick() }
-            waitForIdle()
-            return !before.sameAs(pixels())
+        val style = given { fixedStyle(200, 100) }
+
+        val text = given { text("text", "order", 32) }
+
+        forEachCase(mapOf(selection(Base(listOf(text), style = style)) to true, inBox(text, id = TILE, style = style) to false)) { (tile, selects) ->
+            val before = given {
+                show(tile)
+                pixels()
+            }
+
+            whenever {
+                node("text").performMouseInput { doubleClick() }
+                waitForIdle()
+            }
+
+            then { assertEquals(!selects, before.sameAs(pixels())) }
         }
-        val text = text("text", "order", 32)
-        assertTrue(selects(selection(Base(listOf(text), style = style))))
-        assertEquals(false, selects(inBox(text, id = TILE, style = style)))
     }
 }

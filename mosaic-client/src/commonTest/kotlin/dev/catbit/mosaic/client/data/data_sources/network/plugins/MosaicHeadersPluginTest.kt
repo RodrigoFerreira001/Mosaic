@@ -4,9 +4,9 @@ import dev.catbit.mosaic.client.data.data_sources.network.MosaicNetwork
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.FakeServer
 import dev.catbit.mosaic.client.test.support.withTestStorage
+import dev.catbit.mosaic.test.coroutineTestCase
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -22,38 +22,52 @@ class MosaicHeadersPluginTest : PlatformUiTest() {
     }
 
     @Test
-    fun sendsTheAppVersionWhenPresent() = runTest {
-        assertEquals("1.4.2", appVersionHeaderSentWith("1.4.2"))
+    fun sendsTheAppVersionWhenPresent() = coroutineTestCase {
+        val result = whenever { appVersionHeaderSentWith("1.4.2") }
+
+        then { assertEquals("1.4.2", result) }
     }
 
     @Test
-    fun omitsTheHeaderWhenTheAppVersionIsNull() = runTest {
-        assertNull(appVersionHeaderSentWith(null))
+    fun omitsTheHeaderWhenTheAppVersionIsNull() = coroutineTestCase {
+        val result = whenever { appVersionHeaderSentWith(null) }
+
+        then { assertNull(result) }
     }
 
     @Test
-    fun omitsTheHeaderWhenTheAppVersionIsBlank() = runTest {
-        assertNull(appVersionHeaderSentWith("   "))
+    fun omitsTheHeaderWhenTheAppVersionIsBlank() = coroutineTestCase {
+        val result = whenever { appVersionHeaderSentWith("   ") }
+
+        then { assertNull(result) }
     }
 
     @Test
-    fun theClientGivesTheSameHeadersThePluginSends() = runTest {
-        val server = FakeServer()
+    fun theClientGivesTheSameHeadersThePluginSends() = coroutineTestCase {
+        val server = given { FakeServer() }
+
         withTestStorage {
-            val client = HttpClient(server.engine) { install(MosaicHeadersPlugin) { appVersion = "2.0" } }
+            val client = given { HttpClient(server.engine) { install(MosaicHeadersPlugin) { appVersion = "2.0" } } }
 
-            client.get("http://localhost/")
+            given { client.get("http://localhost/") }
 
-            val exposed = client.mosaicHeaders()
-            val sent = server.requests.single().headers
-            assertEquals(sent.names().filter { it.startsWith("x-mosaic-") }.toSet(), exposed.keys)
-            exposed.forEach { (name, value) -> assertEquals(sent[name], value, name) }
-            assertEquals("2.0", exposed["x-mosaic-app-version"])
+            val exposed = whenever { client.mosaicHeaders() }
+
+            then {
+                val sent = server.requests.single().headers
+                assertEquals(sent.names().filter { it.startsWith("x-mosaic-") }.toSet(), exposed.keys)
+                exposed.forEach { (name, value) -> assertEquals(sent[name], value, name) }
+                assertEquals("2.0", exposed["x-mosaic-app-version"])
+            }
         }
     }
 
     @Test
-    fun aClientWithoutThePluginGivesNoHeaders() = runTest {
-        assertEquals(emptyMap(), HttpClient(FakeServer().engine).mosaicHeaders())
+    fun aClientWithoutThePluginGivesNoHeaders() = coroutineTestCase {
+        val client = given { HttpClient(FakeServer().engine) }
+
+        val headers = whenever { client.mosaicHeaders() }
+
+        then { assertEquals(emptyMap(), headers) }
     }
 }

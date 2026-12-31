@@ -10,10 +10,13 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performTouchInput
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.blueColor
 import dev.catbit.mosaic.client.test.support.boundsOf
+import dev.catbit.mosaic.client.test.support.colorsAmong
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isNotInteractive
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.redColor
@@ -52,62 +55,87 @@ class CircularProgressIndicatorTileTest : PlatformUiTest() {
 
     @Test
     fun colorAndTrackColorPaintBothForms() = tileScreenTest {
-        val determinate = looks(indicator(progress = 0.5f, color = red, trackColor = blue))
-        val spinning = looks(indicator(color = red, trackColor = blue), afterMillis = 700)
+        val determinate = given { looks(indicator(progress = 0.5f, color = red, trackColor = blue)) }
 
-        listOf(determinate, spinning).forEach {
-            assertNotNull(it.boundsOf(redColor))
-            assertNotNull(it.boundsOf(blueColor))
+        val spinning = whenever { looks(indicator(color = red, trackColor = blue), afterMillis = 700) }
+
+        then {
+            listOf(determinate, spinning).forEachIndexed { form, shown ->
+                assertEquals(setOf(redColor, blueColor), shown.colorsAmong(setOf(redColor, blueColor, themeColor { primary }, themeColor { secondaryContainer })), "form $form")
+            }
         }
     }
 
     @Test
     fun withoutColorsItUsesTheThemeAndOnlyTheDeterminateFormHasAVisibleTrack() = tileScreenTest {
-        val determinate = looks(indicator(progress = 0.5f))
-        val spinning = looks(indicator(), afterMillis = 700)
+        val determinate = given { looks(indicator(progress = 0.5f)) }
 
-        assertNotNull(determinate.boundsOf(themeColor { primary }))
-        assertNotNull(determinate.boundsOf(themeColor { secondaryContainer }))
-        assertNotNull(spinning.boundsOf(themeColor { primary }))
-        assertNull(spinning.boundsOf(themeColor { secondaryContainer }))
+        val spinning = whenever { looks(indicator(), afterMillis = 700) }
+
+        then {
+            assertNotNull(determinate.boundsOf(themeColor { primary }))
+            assertNotNull(determinate.boundsOf(themeColor { secondaryContainer }))
+            assertNotNull(spinning.boundsOf(themeColor { primary }))
+            assertNull(spinning.boundsOf(themeColor { secondaryContainer }))
+        }
     }
 
     @Test
     fun strokeWidthIsTheThicknessOfTheRingInBothForms() = tileScreenTest {
-        suspend fun ring(width: Int?) = looks(indicator(progress = 1f, color = red, strokeWidth = width)).let { map ->
-            (0 until 40).count { x -> map.at(x, 40) == redColor }
-        }
-        suspend fun spinner(width: Int?) = looks(indicator(color = red, strokeWidth = width), afterMillis = 700)
+        val widths = given { listOf(ProgressIndicatorDefaults.CircularStrokeWidth.value.toInt(), null, 12) }
 
-        val default = ProgressIndicatorDefaults.CircularStrokeWidth.value.toInt()
-        assertTrue(ring(12) in 11..12, "${ring(12)}")
-        assertEquals(ring(default), ring(null))
-        assertTrue(ring(null) < ring(12))
-        assertTrue(spinner(default).sameAs(spinner(null)))
-        assertFalse(spinner(12).sameAs(spinner(null)))
+        case("the determinate form") {
+            val (default, omitted, thick) = whenever {
+                widths.map { width ->
+                    looks(indicator(progress = 1f, color = red, strokeWidth = width)).let { map -> (0 until 40).count { x -> map.at(x, 40) == redColor } }
+                }
+            }
+
+            then {
+                assertTrue(thick in 11..12, "$thick")
+                assertEquals(default, omitted)
+                assertTrue(omitted < thick)
+            }
+        }
+
+        case("the indeterminate form") {
+            val (default, omitted, thick) = whenever { widths.map { looks(indicator(color = red, strokeWidth = it), afterMillis = 700) } }
+
+            then {
+                assertTrue(default.sameAs(omitted))
+                assertFalse(thick.sameAs(omitted))
+            }
+        }
     }
 
     @Test
     fun strokeCapDrawsTheEndsAndItsDefaultIsRoundInTheDeterminateForm() = tileScreenTest(density = 4f) {
-        suspend fun ends(cap: StrokeCapSchema?) = looks(indicator(progress = 0.5f, color = red, strokeCap = cap, strokeWidth = 12))
-        val butt = ends(StrokeCapSchema.BUTT)
-        val round = ends(StrokeCapSchema.ROUND)
-        val square = ends(StrokeCapSchema.SQUARE)
+        suspend fun TileScreen.ends(cap: StrokeCapSchema?) = looks(indicator(progress = 0.5f, color = red, strokeCap = cap, strokeWidth = 12))
 
-        assertFalse(butt.sameAs(round))
-        assertFalse(round.sameAs(square))
-        assertFalse(butt.sameAs(square))
-        assertTrue(round.sameAs(ends(null)))
+        val butt = given { ends(StrokeCapSchema.BUTT) }
+        val round = given { ends(StrokeCapSchema.ROUND) }
+
+        val square = whenever { ends(StrokeCapSchema.SQUARE) }
+
+        then {
+            assertFalse(butt.sameAs(round))
+            assertFalse(round.sameAs(square))
+            assertFalse(butt.sameAs(square))
+            assertTrue(round.sameAs(ends(null)))
+        }
     }
 
     @Test
     fun strokeCapAppliesToTheIndeterminateFormToo() = tileScreenTest(density = 4f) {
-        suspend fun ends(cap: StrokeCapSchema?) = looks(indicator(color = red, strokeCap = cap, strokeWidth = 12), afterMillis = 700)
-        val square = ends(StrokeCapSchema.SQUARE)
+        suspend fun TileScreen.ends(cap: StrokeCapSchema?) = looks(indicator(color = red, strokeCap = cap, strokeWidth = 12), afterMillis = 700)
 
-        assertFalse(square.sameAs(ends(StrokeCapSchema.BUTT)))
-        assertFalse(square.sameAs(ends(StrokeCapSchema.ROUND)))
-        assertTrue(ends(null).sameAs(ends(ProgressIndicatorDefaults.CircularIndeterminateStrokeCap.asSchema())))
+        val square = whenever { ends(StrokeCapSchema.SQUARE) }
+
+        then {
+            assertFalse(square.sameAs(ends(StrokeCapSchema.BUTT)))
+            assertFalse(square.sameAs(ends(StrokeCapSchema.ROUND)))
+            assertTrue(ends(null).sameAs(ends(ProgressIndicatorDefaults.CircularIndeterminateStrokeCap.asSchema())))
+        }
     }
 
     private fun StrokeCap.asSchema() = when (this) {
@@ -117,27 +145,37 @@ class CircularProgressIndicatorTileTest : PlatformUiTest() {
     }
 
     @Test
-    fun progressMakesItDeterminateAndUpdateTilesMovesIt() = tileScreenTest {
-        mainClock.autoAdvance = false
-        show(indicator())
-        node().assertRangeInfoEquals(ProgressBarRangeInfo.Indeterminate)
-        mainClock.autoAdvance = true
+    fun withoutProgressItIsIndeterminate() = tileScreenTest {
+        whenever {
+            mainClock.autoAdvance = false
+            show(indicator())
+        }
 
-        show(indicator(progress = 0.25f))
-        node().assertRangeInfoEquals(ProgressBarRangeInfo(0.25f, 0f..1f))
+        then { node().assertRangeInfoEquals(ProgressBarRangeInfo.Indeterminate) }
+    }
 
-        update("progress" to 0.75f)
-        node().assertRangeInfoEquals(ProgressBarRangeInfo(0.75f, 0f..1f))
+    @Test
+    fun theProgressIsAnnouncedAndFollowsAnUpdate() = tileScreenTest {
+        given {
+            show(indicator(progress = 0.25f))
+            node().assertRangeInfoEquals(ProgressBarRangeInfo(0.25f, 0f..1f))
+        }
+
+        whenever { update("progress" to 0.75f) }
+
+        then { node().assertRangeInfoEquals(ProgressBarRangeInfo(0.75f, 0f..1f)) }
     }
 
     @Test
     fun itsEventsNeverFire() = tileScreenTest {
-        show(indicator(progress = 0.5f))
+        given { show(indicator(progress = 0.5f)) }
 
-        node().assert(isNotInteractive).performTouchInput { click() }
-        waitForIdle()
+        whenever {
+            node().assert(isNotInteractive).performTouchInput { click() }
+            waitForIdle()
+        }
 
-        assertEquals(emptyList(), harness.ran)
+        then { assertEquals(emptyList(), harness.ran) }
     }
 
     @Test

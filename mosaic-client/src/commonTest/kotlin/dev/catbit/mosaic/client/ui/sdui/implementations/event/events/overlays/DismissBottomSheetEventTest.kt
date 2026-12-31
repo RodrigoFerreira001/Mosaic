@@ -22,66 +22,91 @@ class DismissBottomSheetEventTest : PlatformUiTest() {
 
     @Test
     fun theSheetStartsClosingAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        harness.run(display())
+        given { harness.run(display()) }
 
-        harness.run(dismiss(), data = "ignored")
+        whenever { harness.run(dismiss(), data = "ignored") }
 
-        assertEquals(true, harness.overlay("filters", OverlayKind.BOTTOM_SHEET)?.isDismissing)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertEquals(true, harness.overlay("filters", OverlayKind.BOTTOM_SHEET)?.isDismissing)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun anIdWithNoSheetFails() = eventTest { harness ->
-        harness.run(dismiss("missing"))
+        whenever { harness.run(dismiss("missing")) }
 
-        assertIs<OverlayNotExistsException>(harness.dataOf("onFailure"))
-        assertEquals(listOf("onFailure"), harness.ran)
+        then {
+            assertIs<OverlayNotExistsException>(harness.dataOf("onFailure"))
+            assertEquals(listOf("onFailure"), harness.ran)
+        }
     }
 
     @Test
     fun theIdOfAnotherKindFailsAndLeavesThatOverlayOpen() = eventTest { harness ->
-        harness.run(OverlayFixtures.dialog("filters"), OverlayFixtures.modalBottomSheet("filters"))
+        given { harness.run(OverlayFixtures.dialog("filters"), OverlayFixtures.modalBottomSheet("filters")) }
 
-        harness.run(dismiss())
+        whenever { harness.run(dismiss()) }
 
-        assertEquals(listOf("onFailure"), harness.ran)
-        assertEquals(false, harness.overlay("filters", OverlayKind.DIALOG)?.isDismissing)
-        assertEquals(false, harness.overlay("filters", OverlayKind.MODAL_BOTTOM_SHEET)?.isDismissing)
+        then {
+            assertEquals(listOf("onFailure"), harness.ran)
+            assertEquals(false, harness.overlay("filters", OverlayKind.DIALOG)?.isDismissing)
+            assertEquals(false, harness.overlay("filters", OverlayKind.MODAL_BOTTOM_SHEET)?.isDismissing)
+        }
     }
 
     @Test
     fun onlyTheNamedSheetCloses() = eventTest { harness ->
-        harness.run(display("a"), display("b"))
+        given { harness.run(display("a"), display("b")) }
 
-        harness.run(dismiss("a"))
+        whenever { harness.run(dismiss("a")) }
 
-        assertEquals(true, harness.overlay("a", OverlayKind.BOTTOM_SHEET)?.isDismissing)
-        assertEquals(false, harness.overlay("b", OverlayKind.BOTTOM_SHEET)?.isDismissing)
+        then {
+            assertEquals(true, harness.overlay("a", OverlayKind.BOTTOM_SHEET)?.isDismissing)
+            assertEquals(false, harness.overlay("b", OverlayKind.BOTTOM_SHEET)?.isDismissing)
+        }
     }
 
     @Test
     fun aSecondDismissWhileTheSheetIsStillClosingSucceedsToo() = eventTest { harness ->
-        harness.run(display(), dismiss())
-        harness.received.clear()
+        given {
+            harness.run(display(), dismiss())
+            harness.received.clear()
+        }
 
-        harness.run(dismiss())
+        whenever { harness.run(dismiss()) }
 
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then { assertEquals(listOf("onSuccess"), harness.ran) }
     }
 
     @Test
-    fun aSheetThatFinishedClosingIsGoneAndDismissingItAgainFails() = shownScreenTest { harness ->
-        runShown(harness, display())
-        onNodeWithTag("sheet_filters").assertExists()
+    fun aSheetThatFinishedClosingIsGone() = shownScreenTest { harness ->
+        given {
+            runShown(harness, display())
+            onNodeWithTag("sheet_filters").assertExists()
+        }
 
-        runShown(harness, dismiss())
+        whenever { runShown(harness, dismiss()) }
 
-        onNodeWithTag("sheet_filters").assertDoesNotExist()
-        assertEquals(null, harness.overlay("filters", OverlayKind.BOTTOM_SHEET))
-        harness.received.clear()
+        then {
+            onNodeWithTag("sheet_filters").assertDoesNotExist()
+            assertEquals(null, harness.overlay("filters", OverlayKind.BOTTOM_SHEET))
+        }
+    }
 
-        runShown(harness, dismiss())
+    @Test
+    fun dismissingAClosedSheetFails() = shownScreenTest { harness ->
+        given {
+            runShown(harness, display())
+            onNodeWithTag("sheet_filters").assertExists()
+            runShown(harness, dismiss())
+            harness.received.clear()
+        }
 
-        assertIs<OverlayNotExistsException>(harness.dataOf("onFailure"))
+        whenever {
+            runShown(harness, dismiss())
+        }
+
+        then { assertIs<OverlayNotExistsException>(harness.dataOf("onFailure")) }
     }
 }

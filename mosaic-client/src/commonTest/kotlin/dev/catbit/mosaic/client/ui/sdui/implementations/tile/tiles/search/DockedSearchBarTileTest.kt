@@ -12,6 +12,7 @@ import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.boundsOf
 import dev.catbit.mosaic.client.test.support.cornerOf
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.shadowOf
 import dev.catbit.mosaic.client.test.support.themeColor
@@ -27,7 +28,6 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -50,117 +50,187 @@ class DockedSearchBarTileTest : PlatformUiTest() {
     private fun query(tile: TileSchema?) = (tile as DockedSearchBarTileSchema).query
 
     @Test
-    fun whatIsTypedIsKeptAndTold() = tileScreenTest { typingIsKeptAndTold(::query, ::bar) }
+    fun whatIsTypedIsKeptAndTold() = tileScreenTest {
+        typingIsKeptAndTold(::query, ::bar)
+    }
 
     @Test
-    fun fastTypingLosesNothing() = tileScreenTest { fastTypingLosesNothing(::query, ::bar) }
+    fun fastTypingLosesNothing() = tileScreenTest {
+        fastTypingLosesNothing(::query, ::bar)
+    }
 
     @Test
-    fun anEventCanCorrectWhatWasTyped() = tileScreenTest { anEventCanCorrectWhatWasTyped(::query, ::bar) }
+    fun anEventCanCorrectWhatWasTyped() = tileScreenTest {
+        anEventCanCorrectWhatWasTyped(::query, ::bar)
+    }
 
     @Test
-    fun theClearButtonEmptiesItAndTells() = tileScreenTest { clearingEmptiesAndTells(::query, ::bar) }
+    fun theClearButtonEmptiesItAndTells() = tileScreenTest {
+        clearingEmptiesAndTells(::query, ::bar)
+    }
 
     @Test
-    fun anEventCanAnswerTheClear() = tileScreenTest { anEventCanAnswerTheClear(::query, ::bar) }
+    fun anEventCanAnswerTheClear() = tileScreenTest {
+        anEventCanAnswerTheClear(::query, ::bar)
+    }
 
     @Test
-    fun theSlotsFollowTheQuery() = tileScreenTest { theSlotsFollowTheQuery(::make) }
+    fun theSlotsFollowTheQuery() = tileScreenTest {
+        theSlotsFollowTheQuery(::make)
+    }
 
     @Test
-    fun eachClearIconStyleHasItsGlyph() = tileScreenTest { eachClearIconStyleHasItsGlyph(::make) }
+    fun eachClearIconStyleHasItsGlyph() = tileScreenTest {
+        eachClearIconStyleHasItsGlyph(::make)
+    }
 
     @Test
-    fun theServerOpensAndClosesIt() = tileScreenTest { theServerOpensAndClosesIt(::make) }
+    fun theServerOpensAndClosesIt() = tileScreenTest {
+        theServerOpensAndClosesIt(::make)
+    }
 
     @Test
-    fun theSuggestionsAreLiveTiles() = tileScreenTest { theSuggestionsAreLiveTiles(::make) }
+    fun theSuggestionsAreLiveTiles() = tileScreenTest {
+        theSuggestionsAreLiveTiles(::make)
+    }
 
     @Test
-    fun theSearchKeyTellsTheQuery() = tileScreenTest { searchingTellsTheQuery(::make) }
+    fun theSearchKeyTellsTheQuery() = tileScreenTest {
+        searchingTellsTheQuery(::make)
+    }
 
     @Test
-    fun aPayloadWithOnlyTheRequiredFieldsIsAnEmptyClosedBar() = tileScreenTest { theShortestPayloadIsAnEmptyClosedBar("DockedSearchBar") }
+    fun aPayloadWithOnlyTheRequiredFieldsIsAnEmptyClosedBar() = tileScreenTest {
+        theShortestPayloadIsAnEmptyClosedBar("DockedSearchBar")
+    }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { make(SearchParts(visibility = it)) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { make(SearchParts(visibility = it)) }
+    }
 
     private fun TileScreen.isExpanded() = (harness.screen.find(TILE) as DockedSearchBarTileSchema).expanded == true
 
     @Test
     fun focusingItOpensItAndSearchingClosesIt() = tileScreenTest {
-        show(make(SearchParts(searchListeners, query = "abc", suggestions = twoSuggestions)))
+        given {
+            show(make(SearchParts(searchListeners, query = "abc", suggestions = twoSuggestions)))
+            queryField().performClick()
+            awaitUntil { isThere("first") }
+            assertTrue(isExpanded())
+        }
 
-        queryField().performClick()
-        awaitUntil { isThere("first") }
-        assertTrue(isExpanded())
-        queryField().performImeAction()
-        awaitUntil { !isThere("first") }
+        whenever {
+            queryField().performImeAction()
+            awaitUntil { !isThere("first") }
+        }
 
-        assertFalse(isExpanded())
-        assertEquals(listOf("collapse", "expand", "search"), harness.received.map { it.first }.sorted())
-        assertEquals<Any?>("abc", harness.received.single { it.first == "search" }.second)
+        then {
+            assertFalse(isExpanded())
+            assertEquals(listOf("collapse", "expand", "search"), harness.received.map { it.first }.sorted())
+            assertEquals<Any?>("abc", harness.received.single { it.first == "search" }.second)
+        }
     }
 
     @Test
     fun goingBackClosesIt() = tileScreenTest {
-        show(make(SearchParts(searchListeners, suggestions = twoSuggestions, expanded = true)))
-        awaitUntil { isThere("first") }
+        given {
+            show(make(SearchParts(searchListeners, suggestions = twoSuggestions, expanded = true)))
+            awaitUntil { isThere("first") }
+        }
 
-        goBack()
+        whenever {
+            goBack()
+            awaitUntil { !isThere("first") }
+        }
 
-        awaitUntil { !isThere("first") }
-        assertFalse(isExpanded())
-        assertEquals<List<Pair<String, Any?>>>(listOf("collapse" to null), harness.received)
+        then {
+            assertFalse(isExpanded())
+            assertEquals<List<Pair<String, Any?>>>(listOf("collapse" to null), harness.received)
+        }
     }
 
     @Test
-    fun itTakesNothingWhileDisabled() = tileScreenTest { disabledTakesNothing { bar().copy(query = "a", enabled = it) } }
+    fun itTakesNothingWhileDisabled() = tileScreenTest {
+        disabledTakesNothing { bar().copy(query = "a", enabled = it) }
+    }
 
     @Test
     fun theContainerColorPaintsTheFieldAndWhatOpensUnderIt() = tileScreenTest {
-        assertSameColor(themeColor { surfaceContainerHigh }, looks(bar()).at(180, 6), "the default container")
-        assertEquals(redColor, looks(bar().copy(containerColor = red)).at(180, 6))
-        assertEquals(redColor, looks(bar().copy(containerColor = red, enabled = false)).at(180, 6))
+        given {
+            assertSameColor(themeColor { surfaceContainerHigh }, looks(bar()).at(180, 6), "the default container")
+            assertEquals(redColor, looks(bar().copy(containerColor = red)).at(180, 6))
+            assertEquals(redColor, looks(bar().copy(containerColor = red, enabled = false)).at(180, 6))
+        }
 
-        val open = looks(bar().copy(style = wrapStyle, containerColor = red, expanded = true))
-        assertEquals(redColor, open.at(180, open.height - 20), "the panel")
+        val open = whenever { looks(bar().copy(style = wrapStyle, containerColor = red, expanded = true)) }
+
+        then { assertEquals(redColor, open.at(180, open.height - 20), "the panel") }
     }
 
     @Test
     fun itOpensEvenWithoutSuggestions() = tileScreenTest {
-        show(make(SearchParts(searchListeners)))
+        given { show(make(SearchParts(searchListeners))) }
 
-        queryField().performClick()
-        waitForIdle()
+        whenever {
+            queryField().performClick()
+            waitForIdle()
+        }
 
-        assertTrue(isExpanded())
-        assertEquals<List<Pair<String, Any?>>>(listOf("expand" to null), harness.received)
+        then {
+            assertTrue(isExpanded())
+            assertEquals<List<Pair<String, Any?>>>(listOf("expand" to null), harness.received)
+        }
     }
 
     @Test
     fun theDividerIsBetweenTheFieldAndThePanel() = tileScreenTest {
-        val open = looks(bar().copy(style = wrapStyle, expanded = true, dividerColor = red, containerColor = blue))
-        val fieldEnd = queryField().fetchSemanticsNode().size.height
-        assertEquals(listOf(0, fieldEnd, open.width - 1, fieldEnd), open.boundsOf(redColor))
-        assertTrue(open.height > fieldEnd + 1)
+        case("open") {
+            val open = whenever { looks(bar().copy(style = wrapStyle, expanded = true, dividerColor = red, containerColor = blue)) }
 
-        assertNull(looks(bar().copy(style = wrapStyle, expanded = false, dividerColor = red)).boundsOf(redColor))
+            then {
+                val fieldEnd = queryField().fetchSemanticsNode().size.height
+                assertEquals(listOf(0, fieldEnd, open.width - 1, fieldEnd), open.boundsOf(redColor))
+                assertTrue(open.height > fieldEnd + 1)
+            }
+        }
+
+        case("closed") {
+            val closed = whenever { looks(bar().copy(style = wrapStyle, expanded = false, dividerColor = red)) }
+
+            then { assertNull(closed.boundsOf(redColor)) }
+        }
     }
 
     @Test
     fun theShapeCutsTheBar() = tileScreenTest {
-        assertTrue(looks(bar().copy(containerColor = red)).cornerOf(redColor) > 8)
-        assertEquals(0, looks(bar().copy(containerColor = red, shape = square)).cornerOf(redColor))
+        val results = whenever {
+            listOf(
+                looks(bar().copy(containerColor = red)).cornerOf(redColor) > 8,
+                looks(bar().copy(containerColor = red, shape = square)).cornerOf(redColor)
+            )
+        }
+
+        then { assertEquals(listOf(true, 0), results) }
     }
 
     @Test
     fun theElevationsAreAShadowAndATint() = tileScreenTest {
-        val small = bar().copy(style = fixedStyle(width = 160), containerColor = ColorSchema.Theme(ColorSchema.Theme.Color.SURFACE))
-        assertEquals(0, shadowOf(small))
-        assertTrue(shadowOf(small.copy(shadowElevation = ElevationSchema.Dp(8))) > 0)
+        val small = given { bar().copy(style = fixedStyle(width = 160), containerColor = ColorSchema.Theme(ColorSchema.Theme.Color.SURFACE)) }
 
-        val tinted = bar().copy(tonalElevation = ElevationSchema.Dp(12))
-        assertEquals(redColor, looks(tinted.copy(containerColor = red)).at(180, 6), "only a surface colored bar is tinted")
+        case("the shadow") {
+            val (flat, raised) = whenever { listOf(null, ElevationSchema.Dp(8)).map { shadowOf(small.copy(shadowElevation = it)) } }
+
+            then {
+                assertEquals(0, flat)
+                assertTrue(raised > 0)
+            }
+        }
+
+        case("the tint") {
+            val tinted = whenever { looks(bar().copy(tonalElevation = ElevationSchema.Dp(12), containerColor = red)) }
+
+            then { assertEquals(redColor, tinted.at(180, 6), "only a surface colored bar is tinted") }
+        }
     }
 }

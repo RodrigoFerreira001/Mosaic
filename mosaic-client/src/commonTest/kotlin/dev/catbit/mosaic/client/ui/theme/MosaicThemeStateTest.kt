@@ -3,6 +3,7 @@ package dev.catbit.mosaic.client.ui.theme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
@@ -13,30 +14,53 @@ class MosaicThemeStateTest {
     private val dark = darkColorScheme()
 
     @Test
-    fun colorSchemesStartAtTheDefaultsAndResetToThem() {
-        val colors = MosaicColors(light, dark)
-        val brandLight = lightColorScheme(primary = Color.Red)
-        val brandDark = darkColorScheme(primary = Color.Blue)
+    fun colorSchemesStartAtTheDefaults() = testCase {
+        val colors = whenever { MosaicColors(light, dark) }
 
-        assertSame(light, colors.lightColorScheme)
-        assertSame(dark, colors.darkColorScheme)
-
-        colors.setColorSchemes(brandLight, brandDark)
-        assertSame(brandLight, colors.lightColorScheme)
-        assertSame(brandDark, colors.darkColorScheme)
-
-        colors.resetColorScheme()
-        assertSame(light, colors.lightColorScheme)
-        assertSame(dark, colors.darkColorScheme)
+        then {
+            assertSame(light, colors.lightColorScheme)
+            assertSame(dark, colors.darkColorScheme)
+        }
     }
 
     @Test
-    fun theColorModeFollowsTheSystemUntilSet() {
-        val mode = MosaicColorMode()
-        assertEquals(MosaicColorMode.ColorMode.SYSTEM_DEFAULT, mode.colorMode)
+    fun newColorSchemesReplaceTheDefaults() = testCase {
+        val colors = given { MosaicColors(light, dark) }
+        val brandLight = given { lightColorScheme(primary = Color.Red) }
+        val brandDark = given { darkColorScheme(primary = Color.Blue) }
 
-        mode.setMode(MosaicColorMode.ColorMode.DARK)
+        whenever { colors.setColorSchemes(brandLight, brandDark) }
 
-        assertEquals(MosaicColorMode.ColorMode.DARK, mode.colorMode)
+        then {
+            assertSame(brandLight, colors.lightColorScheme)
+            assertSame(brandDark, colors.darkColorScheme)
+        }
+    }
+
+    @Test
+    fun colorSchemesResetToTheDefaults() = testCase {
+        val colors = given { MosaicColors(light, dark) }
+        val brandLight = given { lightColorScheme(primary = Color.Red) }
+        val brandDark = given { darkColorScheme(primary = Color.Blue) }
+
+        given { colors.setColorSchemes(brandLight, brandDark) }
+
+        whenever { colors.resetColorScheme() }
+
+        then {
+            assertSame(light, colors.lightColorScheme)
+            assertSame(dark, colors.darkColorScheme)
+        }
+    }
+
+    @Test
+    fun theColorModeFollowsTheSystemUntilSet() = testCase {
+        val mode = given { MosaicColorMode() }
+
+        given { assertEquals(MosaicColorMode.ColorMode.SYSTEM_DEFAULT, mode.colorMode) }
+
+        whenever { mode.setMode(MosaicColorMode.ColorMode.DARK) }
+
+        then { assertEquals(MosaicColorMode.ColorMode.DARK, mode.colorMode) }
     }
 }

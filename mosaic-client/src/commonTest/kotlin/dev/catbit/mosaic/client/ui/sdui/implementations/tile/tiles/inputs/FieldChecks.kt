@@ -11,6 +11,7 @@ import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TextFieldColorsSchema
+import dev.catbit.mosaic.test.TestCase
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 
@@ -58,21 +59,39 @@ fun fieldColors(color: ColorSchema, parts: Set<FieldPart>, states: Set<FieldStat
 }
 
 /** Checks that the shape and the colors of the field [make] builds are the ones it is given, in each of [states]. */
-suspend fun TileScreen.theFieldTakesItsShapeAndColors(states: List<FieldState>, make: (FieldState, ShapeSchema?, TextFieldColorsSchema?) -> TileSchema) {
-    val red = ColorSchema.Hex("#FF0000")
-    fun container() = pixels().let { it.at(it.width - 6, it.height / 2) }
-    states.forEach { state ->
-        show(make(state, null, null))
-        val default = container()
-        show(make(state, null, fieldColors(red, setOf(FieldPart.CONTAINER), setOf(state))))
-        assertEquals(redColor, container(), "$state")
-        show(make(state, null, fieldColors(red, setOf(FieldPart.CONTAINER), FieldState.entries.toSet() - state)))
-        assertEquals(default, container(), "$state ignores the colors of the other states")
+suspend fun TestCase<TileScreen>.theFieldTakesItsShapeAndColors(states: List<FieldState>, make: (FieldState, ShapeSchema?, TextFieldColorsSchema?) -> TileSchema) {
+    fun TileScreen.container() = pixels().let { it.at(it.width - 6, it.height / 2) }
+
+    val red = given { ColorSchema.Hex("#FF0000") }
+
+    forEachCase(states) { state ->
+        given { show(make(state, null, null)) }
+
+        val default = given { container() }
+
+        case("its own color") {
+            whenever { show(make(state, null, fieldColors(red, setOf(FieldPart.CONTAINER), setOf(state)))) }
+
+            then { assertEquals(redColor, container(), "$state") }
+        }
+
+        case("the colors of the other states") {
+            whenever { show(make(state, null, fieldColors(red, setOf(FieldPart.CONTAINER), FieldState.entries.toSet() - state))) }
+
+            then { assertEquals(default, container(), "$state ignores the colors of the other states") }
+        }
     }
 
-    val colors = fieldColors(red, setOf(FieldPart.CONTAINER, FieldPart.INDICATOR), setOf(states.first()))
-    assertEquals(redColor, looks(make(states.first(), ShapeSchema.Rectangle, colors)).at(0, 0))
-    assertNotEquals(redColor, looks(make(states.first(), null, colors)).at(0, 0), "the default shape is rounded")
+    case("the shape") {
+        val colors = given { fieldColors(red, setOf(FieldPart.CONTAINER, FieldPart.INDICATOR), setOf(states.first())) }
+
+        val (square, default) = whenever { listOf(ShapeSchema.Rectangle, null).map { looks(make(states.first(), it, colors)).at(0, 0) } }
+
+        then {
+            assertEquals(redColor, square)
+            assertNotEquals(redColor, default, "the default shape is rounded")
+        }
+    }
 }
 
 /** Whether the tile on screen shows [text] anywhere in it. */

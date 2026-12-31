@@ -4,17 +4,16 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsOff
 import dev.catbit.mosaic.client.test.PlatformUiTest
-import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.checkListeners
 import dev.catbit.mosaic.client.test.support.eachColorPaintsOnlyItsPart
 import dev.catbit.mosaic.client.test.support.flipsAndTellsOnEachTap
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isDisabledForReal
 import dev.catbit.mosaic.client.test.support.sameAs
 import dev.catbit.mosaic.client.test.support.themeColor
 import dev.catbit.mosaic.client.test.support.tileScreenTest
 import dev.catbit.mosaic.client.test.support.wrapStyle
-import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.CheckboxColorsSchema
@@ -47,22 +46,28 @@ class CheckboxTileTest : PlatformUiTest() {
 
     @Test
     fun itIsFilledAndMarkedOnlyWhileChecked() = tileScreenTest(ZOOM) {
-        show(checkbox(checked = true))
-        assertEquals(
-            mapOf(CheckboxPart.BOX to themeColor { primary }, CheckboxPart.BORDER to themeColor { primary }, CheckboxPart.MARK to themeColor { onPrimary }),
-            checkboxColors()
-        )
+        given {
+            show(checkbox(checked = true))
+            assertEquals(
+                mapOf(CheckboxPart.BOX to themeColor { primary }, CheckboxPart.BORDER to themeColor { primary }, CheckboxPart.MARK to themeColor { onPrimary }),
+                checkboxColors()
+            )
+        }
 
-        show(checkbox())
-        assertEquals(
-            mapOf(CheckboxPart.BOX to themeColor { background }, CheckboxPart.BORDER to themeColor { onSurfaceVariant }, CheckboxPart.MARK to themeColor { background }),
-            checkboxColors()
-        )
+        whenever { show(checkbox()) }
+
+        then {
+            assertEquals(
+                mapOf(CheckboxPart.BOX to themeColor { background }, CheckboxPart.BORDER to themeColor { onSurfaceVariant }, CheckboxPart.MARK to themeColor { background }),
+                checkboxColors()
+            )
+        }
     }
 
     @Test
     fun eachColorPaintsOnlyItsPartInItsState() = tileScreenTest(ZOOM) {
-        val states = CheckboxState.entries.filter { it.toggle != ToggleableStateSchema.INDETERMINATE }
+        val states = given { CheckboxState.entries.filter { it.toggle != ToggleableStateSchema.INDETERMINATE } }
+
         eachColorPaintsOnlyItsPart(states, checkboxReds, { checkboxColors() }, borderOverBox) { state, colors ->
             checkbox(state.toggle == ToggleableStateSchema.ON, state.enabled, colors)
         }
@@ -75,15 +80,20 @@ class CheckboxTileTest : PlatformUiTest() {
 
     @Test
     fun aDisabledCheckboxIgnoresTaps() = tileScreenTest {
-        isDisabledForReal(checkbox(enabled = false))
-        node().assertIsOff()
+        case("a tap") { isDisabledForReal(checkbox(enabled = false)) }
+
+        then { node().assertIsOff() }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsHasTheDefaultColors() = tileScreenTest {
-        assertTrue(looks(checkbox(checked = true)).sameAs(looks(plainPayload("Checkbox", """"checked":true,"enabled":true"""))))
+        val result = whenever { looks(checkbox(checked = true)).sameAs(looks(plainPayload("Checkbox", """"checked":true,"enabled":true"""))) }
+
+        then { assertTrue(result) }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { checkbox(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { checkbox(visibility = it) }
+    }
 }

@@ -14,14 +14,15 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.MenuItemPart
+import dev.catbit.mosaic.client.test.support.RedColor
 import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.assertReddish
-import dev.catbit.mosaic.client.test.support.assertSameColor
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.blueColor
 import dev.catbit.mosaic.client.test.support.boundsOf
-import dev.catbit.mosaic.client.test.support.drawnOver
+import dev.catbit.mosaic.client.test.support.eachColorPaintsOnlyItsPart
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.label
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.menuItemColors
@@ -109,102 +110,152 @@ class DropdownListTileTest : PlatformUiTest() {
 
     @Test
     fun theFieldShowsTheLabelOfTheSelectedOption() = tileScreenTest {
-        DropdownListTileSchema.Kind.entries.forEach { kind ->
-            show(dropdown(selected = "b", kind = kind))
-            assertEquals("Banana", fieldValue())
-            show(dropdown(selected = "nope", kind = kind))
-            assertEquals("", fieldValue(), "$kind")
+        forEachCase(DropdownListTileSchema.Kind.entries) { kind ->
+            given {
+                show(dropdown(selected = "b", kind = kind))
+                assertEquals("Banana", fieldValue(), "$kind")
+            }
+
+            whenever { show(dropdown(selected = "nope", kind = kind)) }
+
+            then { assertEquals("", fieldValue(), "$kind") }
         }
     }
 
     @Test
     fun openingAndPickingKeepsTheChoiceAndTellsEachStep() = tileScreenTest {
-        DropdownListTileSchema.Kind.entries.forEach { kind ->
-            show(dropdown(kind = kind))
-            assertFalse(isOpen())
-            tapField()
-            assertTrue(isOpen(), "$kind")
-            options.forEach { item(it.id).assertExists() }
-            val read = valuesReadBy("pick b")
-            val readAtTheEnd = valuesReadBy("close")
+        forEachCase(DropdownListTileSchema.Kind.entries) { kind ->
+            given {
+                show(dropdown(kind = kind))
+                assertFalse(isOpen())
+            }
 
-            item("b").performTouchInput { click() }
-            waitForIdle()
+            case("a tap on the field") {
+                whenever { tapField() }
 
-            assertFalse(isOpen())
-            assertEquals("Banana", fieldValue())
-            assertEquals<List<Pair<String, Any?>>>(listOf("open" to null, "pick b" to null, "close" to null), harness.received, "$kind")
-            assertEquals<List<Any?>>(listOf("b"), read, "its events already read the new choice")
-            assertEquals<List<Any?>>(listOf("b"), readAtTheEnd)
+                then {
+                    assertTrue(isOpen())
+                    options.forEach { item(it.id).assertExists() }
+                }
+            }
+
+            case("a pick") {
+                val read = given { valuesReadBy("pick b") }
+
+                val readAtTheEnd = given { valuesReadBy("close") }
+
+                whenever {
+                    item("b").performTouchInput { click() }
+                    waitForIdle()
+                }
+
+                then {
+                    assertFalse(isOpen())
+                    assertEquals("Banana", fieldValue())
+                    assertEquals<List<Pair<String, Any?>>>(listOf("open" to null, "pick b" to null, "close" to null), harness.received)
+                    assertEquals<List<Any?>>(listOf("b"), read, "its events already read the new choice")
+                    assertEquals<List<Any?>>(listOf("b"), readAtTheEnd)
+                }
+            }
         }
     }
 
     @Test
     fun aTapOutsideClosesItAndKeepsTheChoice() = tileScreenTest {
-        show(dropdown())
-        tapField()
+        given {
+            show(dropdown())
+            tapField()
+            tapOutsidePopup(Offset(300f, 500f))
+            waitForIdle()
+            assertFalse(isOpen())
+            assertEquals(listOf("open", "close"), harness.ran)
+            assertEquals("Apple", fieldValue())
+        }
 
-        tapOutsidePopup(Offset(300f, 500f))
-        waitForIdle()
+        whenever { tapField() }
 
-        assertFalse(isOpen())
-        assertEquals(listOf("open", "close"), harness.ran)
-        assertEquals("Apple", fieldValue())
-        tapField()
-        assertTrue(isOpen(), "it opens again")
+        then { assertTrue(isOpen(), "it opens again") }
     }
 
     @Test
     fun aTapOnTheFieldWhileItIsOpenClosesItOnce() = tileScreenTest {
-        show(dropdown())
-        tapField()
-        tapField()
+        given { show(dropdown()) }
 
-        assertFalse(isOpen())
-        assertEquals(listOf("open", "close"), harness.ran)
+        whenever {
+            tapField()
+            tapField()
+        }
+
+        then {
+            assertFalse(isOpen())
+            assertEquals(listOf("open", "close"), harness.ran)
+        }
     }
 
     @Test
     fun aDisabledOneDoesNotOpen() = tileScreenTest {
-        show(dropdown().copy(enabled = false))
-        node().assertIsNotEnabled()
-        tapField()
+        given {
+            show(dropdown().copy(enabled = false))
+            node().assertIsNotEnabled()
+        }
 
-        assertFalse(isOpen())
-        assertEquals(emptyList(), harness.ran)
+        whenever { tapField() }
+
+        then {
+            assertFalse(isOpen())
+            assertEquals(emptyList(), harness.ran)
+        }
     }
 
     @Test
     fun theServerCanOpenItAndChooseWithoutFiringAnything() = tileScreenTest {
-        show(dropdown())
+        given {
+            show(dropdown())
+            update("expanded" to true)
+            assertTrue(isOpen())
+        }
 
-        update("expanded" to true)
-        assertTrue(isOpen())
-        update("expanded" to false, "selectedOptionId" to "c")
+        whenever { update("expanded" to false, "selectedOptionId" to "c") }
 
-        assertFalse(isOpen())
-        assertEquals("Cherry", fieldValue())
-        assertEquals(emptyList(), harness.ran - "update")
+        then {
+            assertFalse(isOpen())
+            assertEquals("Cherry", fieldValue())
+            assertEquals(emptyList(), harness.ran - "update")
+        }
     }
 
     @Test
     fun theFieldTextsShowOnlyWhenSetAndOnlyTheErrorStateIsAnError() = tileScreenTest {
-        DropdownListTileSchema.Kind.entries.forEach { kind ->
-            show(dropdown(kind = kind, selected = ""))
-            listOf("Fruit", "Pick one", "Help").forEach { assertFalse(shows(it), "$kind $it") }
-            assertFalse(isInError())
+        forEachCase(DropdownListTileSchema.Kind.entries) { kind ->
+            case("no text") {
+                whenever { show(dropdown(kind = kind, selected = "")) }
 
-            show(dropdown(kind = kind).copy(label = "Fruit", supportingText = "Help", state = DropdownListTileSchema.State.ERROR))
-            assertTrue(shows("Fruit") && shows("Help"), "$kind")
-            assertTrue(isInError())
-            show(dropdown(kind = kind, selected = "").copy(placeholder = "Pick one"))
-            assertTrue(shows("Pick one"), "$kind")
+                then {
+                    listOf("Fruit", "Pick one", "Help").forEach { assertFalse(shows(it), it) }
+                    assertFalse(isInError())
+                }
+            }
+
+            case("a label and a supporting text in error") {
+                whenever { show(dropdown(kind = kind).copy(label = "Fruit", supportingText = "Help", state = DropdownListTileSchema.State.ERROR)) }
+
+                then {
+                    assertTrue(shows("Fruit") && shows("Help"))
+                    assertTrue(isInError())
+                }
+            }
+
+            case("a placeholder") {
+                whenever { show(dropdown(kind = kind, selected = "").copy(placeholder = "Pick one")) }
+
+                then { assertTrue(shows("Pick one")) }
+            }
         }
     }
 
     @Test
     fun theShapeAndTheColorsOfTheFieldAreItsOwn() = tileScreenTest {
-        DropdownListTileSchema.Kind.entries.forEach { kind ->
+        forEachCase(DropdownListTileSchema.Kind.entries) { kind ->
             theFieldTakesItsShapeAndColors(listOf(FieldState.UNFOCUSED, FieldState.DISABLED, FieldState.ERROR)) { state, shape, colors ->
                 dropdown(kind = kind).copy(
                     enabled = state.enabled, state = if (state.error) DropdownListTileSchema.State.ERROR else DropdownListTileSchema.State.NORMAL,
@@ -216,99 +267,136 @@ class DropdownListTileTest : PlatformUiTest() {
 
     @Test
     fun theMenuHasItsOwnColorShapeAndBorder() = tileScreenTest {
-        val plain = dropdown(expanded = true)
-        assertEquals(themeColor { surfaceContainer }, itemOf(plain).let { it.at(it.width - 4, it.height / 2) })
+        val plain = given { dropdown(expanded = true) }
 
-        val rectangle = menuOf(plain.copy(menuContainerColor = red, menuShape = ShapeSchema.Rectangle))
-        val rounded = menuOf(plain.copy(menuContainerColor = red, menuShape = ShapeSchema.Theme(ShapeSchema.Theme.Shape.EXTRA_LARGE)))
-        val (left, top) = assertNotNull(rectangle.boundsOf(redColor))
-        assertEquals(redColor, rectangle.at(left, top))
-        val (roundedLeft, roundedTop) = assertNotNull(rounded.boundsOf(redColor))
-        assertNotEquals(redColor, rounded.at(roundedLeft, roundedTop))
+        case("the default color") {
+            val item = whenever { itemOf(plain) }
 
-        assertNull(menuOf(plain).boundsOf(blueColor))
-        assertNotNull(menuOf(plain.copy(menuBorder = BorderStrokeSchema(ColorSchema.Hex("#0000FF"), 3))).boundsOf(blueColor))
+            then { assertEquals(themeColor { surfaceContainer }, item.at(item.width - 4, item.height / 2)) }
+        }
+
+        forEachCase(mapOf(ShapeSchema.Rectangle to true, ShapeSchema.Theme(ShapeSchema.Theme.Shape.EXTRA_LARGE) to false)) { (shape, reachesTheCorner) ->
+            val menu = whenever { menuOf(plain.copy(menuContainerColor = red, menuShape = shape)) }
+
+            then {
+                val (left, top) = assertNotNull(menu.boundsOf(redColor))
+                assertEquals(reachesTheCorner, menu.at(left, top) == redColor)
+            }
+        }
+
+        case("a border") {
+            val (without, bordered) = whenever {
+                listOf(null, BorderStrokeSchema(ColorSchema.Hex("#0000FF"), 3)).map { menuOf(plain.copy(menuBorder = it)) }
+            }
+
+            then {
+                assertNull(without.boundsOf(blueColor))
+                assertNotNull(bordered.boundsOf(blueColor))
+            }
+        }
     }
 
     @Test
     fun theTonalElevationTintsASurfaceColoredMenu() = tileScreenTest {
-        val surface = dropdown(expanded = true).copy(menuContainerColor = ColorSchema.Theme(ColorSchema.Theme.Color.SURFACE))
-        suspend fun color(dp: Int) = itemOf(surface.copy(menuTonalElevation = ElevationSchema.Dp(dp))).let { it.at(it.width - 4, it.height / 2) }
+        val surface = given { dropdown(expanded = true).copy(menuContainerColor = ColorSchema.Theme(ColorSchema.Theme.Color.SURFACE)) }
 
-        assertEquals(themeColor { this.surface }, color(0))
-        assertNotEquals(color(0), color(12))
+        val (flat, raised) = whenever {
+            listOf(0, 12).map { dp -> itemOf(surface.copy(menuTonalElevation = ElevationSchema.Dp(dp))).let { it.at(it.width - 4, it.height / 2) } }
+        }
+
+        then {
+            assertEquals(themeColor { this.surface }, flat)
+            assertNotEquals(flat, raised)
+        }
     }
 
     @Test
     fun theMenuIsAsWideAsTheFieldUnlessToldNotTo() = tileScreenTest {
-        suspend fun width(match: Boolean?): Int {
+        suspend fun TileScreen.width(match: Boolean?): Int {
             show(dropdown(expanded = true).copy(menuMatchAnchorWidth = match))
             return item("b").fetchSemanticsNode().size.width
         }
 
-        assertEquals(280, width(null))
-        assertEquals(280, width(true))
-        assertTrue(width(false) < 200)
+        val results = whenever { listOf(width(null), width(true), width(false) < 200) }
+
+        then { assertEquals(listOf(280, 280, true), results) }
     }
 
     @Test
     fun theOptionIconsAreAroundItsLabel() = tileScreenTest {
-        suspend fun starOf(leading: IconSchema?, trailing: IconSchema?): List<Int>? =
+        suspend fun TileScreen.starOf(leading: IconSchema?, trailing: IconSchema?): List<Int>? =
             itemOf(dropdown(expanded = true).copy(options = persistentListOf(DropdownListTileSchema.SelectOption("b", "Banana", leading, trailing)))).boundsOf(redColor)
 
-        assertNull(starOf(null, null))
-        assertTrue(assertNotNull(starOf(IconSchema("star", red), null))[2] < 48)
-        assertTrue(assertNotNull(starOf(null, IconSchema("star", red)))[0] > 280 - 48)
+        val results = whenever {
+            listOf(
+                starOf(null, null),
+                assertNotNull(starOf(IconSchema("star", red), null))[2] < 48,
+                assertNotNull(starOf(null, IconSchema("star", red)))[0] > 280 - 48
+            )
+        }
+
+        then { assertEquals(listOf(null, true, true), results) }
     }
 
     @Test
-    fun eachItemColorPaintsOnlyItsPart() = tileScreenTest {
-        val open = dropdown(expanded = true).copy(
-            options = persistentListOf(DropdownListTileSchema.SelectOption("b", "HHH", menuItemIcon, menuItemIcon))
-        )
-        suspend fun parts(colors: MenuItemColorsSchema?): Map<MenuItemPart, Color> {
-            show(open.copy(itemColors = colors))
-            return menuItemColors(itemTestTag(TILE, "b"), "HHH")
+    fun eachItemColorPaintsOnlyItsPartAndTheDisabledOnesPaintNone() = tileScreenTest {
+        val open = given {
+            dropdown(expanded = true).copy(
+                options = persistentListOf(DropdownListTileSchema.SelectOption("b", "HHH", menuItemIcon, menuItemIcon))
+            )
         }
 
-        val default = parts(null)
-        mapOf(
-            MenuItemPart.LABEL to MenuItemColorsSchema(textColor = red), MenuItemPart.LEADING to MenuItemColorsSchema(leadingIconColor = red),
-            MenuItemPart.TRAILING to MenuItemColorsSchema(trailingIconColor = red)
-        ).forEach { (painted, colors) ->
-            parts(colors).forEach { (part, color) ->
-                if (part == painted) assertReddish(color, "$painted") else assertSameColor(default.getValue(part), color, "color of $painted, $part")
-            }
+        val reds = given {
+            listOf(
+                RedColor("textColor", MenuItemColorsSchema(textColor = red), setOf(MenuItemPart.LABEL), setOf(Unit)),
+                RedColor("leadingIconColor", MenuItemColorsSchema(leadingIconColor = red), setOf(MenuItemPart.LEADING), setOf(Unit)),
+                RedColor("trailingIconColor", MenuItemColorsSchema(trailingIconColor = red), setOf(MenuItemPart.TRAILING), setOf(Unit)),
+                RedColor("the disabled colors", MenuItemColorsSchema(disabledTextColor = red, disabledLeadingIconColor = red, disabledTrailingIconColor = red), emptySet(), emptySet())
+            )
         }
-        parts(MenuItemColorsSchema(disabledTextColor = red, disabledLeadingIconColor = red, disabledTrailingIconColor = red)).forEach { (part, color) ->
-            assertSameColor(default.getValue(part), color, "an option is never disabled, $part")
+
+        eachColorPaintsOnlyItsPart(listOf(Unit), reds, { menuItemColors(itemTestTag(TILE, "b"), "HHH") }, assertPainted = ::assertReddish) { _, colors ->
+            open.copy(itemColors = colors)
         }
     }
 
     @Test
     fun theItemPaddingIsTheSpaceAroundItsContent() = tileScreenTest {
-        fun start() = onNodeWithText("Banana", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.left - item("b").fetchSemanticsNode().boundsInRoot.left
+        fun TileScreen.start() = onNodeWithText("Banana", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.left - item("b").fetchSemanticsNode().boundsInRoot.left
 
-        val default = itemOf(dropdown(expanded = true)).height
-        assertEquals(12f, start())
-        val padded = itemOf(dropdown(expanded = true).copy(itemContentPadding = PaddingSchema(top = 24, end = 12, bottom = 24, start = 40))).height
-        assertEquals(40f, start())
-        assertTrue(padded > default, "$default $padded")
+        val default = given { itemOf(dropdown(expanded = true)).height }
+
+        given { assertEquals(12f, start()) }
+
+        val padded = whenever {
+            itemOf(dropdown(expanded = true).copy(itemContentPadding = PaddingSchema(top = 24, end = 12, bottom = 24, start = 40))).height
+        }
+
+        then {
+            assertEquals(40f, start())
+            assertTrue(padded > default, "$default $padded")
+        }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsAClosedListWithTheDefaultLooks() = tileScreenTest {
-        val decoded = looks(
-            plainPayload(
-                "DropdownList",
-                """"expanded":false,"options":[{"id":"a","label":"Apple"}],"selectedOptionId":"a","enabled":true,"kind":"OUTLINED","supportingText":null,"state":"NORMAL""""
+        val decoded = whenever {
+            looks(
+                plainPayload(
+                    "DropdownList",
+                    """"expanded":false,"options":[{"id":"a","label":"Apple"}],"selectedOptionId":"a","enabled":true,"kind":"OUTLINED","supportingText":null,"state":"NORMAL""""
+                )
             )
-        )
+        }
 
-        assertFalse(isOpen())
-        assertTrue(looks(dropdown().copy(style = wrapStyle, label = null, placeholder = null, shape = null, colors = null)).sameAs(decoded))
+        then {
+            assertFalse(isOpen())
+            assertTrue(looks(dropdown().copy(style = wrapStyle, label = null, placeholder = null, shape = null, colors = null)).sameAs(decoded))
+        }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { dropdown(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { dropdown(visibility = it) }
+    }
 }

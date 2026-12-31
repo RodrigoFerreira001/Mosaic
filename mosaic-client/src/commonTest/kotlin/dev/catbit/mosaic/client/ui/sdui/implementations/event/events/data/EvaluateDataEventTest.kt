@@ -13,9 +13,11 @@ import dev.catbit.mosaic.core.data.schemas.event.events.data.EvaluateDataEventSc
 import kotlinx.datetime.LocalDateTime
 import dev.catbit.mosaic.client.test.support.EventHarness
 import dev.catbit.mosaic.client.test.support.eventTest
-import dev.catbit.mosaic.client.test.support.listener
+import dev.catbit.mosaic.client.test.support.withEventHarness
 import dev.catbit.mosaic.client.test.support.outcomes
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.test.TestCase
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
@@ -40,8 +42,8 @@ class EvaluateDataEventTest : PlatformUiTest() {
     private fun batch(vararg ids: String, unwrap: Boolean = false) =
         AccessModeSchema.Batch(ids.toList().toPersistentList(), allowMissingData = true, unwrapValuesToList = unwrap)
 
-    private fun dataTest(block: suspend EventHarness.() -> Unit) =
-        eventTest(tiles, storage = true, navigationData = mapOf("from" to "home")) { it.block() }
+    private fun dataTest(block: suspend TestCase<EventHarness>.() -> Unit) =
+        withEventHarness(tiles, storage = true, navigationData = mapOf("from" to "home")) { harness -> testCase(harness) { block() } }
 
     private suspend fun EventHarness.outcome(expression: Expression, data: Any? = null): Pair<String, Any?> {
         received.clear()
@@ -213,107 +215,161 @@ class EvaluateDataEventTest : PlatformUiTest() {
 
     @Test
     fun everyOperationAnswersAsDocumentedAndAWrongTypeIsFalse() = dataTest {
-        val wrong = cases.mapNotNull { (value, operation, expected) ->
-            val answer = isTrue(incoming(operation), value)
-            if (answer == expected) null else "$operation on $value gave $answer"
+        val wrong = whenever {
+            cases.mapNotNull { (value, operation, expected) ->
+                val answer = isTrue(incoming(operation), value)
+                if (answer == expected) null else "$operation on $value gave $answer"
+            }
         }
 
-        assertEquals(emptyList(), wrong)
+        then { assertEquals(emptyList(), wrong) }
     }
 
     @Test
     fun theIncomingDataIsForwardedToTheTriggerThatFires() = dataTest {
-        assertEquals<Pair<String, Any?>>("onSuccess" to 4, outcome(incoming(Operation.IntOperation.IsEven), 4))
-        assertEquals<Pair<String, Any?>>("onFailure" to 3, outcome(incoming(Operation.IntOperation.IsEven), 3))
+        val (even, odd) = whenever { listOf(4, 3).map { outcome(incoming(Operation.IntOperation.IsEven), it) } }
+
+        then {
+            assertEquals<Pair<String, Any?>>("onSuccess" to 4, even)
+            assertEquals<Pair<String, Any?>>("onFailure" to 3, odd)
+        }
     }
 
     @Test
     fun notAndOrCombineTheLeaves() = dataTest {
-        val even = incoming(Operation.IntOperation.IsEven)
-        val big = incoming(Operation.IntOperation.IsBiggerThan(10))
+        val table = given {
+            val even = incoming(Operation.IntOperation.IsEven)
+            val big = incoming(Operation.IntOperation.IsBiggerThan(10))
+            mapOf(
+                (Expression.NotExpression(even) to 3) to true,
+                (Expression.NotExpression(even) to 4) to false,
+                (Expression.AndExpression(even, big) to 12) to true,
+                (Expression.AndExpression(even, big) to 4) to false,
+                (Expression.OrExpression(even, big) to 4) to true,
+                (Expression.OrExpression(even, big) to 3) to false
+            )
+        }
 
-        assertEquals(listOf(true, false), listOf(isTrue(Expression.NotExpression(even), 3), isTrue(Expression.NotExpression(even), 4)))
-        assertEquals(listOf(true, false), listOf(isTrue(Expression.AndExpression(even, big), 12), isTrue(Expression.AndExpression(even, big), 4)))
-        assertEquals(listOf(true, false), listOf(isTrue(Expression.OrExpression(even, big), 4), isTrue(Expression.OrExpression(even, big), 3)))
+        forEachCase(table) { (row, expected) ->
+            val holds = whenever { isTrue(row.first, row.second) }
+
+            then { assertEquals(expected, holds) }
+        }
     }
 
     @Test
     fun andAndOrStopAtTheFirstLeafThatDecides() = dataTest {
-        val throws = incoming(Operation.StringOperation.MatchesRegex("["))
+        val throws = given { incoming(Operation.StringOperation.MatchesRegex("[")) }
 
-        assertEquals<Pair<String, Any?>>("onFailure" to "x", outcome(Expression.AndExpression(incoming(Operation.NullOperation.IsNull), throws), "x"))
-        assertEquals<Pair<String, Any?>>("onSuccess" to "x", outcome(Expression.OrExpression(incoming(Operation.NullOperation.IsNotNull), throws), "x"))
+        val (and, or) = whenever {
+            outcome(Expression.AndExpression(incoming(Operation.NullOperation.IsNull), throws), "x") to
+                outcome(Expression.OrExpression(incoming(Operation.NullOperation.IsNotNull), throws), "x")
+        }
+
+        then {
+            assertEquals<Pair<String, Any?>>("onFailure" to "x", and)
+            assertEquals<Pair<String, Any?>>("onSuccess" to "x", or)
+        }
     }
 
     @Test
     fun anEvaluationThatThrowsFiresOnFailureWithTheThrowableAndIsLogged() = dataTest {
-        val (trigger, data) = outcome(incoming(Operation.StringOperation.MatchesRegex("[")), "x")
+        val (trigger, data) = whenever { outcome(incoming(Operation.StringOperation.MatchesRegex("[")), "x") }
 
-        assertEquals("onFailure", trigger)
-        assertIs<Throwable>(data)
-        assertTrue(screen.logger.errors.any { "EvaluateDataEventRunner" in it }, "${screen.logger.errors}")
+        then {
+            assertEquals("onFailure", trigger)
+            assertIs<Throwable>(data)
+            assertTrue(screen.logger.errors.any { "EvaluateDataEventRunner" in it }, "${screen.logger.errors}")
+        }
     }
 
     @Test
     fun aLeafReadsEachDataSource() = dataTest {
-        screen.holder.addPlainData(data = "s", dataId = "k")
-        screen.holder.addSegmentedData(data = "ss", segmentId = "seg", dataId = "k")
-        applicationData.addPlainData(data = "a", dataId = "k")
-        applicationData.addSegmentedData(data = "as", segmentId = "seg", dataId = "k")
-        repository.savePlainData("k", "p").getOrThrow()
-        repository.saveSegmentedData("seg", "k", "ps").getOrThrow()
-        val sources = listOf(
-            DataSourceSchema.Inline(mapOf("k" to "i")) to "i",
-            DataSourceSchema.ScreenPlainData to "s",
-            DataSourceSchema.ScreenSegmentedData("seg") to "ss",
-            DataSourceSchema.ApplicationPlainData to "a",
-            DataSourceSchema.ApplicationSegmentedData("seg") to "as",
-            DataSourceSchema.PlainDataBase to "p",
-            DataSourceSchema.SegmentedDataBase("seg") to "ps"
-        )
-
-        val wrong = sources.flatMap { (source, value) ->
-            listOf(
-                "single" to reading(source, AccessModeSchema.Single("k"), Operation.StringOperation.IsEqualsTo(value)),
-                "batch" to reading(source, batch("k", "missing"), Operation.MapOperation.IsSizeEqualsTo(1)),
-                "unwrapped" to reading(source, batch("k", unwrap = true), Operation.ListOperation.Contains(value)),
-                "full" to reading(source, AccessModeSchema.Full, Operation.MapOperation.ValueAtKeyEquals("k", value))
-            ).filterNot { (_, expression) -> isTrue(expression) }.map { (mode, _) -> "$mode of $source" }
+        given {
+            screen.holder.addPlainData(data = "s", dataId = "k")
+            screen.holder.addSegmentedData(data = "ss", segmentId = "seg", dataId = "k")
+            applicationData.addPlainData(data = "a", dataId = "k")
+            applicationData.addSegmentedData(data = "as", segmentId = "seg", dataId = "k")
+            repository.savePlainData("k", "p").getOrThrow()
+            repository.saveSegmentedData("seg", "k", "ps").getOrThrow()
         }
 
-        assertEquals(emptyList(), wrong)
+        val sources = given {
+            listOf(
+                DataSourceSchema.Inline(mapOf("k" to "i")) to "i",
+                DataSourceSchema.ScreenPlainData to "s",
+                DataSourceSchema.ScreenSegmentedData("seg") to "ss",
+                DataSourceSchema.ApplicationPlainData to "a",
+                DataSourceSchema.ApplicationSegmentedData("seg") to "as",
+                DataSourceSchema.PlainDataBase to "p",
+                DataSourceSchema.SegmentedDataBase("seg") to "ps"
+            )
+        }
+
+        val wrong = whenever {
+            sources.flatMap { (source, value) ->
+                listOf(
+                    "single" to reading(source, AccessModeSchema.Single("k"), Operation.StringOperation.IsEqualsTo(value)),
+                    "batch" to reading(source, batch("k", "missing"), Operation.MapOperation.IsSizeEqualsTo(1)),
+                    "unwrapped" to reading(source, batch("k", unwrap = true), Operation.ListOperation.Contains(value)),
+                    "full" to reading(source, AccessModeSchema.Full, Operation.MapOperation.ValueAtKeyEquals("k", value))
+                ).filterNot { (_, expression) -> isTrue(expression) }.map { (mode, _) -> "$mode of $source" }
+            }
+        }
+
+        then { assertEquals(emptyList(), wrong) }
     }
 
     @Test
     fun aLeafReadsTheNavigationDataAndATile() = dataTest {
-        assertTrue(isTrue(reading(DataSourceSchema.ScreenNavigationData, AccessModeSchema.Single("from"), Operation.StringOperation.IsEqualsTo("home"))))
-        assertTrue(isTrue(reading(DataSourceSchema.ScreenNavigationData, batch("from"), Operation.MapOperation.ValueAtKeyEquals("from", "home"))))
-        assertTrue(isTrue(reading(DataSourceSchema.ScreenNavigationData, AccessModeSchema.Full, Operation.MapOperation.ContainsKey("from"))))
-        assertTrue(isTrue(reading(DataSourceSchema.Tile("agree", "ok"), AccessModeSchema.Single("ignored"), Operation.BooleanOperation.IsTrue)))
-        assertTrue(isTrue(reading(DataSourceSchema.Tile("agree", "ok"), batch("ok"), Operation.MapOperation.ValueAtKeyEquals("ok", true))))
-        assertTrue(isTrue(reading(DataSourceSchema.Tile("agree", "ok"), AccessModeSchema.Full, Operation.MapOperation.ValueAtKeyEquals("ok", true))))
+        val results = whenever {
+            listOf(
+                isTrue(reading(DataSourceSchema.ScreenNavigationData, AccessModeSchema.Single("from"), Operation.StringOperation.IsEqualsTo("home"))),
+                isTrue(reading(DataSourceSchema.ScreenNavigationData, batch("from"), Operation.MapOperation.ValueAtKeyEquals("from", "home"))),
+                isTrue(reading(DataSourceSchema.ScreenNavigationData, AccessModeSchema.Full, Operation.MapOperation.ContainsKey("from"))),
+                isTrue(reading(DataSourceSchema.Tile("agree", "ok"), AccessModeSchema.Single("ignored"), Operation.BooleanOperation.IsTrue)),
+                isTrue(reading(DataSourceSchema.Tile("agree", "ok"), batch("ok"), Operation.MapOperation.ValueAtKeyEquals("ok", true))),
+                isTrue(reading(DataSourceSchema.Tile("agree", "ok"), AccessModeSchema.Full, Operation.MapOperation.ValueAtKeyEquals("ok", true)))
+            )
+        }
+
+        then { assertEquals(listOf(true, true, true, true, true, true), results) }
     }
 
     @Test
     fun aValueThatIsNotThereReadsAsNull() = dataTest {
-        assertTrue(isTrue(reading(DataSourceSchema.ScreenPlainData, AccessModeSchema.Single("missing"), Operation.NullOperation.IsNull)))
-        assertTrue(isTrue(reading(DataSourceSchema.PlainDataBase, AccessModeSchema.Single("missing"), Operation.NullOperation.IsNull)))
-        assertTrue(isTrue(reading(DataSourceSchema.Tile("box", "k"), AccessModeSchema.Single("k"), Operation.NullOperation.IsNull)))
-        assertTrue(isTrue(reading(DataSourceSchema.Tile("box", "k"), AccessModeSchema.Full, Operation.NullOperation.IsNull)))
-        assertTrue(isTrue(reading(DataSourceSchema.Tile("box", "k"), batch("k"), Operation.MapOperation.IsEmpty)))
-        assertTrue(isTrue(reading(DataSourceSchema.ScreenSegmentedData("none"), AccessModeSchema.Full, Operation.NullOperation.IsNull)))
-        assertTrue(isTrue(reading(DataSourceSchema.Inline(mapOf("k" to null)), AccessModeSchema.Full, Operation.MapOperation.IsEmpty)))
-        assertTrue(isTrue(reading(DataSourceSchema.Inline(mapOf("k" to null)), batch("k"), Operation.MapOperation.IsEmpty)))
+        val results = whenever {
+            listOf(
+                isTrue(reading(DataSourceSchema.ScreenPlainData, AccessModeSchema.Single("missing"), Operation.NullOperation.IsNull)),
+                isTrue(reading(DataSourceSchema.PlainDataBase, AccessModeSchema.Single("missing"), Operation.NullOperation.IsNull)),
+                isTrue(reading(DataSourceSchema.Tile("box", "k"), AccessModeSchema.Single("k"), Operation.NullOperation.IsNull)),
+                isTrue(reading(DataSourceSchema.Tile("box", "k"), AccessModeSchema.Full, Operation.NullOperation.IsNull)),
+                isTrue(reading(DataSourceSchema.Tile("box", "k"), batch("k"), Operation.MapOperation.IsEmpty)),
+                isTrue(reading(DataSourceSchema.ScreenSegmentedData("none"), AccessModeSchema.Full, Operation.NullOperation.IsNull)),
+                isTrue(reading(DataSourceSchema.Inline(mapOf("k" to null)), AccessModeSchema.Full, Operation.MapOperation.IsEmpty)),
+                isTrue(reading(DataSourceSchema.Inline(mapOf("k" to null)), batch("k"), Operation.MapOperation.IsEmpty))
+            )
+        }
+
+        then { assertEquals(listOf(true, true, true, true, true, true, true, true), results) }
     }
 
     @Test
     fun aFailedDatabaseReadIsNullForFullAndSingleAndEmptyForBatch() = eventTest(storage = true, additionalModule = failingStorage) { harness ->
-        with(harness) {
-            assertTrue(isTrue(reading(DataSourceSchema.PlainDataBase, AccessModeSchema.Full, Operation.NullOperation.IsNull)))
-            assertTrue(isTrue(reading(DataSourceSchema.SegmentedDataBase("seg"), AccessModeSchema.Full, Operation.NullOperation.IsNull)))
-            assertTrue(isTrue(reading(DataSourceSchema.SegmentedDataBase("seg"), AccessModeSchema.Single("k"), Operation.NullOperation.IsNull)))
-            assertTrue(isTrue(reading(DataSourceSchema.PlainDataBase, batch("k"), Operation.MapOperation.IsEmpty)))
-            assertTrue(isTrue(reading(DataSourceSchema.SegmentedDataBase("seg"), batch("k"), Operation.MapOperation.IsEmpty)))
+        val readings = given {
+            listOf(
+                reading(DataSourceSchema.PlainDataBase, AccessModeSchema.Full, Operation.NullOperation.IsNull),
+                reading(DataSourceSchema.SegmentedDataBase("seg"), AccessModeSchema.Full, Operation.NullOperation.IsNull),
+                reading(DataSourceSchema.SegmentedDataBase("seg"), AccessModeSchema.Single("k"), Operation.NullOperation.IsNull),
+                reading(DataSourceSchema.PlainDataBase, batch("k"), Operation.MapOperation.IsEmpty),
+                reading(DataSourceSchema.SegmentedDataBase("seg"), batch("k"), Operation.MapOperation.IsEmpty)
+            )
+        }
+
+        forEachCase(readings) { reading ->
+            val holds = whenever { harness.isTrue(reading) }
+
+            then { assertTrue(holds) }
         }
     }
 }

@@ -27,90 +27,112 @@ class SaveFileEventTest : PlatformUiTest() {
 
     @Test
     fun theIncomingBytesAreWrittenAndOnSuccessFiresWithoutData() = eventTest(storage = true) { harness ->
-        val bytes = ByteArray(300) { it.toByte() }
+        val bytes = given { ByteArray(300) { it.toByte() } }
 
-        harness.runToEnd(save("$dir/sub/a.bin"), data = bytes)
+        whenever { harness.runToEnd(save("$dir/sub/a.bin"), data = bytes) }
 
-        assertContentEquals(bytes, harness.files.getFile("$dir/sub/a.bin"))
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertContentEquals(bytes, harness.files.getFile("$dir/sub/a.bin"))
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun thePathIsNormalisedInsideTheStorage() = eventTest(storage = true) { harness ->
-        harness.runToEnd(save("$dir/../../$dir\\./a.txt"), data = "x".encodeToByteArray())
+        whenever { harness.runToEnd(save("$dir/../../$dir\\./a.txt"), data = "x".encodeToByteArray()) }
 
-        assertEquals("x", harness.textOf("$dir/a.txt"))
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals("x", harness.textOf("$dir/a.txt"))
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun anExistingFileIsReplacedWhenOverridingIsAllowed() = eventTest(storage = true) { harness ->
-        harness.save("$dir/a.txt" to "the old and longer content")
+        given { harness.save("$dir/a.txt" to "the old and longer content") }
 
-        harness.runToEnd(save("$dir/a.txt"), data = "new".encodeToByteArray())
+        whenever { harness.runToEnd(save("$dir/a.txt"), data = "new".encodeToByteArray()) }
 
-        assertEquals("new", harness.textOf("$dir/a.txt"))
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals("new", harness.textOf("$dir/a.txt"))
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun anExistingFileEvenAnEmptyOneIsKeptWhenOverridingIsNot() = eventTest(storage = true) { harness ->
-        harness.save("$dir/a.txt" to "")
+        val message = given { "File '$dir/a.txt' already exists and overrideIfExists is false" }
 
-        harness.runToEnd(save("$dir/a.txt", overrideIfExists = false), data = "new".encodeToByteArray())
+        given { harness.save("$dir/a.txt" to "") }
 
-        val message = "File '$dir/a.txt' already exists and overrideIfExists is false"
-        assertEquals(message, assertIs<IllegalStateException>(harness.dataOf("onFailure")).message)
-        assertEquals("", harness.textOf("$dir/a.txt"))
-        assertEquals(listOf("onFailure"), harness.ran)
-        harness.assertLoggedOnce(message)
+        whenever { harness.runToEnd(save("$dir/a.txt", overrideIfExists = false), data = "new".encodeToByteArray()) }
+
+        then {
+            assertEquals(message, assertIs<IllegalStateException>(harness.dataOf("onFailure")).message)
+            assertEquals("", harness.textOf("$dir/a.txt"))
+            assertEquals(listOf("onFailure"), harness.ran)
+            harness.assertLoggedOnce(message)
+        }
     }
 
     @Test
     fun aNewFileIsWrittenWhenOverridingIsNotAllowed() = eventTest(storage = true) { harness ->
-        harness.runToEnd(save("$dir/a.txt", overrideIfExists = false), data = "new".encodeToByteArray())
+        whenever { harness.runToEnd(save("$dir/a.txt", overrideIfExists = false), data = "new".encodeToByteArray()) }
 
-        assertEquals("new", harness.textOf("$dir/a.txt"))
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals("new", harness.textOf("$dir/a.txt"))
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun incomingDataThatIsNotAByteArrayIsRefusedAndNothingIsWritten() = eventTest(storage = true) { harness ->
-        harness.runToEnd(save("$dir/a.txt"), data = "text")
-        harness.runToEnd(save("$dir/a.txt"))
-
-        assertEquals(listOf("onFailure", "onFailure"), harness.ran)
-        harness.received.forEach { (_, failure) ->
-            assertEquals("incomingData is not a ByteArray, nothing to save to '$dir/a.txt'", assertIs<IllegalArgumentException>(failure).message)
+        whenever {
+            harness.runToEnd(save("$dir/a.txt"), data = "text")
+            harness.runToEnd(save("$dir/a.txt"))
         }
-        assertNull(harness.files.getFile("$dir/a.txt"))
-        assertEquals(2, harness.screen.logger.errors.size)
+
+        then {
+            assertEquals(listOf("onFailure", "onFailure"), harness.ran)
+            harness.received.forEach { (_, failure) ->
+                assertEquals("incomingData is not a ByteArray, nothing to save to '$dir/a.txt'", assertIs<IllegalArgumentException>(failure).message, "$failure")
+            }
+            assertNull(harness.files.getFile("$dir/a.txt"))
+            assertEquals(2, harness.screen.logger.errors.size)
+        }
     }
 
     @Test
     fun aBlankNameIsRefused() = eventTest(storage = true) { harness ->
-        harness.runToEnd(save("  "), data = byteArrayOf(1))
+        whenever { harness.runToEnd(save("  "), data = byteArrayOf(1)) }
 
-        assertIs<IllegalArgumentException>(harness.dataOf("onFailure"))
-        harness.assertLoggedOnce("fileName is blank")
+        then {
+            assertIs<IllegalArgumentException>(harness.dataOf("onFailure"))
+            harness.assertLoggedOnce("fileName is blank")
+        }
     }
 
     @Test
     fun aNameOfTheRootItselfFails() = eventTest(storage = true) { harness ->
-        listOf("/", ".", "..").forEach { harness.runToEnd(save(it), data = byteArrayOf(1)) }
+        given {
+            listOf("/", ".", "..").forEach { harness.runToEnd(save(it), data = byteArrayOf(1)) }
+            assertEquals(List(3) { "onFailure" }, harness.ran)
+            harness.received.forEach { (_, failure) -> assertIs<Throwable>(failure) }
+        }
 
-        assertEquals(List(3) { "onFailure" }, harness.ran)
-        harness.received.forEach { (_, failure) -> assertIs<Throwable>(failure) }
-        harness.save("$dir/after.txt" to "still works")
-        assertEquals("still works", harness.textOf("$dir/after.txt"))
+        whenever { harness.save("$dir/after.txt" to "still works") }
+
+        then { assertEquals("still works", harness.textOf("$dir/after.txt")) }
     }
 
     @Test
     fun aWriteThatFailsFiresOnFailureWithTheErrorAndIsLogged() = eventTest(additionalModule = failingStorage) { harness ->
-        harness.runToEnd(save("a.txt"), data = byteArrayOf(1))
+        whenever { harness.runToEnd(save("a.txt"), data = byteArrayOf(1)) }
 
-        assertEquals("saveFile", assertIs<UnsupportedOperationException>(harness.dataOf("onFailure")).message)
-        assertEquals(listOf("onFailure"), harness.ran)
-        harness.assertLoggedOnce("saveFile")
+        then {
+            assertEquals("saveFile", assertIs<UnsupportedOperationException>(harness.dataOf("onFailure")).message)
+            assertEquals(listOf("onFailure"), harness.ran)
+            harness.assertLoggedOnce("saveFile")
+        }
     }
 }

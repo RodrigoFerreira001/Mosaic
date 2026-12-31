@@ -53,12 +53,16 @@ class ParentScopeTest : PlatformUiTest() {
         belongsToItsParentOnly(type) { child -> """$fields,"tiles":[$child]""" }
 
     private fun belongsToItsParentOnly(type: String, fields: (child: String) -> String) = tileScreenTest {
-        additionalModule = TilesEndpoint().module
-        val alone = places(type, fields) { it }
+        given { additionalModule = TilesEndpoint().module }
 
-        GRANDPARENTS.forEach { (grandparent, extra) ->
-            val nested = places(type, fields) { """{"type":"$grandparent","id":"g${it.hashCode()}",${style(fixed(SIDE), fixed(SIDE))},"tiles":[$it]$extra}""" }
-            assertEquals(alone, nested, "children of a $type inside a $grandparent")
+        val alone = given { places(type, fields) { it } }
+
+        forEachCase(GRANDPARENTS) { (grandparent, extra) ->
+            val nested = whenever {
+                places(type, fields) { """{"type":"$grandparent","id":"g${it.hashCode()}",${style(fixed(SIDE), fixed(SIDE))},"tiles":[$it]$extra}""" }
+            }
+
+            then { assertEquals(alone, nested, "children of a $type inside a $grandparent") }
         }
     }
 

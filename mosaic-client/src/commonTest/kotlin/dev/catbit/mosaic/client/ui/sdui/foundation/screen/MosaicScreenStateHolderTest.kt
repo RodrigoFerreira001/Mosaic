@@ -23,6 +23,8 @@ import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.ColumnTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.CheckboxTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.RadioButtonTileSchema
+import dev.catbit.mosaic.test.coroutineTestCase
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,7 +32,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -38,7 +39,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -91,150 +91,229 @@ class MosaicScreenStateHolderTest {
     private fun MosaicScreenStateHolder.send(event: UIEvent) = onEvent(Event.OnUIEvent(event))
 
     @Test
-    fun aNewScreenShowsItsInitialTiles() {
-        val (holder, _) = screen()
+    fun aNewScreenShowsItsInitialTiles() = testCase {
+        val (holder, _) = whenever { screen() }
 
-        assertIs<State.Initial>(holder.uiState.value)
-        assertEquals(listOf("initial"), holder.root.tiles.map { it.id })
-        assertEquals(ScreenTileSchema.State.INITIAL, holder.root.state)
+        then {
+            assertIs<State.Initial>(holder.uiState.value)
+            assertEquals(listOf("initial"), holder.root.tiles.map { it.id })
+            assertEquals(ScreenTileSchema.State.INITIAL, holder.root.state)
+        }
     }
 
     @Test
-    fun eachScreenStateShowsItsOwnTiles() {
-        val (holder, _) = screen()
-        val loaded = ScreenModel(
-            tiles = persistentListOf(checkbox("loaded")),
-            navigationDrawerTiles = persistentListOf(checkbox("drawer")),
-            events = null
-        )
+    fun aLoadedScreenShowsItsTiles() = testCase {
+        val (holder, _) = given { screen() }
 
-        holder.setState(ScreenBehaviorsHolder.State.Success(loaded))
-        assertIs<State.Displaying>(holder.uiState.value)
-        assertEquals(listOf("loaded"), holder.root.tiles.map { it.id })
-        assertEquals(listOf("drawer"), holder.root.navigationDrawerTiles?.map { it.id })
-        assertEquals(ScreenTileSchema.State.DISPLAYING, holder.root.state)
+        val loaded = given {
+            ScreenModel(
+                tiles = persistentListOf(checkbox("loaded")),
+                navigationDrawerTiles = persistentListOf(checkbox("drawer")),
+                events = null
+            )
+        }
 
-        holder.setState(ScreenBehaviorsHolder.State.Failure)
-        assertIs<State.Failure>(holder.uiState.value)
-        assertEquals(listOf("failed"), holder.root.tiles.map { it.id })
-        assertEquals(ScreenTileSchema.State.FAILURE, holder.root.state)
+        whenever { holder.setState(ScreenBehaviorsHolder.State.Success(loaded)) }
 
-        holder.setState(ScreenBehaviorsHolder.State.Initial)
-        assertIs<State.Initial>(holder.uiState.value)
-        assertEquals(listOf("initial"), holder.root.tiles.map { it.id })
+        then {
+            assertIs<State.Displaying>(holder.uiState.value)
+            assertEquals(listOf("loaded"), holder.root.tiles.map { it.id })
+            assertEquals(listOf("drawer"), holder.root.navigationDrawerTiles?.map { it.id })
+            assertEquals(ScreenTileSchema.State.DISPLAYING, holder.root.state)
+        }
     }
 
     @Test
-    fun aTileUpdateKeepsTheStateTheScreenIsIn() {
-        val (holder, _) = screen()
+    fun aFailureShowsTheFailureTiles() = testCase {
+        val (holder, _) = given { screen() }
 
-        holder.setState(ScreenBehaviorsHolder.State.Failure)
-        holder.send(UIEvent.TileEventHolderUIEvent("failed", CheckboxTileEvents.OnCheckChanged(true)))
-        assertIs<State.Failure>(holder.uiState.value)
-        assertTrue((holder.find("failed") as CheckboxTileSchema).checked)
+        val loaded = given {
+            ScreenModel(
+                tiles = persistentListOf(checkbox("loaded")),
+                navigationDrawerTiles = persistentListOf(checkbox("drawer")),
+                events = null
+            )
+        }
 
-        holder.setState(ScreenBehaviorsHolder.State.Success(ScreenModel(persistentListOf(checkbox("loaded")), null, null)))
-        holder.send(UIEvent.TileEventHolderUIEvent("loaded", CheckboxTileEvents.OnCheckChanged(true)))
-        assertIs<State.Displaying>(holder.uiState.value)
-        assertTrue((holder.find("loaded") as CheckboxTileSchema).checked)
+        given { holder.setState(ScreenBehaviorsHolder.State.Success(loaded)) }
+
+        whenever { holder.setState(ScreenBehaviorsHolder.State.Failure) }
+
+        then {
+            assertIs<State.Failure>(holder.uiState.value)
+            assertEquals(listOf("failed"), holder.root.tiles.map { it.id })
+            assertEquals(ScreenTileSchema.State.FAILURE, holder.root.state)
+        }
     }
 
     @Test
-    fun localTileAndGroupEventsChangeTheTiles() {
-        val (holder, _) = screen(initialTiles = listOf(checkbox("c"), radio("r1", "g", selected = true), radio("r2", "g")))
+    fun goingBackToTheInitialStateShowsTheInitialTiles() = testCase {
+        val (holder, _) = given { screen() }
 
-        holder.send(UIEvent.TileEventHolderUIEvent("c", CheckboxTileEvents.OnCheckChanged(true)))
-        holder.send(UIEvent.TileGroupEventHolderUIEvent(RadioButtonTileGroupEvents.OnRadioSelected("r2", "g")))
+        val loaded = given {
+            ScreenModel(
+                tiles = persistentListOf(checkbox("loaded")),
+                navigationDrawerTiles = persistentListOf(checkbox("drawer")),
+                events = null
+            )
+        }
 
-        assertTrue((holder.find("c") as CheckboxTileSchema).checked)
-        assertFalse((holder.find("r1") as RadioButtonTileSchema).selected)
-        assertTrue((holder.find("r2") as RadioButtonTileSchema).selected)
+        given {
+            holder.setState(ScreenBehaviorsHolder.State.Success(loaded))
+            holder.setState(ScreenBehaviorsHolder.State.Failure)
+        }
+
+        whenever { holder.setState(ScreenBehaviorsHolder.State.Initial) }
+
+        then {
+            assertIs<State.Initial>(holder.uiState.value)
+            assertEquals(listOf("initial"), holder.root.tiles.map { it.id })
+        }
     }
 
     @Test
-    fun eventsFromATileRunAndTheObserverSeesTheTileAndEachEvent() = runTest {
-        val observer = RecordingObserver()
-        val (holder, _) = screen(observer, initialTiles = listOf(column("group")))
-        val first = addTilesEvent("first", "group", checkbox("a"))
-        val second = addTilesEvent("second", "group", checkbox("b"))
+    fun aTileUpdateKeepsTheStateTheScreenIsIn() = testCase {
+        val (holder, _) = given { screen() }
 
-        holder.send(UIEvent.EventSchemaHolderUIEvent(listOf(first, second), data = null, originTileId = "button"))
+        given {
+            holder.setState(ScreenBehaviorsHolder.State.Failure)
+            holder.send(UIEvent.TileEventHolderUIEvent("failed", CheckboxTileEvents.OnCheckChanged(true)))
+            assertIs<State.Failure>(holder.uiState.value)
+            assertTrue((holder.find("failed") as CheckboxTileSchema).checked)
+        }
 
-        assertEquals(listOf("a", "b"), (holder.find("group") as ColumnTileSchema).tiles.map { it.id })
-        assertEquals(
-            listOf(
-                "tile home button OnClickEventTrigger",
-                "start home first button",
-                "finish home first",
-                "start home second button",
-                "finish home second"
-            ),
-            observer.calls
-        )
+        whenever {
+            holder.setState(ScreenBehaviorsHolder.State.Success(ScreenModel(persistentListOf(checkbox("loaded")), null, null)))
+            holder.send(UIEvent.TileEventHolderUIEvent("loaded", CheckboxTileEvents.OnCheckChanged(true)))
+        }
+
+        then {
+            assertIs<State.Displaying>(holder.uiState.value)
+            assertTrue((holder.find("loaded") as CheckboxTileSchema).checked)
+        }
     }
 
     @Test
-    fun anExplicitTriggerIsReportedInsteadOfTheFirstEventTrigger() = runTest {
-        val observer = RecordingObserver()
-        val (holder, _) = screen(observer)
+    fun localTileAndGroupEventsChangeTheTiles() = testCase {
+        val (holder, _) = given { screen(initialTiles = listOf(checkbox("c"), radio("r1", "g", selected = true), radio("r2", "g"))) }
 
-        holder.send(UIEvent.EventSchemaHolderUIEvent(emptyList(), data = null, originTileId = "field", trigger = EventTriggers.onTextChanged()))
+        whenever {
+            holder.send(UIEvent.TileEventHolderUIEvent("c", CheckboxTileEvents.OnCheckChanged(true)))
+            holder.send(UIEvent.TileGroupEventHolderUIEvent(RadioButtonTileGroupEvents.OnRadioSelected("r2", "g")))
+        }
 
-        assertEquals(listOf("tile home field OnTextChangedEventTrigger"), observer.calls)
+        then {
+            assertTrue((holder.find("c") as CheckboxTileSchema).checked)
+            assertFalse((holder.find("r1") as RadioButtonTileSchema).selected)
+            assertTrue((holder.find("r2") as RadioButtonTileSchema).selected)
+        }
     }
 
     @Test
-    fun withoutAnOriginTileOrATriggerNothingIsReportedButTheEventsStillRun() = runTest {
-        val observer = RecordingObserver()
-        val (holder, _) = screen(observer, initialTiles = listOf(column("group")))
+    fun eventsFromATileRunAndTheObserverSeesTheTileAndEachEvent() = coroutineTestCase {
+        val observer = given { RecordingObserver() }
+        val (holder, _) = given { screen(observer, initialTiles = listOf(column("group"))) }
+        val first = given { addTilesEvent("first", "group", checkbox("a")) }
+        val second = given { addTilesEvent("second", "group", checkbox("b")) }
 
-        holder.send(UIEvent.EventSchemaHolderUIEvent(emptyList(), data = null, originTileId = "field"))
-        holder.send(UIEvent.EventSchemaHolderUIEvent(listOf(addTilesEvent("add", "group", checkbox("a"))), data = null))
+        whenever { holder.send(UIEvent.EventSchemaHolderUIEvent(listOf(first, second), data = null, originTileId = "button")) }
 
-        assertEquals(listOf("start home add null", "finish home add"), observer.calls)
-        assertEquals(listOf("a"), (holder.find("group") as ColumnTileSchema).tiles.map { it.id })
+        then {
+            assertEquals(listOf("a", "b"), (holder.find("group") as ColumnTileSchema).tiles.map { it.id })
+            assertEquals(
+                listOf(
+                    "tile home button OnClickEventTrigger",
+                    "start home first button",
+                    "finish home first",
+                    "start home second button",
+                    "finish home second"
+                ),
+                observer.calls
+            )
+        }
     }
 
     @Test
-    fun anEventWithNoRunnerIsLoggedAndTheNextEventsStillRun() = runTest {
-        val observer = RecordingObserver()
-        val (holder, logger) = screen(observer, initialTiles = listOf(column("group")))
+    fun anExplicitTriggerIsReportedInsteadOfTheFirstEventTrigger() = coroutineTestCase {
+        val observer = given { RecordingObserver() }
+        val (holder, _) = given { screen(observer) }
 
-        holder.send(UIEvent.EventSchemaHolderUIEvent(listOf(ScriptedEvent("unknown"), addTilesEvent("add", "group", checkbox("a"))), data = null))
+        whenever {
+            holder.send(UIEvent.EventSchemaHolderUIEvent(emptyList(), data = null, originTileId = "field", trigger = EventTriggers.onTextChanged()))
+        }
 
-        assertEquals(listOf("start home unknown null", "finish home unknown", "start home add null", "finish home add"), observer.calls)
-        assertTrue(logger.errors.single().startsWith("EventRunnerManager: Couldn't find a runner for"), logger.errors.toString())
-        assertEquals(listOf("a"), (holder.find("group") as ColumnTileSchema).tiles.map { it.id })
+        then { assertEquals(listOf("tile home field OnTextChangedEventTrigger"), observer.calls) }
     }
 
     @Test
-    fun aRunnerThatThrowsIsLoggedAndTheNextEventsStillRun() = runTest {
-        val observer = RecordingObserver()
-        val (holder, logger) = screen(observer, initialTiles = listOf(column("group")), eventDefinitions = listOf(scriptedEvents { throw IllegalStateException("runner failed") }))
+    fun withoutAnOriginTileOrATriggerNothingIsReportedButTheEventsStillRun() = coroutineTestCase {
+        val observer = given { RecordingObserver() }
+        val (holder, _) = given { screen(observer, initialTiles = listOf(column("group"))) }
 
-        holder.send(UIEvent.EventSchemaHolderUIEvent(listOf(ScriptedEvent("boom"), addTilesEvent("add", "group", checkbox("a"))), data = null))
+        whenever {
+            holder.send(UIEvent.EventSchemaHolderUIEvent(emptyList(), data = null, originTileId = "field"))
+            holder.send(UIEvent.EventSchemaHolderUIEvent(listOf(addTilesEvent("add", "group", checkbox("a"))), data = null))
+        }
 
-        assertEquals(listOf("start home boom null", "finish home boom", "start home add null", "finish home add"), observer.calls)
-        assertTrue(logger.errors.single().startsWith("EventManager.runEvent:"), logger.errors.toString())
-        assertTrue("runner failed" in logger.errors.single(), logger.errors.toString())
-        assertEquals(listOf("a"), (holder.find("group") as ColumnTileSchema).tiles.map { it.id })
+        then {
+            assertEquals(listOf("start home add null", "finish home add"), observer.calls)
+            assertEquals(listOf("a"), (holder.find("group") as ColumnTileSchema).tiles.map { it.id })
+        }
     }
 
     @Test
-    fun broadcastDataReachesTheScreenChannel() = runTest {
-        val (holder, _) = screen()
-        val received = async(UnconfinedTestDispatcher(testScheduler)) { holder.screenBroadcastChannel.channel.first() }
+    fun anEventWithNoRunnerIsLoggedAndTheNextEventsStillRun() = coroutineTestCase {
+        val observer = given { RecordingObserver() }
+        val (holder, logger) = given { screen(observer, initialTiles = listOf(column("group"))) }
 
-        holder.broadcastData(Ping)
+        whenever {
+            holder.send(UIEvent.EventSchemaHolderUIEvent(listOf(ScriptedEvent("unknown"), addTilesEvent("add", "group", checkbox("a"))), data = null))
+        }
 
-        assertSame(Ping, received.await())
+        then {
+            assertEquals(listOf("start home unknown null", "finish home unknown", "start home add null", "finish home add"), observer.calls)
+            assertTrue(logger.errors.single().startsWith("EventRunnerManager: Couldn't find a runner for"), logger.errors.toString())
+            assertEquals(listOf("a"), (holder.find("group") as ColumnTileSchema).tiles.map { it.id })
+        }
     }
 
     @Test
-    fun theNavigationDataIsTheScreenData() {
-        val (holder, _) = screen(data = mapOf("id" to "42"))
+    fun aRunnerThatThrowsIsLoggedAndTheNextEventsStillRun() = coroutineTestCase {
+        val observer = given { RecordingObserver() }
 
-        assertEquals("42", holder.getNavigationData("id"))
-        assertEquals(mapOf<String, Any>("id" to "42"), holder.getAllNavigationData())
+        val (holder, logger) = given {
+            screen(observer, initialTiles = listOf(column("group")), eventDefinitions = listOf(scriptedEvents { throw IllegalStateException("runner failed") }))
+        }
+
+        whenever {
+            holder.send(UIEvent.EventSchemaHolderUIEvent(listOf(ScriptedEvent("boom"), addTilesEvent("add", "group", checkbox("a"))), data = null))
+        }
+
+        then {
+            assertEquals(listOf("start home boom null", "finish home boom", "start home add null", "finish home add"), observer.calls)
+            assertTrue(logger.errors.single().startsWith("EventManager.runEvent:"), logger.errors.toString())
+            assertTrue("runner failed" in logger.errors.single(), logger.errors.toString())
+            assertEquals(listOf("a"), (holder.find("group") as ColumnTileSchema).tiles.map { it.id })
+        }
+    }
+
+    @Test
+    fun broadcastDataReachesTheScreenChannel() = coroutineTestCase {
+        val (holder, _) = given { screen() }
+        val received = given { async(UnconfinedTestDispatcher(testScheduler)) { holder.screenBroadcastChannel.channel.first() } }
+
+        whenever { holder.broadcastData(Ping) }
+
+        then { assertSame(Ping, received.await()) }
+    }
+
+    @Test
+    fun theNavigationDataIsTheScreenData() = testCase {
+        val (holder, _) = whenever { screen(data = mapOf("id" to "42")) }
+
+        then {
+            assertEquals("42", holder.getNavigationData("id"))
+            assertEquals(mapOf<String, Any>("id" to "42"), holder.getAllNavigationData())
+        }
     }
 }

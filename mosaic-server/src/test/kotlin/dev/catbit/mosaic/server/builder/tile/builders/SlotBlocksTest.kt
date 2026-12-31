@@ -49,36 +49,30 @@ class SlotBlocksTest {
 
     @Test
     fun aSlotGivenSeveralTilesKeepsTheLastOneOnEveryTile() = testCase {
-        val topAppBar = given { single<TopAppBarTileSchema> { TopAppBar(title = twoTiles, navigationIcon = twoTiles, subtitle = twoTiles) } }
-        val bottomAppBar = given { single<BottomAppBarTileSchema> { BottomAppBar(floatingActionButton = twoTiles) } }
-        val iconButton = given { single<IconButtonTileSchema> { IconButton(icon = icon("add"), badge = twoTiles) } }
-        val iconTile = given { single<IconTileSchema> { Icon(icon = icon("add"), badge = twoTiles) } }
-        val inputChip = given { single<InputChipTileSchema> { InputChip(text = "Chip", avatar = twoTiles) } }
-        val pullToRefresh = given { single<PullToRefreshTileSchema> { PullToRefresh(indicator = twoTiles) {} } }
+        val slots = whenever {
+            val topAppBar = single<TopAppBarTileSchema> { TopAppBar(title = twoTiles, navigationIcon = twoTiles, subtitle = twoTiles) }
+            val bottomAppBar = single<BottomAppBarTileSchema> { BottomAppBar(floatingActionButton = twoTiles) }
+            val iconButton = single<IconButtonTileSchema> { IconButton(icon = icon("add"), badge = twoTiles) }
+            val iconTile = single<IconTileSchema> { Icon(icon = icon("add"), badge = twoTiles) }
+            val inputChip = single<InputChipTileSchema> { InputChip(text = "Chip", avatar = twoTiles) }
+            val pullToRefresh = single<PullToRefreshTileSchema> { PullToRefresh(indicator = twoTiles) {} }
 
-        val listItem = given {
-            single<ListItemTileSchema> {
+            val listItem = single<ListItemTileSchema> {
                 ListItem(overline = twoTiles, supporting = twoTiles, leading = twoTiles, trailing = twoTiles, headline = twoTiles)
             }
-        }
 
-        val segmented = given {
-            single<SegmentedListItemTileSchema> {
+            val segmented = single<SegmentedListItemTileSchema> {
                 SegmentedListItem(shapes = listItemShapes(), overline = twoTiles, supporting = twoTiles, leading = twoTiles, trailing = twoTiles, headline = twoTiles)
             }
-        }
 
-        val drawerItem = given { single<NavigationDrawerItemTileSchema> { NavigationDrawerItem(label = "Inbox", selected = false, badge = twoTiles) } }
-        val rail = given { single<NavigationRailTileSchema> { NavigationRail(selectedItemId = "a", header = twoTiles, footer = twoTiles, items = {}) } }
-        val wideRail = given { single<WideNavigationRailTileSchema> { WideNavigationRail(selectedItemId = "a", header = twoTiles, items = {}) } }
-        val search = given { single<SearchBarTileSchema> { SearchBar(leadingIcon = twoTiles, trailingIcon = twoTiles) } }
-        val docked = given { single<DockedSearchBarTileSchema> { DockedSearchBar(leadingIcon = twoTiles, trailingIcon = twoTiles) } }
+            val drawerItem = single<NavigationDrawerItemTileSchema> { NavigationDrawerItem(label = "Inbox", selected = false, badge = twoTiles) }
+            val rail = single<NavigationRailTileSchema> { NavigationRail(selectedItemId = "a", header = twoTiles, footer = twoTiles, items = {}) }
+            val wideRail = single<WideNavigationRailTileSchema> { WideNavigationRail(selectedItemId = "a", header = twoTiles, items = {}) }
+            val search = single<SearchBarTileSchema> { SearchBar(leadingIcon = twoTiles, trailingIcon = twoTiles) }
+            val docked = single<DockedSearchBarTileSchema> { DockedSearchBar(leadingIcon = twoTiles, trailingIcon = twoTiles) }
 
-        val fullScreen = given {
-            single<ExpandedFullScreenSearchBarTileSchema> { ExpandedFullScreenSearchBar(leadingIcon = twoTiles, trailingIcon = twoTiles) }
-        }
+            val fullScreen = single<ExpandedFullScreenSearchBarTileSchema> { ExpandedFullScreenSearchBar(leadingIcon = twoTiles, trailingIcon = twoTiles) }
 
-        val slots = whenever {
             listOf(
                 topAppBar.title, topAppBar.navigationIcon, topAppBar.subtitle, bottomAppBar.floatingActionButton,
                 iconButton.badge, iconTile.badge, inputChip.avatar, pullToRefresh.indicator,

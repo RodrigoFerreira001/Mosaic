@@ -27,88 +27,103 @@ class GetFileEventTest : PlatformUiTest() {
 
     @Test
     fun byDefaultTheContentComesAsAByteArray() = eventTest(storage = true) { harness ->
-        harness.save("$dir/a.txt" to "olá")
+        given { harness.save("$dir/a.txt" to "olá") }
 
-        harness.runToEnd(GetFileEventSchema("get", EventTriggers.onClick(), children, "/$dir\\a.txt"), data = "ignored")
+        whenever { harness.runToEnd(GetFileEventSchema("get", EventTriggers.onClick(), children, "/$dir\\a.txt"), data = "ignored") }
 
-        assertContentEquals("olá".encodeToByteArray(), assertIs<ByteArray>(harness.dataOf("onSuccess")))
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertContentEquals("olá".encodeToByteArray(), assertIs<ByteArray>(harness.dataOf("onSuccess")))
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun flowOfBytesStreamsTheContentInChunks() = eventTest(storage = true) { harness ->
-        val content = ByteArray(200_000) { (it % 251).toByte() }
-        harness.files.saveFile("$dir/big.bin", content)
+        val content = given { ByteArray(200_000) { (it % 251).toByte() } }
 
-        harness.runToEnd(get("$dir/big.bin", FileOutputType.FlowOfBytes))
+        given { harness.files.saveFile("$dir/big.bin", content) }
 
-        val chunks = assertIs<Flow<*>>(harness.dataOf("onSuccess")).toList().map { assertIs<ByteArray>(it) }
-        assertTrue(chunks.size > 1, "${chunks.size} chunks")
-        assertContentEquals(content, chunks.fold(ByteArray(0)) { all, chunk -> all + chunk })
+        whenever { harness.runToEnd(get("$dir/big.bin", FileOutputType.FlowOfBytes)) }
+
+        then {
+            val chunks = assertIs<Flow<*>>(harness.dataOf("onSuccess")).toList().map { assertIs<ByteArray>(it) }
+            assertTrue(chunks.size > 1, "${chunks.size} chunks")
+            assertContentEquals(content, chunks.fold(ByteArray(0)) { all, chunk -> all + chunk })
+        }
     }
 
     @Test
     fun platformFileIsAHandleToTheStoredFile() = eventTest(storage = true) { harness ->
-        harness.save("$dir/a.txt" to "a")
+        given { harness.save("$dir/a.txt" to "a") }
 
-        harness.runToEnd(get("$dir/a.txt", FileOutputType.PlatformFile))
+        whenever { harness.runToEnd(get("$dir/a.txt", FileOutputType.PlatformFile)) }
 
-        assertEquals("a", assertIs<PlatformFile>(harness.dataOf("onSuccess")).readBytes().decodeToString())
+        then { assertEquals("a", assertIs<PlatformFile>(harness.dataOf("onSuccess")).readBytes().decodeToString()) }
     }
 
     @Test
     fun mapObjectDecodesAJsonObject() = eventTest(storage = true) { harness ->
-        harness.save("$dir/a.json" to """{"name":"Ana","age":30,"tags":["x",null],"nested":{"ok":true}}""")
+        given { harness.save("$dir/a.json" to """{"name":"Ana","age":30,"tags":["x",null],"nested":{"ok":true}}""") }
 
-        harness.runToEnd(get("$dir/a.json", FileOutputType.MapObject))
+        whenever { harness.runToEnd(get("$dir/a.json", FileOutputType.MapObject)) }
 
-        assertEquals<Any?>(
-            mapOf("name" to "Ana", "age" to 30, "tags" to listOf("x", null), "nested" to mapOf("ok" to true)),
-            harness.dataOf("onSuccess")
-        )
+        then {
+            assertEquals<Any?>(
+                mapOf("name" to "Ana", "age" to 30, "tags" to listOf("x", null), "nested" to mapOf("ok" to true)),
+                harness.dataOf("onSuccess")
+            )
+        }
     }
 
     @Test
     fun mapObjectOfAnythingButAJsonObjectFails() = eventTest(storage = true) { harness ->
-        listOf("not json", "[1,2]", "").forEachIndexed { index, content ->
-            harness.save("$dir/$index.json" to content)
-            harness.runToEnd(get("$dir/$index.json", FileOutputType.MapObject))
+        whenever {
+            listOf("not json", "[1,2]", "").forEachIndexed { index, content ->
+                harness.save("$dir/$index.json" to content)
+                harness.runToEnd(get("$dir/$index.json", FileOutputType.MapObject))
+            }
         }
 
-        assertEquals(List(3) { "onFailure" }, harness.ran)
-        harness.received.forEach { (_, failure) -> assertIs<Throwable>(failure) }
-        assertEquals(3, harness.screen.logger.errors.size)
+        then {
+            assertEquals(List(3) { "onFailure" }, harness.ran)
+            harness.received.forEach { (_, failure) -> assertIs<Throwable>(failure) }
+            assertEquals(3, harness.screen.logger.errors.size)
+        }
     }
 
     @Test
     fun base64EncodesTheContent() = eventTest(storage = true) { harness ->
-        harness.files.saveFile("$dir/a.bin", byteArrayOf(-1, 0, 62, 127, 5))
+        given { harness.files.saveFile("$dir/a.bin", byteArrayOf(-1, 0, 62, 127, 5)) }
 
-        harness.runToEnd(get("$dir/a.bin", FileOutputType.Base64))
+        whenever { harness.runToEnd(get("$dir/a.bin", FileOutputType.Base64)) }
 
-        assertEquals<Any?>("/wA+fwU=", harness.dataOf("onSuccess"))
+        then { assertEquals<Any?>("/wA+fwU=", harness.dataOf("onSuccess")) }
     }
 
     @Test
     fun aMissingFileFailsWithANoSuchElementExceptionInEveryShape() = eventTest(storage = true) { harness ->
-        FileOutputType.entries.forEach { harness.runToEnd(get("$dir/none", it)) }
+        whenever { FileOutputType.entries.forEach { harness.runToEnd(get("$dir/none", it)) } }
 
-        assertEquals(FileOutputType.entries.map { "onFailure" }, harness.ran)
-        harness.received.forEach { (_, failure) ->
-            assertEquals("File not found: '$dir/none'", assertIs<NoSuchElementException>(failure).message)
+        then {
+            assertEquals(FileOutputType.entries.map { "onFailure" }, harness.ran)
+            harness.received.forEach { (_, failure) ->
+                assertEquals("File not found: '$dir/none'", assertIs<NoSuchElementException>(failure).message, "$failure")
+            }
+            assertEquals(FileOutputType.entries.size, harness.screen.logger.errors.size)
+            harness.screen.logger.errors.forEach { assertTrue(it.startsWith("GetFileEventRunner"), it) }
         }
-        assertEquals(FileOutputType.entries.size, harness.screen.logger.errors.size)
-        harness.screen.logger.errors.forEach { assertTrue(it.startsWith("GetFileEventRunner"), it) }
     }
 
     @Test
     fun aReadThatFailsFiresOnFailureWithTheErrorInEveryShape() = eventTest(additionalModule = failingStorage) { harness ->
-        FileOutputType.entries.forEach { harness.runToEnd(get("a", it)) }
+        whenever { FileOutputType.entries.forEach { harness.runToEnd(get("a", it)) } }
 
-        assertEquals(
-            listOf("getFile", "getFileStreaming", "getFilePlatformFile", "getFile", "getFile"),
-            harness.received.map { (_, failure) -> assertIs<UnsupportedOperationException>(failure).message }
-        )
-        assertEquals(FileOutputType.entries.map { "onFailure" }, harness.ran)
+        then {
+            assertEquals(
+                listOf("getFile", "getFileStreaming", "getFilePlatformFile", "getFile", "getFile"),
+                harness.received.map { (_, failure) -> assertIs<UnsupportedOperationException>(failure).message }
+            )
+            assertEquals(FileOutputType.entries.map { "onFailure" }, harness.ran)
+        }
     }
 }

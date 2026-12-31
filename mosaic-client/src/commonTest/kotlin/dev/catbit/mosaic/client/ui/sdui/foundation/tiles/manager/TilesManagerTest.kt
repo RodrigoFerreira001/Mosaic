@@ -26,14 +26,15 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
 import dev.catbit.mosaic.core.extensions.toAny
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
 import dev.catbit.mosaic.client.logger.MosaicLogger
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlinx.serialization.PolymorphicSerializer
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.serialization.SerializationException
 
 class TilesManagerTest {
 
@@ -73,312 +74,460 @@ class TilesManagerTest {
     }
 
     @Test
-    fun setupPublishesTheScreenWithItsTilesEventsAndState() {
-        val screen = Screen(listOf(checkbox("a"), column("b")), events = listOf(triggerEvent("e", "x")))
+    fun setupPublishesTheScreenWithItsTilesEventsAndState() = testCase {
+        val screen = whenever { Screen(listOf(checkbox("a"), column("b")), events = listOf(triggerEvent("e", "x"))) }
 
-        assertEquals(1, screen.published.size)
-        assertEquals(listOf("a", "b"), screen.rootIds())
-        assertEquals(listOf("e"), screen.last.events?.map { it.id })
-        assertEquals(ScreenTileSchema.State.DISPLAYING, screen.last.state)
+        then {
+            assertEquals(1, screen.published.size)
+            assertEquals(listOf("a", "b"), screen.rootIds())
+            assertEquals(listOf("e"), screen.last.events?.map { it.id })
+            assertEquals(ScreenTileSchema.State.DISPLAYING, screen.last.state)
+        }
     }
 
     @Test
-    fun setupWithATileNoBuilderKnowsLogsTheErrorAndPublishesNothing() {
-        val unknown = object : TileSchema {
-            override val id = "unknown"
-            override val events: SerializableImmutableList<EventSchema>? = null
-            override val style = StyleSchema.default()
-            override val visibility = TileSchema.Visibility.VISIBLE
-            override val searchableTerms: SerializableImmutableList<String>? = null
+    fun setupWithATileNoBuilderKnowsLogsTheErrorAndPublishesNothing() = testCase {
+        val unknown = given {
+            object : TileSchema {
+                override val id = "unknown"
+                override val events: SerializableImmutableList<EventSchema>? = null
+                override val style = StyleSchema.default()
+                override val visibility = TileSchema.Visibility.VISIBLE
+                override val searchableTerms: SerializableImmutableList<String>? = null
+            }
         }
 
-        val screen = Screen(listOf(unknown))
+        val screen = whenever { Screen(listOf(unknown)) }
 
-        assertTrue(screen.published.isEmpty())
-        assertTrue(logger.errors.single().startsWith("TilesManager.setup"), logger.errors.toString())
+        then {
+            assertTrue(screen.published.isEmpty())
+            assertTrue(logger.errors.single().startsWith("TilesManager.setup"), logger.errors.toString())
+        }
     }
 
     @Test
-    fun aTileAddedToTheScreenLandsWhereItsPositionSays() {
+    fun aTileAddedToTheScreenLandsWhereItsPositionSays() = testCase {
         fun idsAfterAdding(where: InsertionPosition) = Screen(listOf(checkbox("a"), checkbox("b"))).run {
-            assertTrue(manager.addTile(checkbox("new"), where).isSuccess)
+            manager.addTile(checkbox("new"), where).getOrThrow()
             rootIds()
         }
 
-        assertEquals(listOf("new", "a", "b"), idsAfterAdding(InsertionPosition.Start))
-        assertEquals(listOf("a", "b", "new"), idsAfterAdding(InsertionPosition.End))
-        assertEquals(listOf("a", "new", "b"), idsAfterAdding(InsertionPosition.AtIndex(1)))
-        assertEquals(listOf("new", "a", "b"), idsAfterAdding(InsertionPosition.AtIndex(-4)))
-        assertEquals(listOf("a", "b", "new"), idsAfterAdding(InsertionPosition.AtIndex(9)))
-        assertEquals(listOf("a", "new", "b"), idsAfterAdding(InsertionPosition.BeforeTile("b")))
-        assertEquals(listOf("a", "b", "new"), idsAfterAdding(InsertionPosition.BeforeTile("missing")))
-        assertEquals(listOf("a", "new", "b"), idsAfterAdding(InsertionPosition.AfterTile("a")))
-        assertEquals(listOf("a", "b", "new"), idsAfterAdding(InsertionPosition.AfterTile("missing")))
-    }
-
-    @Test
-    fun tilesAddedTogetherKeepTheirOrderAtThePosition() {
-        val screen = Screen(listOf(checkbox("a"), column("group", checkbox("x"))))
-
-        assertTrue(screen.manager.addTiles(listOf(checkbox("n1"), checkbox("n2")), InsertionPosition.Start).isSuccess)
-        assertTrue(screen.manager.addTiles(listOf(checkbox("g1"), checkbox("g2")), "group", InsertionPosition.Start).isSuccess)
-
-        assertEquals(listOf("n1", "n2", "a", "group"), screen.rootIds())
-        assertEquals(listOf("g1", "g2", "x"), screen.childIds("group"))
-    }
-
-    @Test
-    fun aTileAddedToAGroupingTileLandsAmongItsChildren() {
-        val screen = Screen(listOf(column("outer", column("inner", checkbox("x")))))
-
-        assertTrue(screen.manager.addTile(checkbox("new"), "inner", InsertionPosition.AfterTile("x")).isSuccess)
-
-        assertEquals(listOf("x", "new"), screen.childIds("inner"))
-        assertEquals(2, screen.published.size)
-    }
-
-    @Test
-    fun addingToALeafTileChangesNothingButStillSucceeds() {
-        val screen = Screen(listOf(checkbox("leaf")))
-
-        assertTrue(screen.manager.addTile(checkbox("new"), "leaf", InsertionPosition.End).isSuccess)
-
-        assertEquals(listOf("leaf"), screen.rootIds())
-    }
-
-    @Test
-    fun everyGroupOperationOnAMissingGroupFailsNamingTheGroupAndPublishesNothing() {
-        val screen = Screen(listOf(column("group", checkbox("x"))))
-        val operations = mapOf<String, () -> Result<Unit>>(
-            "addTile" to { screen.manager.addTile(checkbox("n"), "nope", InsertionPosition.End) },
-            "addTiles" to { screen.manager.addTiles(listOf(checkbox("n")), "nope", InsertionPosition.End) },
-            "removeTile" to { screen.manager.removeTile("x", "nope") },
-            "removeTiles" to { screen.manager.removeTiles(listOf("x"), "nope") },
-            "replaceTiles" to { screen.manager.replaceTiles(listOf(checkbox("n")), "nope") },
-            "wipeTiles" to { screen.manager.wipeTiles("nope") },
-        )
-
-        operations.forEach { (name, operation) ->
-            val failure = operation().exceptionOrNull()
-            assertIs<TileNotFoundException>(failure, name)
-            assertEquals("No tile with id 'nope' found", failure.message, name)
-        }
-        assertEquals(1, screen.published.size)
-        assertEquals(listOf("x"), screen.childIds("group"))
-    }
-
-    @Test
-    fun removingTakesOnlyTheNamedTilesOutOfTheScreenOrTheGroup() {
-        val screen = Screen(listOf(checkbox("a"), checkbox("b"), checkbox("c"), column("group", checkbox("x"), checkbox("y"), checkbox("z"))))
-
-        assertTrue(screen.manager.removeTile("b").isSuccess)
-        assertEquals(listOf("a", "c", "group"), screen.rootIds())
-        assertTrue(screen.manager.removeTiles(listOf("a", "missing")).isSuccess)
-        assertEquals(listOf("c", "group"), screen.rootIds())
-        assertTrue(screen.manager.removeTile("y", "group").isSuccess)
-        assertEquals(listOf("x", "z"), screen.childIds("group"))
-        assertTrue(screen.manager.removeTiles(listOf("x", "z"), "group").isSuccess)
-        assertEquals(emptyList(), screen.childIds("group"))
-    }
-
-    @Test
-    fun aNestedTileIsNotRemovedFromTheScreenLevel() {
-        val screen = Screen(listOf(column("group", checkbox("x"))))
-
-        assertTrue(screen.manager.removeTile("x").isSuccess)
-
-        assertEquals(listOf("x"), screen.childIds("group"))
-    }
-
-    @Test
-    fun replacingSwapsEveryChildAndWipingLeavesTheGroupEmpty() {
-        val screen = Screen(listOf(checkbox("a"), column("group", checkbox("x"), checkbox("y"))))
-
-        assertTrue(screen.manager.replaceTiles(listOf(checkbox("p"), checkbox("q")), "group").isSuccess)
-        assertEquals(listOf("p", "q"), screen.childIds("group"))
-        assertTrue(screen.manager.wipeTiles("group").isSuccess)
-        assertEquals(emptyList(), screen.childIds("group"))
-        assertTrue(screen.manager.replaceTiles(listOf(checkbox("only"))).isSuccess)
-        assertEquals(listOf("only"), screen.rootIds())
-    }
-
-    @Test
-    fun anUpdatePatchesTheTileAndKeepsWhatItDoesNotName() {
-        val screen = Screen(listOf(column("group", checkbox("c", events = listOf(triggerEvent("e", "x"))))))
-
-        assertTrue(screen.manager.updateTile("c", mapOf("checked" to true)).isSuccess)
-
-        val updated = screen.find("c") as CheckboxTileSchema
-        assertTrue(updated.checked)
-        assertEquals(listOf("e"), updated.events?.map { it.id })
-        assertEquals(wrapStyle, updated.style)
-    }
-
-    @Test
-    fun aStylePatchIsMergedOntoTheCurrentStyle() {
-        val screen = Screen(listOf(checkbox("c")))
-
-        assertTrue(screen.manager.updateTile("c", mapOf("style" to mapOf("alpha" to 0.5))).isSuccess)
-
-        val style = screen.find("c")!!.style
-        assertEquals(0.5f, style.alpha)
-        assertEquals(wrapStyle.size, style.size)
-    }
-
-    @Test
-    fun anUpdateThatReplacesTheEventsRebuildsThem() {
-        val screen = Screen(listOf(checkbox("c", events = listOf(triggerEvent("old", "x")))))
-        val replacement = koin.get<MosaicSerializer>()
-            .encodeToJsonElement(PolymorphicSerializer(EventSchema::class), triggerEvent("new", "y"))
-            .toAny()
-
-        val result = screen.manager.updateTile("c", mapOf("events" to listOf(replacement)))
-        assertTrue(result.isSuccess, result.exceptionOrNull()?.stackTraceToString()?.take(600))
-
-        assertEquals(listOf("new"), screen.find("c")!!.events?.map { it.id })
-        assertEquals("new", screen.manager.getEventSchema("new")?.id)
-        assertNull(screen.manager.getEventSchema("old"))
-    }
-
-    @Test
-    fun anUpdateThatCannotBeDecodedFailsLogsAndKeepsTheTile() {
-        val screen = Screen(listOf(checkbox("c", checked = true)))
-
-        val result = screen.manager.updateTile("c", mapOf("checked" to "not a boolean"))
-
-        assertTrue(result.isFailure)
-        assertTrue(screen.checked("c"))
-        assertEquals(1, screen.published.size)
-        assertTrue(logger.errors.single().startsWith("TileHolder.update"), logger.errors.toString())
-    }
-
-    @Test
-    fun anUpdateReachesATileHeldInsideAnEventAndFailsForAnUnknownId() {
-        val screen = Screen(listOf(checkbox("c", events = listOf(addTilesEvent("add", "nowhere", checkbox("pending"))))))
-
-        assertTrue(screen.manager.updateTile("pending", mapOf("checked" to true)).isSuccess)
-        val held = (screen.manager.getEventSchema("add") as AddTilesEventSchema).tiles.single() as CheckboxTileSchema
-        assertTrue(held.checked)
-
-        val missing = screen.manager.updateTile("nope", mapOf("checked" to true)).exceptionOrNull()
-        assertIs<TileNotFoundException>(missing)
-        assertEquals("No tile with id 'nope' found", missing.message)
-    }
-
-    @Test
-    fun childrenChecksOnlyLookAtDirectChildren() {
-        val screen = Screen(listOf(column("group", checkbox("x"), column("inner", checkbox("deep"))), checkbox("leaf")))
-
-        assertTrue(screen.manager.checkIfTileHasChildren("group", listOf("x", "inner")))
-        assertTrue(screen.manager.checkIfTileHasChildren("group", emptyList()))
-        assertFalse(screen.manager.checkIfTileHasChildren("group", listOf("deep")))
-        assertFalse(screen.manager.checkIfTileHasChildren("leaf", emptyList()))
-        assertFalse(screen.manager.checkIfTileHasChildren("nope", emptyList()))
-        assertEquals(2, screen.manager.getTileChildrenCount("group"))
-        assertEquals(1, screen.manager.getTileChildrenCount("inner"))
-        assertNull(screen.manager.getTileChildrenCount("leaf"))
-        assertNull(screen.manager.getTileChildrenCount("nope"))
-    }
-
-    @Test
-    fun aTileEventChangesTheTileLocalStateAndFailsForAnUnknownTile() {
-        val screen = Screen(listOf(column("group", checkbox("c"))))
-
-        assertTrue(screen.manager.onEvent("c", CheckboxTileEvents.OnCheckChanged(true)).isSuccess)
-        assertTrue(screen.checked("c"))
-        assertEquals(2, screen.published.size)
-
-        assertIs<TileNotFoundException>(screen.manager.onEvent("nope", CheckboxTileEvents.OnCheckChanged(true)).exceptionOrNull())
-    }
-
-    @Test
-    fun aGroupEventReachesEveryTileOfTheGroupWhereverItSits() {
-        val screen = Screen(
+        val results = whenever {
             listOf(
-                radio("r1", "g", selected = true),
-                column("group", radio("r2", "g"), radio("other", "h", selected = true)),
+                idsAfterAdding(InsertionPosition.Start),
+                idsAfterAdding(InsertionPosition.End),
+                idsAfterAdding(InsertionPosition.AtIndex(1)),
+                idsAfterAdding(InsertionPosition.AtIndex(-4)),
+                idsAfterAdding(InsertionPosition.AtIndex(9)),
+                idsAfterAdding(InsertionPosition.BeforeTile("b")),
+                idsAfterAdding(InsertionPosition.BeforeTile("missing")),
+                idsAfterAdding(InsertionPosition.AfterTile("a")),
+                idsAfterAdding(InsertionPosition.AfterTile("missing"))
             )
-        )
+        }
 
-        assertTrue(screen.manager.onGroupEvent(RadioButtonTileGroupEvents.OnRadioSelected("r2", "g")).isSuccess)
-
-        assertFalse((screen.find("r1") as RadioButtonTileSchema).selected)
-        assertTrue((screen.find("r2") as RadioButtonTileSchema).selected)
-        assertTrue((screen.find("other") as RadioButtonTileSchema).selected)
+        then {
+            assertEquals(
+                listOf(
+                    listOf("new", "a", "b"),
+                    listOf("a", "b", "new"),
+                    listOf("a", "new", "b"),
+                    listOf("new", "a", "b"),
+                    listOf("a", "b", "new"),
+                    listOf("a", "new", "b"),
+                    listOf("a", "b", "new"),
+                    listOf("a", "new", "b"),
+                    listOf("a", "b", "new")
+                ),
+                results
+            )
+        }
     }
 
     @Test
-    fun aGroupEventNoTileHandlesFails() {
-        val screen = Screen(listOf(checkbox("c")))
+    fun tilesAddedTogetherKeepTheirOrderAtThePosition() = testCase {
+        val screen = given { Screen(listOf(checkbox("a"), column("group", checkbox("x")))) }
 
-        val failure = screen.manager.onGroupEvent(RadioButtonTileGroupEvents.OnRadioSelected("r", "g")).exceptionOrNull()
+        val results = whenever {
+            listOf(
+                screen.manager.addTiles(listOf(checkbox("n1"), checkbox("n2")), InsertionPosition.Start).isSuccess,
+                screen.manager.addTiles(listOf(checkbox("g1"), checkbox("g2")), "group", InsertionPosition.Start).isSuccess,
+                screen.rootIds(),
+                screen.childIds("group")
+            )
+        }
 
-        assertIs<TileNotFoundException>(failure)
-        assertEquals(1, screen.published.size)
+        then { assertEquals(listOf(true, true, listOf("n1", "n2", "a", "group"), listOf("g1", "g2", "x")), results) }
     }
 
     @Test
-    fun eventsAreFoundByIdAnywhereInTheTree() {
-        val screen = Screen(
-            listOf(column("group", checkbox("c", events = listOf(triggerEvent("nested", "x"))))),
-            events = listOf(triggerEvent("own", "x"))
-        )
+    fun aTileAddedToAGroupingTileLandsAmongItsChildren() = testCase {
+        val screen = given { Screen(listOf(column("outer", column("inner", checkbox("x"))))) }
 
-        assertEquals("nested", screen.manager.getEventSchema("nested")?.id)
-        assertEquals("own", screen.manager.getEventSchema("own")?.id)
-        assertNull(screen.manager.getEventSchema("nope"))
+        val result = whenever { screen.manager.addTile(checkbox("new"), "inner", InsertionPosition.AfterTile("x")) }
+
+        then {
+            assertTrue(result.isSuccess)
+            assertEquals(listOf("x", "new"), screen.childIds("inner"))
+            assertEquals(2, screen.published.size)
+        }
     }
 
     @Test
-    fun anEventUpdateIsPublishedAndAnUnknownEventFails() {
-        val screen = Screen(listOf(checkbox("c", events = listOf(triggerEvent("e", "before")))))
+    fun addingToALeafTileChangesNothingButStillSucceeds() = testCase {
+        val screen = given { Screen(listOf(checkbox("leaf"))) }
 
-        assertTrue(screen.manager.updateEventHolder("e", mapOf("eventId" to "after")).isSuccess)
-        assertEquals("after", (screen.find("c")!!.events!!.single() as TriggerEventEventSchema).eventId)
+        val results = whenever { listOf(screen.manager.addTile(checkbox("new"), "leaf", InsertionPosition.End).isSuccess, screen.rootIds()) }
 
-        val missing = screen.manager.updateEventHolder("nope", mapOf("eventId" to "x")).exceptionOrNull()
-        assertIs<EventNotFoundException>(missing)
-        assertEquals("No event with id 'nope' found", missing.message)
+        then { assertEquals(listOf(true, listOf("leaf")), results) }
     }
 
     @Test
-    fun anEventUpdateThatCannotBeDecodedFailsLogsAndKeepsTheEvent() {
-        val screen = Screen(listOf(checkbox("c", events = listOf(triggerEvent("e", "before")))))
+    fun everyGroupOperationOnAMissingGroupFailsNamingTheGroupAndPublishesNothing() = testCase {
+        val screen = given { Screen(listOf(column("group", checkbox("x")))) }
 
-        assertTrue(screen.manager.updateEventHolder("e", mapOf("eventId" to listOf(1))).isFailure)
+        val operations = given {
+            mapOf<String, () -> Result<Unit>>(
+                "addTile" to { screen.manager.addTile(checkbox("n"), "nope", InsertionPosition.End) },
+                "addTiles" to { screen.manager.addTiles(listOf(checkbox("n")), "nope", InsertionPosition.End) },
+                "removeTile" to { screen.manager.removeTile("x", "nope") },
+                "removeTiles" to { screen.manager.removeTiles(listOf("x"), "nope") },
+                "replaceTiles" to { screen.manager.replaceTiles(listOf(checkbox("n")), "nope") },
+                "wipeTiles" to { screen.manager.wipeTiles("nope") },
+            )
+        }
 
-        assertEquals("before", (screen.manager.getEventSchema("e") as TriggerEventEventSchema).eventId)
-        assertTrue(logger.errors.single().startsWith("EventHolder.update"), logger.errors.toString())
+        forEachCase(operations) { (name, operation) ->
+            val failure = whenever { operation().exceptionOrNull() }
+
+            then {
+                assertIs<TileNotFoundException>(failure, name)
+                assertEquals("No tile with id 'nope' found", failure.message, name)
+            }
+        }
+
+        then {
+            assertEquals(1, screen.published.size)
+            assertEquals(listOf("x"), screen.childIds("group"))
+        }
     }
 
     @Test
-    fun aTileValueIsReadThroughItsKey() {
-        val screen = Screen(listOf(column("group", checkbox("c", checked = true))))
+    fun removingTakesOnlyTheNamedTilesOutOfTheScreenOrTheGroup() = testCase {
+        val screen = given { Screen(listOf(checkbox("a"), checkbox("b"), checkbox("c"), column("group", checkbox("x"), checkbox("y"), checkbox("z")))) }
 
-        assertEquals(mapOf("value" to true), screen.manager.getValueWithKey("c", "value"))
-        assertNull(screen.manager.getValueWithKey("group", "value"))
-        assertNull(screen.manager.getValueWithKey("nope", "value"))
+        val steps = given {
+            listOf<Triple<() -> Result<Unit>, List<String>, List<String>>>(
+                Triple({ screen.manager.removeTile("b") }, listOf("a", "c", "group"), listOf("x", "y", "z")),
+                Triple({ screen.manager.removeTiles(listOf("a", "missing")) }, listOf("c", "group"), listOf("x", "y", "z")),
+                Triple({ screen.manager.removeTile("y", "group") }, listOf("c", "group"), listOf("x", "z")),
+                Triple({ screen.manager.removeTiles(listOf("x", "z"), "group") }, listOf("c", "group"), emptyList())
+            )
+        }
+
+        forEachCase(steps) { (remove, roots, children) ->
+            val result = whenever { remove() }
+
+            then {
+                assertTrue(result.isSuccess)
+                assertEquals(roots to children, screen.rootIds() to screen.childIds("group"))
+            }
+        }
     }
 
     @Test
-    fun aChildScreenReachesTilesAndEventsOfItsParentAndPublishesThroughIt() {
-        val parent = Screen(
-            listOf(column("shared", checkbox("c")), radio("r", "g")),
-            events = listOf(triggerEvent("parentEvent", "x"))
-        )
-        val child = Screen(listOf(checkbox("own")), parent = parent.manager)
+    fun aNestedTileIsNotRemovedFromTheScreenLevel() = testCase {
+        val screen = given { Screen(listOf(column("group", checkbox("x")))) }
 
-        assertTrue(child.manager.addTile(checkbox("fromChild"), "shared", InsertionPosition.End).isSuccess)
-        assertTrue(child.manager.onEvent("c", CheckboxTileEvents.OnCheckChanged(true)).isSuccess)
-        assertTrue(child.manager.onGroupEvent(RadioButtonTileGroupEvents.OnRadioSelected("r", "g")).isSuccess)
-        assertTrue(child.manager.updateEventHolder("parentEvent", mapOf("eventId" to "y")).isSuccess)
+        val results = whenever { listOf(screen.manager.removeTile("x").isSuccess, screen.childIds("group")) }
 
-        assertEquals(listOf("c", "fromChild"), parent.childIds("shared"))
-        assertTrue(parent.checked("c"))
-        assertTrue((parent.find("r") as RadioButtonTileSchema).selected)
-        assertEquals("y", (child.manager.getEventSchema("parentEvent") as TriggerEventEventSchema).eventId)
-        assertTrue(child.manager.checkIfTileHasChildren("shared", listOf("fromChild")))
-        assertEquals(listOf("own"), child.rootIds())
-        assertEquals(1, child.published.size)
+        then { assertEquals(listOf(true, listOf("x")), results) }
+    }
+
+    @Test
+    fun replacingSwapsEveryChildAndWipingLeavesTheGroupEmpty() = testCase {
+        val screen = given { Screen(listOf(checkbox("a"), column("group", checkbox("x"), checkbox("y")))) }
+
+        case("a replacement in the group") {
+            val result = whenever { screen.manager.replaceTiles(listOf(checkbox("p"), checkbox("q")), "group") }
+
+            then {
+                assertTrue(result.isSuccess)
+                assertEquals(listOf("p", "q"), screen.childIds("group"))
+            }
+        }
+
+        case("a wipe of the group") {
+            val result = whenever { screen.manager.wipeTiles("group") }
+
+            then {
+                assertTrue(result.isSuccess)
+                assertEquals(emptyList(), screen.childIds("group"))
+            }
+        }
+
+        case("a replacement in the screen") {
+            val result = whenever { screen.manager.replaceTiles(listOf(checkbox("only"))) }
+
+            then {
+                assertTrue(result.isSuccess)
+                assertEquals(listOf("only"), screen.rootIds())
+            }
+        }
+    }
+
+    @Test
+    fun anUpdatePatchesTheTileAndKeepsWhatItDoesNotName() = testCase {
+        val screen = given { Screen(listOf(column("group", checkbox("c", events = listOf(triggerEvent("e", "x")))))) }
+
+        val updated = whenever {
+            screen.manager.updateTile("c", mapOf("checked" to true)).getOrThrow()
+            screen.find("c") as CheckboxTileSchema
+        }
+
+        then {
+            assertTrue(updated.checked)
+            assertEquals(listOf("e"), updated.events?.map { it.id })
+            assertEquals(wrapStyle, updated.style)
+        }
+    }
+
+    @Test
+    fun aStylePatchIsMergedOntoTheCurrentStyle() = testCase {
+        val screen = given { Screen(listOf(checkbox("c"))) }
+
+        val style = whenever {
+            screen.manager.updateTile("c", mapOf("style" to mapOf("alpha" to 0.5))).getOrThrow()
+            screen.find("c")!!.style
+        }
+
+        then {
+            assertEquals(0.5f, style.alpha)
+            assertEquals(wrapStyle.size, style.size)
+        }
+    }
+
+    @Test
+    fun anUpdateThatReplacesTheEventsRebuildsThem() = testCase {
+        val screen = given { Screen(listOf(checkbox("c", events = listOf(triggerEvent("old", "x"))))) }
+
+        val replacement = given {
+            koin.get<MosaicSerializer>()
+                .encodeToJsonElement(PolymorphicSerializer(EventSchema::class), triggerEvent("new", "y"))
+                .toAny()
+        }
+
+        val result = whenever { screen.manager.updateTile("c", mapOf("events" to listOf(replacement))) }
+
+        then {
+            assertTrue(result.isSuccess, result.exceptionOrNull()?.stackTraceToString()?.take(600))
+            assertEquals(listOf("new"), screen.find("c")!!.events?.map { it.id })
+            assertEquals("new", screen.manager.getEventSchema("new")?.id)
+            assertNull(screen.manager.getEventSchema("old"))
+        }
+    }
+
+    @Test
+    fun anUpdateThatCannotBeDecodedFailsLogsAndKeepsTheTile() = testCase {
+        val screen = given { Screen(listOf(checkbox("c", checked = true))) }
+
+        val result = whenever { screen.manager.updateTile("c", mapOf("checked" to "not a boolean")) }
+
+        then {
+            assertIs<SerializationException>(result.exceptionOrNull())
+            assertTrue(screen.checked("c"))
+            assertEquals(1, screen.published.size)
+            assertTrue(logger.errors.single().startsWith("TileHolder.update"), logger.errors.toString())
+        }
+    }
+
+    @Test
+    fun anUpdateReachesATileHeldInsideAnEvent() = testCase {
+        val screen = given { Screen(listOf(checkbox("c", events = listOf(addTilesEvent("add", "nowhere", checkbox("pending")))))) }
+
+        given { assertTrue(screen.manager.updateTile("pending", mapOf("checked" to true)).isSuccess) }
+
+        val held = whenever { (screen.manager.getEventSchema("add") as AddTilesEventSchema).tiles.single() as CheckboxTileSchema }
+
+        then { assertTrue(held.checked) }
+    }
+
+    @Test
+    fun anUpdateOfAnUnknownIdFails() = testCase {
+        val screen = given { Screen(listOf(checkbox("c", events = listOf(addTilesEvent("add", "nowhere", checkbox("pending")))))) }
+
+        val missing = whenever { screen.manager.updateTile("nope", mapOf("checked" to true)).exceptionOrNull() }
+
+        then {
+            assertIs<TileNotFoundException>(missing)
+            assertEquals("No tile with id 'nope' found", missing.message)
+        }
+    }
+
+    @Test
+    fun childrenChecksOnlyLookAtDirectChildren() = testCase {
+        val screen = given { Screen(listOf(column("group", checkbox("x"), column("inner", checkbox("deep"))), checkbox("leaf"))) }
+
+        val results = whenever {
+            listOf(
+                screen.manager.checkIfTileHasChildren("group", listOf("x", "inner")),
+                screen.manager.checkIfTileHasChildren("group", emptyList()),
+                screen.manager.checkIfTileHasChildren("group", listOf("deep")),
+                screen.manager.checkIfTileHasChildren("leaf", emptyList()),
+                screen.manager.checkIfTileHasChildren("nope", emptyList()),
+                screen.manager.getTileChildrenCount("group"),
+                screen.manager.getTileChildrenCount("inner"),
+                screen.manager.getTileChildrenCount("leaf"),
+                screen.manager.getTileChildrenCount("nope")
+            )
+        }
+
+        then { assertEquals(listOf(true, true, false, false, false, 2, 1, null, null), results) }
+    }
+
+    @Test
+    fun aTileEventChangesTheTileLocalStateAndFailsForAnUnknownTile() = testCase {
+        val screen = given { Screen(listOf(column("group", checkbox("c")))) }
+
+        val (known, unknown) = whenever { listOf("c", "nope").map { screen.manager.onEvent(it, CheckboxTileEvents.OnCheckChanged(true)) } }
+
+        then {
+            assertTrue(known.isSuccess)
+            assertTrue(screen.checked("c"))
+            assertEquals(2, screen.published.size)
+            assertIs<TileNotFoundException>(unknown.exceptionOrNull())
+        }
+    }
+
+    @Test
+    fun aGroupEventReachesEveryTileOfTheGroupWhereverItSits() = testCase {
+        val screen = given {
+            Screen(
+                listOf(
+                    radio("r1", "g", selected = true),
+                    column("group", radio("r2", "g"), radio("other", "h", selected = true)),
+                )
+            )
+        }
+
+        val results = whenever {
+            listOf(
+                screen.manager.onGroupEvent(RadioButtonTileGroupEvents.OnRadioSelected("r2", "g")).isSuccess,
+                (screen.find("r1") as RadioButtonTileSchema).selected,
+                (screen.find("r2") as RadioButtonTileSchema).selected,
+                (screen.find("other") as RadioButtonTileSchema).selected
+            )
+        }
+
+        then { assertEquals(listOf(true, false, true, true), results) }
+    }
+
+    @Test
+    fun aGroupEventNoTileHandlesFails() = testCase {
+        val screen = given { Screen(listOf(checkbox("c"))) }
+
+        val failure = whenever { screen.manager.onGroupEvent(RadioButtonTileGroupEvents.OnRadioSelected("r", "g")).exceptionOrNull() }
+
+        then {
+            assertIs<TileNotFoundException>(failure)
+            assertEquals(1, screen.published.size)
+        }
+    }
+
+    @Test
+    fun eventsAreFoundByIdAnywhereInTheTree() = testCase {
+        val screen = given {
+            Screen(
+                listOf(column("group", checkbox("c", events = listOf(triggerEvent("nested", "x"))))),
+                events = listOf(triggerEvent("own", "x"))
+            )
+        }
+
+        val results = whenever {
+            listOf(
+                screen.manager.getEventSchema("nested")?.id,
+                screen.manager.getEventSchema("own")?.id,
+                screen.manager.getEventSchema("nope")
+            )
+        }
+
+        then { assertEquals(listOf("nested", "own", null), results) }
+    }
+
+    @Test
+    fun anEventUpdateIsPublishedAndAnUnknownEventFails() = testCase {
+        val screen = given { Screen(listOf(checkbox("c", events = listOf(triggerEvent("e", "before"))))) }
+
+        given {
+            assertTrue(screen.manager.updateEventHolder("e", mapOf("eventId" to "after")).isSuccess)
+            assertEquals("after", (screen.find("c")!!.events!!.single() as TriggerEventEventSchema).eventId)
+        }
+
+        val missing = whenever { screen.manager.updateEventHolder("nope", mapOf("eventId" to "x")).exceptionOrNull() }
+
+        then {
+            assertIs<EventNotFoundException>(missing)
+            assertEquals("No event with id 'nope' found", missing.message)
+        }
+    }
+
+    @Test
+    fun anEventUpdateThatCannotBeDecodedFailsLogsAndKeepsTheEvent() = testCase {
+        val screen = given { Screen(listOf(checkbox("c", events = listOf(triggerEvent("e", "before"))))) }
+
+        val result = whenever { screen.manager.updateEventHolder("e", mapOf("eventId" to listOf(1))) }
+
+        then {
+            assertIs<SerializationException>(result.exceptionOrNull())
+            assertEquals("before", (screen.manager.getEventSchema("e") as TriggerEventEventSchema).eventId)
+            assertTrue(logger.errors.single().startsWith("EventHolder.update"), logger.errors.toString())
+        }
+    }
+
+    @Test
+    fun aTileValueIsReadThroughItsKey() = testCase {
+        val screen = given { Screen(listOf(column("group", checkbox("c", checked = true)))) }
+
+        val results = whenever {
+            listOf(
+                screen.manager.getValueWithKey("c", "value"),
+                screen.manager.getValueWithKey("group", "value"),
+                screen.manager.getValueWithKey("nope", "value")
+            )
+        }
+
+        then { assertEquals(listOf(mapOf("value" to true), null, null), results) }
+    }
+
+    @Test
+    fun aChildScreenReachesTilesAndEventsOfItsParentAndPublishesThroughIt() = testCase {
+        val parent = given {
+            Screen(
+                listOf(column("shared", checkbox("c")), radio("r", "g")),
+                events = listOf(triggerEvent("parentEvent", "x"))
+            )
+        }
+
+        val child = given { Screen(listOf(checkbox("own")), parent = parent.manager) }
+
+        val results = whenever {
+            listOf(
+                child.manager.addTile(checkbox("fromChild"), "shared", InsertionPosition.End).isSuccess,
+                child.manager.onEvent("c", CheckboxTileEvents.OnCheckChanged(true)).isSuccess,
+                child.manager.onGroupEvent(RadioButtonTileGroupEvents.OnRadioSelected("r", "g")).isSuccess,
+                child.manager.updateEventHolder("parentEvent", mapOf("eventId" to "y")).isSuccess
+            )
+        }
+
+        then {
+            assertEquals(List(4) { true }, results)
+            assertEquals(listOf("c", "fromChild"), parent.childIds("shared"))
+            assertTrue(parent.checked("c"))
+            assertTrue((parent.find("r") as RadioButtonTileSchema).selected)
+            assertEquals("y", (child.manager.getEventSchema("parentEvent") as TriggerEventEventSchema).eventId)
+            assertTrue(child.manager.checkIfTileHasChildren("shared", listOf("fromChild")))
+            assertEquals(listOf("own"), child.rootIds())
+            assertEquals(1, child.published.size)
+        }
     }
 }

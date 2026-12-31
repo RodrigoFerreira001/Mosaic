@@ -2,47 +2,49 @@ package dev.catbit.mosaic.client.ui.sdui.foundation.local_providers
 
 import androidx.compose.foundation.layout.GridScope
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.runComposeUiTest
 import dev.catbit.mosaic.client.test.PlatformUiTest
+import dev.catbit.mosaic.client.test.support.composeTestCase
+import dev.catbit.mosaic.client.test.support.composing
+import dev.catbit.mosaic.test.failureOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 @OptIn(ExperimentalTestApi::class)
 class LocalProvidersTest : PlatformUiTest() {
 
     @Test
-    fun readingTheTileRendererManagerOutsideAMosaicScreenFails() = runComposeUiTest {
-        val failure = assertFailsWith<IllegalStateException> {
-            setContent { LocalTileRendererManager.current }
-            waitForIdle()
-        }
+    fun readingTheTileRendererManagerOutsideAMosaicScreenFails() = composeTestCase {
+        val failure = whenever { failureOf { composing { LocalTileRendererManager.current } } }
 
-        assertEquals("No TileRendererManager was provided", failure.message)
+        then { assertEquals("No TileRendererManager was provided", assertIs<IllegalStateException>(failure).message) }
     }
 
     @Test
-    fun readingTheBroadcastChannelOutsideAMosaicScreenFails() = runComposeUiTest {
-        val failure = assertFailsWith<IllegalStateException> {
-            setContent { LocalScreenTilesBroadcastChannel.current }
-            waitForIdle()
-        }
+    fun readingTheBroadcastChannelOutsideAMosaicScreenFails() = composeTestCase {
+        val failure = whenever { failureOf { composing { LocalScreenTilesBroadcastChannel.current } } }
 
-        assertEquals("No BroadcastChannel was provided", failure.message)
+        then { assertEquals("No BroadcastChannel was provided", assertIs<IllegalStateException>(failure).message) }
     }
 
     @Test
-    fun outsideAGridTheGridScopeIsNull() = runComposeUiTest {
+    fun outsideAGridTheGridScopeIsNull() = composeTestCase {
         var gridScope: GridScope? = null
-        var read = false
-        setContent {
-            gridScope = LocalGridScope.current
-            read = true
-        }
-        waitForIdle()
 
-        assertEquals(true, read)
-        assertNull(gridScope)
+        var read = false
+
+        whenever {
+            setContent {
+                gridScope = LocalGridScope.current
+                read = true
+            }
+            waitForIdle()
+        }
+
+        then {
+            assertEquals(true, read)
+            assertNull(gridScope)
+        }
     }
 }

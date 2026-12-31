@@ -21,6 +21,7 @@ import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.boundsOf
 import dev.catbit.mosaic.client.test.support.checkbox
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isNotInteractive
 import dev.catbit.mosaic.client.test.support.label
 import dev.catbit.mosaic.client.test.support.redColor
@@ -61,64 +62,86 @@ class NavigationRailTileTest : PlatformUiTest() {
     private val tile = DestinationsTile(::rail, EventTriggers::onNavigationRailItemClick, { (it as NavigationRailTileSchema).selectedItemId })
 
     @Test
-    fun aTapSelectsAndTells() = tileScreenTest { aTapSelectsAndTells(tile) }
+    fun aTapSelectsAndTells() = tileScreenTest {
+        aTapSelectsAndTells(tile)
+    }
 
     @Test
-    fun anEventOfTheTapDecidesTheSelection() = tileScreenTest { anEventOfTheTapDecidesTheSelection(tile) }
+    fun anEventOfTheTapDecidesTheSelection() = tileScreenTest {
+        anEventOfTheTapDecidesTheSelection(tile)
+    }
 
     @Test
-    fun aDisabledItemDoesNothing() = tileScreenTest { aDisabledItemDoesNothing(tile) }
+    fun aDisabledItemDoesNothing() = tileScreenTest {
+        aDisabledItemDoesNothing(tile)
+    }
 
     @Test
-    fun theBadgeIsNothingADotOrAText() = tileScreenTest { theBadgeIsNothingADotOrAText(tile) }
+    fun theBadgeIsNothingADotOrAText() = tileScreenTest {
+        theBadgeIsNothingADotOrAText(tile)
+    }
 
     @Test
-    fun theSelectedItemHasItsOwnIcon() = tileScreenTest(density = 2f) { theSelectedItemHasItsOwnIcon(tile) }
+    fun theSelectedItemHasItsOwnIcon() = tileScreenTest(density = 2f) {
+        theSelectedItemHasItsOwnIcon(tile)
+    }
 
     @Test
     fun theSelectionFollowsTheNavigator() = tileScreenTest { theSelectionFollowsTheNavigator(tile) }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { rail().copy(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { rail().copy(visibility = it) }
+    }
 
     @Test
     fun aSelectedItemThatIsNotThereSelectsNone() = tileScreenTest {
-        show(tile.make(tile.two, selected = "gone"))
-        onlySelected("gone")
+        whenever { show(tile.make(tile.two, selected = "gone")) }
+
+        then { onlySelected("gone") }
     }
 
     @Test
     fun aLabelLeftOutIsNotDrawn() = tileScreenTest {
-        show(tile.make(listOf(Destination("a", label = null), Destination("b"))))
-        onNodeWithText("a", useUnmergedTree = true).assertDoesNotExist()
-        onNodeWithText("b", useUnmergedTree = true).assertIsDisplayed()
+        whenever { show(tile.make(listOf(Destination("a", label = null), Destination("b")))) }
+
+        then {
+            onNodeWithText("a", useUnmergedTree = true).assertDoesNotExist()
+            onNodeWithText("b", useUnmergedTree = true).assertIsDisplayed()
+        }
     }
 
     @Test
     fun itHasNoGestureOfItsOwn() = tileScreenTest {
-        show(rail(tile.two, events = gestures))
-        node().assert(isNotInteractive)
+        whenever { show(rail(tile.two, events = gestures)) }
+
+        then { node().assert(isNotInteractive) }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsShown() = tileScreenTest {
-        show(decodeTile("""{"type":"NavigationRail",$REQUIRED,"items":[{"id":"a","icon":{"name":"home"}}],"selectedItemId":"a"}"""))
-        node(item("a")).assertIsSelected().assertIsEnabled()
+        whenever { show(decodeTile("""{"type":"NavigationRail",$REQUIRED,"items":[{"id":"a","icon":{"name":"home"}}],"selectedItemId":"a"}""")) }
+
+        then { node(item("a")).assertIsSelected().assertIsEnabled() }
     }
 
     @Test
     fun theItemsGoDownTheRail() = tileScreenTest {
-        show(rail())
-        assertTrue(itemPlace("a").bottom <= itemPlace("b").top)
+        whenever { show(rail()) }
+
+        then { assertTrue(itemPlace("a").bottom <= itemPlace("b").top) }
     }
 
     @Test
     fun updateTilesReachesItsSlots() = tileScreenTest {
-        show(rail().copy(header = checkbox("header"), footer = checkbox("footer")))
-        listOf("header", "footer").forEach {
-            node(it).assertIsOff()
-            update("checked" to true, id = it)
-            node(it).assertIsOn()
+        given { show(rail().copy(header = checkbox("header"), footer = checkbox("footer"))) }
+
+        forEachCase(listOf("header", "footer")) { slot ->
+            given { node(slot).assertIsOff() }
+
+            whenever { update("checked" to true, id = slot) }
+
+            then { node(slot).assertIsOn() }
         }
     }
 
@@ -140,42 +163,46 @@ class NavigationRailTileTest : PlatformUiTest() {
 
     @Test
     fun alwaysShowLabelFalseLeavesOnlyTheLabelOfTheSelectedItem() = tileScreenTest {
-        val colors = NavigationRailItemColorsSchema(unselectedTextColor = red, selectedTextColor = red)
-        suspend fun shown(always: Boolean?): List<Boolean> {
-            show(rail().copy(alwaysShowLabel = always, colors = colors))
-            return listOf("a", "b").map { pixels(item(it)).reddish() > 0 }
-        }
+        val colors = given { NavigationRailItemColorsSchema(unselectedTextColor = red, selectedTextColor = red) }
 
-        assertEquals(listOf(true, true), shown(null))
-        assertEquals(listOf(true, true), shown(true))
-        assertEquals(listOf(true, false), shown(false))
+        forEachCase(mapOf(null to listOf(true, true), true to listOf(true, true), false to listOf(true, false))) { (always, expected) ->
+            whenever { show(rail().copy(alwaysShowLabel = always, colors = colors)) }
+
+            then { assertEquals(expected, listOf("a", "b").map { pixels(item(it)).reddish() > 0 }) }
+        }
     }
 
     @Test
     fun theHeaderIsAboveTheItemsAndTheFooterAtTheBottom() = tileScreenTest {
-        show(rail().copy(header = checkbox("header"), footer = checkbox("footer")))
+        whenever { show(rail().copy(header = checkbox("header"), footer = checkbox("footer"))) }
 
-        assertTrue(place("header").bottom <= itemPlace("a").top)
-        assertTrue(place("footer").top > itemPlace("b").bottom)
-        assertTrue(place("footer").bottom > 370, "${place("footer")}")
+        then {
+            assertTrue(place("header").bottom <= itemPlace("a").top)
+            assertTrue(place("footer").top > itemPlace("b").bottom)
+            assertTrue(place("footer").bottom > 370, "${place("footer")}")
+        }
     }
 
     @Test
     fun theContainerAndTheContentTakeTheirColors() = tileScreenTest {
-        val text = rail().copy(header = plainText("text"))
-        assertSameColor(themeColor { surface }, looks(text).at(6, 12), "the default container")
-        assertSameColor(themeColor { onSurface }, label("text").layoutInput.style.color, "the default content")
+        val text = given { rail().copy(header = plainText("text")) }
 
-        assertSameColor(themeColor { primary }, looks(text.copy(containerColor = primary)).at(6, 12), "the container")
-        assertSameColor(themeColor { onPrimary }, label("text").layoutInput.style.color, "the content that goes with it")
+        given {
+            assertSameColor(themeColor { surface }, looks(text).at(6, 12), "the default container")
+            assertSameColor(themeColor { onSurface }, label("text").layoutInput.style.color, "the default content")
+            assertSameColor(themeColor { primary }, looks(text.copy(containerColor = primary)).at(6, 12), "the container")
+            assertSameColor(themeColor { onPrimary }, label("text").layoutInput.style.color, "the content that goes with it")
+        }
 
-        show(text.copy(containerColor = primary, contentColor = red))
-        assertEquals(redColor, label("text").layoutInput.style.color)
+        whenever { show(text.copy(containerColor = primary, contentColor = red)) }
+
+        then { assertEquals(redColor, label("text").layoutInput.style.color) }
     }
 
     @Test
     fun theRailKeepsAMarginAroundItself() = tileScreenTest {
-        val pixels = looks(rail().copy(containerColor = red))
-        assertEquals(listOf(4, 8, pixels.width - 5, pixels.height - 9), pixels.boundsOf(redColor))
+        val pixels = whenever { looks(rail().copy(containerColor = red)) }
+
+        then { assertEquals(listOf(4, 8, pixels.width - 5, pixels.height - 9), pixels.boundsOf(redColor)) }
     }
 }

@@ -49,7 +49,30 @@ class ImageTileParametersTest {
         val placeholderValue = given { PainterSchema.Resource(resourceName = "placeholder") }
         val errorValue = given { PainterSchema.Resource(resourceName = "error") }
 
-        val fallbackValue = whenever { PainterSchema.Resource(resourceName = "fallback") }
+        val fallbackValue = given { PainterSchema.Resource(resourceName = "fallback") }
+
+        val built = whenever {
+            single {
+                AsyncImage(
+                    id = "t",
+                    events = events,
+                    style = style,
+                    visibility = gone(),
+                    searchableTerms = terms,
+                    model = modelValue,
+                    contentDescription = contentDescriptionValue,
+                    contentScale = contentScaleValue,
+                    alpha = alphaValue,
+                    clipToBounds = clipToBoundsValue,
+                    alignment = alignmentValue,
+                    colorFilter = colorFilterValue,
+                    filterQuality = filterQualityValue,
+                    placeholder = placeholderValue,
+                    error = errorValue,
+                    fallback = fallbackValue
+                )
+            }
+        }
 
         then {
             assertEquals(
@@ -71,33 +94,16 @@ class ImageTileParametersTest {
                     error = errorValue,
                     fallback = fallbackValue
                 ),
-                single {
-                    AsyncImage(
-                        id = "t",
-                        events = events,
-                        style = style,
-                        visibility = gone(),
-                        searchableTerms = terms,
-                        model = modelValue,
-                        contentDescription = contentDescriptionValue,
-                        contentScale = contentScaleValue,
-                        alpha = alphaValue,
-                        clipToBounds = clipToBoundsValue,
-                        alignment = alignmentValue,
-                        colorFilter = colorFilterValue,
-                        filterQuality = filterQualityValue,
-                        placeholder = placeholderValue,
-                        error = errorValue,
-                        fallback = fallbackValue
-                    )
-                }
+                built
             )
         }
     }
 
     @Test
     fun asyncImageWithOnlyTheRequiredParametersTakesItsDefaults() = testCase {
-        val modelValue = whenever { urlImageModel("https://example.com/model.png") }
+        val modelValue = given { urlImageModel("https://example.com/model.png") }
+
+        val built = whenever { single { AsyncImage(id = "t", model = modelValue) } }
 
         then {
             assertEquals(
@@ -119,7 +125,7 @@ class ImageTileParametersTest {
                     error = null,
                     fallback = null
                 ),
-                single { AsyncImage(id = "t", model = modelValue) }
+                built
             )
         }
     }
@@ -187,7 +193,25 @@ class ImageTileParametersTest {
         val alphaValue = given { 666.5f }
         val alignmentValue = given { AlignmentSchema.TwoDimensional.BottomEnd }
 
-        val colorFilterValue = whenever { tintColorFilter(ColorSchema.Hex("#00029C")) }
+        val colorFilterValue = given { tintColorFilter(ColorSchema.Hex("#00029C")) }
+
+        val built = whenever {
+            single {
+                Image(
+                    id = "t",
+                    events = events,
+                    style = style,
+                    visibility = gone(),
+                    searchableTerms = terms,
+                    resourceName = resourceNameValue,
+                    contentDescription = contentDescriptionValue,
+                    contentScale = contentScaleValue,
+                    alpha = alphaValue,
+                    alignment = alignmentValue,
+                    colorFilter = colorFilterValue
+                )
+            }
+        }
 
         then {
             assertEquals(
@@ -204,21 +228,7 @@ class ImageTileParametersTest {
                     alignment = alignmentValue,
                     colorFilter = colorFilterValue
                 ),
-                single {
-                    Image(
-                        id = "t",
-                        events = events,
-                        style = style,
-                        visibility = gone(),
-                        searchableTerms = terms,
-                        resourceName = resourceNameValue,
-                        contentDescription = contentDescriptionValue,
-                        contentScale = contentScaleValue,
-                        alpha = alphaValue,
-                        alignment = alignmentValue,
-                        colorFilter = colorFilterValue
-                    )
-                }
+                built
             )
         }
     }

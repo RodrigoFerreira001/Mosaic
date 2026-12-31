@@ -87,19 +87,19 @@ class ChipTileSchemasSerializationTest {
 
     @Test
     fun untouchedChipsEncodeNoneOfTheNewKeys() = testCase {
-        val encoded = given {
-            listOf(
-                json.encodeToString(AssistChipTileSchema.serializer(), assist(plain = true)) to newKeys,
-                json.encodeToString(SuggestionChipTileSchema.serializer(), suggestion(plain = true)) to newKeys,
-                json.encodeToString(FilterChipTileSchema.serializer(), filter(plain = true)) to newKeys,
-                json.encodeToString(InputChipTileSchema.serializer(), input(plain = true)) to newKeys
+        val table = given {
+            listOf<Pair<() -> String, List<String>>>(
+                { json.encodeToString(AssistChipTileSchema.serializer(), assist(plain = true)) } to newKeys,
+                { json.encodeToString(SuggestionChipTileSchema.serializer(), suggestion(plain = true)) } to newKeys,
+                { json.encodeToString(FilterChipTileSchema.serializer(), filter(plain = true)) } to newKeys,
+                { json.encodeToString(InputChipTileSchema.serializer(), input(plain = true)) } to newKeys
             )
         }
 
-        forEachCase(encoded) { (json, keys) ->
-            val present = whenever { keys.filter { "\"$it\"" in json } }
+        forEachCase(table) { (encode, keys) ->
+            val json = whenever { encode() }
 
-            then { assertEquals(emptyList(), present, json) }
+            then { assertEquals(emptyList(), keys.filter { "\"$it\"" in json }, json) }
         }
     }
 

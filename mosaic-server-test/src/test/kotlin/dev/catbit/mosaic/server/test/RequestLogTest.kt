@@ -70,13 +70,13 @@ class RequestLogTest {
 
     @Test
     fun `a navigation request carries the navigation data as query and the standard headers`() = mosaicTestCase(server()) {
-        given {
-            start()
+        given { start() }
+
+        val request = whenever {
             tile("open").click()
             waitForIdle()
+            requests.assertRequested("/screens/detail", times = 1)
         }
-
-        val request = whenever { requests.assertRequested("/screens/detail", times = 1) }
 
         then {
             assertEquals("GET", request.method)
@@ -92,13 +92,13 @@ class RequestLogTest {
 
     @Test
     fun `a request the app sends to its own API is recorded with its body and query`() = mosaicTestCase(server()) {
-        given {
-            start()
+        given { start() }
+
+        val request = whenever {
             tile("save").click()
             waitForIdle()
+            requests.assertRequested("/api/save")
         }
-
-        val request = whenever { requests.assertRequested("/api/save") }
 
         then {
             assertEquals("POST", request.method)
@@ -110,13 +110,13 @@ class RequestLogTest {
 
     @Test
     fun `a screen the server does not define is answered with an error and marked unmatched`() = mosaicTestCase(server()) {
-        given {
-            start()
+        given { start() }
+
+        val request = whenever {
             tile("broken").click()
             waitForIdle()
+            requests.assertRequested("/screens/missing")
         }
-
-        val request = whenever { requests.assertRequested("/screens/missing") }
 
         then {
             assertEquals(404, request.status)

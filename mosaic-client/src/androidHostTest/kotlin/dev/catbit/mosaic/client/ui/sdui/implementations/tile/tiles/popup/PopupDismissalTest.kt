@@ -23,36 +23,40 @@ class PopupDismissalTest : PlatformUiTest() {
 
     @Test
     fun twoTapsOutsideBeforeTheNextFrameCloseIt() = tileScreenTest {
-        show(
-            PopupTileSchema(
-                id = TILE,
-                events = null,
-                style = wrapStyle,
-                searchableTerms = null,
-                visibility = TileSchema.Visibility.VISIBLE,
-                tiles = persistentListOf(),
-                popupTiles = persistentListOf(checkbox("content")),
-                expanded = true,
-                alignment = AlignmentSchema.TwoDimensional.BottomStart,
-                offsetX = 0,
-                offsetY = 0,
-                focusable = true,
-                dismissOnBackPress = true,
-                dismissOnClickOutside = true
+        given {
+            show(
+                PopupTileSchema(
+                    id = TILE,
+                    events = null,
+                    style = wrapStyle,
+                    searchableTerms = null,
+                    visibility = TileSchema.Visibility.VISIBLE,
+                    tiles = persistentListOf(),
+                    popupTiles = persistentListOf(checkbox("content")),
+                    expanded = true,
+                    alignment = AlignmentSchema.TwoDimensional.BottomStart,
+                    offsetX = 0,
+                    offsetY = 0,
+                    focusable = true,
+                    dismissOnBackPress = true,
+                    dismissOnClickOutside = true
+                )
             )
-        )
-
-        runOnIdle {
-            val window = WindowInspector.getGlobalWindowViews().last()
-            repeat(2) {
-                val now = SystemClock.uptimeMillis()
-                val tap = MotionEvent.obtain(now, now, MotionEvent.ACTION_OUTSIDE, 700f, 600f, 0)
-                window.dispatchTouchEvent(tap)
-                tap.recycle()
-            }
         }
-        waitForIdle()
 
-        assertEquals(emptyList(), onAllNodes(isPopup()).fetchSemanticsNodes())
+        whenever {
+            runOnIdle {
+                val window = WindowInspector.getGlobalWindowViews().last()
+                repeat(2) {
+                    val now = SystemClock.uptimeMillis()
+                    val tap = MotionEvent.obtain(now, now, MotionEvent.ACTION_OUTSIDE, 700f, 600f, 0)
+                    window.dispatchTouchEvent(tap)
+                    tap.recycle()
+                }
+            }
+            waitForIdle()
+        }
+
+        then { assertEquals(emptyList(), onAllNodes(isPopup()).fetchSemanticsNodes()) }
     }
 }

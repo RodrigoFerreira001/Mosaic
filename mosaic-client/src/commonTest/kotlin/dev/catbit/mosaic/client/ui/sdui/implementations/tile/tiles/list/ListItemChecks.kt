@@ -54,6 +54,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.CheckboxTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.SimpleTextTileSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.TestCase
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -155,82 +156,119 @@ val rowReds: List<RedColor<ListItemColorsSchema, RowPart, RowState>> = run {
 }
 
 /** Checks the colors and the corners the row has in each state when nothing is set. */
-suspend fun TileScreen.eachStateHasItsDefaultLooks(make: (Row) -> TileSchema) = RowState.entries.forEach { state ->
-    fun row(colors: ListItemColorsSchema?) = make(Row(colors = colors, enabled = state.enabled, selected = state.selected, checked = state.checked))
-    val on = state.selected == true || state.checked == true
+suspend fun TestCase<TileScreen>.eachStateHasItsDefaultLooks(make: (Row) -> TileSchema) {
+    forEachCase(RowState.entries) { state ->
+        fun row(colors: ListItemColorsSchema?) = make(Row(colors = colors, enabled = state.enabled, selected = state.selected, checked = state.checked))
 
-    show(row(null))
-    val shown = rowColors()
-    val content = when {
-        !state.enabled -> themeColor { onSurface }.copy(alpha = 0.38f)
-        on -> themeColor { onSecondaryContainer }
-        else -> themeColor { onSurfaceVariant }
-    }
-    val container = if (state.enabled && on) themeColor { secondaryContainer } else themeColor { surface }
-    assertSameColor(container, shown.getValue(RowPart.CONTAINER), "$state")
-    assertSameColor(if (state.enabled && !on) themeColor { onSurface } else content, shown.getValue(RowPart.HEADLINE), "$state headline")
-    listOf(RowPart.OVERLINE, RowPart.SUPPORTING, RowPart.LEADING, RowPart.TRAILING).forEach {
-        assertSameColor(content, shown.getValue(it), "$state $it")
-        assertEquals(content.alpha, shown.getValue(it).alpha, 0.01f, "$state $it")
-    }
+        val on = state.selected == true || state.checked == true
 
-    val filled = looks(row(ListItemColorsSchema(containerColor = redSchema, selectedContainerColor = redSchema, disabledContainerColor = redSchema)))
-    assertEquals(if (on) 16f else 4f, filled.cornerOf(redColor).toFloat(), 1f, "$state corners")
+        case("colors") {
+            whenever { show(row(null)) }
+
+            then {
+                val shown = rowColors()
+                val content = when {
+                    !state.enabled -> themeColor { onSurface }.copy(alpha = 0.38f)
+                    on -> themeColor { onSecondaryContainer }
+                    else -> themeColor { onSurfaceVariant }
+                }
+                val container = if (state.enabled && on) themeColor { secondaryContainer } else themeColor { surface }
+                assertSameColor(container, shown.getValue(RowPart.CONTAINER), "$state")
+                assertSameColor(if (state.enabled && !on) themeColor { onSurface } else content, shown.getValue(RowPart.HEADLINE), "$state headline")
+                listOf(RowPart.OVERLINE, RowPart.SUPPORTING, RowPart.LEADING, RowPart.TRAILING).forEach {
+                    assertSameColor(content, shown.getValue(it), "$state $it")
+                    assertEquals(content.alpha, shown.getValue(it).alpha, 0.01f, "$state $it")
+                }
+            }
+        }
+
+        case("corners") {
+            val filled = whenever {
+                looks(row(ListItemColorsSchema(containerColor = redSchema, selectedContainerColor = redSchema, disabledContainerColor = redSchema)))
+            }
+
+            then { assertEquals(if (on) 16f else 4f, filled.cornerOf(redColor).toFloat(), 1f, "$state corners") }
+        }
+    }
 }
 
 /** Checks each color paints only its part, in its states, in every interactive form of the row [make] builds. */
-suspend fun TileScreen.eachRowColorPaintsOnlyItsPart(states: List<RowState>, make: (Row) -> TileSchema) =
+suspend fun TestCase<TileScreen>.eachRowColorPaintsOnlyItsPart(states: List<RowState>, make: (Row) -> TileSchema) =
     eachColorPaintsOnlyItsPart(states, rowReds, { rowColors() }) { state, colors ->
         make(Row(colors = colors, enabled = state.enabled, selected = state.selected, checked = state.checked))
     }
 
 /** Checks where the slots are, and that one left out leaves its space to the others. */
-suspend fun TileScreen.theSlotsAreAroundTheHeadline(make: (Row) -> TileSchema) {
-    show(make(Row()))
-    val (headline, overline, supporting) = listOf("Headline", "Overline", "Supporting").map { slotBounds(it) }
-    val lead = slotBounds("Lead")
-    val trail = slotBounds("Trail")
-    val tall = pixels().height
-    assertTrue(lead.right <= headline.left && headline.right <= trail.left, "start, middle and end")
-    assertTrue(overline.bottom <= headline.top && headline.bottom <= supporting.top, "over and under the headline")
-    assertEquals(listOf(headline.left, headline.left), listOf(overline.left, supporting.left))
-    assertEquals(lead.left, 300 - trail.right, 1f, "the same space at both ends")
+suspend fun TestCase<TileScreen>.theSlotsAreAroundTheHeadline(make: (Row) -> TileSchema) {
+    val withSlots = given { show(make(Row())).let { listOf("Headline", "Overline", "Supporting", "Lead", "Trail").associateWith { slotBounds(it) } } }
+    val tall = given { pixels().height }
 
-    show(make(Row(slots = false)))
-    assertEquals(lead.left, slotBounds("Headline").left, "without a leading slot the headline is at the start")
-    assertTrue(pixels().height < tall, "without the slots around it the row is shorter")
-    listOf("Overline", "Supporting", "Lead", "Trail").forEach { node(it).assertDoesNotExist() }
+    case("with every slot") {
+        val (headline, overline, supporting, lead, trail) = whenever { withSlots.values.toList() }
+
+        then {
+            assertTrue(lead.right <= headline.left && headline.right <= trail.left, "start, middle and end")
+            assertTrue(overline.bottom <= headline.top && headline.bottom <= supporting.top, "over and under the headline")
+            assertEquals(listOf(headline.left, headline.left), listOf(overline.left, supporting.left))
+            assertEquals(lead.left, 300 - trail.right, 1f, "the same space at both ends")
+        }
+    }
+
+    case("with only the headline") {
+        whenever { show(make(Row(slots = false))) }
+
+        then {
+            assertEquals(withSlots.getValue("Lead").left, slotBounds("Headline").left, "without a leading slot the headline is at the start")
+            assertTrue(pixels().height < tall, "without the slots around it the row is shorter")
+            listOf("Overline", "Supporting", "Lead", "Trail").forEach { node(it).assertDoesNotExist() }
+        }
+    }
 }
 
 /** Checks the slot tiles are children of the row: found and updated by id, with events of their own, and kept in its schema. */
 @OptIn(ExperimentalTestApi::class)
-suspend fun TileScreen.theSlotsAreTilesOfTheirOwn(slotsOf: (TileSchema?) -> List<TileSchema?>, make: (Row) -> TileSchema) {
-    show(make(Row(trailing = checkbox("Notify", events = listOf(listener("notify", EventTriggers.onCheckChanged()))))))
+suspend fun TestCase<TileScreen>.theSlotsAreTilesOfTheirOwn(slotsOf: (TileSchema?) -> List<TileSchema?>, make: (Row) -> TileSchema) {
+    case("a tap on a slot") {
+        given { show(make(Row(trailing = checkbox("Notify", events = listOf(listener("notify", EventTriggers.onCheckChanged())))))) }
 
-    node("Notify").performTouchInput { click() }
-    waitForIdle()
-    assertEquals(listOf("notify"), harness.ran, "a tap on the slot is not one on the row")
+        whenever {
+            node("Notify").performTouchInput { click() }
+            waitForIdle()
+        }
 
-    val texts = listOf("Lead", "Overline", "Headline", "Supporting")
-    texts.forEach { update("text" to "New $it", id = it) }
-    texts.forEach { onNodeWithText("New $it", useUnmergedTree = true).assertExists() }
-    val slots = slotsOf(harness.screen.find(TILE))
-    assertEquals(texts.map { "New $it" }, slots.dropLast(1).map { (it as SimpleTextTileSchema).text })
-    assertEquals(true, (slots.last() as CheckboxTileSchema).checked)
+        then { assertEquals(listOf("notify"), harness.ran, "a tap on the slot is not one on the row") }
+    }
+
+    val texts = given { listOf("Lead", "Overline", "Headline", "Supporting") }
+
+    case("an update of each text") {
+        whenever { texts.forEach { update("text" to "New $it", id = it) } }
+
+        then { texts.forEach { onNodeWithText("New $it", useUnmergedTree = true).assertExists() } }
+    }
+
+    case("a read of the row") {
+        val slots = whenever { slotsOf(harness.screen.find(TILE)) }
+
+        then {
+            assertEquals(texts.map { "New $it" }, slots.dropLast(1).map { (it as SimpleTextTileSchema).text })
+            assertEquals(true, (slots.last() as CheckboxTileSchema).checked)
+        }
+    }
 }
 
 /** Checks each interaction, and being selected, has a shape of its own, and that the dragged one is never used. */
 @OptIn(ExperimentalTestApi::class)
-suspend fun TileScreen.eachInteractionHasItsOwnShape(make: (Row) -> TileSchema) {
-    val filled = ListItemColorsSchema(containerColor = redSchema, selectedContainerColor = redSchema)
-    val cut = ShapeSchema.CutCornerRectangle(RadiusSchema(16, 16, 16, 16))
-    val square = ShapeSchema.Rectangle
-    fun shapes(only: String, its: ShapeSchema, others: ShapeSchema) = ListItemShapesSchema(
+suspend fun TestCase<TileScreen>.eachInteractionHasItsOwnShape(make: (Row) -> TileSchema) {
+    fun TileScreen.shapes(only: String, its: ShapeSchema, others: ShapeSchema) = ListItemShapesSchema(
         shape = if (only == "NONE") its else others, selectedShape = if (only == "selected") its else others,
         pressedShape = if (only == "PRESSED") its else others, focusedShape = if (only == "FOCUSED") its else others,
         hoveredShape = if (only == "HOVERED") its else others, draggedShape = if (only == "dragged") its else others
     )
-    suspend fun isCut(shapes: ListItemShapesSchema, interaction: Interaction, selected: Boolean?): Boolean {
+
+    val filled = given { ListItemColorsSchema(containerColor = redSchema, selectedContainerColor = redSchema) }
+
+    suspend fun TileScreen.isCut(shapes: ListItemShapesSchema, interaction: Interaction, selected: Boolean?): Boolean {
         onKeyboard = true
         show(make(Row(shapes = shapes, colors = filled, selected = selected)))
         when (interaction) {
@@ -248,138 +286,236 @@ suspend fun TileScreen.eachInteractionHasItsOwnShape(make: (Row) -> TileSchema) 
         return corner == themeColor { background }
     }
 
-    Interaction.entries.forEach { interaction ->
-        assertTrue(isCut(shapes(interaction.name, cut, square), interaction, null), "$interaction has its shape")
-        assertFalse(isCut(shapes(interaction.name, square, cut), interaction, null), "$interaction has no other's")
+    val cut = given { ShapeSchema.CutCornerRectangle(RadiusSchema(16, 16, 16, 16)) }
+
+    val square = given { ShapeSchema.Rectangle }
+
+    forEachCase(Interaction.entries) { interaction ->
+        val results = whenever {
+            mapOf(
+                "$interaction has its shape" to isCut(shapes(interaction.name, cut, square), interaction, null),
+                "$interaction has no other's" to isCut(shapes(interaction.name, square, cut), interaction, null)
+            )
+        }
+
+        then {
+            assertEquals(
+                mapOf(
+                    "$interaction has its shape" to true,
+                    "$interaction has no other's" to false
+                ),
+                results
+            )
+        }
     }
-    assertTrue(isCut(shapes("selected", cut, square), Interaction.NONE, true), "selected has its shape")
-    assertFalse(isCut(shapes("selected", square, cut), Interaction.NONE, true), "selected has no other's")
+
+    then {
+        assertTrue(isCut(shapes("selected", cut, square), Interaction.NONE, true), "selected has its shape")
+        assertFalse(isCut(shapes("selected", square, cut), Interaction.NONE, true), "selected has no other's")
+    }
 }
 
 /** Checks the resting elevation is the shadow of the row, and that the dragged one is never used. */
-suspend fun TileScreen.theElevationIsItsShadow(make: (Row) -> TileSchema) {
-    fun raised(elevation: ListItemElevationSchema?) = make(Row(slots = false, elevation = elevation, style = fixedStyle(width = 160)))
+suspend fun TestCase<TileScreen>.theElevationIsItsShadow(make: (Row) -> TileSchema) {
+    val elevations = given { listOf(null, ListItemElevationSchema(elevation = ElevationSchema.Dp(12)), ListItemElevationSchema(draggedElevation = ElevationSchema.Dp(12))) }
 
-    assertEquals(0, shadowOf(raised(null)), "flat by default")
-    assertTrue(shadowOf(raised(ListItemElevationSchema(elevation = ElevationSchema.Dp(12)))) > 0)
-    assertEquals(0, shadowOf(raised(ListItemElevationSchema(draggedElevation = ElevationSchema.Dp(12)))))
+    val (default, raised, raisedWhileDragged) = whenever {
+        elevations.map { shadowOf(make(Row(slots = false, elevation = it, style = fixedStyle(width = 160)))) }
+    }
+
+    then {
+        assertEquals(0, default, "flat by default")
+        assertTrue(raised > 0, "raised")
+        assertEquals(0, raisedWhileDragged, "raised only while dragged")
+    }
 }
 
 /** Checks the content padding is the space around the slots. */
-suspend fun TileScreen.theContentPaddingIsTheSpaceAroundTheSlots(make: (Row) -> TileSchema) {
-    show(make(Row(contentPadding = PaddingSchema(top = 30, end = 50, bottom = 40, start = 5))))
+suspend fun TestCase<TileScreen>.theContentPaddingIsTheSpaceAroundTheSlots(make: (Row) -> TileSchema) {
+    whenever { show(make(Row(contentPadding = PaddingSchema(top = 30, end = 50, bottom = 40, start = 5)))) }
 
-    assertEquals(5f, slotBounds("Lead").left, 1f, "start")
-    assertEquals(50f, 300 - slotBounds("Trail").right, 1f, "end")
-    assertEquals(30f, slotBounds("Overline").top, 1f, "top")
-    assertEquals(40f, pixels().height - slotBounds("Supporting").bottom, 1f, "bottom")
+    then {
+        assertEquals(5f, slotBounds("Lead").left, 1f, "start")
+        assertEquals(50f, 300 - slotBounds("Trail").right, 1f, "end")
+        assertEquals(30f, slotBounds("Overline").top, 1f, "top")
+        assertEquals(40f, pixels().height - slotBounds("Supporting").bottom, 1f, "bottom")
+    }
 }
 
 /** Checks the vertical alignment places the side slots, which by default are centered in a short row and on top of a tall one. */
-suspend fun TileScreen.theSideSlotsAreAligned(make: (Row) -> TileSchema) {
-    suspend fun leadOffset(alignment: AlignmentSchema.Vertical?, height: Int): Pair<Float, Float> {
-        show(make(Row(supporting = plainText("Supporting", style = fixedStyle(80, height)), verticalAlignment = alignment)))
-        val lead = slotBounds("Lead")
-        return lead.top - slotBounds("Overline").top to slotBounds("Supporting").bottom - lead.bottom
+suspend fun TestCase<TileScreen>.theSideSlotsAreAligned(make: (Row) -> TileSchema) {
+    forEachCase(listOf(20, 200)) { height ->
+        forEachCase(listOf(AlignmentSchema.Vertical.Top, AlignmentSchema.Vertical.Center, AlignmentSchema.Vertical.Bottom)) { alignment ->
+            whenever { show(make(Row(supporting = plainText("Supporting", style = fixedStyle(80, height)), verticalAlignment = alignment))) }
+
+            then {
+                val lead = slotBounds("Lead")
+                val above = lead.top - slotBounds("Overline").top
+                val below = slotBounds("Supporting").bottom - lead.bottom
+                when (alignment) {
+                    AlignmentSchema.Vertical.Top -> assertEquals(0f, above, 1f)
+                    AlignmentSchema.Vertical.Center -> assertEquals(above, below, 2f)
+                    AlignmentSchema.Vertical.Bottom -> assertEquals(0f, below, 1f)
+                }
+            }
+        }
     }
 
-    listOf(20, 200).forEach { height ->
-        assertEquals(0f, leadOffset(AlignmentSchema.Vertical.Top, height).first, 1f, "top, $height")
-        leadOffset(AlignmentSchema.Vertical.Center, height).let { (above, below) -> assertEquals(above, below, 2f, "center, $height") }
-        assertEquals(0f, leadOffset(AlignmentSchema.Vertical.Bottom, height).second, 1f, "bottom, $height")
+    case("a short row is centered by default") {
+        whenever { show(make(Row(slots = false, leading = plainText("Lead", style = fixedStyle(40, 30))))) }
+
+        then { assertEquals(slotBounds("Lead").center.y, slotBounds("Headline").center.y, 1f) }
     }
 
-    listOf(30 to true, 200 to false).forEach { (height, centered) ->
-        show(make(Row(slots = false, leading = plainText("Lead", style = fixedStyle(40, height)))))
-        val lead = slotBounds("Lead")
-        val headline = slotBounds("Headline")
-        if (centered) assertEquals(lead.center.y, headline.center.y, 1f, "a short row is centered by default")
-        else assertEquals(lead.top, headline.top, 1f, "a tall row is on top by default")
+    case("a tall row is on top by default") {
+        whenever { show(make(Row(slots = false, leading = plainText("Lead", style = fixedStyle(40, 200))))) }
+
+        then { assertEquals(slotBounds("Lead").top, slotBounds("Headline").top, 1f) }
     }
 }
 
 /** Checks a clickable and a selectable row fire the gestures they declare, and that a tap does not select it. */
 @OptIn(ExperimentalTestApi::class)
-suspend fun TileScreen.firesItsGesturesInBothForms(make: (Row) -> TileSchema) {
-    listOf(null, false, true).forEach { selected ->
-        show(make(Row(selected = selected)))
-        node().performTouchInput { click() }
-        waitForIdle()
-        node().performTouchInput { longClick() }
-        waitForIdle()
-        assertEquals<List<Pair<String, Any?>>>(listOf("click" to null, "long" to null), harness.received, "selected $selected")
-        if (selected == true) node().assertIsSelected()
-        if (selected == false) node().assertIsNotSelected()
+suspend fun TestCase<TileScreen>.firesItsGesturesInBothForms(make: (Row) -> TileSchema) {
+    forEachCase(listOf(null, false, true)) { selected ->
+        given { show(make(Row(selected = selected))) }
+
+        whenever {
+            node().performTouchInput { click() }
+            waitForIdle()
+            node().performTouchInput { longClick() }
+            waitForIdle()
+        }
+
+        then {
+            assertEquals<List<Pair<String, Any?>>>(listOf("click" to null, "long" to null), harness.received, "selected $selected")
+            if (selected == true) node().assertIsSelected()
+            if (selected == false) node().assertIsNotSelected()
+        }
     }
-    show(make(Row(events = listOf(clickListeners[1]))))
-    node().performTouchInput { click() }
-    waitForIdle()
-    assertEquals(emptyList(), harness.ran, "a tap on a row that declares only the long press")
+
+    case("a tap on a row that declares only the long press") {
+        given { show(make(Row(events = listOf(clickListeners[1])))) }
+
+        whenever {
+            node().performTouchInput { click() }
+            waitForIdle()
+        }
+
+        then { assertEquals(emptyList(), harness.ran, "a tap on a row that declares only the long press") }
+    }
 }
 
 /** Checks a toggleable row flips on each tap, tells it once it is flipped, and lets its events change it. */
 @OptIn(ExperimentalTestApi::class)
-suspend fun TileScreen.flipsAndThenTells(checkedOf: (TileSchema?) -> Boolean?, make: (Row) -> TileSchema) {
-    show(make(Row(events = checkListeners + clickListeners, checked = false, selected = true)))
-    val seen = mutableListOf<Pair<String, Boolean?>>()
-    listOf("check", "uncheck", "changed").forEach { id -> harness.scripts[id] = { seen += id to checkedOf(harness.screen.find(TILE)) } }
-    node().assertIsOff()
+suspend fun TestCase<TileScreen>.flipsAndThenTells(checkedOf: (TileSchema?) -> Boolean?, make: (Row) -> TileSchema) {
+    given { show(make(Row(events = checkListeners + clickListeners, checked = false, selected = true))) }
 
-    node().performTouchInput { click() }
-    waitForIdle()
-    node().assertIsOn()
-    node().performTouchInput { click() }
-    waitForIdle()
-    node().assertIsOff()
-    assertEquals<List<Pair<String, Any?>>>(listOf("check", "changed", "uncheck", "changed").map { it to null }, harness.received)
-    assertEquals<List<Pair<String, Boolean?>>>(listOf("check" to true, "changed" to true, "uncheck" to false, "changed" to false), seen)
+    val seen = given { mutableListOf<Pair<String, Boolean?>>() }
 
-    node().performTouchInput { longClick() }
-    waitForIdle()
-    assertEquals("long", harness.ran.last())
-    node().assertIsOff()
+    case("at first") {
+        whenever {
+            listOf("check", "uncheck", "changed").forEach { id -> harness.scripts[id] = { seen += id to checkedOf(harness.screen.find(TILE)) } }
+        }
 
-    update("checked" to true)
-    node().assertIsOn()
-    assertEquals(5, harness.ran.size, "a change from the server fires nothing")
+        then { node().assertIsOff() }
+    }
+
+    case("a tap") {
+        whenever {
+            node().performTouchInput { click() }
+            waitForIdle()
+        }
+
+        then { node().assertIsOn() }
+    }
+
+    case("another tap") {
+        whenever {
+            node().performTouchInput { click() }
+            waitForIdle()
+        }
+
+        then {
+            node().assertIsOff()
+            assertEquals<List<Pair<String, Any?>>>(listOf("check", "changed", "uncheck", "changed").map { it to null }, harness.received)
+            assertEquals<List<Pair<String, Boolean?>>>(listOf("check" to true, "changed" to true, "uncheck" to false, "changed" to false), seen)
+        }
+    }
+
+    case("a long press") {
+        whenever {
+            node().performTouchInput { longClick() }
+            waitForIdle()
+        }
+
+        then {
+            assertEquals("long", harness.ran.last())
+            node().assertIsOff()
+        }
+    }
+
+    case("a change from the server") {
+        whenever { update("checked" to true) }
+
+        then {
+            node().assertIsOn()
+            assertEquals(5, harness.ran.size, "a change from the server fires nothing")
+        }
+    }
 }
 
 /** Checks an `OnCheck` event that unchecks the row, as a rule that refuses the choice does, has the last word. */
 @OptIn(ExperimentalTestApi::class)
-suspend fun TileScreen.anEventCanRefuseTheCheck(make: (Row) -> TileSchema) {
-    val refuse = UpdateTilesEventSchema(
-        "refuse", EventTriggers.onCheck(), null, persistentListOf(Update(TILE, UpdateData.Inline(mapOf("checked" to false))))
-    )
-    show(make(Row(events = listOf(refuse), checked = false)))
+suspend fun TestCase<TileScreen>.anEventCanRefuseTheCheck(make: (Row) -> TileSchema) {
+    val refuse = given {
+        UpdateTilesEventSchema(
+            "refuse", EventTriggers.onCheck(), null, persistentListOf(Update(TILE, UpdateData.Inline(mapOf("checked" to false))))
+        )
+    }
 
-    node().performTouchInput { click() }
-    waitForIdle()
+    given { show(make(Row(events = listOf(refuse), checked = false))) }
 
-    node().assertIsOff()
+    whenever {
+        node().performTouchInput { click() }
+        waitForIdle()
+    }
+
+    then { node().assertIsOff() }
 }
 
 /** Checks a disabled row of every form ignores taps and long presses. */
 @OptIn(ExperimentalTestApi::class)
-suspend fun TileScreen.isDisabledInEveryForm(make: (Row) -> TileSchema) {
-    RowState.entries.forEach { state ->
-        show(make(Row(events = clickListeners + checkListeners, enabled = false, selected = state.selected, checked = state.checked)))
-        node().assertIsNotEnabled().performTouchInput { click() }
-        waitForIdle()
-        node().performTouchInput { longClick() }
-        waitForIdle()
-        assertEquals(emptyList(), harness.ran, "$state")
+suspend fun TestCase<TileScreen>.isDisabledInEveryForm(make: (Row) -> TileSchema) {
+    forEachCase(RowState.entries) { state ->
+        given {
+            show(make(Row(events = clickListeners + checkListeners, enabled = false, selected = state.selected, checked = state.checked)))
+            node().assertIsNotEnabled().performTouchInput { click() }
+        }
+
+        whenever {
+            waitForIdle()
+            node().performTouchInput { longClick() }
+            waitForIdle()
+        }
+
+        then { assertEquals(emptyList(), harness.ran, "$state") }
     }
 }
 
 /** Checks the long press is announced with the label it is given, in every form. */
-suspend fun TileScreen.theLongPressHasItsLabel(make: (Row) -> TileSchema) {
-    fun announced() = node().fetchSemanticsNode().config[SemanticsActions.OnLongClick].label
+suspend fun TestCase<TileScreen>.theLongPressHasItsLabel(make: (Row) -> TileSchema) {
+    fun TileScreen.announced() = node().fetchSemanticsNode().config[SemanticsActions.OnLongClick].label
 
-    listOf(RowState.CLICKABLE, RowState.SELECTED, RowState.CHECKED).forEach { state ->
-        show(make(Row(onLongClickLabel = "Show more", selected = state.selected, checked = state.checked)))
-        assertEquals("Show more", announced(), "$state")
-        show(make(Row(selected = state.selected, checked = state.checked)))
-        assertEquals(null, announced(), "$state")
+    forEachCase(listOf(RowState.CLICKABLE, RowState.SELECTED, RowState.CHECKED)) { state ->
+        given {
+            show(make(Row(onLongClickLabel = "Show more", selected = state.selected, checked = state.checked)))
+            assertEquals("Show more", announced(), "$state")
+        }
+
+        whenever { show(make(Row(selected = state.selected, checked = state.checked))) }
+
+        then { assertEquals(null, announced(), "$state") }
     }
 }
 
@@ -393,11 +529,14 @@ fun rowPayload(type: String, fields: String = ""): TileSchema {
 }
 
 /** Checks a toggleable row gives its state to a data read, and one that is not toggleable gives nothing. */
-suspend fun TileScreen.exposesWhetherItIsChecked(make: (Row) -> TileSchema) {
-    listOf(true, false, null).forEach { checked ->
-        show(make(Row(checked = checked, selected = true)))
-        val read = valuesReadBy("read")
-        run(listener("read", EventTriggers.onClick()))
-        assertEquals(listOf<Any?>(checked), read)
+suspend fun TestCase<TileScreen>.exposesWhetherItIsChecked(make: (Row) -> TileSchema) {
+    forEachCase(listOf(true, false, null)) { checked ->
+        given { show(make(Row(checked = checked, selected = true))) }
+
+        val read = given { valuesReadBy("read") }
+
+        whenever { run(listener("read", EventTriggers.onClick())) }
+
+        then { assertEquals(listOf<Any?>(checked), read) }
     }
 }

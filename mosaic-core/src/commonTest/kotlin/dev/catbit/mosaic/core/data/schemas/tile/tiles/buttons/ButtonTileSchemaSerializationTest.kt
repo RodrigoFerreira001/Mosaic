@@ -16,7 +16,6 @@ import dev.catbit.mosaic.test.failureOf
 import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlinx.serialization.SerializationException
 
@@ -60,15 +59,9 @@ class ButtonTileSchemaSerializationTest {
 
     @Test
     fun untouchedButtonEncodesNoneOfTheNewKeys() = testCase {
-        val json = given { encode(button()) }
+        val json = whenever { encode(button()) }
 
-        forEachCase(listOf("colors", "elevation", "border", "contentPadding")) { key ->
-            val result = whenever { json.contains("\"$key\"") }
-
-            then { assertFalse(result, "$key in $json") }
-        }
-
-        then { assertFalse(json.contains("\"shape\""), json) }
+        then { assertEquals(emptyList(), listOf("colors", "elevation", "border", "contentPadding", "shape").filter { "\"$it\"" in json }, json) }
     }
 
     @Test

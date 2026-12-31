@@ -58,54 +58,62 @@ class DownloadFileEventTest : PlatformUiTest() {
         shadowOf(system.getRequest(0))
     }
 
-    private suspend fun CoroutineScope.run(harness: EventHarness, event: DownloadFileEventSchema, system: suspend () -> Unit) {
+    private suspend fun <T> CoroutineScope.run(harness: EventHarness, event: DownloadFileEventSchema, system: suspend () -> T): T {
         val end = async { harness.runToEnd(event, data = "ignored") }
-        system()
-        end.await()
+        return system().also { end.await() }
     }
 
     @Test
     fun theSystemDownloadsTheUrlIntoThePublicFolderAndBothOutcomesCarryTheTargetName() = eventTest { harness ->
-        run(harness, download(headers = mapOf("X-Call" to "1"))) {
-            val request = enqueued()
+        val request = whenever {
+            run(harness, download(headers = mapOf("X-Call" to "1"))) {
+                enqueued().apply {
+                    setTotalSize(100)
+                    setBytesSoFar(100)
+                    setStatus(DownloadManager.STATUS_SUCCESSFUL)
+                }
+            }
+        }
+
+        then {
             assertEquals("https://files.test/a.pdf", request.uri.toString())
             assertTrue(request.destination.toString().endsWith("/Download/a.pdf"), "${request.destination}")
             assertEquals(listOf("X-Call" to "1"), request.requestHeaders.map { it.first to it.second })
-            request.setTotalSize(100)
-            request.setBytesSoFar(100)
-            request.setStatus(DownloadManager.STATUS_SUCCESSFUL)
+            assertEquals(listOf("onStart", "onDownloadFinish", "onSuccess"), harness.ranWithoutProgress())
+            assertEquals(listOf<Any?>(null, "a.pdf", "a.pdf"), listOf("onStart", "onDownloadFinish", "onSuccess").map(harness::dataOf))
+            assertEquals(1f, harness.received.last { it.first == "onDownloadProgress" }.second)
         }
-
-        assertEquals(listOf("onStart", "onDownloadFinish", "onSuccess"), harness.ranWithoutProgress())
-        assertEquals(listOf<Any?>(null, "a.pdf", "a.pdf"), listOf("onStart", "onDownloadFinish", "onSuccess").map(harness::dataOf))
-        assertEquals(1f, harness.received.last { it.first == "onDownloadProgress" }.second)
     }
 
     @Test
     fun theMimeTypeIsTheOneGiven() = eventTest { harness ->
-        run(harness, download(mimeType = "text/x-own")) {
-            val request = enqueued()
-            assertEquals("text/x-own", request.mimeType.toString())
-            request.setStatus(DownloadManager.STATUS_SUCCESSFUL)
+        val request = whenever {
+            run(harness, download(mimeType = "text/x-own")) { enqueued().apply { setStatus(DownloadManager.STATUS_SUCCESSFUL) } }
         }
+
+        then { assertEquals("text/x-own", request.mimeType.toString()) }
     }
 
     @Test
     fun aDownloadTheSystemFailsFiresOnDownloadFailureThenOnFailureAndIsLogged() = eventTest { harness ->
-        run(harness, download()) { enqueued().setStatus(DownloadManager.STATUS_FAILED) }
+        whenever { run(harness, download()) { enqueued().setStatus(DownloadManager.STATUS_FAILED) } }
 
-        assertEquals(listOf("onStart", "onDownloadFailure", "onFailure"), harness.ranWithoutProgress())
-        listOf("onDownloadFailure", "onFailure").forEach { assertIs<IllegalStateException>(harness.dataOf(it)) }
-        harness.screen.logger.errors.single().let { assertTrue(it.startsWith("DownloadFileEventRunner"), it) }
+        then {
+            assertEquals(listOf("onStart", "onDownloadFailure", "onFailure"), harness.ranWithoutProgress())
+            listOf("onDownloadFailure", "onFailure").forEach { assertIs<IllegalStateException>(harness.dataOf(it)) }
+            harness.screen.logger.errors.single().let { assertTrue(it.startsWith("DownloadFileEventRunner"), it) }
+        }
     }
 
     @Test
     fun withoutAnyUrlItFailsWithoutADownload() = eventTest(storage = true) { harness ->
-        harness.runToEnd(download(url = null))
+        whenever { harness.runToEnd(download(url = null)) }
 
-        assertEquals(listOf("onStart", "onDownloadFailure", "onFailure"), harness.ran)
-        assertIs<MissingRequestUrlException>(harness.dataOf("onFailure"))
-        assertEquals(0, system.requestCount)
+        then {
+            assertEquals(listOf("onStart", "onDownloadFailure", "onFailure"), harness.ran)
+            assertIs<MissingRequestUrlException>(harness.dataOf("onFailure"))
+            assertEquals(0, system.requestCount)
+        }
     }
 
     // Only the iOS save dialog cancels a download, so the cancellation comes from the repository here.
@@ -123,16 +131,18 @@ class DownloadFileEventTest : PlatformUiTest() {
             }
         }
     ) { harness ->
-        harness.runToEnd(download())
+        whenever { harness.runToEnd(download()) }
 
-        assertEquals<List<Pair<String, Any?>>>(listOf("onStart" to null, "onCancelled" to null), harness.received)
-        assertEquals(emptyList(), harness.screen.logger.errors)
+        then {
+            assertEquals<List<Pair<String, Any?>>>(listOf("onStart" to null, "onCancelled" to null), harness.received)
+            assertEquals(emptyList(), harness.screen.logger.errors)
+        }
     }
 
     @Test
     fun cancellingTheEventDuringTheDownloadFiresNothingElse() = eventTest { harness ->
-        harness.cancelDuring(download()) { enqueued() }
+        whenever { harness.cancelDuring(download()) { enqueued() } }
 
-        assertEquals(listOf("onStart"), harness.ranWithoutProgress())
+        then { assertEquals(listOf("onStart"), harness.ranWithoutProgress()) }
     }
 }

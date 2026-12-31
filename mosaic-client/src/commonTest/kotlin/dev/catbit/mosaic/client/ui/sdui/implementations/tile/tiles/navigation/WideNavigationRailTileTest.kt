@@ -24,6 +24,7 @@ import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.checkbox
 import dev.catbit.mosaic.client.test.support.corner
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isNotInteractive
 import dev.catbit.mosaic.client.test.support.label
 import dev.catbit.mosaic.client.test.support.redColor
@@ -71,64 +72,88 @@ class WideNavigationRailTileTest : PlatformUiTest() {
     private val tile = DestinationsTile(::rail, EventTriggers::onNavigationRailItemClick, { (it as WideNavigationRailTileSchema).selectedItemId })
 
     @Test
-    fun aTapSelectsAndTells() = tileScreenTest { aTapSelectsAndTells(tile) }
+    fun aTapSelectsAndTells() = tileScreenTest {
+        aTapSelectsAndTells(tile)
+    }
 
     @Test
-    fun anEventOfTheTapDecidesTheSelection() = tileScreenTest { anEventOfTheTapDecidesTheSelection(tile) }
+    fun anEventOfTheTapDecidesTheSelection() = tileScreenTest {
+        anEventOfTheTapDecidesTheSelection(tile)
+    }
 
     @Test
-    fun aDisabledItemDoesNothing() = tileScreenTest { aDisabledItemDoesNothing(tile) }
+    fun aDisabledItemDoesNothing() = tileScreenTest {
+        aDisabledItemDoesNothing(tile)
+    }
 
     @Test
-    fun theBadgeIsNothingADotOrAText() = tileScreenTest { theBadgeIsNothingADotOrAText(tile) }
+    fun theBadgeIsNothingADotOrAText() = tileScreenTest {
+        theBadgeIsNothingADotOrAText(tile)
+    }
 
     @Test
-    fun theSelectedItemHasItsOwnIcon() = tileScreenTest(density = 2f) { theSelectedItemHasItsOwnIcon(tile) }
+    fun theSelectedItemHasItsOwnIcon() = tileScreenTest(density = 2f) {
+        theSelectedItemHasItsOwnIcon(tile)
+    }
 
     @Test
     fun theSelectionFollowsTheNavigator() = tileScreenTest { theSelectionFollowsTheNavigator(tile) }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { rail().copy(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { rail().copy(visibility = it) }
+    }
 
     @Test
     fun aSelectedItemThatIsNotThereSelectsNone() = tileScreenTest {
-        show(tile.make(tile.two, selected = "gone"))
-        onlySelected("gone")
+        whenever { show(tile.make(tile.two, selected = "gone")) }
+
+        then { onlySelected("gone") }
     }
 
     @Test
     fun aLabelLeftOutIsNotDrawn() = tileScreenTest {
-        show(tile.make(listOf(Destination("a", label = null), Destination("b"))))
-        onNodeWithText("a", useUnmergedTree = true).assertDoesNotExist()
-        onNodeWithText("b", useUnmergedTree = true).assertIsDisplayed()
+        whenever { show(tile.make(listOf(Destination("a", label = null), Destination("b")))) }
+
+        then {
+            onNodeWithText("a", useUnmergedTree = true).assertDoesNotExist()
+            onNodeWithText("b", useUnmergedTree = true).assertIsDisplayed()
+        }
     }
 
     @Test
     fun itHasNoGestureOfItsOwn() = tileScreenTest {
-        show(rail(tile.two, events = gestures))
-        node().assert(isNotInteractive)
+        whenever { show(rail(tile.two, events = gestures)) }
+
+        then { node().assert(isNotInteractive) }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsShown() = tileScreenTest {
-        show(decodeTile("""{"type":"WideNavigationRail",$REQUIRED,"items":[{"id":"a","icon":{"name":"home"}}],"selectedItemId":"a"}"""))
-        node(item("a")).assertIsSelected().assertIsEnabled()
+        whenever {
+            show(decodeTile("""{"type":"WideNavigationRail",$REQUIRED,"items":[{"id":"a","icon":{"name":"home"}}],"selectedItemId":"a"}"""))
+        }
+
+        then { node(item("a")).assertIsSelected().assertIsEnabled() }
     }
 
     @Test
     fun theItemsGoDownTheRail() = tileScreenTest {
-        show(rail())
-        assertTrue(itemPlace("a").bottom <= itemPlace("b").top)
+        whenever { show(rail()) }
+
+        then { assertTrue(itemPlace("a").bottom <= itemPlace("b").top) }
     }
 
     @Test
     fun updateTilesReachesItsSlots() = tileScreenTest {
-        show(rail().copy(header = checkbox("header")))
-        listOf("header").forEach {
-            node(it).assertIsOff()
-            update("checked" to true, id = it)
-            node(it).assertIsOn()
+        given { show(rail().copy(header = checkbox("header"))) }
+
+        forEachCase(listOf("header")) { slot ->
+            given { node(slot).assertIsOff() }
+
+            whenever { update("checked" to true, id = slot) }
+
+            then { node(slot).assertIsOn() }
         }
     }
 
@@ -150,23 +175,34 @@ class WideNavigationRailTileTest : PlatformUiTest() {
 
     @Test
     fun expandedWidensItAndPutsTheLabelsBesideTheIcons() = tileScreenTest {
-        suspend fun shape(expanded: Boolean?): Pair<Int, Boolean> {
-            show(rail().copy(expanded = expanded))
-            return node().fetchSemanticsNode().size.width to labelIsBesideTheIcon()
+        fun TileScreen.shape() = node().fetchSemanticsNode().size.width to labelIsBesideTheIcon()
+
+        val (collapsed, omitted, expanded) = given {
+            listOf(false, null, true).map {
+                show(rail().copy(expanded = it))
+                shape()
+            }
         }
 
-        val collapsed = shape(false)
-        assertEquals(false, collapsed.second)
-        assertEquals(collapsed, shape(null))
-        val expanded = shape(true)
-        assertTrue(expanded.first > collapsed.first && expanded.second, "$expanded, $collapsed")
+        case("as declared") {
+            whenever { show(rail()) }
 
-        show(rail())
-        update("expanded" to true)
-        assertEquals(expanded, node().fetchSemanticsNode().size.width to labelIsBesideTheIcon())
-        update("expanded" to false)
-        assertEquals(collapsed, node().fetchSemanticsNode().size.width to labelIsBesideTheIcon())
-        assertEquals(emptyList(), harness.ran)
+            then {
+                assertEquals(false, collapsed.second)
+                assertEquals(collapsed, omitted)
+                assertEquals(collapsed, shape())
+                assertTrue(expanded.first > collapsed.first && expanded.second, "$expanded, $collapsed")
+            }
+        }
+
+        forEachCase(mapOf(true to expanded, false to collapsed)) { (value, expected) ->
+            whenever { update("expanded" to value) }
+
+            then {
+                assertEquals(expected, shape())
+                assertEquals(emptyList(), harness.ran)
+            }
+        }
     }
 
     private fun TileScreen.labelIsBesideTheIcon(): Boolean = labelPlace().let { it.center.y in itemPlace("a").center.y - 2..itemPlace("a").center.y + 2 }
@@ -177,52 +213,83 @@ class WideNavigationRailTileTest : PlatformUiTest() {
 
     @Test
     fun theIconPositionCanBeChosenWhateverTheExpansion() = tileScreenTest {
-        show(rail().copy(iconPosition = NavigationItemIconPositionSchema.START))
-        assertTrue(labelIsBesideTheIcon())
-        show(rail().copy(expanded = true, iconPosition = NavigationItemIconPositionSchema.TOP))
-        assertFalse(labelIsBesideTheIcon())
+        given {
+            show(rail().copy(iconPosition = NavigationItemIconPositionSchema.START))
+            assertTrue(labelIsBesideTheIcon())
+        }
+
+        whenever { show(rail().copy(expanded = true, iconPosition = NavigationItemIconPositionSchema.TOP)) }
+
+        then { assertFalse(labelIsBesideTheIcon()) }
     }
 
     @Test
     fun theHeaderIsAboveTheItems() = tileScreenTest {
-        show(rail().copy(header = checkbox("header")))
-        assertTrue(place("header").bottom <= itemPlace("a").top)
+        whenever { show(rail().copy(header = checkbox("header"))) }
+
+        then { assertTrue(place("header").bottom <= itemPlace("a").top) }
     }
 
     @Test
     fun theArrangementPlacesTheItemsAlongTheRail() = tileScreenTest {
-        suspend fun top(arrangement: ArrangementSchema.Vertical?) = show(rail().copy(arrangement = arrangement)).let { itemPlace("a").top }
+        suspend fun TileScreen.top(arrangement: ArrangementSchema.Vertical?) = show(rail().copy(arrangement = arrangement)).let { itemPlace("a").top }
 
-        assertEquals(top(ArrangementSchema.Vertical.Top), top(null))
-        assertTrue(top(ArrangementSchema.HorizontalOrVertical.Center) > top(null) + 40)
-        assertTrue(top(ArrangementSchema.Vertical.Bottom) > top(ArrangementSchema.HorizontalOrVertical.Center) + 40)
+        val results = whenever {
+            listOf(
+                top(null),
+                top(ArrangementSchema.HorizontalOrVertical.Center) > top(null) + 40,
+                top(ArrangementSchema.Vertical.Bottom) > top(ArrangementSchema.HorizontalOrVertical.Center) + 40
+            )
+        }
+
+        then { assertEquals(listOf(top(ArrangementSchema.Vertical.Top), true, true), results) }
     }
 
     @Test
     fun theContentPaddingReplacesTheDefaultOne() = tileScreenTest {
-        suspend fun top(padding: Int?) =
+        suspend fun TileScreen.top(padding: Int?) =
             show(rail().copy(contentPadding = padding?.let { PaddingSchema(top = it, end = 0, bottom = 0, start = 0) })).let { itemPlace("a").top }
 
-        assertEquals(60f, top(60) - top(0))
-        assertTrue(top(null) > top(0))
+        val results = whenever { listOf(top(60) - top(0), top(null) > top(0)) }
+
+        then { assertEquals(listOf(60f, true), results) }
     }
 
     @Test
     fun theContainerTheContentAndTheShapeAreTheGivenOnes() = tileScreenTest {
-        val text = rail().copy(header = plainText("text"))
-        assertSameColor(themeColor { surface }, looks(text).at(2, 200), "the default container")
+        val text = given { rail().copy(header = plainText("text")) }
 
-        val colored = text.copy(colors = WideNavigationRailColorsSchema(containerColor = primary, contentColor = red))
-        assertSameColor(themeColor { primary }, looks(colored).at(2, 200), "the container")
-        assertEquals(redColor, label("text").layoutInput.style.color)
+        val colored = given { text.copy(colors = WideNavigationRailColorsSchema(containerColor = primary, contentColor = red)) }
 
-        assertEquals(0, looks(colored).corner())
-        assertTrue(looks(colored.copy(shape = ShapeSchema.Theme(ShapeSchema.Theme.Shape.EXTRA_LARGE))).corner() > 8)
+        case("the default container") {
+            val drawn = whenever { looks(text) }
+
+            then { assertSameColor(themeColor { surface }, drawn.at(2, 200), "the container") }
+        }
+
+        case("the colors") {
+            val drawn = whenever { looks(colored) }
+
+            then {
+                assertSameColor(themeColor { primary }, drawn.at(2, 200), "the container")
+                assertEquals(redColor, label("text").layoutInput.style.color)
+                assertEquals(0, drawn.corner())
+            }
+        }
+
+        case("the shape") {
+            val drawn = whenever { looks(colored.copy(shape = ShapeSchema.Theme(ShapeSchema.Theme.Shape.EXTRA_LARGE))) }
+
+            then { assertTrue(drawn.corner() > 8) }
+        }
     }
 
     @Test
     fun theModalColorsPaintNothing() = tileScreenTest {
-        val modal = WideNavigationRailColorsSchema(modalContainerColor = red, modalScrimColor = red, modalContentColor = red)
-        assertTrue(looks(rail()).sameAs(looks(rail().copy(colors = modal))))
+        val modal = given { WideNavigationRailColorsSchema(modalContainerColor = red, modalScrimColor = red, modalContentColor = red) }
+
+        val (plain, colored) = whenever { listOf(null, modal).map { looks(rail().copy(colors = it)) } }
+
+        then { assertTrue(plain.sameAs(colored)) }
     }
 }

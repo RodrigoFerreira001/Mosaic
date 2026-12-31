@@ -2,7 +2,6 @@ package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.navigation
 
 import dev.catbit.mosaic.client.test.support.countInColumn
 import androidx.compose.ui.unit.toSize
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -45,6 +44,7 @@ import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
+import dev.catbit.mosaic.test.TestCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.math.max
 import kotlin.test.assertEquals
@@ -99,110 +99,175 @@ fun TileScreen.onlySelected(id: String, among: List<String> = listOf("a", "b")) 
 }
 
 /** A tap selects the item and tells its own trigger, without data, also when it was already selected; the server selects in silence. */
-suspend fun TileScreen.aTapSelectsAndTells(tile: DestinationsTile) {
-    show(tile.make(tile.two, listOf(listener("a", tile.clickOn("a")), listener("b", tile.clickOn("b")))))
-    onlySelected("a")
+suspend fun TestCase<TileScreen>.aTapSelectsAndTells(tile: DestinationsTile) {
+    case("a tap on another item") {
+        given {
+            show(tile.make(tile.two, listOf(listener("a", tile.clickOn("a")), listener("b", tile.clickOn("b")))))
+            onlySelected("a")
+        }
 
-    tapItem("b")
-    onlySelected("b")
-    assertEquals("b", tile.selectedIn(harness.screen.find(TILE)))
-    assertEquals<List<Pair<String, Any?>>>(listOf("b" to null), harness.received)
+        whenever { tapItem("b") }
 
-    tapItem("b")
-    onlySelected("b")
-    assertEquals(listOf("b", "b"), harness.ran)
+        then {
+            onlySelected("b")
+            assertEquals("b", tile.selectedIn(harness.screen.find(TILE)))
+            assertEquals<List<Pair<String, Any?>>>(listOf("b" to null), harness.received)
+        }
+    }
 
-    update(tile.selectedField to "a")
-    onlySelected("a")
-    assertEquals(listOf("b", "b"), harness.ran)
+    case("a tap on the selected item") {
+        whenever { tapItem("b") }
+
+        then {
+            onlySelected("b")
+            assertEquals(listOf("b", "b"), harness.ran)
+        }
+    }
+
+    case("the server selects") {
+        whenever { update(tile.selectedField to "a") }
+
+        then {
+            onlySelected("a")
+            assertEquals(listOf("b", "b"), harness.ran)
+        }
+    }
 }
 
 /** An event of the tap has the last word about what ends up selected. */
-suspend fun TileScreen.anEventOfTheTapDecidesTheSelection(tile: DestinationsTile) {
-    val back = UpdateTilesEventSchema(
-        "back", tile.clickOn("b"), null, persistentListOf(Update(TILE, UpdateData.Inline(mapOf(tile.selectedField to "a"))))
-    )
-    show(tile.make(tile.two, listOf(listener("b", tile.clickOn("b")), back)))
+suspend fun TestCase<TileScreen>.anEventOfTheTapDecidesTheSelection(tile: DestinationsTile) {
+    given {
+        val back = UpdateTilesEventSchema(
+            "back", tile.clickOn("b"), null, persistentListOf(Update(TILE, UpdateData.Inline(mapOf(tile.selectedField to "a"))))
+        )
+        show(tile.make(tile.two, listOf(listener("b", tile.clickOn("b")), back)))
+    }
 
-    tapItem("b")
+    whenever { tapItem("b") }
 
-    assertEquals(listOf("b"), harness.ran)
-    assertEquals("a", tile.selectedIn(harness.screen.find(TILE)))
-    onlySelected("a")
+    then {
+        assertEquals(listOf("b"), harness.ran)
+        assertEquals("a", tile.selectedIn(harness.screen.find(TILE)))
+        onlySelected("a")
+    }
 }
 
 /** A disabled item is announced as such, and a tap on it neither tells nor selects. */
 @OptIn(ExperimentalTestApi::class)
-suspend fun TileScreen.aDisabledItemDoesNothing(tile: DestinationsTile) {
-    show(tile.make(listOf(Destination("a"), Destination("b", enabled = false)), listOf(listener("b", tile.clickOn("b")))))
-    node(item("a")).assertIsEnabled()
+suspend fun TestCase<TileScreen>.aDisabledItemDoesNothing(tile: DestinationsTile) {
+    given {
+        show(tile.make(listOf(Destination("a"), Destination("b", enabled = false)), listOf(listener("b", tile.clickOn("b")))))
+        node(item("a")).assertIsEnabled()
+        node(item("b")).assertIsNotEnabled()
+    }
 
-    node(item("b")).assertIsNotEnabled()
-    tapItem("b")
+    whenever { tapItem("b") }
 
-    assertEquals(emptyList(), harness.ran)
-    onlySelected("a")
+    then {
+        assertEquals(emptyList(), harness.ran)
+        onlySelected("a")
+    }
 }
 
 /** Items of the same width fill the tile side by side, whatever its style says of the width and whatever holds it. */
 @OptIn(ExperimentalTestApi::class)
-suspend fun TileScreen.theItemsShareTheWidth(make: (StyleSchema) -> TileSchema, width: (Float) -> Float) {
-    val fixed = fixedStyle(width = 400)
-    val fill = fixed.copy(size = SizeSchema(SizeSchema.Behavior.Horizontal.Fill(), SizeSchema.Behavior.Vertical.Wrap))
-    listOf(fixed, fill, fill.copy(size = SizeSchema(SizeSchema.Behavior.Horizontal.Fill(max = 300), SizeSchema.Behavior.Vertical.Wrap)), fixedStyle()).forEach { style ->
-        show(column("holder", make(style)))
-        val bar = node().fetchSemanticsNode().size.width.toFloat()
-        assertEquals(width(bar), itemPlace("a").width, 1f, "a in ${style.size}")
-        assertEquals(width(bar), itemPlace("b").width, 1f, "b in ${style.size}")
-        assertTrue(itemPlace("a").right <= itemPlace("b").left + 8f && itemPlace("b").right <= bar, "${itemPlace("a")} ${itemPlace("b")} in $bar")
+suspend fun TestCase<TileScreen>.theItemsShareTheWidth(make: (StyleSchema) -> TileSchema, width: (Float) -> Float) {
+    val fixed = given { fixedStyle(width = 400) }
+
+    val fill = given { fixed.copy(size = SizeSchema(SizeSchema.Behavior.Horizontal.Fill(), SizeSchema.Behavior.Vertical.Wrap)) }
+
+    forEachCase(listOf(fixed, fill, fill.copy(size = SizeSchema(SizeSchema.Behavior.Horizontal.Fill(max = 300), SizeSchema.Behavior.Vertical.Wrap)), fixedStyle())) { style ->
+        given { show(column("holder", make(style))) }
+
+        val bar = whenever { node().fetchSemanticsNode().size.width.toFloat() }
+
+        then {
+            assertEquals(width(bar), itemPlace("a").width, 1f, "a in ${style.size}")
+            assertEquals(width(bar), itemPlace("b").width, 1f, "b in ${style.size}")
+            assertTrue(itemPlace("a").right <= itemPlace("b").left + 8f && itemPlace("b").right <= bar, "${itemPlace("a")} ${itemPlace("b")} in $bar")
+        }
     }
 }
 
 /** A `null` badge draws nothing, an empty one a dot and any other its text, in the error color. */
 @OptIn(ExperimentalTestApi::class)
-suspend fun TileScreen.theBadgeIsNothingADotOrAText(tile: DestinationsTile) {
-    val error = themeColor { error }
-    suspend fun size(badge: String?): Int = show(tile.make(listOf(Destination("a", badgeText = badge)))).let {
+suspend fun TestCase<TileScreen>.theBadgeIsNothingADotOrAText(tile: DestinationsTile) {
+    val error = given { themeColor { error } }
+
+    suspend fun TileScreen.size(badge: String?): Int = show(tile.make(listOf(Destination("a", badgeText = badge)))).let {
         pixels(item("a")).boundsOf(error)?.let { (left, _, right, _) -> right - left + 1 } ?: 0
     }
 
-    assertEquals(0, size(null))
-    val dot = size("")
-    assertTrue(dot in 4..8, "the dot is $dot wide")
-    assertTrue(size("12") > dot)
-    onNodeWithText("12", useUnmergedTree = true).assertIsDisplayed()
+    val (none, dot, text) = whenever { listOf(null, "", "12").map { size(it) } }
+
+    then {
+        assertEquals(0, none)
+        assertTrue(dot in 4..8, "the dot is $dot wide")
+        assertTrue(text > dot)
+        onNodeWithText("12", useUnmergedTree = true).assertIsDisplayed()
+    }
 }
 
 /** The icon is filled while its item is selected, or replaced by `selectedIcon` when it has one. */
-suspend fun TileScreen.theSelectedItemHasItsOwnIcon(tile: DestinationsTile) {
-    suspend fun look(icon: String, selectedIcon: String?, selected: Boolean): PixelMap {
+suspend fun TestCase<TileScreen>.theSelectedItemHasItsOwnIcon(tile: DestinationsTile) {
+    fun PixelMap.inked(): Int = (0 until width).sumOf { countInColumn(it, Color.Green) }
+
+    suspend fun TileScreen.look(icon: String, selectedIcon: String?, selected: Boolean): PixelMap {
         val item = Destination("a", icon = IconSchema(icon, color = green), selectedIcon = selectedIcon?.let { IconSchema(it, color = green) })
         show(tile.make(listOf(item, Destination("b")), selected = if (selected) "a" else "b"))
         return pixels(item("a"))
     }
-    fun PixelMap.inked(): Int = (0 until width).sumOf { countInColumn(it, Color.Green) }
 
-    assertTrue(look("home", "home", true).inked() < look("home", null, true).inked(), "filled only without an icon of its own")
-    assertTrue(look("home", "search", true).sameAs(look("star", "search", true)), "replaced while selected")
-    assertFalse(look("home", "search", true).sameAs(look("home", "home", true)))
-    assertTrue(look("home", "search", false).sameAs(look("home", null, false)), "kept while not")
+    case("selected with an icon of its own") {
+        val own = whenever { look("home", "search", true) }
+
+        then {
+            assertTrue(own.sameAs(look("star", "search", true)), "it replaces the other one")
+            assertFalse(own.sameAs(look("home", "home", true)))
+        }
+    }
+
+    case("selected without an icon of its own") {
+        val filled = whenever { look("home", null, true) }
+
+        then { assertTrue(look("home", "home", true).inked() < filled.inked(), "the icon is filled") }
+    }
+
+    case("not selected") {
+        val kept = whenever { look("home", "search", false) }
+
+        then { assertTrue(kept.sameAs(look("home", null, false)), "the icon is kept") }
+    }
 }
 
 /** The item bound to the screen on top of its navigator is the selected one, and it follows the navigation. */
 @OptIn(ExperimentalTestApi::class)
-suspend fun TileScreen.theSelectionFollowsTheNavigator(tile: DestinationsTile) {
-    val stack = NavBackStack(ScreenNavKey("first"))
-    show(tile.make(listOf(Destination("a", screenId = "first", navigatorId = "inner"), Destination("b", screenId = "second", navigatorId = "inner"))))
-    runOnIdle { harness.screen.koin.get<NavigatorsHolder>().registerNavigator("inner", NavigationController(stack)) }
-    onlySelected("a")
+suspend fun TestCase<TileScreen>.theSelectionFollowsTheNavigator(tile: DestinationsTile) {
+    val stack = given { NavBackStack(ScreenNavKey("first")) }
 
-    runOnIdle { stack.add(ScreenNavKey("second")) }
-    onlySelected("b")
-    tapItem("a")
-    onlySelected("b")
+    given {
+        show(tile.make(listOf(Destination("a", screenId = "first", navigatorId = "inner"), Destination("b", screenId = "second", navigatorId = "inner"))))
+        runOnIdle { harness.screen.koin.get<NavigatorsHolder>().registerNavigator("inner", NavigationController(stack)) }
+        onlySelected("a")
+    }
 
-    runOnIdle { stack.removeAt(1) }
-    onlySelected("a")
+    case("another screen on top") {
+        whenever { runOnIdle { stack.add(ScreenNavKey("second")) } }
+
+        then { onlySelected("b") }
+    }
+
+    case("a tap on an item that does not navigate") {
+        whenever { tapItem("a") }
+
+        then { onlySelected("b") }
+    }
+
+    case("back to the first screen") {
+        whenever { runOnIdle { stack.removeAt(1) } }
+
+        then { onlySelected("a") }
+    }
 }
 
 private val green = ColorSchema.Hex("#00FF00")
@@ -212,14 +277,18 @@ private val green = ColorSchema.Hex("#00FF00")
  * tile with the given items, selected item and colors.
  */
 @OptIn(ExperimentalTestApi::class)
-suspend fun <C> TileScreen.eachItemColorPaintsOnlyItsPart(
+suspend fun <C> TestCase<TileScreen>.eachItemColorPaintsOnlyItsPart(
     reds: List<RedColor<C, DestinationPart, DestinationState>>,
     make: (List<Destination>, String, C?) -> TileSchema
-) = DestinationState.entries.forEach { state ->
-    val selected = if (state == DestinationState.SELECTED) "a" else "b"
-    val enabled = state != DestinationState.DISABLED
-    show(make(listOf(Destination("a", icon = menuItemIcon.copy(color = green), enabled = enabled), Destination("b")), selected, null))
-    val (left, top, right, bottom) = checkNotNull(pixels(item("a")).boundsOf(Color.Green)) { "no icon while $state" }
+) = forEachCase(DestinationState.entries) { state ->
+    val selected = given { if (state == DestinationState.SELECTED) "a" else "b" }
+
+    val enabled = given { state != DestinationState.DISABLED }
+
+    val (left, top, right, bottom) = given {
+        show(make(listOf(Destination("a", icon = menuItemIcon.copy(color = green), enabled = enabled), Destination("b")), selected, null))
+        checkNotNull(pixels(item("a")).boundsOf(Color.Green)) { "no icon while $state" }
+    }
 
     eachColorPaintsOnlyItsPart(
         states = listOf(state),

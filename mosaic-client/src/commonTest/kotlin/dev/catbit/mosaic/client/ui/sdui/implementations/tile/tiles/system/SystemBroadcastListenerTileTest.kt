@@ -41,48 +41,62 @@ class SystemBroadcastListenerTileTest : PlatformUiTest() {
         BroadcastToSystemEventSchema("broadcast", EventTriggers.onClick(), null, id, BroadcastData.Inline(data))
 
     @Test
-    fun itIsAContainerThatFiresNoGesture() = tileScreenTest { isAContainer(Gestures.NONE, displays = false) { hearing(it) } }
+    fun itIsAContainerThatFiresNoGesture() = tileScreenTest {
+        isAContainer(Gestures.NONE, displays = false) { hearing(it) }
+    }
 
     @Test
     fun itStacksItsChildren() = tileScreenTest {
-        show(hearing(Base(listOf(square("i0", 20), square("i1", 40)), style = sized())))
-        assertEquals(listOf("0,0 20x20", "0,0 40x40"), List(2) { place("i$it") })
+        whenever { show(hearing(Base(listOf(square("i0", 20), square("i1", 40)), style = sized()))) }
+
+        then { assertEquals(listOf("0,0 20x20", "0,0 40x40"), List(2) { place("i$it") }) }
     }
 
     @Test
     fun eachBroadcastFiresTheTriggerOfItsIdWithItsData() = tileScreenTest {
-        show(hearing())
+        given { show(hearing()) }
 
-        run(broadcast("cart", mapOf("items" to 2)), broadcast("push", "hello"), broadcast("nobody", 1), broadcast("cart", false))
+        whenever { run(broadcast("cart", mapOf("items" to 2)), broadcast("push", "hello"), broadcast("nobody", 1), broadcast("cart", false)) }
 
-        assertEquals<List<Pair<String, Any?>>>(listOf("cart" to mapOf("items" to 2), "push" to "hello", "cart" to false), harness.received)
+        then {
+            assertEquals<List<Pair<String, Any?>>>(listOf("cart" to mapOf("items" to 2), "push" to "hello", "cart" to false), harness.received)
+        }
     }
 
     @Test
     fun itHearsWhatTheHostAppPublishes() = tileScreenTest {
-        show(hearing())
+        given { show(hearing()) }
 
-        CoroutineScope(Dispatchers.Main).launch { harness.screen.koin.get<SystemBroadcastChannel>().broadcast("push", "from the app") }
-        awaitUntil { harness.received.isNotEmpty() }
+        whenever {
+            CoroutineScope(Dispatchers.Main).launch { harness.screen.koin.get<SystemBroadcastChannel>().broadcast("push", "from the app") }
+            awaitUntil { harness.received.isNotEmpty() }
+        }
 
-        assertEquals(listOf<Pair<String, Any?>>("push" to "from the app"), harness.received)
+        then { assertEquals(listOf<Pair<String, Any?>>("push" to "from the app"), harness.received) }
     }
 
     @Test
     fun everyListenerHearsTheSameBroadcast() = tileScreenTest {
-        val inner = hearing(Base(emptyList(), listOf(listener("inner", EventTriggers.onSystemBroadcast("cart"))), style = sized()), id = "inner tile")
-        val beside = hearing(Base(emptyList(), listOf(listener("beside", EventTriggers.onSystemBroadcast("cart"))), style = sized()), id = "beside tile")
-        show(column("root", hearing(Base(listOf(inner), listOf(onCart), style = sized())), beside))
+        val inner = given {
+            hearing(Base(emptyList(), listOf(listener("inner", EventTriggers.onSystemBroadcast("cart"))), style = sized()), id = "inner tile")
+        }
 
-        run(broadcast("cart", 1))
+        val beside = given {
+            hearing(Base(emptyList(), listOf(listener("beside", EventTriggers.onSystemBroadcast("cart"))), style = sized()), id = "beside tile")
+        }
 
-        assertEquals(setOf("cart", "inner", "beside"), harness.ran.toSet())
-        assertEquals(3, harness.ran.size)
+        given { show(column("root", hearing(Base(listOf(inner), listOf(onCart), style = sized())), beside)) }
+
+        whenever { run(broadcast("cart", 1)) }
+
+        then {
+            assertEquals(setOf("cart", "inner", "beside"), harness.ran.toSet())
+            assertEquals(3, harness.ran.size)
+        }
     }
 
     @Test
     fun itOnlyHearsWhileItIsOnTheScreen() = tileScreenTest {
-        show(hearing())
         fun TileScreen.heardWhile(visibility: String): List<String> {
             update("visibility" to visibility)
             harness.received.clear()
@@ -90,16 +104,23 @@ class SystemBroadcastListenerTileTest : PlatformUiTest() {
             return harness.ran
         }
 
-        assertEquals(listOf("cart"), heardWhile("INVISIBLE"))
-        assertEquals(emptyList(), heardWhile("GONE"))
-        assertEquals(listOf("cart"), heardWhile("VISIBLE"), "and what was sent meanwhile is lost")
+        whenever { show(hearing()) }
+
+        then {
+            assertEquals(listOf("cart"), heardWhile("INVISIBLE"))
+            assertEquals(emptyList(), heardWhile("GONE"))
+            assertEquals(listOf("cart"), heardWhile("VISIBLE"), "and what was sent meanwhile is lost")
+        }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsShown() = tileScreenTest {
-        val tile = decodeTile("""{"type":"SystemBroadcastListener",$REQUIRED,"tiles":[]}""")
-        assertEquals(hearing(Base(emptyList(), style = tile.style)).copy(events = null), tile)
-        show(tile)
-        node().assertExists()
+        val tile = given { decodeTile("""{"type":"SystemBroadcastListener",$REQUIRED,"tiles":[]}""") }
+
+        given { assertEquals(hearing(Base(emptyList(), style = tile.style)).copy(events = null), tile) }
+
+        whenever { show(tile) }
+
+        then { node().assertExists() }
     }
 }

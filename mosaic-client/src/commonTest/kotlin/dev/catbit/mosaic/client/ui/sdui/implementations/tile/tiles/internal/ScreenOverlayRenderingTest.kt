@@ -4,10 +4,11 @@ import dev.catbit.mosaic.client.test.support.tileTest
 import kotlinx.coroutines.test.TestResult
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
+import dev.catbit.mosaic.client.test.support.TileSwitcher
+import dev.catbit.mosaic.client.test.support.composeTestCase
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKey
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.OverlayKind
 import dev.catbit.mosaic.client.ui.sdui.foundation.events.UIEvent
@@ -21,6 +22,7 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.text.simple_t
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.SimpleTextTileSchema
+import dev.catbit.mosaic.test.TestCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.koin.dsl.module
@@ -57,6 +59,9 @@ class ScreenOverlayRenderingTest : PlatformUiTest() {
         stackableOverlays = overlays.map { (id, overlay) -> ScreenTileSchema.OverlayEntry(id, "$instance-$id-${overlay.kind}", overlay) }.toImmutableList()
     )
 
+    private fun overlayTest(events: MutableList<UIEvent>, block: suspend TestCase<TileSwitcher<ScreenTileSchema>>.() -> Unit) =
+        tileTest(ScreenTileRenderer, onEvent = { events += it }, childRenderers = childRenderers, density = 1f, koinModule = koin, block = block)
+
     private suspend fun ComposeUiTest.show(screen: ScreenTileSchema, events: MutableList<UIEvent> = mutableListOf()) {
         renderTile(ScreenTileRenderer, screen, onEvent = { events += it }, childRenderers = childRenderers, density = 1f, koinModule = koin)
         mainClock.advanceTimeBy(1_500)
@@ -74,77 +79,92 @@ class ScreenOverlayRenderingTest : PlatformUiTest() {
         .map { it.key to it.instance }
 
     @Test
-    fun overlaysOfDifferentKindsSharingAnIdAreAllRendered() = runComposeUiTest {
-        show(
-            screen(
-                "x" to overlay(OverlayKind.DIALOG, "in the dialog"),
-                "x" to overlay(OverlayKind.BOTTOM_SHEET, "in the sheet"),
-                "x" to overlay(OverlayKind.MODAL_BOTTOM_SHEET, "in the modal")
+    fun overlaysOfDifferentKindsSharingAnIdAreAllRendered() = composeTestCase {
+        whenever {
+            show(
+                screen(
+                    "x" to overlay(OverlayKind.DIALOG, "in the dialog"),
+                    "x" to overlay(OverlayKind.BOTTOM_SHEET, "in the sheet"),
+                    "x" to overlay(OverlayKind.MODAL_BOTTOM_SHEET, "in the modal")
+                )
             )
-        )
+        }
 
-        onNodeWithText("in the dialog").assertIsDisplayed()
-        onNodeWithText("in the sheet").assertIsDisplayed()
-        onNodeWithText("in the modal").assertIsDisplayed()
+        then {
+            onNodeWithText("in the dialog").assertIsDisplayed()
+            onNodeWithText("in the sheet").assertIsDisplayed()
+            onNodeWithText("in the modal").assertIsDisplayed()
+        }
     }
 
     @Test
     fun aDismissingOverlayReportsItsOwnKindWhenItsExitIsDoneAndLeavesTheSameIdOfOtherKindsShowing(): TestResult {
         val events = mutableListOf<UIEvent>()
 
-        return tileTest(ScreenTileRenderer, onEvent = { events += it }, childRenderers = childRenderers, density = 1f, koinModule = koin) {
-            OverlayKind.entries.forEach { dismissed ->
-                events.clear()
-                show(screen(*OverlayKind.entries.map { "x" to overlay(it, "text of ${it.name}", dismissing = it == dismissed) }.toTypedArray()))
-                mainClock.advanceTimeBy(1_500)
-                waitForIdle()
+        return overlayTest(events) {
+            forEachCase(OverlayKind.entries) { dismissed ->
+                given { events.clear() }
 
-                assertEquals(listOf(OverlayKey(dismissed, "x")), events.finishedKeys(), "dismissing $dismissed")
-                OverlayKind.entries.filter { it != dismissed }.forEach {
-                    onNodeWithText("text of ${it.name}").assertIsDisplayed()
+                whenever {
+                    show(screen(*OverlayKind.entries.map { "x" to overlay(it, "text of ${it.name}", dismissing = it == dismissed) }.toTypedArray()))
+                    mainClock.advanceTimeBy(1_500)
+                    waitForIdle()
+                }
+
+                then {
+                    assertEquals(listOf(OverlayKey(dismissed, "x")), events.finishedKeys())
+                    OverlayKind.entries.filter { it != dismissed }.forEach { onNodeWithText("text of ${it.name}").assertIsDisplayed() }
                 }
             }
         }
     }
 
     @Test
-    fun anOverlayThatIsNotDismissingNeverReportsAFinish() = runComposeUiTest {
-        val events = mutableListOf<UIEvent>()
-        show(screen("x" to overlay(OverlayKind.DIALOG, "open"), "y" to overlay(OverlayKind.MODAL_BOTTOM_SHEET, "also open")), events)
+    fun anOverlayThatIsNotDismissingNeverReportsAFinish() = composeTestCase {
+        val events = given { mutableListOf<UIEvent>() }
 
-        assertTrue(events.finishedKeys().isEmpty())
+        whenever { show(screen("x" to overlay(OverlayKind.DIALOG, "open"), "y" to overlay(OverlayKind.MODAL_BOTTOM_SHEET, "also open")), events) }
+
+        then { assertTrue(events.finishedKeys().isEmpty()) }
     }
 
     @Test
-    fun eachOverlayReportsItsDisplayOnceWithItsOwnInstance() = runComposeUiTest {
-        val events = mutableListOf<UIEvent>()
+    fun eachOverlayReportsItsDisplayOnceWithItsOwnInstance() = composeTestCase {
+        val events = given { mutableListOf<UIEvent>() }
 
-        show(screen(*OverlayKind.entries.map { "x" to overlay(it, "text of ${it.name}") }.toTypedArray()), events)
+        whenever { show(screen(*OverlayKind.entries.map { "x" to overlay(it, "text of ${it.name}") }.toTypedArray()), events) }
 
-        assertEquals(
-            OverlayKind.entries.map { OverlayKey(it, "x") to "first-x-$it" }.toSet(),
-            events.displayed().toSet()
-        )
-        assertEquals(OverlayKind.entries.size, events.displayed().size)
+        then {
+            assertEquals(
+                OverlayKind.entries.map { OverlayKey(it, "x") to "first-x-$it" }.toSet(),
+                events.displayed().toSet()
+            )
+            assertEquals(OverlayKind.entries.size, events.displayed().size)
+        }
     }
 
     @Test
     fun aNewInstanceUnderTheSameIdIsReportedAgainAndFinishesWithItsOwnInstance(): TestResult {
         val events = mutableListOf<UIEvent>()
 
-        return tileTest(ScreenTileRenderer, onEvent = { events += it }, childRenderers = childRenderers, density = 1f, koinModule = koin) {
-            show(screen("x" to overlay(OverlayKind.DIALOG, "first")))
-            show(screen("x" to overlay(OverlayKind.DIALOG, "second", dismissing = true), instance = "second"))
-            mainClock.advanceTimeBy(1_500)
-            waitForIdle()
+        return overlayTest(events) {
+            given { show(screen("x" to overlay(OverlayKind.DIALOG, "first"))) }
 
-            val key = OverlayKey(OverlayKind.DIALOG, "x")
-            assertEquals(listOf(key to "first-x-DIALOG", key to "second-x-DIALOG"), events.displayed())
-            assertEquals(
-                listOf(key to "second-x-DIALOG"),
-                events.filterIsInstance<UIEvent.TileEventHolderUIEvent>().map { it.event }
-                    .filterIsInstance<ScreenTileEvents.OnDismissOverlayFinished>().map { it.key to it.instance }
-            )
+            whenever {
+                show(screen("x" to overlay(OverlayKind.DIALOG, "second", dismissing = true), instance = "second"))
+                mainClock.advanceTimeBy(1_500)
+                waitForIdle()
+            }
+
+            then {
+                val key = OverlayKey(OverlayKind.DIALOG, "x")
+                assertEquals(listOf(key to "first-x-DIALOG", key to "second-x-DIALOG"), events.displayed())
+                assertEquals(
+                    listOf(key to "second-x-DIALOG"),
+                    events.filterIsInstance<UIEvent.TileEventHolderUIEvent>().map { it.event }
+                        .filterIsInstance<ScreenTileEvents.OnDismissOverlayFinished>().map { it.key to it.instance }
+                )
+            }
         }
     }
 }

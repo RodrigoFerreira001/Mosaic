@@ -8,10 +8,12 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performTouchInput
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.blueColor
-import dev.catbit.mosaic.client.test.support.boundsOf
+import dev.catbit.mosaic.client.test.support.colorsAmong
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isNotInteractive
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.redColor
@@ -28,7 +30,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
@@ -48,73 +49,93 @@ class LinearProgressIndicatorTileTest : PlatformUiTest() {
 
     @Test
     fun progressIsTheFilledFraction() = tileScreenTest {
-        suspend fun filled(progress: Float) = looks(indicator(progress = progress, color = red, strokeCap = StrokeCapSchema.BUTT)).let { map ->
-            (0 until map.width / 2).count { x -> map.at(x, 6) == redColor } + (map.width / 2 until map.width - 12).count { x -> map.at(x, 6) == redColor }
-        }
+        forEachCase(mapOf(0f to 0..0, 0.25f to 48..52, 0.75f to 148..152)) { (progress, expected) ->
+            val map = whenever { looks(indicator(progress = progress, color = red, strokeCap = StrokeCapSchema.BUTT)) }
 
-        assertEquals(0, filled(0f))
-        assertTrue(filled(0.25f) in 48..52, "${filled(0.25f)}")
-        assertTrue(filled(0.75f) in 148..152, "${filled(0.75f)}")
+            then {
+                val filled = (0 until map.width - 12).count { x -> map.at(x, 6) == redColor }
+                assertTrue(filled in expected, "$filled")
+            }
+        }
     }
 
     @Test
     fun colorAndTrackColorPaintBothForms() = tileScreenTest {
-        val determinate = looks(indicator(progress = 0.5f, color = red, trackColor = blue))
-        val sweeping = looks(indicator(color = red, trackColor = blue), afterMillis = 700)
+        val determinate = given { looks(indicator(progress = 0.5f, color = red, trackColor = blue)) }
 
-        listOf(determinate, sweeping).forEach {
-            assertNotNull(it.boundsOf(redColor))
-            assertNotNull(it.boundsOf(blueColor))
+        val sweeping = whenever { looks(indicator(color = red, trackColor = blue), afterMillis = 700) }
+
+        then {
+            listOf(determinate, sweeping).forEachIndexed { form, shown ->
+                assertEquals(setOf(redColor, blueColor), shown.colorsAmong(setOf(redColor, blueColor, themeColor { primary }, themeColor { secondaryContainer })), "form $form")
+            }
         }
     }
 
     @Test
     fun withoutColorsBothFormsUseTheTheme() = tileScreenTest {
-        listOf(looks(indicator(progress = 0.5f)), looks(indicator(), afterMillis = 700)).forEach {
-            assertNotNull(it.boundsOf(themeColor { primary }))
-            assertNotNull(it.boundsOf(themeColor { secondaryContainer }))
+        val theme = given { setOf(themeColor { primary }, themeColor { secondaryContainer }) }
+
+        forEachCase(mapOf(0.5f to null, null to 700L)) { (progress, afterMillis) ->
+            val drawn = whenever { looks(indicator(progress = progress), afterMillis) }
+
+            then { assertEquals(theme, drawn.colorsAmong(theme)) }
         }
     }
 
     @Test
     fun strokeCapDrawsTheEndsAndItsDefaultIsRoundInBothForms() = tileScreenTest(density = 4f) {
-        suspend fun ends(cap: StrokeCapSchema?) = looks(indicator(progress = 0.5f, color = red, strokeCap = cap))
-        val butt = ends(StrokeCapSchema.BUTT)
-        val round = ends(StrokeCapSchema.ROUND)
-        val square = ends(StrokeCapSchema.SQUARE)
+        suspend fun TileScreen.ends(cap: StrokeCapSchema?) = looks(indicator(progress = 0.5f, color = red, strokeCap = cap))
 
-        assertFalse(butt.sameAs(round))
-        assertFalse(round.sameAs(square))
-        assertFalse(butt.sameAs(square))
-        assertTrue(round.sameAs(ends(null)))
+        suspend fun TileScreen.sweeping(cap: StrokeCapSchema?) = looks(indicator(color = red, strokeCap = cap), afterMillis = 700)
 
-        suspend fun sweeping(cap: StrokeCapSchema?) = looks(indicator(color = red, strokeCap = cap), afterMillis = 700)
-        assertFalse(sweeping(StrokeCapSchema.BUTT).sameAs(sweeping(StrokeCapSchema.ROUND)))
-        assertTrue(sweeping(null).sameAs(sweeping(StrokeCapSchema.ROUND)))
+        val butt = given { ends(StrokeCapSchema.BUTT) }
+        val round = given { ends(StrokeCapSchema.ROUND) }
+
+        val square = whenever { ends(StrokeCapSchema.SQUARE) }
+
+        then {
+            assertFalse(butt.sameAs(round))
+            assertFalse(round.sameAs(square))
+            assertFalse(butt.sameAs(square))
+            assertTrue(round.sameAs(ends(null)))
+            assertFalse(sweeping(StrokeCapSchema.BUTT).sameAs(sweeping(StrokeCapSchema.ROUND)))
+            assertTrue(sweeping(null).sameAs(sweeping(StrokeCapSchema.ROUND)))
+        }
     }
 
     @Test
-    fun progressMakesItDeterminateAndUpdateTilesMovesIt() = tileScreenTest {
-        mainClock.autoAdvance = false
-        show(indicator())
-        node().assertRangeInfoEquals(ProgressBarRangeInfo.Indeterminate)
-        mainClock.autoAdvance = true
+    fun withoutProgressItIsIndeterminate() = tileScreenTest {
+        whenever {
+            mainClock.autoAdvance = false
+            show(indicator())
+        }
 
-        show(indicator(progress = 0.25f))
-        node().assertRangeInfoEquals(ProgressBarRangeInfo(0.25f, 0f..1f))
+        then { node().assertRangeInfoEquals(ProgressBarRangeInfo.Indeterminate) }
+    }
 
-        update("progress" to 0.75f)
-        node().assertRangeInfoEquals(ProgressBarRangeInfo(0.75f, 0f..1f))
+    @Test
+    fun theProgressIsAnnouncedAndFollowsAnUpdate() = tileScreenTest {
+        given {
+            show(indicator(progress = 0.25f))
+            node().assertRangeInfoEquals(ProgressBarRangeInfo(0.25f, 0f..1f))
+        }
+
+        whenever { update("progress" to 0.75f) }
+
+        then { node().assertRangeInfoEquals(ProgressBarRangeInfo(0.75f, 0f..1f)) }
     }
 
     @Test
     fun itsEventsNeverFire() = tileScreenTest {
-        show(indicator(progress = 0.5f))
+        given { show(indicator(progress = 0.5f)) }
 
-        node().assert(isNotInteractive).performTouchInput { click() }
-        waitForIdle()
+        whenever {
+            node().assert(isNotInteractive).performTouchInput { click() }
+            waitForIdle()
+        }
 
-        assertEquals(emptyList(), harness.ran)
+        then { assertEquals(emptyList(), harness.ran) }
     }
 
     @Test

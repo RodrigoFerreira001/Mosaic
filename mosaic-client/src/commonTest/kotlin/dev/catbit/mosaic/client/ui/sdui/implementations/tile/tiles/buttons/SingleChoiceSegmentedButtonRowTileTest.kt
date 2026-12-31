@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.TileScreen
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.tileScreenTest
 import dev.catbit.mosaic.client.test.support.valuesReadBy
@@ -36,74 +37,104 @@ class SingleChoiceSegmentedButtonRowTileTest : PlatformUiTest() {
         space = space
     )
 
-    private fun segments(check: suspend SegmentChecks.() -> Unit) = tileScreenTest {
-        SegmentChecks(this) { items, selected, space -> row(items, selected, space) }.check()
-    }
+    private val segments = SegmentChecks { items, selected, space -> row(items, selected, space) }
 
     private fun TileScreen.selection() = dayWeekMonth.map { it.id }.filter {
         segment(it).fetchSemanticsNode().config[SemanticsProperties.Selected]
     }
 
     @Test
-    fun aTapSelectsTheSegmentAndClearsTheOther() = tileScreenTest {
-        show(row())
-        assertEquals(emptyList(), selection())
+    fun aTapSelectsTheSegment() = tileScreenTest {
+        given {
+            show(row())
+            assertEquals(emptyList(), selection())
+        }
 
-        tapSegment("day")
-        assertEquals(listOf("day"), selection())
-        tapSegment("month")
-        assertEquals(listOf("month"), selection())
-        tapSegment("month")
-        assertEquals(listOf("month"), selection(), "it cannot be cleared by a tap")
+        whenever { tapSegment("day") }
 
-        assertEquals<List<Pair<String, Any?>>>(listOf("day" to null, "month" to null, "month" to null), harness.received)
-        assertEquals("month", (harness.screen.find(TILE) as SingleChoiceSegmentedButtonRowTileSchema).selectedItemId)
+        then { assertEquals(listOf("day"), selection()) }
+    }
+
+    @Test
+    fun aTapOnAnotherSegmentClearsTheFirstOne() = tileScreenTest {
+        given {
+            show(row())
+            tapSegment("day")
+        }
+
+        whenever { tapSegment("month") }
+
+        then { assertEquals(listOf("month"), selection()) }
+    }
+
+    @Test
+    fun aTapDoesNotClearTheSelectedSegment() = tileScreenTest {
+        given {
+            show(row())
+            tapSegment("day")
+            tapSegment("month")
+        }
+
+        whenever { tapSegment("month") }
+
+        then {
+            assertEquals(listOf("month"), selection(), "it cannot be cleared by a tap")
+            assertEquals<List<Pair<String, Any?>>>(listOf("day" to null, "month" to null, "month" to null), harness.received)
+            assertEquals("month", (harness.screen.find(TILE) as SingleChoiceSegmentedButtonRowTileSchema).selectedItemId)
+        }
     }
 
     @Test
     fun theSelectionItExposesIsAlreadyTheNewOneWhenItsEventRuns() = tileScreenTest {
-        show(row(selected = "day"))
-        val read = valuesReadBy("week")
-        tapSegment("week")
+        given { show(row(selected = "day")) }
 
-        assertEquals<List<Any?>>(listOf("week"), read)
+        val read = given { valuesReadBy("week") }
+
+        whenever { tapSegment("week") }
+
+        then { assertEquals<List<Any?>>(listOf("week"), read) }
     }
 
     @Test
     fun withoutASelectionItExposesNothing() = tileScreenTest {
-        show(row())
-        val read = valuesReadBy("read")
-        run(listener("read", EventTriggers.onClick()))
+        given { show(row()) }
 
-        assertEquals(listOf(null), read)
+        val read = given { valuesReadBy("read") }
+
+        whenever { run(listener("read", EventTriggers.onClick())) }
+
+        then { assertEquals(listOf(null), read) }
     }
 
     @Test
     fun updateTilesReplacesTheSelection() = tileScreenTest {
-        show(row(selected = "day"))
-        update("selectedItemId" to "week")
+        given { show(row(selected = "day")) }
 
-        assertEquals(listOf("week"), selection())
+        whenever { update("selectedItemId" to "week") }
+
+        then { assertEquals(listOf("week"), selection()) }
     }
 
     @Test
-    fun eachSegmentHasTheShapeOfItsPosition() = segments { eachSegmentHasTheShapeOfItsPosition() }
+    fun eachSegmentHasTheShapeOfItsPosition() = tileScreenTest { with(segments) { eachSegmentHasTheShapeOfItsPosition() } }
 
     @Test
-    fun theSpaceIsTheOverlapOfTheBorders() = segments { theSpaceIsTheOverlapOfTheBorders() }
+    fun theSpaceIsTheOverlapOfTheBorders() = tileScreenTest { with(segments) { theSpaceIsTheOverlapOfTheBorders() } }
 
     @Test
-    fun eachStateHasItsOwnColors() = segments { eachStateHasItsOwnColors() }
+    fun eachStateHasItsOwnColors() = tileScreenTest { with(segments) { eachStateHasItsOwnColors() } }
 
     @Test
-    fun theBorderAndThePaddingReplaceTheDefaults() = segments { theBorderAndThePaddingReplaceTheDefaults() }
+    fun theBorderAndThePaddingReplaceTheDefaults() = tileScreenTest { with(segments) { theBorderAndThePaddingReplaceTheDefaults() } }
 
     @Test
-    fun theIconGivesWayToACheckMarkWhileSelected() = segments { theIconGivesWayToACheckMarkWhileSelected() }
+    fun theIconGivesWayToACheckMarkWhileSelected() = tileScreenTest { with(segments) { theIconGivesWayToACheckMarkWhileSelected() } }
 
     @Test
-    fun aDisabledSegmentFiresNothing() = segments { aDisabledSegmentFiresNothing() }
+    fun aDisabledSegmentFiresNothing() = tileScreenTest { with(segments) { aDisabledSegmentFiresNothing() } }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { row(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { row(visibility = it) }
+    }
 }

@@ -60,9 +60,11 @@ import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import dev.catbit.mosaic.client.test.support.wrapStyle
+import dev.catbit.mosaic.test.testCase
 
 class SlotTileHoldersUpdateTest {
 
@@ -116,7 +118,9 @@ class SlotTileHoldersUpdateTest {
         val slot: String,
         val build: (slotTile: BadgeTileSchema) -> TileSchema,
         val read: (TileSchema) -> TileSchema?
-    )
+    ) {
+        override fun toString() = "$host.$slot"
+    }
 
     private val common = Triple(wrapStyle, null, TileSchema.Visibility.VISIBLE)
 
@@ -266,27 +270,32 @@ class SlotTileHoldersUpdateTest {
     }
 
     @Test
-    fun anUpdateOnASlotTileReachesTheSchemaReadFromItsHost() {
-        val failures = cases.mapNotNull { case ->
-            runCatching {
-                val host = holderOf(case.build(badge("slot")))
-                assertFalse(host.isDirty(), "fresh holder should be clean")
-                val slot = assertNotNull(host.getTileHolder("slot"), "slot not found by id")
+    fun anUpdateOnASlotTileReachesTheSchemaReadFromItsHost() = testCase {
+        forEachCase(cases) { hosted ->
+            val host = given { holderOf(hosted.build(badge("slot"))) }
+
+            val slot = given { assertNotNull(host.getTileHolder("slot")) }
+
+            given { assertFalse(host.isDirty(), "a fresh holder is clean") }
+
+            whenever {
                 with(slot) {
                     updateScope.update(mapOf("content" to "updated"))
                     markAsDirty()
                 }
-                assertTrue(host.isDirty(), "host not dirty")
-                val read = assertNotNull(case.read(host.get()), "slot missing in schema read back")
-                assertEquals("updated", (read as BadgeTileSchema).content, "stale content")
-            }.exceptionOrNull()?.let { "${case.host}.${case.slot}: ${it.message ?: it::class.simpleName}" }
-        }
+            }
 
-        assertTrue(failures.isEmpty(), "Slots whose update did not reach the host:\n" + failures.joinToString("\n"))
+            then {
+                assertTrue(host.isDirty())
+                assertEquals("updated", assertIs<BadgeTileSchema>(hosted.read(host.get())).content)
+            }
+        }
     }
 
     @Test
-    fun everySlotHostIsCovered() {
-        assertEquals(builders.size - 1, cases.map { it.host }.toSet().size)
+    fun everySlotHostIsCovered() = testCase {
+        val result = whenever { cases.map { it.host }.toSet().size }
+
+        then { assertEquals(builders.size - 1, result) }
     }
 }

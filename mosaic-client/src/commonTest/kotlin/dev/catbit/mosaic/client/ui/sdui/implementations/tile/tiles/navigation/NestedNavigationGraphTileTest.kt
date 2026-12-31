@@ -11,6 +11,7 @@ import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.checkbox
 import dev.catbit.mosaic.client.test.support.column
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.sameAs
 import dev.catbit.mosaic.client.test.support.tileScreenTest
@@ -67,46 +68,83 @@ class NestedNavigationGraphTileTest : PlatformUiTest() {
     private fun TileScreen.shown() = listOf("a", "b").filter { onAllNodesWithTag("on_$it", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
-    fun itStartsAtItsStartEntryAndTellsEachEntryItShows() = tileScreenTest {
-        show(graph(events = listOf(listener("a", EventTriggers.onNavigationEntrySet("a")), listener("b", EventTriggers.onNavigationEntrySet("b")))))
-        assertEquals(listOf("a"), shown())
-        assertEquals<List<Pair<String, Any?>>>(listOf("a" to null), harness.received)
+    fun itStartsAtItsStartEntryAndTellsIt() = tileScreenTest {
+        whenever {
+            show(graph(events = listOf(listener("a", EventTriggers.onNavigationEntrySet("a")), listener("b", EventTriggers.onNavigationEntrySet("b")))))
+        }
 
-        goTo("b")
-        assertEquals(listOf("b"), shown())
-        assertEquals(listOf("a", "b"), harness.ran)
+        then {
+            assertEquals(listOf("a"), shown())
+            assertEquals<List<Pair<String, Any?>>>(listOf("a" to null), harness.received)
+        }
+    }
 
-        goBack()
-        assertEquals(listOf("a"), shown())
-        assertEquals(listOf("a", "b", "a"), harness.ran)
+    @Test
+    fun itTellsTheEntryItGoesTo() = tileScreenTest {
+        given {
+            show(graph(events = listOf(listener("a", EventTriggers.onNavigationEntrySet("a")), listener("b", EventTriggers.onNavigationEntrySet("b")))))
+        }
+
+        whenever { goTo("b") }
+
+        then {
+            assertEquals(listOf("b"), shown())
+            assertEquals(listOf("a", "b"), harness.ran)
+        }
+    }
+
+    @Test
+    fun itTellsTheEntryItGoesBackTo() = tileScreenTest {
+        given {
+            show(graph(events = listOf(listener("a", EventTriggers.onNavigationEntrySet("a")), listener("b", EventTriggers.onNavigationEntrySet("b")))))
+            goTo("b")
+        }
+
+        whenever { goBack() }
+
+        then {
+            assertEquals(listOf("a"), shown())
+            assertEquals(listOf("a", "b", "a"), harness.ran)
+        }
     }
 
     @Test
     fun anEntryKeepsItsStateWhileAnotherIsOverIt() = tileScreenTest {
-        show(graph())
-        node("on_a").performClick()
-        goTo("b")
-        goBack()
+        given { show(graph()) }
 
-        node("on_a").assertIsOn()
+        whenever {
+            node("on_a").performClick()
+            goTo("b")
+            goBack()
+        }
+
+        then { node("on_a").assertIsOn() }
     }
 
     @Test
     fun itsNavigatorAndEntriesExistOnlyWhileItIsOnScreen() = tileScreenTest {
-        show(column("root", graph()))
-        val extras = harness.screen.koin.get<ScreenExtrasHolder>().forNavigator("inner")
-        assertNotNull(navigators()["inner"])
-        assertNotNull(extras.getExtraOrNull("a"))
+        given { show(column("root", graph())) }
 
-        update("visibility" to "GONE")
+        val extras = given { harness.screen.koin.get<ScreenExtrasHolder>().forNavigator("inner") }
 
-        assertNull(navigators()["inner"])
-        assertNull(extras.getExtraOrNull("a"))
-        assertNull(extras.getExtraOrNull("b"))
+        given {
+            assertNotNull(navigators()["inner"])
+            assertNotNull(extras.getExtraOrNull("a"))
+        }
+
+        whenever { update("visibility" to "GONE") }
+
+        then {
+            assertNull(navigators()["inner"])
+            assertNull(extras.getExtraOrNull("a"))
+            assertNull(extras.getExtraOrNull("b"))
+        }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { graph().copy(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { graph().copy(visibility = it) }
+    }
 
     private fun fade(millis: Int) = AnimationSpecSchema.Tween(durationMillis = millis, easing = EasingType.LINEAR).let {
         ContentTransitionSchema(persistentListOf(EnterTransitionSchema.FadeIn(it)), persistentListOf(ExitTransitionSchema.FadeOut(it)))
@@ -130,30 +168,50 @@ class NestedNavigationGraphTileTest : PlatformUiTest() {
 
     @Test
     fun anEntryUsesItsOwnTransitionThenTheOneOfTheGraphThenNone() = tileScreenTest {
-        val short = fade(300)
-        val long = fade(1500)
-        suspend fun forward(own: ContentTransitionSchema?, default: ContentTransitionSchema?): List<Boolean> = listOf(150L, 900L).map { at ->
+        suspend fun TileScreen.forward(own: ContentTransitionSchema?, default: ContentTransitionSchema?): List<Boolean> = listOf(150L, 900L).map { at ->
             show(graph(listOf(entry("a"), entry("b", transition = own))).copy(defaultTransition = default))
             leaving("a", at) { navigators()["inner"]!!.navigate("b") }
         }
-        suspend fun back(own: ContentTransitionSchema?, default: ContentTransitionSchema?): List<Boolean> = listOf(150L, 900L).map { at ->
+
+        suspend fun TileScreen.back(own: ContentTransitionSchema?, default: ContentTransitionSchema?): List<Boolean> = listOf(150L, 900L).map { at ->
             show(graph(listOf(entry("a"), entry("b", popTransition = own))).copy(defaultPopTransition = default))
             goTo("b")
             leaving("b", at) { navigators()["inner"]!!.goBack() }
         }
 
-        listOf<suspend (ContentTransitionSchema?, ContentTransitionSchema?) -> List<Boolean>>(::forward, ::back).forEach { look ->
-            assertEquals(listOf(false, false), look(null, null))
-            assertEquals(listOf(true, false), look(null, short))
-            assertEquals(listOf(true, true), look(null, long))
-            assertEquals(listOf(true, false), look(short, long))
-            assertEquals(listOf(true, true), look(long, short))
+        val short = given { fade(300) }
+
+        val long = given { fade(1500) }
+
+        forEachCase(mapOf<String, suspend TileScreen.(ContentTransitionSchema?, ContentTransitionSchema?) -> List<Boolean>>("forward" to TileScreen::forward, "back" to TileScreen::back)) { (way, look) ->
+            val results = whenever {
+                mapOf(
+                    "$way, no transition" to look(null, null),
+                    "$way, a short default" to look(null, short),
+                    "$way, a long default" to look(null, long),
+                    "$way, a short one of its own" to look(short, long),
+                    "$way, a long one of its own" to look(long, short)
+                )
+            }
+
+            then {
+                assertEquals(
+                    mapOf(
+                        "$way, no transition" to listOf(false, false),
+                        "$way, a short default" to listOf(true, false),
+                        "$way, a long default" to listOf(true, true),
+                        "$way, a short one of its own" to listOf(true, false),
+                        "$way, a long one of its own" to listOf(true, true)
+                    ),
+                    results
+                )
+            }
         }
     }
 
     @Test
     fun theBackGestureUsesThePredictiveTransitionAsFarAsItIsDragged() = tileScreenTest {
-        suspend fun fadesB(own: ContentTransitionSchema?, default: ContentTransitionSchema?): Boolean {
+        suspend fun TileScreen.fadesB(own: ContentTransitionSchema?, default: ContentTransitionSchema?): Pair<Boolean, Set<String>> {
             show(graph(listOf(entry("a"), entry("b").copy(predictivePopTransition = own))).copy(defaultPredictivePopTransition = default))
             goTo("b")
             val settled = pixels()
@@ -169,30 +227,38 @@ class NestedNavigationGraphTileTest : PlatformUiTest() {
             releaseBack()
             mainClock.autoAdvance = true
             waitForIdle()
-            assertEquals(listOf("a"), shown())
-            return faded
+            return faded to shown().toSet()
         }
 
-        assertEquals(false, fadesB(null, null))
-        assertEquals(true, fadesB(null, fade(1000)))
-        assertEquals(true, fadesB(fade(1000), null))
+        val results = whenever { listOf(fadesB(null, null), fadesB(null, fade(1000)), fadesB(fade(1000), null)) }
+
+        then { assertEquals(listOf(false, true, true).map { it to setOf("a") }, results) }
     }
 
     @Test
     fun theEventsOfAnEntryRunOnItsScreenAndItsFailureTilesShowWhenItFails() = tileScreenTest {
-        val fails = ChangeScreenStateEventSchema("fail", EventTriggers.onDisplay(), null, ChangeScreenStateEventSchema.State.Failure)
-        show(graph(listOf(entry("a", initialEvents = listOf(fails)), entry("b"))))
+        val fails = given { ChangeScreenStateEventSchema("fail", EventTriggers.onDisplay(), null, ChangeScreenStateEventSchema.State.Failure) }
 
-        node("failed_a").assertExists()
-        assertEquals(emptyList(), shown())
-        goTo("b")
-        assertEquals(listOf("b"), shown())
+        given {
+            show(graph(listOf(entry("a", initialEvents = listOf(fails)), entry("b"))))
+            node("failed_a").assertExists()
+            assertEquals(emptyList(), shown())
+        }
+
+        whenever { goTo("b") }
+
+        then { assertEquals(listOf("b"), shown()) }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsShown() = tileScreenTest {
-        show(decodeTile("""{"type":"NestedNavigationGraph",$REQUIRED,"navigatorId":"inner","startEntryId":"a","entries":[{"screenId":"a","initialTiles":[],"initialEvents":[],"failureTiles":[],"failureEvents":[]}]}"""))
-        node().assertExists()
-        assertEquals("a", navigators().topScreenId("inner"))
+        whenever {
+            show(decodeTile("""{"type":"NestedNavigationGraph",$REQUIRED,"navigatorId":"inner","startEntryId":"a","entries":[{"screenId":"a","initialTiles":[],"initialEvents":[],"failureTiles":[],"failureEvents":[]}]}"""))
+        }
+
+        then {
+            node().assertExists()
+            assertEquals("a", navigators().topScreenId("inner"))
+        }
     }
 }

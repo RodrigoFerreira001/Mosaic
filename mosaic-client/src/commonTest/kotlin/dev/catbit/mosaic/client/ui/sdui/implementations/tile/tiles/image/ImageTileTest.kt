@@ -11,9 +11,10 @@ import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.at
-import dev.catbit.mosaic.client.test.support.blueColor
 import dev.catbit.mosaic.client.test.support.boundsOf
+import dev.catbit.mosaic.client.test.support.firesOnlyTheGesturesItDeclares
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.sameAs
 import dev.catbit.mosaic.client.test.support.tileScreenTest
@@ -27,6 +28,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ColorFilterSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.ImageTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.ImageTileSchema.ContentScale
+import dev.catbit.mosaic.test.TestCase
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.math.abs
 import kotlin.test.Test
@@ -74,8 +76,8 @@ class ImageTileTest : PlatformUiTest() {
         colorFilter = colorFilter
     )
 
-    private fun imageTest(density: Float = SMALL, block: suspend TileScreen.() -> Unit) = tileScreenTest(density) {
-        drawables = mapOf("logo" to Res.drawable.ic_mosaic_logo)
+    private fun imageTest(density: Float = SMALL, block: suspend TestCase<TileScreen>.() -> Unit) = tileScreenTest(density) {
+        given { drawables = mapOf("logo" to Res.drawable.ic_mosaic_logo) }
         block()
     }
 
@@ -91,61 +93,89 @@ class ImageTileTest : PlatformUiTest() {
 
     @Test
     fun withoutASizeItTakesTheSizeOfTheDrawable() = imageTest {
-        show(image(style = wrapStyle))
-        val size = node().fetchSemanticsNode().size
+        val size = whenever {
+            show(image(style = wrapStyle))
+            node().fetchSemanticsNode().size
+        }
 
-        assertNear(listOf(45, 56), listOf(size.width, size.height), "the logo is 447 x 563 dp")
+        then { assertNear(listOf(45, 56), listOf(size.width, size.height), "the logo is 447 x 563 dp") }
     }
+
+    private suspend fun TileScreen.covers(scale: ContentScale, width: Int, height: Int) =
+        looks(image(width, height, scale, colorFilter = covered)).boundsOf(redColor)
 
     @Test
     fun eachContentScaleCoversItsOwnPartOfTheTile() = imageTest {
-        suspend fun covers(scale: ContentScale, width: Int, height: Int) =
-            looks(image(width, height, scale, colorFilter = covered)).boundsOf(redColor)
+        val tall = given { listOf(0, 0, 39, 99) }
 
-        val tall = listOf(0, 0, 39, 99)
-        val tallFitted = listOf(0, 25, 39, 74)
-        val wide = listOf(0, 0, 99, 39)
-        val wideFitted = listOf(34, 0, 65, 39)
-        val expected = mapOf(
-            ContentScale.FIT to (tallFitted to wideFitted),
-            ContentScale.CROP to (tall to wide),
-            ContentScale.FILL_BOUNDS to (tall to wide),
-            ContentScale.FILL_WIDTH to (tallFitted to wide),
-            ContentScale.FILL_HEIGHT to (tall to wideFitted),
-            ContentScale.INSIDE to (tallFitted to wideFitted)
-        )
+        val tallFitted = given { listOf(0, 25, 39, 74) }
 
-        ContentScale.entries.forEach { scale ->
-            val (inTall, inWide) = expected.getValue(scale)
-            assertNear(inTall, covers(scale, 400, 1000), "$scale in a tall tile")
-            assertNear(inWide, covers(scale, 1000, 400), "$scale in a wide tile")
+        val wide = given { listOf(0, 0, 99, 39) }
+
+        val wideFitted = given { listOf(34, 0, 65, 39) }
+
+        val expected = given {
+            mapOf(
+                ContentScale.FIT to (tallFitted to wideFitted),
+                ContentScale.CROP to (tall to wide),
+                ContentScale.FILL_BOUNDS to (tall to wide),
+                ContentScale.FILL_WIDTH to (tallFitted to wide),
+                ContentScale.FILL_HEIGHT to (tall to wideFitted),
+                ContentScale.INSIDE to (tallFitted to wideFitted)
+            )
         }
-        assertNear(listOf(12, 0, 86, 93), covers(ContentScale.FIT, 1000, 940), "FIT enlarges")
-        assertNear(listOf(27, 19, 71, 74), covers(ContentScale.INSIDE, 1000, 940), "INSIDE does not enlarge")
-        assertFalse(
-            looks(image(1000, 400, ContentScale.CROP)).sameAs(looks(image(1000, 400, ContentScale.FILL_BOUNDS))),
-            "CROP keeps the proportions and FILL_BOUNDS does not"
-        )
+
+        forEachCase(expected) { (scale, bounds) ->
+            val (inTall, inWide) = whenever { covers(scale, 400, 1000) to covers(scale, 1000, 400) }
+
+            then {
+                assertNear(bounds.first, inTall, "$scale in a tall tile")
+                assertNear(bounds.second, inWide, "$scale in a wide tile")
+            }
+        }
+
+        then { assertEquals(ContentScale.entries.toSet(), expected.keys) }
+    }
+
+    @Test
+    fun onlyFitEnlargesASmallImage() = imageTest {
+        val (fit, inside) = whenever { listOf(ContentScale.FIT, ContentScale.INSIDE).map { covers(it, 1000, 940) } }
+
+        then {
+            assertNear(listOf(12, 0, 86, 93), fit, "FIT enlarges")
+            assertNear(listOf(27, 19, 71, 74), inside, "INSIDE does not enlarge")
+        }
+    }
+
+    @Test
+    fun cropKeepsTheProportionsAndFillBoundsDoesNot() = imageTest {
+        val (crop, fillBounds) = whenever { listOf(ContentScale.CROP, ContentScale.FILL_BOUNDS).map { looks(image(1000, 400, it)) } }
+
+        then { assertFalse(crop.sameAs(fillBounds)) }
     }
 
     @Test
     fun eachAlignmentPlacesTheImageInTheSpaceItLeaves() = imageTest {
-        val placed = mapOf(
-            AlignmentSchema.TwoDimensional.TopStart to (0 to 0),
-            AlignmentSchema.TwoDimensional.TopCenter to (18 to 0),
-            AlignmentSchema.TwoDimensional.TopEnd to (35 to 0),
-            AlignmentSchema.TwoDimensional.CenterStart to (0 to 12),
-            AlignmentSchema.TwoDimensional.Center to (18 to 12),
-            AlignmentSchema.TwoDimensional.CenterEnd to (35 to 12),
-            AlignmentSchema.TwoDimensional.BottomStart to (0 to 24),
-            AlignmentSchema.TwoDimensional.BottomCenter to (18 to 24),
-            AlignmentSchema.TwoDimensional.BottomEnd to (35 to 24)
-        )
+        val placed = given {
+            mapOf(
+                AlignmentSchema.TwoDimensional.TopStart to (0 to 0),
+                AlignmentSchema.TwoDimensional.TopCenter to (18 to 0),
+                AlignmentSchema.TwoDimensional.TopEnd to (35 to 0),
+                AlignmentSchema.TwoDimensional.CenterStart to (0 to 12),
+                AlignmentSchema.TwoDimensional.Center to (18 to 12),
+                AlignmentSchema.TwoDimensional.CenterEnd to (35 to 12),
+                AlignmentSchema.TwoDimensional.BottomStart to (0 to 24),
+                AlignmentSchema.TwoDimensional.BottomCenter to (18 to 24),
+                AlignmentSchema.TwoDimensional.BottomEnd to (35 to 24)
+            )
+        }
 
-        placed.forEach { (alignment, corner) ->
-            val (left, top) = corner
-            val bounds = looks(image(800, 800, ContentScale.INSIDE, alignment, colorFilter = covered)).boundsOf(redColor)
-            assertNear(listOf(left, top, left + 44, top + 55), bounds, "$alignment")
+        forEachCase(placed) { (alignment, corner) ->
+            val (left, top) = given { corner }
+
+            val bounds = whenever { looks(image(800, 800, ContentScale.INSIDE, alignment, colorFilter = covered)).boundsOf(redColor) }
+
+            then { assertNear(listOf(left, top, left + 44, top + 55), bounds, "$alignment") }
         }
     }
 
@@ -155,64 +185,94 @@ class ImageTileTest : PlatformUiTest() {
 
     @Test
     fun alphaFadesTheImage() = imageTest(density = 0.2f) {
-        val plain = looks(image())
-        val (x, y) = opaquePixelOf(plain)
-        val background = plain[0, 0]
+        val plain = given { looks(image()) }
 
-        assertEquals(background, looks(image(alpha = 0f))[x, y])
-        assertEquals((background.red + logoBlue.red) / 2, looks(image(alpha = 0.5f))[x, y].red, 0.02f)
+        val (x, y) = given { opaquePixelOf(plain) }
+
+        val (gone, half) = whenever { listOf(0f, 0.5f).map { looks(image(alpha = it))[x, y] } }
+
+        then {
+            val background = plain[0, 0]
+            assertEquals(background, gone)
+            assertEquals((background.red + logoBlue.red) / 2, half.red, 0.02f)
+        }
     }
 
     @Test
     fun aTintPaintsOnlyTheOpaquePixelsAndItsBlendModeChangesHow() = imageTest(density = 0.2f) {
-        val plain = looks(image())
-        val (x, y) = opaquePixelOf(plain)
-        val tinted = looks(image(colorFilter = ColorFilterSchema.Tint(red)))
-        val multiplied = looks(image(colorFilter = ColorFilterSchema.Tint(blue, BlendModeSchema.MULTIPLY)))
+        val plain = given { looks(image()) }
+        val (x, y) = given { opaquePixelOf(plain) }
+        val tinted = given { looks(image(colorFilter = ColorFilterSchema.Tint(red))) }
 
-        assertEquals(redColor, tinted.at(x, y))
-        assertEquals(plain[0, 0], tinted[0, 0])
-        assertFalse(tinted.has(logoBlue))
-        assertEquals(Color(0f, 0f, logoBlue.blue), multiplied.at(x, y))
-        assertEquals(logoBlue, looks(image(colorFilter = ColorFilterSchema.Tint(white, BlendModeSchema.MULTIPLY))).at(x, y))
+        val multiplied = whenever { looks(image(colorFilter = ColorFilterSchema.Tint(blue, BlendModeSchema.MULTIPLY))) }
+
+        then {
+            assertEquals(redColor, tinted.at(x, y))
+            assertEquals(plain[0, 0], tinted[0, 0])
+            assertFalse(tinted.has(logoBlue))
+            assertEquals(Color(0f, 0f, logoBlue.blue), multiplied.at(x, y))
+            assertEquals(logoBlue, looks(image(colorFilter = ColorFilterSchema.Tint(white, BlendModeSchema.MULTIPLY))).at(x, y))
+        }
     }
 
     @Test
     fun aColorMatrixAndALightingFilterRecolorTheImage() = imageTest(density = 0.2f) {
-        val swapRedAndBlue = listOf(
-            0f, 0f, 1f, 0f, 0f,
-            0f, 1f, 0f, 0f, 0f,
-            1f, 0f, 0f, 0f, 0f,
-            0f, 0f, 0f, 1f, 0f
-        )
-        val swapped = looks(image(colorFilter = ColorFilterSchema.ColorMatrix(swapRedAndBlue)))
-        val lit = looks(image(colorFilter = ColorFilterSchema.Lighting(multiply = black, add = red)))
+        val swapRedAndBlue = given {
+            listOf(
+                0f, 0f, 1f, 0f, 0f,
+                0f, 1f, 0f, 0f, 0f,
+                1f, 0f, 0f, 0f, 0f,
+                0f, 0f, 0f, 1f, 0f
+            )
+        }
 
-        assertTrue(swapped.has(Color(0xFFA46C2B)))
-        assertFalse(swapped.has(logoBlue))
-        assertTrue(lit.has(redColor))
-        assertFalse(lit.has(logoBlue))
+        val swapped = given { looks(image(colorFilter = ColorFilterSchema.ColorMatrix(swapRedAndBlue))) }
+
+        val lit = whenever { looks(image(colorFilter = ColorFilterSchema.Lighting(multiply = black, add = red))) }
+
+        then {
+            assertTrue(swapped.has(Color(0xFFA46C2B)))
+            assertFalse(swapped.has(logoBlue))
+            assertTrue(lit.has(redColor))
+            assertFalse(lit.has(logoBlue))
+        }
     }
 
     @Test
     fun aNameTheClientDoesNotHaveRendersNothing() = imageTest {
-        show(image())
-        node().assertExists()
+        given {
+            show(image())
+            node().assertExists()
+        }
 
-        update("resourceName" to "missing")
-        node().assertDoesNotExist()
+        whenever { update("resourceName" to "missing") }
 
-        update("resourceName" to "logo")
-        node().assertExists()
+        then { node().assertDoesNotExist() }
+    }
+
+    @Test
+    fun aKnownNameAfterAnUnknownOneIsDrawn() = imageTest {
+        given {
+            show(image())
+            node().assertExists()
+            update("resourceName" to "missing")
+        }
+
+        whenever { update("resourceName" to "logo") }
+
+        then { node().assertExists() }
     }
 
     @Test
     fun itIsReadByItsDescription() = imageTest {
-        show(image(contentDescription = "Company logo"))
-        node().assertContentDescriptionEquals("Company logo")
+        given {
+            show(image(contentDescription = "Company logo"))
+            node().assertContentDescriptionEquals("Company logo")
+        }
 
-        show(image())
-        assertFalse(SemanticsProperties.ContentDescription in node().fetchSemanticsNode().config)
+        whenever { show(image()) }
+
+        then { assertFalse(SemanticsProperties.ContentDescription in node().fetchSemanticsNode().config) }
     }
 
     @Test

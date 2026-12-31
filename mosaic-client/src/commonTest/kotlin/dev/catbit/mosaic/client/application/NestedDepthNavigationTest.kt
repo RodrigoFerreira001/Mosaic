@@ -2,7 +2,6 @@ package dev.catbit.mosaic.client.application
 
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationRouteRegistry
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigatorsHolder
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.browser.NavigationFragmentCodec
@@ -25,6 +24,7 @@ import dev.catbit.mosaic.client.test.support.Recreation
 import dev.catbit.mosaic.client.test.support.mosaicContent
 import dev.catbit.mosaic.client.test.support.recreate
 import dev.catbit.mosaic.client.test.support.awaitText
+import dev.catbit.mosaic.client.test.support.composeTestCase
 
 @OptIn(ExperimentalTestApi::class)
 class NestedDepthNavigationTest : PlatformUiTest() {
@@ -105,70 +105,131 @@ class NestedDepthNavigationTest : PlatformUiTest() {
     )
 
     @Test
-    fun `a deep link reaches the third nested graph`() = runComposeUiTest {
-        mosaicContent(Recreation(false), graph, holder, MosaicNavigationConfig(initialDeepLink = "deep"))
-        awaitText("L3_F")
-        waitUntil(timeoutMillis = 15_000) { holder["l3"] != null }
-        val snapshot = holder.snapshot()
-        assertEquals(listOf("home"), snapshot.root.map { it.screenId })
-        assertEquals(listOf("b"), snapshot.nested.getValue("l1").map { it.screenId })
-        assertEquals(listOf("d"), snapshot.nested.getValue("l2").map { it.screenId })
-        assertEquals(listOf("f"), snapshot.nested.getValue("l3").map { it.screenId })
+    fun `a deep link reaches the third nested graph`() = composeTestCase {
+        given {
+            mosaicContent(Recreation(false), graph, holder, MosaicNavigationConfig(initialDeepLink = "deep"))
+            awaitText("L3_F")
+            waitUntil(timeoutMillis = 15_000) { holder["l3"] != null }
+        }
+
+        val snapshot = whenever { holder.snapshot() }
+
+        then {
+            assertEquals(listOf("home"), snapshot.root.map { it.screenId })
+            assertEquals(listOf("b"), snapshot.nested.getValue("l1").map { it.screenId })
+            assertEquals(listOf("d"), snapshot.nested.getValue("l2").map { it.screenId })
+            assertEquals(listOf("f"), snapshot.nested.getValue("l3").map { it.screenId })
+        }
     }
 
     @Test
-    fun `three nested stacks survive process death`() = runComposeUiTest {
-        val recreation = Recreation(processDeath = true)
-        mosaicContent(recreation, graph, holder, MosaicNavigationConfig(initialDeepLink = "deep"))
-        awaitText("L3_F")
-        waitUntil(timeoutMillis = 15_000) { holder["l3"] != null }
-        runOnIdle { holder["l3"]!!.navigate("e", mapOf("source" to "test")) }
-        awaitText("L3_E")
-        val before = holder.snapshot()
+    fun `three nested stacks survive process death`() = composeTestCase {
+        val recreation = given { Recreation(processDeath = true) }
 
-        recreate(recreation)
-        awaitText("L3_E")
-        waitUntil(timeoutMillis = 15_000) { holder["l3"] != null }
+        given {
+            mosaicContent(recreation, graph, holder, MosaicNavigationConfig(initialDeepLink = "deep"))
+            awaitText("L3_F")
+            waitUntil(timeoutMillis = 15_000) { holder["l3"] != null }
+            runOnIdle { holder["l3"]!!.navigate("e", mapOf("source" to "test")) }
+            awaitText("L3_E")
+        }
 
-        assertEquals(before.nested, holder.snapshot().nested)
-        assertEquals(before.root, holder.snapshot().root)
+        val before = given { holder.snapshot() }
+
+        whenever {
+            recreate(recreation)
+            awaitText("L3_E")
+            waitUntil(timeoutMillis = 15_000) { holder["l3"] != null }
+        }
+
+        then {
+            assertEquals(before.nested, holder.snapshot().nested)
+            assertEquals(before.root, holder.snapshot().root)
+        }
     }
 
     @Test
-    fun `the address of a three level location round-trips through the fragment`() = runComposeUiTest {
-        mosaicContent(Recreation(false), graph, holder, MosaicNavigationConfig(initialDeepLink = "deep"))
-        awaitText("L3_F")
-        waitUntil(timeoutMillis = 15_000) { holder["l3"] != null }
-        val codec = NavigationFragmentCodec(DeepLinkResolver(graph), graph.entries.flatMap { it.deepLinks })
+    fun `the address of a three level location round-trips through the fragment`() = composeTestCase {
+        given {
+            mosaicContent(Recreation(false), graph, holder, MosaicNavigationConfig(initialDeepLink = "deep"))
+            awaitText("L3_F")
+            waitUntil(timeoutMillis = 15_000) { holder["l3"] != null }
+        }
 
-        val onLink = holder.snapshot()
-        assertEquals("deep", codec.encode(onLink))
+        val codec = given { NavigationFragmentCodec(DeepLinkResolver(graph), graph.entries.flatMap { it.deepLinks }) }
+        val onLink = given { holder.snapshot() }
 
-        runOnIdle { holder["l3"]!!.navigate("e") }
-        awaitText("L3_E")
-        val elsewhere = holder.snapshot()
-        val fragment = codec.encode(elsewhere)
-        assertTrue(fragment.startsWith("~/"))
-        assertEquals(elsewhere, codec.decode(fragment))
+        given {
+            assertEquals("deep", codec.encode(onLink))
+            runOnIdle { holder["l3"]!!.navigate("e") }
+            awaitText("L3_E")
+        }
+
+        val elsewhere = whenever { holder.snapshot() }
+
+        then {
+            val fragment = codec.encode(elsewhere)
+            assertTrue(fragment.startsWith("~/"))
+            assertEquals(elsewhere, codec.decode(fragment))
+        }
     }
 
     @Test
-    fun `complex arguments survive a fragment and a process death and a restart from the store`() = runComposeUiTest {
-        val recreation = Recreation(processDeath = true)
-        mosaicContent(recreation, graph, holder, MosaicNavigationConfig())
-        awaitText("L1_A")
-        waitUntil(timeoutMillis = 15_000) { holder["root"] != null }
-        runOnIdle { holder["root"]!!.navigate("detail", complexArguments) }
-        awaitText("DETAIL")
-        val arguments = holder.snapshot().root.last().arguments
-        assertEquals(complexArguments, arguments)
+    fun `complex arguments reach the screen`() = composeTestCase {
+        val recreation = given { Recreation(processDeath = true) }
 
-        val codec = NavigationFragmentCodec(DeepLinkResolver(graph), graph.entries.flatMap { it.deepLinks })
-        assertEquals(arguments, codec.decode(codec.encode(holder.snapshot()))!!.root.last().arguments)
+        given {
+            mosaicContent(recreation, graph, holder, MosaicNavigationConfig())
+            awaitText("L1_A")
+            waitUntil(timeoutMillis = 15_000) { holder["root"] != null }
+            runOnIdle { holder["root"]!!.navigate("detail", complexArguments) }
+            awaitText("DETAIL")
+        }
 
-        recreate(recreation)
-        awaitText("DETAIL")
-        waitUntil(timeoutMillis = 15_000) { holder.snapshot().root.size == 2 }
-        assertEquals(complexArguments, holder.snapshot().root.last().arguments)
+        val arguments = whenever { holder.snapshot().root.last().arguments }
+
+        then { assertEquals(complexArguments, arguments) }
+    }
+
+    @Test
+    fun `complex arguments survive a fragment`() = composeTestCase {
+        val recreation = given { Recreation(processDeath = true) }
+
+        given {
+            mosaicContent(recreation, graph, holder, MosaicNavigationConfig())
+            awaitText("L1_A")
+            waitUntil(timeoutMillis = 15_000) { holder["root"] != null }
+            runOnIdle { holder["root"]!!.navigate("detail", complexArguments) }
+            awaitText("DETAIL")
+        }
+
+        val arguments = given { holder.snapshot().root.last().arguments }
+
+        val codec = given { NavigationFragmentCodec(DeepLinkResolver(graph), graph.entries.flatMap { it.deepLinks }) }
+
+        val decoded = whenever { codec.decode(codec.encode(holder.snapshot()))!! }
+
+        then { assertEquals(arguments, decoded.root.last().arguments) }
+    }
+
+    @Test
+    fun `complex arguments survive a process death and a restart from the store`() = composeTestCase {
+        val recreation = given { Recreation(processDeath = true) }
+
+        given {
+            mosaicContent(recreation, graph, holder, MosaicNavigationConfig())
+            awaitText("L1_A")
+            waitUntil(timeoutMillis = 15_000) { holder["root"] != null }
+            runOnIdle { holder["root"]!!.navigate("detail", complexArguments) }
+            awaitText("DETAIL")
+        }
+
+        whenever {
+            recreate(recreation)
+            awaitText("DETAIL")
+            waitUntil(timeoutMillis = 15_000) { holder.snapshot().root.size == 2 }
+        }
+
+        then { assertEquals(complexArguments, holder.snapshot().root.last().arguments) }
     }
 }

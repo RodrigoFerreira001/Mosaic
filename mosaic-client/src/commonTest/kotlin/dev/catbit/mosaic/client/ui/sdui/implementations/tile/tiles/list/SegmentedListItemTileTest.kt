@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performTouchInput
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.at
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.sameAs
 import dev.catbit.mosaic.client.test.support.themeColor
 import dev.catbit.mosaic.client.test.support.tileScreenTest
@@ -50,13 +51,19 @@ class SegmentedListItemTileTest : PlatformUiTest() {
     private fun checkedOf(tile: TileSchema?) = (tile as SegmentedListItemTileSchema).checked
 
     @Test
-    fun theSlotsAreAroundTheHeadlineAndOneLeftOutTakesNoSpace() = tileScreenTest { theSlotsAreAroundTheHeadline(::row) }
+    fun theSlotsAreAroundTheHeadlineAndOneLeftOutTakesNoSpace() = tileScreenTest {
+        theSlotsAreAroundTheHeadline(::row)
+    }
 
     @Test
-    fun theSlotsAreTilesOfTheirOwn() = tileScreenTest { theSlotsAreTilesOfTheirOwn(::slotsOf, ::row) }
+    fun theSlotsAreTilesOfTheirOwn() = tileScreenTest {
+        theSlotsAreTilesOfTheirOwn(::slotsOf, ::row)
+    }
 
     @Test
-    fun eachStateHasItsDefaultLooks() = tileScreenTest { eachStateHasItsDefaultLooks(::row) }
+    fun eachStateHasItsDefaultLooks() = tileScreenTest {
+        eachStateHasItsDefaultLooks(::row)
+    }
 
     @Test
     fun eachColorPaintsOnlyItsPartInARowThatIsNotSelected() = tileScreenTest { eachRowColorPaintsOnlyItsPart(plainStates, ::row) }
@@ -68,57 +75,81 @@ class SegmentedListItemTileTest : PlatformUiTest() {
     fun eachColorPaintsOnlyItsPartInADisabledRow() = tileScreenTest { eachRowColorPaintsOnlyItsPart(disabledStates, ::row) }
 
     @Test
-    fun eachInteractionAndBeingSelectedHaveTheirOwnShape() = tileScreenTest { eachInteractionHasItsOwnShape(::row) }
+    fun eachInteractionAndBeingSelectedHaveTheirOwnShape() = tileScreenTest {
+        eachInteractionHasItsOwnShape(::row)
+    }
 
     @Test
-    fun theElevationIsItsShadow() = tileScreenTest { theElevationIsItsShadow(::row) }
+    fun theElevationIsItsShadow() = tileScreenTest {
+        theElevationIsItsShadow(::row)
+    }
 
     @Test
-    fun theContentPaddingIsTheSpaceAroundTheSlots() = tileScreenTest { theContentPaddingIsTheSpaceAroundTheSlots(::row) }
+    fun theContentPaddingIsTheSpaceAroundTheSlots() = tileScreenTest {
+        theContentPaddingIsTheSpaceAroundTheSlots(::row)
+    }
 
     @Test
-    fun theSideSlotsAreAlignedAsToldOrByTheHeightOfTheRow() = tileScreenTest { theSideSlotsAreAligned(::row) }
+    fun theSideSlotsAreAlignedAsToldOrByTheHeightOfTheRow() = tileScreenTest {
+        theSideSlotsAreAligned(::row)
+    }
 
     @Test
-    fun itFiresTheGesturesItDeclares() = tileScreenTest { firesItsGesturesInBothForms(::row) }
+    fun itFiresTheGesturesItDeclares() = tileScreenTest {
+        firesItsGesturesInBothForms(::row)
+    }
 
     @Test
-    fun aToggleableRowExposesWhetherItIsChecked() = tileScreenTest { exposesWhetherItIsChecked(::row) }
+    fun aToggleableRowExposesWhetherItIsChecked() = tileScreenTest {
+        exposesWhetherItIsChecked(::row)
+    }
 
     @Test
-    fun aToggleableRowFlipsAndThenTells() = tileScreenTest { flipsAndThenTells(::checkedOf, ::row) }
+    fun aToggleableRowFlipsAndThenTells() = tileScreenTest {
+        flipsAndThenTells(::checkedOf, ::row)
+    }
 
     @Test
-    fun anEventCanRefuseTheCheck() = tileScreenTest { anEventCanRefuseTheCheck(::row) }
+    fun anEventCanRefuseTheCheck() = tileScreenTest {
+        anEventCanRefuseTheCheck(::row)
+    }
 
     @Test
-    fun aDisabledRowIgnoresTheUser() = tileScreenTest { isDisabledInEveryForm(::row) }
+    fun aDisabledRowIgnoresTheUser() = tileScreenTest {
+        isDisabledInEveryForm(::row)
+    }
 
     @Test
-    fun theLongPressHasItsLabel() = tileScreenTest { theLongPressHasItsLabel(::row) }
+    fun theLongPressHasItsLabel() = tileScreenTest {
+        theLongPressHasItsLabel(::row)
+    }
 
     @Test
     fun withoutEventsItOffersATapThatDoesNothing() = tileScreenTest {
-        show(row(Row(events = emptyList())))
+        given { show(row(Row(events = emptyList()))) }
 
-        node().assertHasClickAction().performTouchInput { click() }
-        waitForIdle()
+        whenever {
+            node().assertHasClickAction().performTouchInput { click() }
+            waitForIdle()
+        }
 
-        assertEquals(emptyList(), harness.fired)
+        then { assertEquals(emptyList(), harness.fired) }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsAPlainSegment() = tileScreenTest {
-        val decoded = looks(rowPayload("SegmentedListItem", ""","shapes":{}"""))
-        node().assertHasClickAction()
+        val decoded = whenever { looks(rowPayload("SegmentedListItem", ""","shapes":{}""")) }
 
-        assertTrue(decoded.sameAs(looks(row(Row(events = emptyList(), slots = false, style = wrapStyle)))))
-        assertEquals(themeColor { surface }, decoded.at(decoded.width / 2, 2))
+        then {
+            node().assertHasClickAction()
+            assertTrue(decoded.sameAs(looks(row(Row(events = emptyList(), slots = false, style = wrapStyle)))))
+            assertEquals(themeColor { surface }, decoded.at(decoded.width / 2, 2))
+        }
     }
 
     @Test
     fun itFollowsTheBaseContract() = tileScreenTest {
-        followsTheBaseContract { row(Row(visibility = it)) }
-        followsTheBaseContract { row(Row(events = emptyList(), visibility = it)) }
+        case("interactive") { followsTheBaseContract { row(Row(visibility = it)) } }
+        case("without events") { followsTheBaseContract { row(Row(events = emptyList(), visibility = it)) } }
     }
 }

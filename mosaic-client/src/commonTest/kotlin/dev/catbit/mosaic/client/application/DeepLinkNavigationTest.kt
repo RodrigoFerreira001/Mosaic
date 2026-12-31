@@ -4,7 +4,6 @@ import dev.catbit.mosaic.client.test.PlatformUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigationRouteRegistry
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.NavigatorsHolder
 import dev.catbit.mosaic.core.data.models.graph.GraphModel
@@ -21,6 +20,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import dev.catbit.mosaic.client.test.support.FakeMosaicRepository
+import dev.catbit.mosaic.client.test.support.composeTestCase
 
 @OptIn(ExperimentalTestApi::class)
 class DeepLinkNavigationTest : PlatformUiTest() {
@@ -86,69 +86,90 @@ class DeepLinkNavigationTest : PlatformUiTest() {
     private fun rootIds() = holder.snapshot().root.map { it.screenId }
 
     @Test
-    fun `cold start with a link opens its route with the synthetic stack`() = runComposeUiTest {
-        render(MosaicNavigationConfig(initialDeepLink = "https://example.com/tiles/Button"))
+    fun `cold start with a link opens its route with the synthetic stack`() = composeTestCase {
+        given { render(MosaicNavigationConfig(initialDeepLink = "https://example.com/tiles/Button")) }
 
-        awaitText("TILEDETAILS")
+        whenever { awaitText("TILEDETAILS") }
 
-        assertEquals(listOf("home", "tileDetails"), rootIds())
-        assertEquals("Button", holder.snapshot().root.last().arguments["event"])
+        then {
+            assertEquals(listOf("home", "tileDetails"), rootIds())
+            assertEquals("Button", holder.snapshot().root.last().arguments["event"])
+        }
     }
 
     @Test
-    fun `cold start with an unknown link opens the start entry`() = runComposeUiTest {
-        render(MosaicNavigationConfig(initialDeepLink = "nothing/here"))
+    fun `cold start with an unknown link opens the start entry`() = composeTestCase {
+        given { render(MosaicNavigationConfig(initialDeepLink = "nothing/here")) }
 
-        awaitText("HOME")
+        whenever { awaitText("HOME") }
 
-        assertEquals(listOf("home"), rootIds())
+        then { assertEquals(listOf("home"), rootIds()) }
     }
 
     @Test
-    fun `cold start without a link opens the start entry`() = runComposeUiTest {
-        render()
+    fun `cold start without a link opens the start entry`() = composeTestCase {
+        given { render() }
 
-        awaitText("HOME")
+        whenever { awaitText("HOME") }
 
-        assertEquals(listOf("home"), rootIds())
+        then { assertEquals(listOf("home"), rootIds()) }
     }
 
     @Test
-    fun `a link received while running replaces the stack`() = runComposeUiTest {
-        val links = MutableSharedFlow<String>(extraBufferCapacity = 1)
-        render(MosaicNavigationConfig(deepLinks = links))
-        awaitText("HOME")
-        val before = holder.snapshot().root.single().instanceId
+    fun `a link received while running replaces the stack`() = composeTestCase {
+        val links = given { MutableSharedFlow<String>(extraBufferCapacity = 1) }
 
-        runOnIdle { links.tryEmit("about") }
-        awaitText("ABOUT")
+        given {
+            render(MosaicNavigationConfig(deepLinks = links))
+            awaitText("HOME")
+        }
 
-        assertEquals(listOf("about"), rootIds())
-        assertEquals(false, holder.snapshot().root.any { it.instanceId == before })
+        val before = given { holder.snapshot().root.single().instanceId }
+
+        whenever {
+            runOnIdle { links.tryEmit("about") }
+            awaitText("ABOUT")
+        }
+
+        then {
+            assertEquals(listOf("about"), rootIds())
+            assertEquals(false, holder.snapshot().root.any { it.instanceId == before })
+        }
     }
 
     @Test
-    fun `an unknown link received while running changes nothing`() = runComposeUiTest {
-        val links = MutableSharedFlow<String>(extraBufferCapacity = 1)
-        render(MosaicNavigationConfig(deepLinks = links))
-        awaitText("HOME")
-        val before = holder.snapshot().root
+    fun `an unknown link received while running changes nothing`() = composeTestCase {
+        val links = given { MutableSharedFlow<String>(extraBufferCapacity = 1) }
 
-        runOnIdle { links.tryEmit("nothing/here") }
-        waitForIdle()
+        given {
+            render(MosaicNavigationConfig(deepLinks = links))
+            awaitText("HOME")
+        }
 
-        assertEquals(before, holder.snapshot().root)
-        onNodeWithText("HOME").assertExists()
+        val before = given { holder.snapshot().root }
+
+        whenever {
+            runOnIdle { links.tryEmit("nothing/here") }
+            waitForIdle()
+        }
+
+        then {
+            assertEquals(before, holder.snapshot().root)
+            onNodeWithText("HOME").assertExists()
+        }
     }
 
     @Test
-    fun `a link flow value emitted before the graph loads is applied once it is displayed`() = runComposeUiTest {
-        val links = MutableSharedFlow<String>(replay = 1)
-        links.tryEmit("about")
+    fun `a link flow value emitted before the graph loads is applied once it is displayed`() = composeTestCase {
+        val links = given { MutableSharedFlow<String>(replay = 1) }
 
-        render(MosaicNavigationConfig(deepLinks = links))
+        given {
+            links.tryEmit("about")
+            render(MosaicNavigationConfig(deepLinks = links))
+        }
 
-        awaitText("ABOUT")
-        assertEquals(listOf("about"), rootIds())
+        whenever { awaitText("ABOUT") }
+
+        then { assertEquals(listOf("about"), rootIds()) }
     }
 }

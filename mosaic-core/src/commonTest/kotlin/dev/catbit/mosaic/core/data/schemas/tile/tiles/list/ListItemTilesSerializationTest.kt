@@ -84,12 +84,12 @@ class ListItemTilesSerializationTest {
 
     @Test
     fun anUntouchedListItemEncodesNoneOfTheOptionalFields() = testCase {
-        forEachCase(listOf(listItem(), segmented())) { case ->
-            val encoded = whenever { json.encodeToString(tileSerializer, case) }
+        forEachCase(listOf(listItem(), segmented())) { item ->
+            val encoded = whenever { json.encodeToString(tileSerializer, item) }
 
             then {
                 optionalKeys.forEach { key -> assertFalse(encoded.contains("\"$key\""), "$key in $encoded") }
-                assertEquals(case, roundTrip(case), "$case")
+                assertEquals(item, roundTrip(item), "$item")
             }
         }
     }

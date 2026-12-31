@@ -15,7 +15,6 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.DialogAppearanceSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,93 +38,112 @@ class DisplayDialogEventTest : PlatformUiTest() {
 
     @Test
     fun theDialogIsAddedWithItsTilesAndOptionsAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        val appearance = DialogAppearanceSchema(containerColor = ColorSchema.Hex("#FF0000"))
+        val appearance = given { DialogAppearanceSchema(containerColor = ColorSchema.Hex("#FF0000")) }
 
-        harness.run(display(isCancellable = false, usePlatformDefaultWidth = true, appearance = appearance), data = "ignored")
+        whenever { harness.run(display(isCancellable = false, usePlatformDefaultWidth = true, appearance = appearance), data = "ignored") }
 
-        val dialog = assertIs<StackableOverlay.Dialog>(harness.overlay("confirm", OverlayKind.DIALOG))
-        assertEquals(listOf("inside"), dialog.tiles.map { it.id })
-        assertEquals(false, dialog.isCancellable)
-        assertEquals(true, dialog.usePlatformDefaultWidth)
-        assertEquals(appearance, dialog.appearance)
-        assertEquals(false, dialog.isDismissing)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            val dialog = assertIs<StackableOverlay.Dialog>(harness.overlay("confirm", OverlayKind.DIALOG))
+            assertEquals(listOf("inside"), dialog.tiles.map { it.id })
+            assertEquals(false, dialog.isCancellable)
+            assertEquals(true, dialog.usePlatformDefaultWidth)
+            assertEquals(appearance, dialog.appearance)
+            assertEquals(false, dialog.isDismissing)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun theOtherValuesOfTheOptionsAreKept() = eventTest { harness ->
-        harness.run(display(isCancellable = true, usePlatformDefaultWidth = false))
+        whenever { harness.run(display(isCancellable = true, usePlatformDefaultWidth = false)) }
 
-        val dialog = assertIs<StackableOverlay.Dialog>(harness.overlay("confirm", OverlayKind.DIALOG))
-        assertEquals(true, dialog.isCancellable)
-        assertEquals(false, dialog.usePlatformDefaultWidth)
-        assertEquals(null, dialog.appearance)
+        then {
+            val dialog = assertIs<StackableOverlay.Dialog>(harness.overlay("confirm", OverlayKind.DIALOG))
+            assertEquals(true, dialog.isCancellable)
+            assertEquals(false, dialog.usePlatformDefaultWidth)
+            assertEquals(null, dialog.appearance)
+        }
     }
 
     @Test
     fun aSecondDialogUnderTheSameIdFailsAndTheFirstStays() = eventTest { harness ->
-        harness.run(display(tiles = listOf(checkbox("first"))))
-        harness.received.clear()
+        given {
+            harness.run(display(tiles = listOf(checkbox("first"))))
+            harness.received.clear()
+        }
 
-        harness.run(display(tiles = listOf(checkbox("second"))))
+        whenever { harness.run(display(tiles = listOf(checkbox("second")))) }
 
-        assertIs<OverlayAlreadyAddedException>(harness.dataOf("onFailure"))
-        assertEquals(listOf("onFailure"), harness.ran)
-        assertEquals(listOf("first"), harness.overlay("confirm", OverlayKind.DIALOG)?.tiles?.map { it.id })
+        then {
+            assertIs<OverlayAlreadyAddedException>(harness.dataOf("onFailure"))
+            assertEquals(listOf("onFailure"), harness.ran)
+            assertEquals(listOf("first"), harness.overlay("confirm", OverlayKind.DIALOG)?.tiles?.map { it.id })
+        }
     }
 
     @Test
     fun aDialogStillClosingKeepsItsIdTaken() = eventTest { harness ->
-        harness.run(display(), DismissDialogEventSchema("dismiss", EventTriggers.onClick(), null, "confirm"))
-        harness.received.clear()
+        given {
+            harness.run(display(), DismissDialogEventSchema("dismiss", EventTriggers.onClick(), null, "confirm"))
+            harness.received.clear()
+        }
 
-        harness.run(display())
+        whenever { harness.run(display()) }
 
-        assertEquals(listOf("onFailure"), harness.ran)
+        then { assertEquals(listOf("onFailure"), harness.ran) }
     }
 
     @Test
     fun theSameIdIsFreeForTheOtherKinds() = eventTest { harness ->
-        harness.run(
-            display(),
-            OverlayFixtures.bottomSheet("confirm"),
-            OverlayFixtures.modalBottomSheet("confirm")
-        )
+        whenever {
+            harness.run(
+                display(),
+                OverlayFixtures.bottomSheet("confirm"),
+                OverlayFixtures.modalBottomSheet("confirm")
+            )
+        }
 
-        assertNotNull(harness.overlay("confirm", OverlayKind.DIALOG))
-        assertNotNull(harness.overlay("confirm", OverlayKind.BOTTOM_SHEET))
-        assertNotNull(harness.overlay("confirm", OverlayKind.MODAL_BOTTOM_SHEET))
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertNotNull(harness.overlay("confirm", OverlayKind.DIALOG))
+            assertNotNull(harness.overlay("confirm", OverlayKind.BOTTOM_SHEET))
+            assertNotNull(harness.overlay("confirm", OverlayKind.MODAL_BOTTOM_SHEET))
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun onDisplayFiresOnceWhenTheDialogIsShown() = shownScreenTest { harness ->
-        runShown(harness, display())
+        given {
+            runShown(harness, display())
+            onNodeWithTag("inside").assertExists()
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null, "onDisplay" to null), harness.received)
+        }
 
-        onNodeWithTag("inside").assertExists()
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null, "onDisplay" to null), harness.received)
+        whenever { runShown(harness, display(id = "other", tiles = listOf(checkbox("other_inside")))) }
 
-        runShown(harness, display(id = "other", tiles = listOf(checkbox("other_inside"))))
-
-        assertEquals(listOf("onSuccess", "onDisplay", "onSuccess", "onDisplay"), harness.ran)
+        then { assertEquals(listOf("onSuccess", "onDisplay", "onSuccess", "onDisplay"), harness.ran) }
     }
 
     @Test
     fun aFailedDisplayNeverFiresOnDisplay() = shownScreenTest { harness ->
-        runShown(harness, display())
-        harness.received.clear()
+        given {
+            runShown(harness, display())
+            harness.received.clear()
+        }
 
-        runShown(harness, display(eventId = "again"))
+        whenever { runShown(harness, display(eventId = "again")) }
 
-        assertEquals(listOf("onFailure"), harness.ran)
+        then { assertEquals(listOf("onFailure"), harness.ran) }
     }
 
     @Test
     fun aDuplicateInTheSameBatchLeavesTheFirstDialogsOnDisplay() = shownScreenTest { harness ->
-        runShown(harness, display(), display(eventId = "again"))
+        whenever { runShown(harness, display(), display(eventId = "again")) }
 
-        onNodeWithTag("inside").assertExists()
-        assertEquals(listOf("onSuccess", "onFailure", "onDisplay"), harness.ran)
+        then {
+            onNodeWithTag("inside").assertExists()
+            assertEquals(listOf("onSuccess", "onFailure", "onDisplay"), harness.ran)
+        }
     }
 
     private val onDismiss: OnDismissChecks = OnDismissChecks(OverlayKind.DIALOG, "confirm", { eventId: String -> display(eventId = eventId) }, DismissDialogEventSchema("dismiss", EventTriggers.onClick(), null, "confirm"))

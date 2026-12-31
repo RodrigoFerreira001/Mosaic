@@ -16,7 +16,6 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.swipeDown
@@ -31,6 +30,7 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRendererMa
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.app_bars.top_app_bar.TopAppBarTileRenderer
 import dev.catbit.mosaic.client.test.support.at
+import dev.catbit.mosaic.client.test.support.composeTestCase
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.box.BoxTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.column.ColumnTileRenderer
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.lazy_column.LazyColumnTileRenderer
@@ -160,109 +160,152 @@ class TopAppBarScrollBehaviorTest : PlatformUiTest() {
     private fun ComposeUiTest.dragUp() = onNode(listNode).performTouchInput { swipeUp(durationMillis = 200) }
 
     @Test
-    fun aLargeBarWithExitUntilCollapsedCollapsesWhenTheListScrollsUp() = runComposeUiTest {
-        show(screen(bar("bar", blue, TopAppBarTileSchema.TopAppBarStyle.LARGE, TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED, scrolled = blue), list()))
-        val before = snapshot().heightOf(blue)
+    fun aLargeBarWithExitUntilCollapsedCollapsesWhenTheListScrollsUp() = composeTestCase {
+        given {
+            show(screen(bar("bar", blue, TopAppBarTileSchema.TopAppBarStyle.LARGE, TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED, scrolled = blue), list()))
+        }
 
-        dragUp()
-        val after = snapshot().heightOf(blue)
+        val before = given { snapshot().heightOf(blue) }
 
-        assertTrue(after in 1 until before, "collapsed from $before to $after")
-        assertTrue(after >= 56, "keeps its collapsed height: $after")
+        val after = whenever {
+            dragUp()
+            snapshot().heightOf(blue)
+        }
+
+        then {
+            assertTrue(after in 1 until before, "collapsed from $before to $after")
+            assertTrue(after >= 56, "keeps its collapsed height: $after")
+        }
     }
 
     @Test
-    fun aSmallBarWithEnterAlwaysHidesOnScrollUpAndReturnsOnScrollDown() = runComposeUiTest {
-        show(screen(bar("bar", blue, TopAppBarTileSchema.TopAppBarStyle.DEFAULT, TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.ENTER_ALWAYS), list()))
-        val full = snapshot().heightOf(blue)
+    fun aSmallBarWithEnterAlwaysHidesOnScrollUpAndReturnsOnScrollDown() = composeTestCase {
+        given {
+            show(screen(bar("bar", blue, TopAppBarTileSchema.TopAppBarStyle.DEFAULT, TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.ENTER_ALWAYS), list()))
+        }
 
-        dragUp()
-        val hidden = snapshot().heightOf(blue)
-        onNode(listNode).performTouchInput { swipeDown(durationMillis = 200) }
-        val back = snapshot().heightOf(blue)
+        val full = given { snapshot().heightOf(blue) }
 
-        assertTrue(hidden < full, "hidden $hidden of $full")
-        assertEquals(full, back)
+        given { dragUp() }
+
+        val hidden = given { snapshot().heightOf(blue) }
+
+        val back = whenever {
+            onNode(listNode).performTouchInput { swipeDown(durationMillis = 200) }
+            snapshot().heightOf(blue)
+        }
+
+        then {
+            assertTrue(hidden < full, "hidden $hidden of $full")
+            assertEquals(full, back)
+        }
     }
 
     @Test
-    fun aPinnedBarKeepsItsHeightAndTakesTheScrolledContainerColor() = runComposeUiTest {
-        show(screen(bar("bar", blue, TopAppBarTileSchema.TopAppBarStyle.DEFAULT, TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.PINNED, scrolled = green), list()))
-        val initial = snapshot()
-        val full = initial.heightOf(blue)
+    fun aPinnedBarKeepsItsHeightAndTakesTheScrolledContainerColor() = composeTestCase {
+        given {
+            show(screen(bar("bar", blue, TopAppBarTileSchema.TopAppBarStyle.DEFAULT, TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.PINNED, scrolled = green), list()))
+        }
 
-        dragUp()
-        val scrolled = snapshot()
+        val initial = given { snapshot() }
+        val full = given { initial.heightOf(blue) }
 
-        assertEquals(blue, initial.at(8, 8))
-        assertEquals(full, scrolled.heightOf(green))
-        assertEquals(0, scrolled.heightOf(blue))
+        val scrolled = whenever {
+            dragUp()
+            snapshot()
+        }
+
+        then {
+            assertEquals(blue, initial.at(8, 8))
+            assertEquals(full, scrolled.heightOf(green))
+            assertEquals(0, scrolled.heightOf(blue))
+        }
     }
 
     @Test
-    fun aBarWithoutAScrollBehaviorDoesNotMove() = runComposeUiTest {
-        show(screen(bar("bar", blue, TopAppBarTileSchema.TopAppBarStyle.LARGE, null), list()))
-        val before = snapshot().heightOf(blue)
+    fun aBarWithoutAScrollBehaviorDoesNotMove() = composeTestCase {
+        given { show(screen(bar("bar", blue, TopAppBarTileSchema.TopAppBarStyle.LARGE, null), list())) }
 
-        dragUp()
+        val before = given { snapshot().heightOf(blue) }
 
-        assertEquals(before, snapshot().heightOf(blue))
+        whenever { dragUp() }
+
+        then { assertEquals(before, snapshot().heightOf(blue)) }
     }
 
     @Test
-    fun aHorizontalListDoesNotMoveTheBar() = runComposeUiTest {
-        show(screen(bar("bar", blue, TopAppBarTileSchema.TopAppBarStyle.LARGE, TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED), row()))
-        val before = snapshot().heightOf(blue)
+    fun aHorizontalListDoesNotMoveTheBar() = composeTestCase {
+        given {
+            show(screen(bar("bar", blue, TopAppBarTileSchema.TopAppBarStyle.LARGE, TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED), row()))
+        }
 
-        onNode(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.ScrollBy))
-            .performTouchInput { swipeLeft(durationMillis = 200) }
+        val before = given { snapshot().heightOf(blue) }
 
-        assertEquals(before, snapshot().heightOf(blue))
+        whenever {
+            onNode(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.ScrollBy))
+                .performTouchInput { swipeLeft(durationMillis = 200) }
+        }
+
+        then { assertEquals(before, snapshot().heightOf(blue)) }
     }
 
     @Test
-    fun theLastOfTwoBarsDrivesTheScroll() = runComposeUiTest {
-        show(
-            screen(
-                bar("first", blue, TopAppBarTileSchema.TopAppBarStyle.LARGE, TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED),
-                bar("last", plum, TopAppBarTileSchema.TopAppBarStyle.LARGE, TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED),
-                list()
+    fun theLastOfTwoBarsDrivesTheScroll() = composeTestCase {
+        given {
+            show(
+                screen(
+                    bar("first", blue, TopAppBarTileSchema.TopAppBarStyle.LARGE, TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED),
+                    bar("last", plum, TopAppBarTileSchema.TopAppBarStyle.LARGE, TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED),
+                    list()
+                )
             )
-        )
-        val initial = snapshot()
-        val firstBefore = initial.heightOf(blue)
-        val lastBefore = initial.heightOf(plum)
+        }
 
-        dragUp()
-        val after = snapshot()
+        val initial = given { snapshot() }
+        val firstBefore = given { initial.heightOf(blue) }
+        val lastBefore = given { initial.heightOf(plum) }
 
-        assertEquals(firstBefore, after.heightOf(blue))
-        assertTrue(after.heightOf(plum) < lastBefore)
+        val after = whenever {
+            dragUp()
+            snapshot()
+        }
+
+        then {
+            assertEquals(firstBefore, after.heightOf(blue))
+            assertTrue(after.heightOf(plum) < lastBefore)
+        }
     }
 
     @Test
-    fun aBarThatLeavesTheScreenReleasesTheHolder() = runComposeUiTest {
-        val holder = TopAppBarScrollBehaviorHolder()
-        var present by mutableStateOf(true)
-        val tile = bar("bar", blue, TopAppBarTileSchema.TopAppBarStyle.LARGE, TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.PINNED)
+    fun aBarThatLeavesTheScreenReleasesTheHolder() = composeTestCase {
+        val holder = given { TopAppBarScrollBehaviorHolder() }
 
-        setContent {
-            MaterialTheme {
-                CompositionLocalProvider(
-                    LocalTopAppBarScrollBehaviorHolder provides holder,
-                    LocalTileRendererManager provides TileRendererManager(childRenderers),
-                    LocalScreenTilesBroadcastChannel provides ScreenTilesBroadcastChannel()
-                ) {
-                    if (present) with(TopAppBarTileRenderer) { TileRenderingScope(tile.id, tile.events, {}).Render(tile) }
+        var present by mutableStateOf(true)
+
+        val tile = given { bar("bar", blue, TopAppBarTileSchema.TopAppBarStyle.LARGE, TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.PINNED) }
+
+        given {
+            setContent {
+                MaterialTheme {
+                    CompositionLocalProvider(
+                        LocalTopAppBarScrollBehaviorHolder provides holder,
+                        LocalTileRendererManager provides TileRendererManager(childRenderers),
+                        LocalScreenTilesBroadcastChannel provides ScreenTilesBroadcastChannel()
+                    ) {
+                        if (present) with(TopAppBarTileRenderer) { TileRenderingScope(tile.id, tile.events, {}).Render(tile) }
+                    }
                 }
             }
+            waitForIdle()
         }
-        waitForIdle()
-        val held = assertNotNull(holder.behavior)
 
-        present = false
-        waitForIdle()
+        val held = given { assertNotNull(holder.behavior) }
 
-        assertNull(holder.behavior)
+        whenever {
+            present = false
+            waitForIdle()
+        }
+
+        then { assertNull(holder.behavior) }
     }
 }

@@ -9,8 +9,6 @@ import dev.catbit.mosaic.client.test.support.column
 import dev.catbit.mosaic.client.test.support.eventTest
 import dev.catbit.mosaic.client.test.support.outcomes
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.CheckboxTileSchema
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,29 +29,29 @@ class GetTileChildrenCountEventTest {
 
     @Test
     fun onSuccessCarriesTheNumberOfChildren() = eventTest(screenTiles) { harness ->
-        harness.run(count("group"))
+        whenever { harness.run(count("group")) }
 
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to 3), harness.received)
+        then { assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to 3), harness.received) }
     }
 
     @Test
     fun theCountFollowsTheCurrentChildren() = eventTest(screenTiles) { harness ->
-        harness.run(WipeTilesEventSchema("wipe", EventTriggers.onClick(), null, "group"), count("group"))
+        whenever { harness.run(WipeTilesEventSchema("wipe", EventTriggers.onClick(), null, "group"), count("group")) }
 
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to 0), harness.received)
+        then { assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to 0), harness.received) }
     }
 
     @Test
     fun aLeafTileFiresOnFailureWithoutData() = eventTest(screenTiles) { harness ->
-        harness.run(count("leaf"))
+        whenever { harness.run(count("leaf")) }
 
-        assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received)
+        then { assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received) }
     }
 
     @Test
     fun anUnknownGroupFiresOnFailureWithoutData() = eventTest(screenTiles) { harness ->
-        harness.run(count("missing"))
+        whenever { harness.run(count("missing")) }
 
-        assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received)
+        then { assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received) }
     }
 }

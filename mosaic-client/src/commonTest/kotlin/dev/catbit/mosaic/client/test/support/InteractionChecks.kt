@@ -23,6 +23,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.BoxTileSchema
+import dev.catbit.mosaic.test.TestCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -77,37 +78,60 @@ suspend fun TileScreen.shadowDuring(tile: TileSchema, start: () -> Unit, end: ()
 }
 
 /** Checks that each interaction uses the elevation [make] is given for it, and no other's. */
-suspend fun TileScreen.eachInteractionHasItsOwnElevation(make: (Map<Interaction, ElevationSchema>) -> TileSchema) {
-    fun elevations(ofInteraction: Int, ofTheOthers: Int, interaction: Interaction): Map<Interaction, ElevationSchema> =
+suspend fun TestCase<TileScreen>.eachInteractionHasItsOwnElevation(make: (Map<Interaction, ElevationSchema>) -> TileSchema) {
+    fun TileScreen.elevations(ofInteraction: Int, ofTheOthers: Int, interaction: Interaction): Map<Interaction, ElevationSchema> =
         Interaction.entries.associateWith { ElevationSchema.Dp(if (it == interaction) ofInteraction else ofTheOthers) }
 
-    Interaction.entries.forEach { interaction ->
-        assertTrue(shadowOf(make(elevations(12, 0, interaction)), interaction) > 0, "raised only when $interaction, during it")
-        assertEquals(0, shadowOf(make(elevations(0, 12, interaction)), interaction), "flat only when $interaction, during it")
+    forEachCase(Interaction.entries) { interaction ->
+        val (raisedOnlyThen, flatOnlyThen) = whenever {
+            listOf(elevations(12, 0, interaction), elevations(0, 12, interaction)).map { shadowOf(make(it), interaction) }
+        }
+
+        then {
+            assertTrue(raisedOnlyThen > 0, "raised only when $interaction, during it")
+            assertEquals(0, flatOnlyThen, "flat only when $interaction, during it")
+        }
     }
 }
 
 /** Checks that the button [make] builds fires `OnClick`, and only it, once per tap and without data. */
 @OptIn(ExperimentalTestApi::class)
-suspend fun TileScreen.aTapFiresOnClickOnce(make: (List<EventSchema>) -> TileSchema) {
-    show(make(listOf(listener("click", EventTriggers.onClick()), listener("long", EventTriggers.onLongPress()))))
+suspend fun TestCase<TileScreen>.aTapFiresOnClickOnce(make: (List<EventSchema>) -> TileSchema) {
+    case("a tap") {
+        given { show(make(listOf(listener("click", EventTriggers.onClick()), listener("long", EventTriggers.onLongPress())))) }
 
-    node().performTouchInput { click() }
-    waitForIdle()
-    assertEquals<List<Pair<String, Any?>>>(listOf("click" to null), harness.received)
+        whenever {
+            node().performTouchInput { click() }
+            waitForIdle()
+        }
 
-    node().performTouchInput { click() }
-    waitForIdle()
-    assertEquals(listOf("click", "click"), harness.ran)
+        then { assertEquals<List<Pair<String, Any?>>>(listOf("click" to null), harness.received) }
+    }
+
+    case("another tap") {
+        whenever {
+            node().performTouchInput { click() }
+            waitForIdle()
+        }
+
+        then { assertEquals(listOf("click", "click"), harness.ran) }
+    }
 }
 
 /** Checks that the button [tile] is announced as disabled and that a tap on it does nothing. */
 @OptIn(ExperimentalTestApi::class)
-suspend fun TileScreen.isDisabledForReal(tile: TileSchema) {
-    show(tile)
-    node().assertIsNotEnabled().performTouchInput { click() }
-    waitForIdle()
-    assertEquals(emptyList(), harness.ran)
+suspend fun TestCase<TileScreen>.isDisabledForReal(tile: TileSchema) {
+    given {
+        show(tile)
+        node().assertIsNotEnabled()
+    }
+
+    whenever {
+        node().performTouchInput { click() }
+        waitForIdle()
+    }
+
+    then { assertEquals(emptyList(), harness.ran) }
 }
 
 /** The text layout of the label [text], which carries the content color it is drawn in. */
@@ -147,24 +171,45 @@ val checkListeners = listOf(
 
 /** Checks that the toggle [make] builds, unchecked, flips on each tap, fires its triggers without data, and exposes its state. */
 @OptIn(ExperimentalTestApi::class)
-suspend fun TileScreen.flipsAndTellsOnEachTap(checkedOf: (TileSchema?) -> Boolean, make: (List<EventSchema>) -> TileSchema) {
-    show(make(checkListeners))
-    val read = valuesReadBy("changed")
-    node().assertIsOff()
+suspend fun TestCase<TileScreen>.flipsAndTellsOnEachTap(checkedOf: (TileSchema?) -> Boolean, make: (List<EventSchema>) -> TileSchema) {
+    given { show(make(checkListeners)) }
 
-    node().performTouchInput { click() }
-    waitForIdle()
-    node().assertIsOn()
-    assertEquals<List<Pair<String, Any?>>>(listOf("check" to null, "changed" to null), harness.received)
-    assertEquals(true, checkedOf(harness.screen.find(TILE)))
+    val read = given { valuesReadBy("changed") }
 
-    node().performTouchInput { click() }
-    waitForIdle()
-    node().assertIsOff()
-    assertEquals(listOf("check", "changed", "uncheck", "changed"), harness.ran)
-    assertEquals<List<Any?>>(listOf(true, false), read)
+    case("a tap") {
+        given { node().assertIsOff() }
 
-    update("checked" to true)
-    node().assertIsOn()
-    assertEquals(4, harness.ran.size, "a change from the server fires nothing")
+        whenever {
+            node().performTouchInput { click() }
+            waitForIdle()
+        }
+
+        then {
+            node().assertIsOn()
+            assertEquals<List<Pair<String, Any?>>>(listOf("check" to null, "changed" to null), harness.received)
+            assertEquals(true, checkedOf(harness.screen.find(TILE)))
+        }
+    }
+
+    case("another tap") {
+        whenever {
+            node().performTouchInput { click() }
+            waitForIdle()
+        }
+
+        then {
+            node().assertIsOff()
+            assertEquals(listOf("check", "changed", "uncheck", "changed"), harness.ran)
+            assertEquals<List<Any?>>(listOf(true, false), read)
+        }
+    }
+
+    case("a change from the server") {
+        whenever { update("checked" to true) }
+
+        then {
+            node().assertIsOn()
+            assertEquals(4, harness.ran.size, "a change from the server fires nothing")
+        }
+    }
 }

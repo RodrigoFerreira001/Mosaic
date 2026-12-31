@@ -600,7 +600,32 @@ class NavigationTileParametersTest {
         val edgePaddingValue = given { 1020 }
         val minTabWidthValue = given { 1021 }
 
-        val tabItems: TabItemSchemaBuilderScope.() -> Unit = whenever { { addTab(id = "tabA", label = "Tab A") } }
+        val tabItems: TabItemSchemaBuilderScope.() -> Unit = given { { addTab(id = "tabA", label = "Tab A") } }
+
+        val built = whenever {
+            single {
+                Tabs(
+                    id = "t",
+                    events = events,
+                    style = style,
+                    visibility = gone(),
+                    searchableTerms = terms,
+                    selectedTabId = selectedTabIdValue,
+                    tabType = tabTypeValue,
+                    scrollable = scrollableValue,
+                    containerColor = containerColorValue,
+                    contentColor = contentColorValue,
+                    selectedContentColor = selectedContentColorValue,
+                    unselectedContentColor = unselectedContentColorValue,
+                    indicator = indicatorValue,
+                    divider = dividerValue,
+                    iconPosition = iconPositionValue,
+                    edgePadding = edgePaddingValue,
+                    minTabWidth = minTabWidthValue,
+                    tabItems = tabItems
+                )
+            }
+        }
 
         then {
             assertEquals(
@@ -624,28 +649,7 @@ class NavigationTileParametersTest {
                     edgePadding = edgePaddingValue,
                     minTabWidth = minTabWidthValue
                 ),
-                single {
-                    Tabs(
-                        id = "t",
-                        events = events,
-                        style = style,
-                        visibility = gone(),
-                        searchableTerms = terms,
-                        selectedTabId = selectedTabIdValue,
-                        tabType = tabTypeValue,
-                        scrollable = scrollableValue,
-                        containerColor = containerColorValue,
-                        contentColor = contentColorValue,
-                        selectedContentColor = selectedContentColorValue,
-                        unselectedContentColor = unselectedContentColorValue,
-                        indicator = indicatorValue,
-                        divider = dividerValue,
-                        iconPosition = iconPositionValue,
-                        edgePadding = edgePaddingValue,
-                        minTabWidth = minTabWidthValue,
-                        tabItems = tabItems
-                    )
-                }
+                built
             )
         }
     }

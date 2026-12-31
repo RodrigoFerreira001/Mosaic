@@ -19,8 +19,10 @@ import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.blueColor
 import dev.catbit.mosaic.client.test.support.boundsOf
+import dev.catbit.mosaic.client.test.support.colorsAmong
 import dev.catbit.mosaic.client.test.support.container
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.label
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.redColor
@@ -41,7 +43,6 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
@@ -101,123 +102,189 @@ class FloatingActionButtonMenuTileTest : PlatformUiTest() {
     }
 
     @Test
-    fun theButtonOpensAndClosesTheMenu() = tileScreenTest {
-        show(menu())
-        button().assertIsOff()
-        assertEquals(0, itemsShown())
+    fun theButtonOpensTheMenu() = tileScreenTest {
+        given {
+            show(menu())
+            button().assertIsOff()
+            assertEquals(0, itemsShown())
+        }
 
-        tap(button())
-        button().assertIsOn()
-        assertEquals(2, itemsShown())
-        assertEquals<Boolean?>(true, (harness.screen.find(TILE) as FloatingActionButtonMenuTileSchema).expanded)
+        whenever { tap(button()) }
 
-        tap(button())
-        assertEquals(0, itemsShown())
-        assertEquals<List<Pair<String, Any?>>>(listOf("open" to null, "close" to null), harness.received)
+        then {
+            button().assertIsOn()
+            assertEquals(2, itemsShown())
+            assertEquals<Boolean?>(true, (harness.screen.find(TILE) as FloatingActionButtonMenuTileSchema).expanded)
+        }
+    }
+
+    @Test
+    fun theButtonClosesTheOpenMenu() = tileScreenTest {
+        given {
+            show(menu())
+            button().assertIsOff()
+            tap(button())
+        }
+
+        whenever { tap(button()) }
+
+        then {
+            assertEquals(0, itemsShown())
+            assertEquals<List<Pair<String, Any?>>>(listOf("open" to null, "close" to null), harness.received)
+        }
     }
 
     @Test
     fun anItemFiresItsOwnClickAndClosesTheMenu() = tileScreenTest {
-        show(menu(expanded = true))
-        assertEquals(emptyList(), harness.ran, "starting open fires nothing")
+        given {
+            show(menu(expanded = true))
+            assertEquals(emptyList(), harness.ran, "starting open fires nothing")
+        }
 
-        tap(item("video"))
+        whenever { tap(item("video")) }
 
-        assertEquals<List<Pair<String, Any?>>>(listOf("video" to null, "close" to null), harness.received)
-        assertEquals(0, itemsShown())
+        then {
+            assertEquals<List<Pair<String, Any?>>>(listOf("video" to null, "close" to null), harness.received)
+            assertEquals(0, itemsShown())
+        }
     }
 
     @Test
     fun updateTilesOpensAndClosesItAndFiresTheTriggersToo() = tileScreenTest {
-        show(menu())
-        update("expanded" to true)
-        assertEquals(2, itemsShown())
-        update("expanded" to false)
-        assertEquals(0, itemsShown())
+        given {
+            show(menu())
+            update("expanded" to true)
+            assertEquals(2, itemsShown())
+        }
 
-        assertEquals(listOf("open", "close"), harness.ran.filter { it != "update" })
+        whenever { update("expanded" to false) }
+
+        then {
+            assertEquals(0, itemsShown())
+            assertEquals(listOf("open", "close"), harness.ran.filter { it != "update" })
+        }
     }
 
     @Test
-    fun theButtonHasAColorForEachState() = tileScreenTest {
-        show(menu())
-        assertEquals(themeColor { primaryContainer }, drawnButton().container())
-        show(menu(expanded = true))
-        assertEquals(themeColor { primary }, drawnButton().let { it.at(it.width / 2, 4) })
+    fun theClosedButtonIsAPrimaryContainerByDefault() = tileScreenTest {
+        whenever { show(menu()) }
 
-        show(menu(closedColor = red, openColor = blue))
-        assertEquals(redColor, drawnButton().container())
-        show(menu(expanded = true, closedColor = red, openColor = blue))
-        assertEquals(blueColor, drawnButton().let { it.at(it.width / 2, 4) })
+        then { assertEquals(themeColor { primaryContainer }, drawnButton().container()) }
+    }
+
+    @Test
+    fun theOpenButtonIsPrimaryByDefault() = tileScreenTest {
+        whenever { show(menu(expanded = true)) }
+
+        then { assertEquals(themeColor { primary }, drawnButton().let { it.at(it.width / 2, 4) }) }
+    }
+
+    @Test
+    fun theClosedButtonTakesItsOwnColor() = tileScreenTest {
+        whenever { show(menu(closedColor = red, openColor = blue)) }
+
+        then { assertEquals(redColor, drawnButton().container()) }
+    }
+
+    @Test
+    fun theOpenButtonTakesItsOwnColor() = tileScreenTest {
+        whenever { show(menu(expanded = true, closedColor = red, openColor = blue)) }
+
+        then { assertEquals(blueColor, drawnButton().let { it.at(it.width / 2, 4) }) }
     }
 
     @Test
     fun theButtonHasAnIconForEachState() = tileScreenTest {
-        show(menu(icon = IconSchema("star", red), checkedIcon = IconSchema("home", blue)))
-        assertTrue(drawnButton().boundsOf(redColor) != null && drawnButton().boundsOf(blueColor) == null)
-        show(menu(expanded = true, icon = IconSchema("star", red), checkedIcon = IconSchema("home", blue)))
-        assertTrue(drawnButton().boundsOf(redColor) == null && drawnButton().boundsOf(blueColor) != null)
+        val icons = given { menu(icon = IconSchema("star", red), checkedIcon = IconSchema("home", blue)) }
 
-        show(menu(expanded = true, icon = IconSchema("star", red)))
-        val default = drawnButton()
-        assertNull(default.boundsOf(redColor))
-        show(menu(expanded = true, checkedIcon = IconSchema("close")))
-        assertTrue(default.sameAs(drawnButton()), "a close icon without one")
+        given {
+            show(icons.copy(expanded = false))
+            assertEquals(setOf(redColor), drawnButton().colorsAmong(setOf(redColor, blueColor)), "closed")
+        }
+
+        whenever { show(icons.copy(expanded = true)) }
+
+        then { assertEquals(setOf(blueColor), drawnButton().colorsAmong(setOf(redColor, blueColor)), "open") }
+    }
+
+    @Test
+    fun withoutACheckedIconTheOpenButtonHasACloseIcon() = tileScreenTest {
+        given { show(menu(expanded = true, icon = IconSchema("star", red))) }
+
+        val default = given { drawnButton() }
+
+        whenever { show(menu(expanded = true, checkedIcon = IconSchema("close"))) }
+
+        then { assertTrue(default.sameAs(drawnButton())) }
     }
 
     @Test
     fun eachSizeIsTheButtonsWhileClosed() = tileScreenTest {
-        mapOf(null to 56, Size.DEFAULT to 56, Size.MEDIUM to 80, Size.LARGE to 96).forEach { (size, side) ->
-            show(menu(size = size))
-            assertEquals(IntSize(side, side), button().fetchSemanticsNode().size, "$size")
-            show(menu(size = size, expanded = true))
-            assertEquals(56f, drawnButton().let { map -> assertNotNull(map.boundsOf(themeColor { primary })).let { it[2] - it[0] + 1f } }, 2f, "$size open")
+        forEachCase(mapOf(null to 56, Size.DEFAULT to 56, Size.MEDIUM to 80, Size.LARGE to 96)) { (size, side) ->
+            given {
+                show(menu(size = size))
+                assertEquals(IntSize(side, side), button().fetchSemanticsNode().size, "$size")
+            }
+
+            whenever { show(menu(size = size, expanded = true)) }
+
+            then {
+                assertEquals(56f, drawnButton().let { map -> assertNotNull(map.boundsOf(themeColor { primary })).let { it[2] - it[0] + 1f } }, 2f, "$size open")
+            }
         }
     }
 
     @Test
     fun theAlignmentPlacesTheButtonAndTheItems() = tileScreenTest {
-        suspend fun edges(alignment: AlignmentSchema.Horizontal?): Pair<Float, Float> {
+        suspend fun TileScreen.edges(alignment: AlignmentSchema.Horizontal?): Pair<Float, Float> {
             show(menu(expanded = true, alignment = alignment))
             val tile = node().fetchSemanticsNode().boundsInRoot
-            assertEquals(tile.width, 300f)
             return (minOf(place("photo").left, place("video").left) - tile.left) to (tile.right - maxOf(place("photo").right, place("video").right))
         }
 
-        val start = edges(AlignmentSchema.Horizontal.Start)
-        val center = edges(AlignmentSchema.Horizontal.Center)
-        val end = edges(AlignmentSchema.Horizontal.End)
-        assertTrue(start.first < 30 && start.second > 120, "$start")
-        assertEquals(center.first, center.second, 2f)
-        assertTrue(end.first > 120 && end.second < 30, "$end")
-        assertEquals(end, edges(null))
+        val (start, center, end, default) = whenever {
+            listOf(AlignmentSchema.Horizontal.Start, AlignmentSchema.Horizontal.Center, AlignmentSchema.Horizontal.End, null).map { edges(it) }
+        }
+
+        then {
+            assertEquals(300f, node().fetchSemanticsNode().boundsInRoot.width)
+            assertTrue(start.first < 30 && start.second > 120, "$start")
+            assertEquals(center.first, center.second, 2f)
+            assertTrue(end.first > 120 && end.second < 30, "$end")
+            assertEquals(end, default)
+        }
     }
 
     @Test
     fun anItemHasItsOwnColorsAndContrastsWithTheContainerWithoutThem() = tileScreenTest {
-        show(menu(expanded = true, items = listOf(photo.copy(containerColor = red, contentColor = blue), video)))
-        assertNotNull(pixels(itemTestTag(TILE, "photo")).boundsOf(redColor))
-        assertEquals(blueColor, label("Photo").layoutInput.style.color)
-        assertNotNull(pixels(itemTestTag(TILE, "video")).boundsOf(themeColor { primaryContainer }))
-        assertEquals(themeColor { onPrimaryContainer }, label("Video").layoutInput.style.color)
+        given {
+            show(menu(expanded = true, items = listOf(photo.copy(containerColor = red, contentColor = blue), video)))
+            assertNotNull(pixels(itemTestTag(TILE, "photo")).boundsOf(redColor))
+            assertEquals(blueColor, label("Photo").layoutInput.style.color)
+            assertNotNull(pixels(itemTestTag(TILE, "video")).boundsOf(themeColor { primaryContainer }))
+            assertEquals(themeColor { onPrimaryContainer }, label("Video").layoutInput.style.color)
+        }
 
-        show(menu(expanded = true, items = listOf(photo.copy(containerColor = ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY)))))
-        assertEquals(themeColor { onPrimary }, label("Photo").layoutInput.style.color)
+        whenever { show(menu(expanded = true, items = listOf(photo.copy(containerColor = ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY))))) }
+
+        then { assertEquals(themeColor { onPrimary }, label("Photo").layoutInput.style.color) }
     }
 
     @Test
     fun theItemsWrapTheirContentWithTheIconFirst() = tileScreenTest {
-        show(menu(expanded = true, items = listOf(photo.copy(icon = IconSchema("star", red)), video)))
+        whenever { show(menu(expanded = true, items = listOf(photo.copy(icon = IconSchema("star", red)), video))) }
 
-        assertTrue(place("photo").width < 200, "${place("photo")}")
-        assertTrue(place("video").top - place("photo").top in 40f..90f, "${place("photo")} ${place("video")}")
-        val label = onNodeWithText("Photo", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.left - place("photo").left
-        assertTrue(assertNotNull(pixels(itemTestTag(TILE, "photo")).boundsOf(redColor))[2] < label)
+        then {
+            assertTrue(place("photo").width < 200, "${place("photo")}")
+            assertTrue(place("video").top - place("photo").top in 40f..90f, "${place("photo")} ${place("video")}")
+            val label = onNodeWithText("Photo", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.left - place("photo").left
+            assertTrue(assertNotNull(pixels(itemTestTag(TILE, "photo")).boundsOf(redColor))[2] < label)
+        }
     }
 
     @Test
     fun itFollowsTheBaseContract() = tileScreenTest {
-        followsTheBaseContract { menu(visibility = it) }
-        followsTheBaseContract { menu(visibility = it, expanded = true) }
+        case("collapsed") { followsTheBaseContract { menu(visibility = it) } }
+        case("expanded") { followsTheBaseContract { menu(visibility = it, expanded = true) } }
     }
 }

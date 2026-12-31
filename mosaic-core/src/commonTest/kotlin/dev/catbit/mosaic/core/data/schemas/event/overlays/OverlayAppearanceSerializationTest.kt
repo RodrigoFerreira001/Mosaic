@@ -16,7 +16,6 @@ import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class OverlayAppearanceSerializationTest {
@@ -35,16 +34,16 @@ class OverlayAppearanceSerializationTest {
 
     @Test
     fun untouchedEventsEncodeNoAppearanceKey() = testCase {
-        forEachCase(listOf(
-            json.encodeToString(DisplayDialogEventSchema.serializer(), dialog(null)),
-            json.encodeToString(DisplayBottomSheetEventSchema.serializer(), sheet(null)),
-            json.encodeToString(DisplayModalBottomSheetEventSchema.serializer(), modal(null)),
-            json.encodeToString(DisplaySnackbarEventSchema.serializer(), snackbar(null))
-        )) { case ->
-            val result = whenever { case.contains("\"appearance\"") }
-
-            then { assertFalse(result, case) }
+        val encoded = whenever {
+            listOf(
+                json.encodeToString(DisplayDialogEventSchema.serializer(), dialog(null)),
+                json.encodeToString(DisplayBottomSheetEventSchema.serializer(), sheet(null)),
+                json.encodeToString(DisplayModalBottomSheetEventSchema.serializer(), modal(null)),
+                json.encodeToString(DisplaySnackbarEventSchema.serializer(), snackbar(null))
+            )
         }
+
+        then { assertEquals(emptyList(), encoded.filter { "\"appearance\"" in it }) }
     }
 
     @Test

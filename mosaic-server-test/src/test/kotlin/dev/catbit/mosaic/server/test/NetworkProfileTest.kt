@@ -158,9 +158,10 @@ class NetworkProfileTest {
 
     @Test
     fun `offline makes every request fail like a refused connection`() = mosaicTestCase(server(), network = NetworkProfile.offline) {
-        given { start() }
-
-        val all = whenever { requests.all }
+        val all = whenever {
+            start()
+            requests.all
+        }
 
         then {
             assertTrue(all.isNotEmpty())
@@ -224,12 +225,11 @@ class NetworkProfileTest {
 
         val sentAt = given { clock.now }
 
-        given {
+        val request = whenever {
             tile("ping_with_timeout").click()
             waitForIdle()
+            requests.to("/ping").single()
         }
-
-        val request = whenever { requests.to("/ping").single() }
 
         then {
             assertTrue(request.failure!!.contains("timeout", ignoreCase = true), request.toString())
@@ -290,16 +290,14 @@ class NetworkProfileTest {
         val virtualBefore = given { clock.now }
         val realBefore = given { System.currentTimeMillis() }
 
-        given {
+        whenever {
             tile("fetch_big").click()
             waitForIdle()
         }
 
-        val virtual = given { clock.now - virtualBefore }
-
-        val real = whenever { System.currentTimeMillis() - realBefore }
-
         then {
+            val virtual = clock.now - virtualBefore
+            val real = System.currentTimeMillis() - realBefore
             assertTrue(virtual >= 13_000, "3G simulated only $virtual ms")
             assertTrue(real < virtual / 4, "took $real ms of real time for $virtual ms simulated")
         }

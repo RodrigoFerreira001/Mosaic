@@ -13,6 +13,7 @@ import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.InMemo
 import dev.catbit.mosaic.client.ui.sdui.foundation.navigation.restoration.NavigationSnapshot
 import dev.catbit.mosaic.core.data.schemas.navigation.DeepLinkSchema
 import dev.catbit.mosaic.core.data.schemas.navigation.RouteStep
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -49,77 +50,108 @@ class NavigationLinkHandlerTest {
     )
 
     @Test
-    fun theInitialLinkGivesTheStartStack() {
-        val start = handler.startWith(graph, "items/7")
+    fun theInitialLinkGivesTheStartStack() = testCase {
+        val start = whenever { handler.startWith(graph, "items/7") }
 
-        assertEquals(listOf("home", "details"), start?.map { it.id })
-        assertEquals(mapOf<String, Any>("id" to "7"), start?.last()?.navigationData?.data)
+        then {
+            assertEquals(listOf("home", "details"), start?.map { it.id })
+            assertEquals(mapOf<String, Any>("id" to "7"), start?.last()?.navigationData?.data)
+        }
     }
 
     @Test
-    fun withoutALinkTheGraphStartEntryIsUsed() {
-        assertNull(handler.startWith(graph, null))
+    fun withoutALinkTheGraphStartEntryIsUsed() = testCase {
+        val result = whenever { handler.startWith(graph, null) }
+
+        then { assertNull(result) }
     }
 
     @Test
-    fun aStoredLocationLinkIsDecodedInsteadOfResolved() {
-        assertTrue(storedLocation.startsWith(NavigationFragmentCodec.RESERVED_PREFIX), storedLocation)
+    fun aStoredLocationLinkIsDecodedInsteadOfResolved() = testCase {
+        given { assertTrue(storedLocation.startsWith(NavigationFragmentCodec.RESERVED_PREFIX), storedLocation) }
 
-        val start = handler.startWith(graph, storedLocation)
+        val start = whenever { handler.startWith(graph, storedLocation) }
 
-        assertEquals(listOf("home", "about"), start?.map { it.id })
-        assertTrue(warnings().isEmpty(), warnings().toString())
+        then {
+            assertEquals(listOf("home", "about"), start?.map { it.id })
+            assertTrue(warnings().isEmpty(), warnings().toString())
+        }
     }
 
     @Test
-    fun anUnreadableStoredLocationIsLoggedAndIgnored() {
-        assertNull(handler.startWith(graph, "~/not-a-location"))
-        assertEquals(listOf("Deep link ignored: the stored location in \"~/not-a-location\" cannot be read"), warnings())
+    fun anUnreadableStoredLocationIsLoggedAndIgnored() = testCase {
+        val results = whenever { listOf(handler.startWith(graph, "~/not-a-location"), warnings()) }
+
+        then { assertEquals(listOf(null, listOf("Deep link ignored: the stored location in \"~/not-a-location\" cannot be read")), results) }
     }
 
     @Test
-    fun aLinkReceivedBeforeTheGraphLoadsWinsOverTheInitialOne() {
-        handler.receive("items/1")
+    fun aLinkReceivedBeforeTheGraphLoadsWinsOverTheInitialOne() = testCase {
+        given { handler.receive("items/1") }
 
-        val start = handler.startWith(graph, "items/2")
+        val start = whenever { handler.startWith(graph, "items/2") }
 
-        assertEquals("1", start?.last()?.navigationData?.data?.get("id"))
+        then { assertEquals("1", start?.last()?.navigationData?.data?.get("id")) }
     }
 
     @Test
-    fun aReceivedLinkReplacesTheWholeStack() {
-        handler.startWith(graph, null)
-        root
+    fun aReceivedLinkReplacesTheWholeStack() = testCase {
+        given {
+            handler.startWith(graph, null)
+            root
+        }
 
-        handler.receive("items/3")
+        whenever { handler.receive("items/3") }
 
-        assertEquals(listOf("home", "details"), stack())
+        then { assertEquals(listOf("home", "details"), stack()) }
     }
 
     @Test
-    fun anUnknownLinkIsLoggedAndChangesNothing() {
-        handler.startWith(graph, null)
-        root
+    fun anUnknownLinkIsLoggedAndChangesNothing() = testCase {
+        given {
+            handler.startWith(graph, null)
+            root
+        }
 
-        handler.receive("nowhere/3")
+        whenever { handler.receive("nowhere/3") }
 
-        assertEquals(listOf("home"), stack())
-        assertEquals(1, warnings().size, warnings().toString())
-        assertTrue(warnings().single().startsWith("Deep link ignored: "), warnings().toString())
+        then {
+            assertEquals(listOf("home"), stack())
+            assertEquals(1, warnings().size, warnings().toString())
+            assertTrue(warnings().single().startsWith("Deep link ignored: "), warnings().toString())
+        }
     }
 
     @Test
-    fun aLinkThatArrivesBeforeTheRootNavigatorIsAppliedOnceItExists() {
-        handler.startWith(graph, null)
-        handler.receive("items/4")
-        handler.flushHeldLink()
+    fun aLinkThatArrivesBeforeTheRootNavigatorIsAppliedOnceItExists() = testCase {
+        given {
+            handler.startWith(graph, null)
+            handler.receive("items/4")
+            handler.flushHeldLink()
+            assertEquals(listOf("home"), stack())
+        }
 
-        assertEquals(listOf("home"), stack())
-        handler.flushHeldLink()
-        assertEquals(listOf("home", "details"), stack())
+        whenever { handler.flushHeldLink() }
 
-        root.goBack()
-        handler.flushHeldLink()
-        assertEquals(listOf("home"), stack())
+        then { assertEquals(listOf("home", "details"), stack()) }
+    }
+
+    @Test
+    fun aHeldLinkIsAppliedOnlyOnce() = testCase {
+        given {
+            handler.startWith(graph, null)
+            handler.receive("items/4")
+            handler.flushHeldLink()
+            assertEquals(listOf("home"), stack())
+            handler.flushHeldLink()
+            assertEquals(listOf("home", "details"), stack())
+        }
+
+        whenever {
+            root.goBack()
+            handler.flushHeldLink()
+        }
+
+        then { assertEquals(listOf("home"), stack()) }
     }
 }

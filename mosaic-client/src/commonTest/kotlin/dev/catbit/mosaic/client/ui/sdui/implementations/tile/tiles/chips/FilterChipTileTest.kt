@@ -15,6 +15,7 @@ import dev.catbit.mosaic.client.test.support.boundsOf
 import dev.catbit.mosaic.client.test.support.checkListeners
 import dev.catbit.mosaic.client.test.support.eachColorPaintsOnlyItsPart
 import dev.catbit.mosaic.client.test.support.eachInteractionHasItsOwnElevation
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isDisabledForReal
 import dev.catbit.mosaic.client.test.support.labelStart
 import dev.catbit.mosaic.client.test.support.redColor
@@ -106,22 +107,31 @@ class FilterChipTileTest : PlatformUiTest() {
 
     @Test
     fun eachVariantHasItsOwnColorsInEachSelection() = tileScreenTest {
-        val containers = mapOf(Variant.DEFAULT to themeColor { background }, Variant.ELEVATED to themeColor { surfaceContainerLow })
+        val containers = given { mapOf(Variant.DEFAULT to themeColor { background }, Variant.ELEVATED to themeColor { surfaceContainerLow }) }
 
-        Variant.entries.forEach { variant ->
-            show(chip(variant, leadingIcon = plainIcon, trailingIcon = plainIcon))
-            val unselected = colorsShown()
-            assertEquals(containers.getValue(variant), unselected[Part.CONTAINER], "$variant")
-            assertEquals(themeColor { onSurfaceVariant }, unselected[Part.LABEL], "$variant")
-            assertSameColor(themeColor { primary }, unselected.getValue(Part.LEADING), "$variant leading")
-            assertSameColor(themeColor { onSurfaceVariant }, unselected.getValue(Part.TRAILING), "$variant trailing")
+        forEachCase(Variant.entries) { variant ->
+            given { show(chip(variant, leadingIcon = plainIcon, trailingIcon = plainIcon)) }
 
-            show(chip(variant, selected = true, leadingIcon = plainIcon, trailingIcon = plainIcon))
-            val selected = colorsShown()
-            assertEquals(themeColor { secondaryContainer }, selected[Part.CONTAINER], "$variant")
-            assertEquals(themeColor { onSecondaryContainer }, selected[Part.LABEL], "$variant")
-            assertSameColor(themeColor { onSecondaryContainer }, selected.getValue(Part.LEADING), "$variant leading")
-            assertSameColor(themeColor { onSecondaryContainer }, selected.getValue(Part.TRAILING), "$variant trailing")
+            val unselected = given { colorsShown() }
+
+            given {
+                assertEquals(containers.getValue(variant), unselected[Part.CONTAINER], "$variant")
+                assertEquals(themeColor { onSurfaceVariant }, unselected[Part.LABEL], "$variant")
+                assertSameColor(themeColor { primary }, unselected.getValue(Part.LEADING), "$variant leading")
+                assertSameColor(themeColor { onSurfaceVariant }, unselected.getValue(Part.TRAILING), "$variant trailing")
+            }
+
+            val selected = whenever {
+                show(chip(variant, selected = true, leadingIcon = plainIcon, trailingIcon = plainIcon))
+                colorsShown()
+            }
+
+            then {
+                assertEquals(themeColor { secondaryContainer }, selected[Part.CONTAINER], "$variant")
+                assertEquals(themeColor { onSecondaryContainer }, selected[Part.LABEL], "$variant")
+                assertSameColor(themeColor { onSecondaryContainer }, selected.getValue(Part.LEADING), "$variant leading")
+                assertSameColor(themeColor { onSecondaryContainer }, selected.getValue(Part.TRAILING), "$variant trailing")
+            }
         }
     }
 
@@ -141,40 +151,54 @@ class FilterChipTileTest : PlatformUiTest() {
 
     @Test
     fun theIconsSitAroundTheLabelEightDpAwayAndSelectingItAddsNone() = tileScreenTest {
-        val icon = IconSchema(name = "star", color = red, size = 24)
+        val icon = given { IconSchema(name = "star", color = red, size = 24) }
 
-        Variant.entries.forEach { variant ->
-            listOf(false, true).forEach { selected ->
-                show(chip(variant, selected))
-                assertEquals(16f to 16f, labelStart(LABEL) to spaceAfterLabel(LABEL), "$variant, selected $selected")
+        forEachCase(Variant.entries.flatMap { variant -> listOf(variant to false, variant to true) }) { (variant, selected) ->
+            case("without icons") {
+                whenever { show(chip(variant, selected)) }
 
-                val leading = looks(chip(variant, selected, leadingIcon = icon))
-                assertEquals(8f + 24 + 8 to 16f, labelStart(LABEL) to spaceAfterLabel(LABEL), "$variant, selected $selected")
-                assertTrue(assertNotNull(leading.boundsOf(redColor))[2] < labelStart(LABEL), "$variant")
+                then { assertEquals(16f to 16f, labelStart(LABEL) to spaceAfterLabel(LABEL)) }
+            }
 
-                val trailing = looks(chip(variant, selected, trailingIcon = icon))
-                assertEquals(16f to 8f + 24 + 8, labelStart(LABEL) to spaceAfterLabel(LABEL), "$variant, selected $selected")
-                assertTrue(assertNotNull(trailing.boundsOf(redColor))[0] > trailing.width - spaceAfterLabel(LABEL), "$variant")
+            case("a leading icon") {
+                val leading = whenever { looks(chip(variant, selected, leadingIcon = icon)) }
+
+                then {
+                    assertEquals(8f + 24 + 8 to 16f, labelStart(LABEL) to spaceAfterLabel(LABEL))
+                    assertTrue(assertNotNull(leading.boundsOf(redColor))[2] < labelStart(LABEL))
+                }
+            }
+
+            case("a trailing icon") {
+                val trailing = whenever { looks(chip(variant, selected, trailingIcon = icon)) }
+
+                then {
+                    assertEquals(16f to 8f + 24 + 8, labelStart(LABEL) to spaceAfterLabel(LABEL))
+                    assertTrue(assertNotNull(trailing.boundsOf(redColor))[0] > trailing.width - spaceAfterLabel(LABEL))
+                }
             }
         }
     }
 
     @Test
     fun theArrangementSetsTheGapBetweenTheIconAndTheLabelInEveryVariant() = tileScreenTest {
-        val spaced = ArrangementSchema.Horizontal.SpacedBy(40, AlignmentSchema.Horizontal.Start)
+        val spaced = given { ArrangementSchema.Horizontal.SpacedBy(40, AlignmentSchema.Horizontal.Start) }
 
-        Variant.entries.forEach { variant ->
-            show(chip(variant, leadingIcon = plainIcon))
-            val default = labelStart(LABEL)
-            show(chip(variant, leadingIcon = plainIcon, arrangement = spaced))
-            assertEquals(default + 32, labelStart(LABEL), 1f, "$variant")
+        forEachCase(Variant.entries) { variant ->
+            given { show(chip(variant, leadingIcon = plainIcon)) }
+
+            val default = given { labelStart(LABEL) }
+
+            whenever { show(chip(variant, leadingIcon = plainIcon, arrangement = spaced)) }
+
+            then { assertEquals(default + 32, labelStart(LABEL), 1f, "$variant") }
         }
     }
 
     @Test
     fun everyVariantTakesAShapeAndABorderThatFollowsItInEachSelection() = tileScreenTest {
-        Variant.entries.forEach { variant ->
-            listOf(false, true).forEach { selected ->
+        forEachCase(Variant.entries) { variant ->
+            forEachCase(listOf(false, true)) { selected ->
                 theShapeAndTheBorderAreItsOwn("$variant, selected $selected") { shape, border ->
                     chip(variant, selected, colors = redContainer, elevation = flat, shape = shape, border = border)
                 }
@@ -184,87 +208,119 @@ class FilterChipTileTest : PlatformUiTest() {
 
     @Test
     fun withoutABorderOnlyTheUnselectedDefaultVariantIsOutlined() = tileScreenTest {
-        ChipState.entries.forEach { state ->
-            Variant.entries.forEach { variant ->
-                val outlined = isOutlined(chip(variant, state.selected, shape = ShapeSchema.Rectangle, colors = redContainer, enabled = state.enabled))
-                assertEquals(variant == Variant.DEFAULT && !state.selected, outlined, "$variant, $state")
-            }
+        forEachCase(ChipState.entries.flatMap { state -> Variant.entries.map { it to state } }) { (variant, state) ->
+            val outlined = whenever { isOutlined(chip(variant, state.selected, shape = ShapeSchema.Rectangle, colors = redContainer, enabled = state.enabled)) }
+
+            then { assertEquals(variant == Variant.DEFAULT && !state.selected, outlined) }
         }
-        val enabled = looks(chip(shape = ShapeSchema.Rectangle)).at(40, 0)
-        assertNotEquals(enabled, looks(chip(shape = ShapeSchema.Rectangle, enabled = false)).at(40, 0), "the outline fades while disabled")
+
+        case("the outline fades while disabled") {
+            val disabled = whenever { looks(chip(shape = ShapeSchema.Rectangle, enabled = false)).at(40, 0) }
+
+            then { assertNotEquals(looks(chip(shape = ShapeSchema.Rectangle)).at(40, 0), disabled) }
+        }
     }
 
     @Test
     fun theContentPaddingReplacesTheDefaultOfEveryVariant() = tileScreenTest {
-        Variant.entries.forEach { variant -> theContentPaddingIsTheSpaceAroundTheContent("$variant") { chip(variant, contentPadding = it) } }
+        forEachCase(Variant.entries) { variant ->
+            theContentPaddingIsTheSpaceAroundTheContent("$variant") { chip(variant, contentPadding = it) }
+        }
     }
 
     @Test
     fun eachStateHasItsOwnElevationInEveryVariant() = tileScreenTest {
-        Variant.entries.forEach { variant ->
+        val raised = given { SelectableChipElevationSchema(disabledElevation = ElevationSchema.Dp(12)) }
+
+        forEachCase(Variant.entries) { variant ->
             eachInteractionHasItsOwnElevation {
                 chip(variant, elevation = SelectableChipElevationSchema(it[Interaction.NONE], it[Interaction.PRESSED], it[Interaction.FOCUSED], it[Interaction.HOVERED]))
             }
-            val whenDisabled = SelectableChipElevationSchema(disabledElevation = ElevationSchema.Dp(12))
-            assertTrue(shadowOf(chip(variant, elevation = whenDisabled, enabled = false)) > shadowOf(chip(variant, elevation = whenDisabled)), "$variant")
+
+            case("disabled") {
+                val shadow = whenever { shadowOf(chip(variant, elevation = raised, enabled = false)) }
+
+                then { assertTrue(shadow > shadowOf(chip(variant, elevation = raised))) }
+            }
         }
     }
 
     @Test
     fun theRestingElevationReachesOnlyTheDisabledStateOfTheDefaultVariant() = tileScreenTest {
-        val raised = SelectableChipElevationSchema(elevation = ElevationSchema.Dp(12))
+        val raised = given { SelectableChipElevationSchema(elevation = ElevationSchema.Dp(12)) }
 
-        Variant.entries.forEach { variant ->
-            listOf(Interaction.PRESSED, Interaction.FOCUSED, Interaction.HOVERED).forEach { interaction ->
-                assertEquals(shadowOf(chip(variant), interaction), shadowOf(chip(variant, elevation = raised), interaction), "$variant, $interaction")
+        forEachCase(Variant.entries) { variant ->
+            forEachCase(listOf(Interaction.PRESSED, Interaction.FOCUSED, Interaction.HOVERED)) { interaction ->
+                val result = whenever { shadowOf(chip(variant, elevation = raised), interaction) }
+
+                then { assertEquals(shadowOf(chip(variant), interaction), result, "$variant, $interaction") }
             }
         }
-        assertEquals(shadowOf(chip(elevation = raised)), shadowOf(chip(elevation = raised, enabled = false)), "disabled, default")
-        assertEquals(0, shadowOf(chip(Variant.ELEVATED, elevation = raised, enabled = false)), "disabled, elevated")
-        assertEquals(0, shadowOf(chip()), "default")
-        assertTrue(shadowOf(chip(Variant.ELEVATED)) > 0, "elevated")
+
+        then {
+            assertEquals(shadowOf(chip(elevation = raised)), shadowOf(chip(elevation = raised, enabled = false)), "disabled, default")
+            assertEquals(0, shadowOf(chip(Variant.ELEVATED, elevation = raised, enabled = false)), "disabled, elevated")
+            assertEquals(0, shadowOf(chip()), "default")
+            assertTrue(shadowOf(chip(Variant.ELEVATED)) > 0, "elevated")
+        }
     }
 
     @Test
     fun aFingerDraggedOverItDoesNotBringUpTheDraggedElevation() = tileScreenTest {
-        assertEquals(0, shadowWhileDragged(chip(elevation = SelectableChipElevationSchema(draggedElevation = ElevationSchema.Dp(12)))))
-        assertTrue(shadowWhileDragged(chip(elevation = SelectableChipElevationSchema(pressedElevation = ElevationSchema.Dp(12)))) > 0)
+        val results = whenever {
+            listOf(
+                shadowWhileDragged(chip(elevation = SelectableChipElevationSchema(draggedElevation = ElevationSchema.Dp(12)))),
+                shadowWhileDragged(chip(elevation = SelectableChipElevationSchema(pressedElevation = ElevationSchema.Dp(12)))) > 0
+            )
+        }
+
+        then { assertEquals(listOf(0, true), results) }
     }
 
     @Test
     fun aDisabledChipIgnoresTaps() = tileScreenTest {
-        Variant.entries.forEach { variant ->
-            isDisabledForReal(chip(variant, enabled = false))
-            node().assertIsNotSelected()
+        forEachCase(Variant.entries) { variant ->
+            case("a tap") { isDisabledForReal(chip(variant, enabled = false)) }
+
+            then { node().assertIsNotSelected() }
         }
     }
 
     @Test
     fun eachTapFlipsItAndFiresTheTriggers() = tileScreenTest {
-        Variant.entries.forEach { variant ->
+        forEachCase(Variant.entries) { variant ->
             selectsAndTellsOnEachTap({ (it as FilterChipTileSchema).selected }) { chip(variant, trailingIcon = plainIcon, events = it) }
         }
     }
 
     @Test
     fun updateTilesChangesItsLabelAndDisablesIt() = tileScreenTest {
-        show(chip())
-        update("text" to "Downtown", "enabled" to false)
+        given { show(chip()) }
 
-        onNodeWithText("Downtown", useUnmergedTree = true).assertExists()
-        node().assertIsNotEnabled()
+        whenever { update("text" to "Downtown", "enabled" to false) }
+
+        then {
+            onNodeWithText("Downtown", useUnmergedTree = true).assertExists()
+            node().assertIsNotEnabled()
+        }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsLooksLikeAPlainChip() = tileScreenTest {
-        val json = """{"type":"FilterChip","id":"tile","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","text":"$LABEL","selected":false,"enabled":true}"""
+        val json = given {
+            """{"type":"FilterChip","id":"tile","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","text":"$LABEL","selected":false,"enabled":true}"""
+        }
 
-        val decoded = MosaicSerializer().decodeFromString(PolymorphicSerializer(TileSchema::class), json)
+        val decoded = whenever { MosaicSerializer().decodeFromString(PolymorphicSerializer(TileSchema::class), json) }
 
-        assertTrue(looks(chip()).sameAs(looks(decoded)))
-        assertFalse(looks(chip(Variant.ELEVATED)).sameAs(looks(decoded)))
+        then {
+            assertTrue(looks(chip()).sameAs(looks(decoded)))
+            assertFalse(looks(chip(Variant.ELEVATED)).sameAs(looks(decoded)))
+        }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { chip(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { chip(visibility = it) }
+    }
 }

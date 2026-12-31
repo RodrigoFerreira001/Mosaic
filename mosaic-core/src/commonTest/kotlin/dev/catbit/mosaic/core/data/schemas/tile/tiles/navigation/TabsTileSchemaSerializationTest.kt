@@ -43,10 +43,10 @@ class TabsTileSchemaSerializationTest {
     @Test
     fun anUntouchedTileEncodesNoneOfTheNewKeys() = testCase {
         forEachCase(listOf("containerColor", "contentColor", "selectedContentColor", "unselectedContentColor", "indicator", "divider", "iconPosition", "edgePadding", "minTabWidth", "enabled")
-            ) { case ->
-            val result = whenever { encode(tabs(false)).contains("\"$case\"") }
+            ) { key ->
+            val result = whenever { encode(tabs(false)).contains("\"$key\"") }
 
-            then { assertFalse(result, case) }
+            then { assertFalse(result, key) }
         }
     }
 
@@ -59,12 +59,12 @@ class TabsTileSchemaSerializationTest {
 
     @Test
     fun everyIconPositionRoundTrips() = testCase {
-        forEachCase(TabsTileSchema.IconPosition.entries) { case ->
-            val t = given { tabs(false).copy(iconPosition = case) }
+        forEachCase(TabsTileSchema.IconPosition.entries) { position ->
+            val t = given { tabs(false).copy(iconPosition = position) }
 
             val result = whenever { json.decodeFromString(TabsTileSchema.serializer(), encode(t)).iconPosition }
 
-            then { assertEquals(case, result, "$case") }
+            then { assertEquals(position, result, "$position") }
         }
     }
 

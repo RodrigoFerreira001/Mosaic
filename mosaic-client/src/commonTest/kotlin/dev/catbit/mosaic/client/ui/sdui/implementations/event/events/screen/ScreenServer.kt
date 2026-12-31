@@ -6,13 +6,14 @@ import dev.catbit.mosaic.client.test.support.eventTest
 import dev.catbit.mosaic.core.data.responses.screen.ScreenResponse
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.TestCase
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.test.TestScope
 
 /** Runs [block] on a screen over the real storage, with the global Koin context, whose server is [FakeServer]. */
 fun screenTest(
     navigationData: Map<String, Any>? = null,
-    block: suspend TestScope.(EventHarness, FakeServer) -> Unit
+    block: suspend TestCase<TestScope>.(EventHarness, FakeServer) -> Unit
 ) = run {
     val server = FakeServer()
     eventTest(storage = true, additionalModule = server.module, navigationData = navigationData) { harness -> block(harness, server) }

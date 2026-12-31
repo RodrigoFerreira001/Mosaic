@@ -6,15 +6,12 @@ import dev.catbit.mosaic.client.test.PlatformUiTest
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.box.BoxTileRenderer
-import dev.catbit.mosaic.client.test.support.renderTile
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
@@ -25,6 +22,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.BlurStopSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.BoxTileSchema
+import dev.catbit.mosaic.test.TestCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.reflect.KClass
 import kotlin.test.Test
@@ -55,7 +53,7 @@ class StyleBlurRendererTest : PlatformUiTest() {
     private suspend fun TileSwitcher<BoxTileSchema>.shot(blur: BlurSchema?) =
         withTile(tile(blur)) { onRoot().captureToImage().toPixelMap() }
 
-    private fun blurTest(block: suspend TileSwitcher<BoxTileSchema>.() -> Unit) =
+    private fun blurTest(block: suspend TestCase<TileSwitcher<BoxTileSchema>>.() -> Unit) =
         tileTest(BoxTileRenderer, childRenderers = children, density = 1f, block = block)
 
     private fun PixelMap.countOf(color: Color): Int {
@@ -68,49 +66,59 @@ class StyleBlurRendererTest : PlatformUiTest() {
 
     @Test
     fun withoutBlurTheChildKeepsItsPureColor() = blurTest {
-        assertEquals(50 * 50, shot(null).countOf(blue))
+        val result = whenever { shot(null).countOf(blue) }
+
+        then { assertEquals(50 * 50, result) }
     }
 
     @Test
     fun aUniformBlurSoftensTheEdgesOfTheChild() = blurTest {
-        assertTrue(shot(BlurSchema(BlurRadiusSchema.Uniform(12))).countOf(blue) < 50 * 50 / 2)
+        val result = whenever { shot(BlurSchema(BlurRadiusSchema.Uniform(12))).countOf(blue) < 50 * 50 / 2 }
+
+        then { assertTrue(result) }
     }
 
     @Test
     fun aDirectionalBlurSoftensTheEdgesOfTheChild() = blurTest {
-        assertTrue(shot(BlurSchema(BlurRadiusSchema.Uniform(12, 2))).countOf(blue) < 50 * 50)
+        val result = whenever { shot(BlurSchema(BlurRadiusSchema.Uniform(12, 2))).countOf(blue) < 50 * 50 }
+
+        then { assertTrue(result) }
     }
 
     @Test
     fun aZeroRadiusLeavesTheTileSharp() = blurTest {
-        assertEquals(50 * 50, shot(BlurSchema(BlurRadiusSchema.Uniform(0))).countOf(blue))
+        val result = whenever { shot(BlurSchema(BlurRadiusSchema.Uniform(0))).countOf(blue) }
+
+        then { assertEquals(50 * 50, result) }
     }
 
     @Test
     fun everyGradientDrawsTheTileWithoutFailing() = blurTest {
-        listOf(
+        forEachCase(listOf(
             BlurRadiusSchema.VerticalGradient(stops(16, 16)),
             BlurRadiusSchema.HorizontalGradient(stops(16, 16)),
             BlurRadiusSchema.LinearGradient(stops(16, 16)),
             BlurRadiusSchema.RadialGradient(stops(16, 16))
-        ).forEach { radius ->
-            val blue = shot(BlurSchema(radius)).countOf(blue)
+        )) { radius ->
+            val blue = whenever { shot(BlurSchema(radius)).countOf(blue) }
 
-            assertTrue(blue in 1..50 * 50, radius.toString())
+            then { assertTrue(blue in 1..50 * 50, radius.toString()) }
         }
     }
 
     @Test
     fun aGradientWithTooFewOrTooManyStopsLeavesTheTileSharp() = blurTest {
-        val one = BlurSchema(BlurRadiusSchema.VerticalGradient(listOf(BlurStopSchema(0f, 16))))
-        val many = BlurSchema(BlurRadiusSchema.VerticalGradient(List(17) { BlurStopSchema(it / 16f, 16) }))
+        forEachCase(listOf(listOf(BlurStopSchema(0f, 16)), List(17) { BlurStopSchema(it / 16f, 16) })) { stops ->
+            val shot = whenever { shot(BlurSchema(BlurRadiusSchema.VerticalGradient(stops))) }
 
-        assertEquals(50 * 50, shot(one).countOf(blue))
-        assertEquals(50 * 50, shot(many).countOf(blue))
+            then { assertEquals(50 * 50, shot.countOf(blue)) }
+        }
     }
 
     @Test
     fun aNegativeStopRadiusIsReadAsZero() = blurTest {
-        assertEquals(50 * 50, shot(BlurSchema(BlurRadiusSchema.VerticalGradient(stops(-5, -5)))).countOf(blue))
+        val result = whenever { shot(BlurSchema(BlurRadiusSchema.VerticalGradient(stops(-5, -5)))).countOf(blue) }
+
+        then { assertEquals(50 * 50, result) }
     }
 }

@@ -19,53 +19,59 @@ class ScrollColumnTileEventTest {
 
     @Test
     fun topIsBroadcastToTheTileAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(scroll(Where.Top, tileId = "feed"), data = "ignored")
+        whenever { harness.run(scroll(Where.Top, tileId = "feed"), data = "ignored") }
 
-        assertEquals<List<ScreenTilesBroadcastData>>(listOf(ColumnTileScreenTilesBroadcastData.ScrollToTop("feed", false)), heard)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertEquals<List<ScreenTilesBroadcastData>>(listOf(ColumnTileScreenTilesBroadcastData.ScrollToTop("feed", false)), heard)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun toCarriesItsPosition() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(scroll(Where.To(7)))
+        whenever { harness.run(scroll(Where.To(7))) }
 
-        assertEquals<List<ScreenTilesBroadcastData>>(listOf(ColumnTileScreenTilesBroadcastData.ScrollTo("list", smoothly = false, index = 7)), heard)
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals<List<ScreenTilesBroadcastData>>(listOf(ColumnTileScreenTilesBroadcastData.ScrollTo("list", smoothly = false, index = 7)), heard)
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun bottomIsBroadcast() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(scroll(Where.Bottom))
+        whenever { harness.run(scroll(Where.Bottom)) }
 
-        assertEquals<List<ScreenTilesBroadcastData>>(listOf(ColumnTileScreenTilesBroadcastData.ScrollToBottom("list", false)), heard)
+        then { assertEquals<List<ScreenTilesBroadcastData>>(listOf(ColumnTileScreenTilesBroadcastData.ScrollToBottom("list", false)), heard) }
     }
 
     @Test
     fun smoothlyIsCarriedForEveryTarget() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(scroll(Where.Top, smoothly = true), scroll(Where.To(3), smoothly = true), scroll(Where.Bottom, smoothly = true))
+        whenever { harness.run(scroll(Where.Top, smoothly = true), scroll(Where.To(3), smoothly = true), scroll(Where.Bottom, smoothly = true)) }
 
-        assertEquals<List<ScreenTilesBroadcastData>>(
-            listOf(
-                ColumnTileScreenTilesBroadcastData.ScrollToTop("list", true),
-                ColumnTileScreenTilesBroadcastData.ScrollTo("list", smoothly = true, index = 3),
-                ColumnTileScreenTilesBroadcastData.ScrollToBottom("list", true)
-            ),
-            heard
-        )
+        then {
+            assertEquals<List<ScreenTilesBroadcastData>>(
+                listOf(
+                    ColumnTileScreenTilesBroadcastData.ScrollToTop("list", true),
+                    ColumnTileScreenTilesBroadcastData.ScrollTo("list", smoothly = true, index = 3),
+                    ColumnTileScreenTilesBroadcastData.ScrollToBottom("list", true)
+                ),
+                heard
+            )
+        }
     }
 
     @Test
     fun onSuccessFiresEvenWhenNoTileListens() = eventTest { harness ->
-        harness.run(scroll(Where.Bottom))
+        whenever { harness.run(scroll(Where.Bottom)) }
 
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then { assertEquals(listOf("onSuccess"), harness.ran) }
     }
 }

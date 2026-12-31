@@ -86,14 +86,13 @@ class DeviceProfileTest {
 
         val normal = given { titleHeight() }
 
-        given {
+        val doubled = whenever {
             device = device.copy(fontScale = 2f)
             waitForIdle()
+            titleHeight()
         }
 
-        val ratio = whenever { titleHeight().toDouble() / normal }
-
-        then { assertTrue(ratio in 1.8..2.2, "text height went from $normal to ${titleHeight()} px") }
+        then { assertTrue(doubled.toDouble() / normal in 1.8..2.2, "text height went from $normal to $doubled px") }
     }
 
     @Test

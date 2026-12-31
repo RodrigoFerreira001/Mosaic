@@ -12,15 +12,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import dev.catbit.mosaic.client.test.support.composeTestCase
+import dev.catbit.mosaic.client.test.support.composing
 import dev.catbit.mosaic.core.data.schemas.tile.style.ButtonElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.CardElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ChipElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.FloatingActionButtonElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SelectableChipElevationSchema
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 
 @OptIn(ExperimentalTestApi::class)
 class ElevationSchemaResolversTest : PlatformUiTest() {
@@ -28,85 +31,133 @@ class ElevationSchemaResolversTest : PlatformUiTest() {
     private fun inComposition(block: @Composable () -> Unit) = runComposeUiTest { setContent { block() } }
 
     @Test
-    fun buttonRecipesEqualTheComposeDefaults() = inComposition {
-        assertEquals(ButtonDefaults.buttonElevation(), ButtonElevationSchema().resolveFilled())
-        assertEquals(ButtonDefaults.elevatedButtonElevation(), ButtonElevationSchema().resolveElevated())
-        assertEquals(ButtonDefaults.filledTonalButtonElevation(), ButtonElevationSchema().resolveFilledTonal())
-    }
-
-    @Test
-    fun chipRecipesEqualTheComposeDefaults() = inComposition {
-        assertEquals(AssistChipDefaults.assistChipElevation(), ChipElevationSchema().resolveAssist())
-        assertEquals(AssistChipDefaults.elevatedAssistChipElevation(), ChipElevationSchema().resolveElevatedAssist())
-        assertEquals(SuggestionChipDefaults.suggestionChipElevation(), ChipElevationSchema().resolveSuggestion())
-        assertEquals(
-            SuggestionChipDefaults.elevatedSuggestionChipElevation(),
-            ChipElevationSchema().resolveElevatedSuggestion()
-        )
-        assertEquals(FilterChipDefaults.filterChipElevation(), SelectableChipElevationSchema().resolveFilter())
-        assertEquals(FilterChipDefaults.elevatedFilterChipElevation(), SelectableChipElevationSchema().resolveElevatedFilter())
-        assertEquals(InputChipDefaults.inputChipElevation(), SelectableChipElevationSchema().resolveInput())
-    }
-
-    @Test
-    fun cardRecipesEqualTheComposeDefaults() = inComposition {
-        assertEquals(CardDefaults.cardElevation(), CardElevationSchema().resolveFilled())
-        assertEquals(CardDefaults.elevatedCardElevation(), CardElevationSchema().resolveElevated())
-        assertEquals(CardDefaults.outlinedCardElevation(), CardElevationSchema().resolveOutlined())
-    }
-
-    @Test
-    fun floatingActionButtonRecipeEqualsTheComposeDefault() = inComposition {
-        assertEquals(FloatingActionButtonDefaults.elevation(), FloatingActionButtonElevationSchema().resolve())
-    }
-
-    @Test
-    fun theDriftGuardFailsWhenARecipeDiffersFromTheComposeDefault() = inComposition {
-        val overridden = ButtonElevationSchema(pressedElevation = ElevationSchema.Dp(9)).resolveFilled()
-        assertFailsWith<AssertionError> {
-            assertEquals(ButtonDefaults.buttonElevation(), overridden)
+    fun buttonRecipesEqualTheComposeDefaults() = composeTestCase {
+        val (expected, resolved) = whenever {
+            composing {
+                listOf(
+                    ButtonDefaults.buttonElevation(),
+                    ButtonDefaults.elevatedButtonElevation(),
+                    ButtonDefaults.filledTonalButtonElevation()
+                ) to listOf(
+                    ButtonElevationSchema().resolveFilled(),
+                    ButtonElevationSchema().resolveElevated(),
+                    ButtonElevationSchema().resolveFilledTonal()
+                )
+            }
         }
+
+        then { assertEquals(expected, resolved) }
     }
 
     @Test
-    fun overridingOneStateChangesOnlyThatState() = inComposition {
-        val pressed = ElevationSchema.Dp(9)
+    fun chipRecipesEqualTheComposeDefaults() = composeTestCase {
+        val (expected, resolved) = whenever {
+            composing {
+                listOf<Any>(
+                    AssistChipDefaults.assistChipElevation(),
+                    AssistChipDefaults.elevatedAssistChipElevation(),
+                    SuggestionChipDefaults.suggestionChipElevation(),
+                    SuggestionChipDefaults.elevatedSuggestionChipElevation(),
+                    FilterChipDefaults.filterChipElevation(),
+                    FilterChipDefaults.elevatedFilterChipElevation(),
+                    InputChipDefaults.inputChipElevation()
+                ) to listOf<Any>(
+                    ChipElevationSchema().resolveAssist(),
+                    ChipElevationSchema().resolveElevatedAssist(),
+                    ChipElevationSchema().resolveSuggestion(),
+                    ChipElevationSchema().resolveElevatedSuggestion(),
+                    SelectableChipElevationSchema().resolveFilter(),
+                    SelectableChipElevationSchema().resolveElevatedFilter(),
+                    SelectableChipElevationSchema().resolveInput()
+                )
+            }
+        }
 
-        assertEquals(
-            ButtonDefaults.buttonElevation(pressedElevation = 9.dp),
-            ButtonElevationSchema(pressedElevation = pressed).resolveFilled()
-        )
-        assertEquals(
-            CardDefaults.cardElevation(defaultElevation = 4.dp),
-            CardElevationSchema(defaultElevation = ElevationSchema.Dp(4)).resolveFilled()
-        )
+        then { assertEquals(expected, resolved) }
     }
 
     @Test
-    fun restingElevationDrivesTheDerivedStatesOfFlatChips() = inComposition {
-        val resting = ElevationSchema.Level(ElevationSchema.Level.Value.LEVEL_2)
+    fun cardRecipesEqualTheComposeDefaults() = composeTestCase {
+        val (expected, resolved) = whenever {
+            composing {
+                listOf(
+                    CardDefaults.cardElevation(),
+                    CardDefaults.elevatedCardElevation(),
+                    CardDefaults.outlinedCardElevation()
+                ) to listOf(
+                    CardElevationSchema().resolveFilled(),
+                    CardElevationSchema().resolveElevated(),
+                    CardElevationSchema().resolveOutlined()
+                )
+            }
+        }
 
-        assertEquals(
-            AssistChipDefaults.assistChipElevation(elevation = 3.dp),
-            ChipElevationSchema(elevation = resting).resolveAssist()
-        )
-        assertEquals(
-            InputChipDefaults.inputChipElevation(elevation = 3.dp),
-            SelectableChipElevationSchema(elevation = resting).resolveInput()
-        )
-        assertEquals(
-            CardDefaults.outlinedCardElevation(defaultElevation = 3.dp),
-            CardElevationSchema(defaultElevation = resting).resolveOutlined()
-        )
+        then { assertEquals(expected, resolved) }
     }
 
     @Test
-    fun levelsAndNegativeDpResolveToTheSpecAmounts() {
-        assertEquals(
-            listOf(0.dp, 1.dp, 3.dp, 6.dp, 8.dp, 12.dp),
-            ElevationSchema.Level.Value.entries.map { ElevationSchema.Level(it).toDp() }
-        )
-        assertEquals(0.dp, ElevationSchema.Dp(-4).toDp())
-        assertEquals(5.dp, ElevationSchema.Dp(5).toDp())
+    fun floatingActionButtonRecipeEqualsTheComposeDefault() = composeTestCase {
+        val (expected, resolved) = whenever { composing { FloatingActionButtonDefaults.elevation() to FloatingActionButtonElevationSchema().resolve() } }
+
+        then { assertEquals(expected, resolved) }
+    }
+
+    @Test
+    fun theDriftGuardFailsWhenARecipeDiffersFromTheComposeDefault() = composeTestCase {
+        val (default, overridden) = whenever {
+            composing { ButtonDefaults.buttonElevation() to ButtonElevationSchema(pressedElevation = ElevationSchema.Dp(9)).resolveFilled() }
+        }
+
+        then { assertNotEquals(default, overridden) }
+    }
+
+    @Test
+    fun overridingOneStateChangesOnlyThatState() = composeTestCase {
+        val (expected, resolved) = whenever {
+            composing {
+                listOf(
+                    ButtonDefaults.buttonElevation(pressedElevation = 9.dp),
+                    CardDefaults.cardElevation(defaultElevation = 4.dp)
+                ) to listOf(
+                    ButtonElevationSchema(pressedElevation = ElevationSchema.Dp(9)).resolveFilled(),
+                    CardElevationSchema(defaultElevation = ElevationSchema.Dp(4)).resolveFilled()
+                )
+            }
+        }
+
+        then { assertEquals(expected, resolved) }
+    }
+
+    @Test
+    fun restingElevationDrivesTheDerivedStatesOfFlatChips() = composeTestCase {
+        val resting = given { ElevationSchema.Level(ElevationSchema.Level.Value.LEVEL_2) }
+
+        val (expected, resolved) = whenever {
+            composing {
+                listOf(
+                    AssistChipDefaults.assistChipElevation(elevation = 3.dp),
+                    InputChipDefaults.inputChipElevation(elevation = 3.dp),
+                    CardDefaults.outlinedCardElevation(defaultElevation = 3.dp)
+                ) to listOf(
+                    ChipElevationSchema(elevation = resting).resolveAssist(),
+                    SelectableChipElevationSchema(elevation = resting).resolveInput(),
+                    CardElevationSchema(defaultElevation = resting).resolveOutlined()
+                )
+            }
+        }
+
+        then { assertEquals<List<Any>>(expected, resolved) }
+    }
+
+    @Test
+    fun levelsAndNegativeDpResolveToTheSpecAmounts() = testCase {
+        val (levels, amounts) = whenever {
+            ElevationSchema.Level.Value.entries.map { ElevationSchema.Level(it).toDp() } to listOf(-4, 5).map { ElevationSchema.Dp(it).toDp() }
+        }
+
+        then {
+            assertEquals(listOf(0.dp, 1.dp, 3.dp, 6.dp, 8.dp, 12.dp), levels)
+            assertEquals(listOf(0.dp, 5.dp), amounts)
+        }
     }
 }

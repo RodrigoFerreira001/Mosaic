@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.client.ui.sdui.foundation.screen
 
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertNotNull
@@ -17,25 +18,35 @@ class ScreenExtrasHolderTest {
     )
 
     @Test
-    fun `a nested entry with the same screen id keeps its own extras`() {
-        val holder = ScreenExtrasHolder()
-        holder.forNavigator("root").register("about")
-        holder.forNavigator("tabs").register("about")
+    fun `a nested entry with the same screen id keeps its own extras`() = testCase {
+        val holder = given { ScreenExtrasHolder() }
 
-        assertNotNull(holder.forNavigator("root").getExtraOrNull("about"))
-        assertNotNull(holder.forNavigator("tabs").getExtraOrNull("about"))
+        whenever {
+            holder.forNavigator("root").register("about")
+            holder.forNavigator("tabs").register("about")
+        }
+
+        then {
+            assertNotNull(holder.forNavigator("root").getExtraOrNull("about"))
+            assertNotNull(holder.forNavigator("tabs").getExtraOrNull("about"))
+        }
     }
 
     @Test
-    fun `removing a nested entry does not remove the root entry with the same id`() {
-        val holder = ScreenExtrasHolder()
-        holder.forNavigator("root").register("about")
-        val rootExtra = holder.forNavigator("root").getExtra("about")
-        holder.forNavigator("tabs").register("about")
+    fun `removing a nested entry does not remove the root entry with the same id`() = testCase {
+        val holder = given { ScreenExtrasHolder() }
 
-        holder.forNavigator("tabs").removeExtra("about")
+        given { holder.forNavigator("root").register("about") }
 
-        assertSame(rootExtra, holder.forNavigator("root").getExtraOrNull("about"))
-        assertNull(holder.forNavigator("tabs").getExtraOrNull("about"))
+        val rootExtra = given { holder.forNavigator("root").getExtra("about") }
+
+        given { holder.forNavigator("tabs").register("about") }
+
+        whenever { holder.forNavigator("tabs").removeExtra("about") }
+
+        then {
+            assertSame(rootExtra, holder.forNavigator("root").getExtraOrNull("about"))
+            assertNull(holder.forNavigator("tabs").getExtraOrNull("about"))
+        }
     }
 }

@@ -38,10 +38,10 @@ class TooltipTileSchemaSerializationTest {
     @Test
     fun anUntouchedTooltipEncodesNoneOfTheNewKeys() = testCase {
         forEachCase(listOf("tonalElevation", "shadowElevation", "focusable", "enableUserInput", "hasAction")
-            ) { case ->
-            val result = whenever { enc(tooltip(false)).contains("\"$case\"") }
+            ) { key ->
+            val result = whenever { enc(tooltip(false)).contains("\"$key\"") }
 
-            then { assertFalse(result, case) }
+            then { assertFalse(result, key) }
         }
     }
 

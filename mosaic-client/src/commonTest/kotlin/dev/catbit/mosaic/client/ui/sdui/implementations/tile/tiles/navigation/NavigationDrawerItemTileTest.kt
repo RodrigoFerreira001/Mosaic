@@ -15,6 +15,7 @@ import androidx.navigation3.runtime.NavBackStack
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.RedColor
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.aTapFiresOnClickOnce
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.boundsOf
@@ -22,6 +23,7 @@ import dev.catbit.mosaic.client.test.support.checkbox
 import dev.catbit.mosaic.client.test.support.cornerOf
 import dev.catbit.mosaic.client.test.support.drawnOver
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.label
 import dev.catbit.mosaic.client.test.support.labelStart
 import dev.catbit.mosaic.client.test.support.menuItemIcon
@@ -58,42 +60,75 @@ class NavigationDrawerItemTileTest : PlatformUiTest() {
     )
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { drawerItem().copy(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { drawerItem().copy(visibility = it) }
+    }
 
     @Test
     fun aTapOnlyTellsIt() = tileScreenTest {
         aTapFiresOnClickOnce { drawerItem(events = it) }
-        node().assertIsNotSelected()
-        update("selected" to true)
-        node().assertIsSelected()
-        update("label" to "Sent")
-        onNodeWithText("Sent", useUnmergedTree = true).assertIsDisplayed()
+
+        then { node().assertIsNotSelected() }
     }
 
     @Test
-    fun theIconStartsItAndTheBadgeEndsIt() = tileScreenTest {
-        show(drawerItem())
-        val withIcon = labelStart("Inbox")
-        assertTrue(place("9").left > 240)
-        show(drawerItem(badge = null).copy(icon = null))
-        assertTrue(labelStart("Inbox") <= withIcon - 24)
-        onNodeWithText("9", useUnmergedTree = true).assertDoesNotExist()
+    fun theServerSelectsAndRenamesIt() = tileScreenTest {
+        given {
+            show(drawerItem())
+            node().assertIsNotSelected()
+        }
+
+        whenever { update("selected" to true, "label" to "Sent") }
+
+        then {
+            node().assertIsSelected()
+            onNodeWithText("Sent", useUnmergedTree = true).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun theIconTakesTheStartBeforeTheLabel() = tileScreenTest {
+        given { show(drawerItem()) }
+
+        val withIcon = given { labelStart("Inbox") }
+
+        whenever { show(drawerItem().copy(icon = null)) }
+
+        then { assertTrue(labelStart("Inbox") <= withIcon - 24, "${labelStart("Inbox")}, with an icon $withIcon") }
+    }
+
+    @Test
+    fun theBadgeIsAtTheEnd() = tileScreenTest {
+        given {
+            show(drawerItem())
+            assertTrue(place("9").left > 240, "${place("9")}")
+        }
+
+        whenever { show(drawerItem(badge = null)) }
+
+        then { onNodeWithText("9", useUnmergedTree = true).assertDoesNotExist() }
     }
 
     @Test
     fun updateTilesReachesTheBadge() = tileScreenTest {
-        show(drawerItem(badge = checkbox("badge")))
-        node("badge").assertIsOff()
-        update("checked" to true, id = "badge")
-        node("badge").assertIsOn()
+        given {
+            show(drawerItem(badge = checkbox("badge")))
+            node("badge").assertIsOff()
+        }
+
+        whenever { update("checked" to true, id = "badge") }
+
+        then { node("badge").assertIsOn() }
     }
 
     @Test
     fun eachColorPaintsItsOwnPart() = tileScreenTest(density = 2f) {
         fun red(name: String, part: DrawerItemPart, selected: Boolean, colors: NavigationDrawerItemColorsSchema) =
             RedColor(name, colors, setOf(part), setOf(selected))
-        show(drawerItem().copy(icon = menuItemIcon.copy(color = green)))
-        val (left, top, right, bottom) = checkNotNull(pixels().boundsOf(Color.Green))
+
+        given { show(drawerItem().copy(icon = menuItemIcon.copy(color = green))) }
+
+        val (left, top, right, bottom) = given { checkNotNull(pixels().boundsOf(Color.Green)) }
 
         eachColorPaintsOnlyItsPart(
             states = listOf(true, false),
@@ -123,31 +158,70 @@ class NavigationDrawerItemTileTest : PlatformUiTest() {
 
     @Test
     fun theShapeIsAPillUnlessAnotherIsGiven() = tileScreenTest {
-        suspend fun corner(shape: ShapeSchema?) =
+        suspend fun TileScreen.corner(shape: ShapeSchema?) =
             looks(drawerItem().copy(shape = shape, colors = NavigationDrawerItemColorsSchema(unselectedContainerColor = red))).cornerOf(redColor)
 
-        assertEquals(0, corner(ShapeSchema.Rectangle))
-        assertTrue(corner(null) > corner(ShapeSchema.Theme(ShapeSchema.Theme.Shape.SMALL)))
+        val results = whenever { listOf(corner(ShapeSchema.Rectangle), corner(null) > corner(ShapeSchema.Theme(ShapeSchema.Theme.Shape.SMALL))) }
+
+        then { assertEquals(listOf(0, true), results) }
     }
 
     @Test
-    fun boundToAScreenItIsSelectedOnlyWhileThatScreenIsOnTop() = tileScreenTest {
-        val stack = NavBackStack(ScreenNavKey("other"))
-        show(drawerItem(selected = true).copy(screenId = "inbox", navigatorId = "inner"))
-        node().assertIsNotSelected()
-        runOnIdle { harness.screen.koin.get<NavigatorsHolder>().registerNavigator("inner", NavigationController(stack)) }
-        node().assertIsNotSelected()
+    fun boundToAScreenItIsNotSelectedWithoutItsNavigator() = tileScreenTest {
+        val stack = given { NavBackStack(ScreenNavKey("other")) }
 
-        runOnIdle { stack.add(ScreenNavKey("inbox")) }
-        node().assertIsSelected()
-        runOnIdle { stack.add(ScreenNavKey("detail")) }
-        node().assertIsNotSelected()
+        whenever { show(drawerItem(selected = true).copy(screenId = "inbox", navigatorId = "inner")) }
+
+        then { node().assertIsNotSelected() }
+    }
+
+    @Test
+    fun boundToAScreenItIsNotSelectedWhileAnotherIsOnTop() = tileScreenTest {
+        val stack = given { NavBackStack(ScreenNavKey("other")) }
+
+        given { show(drawerItem(selected = true).copy(screenId = "inbox", navigatorId = "inner")) }
+
+        whenever { runOnIdle { harness.screen.koin.get<NavigatorsHolder>().registerNavigator("inner", NavigationController(stack)) } }
+
+        then { node().assertIsNotSelected() }
+    }
+
+    @Test
+    fun boundToAScreenItIsSelectedWhileThatScreenIsOnTop() = tileScreenTest {
+        val stack = given { NavBackStack(ScreenNavKey("other")) }
+
+        given {
+            show(drawerItem(selected = true).copy(screenId = "inbox", navigatorId = "inner"))
+            runOnIdle { harness.screen.koin.get<NavigatorsHolder>().registerNavigator("inner", NavigationController(stack)) }
+        }
+
+        whenever { runOnIdle { stack.add(ScreenNavKey("inbox")) } }
+
+        then { node().assertIsSelected() }
+    }
+
+    @Test
+    fun boundToAScreenItIsNoLongerSelectedUnderAnother() = tileScreenTest {
+        val stack = given { NavBackStack(ScreenNavKey("other")) }
+
+        given {
+            show(drawerItem(selected = true).copy(screenId = "inbox", navigatorId = "inner"))
+            runOnIdle { harness.screen.koin.get<NavigatorsHolder>().registerNavigator("inner", NavigationController(stack)) }
+            runOnIdle { stack.add(ScreenNavKey("inbox")) }
+        }
+
+        whenever { runOnIdle { stack.add(ScreenNavKey("detail")) } }
+
+        then { node().assertIsNotSelected() }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsShown() = tileScreenTest {
-        show(decodeTile("""{"type":"NavigationDrawerItem",$REQUIRED,"label":"Inbox","selected":true}"""))
-        node().assertIsSelected()
-        onNodeWithText("Inbox", useUnmergedTree = true).assertIsDisplayed()
+        whenever { show(decodeTile("""{"type":"NavigationDrawerItem",$REQUIRED,"label":"Inbox","selected":true}""")) }
+
+        then {
+            node().assertIsSelected()
+            onNodeWithText("Inbox", useUnmergedTree = true).assertIsDisplayed()
+        }
     }
 }

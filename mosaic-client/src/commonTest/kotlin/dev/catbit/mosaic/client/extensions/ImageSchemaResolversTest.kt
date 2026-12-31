@@ -1,7 +1,6 @@
 package dev.catbit.mosaic.client.extensions
 
 import dev.catbit.mosaic.client.test.PlatformUiTest
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.BlendModeColorFilter
 import androidx.compose.ui.graphics.Color
@@ -10,21 +9,23 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.LightingColorFilter
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.catbit.mosaic.client.generated.resources.Res
 import dev.catbit.mosaic.client.generated.resources.ic_mosaic_logo
+import dev.catbit.mosaic.client.test.support.composeTestCase
+import dev.catbit.mosaic.client.test.support.composing
 import dev.catbit.mosaic.client.ui.sdui.foundation.resources.DrawableResourcesHolder
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.BlendModeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ColorFilterSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.FilterQualitySchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.PainterSchema
-import kotlinx.coroutines.test.TestResult
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
+import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalTestApi::class)
 class ImageSchemaResolversTest : PlatformUiTest() {
@@ -34,74 +35,103 @@ class ImageSchemaResolversTest : PlatformUiTest() {
     private val redColor = Color(0xFFFF0000)
     private val blueColor = Color(0xFF0000FF)
 
-    private fun <T> composed(produce: @Composable () -> T, verify: (T) -> Unit) = runComposeUiTest {
-        val produced = mutableListOf<T>()
-        setContent { produced += produce() }
-        waitForIdle()
-        verify(produced.last())
-    }
-
     @Test
-    fun everyBlendModeMapsToTheComposeModeOfTheSameName() {
-        BlendModeSchema.entries.forEach { schema ->
-            val expected = schema.name.replace("_", "")
-            assertEquals(expected, schema.toBlendMode().toString().uppercase(), schema.name)
+    fun everyBlendModeMapsToTheComposeModeOfTheSameName() = testCase {
+        forEachCase(BlendModeSchema.entries) { schema ->
+            val expected = whenever { schema.name.replace("_", "") }
+
+            then { assertEquals(expected, schema.toBlendMode().toString().uppercase(), schema.name) }
         }
     }
 
     @Test
-    fun aTintWithoutABlendModeUsesSrcIn() = composed({ ColorFilterSchema.Tint(red).toColorFilter() }) {
-        val filter = it as BlendModeColorFilter
-        assertEquals(redColor, filter.color)
-        assertEquals(BlendMode.SrcIn, filter.blendMode)
+    fun aTintWithoutABlendModeUsesSrcIn() = composeTestCase {
+        val filter = whenever { composing { ColorFilterSchema.Tint(red).toColorFilter() } }
+
+        then {
+            assertIs<BlendModeColorFilter>(filter)
+            assertEquals(redColor, filter.color)
+            assertEquals(BlendMode.SrcIn, filter.blendMode)
+        }
     }
 
     @Test
-    fun aTintKeepsItsBlendMode() = composed({ ColorFilterSchema.Tint(blue, BlendModeSchema.MULTIPLY).toColorFilter() }) {
-        val filter = it as BlendModeColorFilter
-        assertEquals(blueColor, filter.color)
-        assertEquals(BlendMode.Multiply, filter.blendMode)
+    fun aTintKeepsItsBlendMode() = composeTestCase {
+        val filter = whenever { composing { ColorFilterSchema.Tint(blue, BlendModeSchema.MULTIPLY).toColorFilter() } }
+
+        then {
+            assertIs<BlendModeColorFilter>(filter)
+            assertEquals(blueColor, filter.color)
+            assertEquals(BlendMode.Multiply, filter.blendMode)
+        }
     }
 
     @Test
-    fun aColorMatrixIsAColorMatrixFilter() = composed({ ColorFilterSchema.ColorMatrix(List(20) { it * 0.25f }).toColorFilter() }) {
-        assertTrue(it is ColorMatrixColorFilter)
+    fun aColorMatrixIsAColorMatrixFilter() = composeTestCase {
+        val values = given { List(20) { it * 0.25f } }
+
+        val filter = whenever { composing { ColorFilterSchema.ColorMatrix(values).toColorFilter() } }
+
+        then { assertEquals(values, assertIs<ColorMatrixColorFilter>(filter).copyColorMatrix().values.toList()) }
     }
 
     @Test
-    fun aLightingFilterKeepsBothColors() = composed({ ColorFilterSchema.Lighting(red, blue).toColorFilter() }) {
-        val filter = it as LightingColorFilter
-        assertEquals(redColor, filter.multiply)
-        assertEquals(blueColor, filter.add)
+    fun aLightingFilterKeepsBothColors() = composeTestCase {
+        val filter = whenever { composing { ColorFilterSchema.Lighting(red, blue).toColorFilter() } }
+
+        then {
+            assertIs<LightingColorFilter>(filter)
+            assertEquals(redColor, filter.multiply)
+            assertEquals(blueColor, filter.add)
+        }
     }
 
     @Test
-    fun everyFilterQualityMapsToItsComposeQuality() {
-        assertEquals(FilterQuality.None, FilterQualitySchema.NONE.toFilterQuality())
-        assertEquals(FilterQuality.Low, FilterQualitySchema.LOW.toFilterQuality())
-        assertEquals(FilterQuality.Medium, FilterQualitySchema.MEDIUM.toFilterQuality())
-        assertEquals(FilterQuality.High, FilterQualitySchema.HIGH.toFilterQuality())
+    fun everyFilterQualityMapsToItsComposeQuality() = testCase {
+        val qualities = whenever { FilterQualitySchema.entries.associateWith { it.toFilterQuality() } }
+
+        then {
+            assertEquals(
+                mapOf(
+                    FilterQualitySchema.NONE to FilterQuality.None,
+                    FilterQualitySchema.LOW to FilterQuality.Low,
+                    FilterQualitySchema.MEDIUM to FilterQuality.Medium,
+                    FilterQualitySchema.HIGH to FilterQuality.High
+                ),
+                qualities
+            )
+        }
     }
 
     @Test
-    fun aColorPainterIsASolidColor() = composed({ PainterSchema.Color(red).toPainter(DrawableResourcesHolder(emptyMap())) }) {
-        assertTrue(it is ColorPainter)
-        assertEquals(redColor, it.color)
+    fun aColorPainterIsASolidColor() = composeTestCase {
+        val painter = whenever { composing { PainterSchema.Color(red).toPainter(DrawableResourcesHolder(emptyMap())) } }
+
+        then { assertEquals(redColor, assertIs<ColorPainter>(painter).color) }
     }
 
     @Test
-    fun aResourcePainterIsNullWhenTheNameIsUnknown() = composed({ PainterSchema.Resource("missing").toPainter(DrawableResourcesHolder(emptyMap())) }) {
-        assertNull(it)
+    fun aResourcePainterIsNullWhenTheNameIsUnknown() = composeTestCase {
+        val painter = whenever { composing { PainterSchema.Resource("missing").toPainter(DrawableResourcesHolder(emptyMap())) } }
+
+        then { assertNull(painter) }
     }
 
     @Test
-    fun aResourcePainterResolvesARegisteredDrawable(): TestResult {
-        val holder = DrawableResourcesHolder(mapOf("logo" to Res.drawable.ic_mosaic_logo))
-        return composed({ PainterSchema.Resource("logo").toPainter(holder) }) { assertNotNull(it) }
+    fun aResourcePainterResolvesARegisteredDrawable() = composeTestCase {
+        val holder = given { DrawableResourcesHolder(mapOf("logo" to Res.drawable.ic_mosaic_logo)) }
+
+        val (resolved, logo) = whenever {
+            composing { PainterSchema.Resource("logo").toPainter(holder) to painterResource(Res.drawable.ic_mosaic_logo) }
+        }
+
+        then { assertEquals(logo.intrinsicSize, assertNotNull(resolved).intrinsicSize) }
     }
 
     @Test
-    fun aColorFilterIsAColorFilter() = composed({ ColorFilterSchema.Tint(red).toColorFilter() }) {
-        assertTrue(it is BlendModeColorFilter)
+    fun aColorFilterIsAColorFilter() = composeTestCase {
+        val filter = whenever { composing { ColorFilterSchema.Tint(red).toColorFilter() } }
+
+        then { assertIs<BlendModeColorFilter>(filter) }
     }
 }

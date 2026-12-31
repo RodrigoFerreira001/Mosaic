@@ -60,19 +60,19 @@ class NavigationBarAndRailSchemasSerializationTest {
     @Test
     fun untouchedTilesEncodeNoneOfTheNewKeys() = testCase {
         forEachCase(listOf("containerColor", "contentColor", "tonalElevation", "containerInsets", "colors", "alwaysShowLabel", "enabled", "badgeText", "selectedIcon")
-            ) { case ->
+            ) { key ->
             val results = whenever {
                 mapOf(
-                    "bar $case" to encode(bar(false)).contains("\"$case\""),
-                    "rail $case" to encode(rail(false)).contains("\"$case\"")
+                    "bar $key" to encode(bar(false)).contains("\"$key\""),
+                    "rail $key" to encode(rail(false)).contains("\"$key\"")
                 )
             }
 
             then {
                 assertEquals(
                     mapOf(
-                        "bar $case" to false,
-                        "rail $case" to false
+                        "bar $key" to false,
+                        "rail $key" to false
                     ),
                     results
                 )

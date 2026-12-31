@@ -21,68 +21,81 @@ class DeleteFilesEventTest : PlatformUiTest() {
 
     @Test
     fun singleDeletesOnlyItsFileAndOnSuccessFiresWithoutData() = eventTest(storage = true) { harness ->
-        harness.save("$dir/a.txt" to "a", "$dir/b.txt" to "b")
+        given { harness.save("$dir/a.txt" to "a", "$dir/b.txt" to "b") }
 
-        harness.runToEnd(delete(DeleteTarget.Single("/$dir/./a.txt")), data = "ignored")
+        whenever { harness.runToEnd(delete(DeleteTarget.Single("/$dir/./a.txt")), data = "ignored") }
 
-        assertEquals(listOf("$dir/b.txt"), harness.files.listFiles(dir))
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertEquals(listOf("$dir/b.txt"), harness.files.listFiles(dir))
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun multipleDeletesEveryListedFileAndFiresOnce() = eventTest(storage = true) { harness ->
-        harness.save("$dir/a.txt" to "a", "$dir/b.txt" to "b", "$dir/c.txt" to "c")
+        given { harness.save("$dir/a.txt" to "a", "$dir/b.txt" to "b", "$dir/c.txt" to "c") }
 
-        harness.runToEnd(delete(DeleteTarget.Multiple(persistentListOf("$dir/a.txt", "$dir/c.txt"))))
+        whenever { harness.runToEnd(delete(DeleteTarget.Multiple(persistentListOf("$dir/a.txt", "$dir/c.txt")))) }
 
-        assertEquals(listOf("$dir/b.txt"), harness.files.listFiles(dir))
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals(listOf("$dir/b.txt"), harness.files.listFiles(dir))
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun anEmptyListDeletesNothingAndSucceeds() = eventTest(storage = true) { harness ->
-        harness.save("$dir/a.txt" to "a")
+        given { harness.save("$dir/a.txt" to "a") }
 
-        harness.runToEnd(delete(DeleteTarget.Multiple(persistentListOf())))
+        whenever { harness.runToEnd(delete(DeleteTarget.Multiple(persistentListOf()))) }
 
-        assertEquals(listOf("$dir/a.txt"), harness.files.listFiles(dir))
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals(listOf("$dir/a.txt"), harness.files.listFiles(dir))
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun afterAFailureTheOtherFilesAreStillDeletedAndOnFailureFiresOnceWithTheFirstError() = eventTest(storage = true) { harness ->
-        harness.save("$dir/a.txt" to "a", "$dir/b.txt" to "b")
+        given { harness.save("$dir/a.txt" to "a", "$dir/b.txt" to "b") }
 
-        harness.runToEnd(delete(DeleteTarget.Multiple(persistentListOf("$dir/a.txt", "$dir/none1", "$dir/none2", "$dir/b.txt"))))
+        whenever { harness.runToEnd(delete(DeleteTarget.Multiple(persistentListOf("$dir/a.txt", "$dir/none1", "$dir/none2", "$dir/b.txt")))) }
 
-        assertEquals("File not found: '$dir/none1'", assertIs<NoSuchElementException>(harness.dataOf("onFailure")).message)
-        assertEquals(listOf("onFailure"), harness.ran)
-        assertEquals(emptyList(), harness.files.listFiles(dir))
-        val logged = harness.screen.logger.errors.single()
-        assertTrue(logged.startsWith("DeleteFilesEventRunner"), logged)
-        listOf("none1", "none2").forEach { assertTrue("File not found: '$dir/$it'" in logged, logged) }
+        then {
+            assertEquals("File not found: '$dir/none1'", assertIs<NoSuchElementException>(harness.dataOf("onFailure")).message)
+            assertEquals(listOf("onFailure"), harness.ran)
+            assertEquals(emptyList(), harness.files.listFiles(dir))
+            val logged = harness.screen.logger.errors.single()
+            assertTrue(logged.startsWith("DeleteFilesEventRunner"), logged)
+            listOf("none1", "none2").forEach { assertTrue("File not found: '$dir/$it'" in logged, logged) }
+        }
     }
 
     @Test
     fun deletingTheRootDeletesTheFilesInItAndKeepsTheStorageUsable() = eventTest(storage = true) { harness ->
-        listOf("", "/").forEach { root ->
-            harness.save("$dir-a.txt" to "a", "$dir-b.txt" to "b")
+        forEachCase(listOf("", "/")) { root ->
+            given { harness.save("$dir-a.txt" to "a", "$dir-b.txt" to "b") }
 
-            harness.runToEnd(delete(DeleteTarget.Single(root)))
+            whenever { harness.runToEnd(delete(DeleteTarget.Single(root))) }
 
-            assertEquals(emptyList(), harness.files.listFiles(""), "root '$root'")
+            then { assertEquals(emptyList(), harness.files.listFiles(""), "root '$root'") }
         }
-        assertEquals(List(2) { "onSuccess" }, harness.ran)
-        assertTrue(harness.files.fileExists("/"))
+
+        then {
+            assertEquals(List(2) { "onSuccess" }, harness.ran)
+            assertTrue(harness.files.fileExists("/"))
+        }
     }
 
     @Test
     fun deletingTheRootKeepsTheFilesInsideFolders() = eventTest(storage = true) { harness ->
-        harness.save("$dir/sub/a.txt" to "a")
+        given { harness.save("$dir/sub/a.txt" to "a") }
 
-        harness.runToEnd(delete(DeleteTarget.Single("/")))
+        whenever { harness.runToEnd(delete(DeleteTarget.Single("/"))) }
 
-        assertEquals("a", harness.textOf("$dir/sub/a.txt"))
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals("a", harness.textOf("$dir/sub/a.txt"))
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 }

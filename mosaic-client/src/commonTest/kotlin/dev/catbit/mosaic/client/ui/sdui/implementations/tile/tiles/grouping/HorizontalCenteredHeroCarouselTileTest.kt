@@ -25,7 +25,9 @@ class HorizontalCenteredHeroCarouselTileTest : PlatformUiTest() {
     )
 
     @Test
-    fun itIsAContainerThatIgnoresTaps() = tileScreenTest { isAContainer(Gestures.ONLY_LONG_PRESS) { hero(it) } }
+    fun itIsAContainerThatIgnoresTaps() = tileScreenTest {
+        isAContainer(Gestures.ONLY_LONG_PRESS) { hero(it) }
+    }
 
     @Test
     fun itTellsEachItemItIsOn() = tileScreenTest {
@@ -43,33 +45,44 @@ class HorizontalCenteredHeroCarouselTileTest : PlatformUiTest() {
 
     @Test
     fun theCurrentItemIsLargeAndCenteredBetweenTwoSmallOnes() = tileScreenTest {
-        val (before, current, after) = aroundTheSecond(hero(colored(300)))
-        assertEquals(before.width(), after.width())
-        assertTrue(before.width() in 40..56, "the default bounds: ${before.width()}")
-        assertEquals(300 - 2 * before.width(), current.width())
+        val (before, current, after) = whenever { aroundTheSecond(hero(colored(300))) }
 
-        assertEquals(0, shares(hero(colored(300))).first()?.first, "the first item has none before it")
+        then {
+            assertEquals(before.width(), after.width())
+            assertTrue(before.width() in 40..56, "the default bounds: ${before.width()}")
+            assertEquals(300 - 2 * before.width(), current.width())
+            assertEquals(0, shares(hero(colored(300))).first()?.first, "the first item has none before it")
+        }
     }
 
     @Test
     fun theSmallItemsStayWithinTheirBounds() = tileScreenTest {
-        val narrow = aroundTheSecond(hero(colored(300)).copy(minSmallItemWidth = 10, maxSmallItemWidth = 12))
-        assertTrue(narrow.first().width() in 10..12 && narrow.last().width() in 10..12, "$narrow")
-        val wide = aroundTheSecond(hero(colored(300)).copy(minSmallItemWidth = 70, maxSmallItemWidth = 80))
-        assertTrue(wide.first().width() in 70..80 && wide.last().width() in 70..80, "$wide")
+        val narrow = given { aroundTheSecond(hero(colored(300)).copy(minSmallItemWidth = 10, maxSmallItemWidth = 12)) }
+
+        given { assertTrue(narrow.first().width() in 10..12 && narrow.last().width() in 10..12, "$narrow") }
+
+        val wide = whenever { aroundTheSecond(hero(colored(300)).copy(minSmallItemWidth = 70, maxSmallItemWidth = 80)) }
+
+        then { assertTrue(wide.first().width() in 70..80 && wide.last().width() in 70..80, "$wide") }
     }
 
     @Test
     fun aMaximumWidthMakesRoomForMoreLargeItems() = tileScreenTest {
-        val items = aroundTheSecond(hero(colored(300)).copy(maxItemWidth = 120))
-        assertEquals(4, items.size)
-        assertTrue(items.all { it.width() <= 120 }, "$items")
+        val items = whenever { aroundTheSecond(hero(colored(300)).copy(maxItemWidth = 120)) }
+
+        then {
+            assertEquals(4, items.size)
+            assertTrue(items.all { it.width() <= 120 }, "$items")
+        }
     }
 
     @Test
     fun theSpacingSeparatesTheItemsAndThePaddingComesBeforeTheFirst() = tileScreenTest {
-        val (before, current, after) = aroundTheSecond(hero(colored(300)).copy(itemSpacing = 10))
-        assertEquals(listOf(10, 10), listOf(current.first - before.last - 1, after.first - current.last - 1))
-        assertTrue(assertNotNull(shares(hero(colored(300)).copy(contentPadding = 15)).first()).first in 14..16, "an antialiased edge may be read one pixel off")
+        val (before, current, after) = whenever { aroundTheSecond(hero(colored(300)).copy(itemSpacing = 10)) }
+
+        then {
+            assertEquals(listOf(10, 10), listOf(current.first - before.last - 1, after.first - current.last - 1))
+            assertTrue(assertNotNull(shares(hero(colored(300)).copy(contentPadding = 15)).first()).first in 14..16, "an antialiased edge may be read one pixel off")
+        }
     }
 }

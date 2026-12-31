@@ -56,138 +56,273 @@ class AnimatedContentTileTest : PlatformUiTest() {
     private fun TileScreen.shown() = listOf("red", "green").filter { isShown(it) }
 
     @Test
-    fun itIsAContainer() = tileScreenTest { isAContainer { swapping("a", listOf(entry("a", *it.tiles.toTypedArray())), base = it) } }
+    fun itIsAContainer() = tileScreenTest {
+        isAContainer { swapping("a", listOf(entry("a", *it.tiles.toTypedArray())), base = it) }
+    }
+
+    @Test
+    fun theTilesOfAnEntryAreStacked() = tileScreenTest {
+        whenever { showStill(room(swapping("a", listOf(entry("a", square("i0", 20), square("i1", 40)))))) }
+
+        then { assertEquals(listOf("0,0 20x20", "0,0 40x40"), List(2) { place("i$it") }) }
+    }
 
     @Test
     fun itShowsTheEntryOfTheKey() = tileScreenTest {
-        listOf("red", "green").forEach {
-            showStill(room(swapping(it)))
-            assertEquals(listOf(it), shown())
-            after(1500)
-            assertEquals(emptyList(), harness.ran, "the first entry is not a swap")
+        val table = given {
+            mapOf(
+                swapping("red") to listOf("red"),
+                swapping("green") to listOf("green"),
+                swapping("a", listOf(entry("a", red()), entry("a", block("green", 80, 60)))) to listOf("red")
+            )
         }
-        showStill(room(swapping("a", listOf(entry("a", red()), entry("a", block("green", 80, 60))))))
-        assertEquals(listOf("red"), shown(), "the first of two entries of a key")
-        showStill(room(swapping("a", listOf(entry("a", square("i0", 20), square("i1", 40))))))
-        assertEquals(listOf("0,0 20x20", "0,0 40x40"), List(2) { place("i$it") })
+
+        forEachCase(table) { (tile, expected) ->
+            whenever {
+                showStill(room(tile))
+                after(1500)
+            }
+
+            then {
+                assertEquals(expected, shown(), "the first of the entries of the key")
+                assertEquals(emptyList(), harness.ran, "the first entry is not a swap")
+            }
+        }
     }
 
     @Test
     fun aKeyWithNoEntryShowsNothingAndIsLogged() = tileScreenTest {
-        fun warnings() = harness.screen.logger.messages.filter { it.first == Level.WARNING && "no entry for key 'nope' in tile '$TILE'" in it.second }
-        showStill(room(swapping("nope")))
-        after(100)
-        assertEquals(emptyList(), shown())
-        assertEquals(1, warnings().size)
+        fun TileScreen.warnings() = harness.screen.logger.messages.filter { it.first == Level.WARNING && "no entry for key 'nope' in tile '$TILE'" in it.second }
 
-        update("currentKey" to "red")
-        after(1100)
-        assertEquals(listOf("red"), shown())
-        update("currentKey" to "nope")
-        after(1100)
-        assertEquals(emptyList(), shown())
-        assertEquals(2, warnings().size)
+        whenever {
+            showStill(room(swapping("nope")))
+            after(100)
+        }
+
+        then {
+            assertEquals(emptyList(), shown())
+            assertEquals(1, warnings().size)
+        }
     }
 
     @Test
-    fun aNewKeySwapsTheEntriesAndTells() = tileScreenTest {
-        showStill(room(swapping()))
-        update("currentKey" to "green")
-        after(500)
-        assertEquals(listOf("red", "green"), shown())
-        assertNear(0.5f, 1f - pixels("room").at(70, 50).red, 0.08f, "the green one, over nothing")
-        assertEquals(listOf("start"), harness.ran)
-        after(700)
-        assertEquals(listOf("green"), shown())
-        assertEquals<List<Pair<String, Any?>>>(listOf("start" to null, "end" to null), harness.received)
+    fun anEntryIsShownAfterAKeyWithNone() = tileScreenTest {
+        given {
+            showStill(room(swapping("nope")))
+            after(100)
+        }
 
-        update("currentKey" to "green")
-        after(1100)
-        command(play(), seek(0f), pause(), resume(), stop())
-        after(1100)
-        assertEquals(listOf("green"), shown())
-        assertEquals(listOf("start", "end"), harness.ran, "the same key and the commands swap nothing")
+        whenever {
+            update("currentKey" to "red")
+            after(1100)
+        }
+
+        then { assertEquals(listOf("red"), shown()) }
+    }
+
+    @Test
+    fun goingToAKeyWithNoEntryShowsNothingAndIsLoggedAgain() = tileScreenTest {
+        fun TileScreen.warnings() = harness.screen.logger.messages.filter { it.first == Level.WARNING && "no entry for key 'nope' in tile '$TILE'" in it.second }
+
+        given {
+            showStill(room(swapping("nope")))
+            after(100)
+            update("currentKey" to "red")
+            after(1100)
+        }
+
+        whenever {
+            update("currentKey" to "nope")
+            after(1100)
+        }
+
+        then {
+            assertEquals(emptyList(), shown())
+            assertEquals(2, warnings().size)
+        }
+    }
+
+    @Test
+    fun aNewKeyFadesBetweenTheEntriesAndTellsTheStart() = tileScreenTest {
+        given { showStill(room(swapping())) }
+
+        whenever {
+            update("currentKey" to "green")
+            after(500)
+        }
+
+        then {
+            assertEquals(listOf("red", "green"), shown())
+            assertNear(0.5f, 1f - pixels("room").at(70, 50).red, 0.08f, "the green one, over nothing")
+            assertEquals(listOf("start"), harness.ran)
+        }
+    }
+
+    @Test
+    fun aSwapThatEndedLeavesOnlyTheNewEntryAndTellsTheEnd() = tileScreenTest {
+        given { showStill(room(swapping())) }
+
+        whenever {
+            update("currentKey" to "green")
+            after(500)
+            after(700)
+        }
+
+        then {
+            assertEquals(listOf("green"), shown())
+            assertEquals<List<Pair<String, Any?>>>(listOf("start" to null, "end" to null), harness.received)
+        }
+    }
+
+    @Test
+    fun theSameKeyAndTheCommandsSwapNothing() = tileScreenTest {
+        given {
+            showStill(room(swapping()))
+            update("currentKey" to "green")
+            after(500)
+            after(700)
+        }
+
+        whenever {
+            update("currentKey" to "green")
+            after(1100)
+            command(play(), seek(0f), pause(), resume(), stop())
+            after(1100)
+        }
+
+        then {
+            assertEquals(listOf("green"), shown())
+            assertEquals(listOf("start", "end"), harness.ran, "the same key and the commands swap nothing")
+        }
     }
 
     @Test
     fun eachEntryMovesItsOwnWay() = tileScreenTest {
-        val slide = ContentTransitionSchema(
-            persistentListOf(EnterTransitionSchema.SlideInHorizontally(evenSecond, OffsetType.Fixed(100))), persistentListOf(ExitTransitionSchema.SlideOutVertically(evenSecond, OffsetType.Fixed(50)))
-        )
-        showStill(room(swapping("green", transition = slide)))
-        update("currentKey" to "red")
-        after(500)
-        val pixels = pixels("room")
-        assertNear(listOf(50, 0, 40, 20), redInTheRoom(), 4, "coming from the right")
-        assertNear(listOf(0, 25), checkNotNull(pixels.boundsOf(Color.Green)).take(2), 3, "leaving downwards")
+        val slide = given {
+            ContentTransitionSchema(
+                persistentListOf(EnterTransitionSchema.SlideInHorizontally(evenSecond, OffsetType.Fixed(100))), persistentListOf(ExitTransitionSchema.SlideOutVertically(evenSecond, OffsetType.Fixed(50)))
+            )
+        }
+
+        given {
+            showStill(room(swapping("green", transition = slide)))
+            update("currentKey" to "red")
+        }
+
+        val pixels = whenever {
+            after(500)
+            pixels("room")
+        }
+
+        then {
+            assertNear(listOf(50, 0, 40, 20), redInTheRoom(), 4, "coming from the right")
+            assertNear(listOf(0, 25), checkNotNull(pixels.boundsOf(Color.Green)).take(2), 3, "leaving downwards")
+        }
     }
 
     @Test
     fun anotherKeyHalfwayCancelsTheSwap() = tileScreenTest {
-        showStill(room(swapping()))
-        update("currentKey" to "green")
-        after(300)
-        update("currentKey" to "empty")
-        after(300)
-        assertEquals(listOf("start", "cancel", "start"), harness.ran)
-        after(1500)
-        assertEquals(emptyList(), shown())
-        assertEquals(listOf("start", "cancel", "start", "end"), harness.ran)
+        given { showStill(room(swapping())) }
+
+        given {
+            update("currentKey" to "green")
+            after(300)
+            update("currentKey" to "empty")
+            after(300)
+            assertEquals(listOf("start", "cancel", "start"), harness.ran)
+        }
+
+        whenever { after(1500) }
+
+        then {
+            assertEquals(emptyList(), shown())
+            assertEquals(listOf("start", "cancel", "start", "end"), harness.ran)
+        }
     }
 
     @Test
     fun leavingTheScreenHalfwayTellsItWasCancelled() = tileScreenTest {
-        showStill(room(swapping()))
-        update("currentKey" to "green")
-        after(300)
-        update("visibility" to "GONE")
-        after(100)
-        assertEquals(listOf("start", "cancel"), harness.ran)
+        given { showStill(room(swapping())) }
+
+        whenever {
+            update("currentKey" to "green")
+            after(300)
+            update("visibility" to "GONE")
+            after(100)
+        }
+
+        then { assertEquals(listOf("start", "cancel"), harness.ran) }
     }
 
     @Test
     fun withNoTransitionTheContentIsReplacedAtOnce() = tileScreenTest {
-        showStill(room(swapping(transition = ContentTransitionSchema())))
-        update("currentKey" to "green")
-        after(64)
-        assertEquals(listOf("green"), shown())
-        assertNear(1f, 1f - pixels("room").at(10, 10).red)
-        assertEquals(listOf("start", "end"), harness.ran)
+        given { showStill(room(swapping(transition = ContentTransitionSchema()))) }
+
+        whenever {
+            update("currentKey" to "green")
+            after(64)
+        }
+
+        then {
+            assertEquals(listOf("green"), shown())
+            assertNear(1f, 1f - pixels("room").at(10, 10).red)
+            assertEquals(listOf("start", "end"), harness.ran)
+        }
     }
 
     @Test
     fun theTilesBelowMoveAtOnceOrAlongTheAnimatedSize() = tileScreenTest {
-        suspend fun tops(animateSize: AnimationSpecSchema?): List<Int> {
-            showStill(room(column("list", swapping(animateSize = animateSize), block("below", 10, 10))))
-            fun top() = place("below").substringBefore(" ").substringAfter(",").toInt()
-            val before = top()
-            update("currentKey" to "green")
-            after(500)
-            val halfway = top()
-            after(700)
-            return listOf(before, halfway, top())
+        fun TileScreen.top() = place("below").substringBefore(" ").substringAfter(",").toInt()
+
+        forEachCase(listOf(Triple(null, listOf(20, 60, 60), 0), Triple(evenSecond, listOf(20, 40, 60), 2))) { (animateSize, expected, tolerance) ->
+            val before = given {
+                showStill(room(column("list", swapping(animateSize = animateSize), block("below", 10, 10))))
+                top()
+            }
+
+            val (halfway, end) = whenever {
+                update("currentKey" to "green")
+                after(500)
+                val halfway = top()
+                after(700)
+                halfway to top()
+            }
+
+            then { assertNear(expected, listOf(before, halfway, end), tolerance) }
         }
-        assertEquals(listOf(20, 60, 60), tops(null))
-        assertNear(listOf(20, 40, 60), tops(evenSecond), 2)
     }
 
     @Test
     fun theTilesOfEveryEntryAreReachedByTheEvents() = tileScreenTest {
-        val smaller = mapOf("size" to mapOf("width" to mapOf("type" to "fixed", "value" to 30), "height" to mapOf("type" to "fixed", "value" to 30)))
-        show(room(swapping(transition = ContentTransitionSchema())))
-        update("style" to smaller, id = "green")
-        update("currentKey" to "green")
-        assertEquals("30x30", sizeOf("green"))
-        update("style" to smaller, id = "green")
-        update("currentKey" to "red")
-        assertEquals("40x20", sizeOf("red"))
+        val smaller = given {
+            mapOf("size" to mapOf("width" to mapOf("type" to "fixed", "value" to 30), "height" to mapOf("type" to "fixed", "value" to 30)))
+        }
+
+        given {
+            show(room(swapping(transition = ContentTransitionSchema())))
+            update("style" to smaller, id = "green")
+            update("currentKey" to "green")
+            assertEquals("30x30", sizeOf("green"))
+        }
+
+        whenever {
+            update("style" to smaller, id = "green")
+            update("currentKey" to "red")
+        }
+
+        then { assertEquals("40x20", sizeOf("red")) }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsSwapsAtOnce() = tileScreenTest {
-        val tile = decodeTile("""{"type":"AnimatedContent",$REQUIRED,"currentKey":"a","contents":[{"key":"a","tiles":[]}]}""")
-        assertEquals(swapping("a", listOf(entry("a")), ContentTransitionSchema(), base = Base(emptyList(), style = tile.style)).copy(events = null), tile)
-        show(tile)
-        node().assertExists()
+        val tile = given { decodeTile("""{"type":"AnimatedContent",$REQUIRED,"currentKey":"a","contents":[{"key":"a","tiles":[]}]}""") }
+
+        given {
+            assertEquals(swapping("a", listOf(entry("a")), ContentTransitionSchema(), base = Base(emptyList(), style = tile.style)).copy(events = null), tile)
+        }
+
+        whenever { show(tile) }
+
+        then { node().assertExists() }
     }
 }

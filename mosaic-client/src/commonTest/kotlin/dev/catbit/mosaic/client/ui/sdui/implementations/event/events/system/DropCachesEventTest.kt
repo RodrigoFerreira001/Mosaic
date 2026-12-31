@@ -34,36 +34,48 @@ class DropCachesEventTest : PlatformUiTest() {
 
     @Test
     fun eachFlagDropsOnlyItsOwnCacheAndOnSuccessFiresWithoutData() = eventTest(storage = true) { harness ->
-        harness.fill()
-        harness.runToEnd(drop(screens = true, graph = false, version = false))
-        assertEquals(listOf(false, true, true), harness.kept())
+        val table = given {
+            mapOf(
+                drop(screens = true, graph = false, version = false) to listOf(false, true, true),
+                drop(screens = false, graph = true, version = false) to listOf(true, false, true),
+                drop(screens = false, graph = false, version = true) to listOf(true, true, false)
+            )
+        }
 
-        harness.fill()
-        harness.runToEnd(drop(screens = false, graph = true, version = false))
-        assertEquals(listOf(true, false, true), harness.kept())
+        forEachCase(table) { (event, kept) ->
+            given { harness.fill() }
 
-        harness.fill()
-        harness.runToEnd(drop(screens = false, graph = false, version = true))
-        assertEquals(listOf(true, true, false), harness.kept())
-        assertEquals<List<Pair<String, Any?>>>(List(3) { "onSuccess" to null }, harness.received)
+            whenever { harness.runToEnd(event) }
+
+            then { assertEquals(kept, harness.kept()) }
+        }
+
+        then { assertEquals<List<Pair<String, Any?>>>(List(3) { "onSuccess" to null }, harness.received) }
     }
 
     @Test
     fun allFlagsDropEverythingAndNoFlagDropsNothing() = eventTest(storage = true) { harness ->
-        harness.fill()
-        harness.runToEnd(drop(screens = false, graph = false, version = false))
-        assertEquals(listOf(true, true, true), harness.kept())
+        given {
+            harness.fill()
+            harness.runToEnd(drop(screens = false, graph = false, version = false))
+            assertEquals(listOf(true, true, true), harness.kept())
+        }
 
-        harness.runToEnd(drop(screens = true, graph = true, version = true))
-        assertEquals(listOf(false, false, false), harness.kept())
-        assertEquals(List(2) { "onSuccess" }, harness.ran)
+        whenever { harness.runToEnd(drop(screens = true, graph = true, version = true)) }
+
+        then {
+            assertEquals(listOf(false, false, false), harness.kept())
+            assertEquals(List(2) { "onSuccess" }, harness.ran)
+        }
     }
 
     @Test
     fun aFailureFiresOnFailureWithTheErrorAndIsLogged() = eventTest(additionalModule = failingStorage) { harness ->
-        harness.runToEnd(drop(screens = true, graph = true, version = true))
+        whenever { harness.runToEnd(drop(screens = true, graph = true, version = true)) }
 
-        assertEquals("dropCaches", assertIs<UnsupportedOperationException>(harness.dataOf("onFailure")).message)
-        harness.screen.logger.errors.single().let { assertTrue(it.startsWith("DropCachesEventRunner"), it) }
+        then {
+            assertEquals("dropCaches", assertIs<UnsupportedOperationException>(harness.dataOf("onFailure")).message)
+            harness.screen.logger.errors.single().let { assertTrue(it.startsWith("DropCachesEventRunner"), it) }
+        }
     }
 }

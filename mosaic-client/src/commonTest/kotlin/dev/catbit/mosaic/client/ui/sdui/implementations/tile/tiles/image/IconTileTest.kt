@@ -9,7 +9,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.IntSize
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.boundsOf
+import dev.catbit.mosaic.client.test.support.firesOnlyTheGesturesItDeclares
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.redColor
 import dev.catbit.mosaic.client.test.support.sameAs
 import dev.catbit.mosaic.client.test.support.themeColor
@@ -67,106 +70,135 @@ class IconTileTest : PlatformUiTest() {
 
     @Test
     fun theTileIsASquareOfTheIconSize() = tileScreenTest {
-        listOf(16, 24, 48).forEach { size ->
-            show(icon(IconSchema(name = "mail", size = size)))
-            assertEquals(IntSize(size, size), node().fetchSemanticsNode().size)
+        forEachCase(listOf(16, 24, 48)) { size ->
+            whenever { show(icon(IconSchema(name = "mail", size = size))) }
+
+            then { assertEquals(IntSize(size, size), node().fetchSemanticsNode().size, "$size") }
         }
     }
 
     @Test
     fun withoutASizeTheGlyphIsDrawnAtTwentyFour() = tileScreenTest {
-        val sized = assertNotNull(looks(icon(IconSchema("mail", red, 24))).boundsOf(redColor))
-        val unsized = assertNotNull(looks(icon(IconSchema("mail", red))).boundsOf(redColor))
+        val (sized, unsized) = whenever { listOf(24, null).map { looks(icon(IconSchema("mail", red, it))).boundsOf(redColor) } }
 
-        assertEquals(listOf(sized[2] - sized[0], sized[3] - sized[1]), listOf(unsized[2] - unsized[0], unsized[3] - unsized[1]))
+        then {
+            fun size(bounds: List<Int>?) = assertNotNull(bounds).let { listOf(it[2] - it[0], it[3] - it[1]) }
+            assertEquals(size(sized), size(unsized))
+        }
     }
 
     @Test
     fun theGlyphGrowsWithTheSizeAndIsCentered() = tileScreenTest {
-        suspend fun drawn(size: Int) = assertNotNull(looks(icon(IconSchema("mail", red, size))).boundsOf(redColor))
-        val small = drawn(24)
-        val large = drawn(96)
+        suspend fun TileScreen.drawn(size: Int) = assertNotNull(looks(icon(IconSchema("mail", red, size))).boundsOf(redColor))
 
-        assertTrue(large[2] - large[0] in 3 * (small[2] - small[0])..5 * (small[2] - small[0]), "$small, $large")
-        assertEquals(large[0].toFloat(), 95f - large[2], 3f)
-        assertEquals(large[1].toFloat(), 95f - large[3], 3f)
+        val small = given { drawn(24) }
+
+        val large = whenever { drawn(96) }
+
+        then {
+            assertTrue(large[2] - large[0] in 3 * (small[2] - small[0])..5 * (small[2] - small[0]), "$small, $large")
+            assertEquals(large[0].toFloat(), 95f - large[2], 3f)
+            assertEquals(large[1].toFloat(), 95f - large[3], 3f)
+        }
     }
 
     @Test
     fun theNameAndTheStylePickTheGlyph() = tileScreenTest {
-        val drawn = IconSchema.Style.entries.map { style -> "mail $style" to looks(icon(IconSchema("mail", red, 96, style))) } +
-            ("home" to looks(icon(IconSchema("home", red, 96))))
-
-        drawn.forEachIndexed { index, (name, pixels) ->
-            drawn.drop(index + 1).forEach { (other, otherPixels) -> assertFalse(pixels.sameAs(otherPixels), "$name looks like $other") }
+        val drawn = whenever {
+            IconSchema.Style.entries.map { style -> "mail $style" to looks(icon(IconSchema("mail", red, 96, style))) } +
+                ("home" to looks(icon(IconSchema("home", red, 96))))
         }
-        assertTrue(drawn.first().second.sameAs(looks(icon(IconSchema("mail", red, 96)))), "outlined is the default")
+
+        then {
+            drawn.forEachIndexed { index, (name, pixels) ->
+                drawn.drop(index + 1).forEach { (other, otherPixels) -> assertFalse(pixels.sameAs(otherPixels), "$name looks like $other") }
+            }
+            assertTrue(drawn.first().second.sameAs(looks(icon(IconSchema("mail", red, 96)))), "outlined is the default")
+        }
     }
 
     @Test
     fun withoutAColorItTakesTheContentColor() = tileScreenTest {
-        val onBackground = themeColor { onBackground }
-        val drawn = looks(icon(IconSchema("mail", size = 96)))
+        val onBackground = given { themeColor { onBackground } }
 
-        assertNotNull(drawn.boundsOf(onBackground))
-        assertNull(drawn.boundsOf(redColor))
-        assertNotNull(looks(icon(IconSchema("mail", red, 96))).boundsOf(redColor))
+        val drawn = whenever { looks(icon(IconSchema("mail", size = 96))) }
+
+        then {
+            assertNotNull(drawn.boundsOf(onBackground))
+            assertNull(drawn.boundsOf(redColor))
+            assertNotNull(looks(icon(IconSchema("mail", red, 96))).boundsOf(redColor))
+        }
     }
 
     @Test
     fun itIsReadByItsDescriptionAndSilentWithoutOne() = tileScreenTest {
-        listOf(null, badge()).forEach { badge ->
-            show(icon(contentDescription = "Inbox", badge = badge))
-            onAllNodes(hasContentDescription("Inbox"), useUnmergedTree = true).assertCountEquals(1)
+        forEachCase(listOf(null, badge())) { badge ->
+            given {
+                show(icon(contentDescription = "Inbox", badge = badge))
+                onAllNodes(hasContentDescription("Inbox"), useUnmergedTree = true).assertCountEquals(1)
+            }
 
-            show(icon(badge = badge))
-            onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription), useUnmergedTree = true).assertCountEquals(0)
+            whenever { show(icon(badge = badge)) }
+
+            then { onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription), useUnmergedTree = true).assertCountEquals(0) }
         }
     }
 
     @Test
     fun aBadgeIsDrawnAtTheTopEndWithoutEnlargingTheTile() = tileScreenTest {
-        show(icon(style = wrapStyle))
-        val alone = node().fetchSemanticsNode().boundsInRoot
+        given { show(icon(style = wrapStyle)) }
 
-        show(icon(badge = badge("9")))
-        val bounds = node().fetchSemanticsNode().boundsInRoot
-        val badge = node("badge").fetchSemanticsNode().boundsInRoot
+        val alone = given { node().fetchSemanticsNode().boundsInRoot }
 
-        assertEquals(alone, bounds)
-        assertTrue(badge.center.x > bounds.center.x && badge.center.y < bounds.center.y, "$badge over $bounds")
-        assertTrue(badge.left < bounds.right && badge.bottom > bounds.top, "$badge overlaps $bounds")
+        given { show(icon(badge = badge("9"))) }
+
+        val bounds = whenever { node().fetchSemanticsNode().boundsInRoot }
+
+        then {
+            val badge = node("badge").fetchSemanticsNode().boundsInRoot
+            assertEquals(alone, bounds)
+            assertTrue(badge.center.x > bounds.center.x && badge.center.y < bounds.center.y, "$badge over $bounds")
+            assertTrue(badge.left < bounds.right && badge.bottom > bounds.top, "$badge overlaps $bounds")
+        }
     }
 
     @Test
     fun theBadgeIsAChildTileUpdateTilesReaches() = tileScreenTest {
-        show(icon(badge = badge("9")))
-        onNodeWithText("9", useUnmergedTree = true).assertExists()
+        given {
+            show(icon(badge = badge("9")))
+            onNodeWithText("9", useUnmergedTree = true).assertExists()
+        }
 
-        update("content" to "10", id = "badge")
+        whenever { update("content" to "10", id = "badge") }
 
-        onNodeWithText("10", useUnmergedTree = true).assertExists()
-        assertEquals("10", ((harness.screen.find(TILE) as IconTileSchema).badge as BadgeTileSchema).content)
+        then {
+            onNodeWithText("10", useUnmergedTree = true).assertExists()
+            assertEquals("10", ((harness.screen.find(TILE) as IconTileSchema).badge as BadgeTileSchema).content)
+        }
     }
 
     @Test
     fun updateTilesReplacesTheIcon() = tileScreenTest {
-        show(icon())
-        update("icon" to mapOf("name" to "home", "size" to 30))
+        given { show(icon()) }
 
-        assertEquals(IntSize(30, 30), node().fetchSemanticsNode().size)
-        assertEquals(IconSchema("home", size = 30), (harness.screen.find(TILE) as IconTileSchema).icon)
+        whenever { update("icon" to mapOf("name" to "home", "size" to 30)) }
+
+        then {
+            assertEquals(IntSize(30, 30), node().fetchSemanticsNode().size)
+            assertEquals(IconSchema("home", size = 30), (harness.screen.find(TILE) as IconTileSchema).icon)
+        }
     }
 
     @Test
     fun aTapAndALongPressFireTheirOwnTriggerOnlyWhenDeclared() = tileScreenTest {
         firesOnlyTheGesturesItDeclares { icon(events = it) }
+
         firesOnlyTheGesturesItDeclares { icon(events = it, badge = badge()) }
     }
 
     @Test
     fun itFollowsTheBaseContract() = tileScreenTest {
-        followsTheBaseContract { icon(visibility = it) }
-        followsTheBaseContract { icon(visibility = it, badge = badge("9")) }
+        case("without a badge") { followsTheBaseContract { icon(visibility = it) } }
+        case("with a badge") { followsTheBaseContract { icon(visibility = it, badge = badge("9")) } }
     }
 }

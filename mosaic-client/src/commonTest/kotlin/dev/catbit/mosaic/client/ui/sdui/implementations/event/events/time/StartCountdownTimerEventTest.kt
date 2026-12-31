@@ -20,6 +20,7 @@ import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration
+import kotlinx.coroutines.test.TestResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class StartCountdownTimerEventTest {
@@ -39,103 +40,124 @@ class StartCountdownTimerEventTest {
 
     @Test
     fun millisecondsTickFromInitialDownToStepThenFinishOneStepLater() = eventTest { harness ->
-        val timeline = timeline(harness)
+        val timeline = given { timeline(harness) }
 
-        harness.run(countdown(TimerData.Milliseconds(initial = 3_000, step = 1_000)))
-        advanceUntilIdle()
+        whenever {
+            harness.run(countdown(TimerData.Milliseconds(initial = 3_000, step = 1_000)))
+            advanceUntilIdle()
+        }
 
-        assertEquals(listOf("0 tick 3000", "1000 tick 2000", "2000 tick 1000", "3000 finish null"), timeline)
+        then { assertEquals(listOf("0 tick 3000", "1000 tick 2000", "2000 tick 1000", "3000 finish null"), timeline) }
     }
 
     @Test
     fun secondsTickInSeconds() = eventTest { harness ->
-        val timeline = timeline(harness)
+        val timeline = given { timeline(harness) }
 
-        harness.run(countdown(TimerData.Seconds(initial = 4, step = 2)))
-        advanceUntilIdle()
+        whenever {
+            harness.run(countdown(TimerData.Seconds(initial = 4, step = 2)))
+            advanceUntilIdle()
+        }
 
-        assertEquals(listOf("0 tick 4", "2000 tick 2", "4000 finish null"), timeline)
+        then { assertEquals(listOf("0 tick 4", "2000 tick 2", "4000 finish null"), timeline) }
     }
 
     @Test
     fun anInitialThatIsNotAMultipleOfStepStopsAtTheLastValueNotBelowStep() = eventTest { harness ->
-        val timeline = timeline(harness)
+        val timeline = given { timeline(harness) }
 
-        harness.run(countdown(TimerData.Milliseconds(initial = 2_500, step = 1_000)))
-        advanceUntilIdle()
+        whenever {
+            harness.run(countdown(TimerData.Milliseconds(initial = 2_500, step = 1_000)))
+            advanceUntilIdle()
+        }
 
-        assertEquals(listOf("0 tick 2500", "1000 tick 1500", "2000 finish null"), timeline)
+        then { assertEquals(listOf("0 tick 2500", "1000 tick 1500", "2000 finish null"), timeline) }
     }
 
     @Test
     fun anInitialBelowStepFinishesAtOnceWithoutTicks() = eventTest { harness ->
-        val timeline = timeline(harness)
+        val timeline = given { timeline(harness) }
 
-        harness.run(countdown(TimerData.Seconds(initial = 1, step = 2)))
-        advanceUntilIdle()
+        whenever {
+            harness.run(countdown(TimerData.Seconds(initial = 1, step = 2)))
+            advanceUntilIdle()
+        }
 
-        assertEquals(listOf("0 finish null"), timeline)
+        then { assertEquals(listOf("0 finish null"), timeline) }
     }
 
     @Test
     fun theEventReturnsAtOnceSoTheChainGoesOnWhileItRuns() = eventTest { harness ->
-        val timeline = timeline(harness)
-        harness.scripts["next"] = { timeline += "${currentTime} next" }
+        val timeline = given { timeline(harness) }
 
-        harness.run(countdown(TimerData.Seconds(initial = 2, step = 1)), dev.catbit.mosaic.client.test.support.ScriptedEvent("next"))
-        advanceTimeBy(1)
+        given { harness.scripts["next"] = { timeline += "${currentTime} next" } }
 
-        assertEquals(setOf("0 tick 2", "0 next"), timeline.toSet())
-        ViewModelStore().apply { put("screen", harness.screen.holder) }.clear()
+        whenever {
+            harness.run(countdown(TimerData.Seconds(initial = 2, step = 1)), dev.catbit.mosaic.client.test.support.ScriptedEvent("next"))
+            advanceTimeBy(1)
+        }
+
+        then {
+            assertEquals(setOf("0 tick 2", "0 next"), timeline.toSet())
+            ViewModelStore().apply { put("screen", harness.screen.holder) }.clear()
+        }
     }
 
     @Test
     fun aCountdownStopsWithTheScreen() = eventTest { harness ->
-        val timeline = timeline(harness)
+        val timeline = given { timeline(harness) }
 
-        harness.run(countdown(TimerData.Seconds(initial = 3, step = 1)))
-        advanceTimeBy(1_500)
-        ViewModelStore().apply { put("screen", harness.screen.holder) }.clear()
-        advanceUntilIdle()
+        whenever {
+            harness.run(countdown(TimerData.Seconds(initial = 3, step = 1)))
+            advanceTimeBy(1_500)
+            ViewModelStore().apply { put("screen", harness.screen.holder) }.clear()
+            advanceUntilIdle()
+        }
 
-        assertEquals(listOf("0 tick 3", "1000 tick 2"), timeline)
+        then { assertEquals(listOf("0 tick 3", "1000 tick 2"), timeline) }
     }
 
     @Test
     fun aCancelledCountdownFiresNoFinish() = eventTest { harness ->
-        val timeline = timeline(harness)
+        val timeline = given { timeline(harness) }
 
-        harness.run(RunCancellableEventsEventSchema("job", EventTriggers.onClick(), persistentListOf(countdown(TimerData.Seconds(2, 1)).copy(trigger = EventTriggers.inline())), "timer"))
-        advanceTimeBy(500)
-        harness.run(CancelEventsEventSchema("cancel", EventTriggers.onClick(), null, "timer"))
-        advanceUntilIdle()
+        whenever {
+            harness.run(RunCancellableEventsEventSchema("job", EventTriggers.onClick(), persistentListOf(countdown(TimerData.Seconds(2, 1)).copy(trigger = EventTriggers.inline())), "timer"))
+            advanceTimeBy(500)
+            harness.run(CancelEventsEventSchema("cancel", EventTriggers.onClick(), null, "timer"))
+            advanceUntilIdle()
+        }
 
-        assertEquals(listOf("0 tick 2"), timeline)
+        then { assertEquals(listOf("0 tick 2"), timeline) }
     }
 
     @Test
     fun insideARunCancellableEventsItOutlivesTheScreenAndFinishes() = eventTest { harness ->
-        val timeline = timeline(harness)
+        val timeline = given { timeline(harness) }
 
-        harness.run(RunCancellableEventsEventSchema("job", EventTriggers.onClick(), persistentListOf(countdown(TimerData.Seconds(2, 1)).copy(trigger = EventTriggers.inline())), "timer"))
-        ViewModelStore().apply { put("screen", harness.screen.holder) }.clear()
-        advanceUntilIdle()
+        whenever {
+            harness.run(RunCancellableEventsEventSchema("job", EventTriggers.onClick(), persistentListOf(countdown(TimerData.Seconds(2, 1)).copy(trigger = EventTriggers.inline())), "timer"))
+            ViewModelStore().apply { put("screen", harness.screen.holder) }.clear()
+            advanceUntilIdle()
+        }
 
-        assertEquals(listOf("0 tick 2", "1000 tick 1", "2000 finish null"), timeline)
+        then { assertEquals(listOf("0 tick 2", "1000 tick 1", "2000 finish null"), timeline) }
     }
 
     @Test
-    fun aHostClockReplacesTheWaits() = run {
+    fun aHostClockReplacesTheWaits(): TestResult {
         val waits = mutableListOf<Duration>()
         val clock = module { single<MosaicEventClock> { MosaicEventClock { waits += it } } }
 
-        eventTest(additionalModule = clock) { harness ->
-            val timeline = timeline(harness)
+        return eventTest(additionalModule = clock) { harness ->
+            val timeline = given { timeline(harness) }
 
-            harness.run(countdown(TimerData.Seconds(initial = 2, step = 1)), countdown(TimerData.Milliseconds(initial = 300, step = 300)))
+            whenever { harness.run(countdown(TimerData.Seconds(initial = 2, step = 1)), countdown(TimerData.Milliseconds(initial = 300, step = 300))) }
 
-            assertEquals(listOf("0 tick 2", "0 tick 1", "0 finish null", "0 tick 300", "0 finish null"), timeline)
-            assertEquals(listOf("1s", "1s", "300ms"), waits.map { it.toString() })
+            then {
+                assertEquals(listOf("0 tick 2", "0 tick 1", "0 finish null", "0 tick 300", "0 finish null"), timeline)
+                assertEquals(listOf("1s", "1s", "300ms"), waits.map { it.toString() })
+            }
         }
     }
 }

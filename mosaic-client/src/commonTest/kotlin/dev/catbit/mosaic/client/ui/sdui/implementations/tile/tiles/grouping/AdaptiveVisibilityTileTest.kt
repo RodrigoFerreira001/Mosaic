@@ -30,75 +30,120 @@ class AdaptiveVisibilityTileTest : PlatformUiTest() {
     )
 
     @Test
-    fun itIsAContainer() = tileScreenTest { isAContainer(Gestures.NONE) { adaptive(it) } }
+    fun itIsAContainer() = tileScreenTest {
+        isAContainer(Gestures.NONE) { adaptive(it) }
+    }
 
     @Test
     fun itStacksItsChildrenLikeABox() = tileScreenTest {
-        val corner = block("i1", 20, 20, style = fixedStyle(20, 20).copy(align = AlignmentSchema.TwoDimensional.BottomEnd))
-        show(adaptive(Base(listOf(square("i0", 20), corner))))
-        assertEquals(listOf("0,0 20x20", "80,80 20x20"), List(2) { place("i$it") })
+        val corner = given { block("i1", 20, 20, style = fixedStyle(20, 20).copy(align = AlignmentSchema.TwoDimensional.BottomEnd)) }
+
+        whenever { show(adaptive(Base(listOf(square("i0", 20), corner)))) }
+
+        then { assertEquals(listOf("0,0 20x20", "80,80 20x20"), List(2) { place("i$it") }) }
     }
 
     @Test
     fun eachWidthBreakpointCoversItsClassAndEndsBeforeTheNext() = tileScreenTest {
-        val firstWidthOf = listOf(WidthBreakpoint.Compact to 0, WidthBreakpoint.Medium to 600, WidthBreakpoint.Expanded to 840, WidthBreakpoint.Large to 1200, WidthBreakpoint.ExtraLarge to 1600)
-        val widths = firstWidthOf.flatMap { (_, first) -> listOf(first - 1, first) }.filter { it > 0 } + 4000
-        firstWidthOf.forEachIndexed { rank, (breakpoint, _) ->
-            val next = firstWidthOf.getOrNull(rank + 1)?.second ?: Int.MAX_VALUE
-            window = DpSize(300.dp, 300.dp)
-            show(adaptive(Base(listOf(square("until", 20))), WidthVisibility.VisibleUntil(breakpoint)), adaptive(Base(listOf(square("from", 20))), WidthVisibility.VisibleFrom(breakpoint)).copy(id = "other"))
-            widths.forEach { width ->
-                window = DpSize(width.dp, 300.dp)
-                waitForIdle()
-                assertEquals(width < next, isShown("until"), "until $breakpoint in a window $width wide")
-                assertEquals(width >= next, isShown("from"), "from $breakpoint in a window $width wide")
+        val starts = given {
+            listOf(WidthBreakpoint.Compact to 0, WidthBreakpoint.Medium to 600, WidthBreakpoint.Expanded to 840, WidthBreakpoint.Large to 1200, WidthBreakpoint.ExtraLarge to 1600)
+        }
+
+        val sides = given { starts.map { it.second }.flatMap { listOf(it - 1, it) }.filter { it > 0 } + 4000 }
+
+        forEachCase(starts.map { it.first }.zip(starts.drop(1).map { it.second } + Int.MAX_VALUE)) { (breakpoint, next) ->
+            given {
+                window = DpSize(300.dp, 300.dp)
+                show(
+                    adaptive(Base(listOf(square("until", 20))), WidthVisibility.VisibleUntil(breakpoint)),
+                    adaptive(Base(listOf(square("from", 20))), WidthVisibility.VisibleFrom(breakpoint)).copy(id = "other")
+                )
+            }
+
+            forEachCase(sides) { side ->
+                whenever {
+                    window = DpSize(side.dp, 300.dp)
+                    waitForIdle()
+                }
+
+                then { assertEquals((side < next) to (side >= next), isShown("until") to isShown("from"), "$breakpoint in a window of $side") }
             }
         }
     }
 
     @Test
     fun eachHeightBreakpointCoversItsClassAndEndsBeforeTheNext() = tileScreenTest {
-        val firstHeightOf = listOf(HeightBreakpoint.Compact to 0, HeightBreakpoint.Medium to 480, HeightBreakpoint.Expanded to 900)
-        firstHeightOf.forEachIndexed { rank, (breakpoint, _) ->
-            val next = firstHeightOf.getOrNull(rank + 1)?.second ?: Int.MAX_VALUE
-            window = DpSize(300.dp, 300.dp)
-            show(adaptive(Base(listOf(square("until", 20))), height = HeightVisibility.VisibleUntil(breakpoint)), adaptive(Base(listOf(square("from", 20))), height = HeightVisibility.VisibleFrom(breakpoint)).copy(id = "other"))
-            listOf(1, 479, 480, 899, 900, 3000).forEach { height ->
-                window = DpSize(300.dp, height.dp)
-                waitForIdle()
-                assertEquals(height < next, isShown("until"), "until $breakpoint in a window $height tall")
-                assertEquals(height >= next, isShown("from"), "from $breakpoint in a window $height tall")
+        val starts = given {
+            listOf(HeightBreakpoint.Compact to 0, HeightBreakpoint.Medium to 480, HeightBreakpoint.Expanded to 900)
+        }
+
+        val sides = given { listOf(1, 479, 480, 899, 900, 3000) }
+
+        forEachCase(starts.map { it.first }.zip(starts.drop(1).map { it.second } + Int.MAX_VALUE)) { (breakpoint, next) ->
+            given {
+                window = DpSize(300.dp, 300.dp)
+                show(
+                    adaptive(Base(listOf(square("until", 20))), height = HeightVisibility.VisibleUntil(breakpoint)),
+                    adaptive(Base(listOf(square("from", 20))), height = HeightVisibility.VisibleFrom(breakpoint)).copy(id = "other")
+                )
+            }
+
+            forEachCase(sides) { side ->
+                whenever {
+                    window = DpSize(300.dp, side.dp)
+                    waitForIdle()
+                }
+
+                then { assertEquals((side < next) to (side >= next), isShown("until") to isShown("from"), "$breakpoint in a window of $side") }
             }
         }
     }
 
     @Test
     fun itTellsEachConditionWhenItStartsAndWhenItChanges() = tileScreenTest {
-        val events = listOf(
-            listener("wide", EventTriggers.onWidthBreakpointSatisfied()), listener("narrow", EventTriggers.onWidthBreakpointNotSatisfied()),
-            listener("tall", EventTriggers.onHeightBreakpointSatisfied()), listener("short", EventTriggers.onHeightBreakpointNotSatisfied()),
-            listener("display", EventTriggers.onDisplay())
-        )
-        suspend fun told(width: Int, height: Int): Set<String> {
-            val before = harness.received.size
-            window = DpSize(width.dp, height.dp)
-            waitForIdle()
-            return harness.received.drop(before).map { (id, data) -> assertEquals(null, data); id }.also { assertEquals(it.size, it.toSet().size) }.toSet()
+        val events = given {
+            listOf(
+                listener("wide", EventTriggers.onWidthBreakpointSatisfied()), listener("narrow", EventTriggers.onWidthBreakpointNotSatisfied()),
+                listener("tall", EventTriggers.onHeightBreakpointSatisfied()), listener("short", EventTriggers.onHeightBreakpointNotSatisfied()),
+                listener("display", EventTriggers.onDisplay())
+            )
         }
 
-        window = DpSize(500.dp, 1000.dp)
-        show(adaptive(Base(listOf(square("i0", 20)), events), WidthVisibility.VisibleFrom(WidthBreakpoint.Compact), HeightVisibility.VisibleFrom(HeightBreakpoint.Compact)))
-        assertEquals(setOf("display", "narrow", "tall"), harness.ran.toSet())
-        assertEquals(3, harness.ran.size)
-        assertEquals(false, isShown("i0"), "one of the two is not enough")
-        assertEquals(false, isShown(TILE), "it leaves nothing on the screen")
+        case("it starts in a window tall enough and not wide enough") {
+            whenever {
+                window = DpSize(500.dp, 1000.dp)
+                show(adaptive(Base(listOf(square("i0", 20)), events), WidthVisibility.VisibleFrom(WidthBreakpoint.Compact), HeightVisibility.VisibleFrom(HeightBreakpoint.Compact)))
+            }
 
-        assertEquals(emptySet(), told(550, 950), "the same classes")
-        assertEquals(setOf("wide"), told(700, 950))
-        assertEquals(true, isShown("i0"))
-        assertEquals(emptySet(), told(1300, 950), "another class that also satisfies it")
-        assertEquals(setOf("short"), told(1300, 400))
-        assertEquals(false, isShown("i0"))
-        assertEquals(setOf("narrow", "tall"), told(500, 950))
+            then {
+                assertEquals(listOf("display", "narrow", "tall"), harness.ran.sorted())
+                assertEquals(false, isShown("i0"), "one of the two is not enough")
+                assertEquals(false, isShown(TILE), "it leaves nothing on the screen")
+            }
+        }
+
+        val table = given {
+            listOf(
+                Triple(DpSize(550.dp, 950.dp), emptyList<String>(), false),
+                Triple(DpSize(700.dp, 950.dp), listOf("wide"), true),
+                Triple(DpSize(1300.dp, 950.dp), emptyList(), true),
+                Triple(DpSize(1300.dp, 400.dp), listOf("short"), false),
+                Triple(DpSize(500.dp, 950.dp), listOf("narrow", "tall"), false)
+            )
+        }
+
+        forEachCase(table) { (size, told, shown) ->
+            given { harness.received.clear() }
+
+            whenever {
+                window = size
+                waitForIdle()
+            }
+
+            then {
+                assertEquals<List<Pair<String, Any?>>>(told.map { it to null }, harness.received.sortedBy { it.first })
+                assertEquals(shown, isShown("i0"))
+            }
+        }
     }
 }

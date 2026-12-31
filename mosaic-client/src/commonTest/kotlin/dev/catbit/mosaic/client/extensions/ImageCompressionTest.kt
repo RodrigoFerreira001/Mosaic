@@ -7,11 +7,12 @@ import dev.catbit.mosaic.client.test.support.testPng
 import dev.catbit.mosaic.core.data.schemas.event.events.image.CompressionScheme.ByQuality
 import dev.catbit.mosaic.core.data.schemas.event.events.image.CompressionScheme.ByTargetSize
 import dev.catbit.mosaic.core.data.schemas.event.events.image.ImageResizeOptions
-import kotlinx.coroutines.test.runTest
+import dev.catbit.mosaic.test.coroutineTestCase
+import dev.catbit.mosaic.test.failureOf
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertFails
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.test.Test
 
@@ -24,93 +25,134 @@ class ImageCompressionTest : PlatformUiTest() {
     private suspend fun resized(image: ByteArray, resize: ImageResizeOptions) = sizeOf(compressImage(image, ByQuality(80f), resize))
 
     @Test
-    fun theResultIsWebP() = runTest {
-        val image = compressImage(noise, ByQuality(80f), ImageResizeOptions())
+    fun theResultIsWebP() = coroutineTestCase {
+        val image = whenever { compressImage(noise, ByQuality(80f), ImageResizeOptions()) }
 
-        assertEquals("RIFF" to "WEBP", image.decodeToString(0, 4) to image.decodeToString(8, 12))
+        then { assertEquals("RIFF" to "WEBP", image.decodeToString(0, 4) to image.decodeToString(8, 12)) }
     }
 
     @Test
-    fun theLongEdgeIsCappedAndTheOtherFollowsWhicheverItIs() = runTest {
-        assertEquals(60 to 30, resized(noise, ImageResizeOptions(maxLongEdgePx = 60)))
-        assertEquals(30 to 60, resized(testPng(60, 120), ImageResizeOptions(maxLongEdgePx = 60)))
-        assertEquals(1 to 1, resized(noise, ImageResizeOptions(maxLongEdgePx = 0)))
-    }
-
-    @Test
-    fun withoutACapEvenALargeImageKeepsItsSizeWhileTheDefaultCapsItAt2560() = runTest {
-        val large = testPng(2_600, 26)
-
-        assertEquals(2_600 to 26, resized(large, ImageResizeOptions(maxLongEdgePx = null)))
-        assertEquals(2_560 to 26, resized(large, ImageResizeOptions()))
-    }
-
-    @Test
-    fun aSmallerImageIsOnlyEnlargedWhenDownscaleOnlyIsOff() = runTest {
-        assertEquals(120 to 60, resized(noise, ImageResizeOptions(maxLongEdgePx = 240)))
-        assertEquals(240 to 120, resized(noise, ImageResizeOptions(maxLongEdgePx = 240, downscaleOnly = false)))
-    }
-
-    @Test
-    fun withoutTheAspectRatioEachSideIsCappedOnItsOwn() = runTest {
-        assertEquals(80 to 60, resized(noise, ImageResizeOptions(maxLongEdgePx = 80, maintainAspectRatio = false)))
-        assertEquals(40 to 40, resized(noise, ImageResizeOptions(maxLongEdgePx = 40, maintainAspectRatio = false)))
-        assertEquals(80 to 80, resized(noise, ImageResizeOptions(maxLongEdgePx = 80, downscaleOnly = false, maintainAspectRatio = false)))
-    }
-
-    @Test
-    fun aHigherQualityGivesALargerFileAndOutOfRangeValuesAreClamped() = runTest {
-        val (none, low, high, full) = listOf(0f, 10f, 90f, 100f).map { compressImage(noise, ByQuality(it), ImageResizeOptions()) }
-
-        assertTrue(none.size < low.size && low.size < high.size && high.size < full.size, "${listOf(none, low, high, full).map { it.size }}")
-        assertContentEquals(none, compressImage(noise, ByQuality(-5f), ImageResizeOptions()))
-        assertContentEquals(full, compressImage(noise, ByQuality(500f), ImageResizeOptions()))
-    }
-
-    @Test
-    fun aTargetSizeGivesTheBestQualityThatFits() = runTest {
-        val images = (0..100).map { compressImage(noise, ByQuality(it.toFloat()), ImageResizeOptions()).size }
-
-        val fitted = compressImage(noise, ByTargetSize(5), ImageResizeOptions()).size
-
-        assertTrue(fitted <= 5 * 1024, "$fitted")
-        assertTrue(fitted >= images.filter { it <= 5 * 1024 }.max() * 0.95, "$fitted of ${images.filter { it <= 5 * 1024 }.max()}")
-        assertEquals(images.last(), compressImage(noise, ByTargetSize(1_000), ImageResizeOptions()).size)
-    }
-
-    @Test
-    fun aTargetSizeNoQualityReachesGivesTheLowestQuality() = runTest {
-        assertContentEquals(compressImage(noise, ByQuality(0f), ImageResizeOptions()), compressImage(noise, ByTargetSize(0), ImageResizeOptions()))
-    }
-
-    @Test
-    fun theImageComesUprightInEveryExifOrientation() = runTest {
-        val shown = (1..8).map { orientation ->
-            val pixels = compressImage(testJpeg(orientation), ByQuality(90f), ImageResizeOptions()).decodeToImageBitmap().toPixelMap()
-            val corners = mapOf(
-                "top left" to pixels[2, 2],
-                "top right" to pixels[pixels.width - 3, 2],
-                "bottom right" to pixels[pixels.width - 3, pixels.height - 3],
-                "bottom left" to pixels[2, pixels.height - 3]
+    fun theLongEdgeIsCappedAndTheOtherFollowsWhicheverItIs() = coroutineTestCase {
+        val results = whenever {
+            listOf(
+                resized(noise, ImageResizeOptions(maxLongEdgePx = 60)),
+                resized(testPng(60, 120), ImageResizeOptions(maxLongEdgePx = 60)),
+                resized(noise, ImageResizeOptions(maxLongEdgePx = 0))
             )
-            Triple(pixels.width, pixels.height, corners.filterValues { it.red > 0.7f && it.blue < 0.3f }.keys.joinToString())
         }
 
-        assertEquals(
-            listOf("top left", "top right", "bottom right", "bottom left").map { Triple(32, 16, it) } +
-                listOf("top left", "top right", "bottom right", "bottom left").map { Triple(16, 32, it) },
-            shown
-        )
+        then { assertEquals(listOf(60 to 30, 30 to 60, 1 to 1), results) }
     }
 
     @Test
-    fun theCapAppliesToTheUprightImage() = runTest {
-        assertEquals(4 to 8, resized(testJpeg(6), ImageResizeOptions(maxLongEdgePx = 8)))
+    fun withoutACapEvenALargeImageKeepsItsSizeWhileTheDefaultCapsItAt2560() = coroutineTestCase {
+        val large = given { testPng(2_600, 26) }
+
+        val (uncapped, default) = whenever { listOf(ImageResizeOptions(maxLongEdgePx = null), ImageResizeOptions()).map { resized(large, it) } }
+
+        then {
+            assertEquals(2_600 to 26, uncapped)
+            assertEquals(2_560 to 26, default)
+        }
     }
 
     @Test
-    fun somethingThatIsNotAnImageThrows() = runTest {
-        assertFails { compressImage("not an image".encodeToByteArray(), ByQuality(80f), ImageResizeOptions()) }
-        assertFails { compressImage(ByteArray(0), ByQuality(80f), ImageResizeOptions()) }
+    fun aSmallerImageIsOnlyEnlargedWhenDownscaleOnlyIsOff() = coroutineTestCase {
+        val results = whenever {
+            listOf(
+                resized(noise, ImageResizeOptions(maxLongEdgePx = 240)),
+                resized(noise, ImageResizeOptions(maxLongEdgePx = 240, downscaleOnly = false))
+            )
+        }
+
+        then { assertEquals(listOf(120 to 60, 240 to 120), results) }
+    }
+
+    @Test
+    fun withoutTheAspectRatioEachSideIsCappedOnItsOwn() = coroutineTestCase {
+        val results = whenever {
+            listOf(
+                resized(noise, ImageResizeOptions(maxLongEdgePx = 80, maintainAspectRatio = false)),
+                resized(noise, ImageResizeOptions(maxLongEdgePx = 40, maintainAspectRatio = false)),
+                resized(noise, ImageResizeOptions(maxLongEdgePx = 80, downscaleOnly = false, maintainAspectRatio = false))
+            )
+        }
+
+        then { assertEquals(listOf(80 to 60, 40 to 40, 80 to 80), results) }
+    }
+
+    @Test
+    fun aHigherQualityGivesALargerFileAndOutOfRangeValuesAreClamped() = coroutineTestCase {
+        val files = whenever { listOf(-5f, 0f, 10f, 90f, 100f, 500f).associateWith { compressImage(noise, ByQuality(it), ImageResizeOptions()) } }
+
+        then {
+            val sizes = listOf(0f, 10f, 90f, 100f).map { files.getValue(it).size }
+            assertEquals(sizes.sorted(), sizes)
+            assertEquals(4, sizes.toSet().size, "$sizes")
+            assertContentEquals(files.getValue(0f), files.getValue(-5f))
+            assertContentEquals(files.getValue(100f), files.getValue(500f))
+        }
+    }
+
+    @Test
+    fun aTargetSizeGivesTheBestQualityThatFits() = coroutineTestCase {
+        val images = given { (0..100).map { compressImage(noise, ByQuality(it.toFloat()), ImageResizeOptions()).size } }
+
+        val fitted = whenever { compressImage(noise, ByTargetSize(5), ImageResizeOptions()).size }
+
+        then {
+            assertTrue(fitted <= 5 * 1024, "$fitted")
+            assertTrue(fitted >= images.filter { it <= 5 * 1024 }.max() * 0.95, "$fitted of ${images.filter { it <= 5 * 1024 }.max()}")
+            assertEquals(images.last(), compressImage(noise, ByTargetSize(1_000), ImageResizeOptions()).size)
+        }
+    }
+
+    @Test
+    fun aTargetSizeNoQualityReachesGivesTheLowestQuality() = coroutineTestCase {
+        val lowest = given { compressImage(noise, ByQuality(0f), ImageResizeOptions()) }
+
+        val compressed = whenever { compressImage(noise, ByTargetSize(0), ImageResizeOptions()) }
+
+        then { assertContentEquals(lowest, compressed) }
+    }
+
+    @Test
+    fun theImageComesUprightInEveryExifOrientation() = coroutineTestCase {
+        val shown = whenever {
+            (1..8).map { orientation ->
+                val pixels = compressImage(testJpeg(orientation), ByQuality(90f), ImageResizeOptions()).decodeToImageBitmap().toPixelMap()
+                val corners = mapOf(
+                    "top left" to pixels[2, 2],
+                    "top right" to pixels[pixels.width - 3, 2],
+                    "bottom right" to pixels[pixels.width - 3, pixels.height - 3],
+                    "bottom left" to pixels[2, pixels.height - 3]
+                )
+                Triple(pixels.width, pixels.height, corners.filterValues { it.red > 0.7f && it.blue < 0.3f }.keys.joinToString())
+            }
+        }
+
+        then {
+            assertEquals(
+                listOf("top left", "top right", "bottom right", "bottom left").map { Triple(32, 16, it) } +
+                    listOf("top left", "top right", "bottom right", "bottom left").map { Triple(16, 32, it) },
+                shown
+            )
+        }
+    }
+
+    @Test
+    fun theCapAppliesToTheUprightImage() = coroutineTestCase {
+        val result = whenever { resized(testJpeg(6), ImageResizeOptions(maxLongEdgePx = 8)) }
+
+        then { assertEquals(4 to 8, result) }
+    }
+
+    @Test
+    fun somethingThatIsNotAnImageThrows() = coroutineTestCase {
+        forEachCase(listOf("not an image", "")) { content ->
+            val failure = whenever { failureOf { compressImage(content.encodeToByteArray(), ByQuality(80f), ImageResizeOptions()) } }
+
+            then { assertIs<Throwable>(failure) }
+        }
     }
 }

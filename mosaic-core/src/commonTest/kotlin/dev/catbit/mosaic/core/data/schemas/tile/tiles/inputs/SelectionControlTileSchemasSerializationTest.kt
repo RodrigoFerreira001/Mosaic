@@ -64,18 +64,18 @@ class SelectionControlTileSchemasSerializationTest {
 
     @Test
     fun untouchedControlsEncodeNoneOfTheNewKeys() = testCase {
-        val encoded = given {
-            listOf(
-                serializer.json.encodeToString(CheckboxTileSchema.serializer(), checkbox()) to listOf("colors", "thumbIcon"),
-                serializer.json.encodeToString(SwitchTileSchema.serializer(), switch()) to listOf("colors", "thumbIcon"),
-                serializer.json.encodeToString(RadioButtonTileSchema.serializer(), radio()) to listOf("colors", "thumbIcon")
+        val table = given {
+            listOf<Pair<() -> String, List<String>>>(
+                { serializer.json.encodeToString(CheckboxTileSchema.serializer(), checkbox()) } to listOf("colors", "thumbIcon"),
+                { serializer.json.encodeToString(SwitchTileSchema.serializer(), switch()) } to listOf("colors", "thumbIcon"),
+                { serializer.json.encodeToString(RadioButtonTileSchema.serializer(), radio()) } to listOf("colors", "thumbIcon")
             )
         }
 
-        forEachCase(encoded) { (json, keys) ->
-            val present = whenever { keys.filter { "\"$it\"" in json } }
+        forEachCase(table) { (encode, keys) ->
+            val json = whenever { encode() }
 
-            then { assertEquals(emptyList(), present, json) }
+            then { assertEquals(emptyList(), keys.filter { "\"$it\"" in json }, json) }
         }
     }
 

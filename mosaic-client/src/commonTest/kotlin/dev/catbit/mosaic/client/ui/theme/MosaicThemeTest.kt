@@ -13,8 +13,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.catbit.mosaic.client.test.PlatformUiTest
+import dev.catbit.mosaic.client.test.support.composeTestCase
 import org.koin.compose.KoinIsolatedContext
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
@@ -39,56 +39,67 @@ class MosaicThemeTest : PlatformUiTest() {
     }
 
     @Test
-    fun theLightModeUsesTheLightScheme() = runComposeUiTest {
-        show(MosaicColorMode.ColorMode.LIGHT, brand)
-        onNodeWithText("primary=" + Color.Red).assertExists()
+    fun theLightModeUsesTheLightScheme() = composeTestCase {
+        whenever { show(MosaicColorMode.ColorMode.LIGHT, brand) }
+
+        then { onNodeWithText("primary=" + Color.Red).assertExists() }
     }
 
     @Test
-    fun theDarkModeUsesTheDarkScheme() = runComposeUiTest {
-        show(MosaicColorMode.ColorMode.DARK, brand)
-        onNodeWithText("primary=" + Color.Blue).assertExists()
+    fun theDarkModeUsesTheDarkScheme() = composeTestCase {
+        whenever { show(MosaicColorMode.ColorMode.DARK, brand) }
+
+        then { onNodeWithText("primary=" + Color.Blue).assertExists() }
     }
 
     @Test
-    fun withoutColorsTheMaterialDefaultsAreUsed() = runComposeUiTest {
-        show(MosaicColorMode.ColorMode.DARK, colors = null)
-        onNodeWithText("primary=" + darkColorScheme().primary).assertExists()
+    fun withoutColorsTheMaterialDefaultsAreUsed() = composeTestCase {
+        whenever { show(MosaicColorMode.ColorMode.DARK, colors = null) }
+
+        then { onNodeWithText("primary=" + darkColorScheme().primary).assertExists() }
     }
 
     @Test
-    fun theSystemModeFollowsThePlatformTheme() = runComposeUiTest {
-        val colorMode = MosaicColorMode()
-        val koin = koinApplication { modules(module { single { colorMode } }) }
+    fun theSystemModeFollowsThePlatformTheme() = composeTestCase {
+        val colorMode = given { MosaicColorMode() }
+        val koin = given { koinApplication { modules(module { single { colorMode } }) } }
+
         var systemIsDark: Boolean? = null
-        setContent {
-            KoinIsolatedContext(koin) {
-                systemIsDark = isSystemInDarkTheme()
-                MosaicTheme(colors = brand, content = themedContent)
+
+        whenever {
+            setContent {
+                KoinIsolatedContext(koin) {
+                    systemIsDark = isSystemInDarkTheme()
+                    MosaicTheme(colors = brand, content = themedContent)
+                }
             }
         }
 
-        onNodeWithText("primary=" + if (systemIsDark == true) Color.Blue else Color.Red).assertExists()
+        then { onNodeWithText("primary=" + if (systemIsDark == true) Color.Blue else Color.Red).assertExists() }
     }
 
     @Test
-    fun aParentRecompositionKeepsTheThemedContent() = runComposeUiTest {
-        val colorMode = MosaicColorMode().apply { setMode(MosaicColorMode.ColorMode.DARK) }
-        val koin = koinApplication { modules(module { single { colorMode } }) }
+    fun aParentRecompositionKeepsTheThemedContent() = composeTestCase {
+        val colorMode = given { MosaicColorMode().apply { setMode(MosaicColorMode.ColorMode.DARK) } }
+        val koin = given { koinApplication { modules(module { single { colorMode } }) } }
+
         var parentPasses by mutableStateOf(0)
-        setContent {
-            KoinIsolatedContext(koin) {
-                Text("parent=$parentPasses")
-                MosaicTheme(colors = brand, content = themedContent)
+
+        given {
+            setContent {
+                KoinIsolatedContext(koin) {
+                    Text("parent=$parentPasses")
+                    MosaicTheme(colors = brand, content = themedContent)
+                }
             }
+            parentPasses++
+            onNodeWithText("parent=1").assertExists()
+            onNodeWithText("primary=" + Color.Blue).assertExists()
         }
 
-        parentPasses++
-        onNodeWithText("parent=1").assertExists()
-        onNodeWithText("primary=" + Color.Blue).assertExists()
+        whenever { runOnIdle { colorMode.setMode(MosaicColorMode.ColorMode.LIGHT) } }
 
-        runOnIdle { colorMode.setMode(MosaicColorMode.ColorMode.LIGHT) }
-        onNodeWithText("primary=" + Color.Red).assertExists()
+        then { onNodeWithText("primary=" + Color.Red).assertExists() }
     }
 
     private val themedContent = @Composable {

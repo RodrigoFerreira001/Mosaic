@@ -50,18 +50,16 @@ class TimelineTest {
 
     @Test
     fun `an onSuccess chain is listed as tile, first event, trigger, second event`() = mosaicTestCase(server()) {
-        given {
-            start()
+        given { start() }
+
+        whenever {
             tile("load").click()
             waitForIdle()
-            timeline.assertInOrder("tile:load:OnClick", "start:fetch", "trigger:fetch:OnSuccess", "start:store")
         }
 
-        val fetch = given { timeline.entries.filterIsInstance<TimelineEntry.EventStarted>().single { it.eventId == "fetch" } }
-
-        val store = whenever { timeline.entries.filterIsInstance<TimelineEntry.EventStarted>().single { it.eventId == "store" } }
-
         then {
+            timeline.assertInOrder("tile:load:OnClick", "start:fetch", "trigger:fetch:OnSuccess", "start:store")
+            val (fetch, store) = listOf("fetch", "store").map { id -> timeline.entries.filterIsInstance<TimelineEntry.EventStarted>().single { it.eventId == id } }
             assertEquals(Origin.Tile("load"), fetch.origin)
             assertEquals(Origin.Event("fetch"), store.origin)
             assertEquals("SendNetworkRequest", fetch.eventType)
@@ -179,13 +177,13 @@ class TimelineTest {
 
     @Test
     fun `a tile trigger no event listens to is still recorded`() = mosaicTestCase(twoButtonsServer()) {
-        given {
-            start()
+        given { start() }
+
+        val entry = whenever {
             tile("silent").click()
             waitForIdle()
+            timeline.entries.filterIsInstance<TimelineEntry.TileTriggered>().single { it.tileId == "silent" }
         }
-
-        val entry = whenever { timeline.entries.filterIsInstance<TimelineEntry.TileTriggered>().single { it.tileId == "silent" } }
 
         then {
             assertEquals("OnClick", entry.triggerName)

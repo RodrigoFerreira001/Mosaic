@@ -9,7 +9,7 @@ Mostre evidência: o comando e o resultado. O que não rodou é dito como não r
 
 ## 1. Conferências rápidas
 
-`make check` roda `scripts/check_docs.py` (links, tamanhos, catálogo completo) e `scripts/check_tests.py` (regras de `docs/testing.md` que dá para conferir por máquina).
+`make check` roda `scripts/check_docs.py` (links, tamanhos, catálogo completo) e `scripts/check_tests.py` (regras de `docs/testing.md` que dá para conferir por máquina, entre elas o formato `given`/`whenever`/`then` e os imports não usados).
 
 ## 2. Testes
 

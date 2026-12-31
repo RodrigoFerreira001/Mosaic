@@ -2,9 +2,11 @@ package dev.catbit.mosaic.client.data.data_sources.file_system
 
 import dev.catbit.mosaic.client.logger.Level
 import dev.catbit.mosaic.client.logger.MosaicLogger
+import dev.catbit.mosaic.test.coroutineTestCase
+import dev.catbit.mosaic.test.failureOf
+import dev.catbit.mosaic.test.testCase
 import io.github.vinceglb.filekit.FileKit
 import kotlinx.coroutines.async
-import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import java.io.File
 import java.nio.file.Files
@@ -13,8 +15,8 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 class StorageMigrationTest {
@@ -98,219 +100,278 @@ class StorageMigrationTest {
     }
 
     @Test
-    fun freshInstallCreatesTheLayoutAndWritesTheMarker() = runTest {
-        val migration = migration()
-        migration.run()
+    fun freshInstallCreatesTheLayoutAndWritesTheMarker() = coroutineTestCase {
+        val migration = given { migration() }
 
-        assertTrue(File(legacyRoot, "files").isDirectory)
-        assertTrue(File(legacyRoot, "databases").isDirectory)
-        assertTrue(marker.exists())
-        assertEquals(File(legacyRoot, "databases/$databaseName").path, migration.databasePath())
+        whenever { migration.run() }
+
+        then {
+            assertTrue(File(legacyRoot, "files").isDirectory)
+            assertTrue(File(legacyRoot, "databases").isDirectory)
+            assertTrue(marker.exists())
+            assertEquals(File(legacyRoot, "databases/$databaseName").path, migration.databasePath())
+        }
     }
 
     @Test
-    fun looseFilesAndNestedFoldersMoveIntoTheFilesRoot() = runTest {
-        File(legacyRoot, "report.pdf").writeBytes(byteArrayOf(1, 2))
-        File(legacyRoot, "docs").mkdirs()
-        File(legacyRoot, "docs/a.txt").writeBytes(byteArrayOf(3))
+    fun looseFilesAndNestedFoldersMoveIntoTheFilesRoot() = coroutineTestCase {
+        given {
+            File(legacyRoot, "report.pdf").writeBytes(byteArrayOf(1, 2))
+            File(legacyRoot, "docs").mkdirs()
+            File(legacyRoot, "docs/a.txt").writeBytes(byteArrayOf(3))
+        }
 
-        migration().run()
+        whenever { migration().run() }
 
-        assertContentEquals(byteArrayOf(1, 2), files("report.pdf").readBytes())
-        assertContentEquals(byteArrayOf(3), files("docs/a.txt").readBytes())
-        assertFalse(File(legacyRoot, "report.pdf").exists())
-        assertFalse(File(legacyRoot, "docs").exists())
-        assertTrue(marker.exists())
+        then {
+            assertContentEquals(byteArrayOf(1, 2), files("report.pdf").readBytes())
+            assertContentEquals(byteArrayOf(3), files("docs/a.txt").readBytes())
+            assertFalse(File(legacyRoot, "report.pdf").exists())
+            assertFalse(File(legacyRoot, "docs").exists())
+            assertTrue(marker.exists())
+        }
     }
 
     @Test
-    fun theMarkerAndTheDatabaseDirectoryNeverEndUpInTheFilesRoot() = runTest {
-        File(legacyRoot, "report.pdf").writeBytes(byteArrayOf(1))
-        migration().run()
+    fun theMarkerAndTheDatabaseDirectoryNeverEndUpInTheFilesRoot() = coroutineTestCase {
+        whenever {
+            File(legacyRoot, "report.pdf").writeBytes(byteArrayOf(1))
+            migration().run()
+        }
 
-        assertEquals(listOf("report.pdf"), MosaicFileSystemImpl().listFiles(""))
+        then { assertEquals(listOf("report.pdf"), MosaicFileSystemImpl().listFiles("")) }
     }
 
     @Test
-    fun aNameCollisionKeepsBothAndWarns() = runTest {
-        File(legacyRoot, "files").mkdirs()
-        files("same.txt").writeBytes(byteArrayOf(9))
-        File(legacyRoot, "same.txt").writeBytes(byteArrayOf(1))
+    fun aNameCollisionKeepsBothAndWarns() = coroutineTestCase {
+        given {
+            File(legacyRoot, "files").mkdirs()
+            files("same.txt").writeBytes(byteArrayOf(9))
+            File(legacyRoot, "same.txt").writeBytes(byteArrayOf(1))
+        }
 
-        migration().run()
+        whenever { migration().run() }
 
-        assertContentEquals(byteArrayOf(9), files("same.txt").readBytes())
-        assertContentEquals(byteArrayOf(1), File(legacyRoot, "same.txt").readBytes())
-        assertTrue(logger.has(Level.WARNING))
+        then {
+            assertContentEquals(byteArrayOf(9), files("same.txt").readBytes())
+            assertContentEquals(byteArrayOf(1), File(legacyRoot, "same.txt").readBytes())
+            assertTrue(logger.has(Level.WARNING))
+        }
     }
 
     @Test
-    fun aFailingEntryDoesNotStopTheOthersAndIsRetriedNextStart() = runTest {
-        File(legacyRoot, "bad.txt").writeBytes(byteArrayOf(1))
-        File(legacyRoot, "good.txt").writeBytes(byteArrayOf(2))
+    fun aFailingEntryDoesNotStopTheOthersAndIsRetriedNextStart() = coroutineTestCase {
+        given {
+            File(legacyRoot, "bad.txt").writeBytes(byteArrayOf(1))
+            File(legacyRoot, "good.txt").writeBytes(byteArrayOf(2))
+        }
 
-        val faulty = FaultyBackend(createStorageBackend(), failRenameOf = { it.endsWith("bad.txt") })
-        migration(faulty).run()
+        val faulty = given { FaultyBackend(createStorageBackend(), failRenameOf = { it.endsWith("bad.txt") }) }
 
-        assertTrue(files("good.txt").exists())
-        assertTrue(File(legacyRoot, "bad.txt").exists())
-        assertFalse(marker.exists())
-        assertTrue(logger.has(Level.ERROR))
+        given {
+            migration(faulty).run()
+            assertTrue(files("good.txt").exists())
+            assertTrue(File(legacyRoot, "bad.txt").exists())
+            assertFalse(marker.exists())
+            assertTrue(logger.has(Level.ERROR))
+        }
 
-        migration().run()
+        whenever { migration().run() }
 
-        assertTrue(files("bad.txt").exists())
-        assertTrue(marker.exists())
+        then {
+            assertTrue(files("bad.txt").exists())
+            assertTrue(marker.exists())
+        }
     }
 
     @Test
-    fun theDatabaseIsCopiedWithItsCompanionsAndTheOldCopyRemovedAfterTheMarker() = runTest {
-        File(legacyDatabaseDir, databaseName).writeBytes(byteArrayOf(1, 2, 3))
-        File(legacyDatabaseDir, "$databaseName-wal").writeBytes(byteArrayOf(4))
-        File(legacyDatabaseDir, "$databaseName-journal").writeBytes(byteArrayOf(5))
+    fun theDatabaseIsCopiedWithItsCompanionsAndTheOldCopyRemovedAfterTheMarker() = coroutineTestCase {
+        given {
+            File(legacyDatabaseDir, databaseName).writeBytes(byteArrayOf(1, 2, 3))
+            File(legacyDatabaseDir, "$databaseName-wal").writeBytes(byteArrayOf(4))
+            File(legacyDatabaseDir, "$databaseName-journal").writeBytes(byteArrayOf(5))
+        }
 
-        val migration = migration()
-        migration.run()
+        val migration = given { migration() }
 
-        assertContentEquals(byteArrayOf(1, 2, 3), databases(databaseName).readBytes())
-        assertContentEquals(byteArrayOf(4), databases("$databaseName-wal").readBytes())
-        assertContentEquals(byteArrayOf(5), databases("$databaseName-journal").readBytes())
-        assertFalse(File(legacyDatabaseDir, databaseName).exists())
-        assertFalse(File(legacyDatabaseDir, "$databaseName-wal").exists())
-        assertFalse(File(legacyDatabaseDir, "$databaseName-journal").exists())
-        assertTrue(marker.exists())
-        assertEquals(databases(databaseName).path, migration.databasePath())
+        whenever { migration.run() }
+
+        then {
+            assertContentEquals(byteArrayOf(1, 2, 3), databases(databaseName).readBytes())
+            assertContentEquals(byteArrayOf(4), databases("$databaseName-wal").readBytes())
+            assertContentEquals(byteArrayOf(5), databases("$databaseName-journal").readBytes())
+            assertFalse(File(legacyDatabaseDir, databaseName).exists())
+            assertFalse(File(legacyDatabaseDir, "$databaseName-wal").exists())
+            assertFalse(File(legacyDatabaseDir, "$databaseName-journal").exists())
+            assertTrue(marker.exists())
+            assertEquals(databases(databaseName).path, migration.databasePath())
+        }
     }
 
     @Test
-    fun theDatabaseNeverShowsUpAsALegacyFile() = runTest {
-        File(legacyRoot, databaseName).writeBytes(byteArrayOf(7))
-        File(legacyRoot, "$databaseName-wal").writeBytes(byteArrayOf(8))
-        locations = locations.copy(legacyDatabaseDir = legacyRoot.path)
+    fun theDatabaseNeverShowsUpAsALegacyFile() = coroutineTestCase {
+        given {
+            File(legacyRoot, databaseName).writeBytes(byteArrayOf(7))
+            File(legacyRoot, "$databaseName-wal").writeBytes(byteArrayOf(8))
+            locations = locations.copy(legacyDatabaseDir = legacyRoot.path)
+        }
 
-        migration().run()
+        whenever { migration().run() }
 
-        assertFalse(files(databaseName).exists())
-        assertFalse(files("$databaseName-wal").exists())
-        assertContentEquals(byteArrayOf(7), databases(databaseName).readBytes())
+        then {
+            assertFalse(files(databaseName).exists())
+            assertFalse(files("$databaseName-wal").exists())
+            assertContentEquals(byteArrayOf(7), databases(databaseName).readBytes())
+        }
     }
 
     @Test
-    fun anInterruptionBeforeTheMarkerStartsOverFromTheOldDatabase() = runTest {
-        File(legacyDatabaseDir, databaseName).writeBytes(byteArrayOf(1, 2, 3))
-        File(legacyDatabaseDir, "$databaseName-wal").writeBytes(byteArrayOf(4))
+    fun anInterruptionBeforeTheMarkerStartsOverFromTheOldDatabase() = coroutineTestCase {
+        given {
+            File(legacyDatabaseDir, databaseName).writeBytes(byteArrayOf(1, 2, 3))
+            File(legacyDatabaseDir, "$databaseName-wal").writeBytes(byteArrayOf(4))
+        }
 
-        val interrupted = FaultyBackend(createStorageBackend(), failCopyOf = { it.endsWith("-wal") })
-        val first = migration(interrupted)
-        first.run()
+        val interrupted = given { FaultyBackend(createStorageBackend(), failCopyOf = { it.endsWith("-wal") }) }
+        val first = given { migration(interrupted) }
 
-        assertFalse(marker.exists())
-        assertTrue(File(legacyDatabaseDir, databaseName).exists())
-        assertFalse(databases(databaseName).exists())
-        assertEquals(File(legacyDatabaseDir, databaseName).path, first.databasePath())
+        given {
+            first.run()
+            assertFalse(marker.exists())
+            assertTrue(File(legacyDatabaseDir, databaseName).exists())
+            assertFalse(databases(databaseName).exists())
+            assertEquals(File(legacyDatabaseDir, databaseName).path, first.databasePath())
+        }
 
-        val second = migration()
-        second.run()
+        val second = given { migration() }
 
-        assertContentEquals(byteArrayOf(1, 2, 3), databases(databaseName).readBytes())
-        assertContentEquals(byteArrayOf(4), databases("$databaseName-wal").readBytes())
-        assertTrue(marker.exists())
-        assertEquals(databases(databaseName).path, second.databasePath())
+        whenever { second.run() }
+
+        then {
+            assertContentEquals(byteArrayOf(1, 2, 3), databases(databaseName).readBytes())
+            assertContentEquals(byteArrayOf(4), databases("$databaseName-wal").readBytes())
+            assertTrue(marker.exists())
+            assertEquals(databases(databaseName).path, second.databasePath())
+        }
     }
 
     @Test
-    fun aSizeMismatchKeepsTheOldDatabaseInUseAndWritesNoMarker() = runTest {
-        File(legacyDatabaseDir, databaseName).writeBytes(byteArrayOf(1, 2, 3))
+    fun aSizeMismatchKeepsTheOldDatabaseInUseAndWritesNoMarker() = coroutineTestCase {
+        given { File(legacyDatabaseDir, databaseName).writeBytes(byteArrayOf(1, 2, 3)) }
 
-        val wrong = FaultyBackend(createStorageBackend(), sizeOfTargetsIsWrong = true)
-        val migration = migration(wrong)
-        migration.run()
+        val wrong = given { FaultyBackend(createStorageBackend(), sizeOfTargetsIsWrong = true) }
+        val migration = given { migration(wrong) }
 
-        assertTrue(File(legacyDatabaseDir, databaseName).exists())
-        assertFalse(databases(databaseName).exists())
-        assertFalse(marker.exists())
-        assertEquals(File(legacyDatabaseDir, databaseName).path, migration.databasePath())
-        assertTrue(logger.has(Level.ERROR))
+        whenever { migration.run() }
+
+        then {
+            assertTrue(File(legacyDatabaseDir, databaseName).exists())
+            assertFalse(databases(databaseName).exists())
+            assertFalse(marker.exists())
+            assertEquals(File(legacyDatabaseDir, databaseName).path, migration.databasePath())
+            assertTrue(logger.has(Level.ERROR))
+        }
     }
 
     @Test
-    fun aCompletedMigrationDoesNothingOnLaterStarts() = runTest {
-        migration().run()
-        File(legacyRoot, "late.txt").writeBytes(byteArrayOf(1))
+    fun aCompletedMigrationDoesNothingOnLaterStarts() = coroutineTestCase {
+        given {
+            migration().run()
+            File(legacyRoot, "late.txt").writeBytes(byteArrayOf(1))
+        }
 
-        migration().run()
+        whenever { migration().run() }
 
-        assertTrue(File(legacyRoot, "late.txt").exists())
-        assertFalse(files("late.txt").exists())
+        then {
+            assertTrue(File(legacyRoot, "late.txt").exists())
+            assertFalse(files("late.txt").exists())
+        }
     }
 
     @Test
-    fun platformsWithoutALegacyLayoutDoNothing() = runTest {
-        locations = locations.copy(migrates = false)
-        File(legacyRoot, "keep.txt").writeBytes(byteArrayOf(1))
+    fun platformsWithoutALegacyLayoutDoNothing() = coroutineTestCase {
+        given {
+            locations = locations.copy(migrates = false)
+            File(legacyRoot, "keep.txt").writeBytes(byteArrayOf(1))
+        }
 
-        migration().run()
+        whenever { migration().run() }
 
-        assertTrue(File(legacyRoot, "keep.txt").exists())
-        assertFalse(marker.exists())
+        then {
+            assertTrue(File(legacyRoot, "keep.txt").exists())
+            assertFalse(marker.exists())
+        }
     }
 
     @Test
-    fun theDatabasePathCannotBeReadBeforeTheMigrationFinished() {
-        assertFailsWith<IllegalStateException> { migration().databasePath() }
+    fun theDatabasePathCannotBeReadBeforeTheMigrationFinished() = testCase {
+        val failure = whenever { failureOf { migration().databasePath() } }
+
+        then { assertIs<IllegalStateException>(failure) }
     }
 
     @Test
-    fun aFileEventStartedBeforeCompletionWaitsForIt() = runTest {
-        File(legacyRoot, "waiting.txt").writeBytes(byteArrayOf(6))
-        val migration = migration()
-        val fileSystem = MosaicFileSystemImpl(awaitStorageReady = migration::awaitReady)
+    fun aFileEventStartedBeforeCompletionWaitsForIt() = coroutineTestCase {
+        given { File(legacyRoot, "waiting.txt").writeBytes(byteArrayOf(6)) }
 
-        val pending = async { fileSystem.getFile("waiting.txt") }
-        yield()
-        assertFalse(pending.isCompleted)
+        val migration = given { migration() }
+        val fileSystem = given { MosaicFileSystemImpl(awaitStorageReady = migration::awaitReady) }
+        val pending = given { async { fileSystem.getFile("waiting.txt") } }
 
-        migration.run()
+        given {
+            yield()
+            assertFalse(pending.isCompleted)
+        }
 
-        assertContentEquals(byteArrayOf(6), pending.await())
+        whenever { migration.run() }
+
+        then { assertContentEquals(byteArrayOf(6), pending.await()) }
     }
 
     @Test
-    fun anEntryThatCannotBeRenamedIsCopiedAndTheOldOneDeleted() = runTest {
-        File(legacyRoot, "moved.txt").writeBytes(byteArrayOf(4, 2))
+    fun anEntryThatCannotBeRenamedIsCopiedAndTheOldOneDeleted() = coroutineTestCase {
+        given { File(legacyRoot, "moved.txt").writeBytes(byteArrayOf(4, 2)) }
 
-        migration(FaultyBackend(createStorageBackend(), refuseRenameOf = { it.endsWith("moved.txt") })).run()
+        whenever { migration(FaultyBackend(createStorageBackend(), refuseRenameOf = { it.endsWith("moved.txt") })).run() }
 
-        assertContentEquals(byteArrayOf(4, 2), files("moved.txt").readBytes())
-        assertFalse(File(legacyRoot, "moved.txt").exists())
-        assertTrue(marker.exists())
+        then {
+            assertContentEquals(byteArrayOf(4, 2), files("moved.txt").readBytes())
+            assertFalse(File(legacyRoot, "moved.txt").exists())
+            assertTrue(marker.exists())
+        }
     }
 
     @Test
-    fun anOldDatabaseFileThatCannotBeRemovedOnlyWarns() = runTest {
-        File(legacyDatabaseDir, databaseName).writeBytes(byteArrayOf(1))
+    fun anOldDatabaseFileThatCannotBeRemovedOnlyWarns() = coroutineTestCase {
+        given { File(legacyDatabaseDir, databaseName).writeBytes(byteArrayOf(1)) }
 
-        val migration = migration(FaultyBackend(createStorageBackend(), failDeleteOf = { it.startsWith(legacyDatabaseDir.path) }))
-        migration.run()
+        val migration = given { migration(FaultyBackend(createStorageBackend(), failDeleteOf = { it.startsWith(legacyDatabaseDir.path) })) }
 
-        assertTrue(marker.exists())
-        assertContentEquals(byteArrayOf(1), databases(databaseName).readBytes())
-        assertTrue(File(legacyDatabaseDir, databaseName).exists())
-        assertEquals(databases(databaseName).path, migration.databasePath())
-        assertTrue(logger.has(Level.WARNING))
-        assertFalse(logger.has(Level.ERROR))
+        whenever { migration.run() }
+
+        then {
+            assertTrue(marker.exists())
+            assertContentEquals(byteArrayOf(1), databases(databaseName).readBytes())
+            assertTrue(File(legacyDatabaseDir, databaseName).exists())
+            assertEquals(databases(databaseName).path, migration.databasePath())
+            assertTrue(logger.has(Level.WARNING))
+            assertFalse(logger.has(Level.ERROR))
+        }
     }
 
     @Test
-    fun aMigrationThatFailsKeepsThePreviousLayoutForThisRunAndStillUnblocksTheFiles() = runTest {
-        File(legacyDatabaseDir, databaseName).writeBytes(byteArrayOf(1))
+    fun aMigrationThatFailsKeepsThePreviousLayoutForThisRunAndStillUnblocksTheFiles() = coroutineTestCase {
+        given { File(legacyDatabaseDir, databaseName).writeBytes(byteArrayOf(1)) }
 
-        val migration = migration(FaultyBackend(createStorageBackend(), failMarker = true))
-        migration.run()
+        val migration = given { migration(FaultyBackend(createStorageBackend(), failMarker = true)) }
 
-        assertFalse(marker.exists())
-        assertEquals(File(legacyDatabaseDir, databaseName).path, migration.databasePath())
-        assertTrue(logger.has(Level.ERROR))
-        migration.awaitReady()
+        whenever { migration.run() }
+
+        then {
+            assertFalse(marker.exists())
+            assertEquals(File(legacyDatabaseDir, databaseName).path, migration.databasePath())
+            assertTrue(logger.has(Level.ERROR))
+            migration.awaitReady()
+        }
     }
 }

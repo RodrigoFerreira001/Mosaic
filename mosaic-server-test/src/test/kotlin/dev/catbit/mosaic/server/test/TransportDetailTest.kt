@@ -110,12 +110,11 @@ class TransportDetailTest {
 
         val sentAt = given { clock.now }
 
-        given {
+        val request = whenever {
             tile("slow").click()
             waitForIdle()
+            requests.to("/slow").single()
         }
-
-        val request = whenever { requests.to("/slow").single() }
 
         then {
             assertEquals(1, slowBodyHits.get())
@@ -191,12 +190,11 @@ class TransportDetailTest {
 
         val sentAt = given { clock.now }
 
-        given {
+        val request = whenever {
             tile("patient").click()
             waitForIdle()
+            requests.to("/big").single()
         }
-
-        val request = whenever { requests.to("/big").single() }
 
         then {
             assertEquals(200, request.status)
@@ -214,12 +212,11 @@ class TransportDetailTest {
 
         val sentAt = given { clock.now }
 
-        given {
+        val request = whenever {
             tile("impatient").click()
             waitForIdle()
+            requests.to("/big").single()
         }
-
-        val request = whenever { requests.to("/big").single() }
 
         then {
             assertNull(request.status)

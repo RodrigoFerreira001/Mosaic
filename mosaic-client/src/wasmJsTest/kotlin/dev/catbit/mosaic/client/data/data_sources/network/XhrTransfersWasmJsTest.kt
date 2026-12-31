@@ -5,8 +5,8 @@ package dev.catbit.mosaic.client.data.data_sources.network
 import dev.catbit.mosaic.client.data.data_sources.file_system.MosaicFileSystem
 import dev.catbit.mosaic.client.test.support.withTestStorage
 import dev.catbit.mosaic.core.data.schemas.network.TimeoutsSchema
+import dev.catbit.mosaic.test.coroutineTestCase
 import io.ktor.http.HttpMethod
-import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -54,38 +54,43 @@ class XhrTransfersWasmJsTest {
     private val missing = "/mosaic-test-missing-file"
 
     @Test
-    fun downloadsAndUploadsCarryTheMosaicHeadersAndTheDefaultTimeout() = runTest {
-        withTestStorage(appVersion = "3.1") {
-            val network = get<MosaicNetwork>()
-            get<MosaicFileSystem>().saveFile("upload.txt", "hello".encodeToByteArray())
-            val file = assertNotNull(get<MosaicFileSystem>().getFilePlatformFile("upload.txt"))
-
-            network.downloadFileToMemory(missing, mapOf("x-call" to "1"), body = null, httpMethod = HttpMethod.Get)
-            network.downloadFileToDisk(missing, body = null, httpMethod = HttpMethod.Get, targetFileName = "d")
-            network.downloadFile(missing, body = null, httpMethod = HttpMethod.Get, targetFileName = "d")
-            network.uploadFile(missing, httpMethod = HttpMethod.Post, contentType = "text/plain", platformFile = file)
+    fun downloadsAndUploadsCarryTheMosaicHeadersAndTheDefaultTimeout() = coroutineTestCase {
+        whenever {
+            withTestStorage(appVersion = "3.1") {
+                val network = get<MosaicNetwork>()
+                get<MosaicFileSystem>().saveFile("upload.txt", "hello".encodeToByteArray())
+                val file = assertNotNull(get<MosaicFileSystem>().getFilePlatformFile("upload.txt"))
+                network.downloadFileToMemory(missing, mapOf("x-call" to "1"), body = null, httpMethod = HttpMethod.Get)
+                network.downloadFileToDisk(missing, body = null, httpMethod = HttpMethod.Get, targetFileName = "d")
+                network.downloadFile(missing, body = null, httpMethod = HttpMethod.Get, targetFileName = "d")
+                network.uploadFile(missing, httpMethod = HttpMethod.Post, contentType = "text/plain", platformFile = file)
+            }
         }
 
-        assertEquals(4, sentCount())
-        repeat(4) { index ->
-            assertEquals("3.1", sentHeader(index, "x-mosaic-app-version"), "request $index")
-            assertEquals("WasmJs", sentHeader(index, "x-mosaic-platform-name"), "request $index")
-            assertEquals(20_000, sentTimeout(index), "request $index")
+        then {
+            assertEquals(4, sentCount())
+            repeat(4) { index ->
+                assertEquals("3.1", sentHeader(index, "x-mosaic-app-version"), "request $index")
+                assertEquals("WasmJs", sentHeader(index, "x-mosaic-platform-name"), "request $index")
+                assertEquals(20_000, sentTimeout(index), "request $index")
+            }
+            assertEquals("1", sentHeader(0, "x-call"))
         }
-        assertEquals("1", sentHeader(0, "x-call"))
     }
 
     @Test
-    fun aRequestTimeoutOfItsOwnReplacesTheDefault() = runTest {
-        withTestStorage {
-            get<MosaicNetwork>().downloadFileToMemory(
-                url = missing,
-                timeouts = TimeoutsSchema(requestTimeoutMillis = 1_500),
-                body = null,
-                httpMethod = HttpMethod.Get
-            )
+    fun aRequestTimeoutOfItsOwnReplacesTheDefault() = coroutineTestCase {
+        whenever {
+            withTestStorage {
+                get<MosaicNetwork>().downloadFileToMemory(
+                    url = missing,
+                    timeouts = TimeoutsSchema(requestTimeoutMillis = 1_500),
+                    body = null,
+                    httpMethod = HttpMethod.Get
+                )
+            }
         }
 
-        assertEquals(1_500, sentTimeout(0))
+        then { assertEquals(1_500, sentTimeout(0)) }
     }
 }

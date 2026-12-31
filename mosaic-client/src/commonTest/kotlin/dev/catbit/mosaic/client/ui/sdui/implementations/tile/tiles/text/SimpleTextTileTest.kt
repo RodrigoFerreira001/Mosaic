@@ -8,6 +8,7 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTouchInput
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isNotInteractive
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.tileScreenTest
@@ -74,22 +75,26 @@ class SimpleTextTileTest : PlatformUiTest() {
 
     @Test
     fun itShowsItsTextAndUpdateTilesReplacesIt() = tileScreenTest {
-        show(simpleText("Before **as is**"))
-        node().assertTextEquals("Before **as is**")
+        given {
+            show(simpleText("Before **as is**"))
+            node().assertTextEquals("Before **as is**")
+        }
 
-        update("text" to "After")
+        whenever { update("text" to "After") }
 
-        node().assertTextEquals("After")
+        then { node().assertTextEquals("After") }
     }
 
     @Test
     fun itsEventsNeverFire() = tileScreenTest {
-        show(simpleText("Tap me"))
+        given { show(simpleText("Tap me")) }
 
-        node().assert(isNotInteractive).performTouchInput { click() }.performTouchInput { longClick() }
-        waitForIdle()
+        whenever {
+            node().assert(isNotInteractive).performTouchInput { click() }.performTouchInput { longClick() }
+            waitForIdle()
+        }
 
-        assertEquals(emptyList(), harness.ran)
+        then { assertEquals(emptyList(), harness.ran) }
     }
 
     @Test

@@ -22,22 +22,28 @@ class SetIncomingDataToNetworkParamsHolderHeadersEventTest {
 
     @Test
     fun theLastMapReplacesTheEarlierOneWithoutItsNonStringValues() = eventTest { harness ->
-        harness.run(stage, data = mapOf("X-A" to "1"))
-        harness.run(stage, data = mapOf("X-B" to "2", "X-Int" to 3, "X-Null" to null))
+        whenever {
+            harness.run(stage, data = mapOf("X-A" to "1"))
+            harness.run(stage, data = mapOf("X-B" to "2", "X-Int" to 3, "X-Null" to null))
+        }
 
-        assertEquals(staged(mapOf("X-B" to "2")), harness.staged)
-        assertEquals<List<Pair<String, Any?>>>(List(2) { "onSuccess" to null }, harness.received)
+        then {
+            assertEquals(staged(mapOf("X-B" to "2")), harness.staged)
+            assertEquals<List<Pair<String, Any?>>>(List(2) { "onSuccess" to null }, harness.received)
+        }
     }
 
     @Test
     fun aMapWithoutStringValuesOrAnythingElseIsRefused() = eventTest { harness ->
-        val refused = listOf(null, "X-A: 1", emptyMap<String, Any>(), mapOf("X-A" to 1))
+        val refused = given { listOf(null, "X-A: 1", emptyMap<String, Any>(), mapOf("X-A" to 1)) }
 
-        refused.forEach { harness.run(stage, data = it) }
+        whenever { refused.forEach { harness.run(stage, data = it) } }
 
-        assertEquals<List<Pair<String, Any?>>>(refused.map { "onFailure" to null }, harness.received)
-        assertEquals(staged(null), harness.staged)
-        assertEquals(refused.size, harness.screen.logger.errors.size)
-        harness.screen.logger.errors.forEach { assertTrue(it.startsWith("SetIncomingDataToNetworkParamsHolderHeadersEventRunner"), it) }
+        then {
+            assertEquals<List<Pair<String, Any?>>>(refused.map { "onFailure" to null }, harness.received)
+            assertEquals(staged(null), harness.staged)
+            assertEquals(refused.size, harness.screen.logger.errors.size)
+            harness.screen.logger.errors.forEach { assertTrue(it.startsWith("SetIncomingDataToNetworkParamsHolderHeadersEventRunner"), it) }
+        }
     }
 }

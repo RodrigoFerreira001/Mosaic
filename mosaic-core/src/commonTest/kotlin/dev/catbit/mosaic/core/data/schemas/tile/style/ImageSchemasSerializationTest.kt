@@ -63,10 +63,10 @@ class ImageSchemasSerializationTest {
             )
         }
 
-        forEachCase(painters) { case ->
-            val result = whenever { json.decodeFromString(PainterSchema.serializer(), encode(case)) }
+        forEachCase(painters) { painter ->
+            val result = whenever { json.decodeFromString(PainterSchema.serializer(), encode(painter)) }
 
-            then { assertEquals(case, result, "$case") }
+            then { assertEquals(painter, result, "$painter") }
         }
     }
 }

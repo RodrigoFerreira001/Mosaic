@@ -15,27 +15,31 @@ class StopAnimationEventTest {
 
     @Test
     fun theDefaultResetsTheTileAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(StopAnimationEventSchema("stop", EventTriggers.onClick(), outcomes().toPersistentList(), "logo"), data = "ignored")
+        whenever {
+            harness.run(StopAnimationEventSchema("stop", EventTriggers.onClick(), outcomes().toPersistentList(), "logo"), data = "ignored")
+        }
 
-        assertEquals<List<ScreenTilesBroadcastData>>(listOf(AnimationScreenTilesBroadcastData.Stop("logo", reset = true)), heard)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertEquals<List<ScreenTilesBroadcastData>>(listOf(AnimationScreenTilesBroadcastData.Stop("logo", reset = true)), heard)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun resetFalseIsCarried() = eventTest { harness ->
-        val heard = listen(harness)
+        val heard = given { listen(harness) }
 
-        harness.run(StopAnimationEventSchema("stop", EventTriggers.onClick(), outcomes().toPersistentList(), "badge", reset = false))
+        whenever { harness.run(StopAnimationEventSchema("stop", EventTriggers.onClick(), outcomes().toPersistentList(), "badge", reset = false)) }
 
-        assertEquals<List<ScreenTilesBroadcastData>>(listOf(AnimationScreenTilesBroadcastData.Stop("badge", reset = false)), heard)
+        then { assertEquals<List<ScreenTilesBroadcastData>>(listOf(AnimationScreenTilesBroadcastData.Stop("badge", reset = false)), heard) }
     }
 
     @Test
     fun onSuccessFiresEvenWhenNoTileListens() = eventTest { harness ->
-        harness.run(StopAnimationEventSchema("stop", EventTriggers.onClick(), outcomes().toPersistentList(), "logo"))
+        whenever { harness.run(StopAnimationEventSchema("stop", EventTriggers.onClick(), outcomes().toPersistentList(), "logo")) }
 
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then { assertEquals(listOf("onSuccess"), harness.ran) }
     }
 }

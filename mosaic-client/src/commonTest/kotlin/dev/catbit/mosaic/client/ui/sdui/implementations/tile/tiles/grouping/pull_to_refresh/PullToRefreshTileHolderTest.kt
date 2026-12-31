@@ -10,6 +10,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.PullToRefreshTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.IconTileSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import org.koin.dsl.koinApplication
 import kotlin.test.Test
@@ -44,27 +45,33 @@ class PullToRefreshTileHolderTest {
         with(builderScope) { with(PullToRefreshTileHolderBuilder) { build(tile) } }
 
     @Test
-    fun theSchemaReadBackKeepsTheIndicatorAndTheChildren() {
-        val schema = holderOf(tile(icon("spinner"))).get()
+    fun theSchemaReadBackKeepsTheIndicatorAndTheChildren() = testCase {
+        val schema = whenever { holderOf(tile(icon("spinner"))).get() }
 
-        assertEquals("spinner", schema.indicator?.id)
-        assertEquals(listOf("child"), schema.tiles.map { it.id })
+        then {
+            assertEquals("spinner", schema.indicator?.id)
+            assertEquals(listOf("child"), schema.tiles.map { it.id })
+        }
     }
 
     @Test
-    fun theIndicatorCanBeFoundByIdButIsNotListedAsAChild() {
-        val holder = holderOf(tile(icon("spinner")))
+    fun theIndicatorCanBeFoundByIdButIsNotListedAsAChild() = testCase {
+        val holder = whenever { holderOf(tile(icon("spinner"))) }
 
-        assertEquals("spinner", holder.getTileHolder("spinner")?.id)
-        assertEquals("child", holder.getTileHolder("child")?.id)
-        assertEquals(listOf("child"), holder.get().tiles.map { it.id })
+        then {
+            assertEquals("spinner", holder.getTileHolder("spinner")?.id)
+            assertEquals("child", holder.getTileHolder("child")?.id)
+            assertEquals(listOf("child"), holder.get().tiles.map { it.id })
+        }
     }
 
     @Test
-    fun aTileWithoutAnIndicatorReadsBackWithoutOne() {
-        val holder = holderOf(tile(null))
+    fun aTileWithoutAnIndicatorReadsBackWithoutOne() = testCase {
+        val holder = whenever { holderOf(tile(null)) }
 
-        assertNull(holder.get().indicator)
-        assertNull(holder.getTileHolder("spinner"))
+        then {
+            assertNull(holder.get().indicator)
+            assertNull(holder.getTileHolder("spinner"))
+        }
     }
 }

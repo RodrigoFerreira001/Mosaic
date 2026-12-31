@@ -11,6 +11,7 @@ import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.checkbox
 import dev.catbit.mosaic.client.test.support.container
 import dev.catbit.mosaic.client.test.support.fixedStyle
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.isNotInteractive
 import dev.catbit.mosaic.client.test.support.themeColor
 import dev.catbit.mosaic.client.test.support.tileScreenTest
@@ -40,10 +41,14 @@ class PermanentNavigationDrawerTileTest : PlatformUiTest() {
     )
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { drawer().copy(visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { drawer().copy(visibility = it) }
+    }
 
     @Test
-    fun bothSidesAreColumnsOfLiveTiles() = tileScreenTest { bothSidesAreColumnsOfLiveTiles { inside, content -> drawer(inside, content) } }
+    fun bothSidesAreColumnsOfLiveTiles() = tileScreenTest {
+        bothSidesAreColumnsOfLiveTiles { inside, content -> drawer(inside, content) }
+    }
 
     @Test
     fun theSheetLooksAsAsked() = tileScreenTest {
@@ -52,19 +57,27 @@ class PermanentNavigationDrawerTileTest : PlatformUiTest() {
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsShown() = tileScreenTest {
-        show(decodeTile("""{"type":"PermanentNavigationDrawer",$REQUIRED,"drawerContent":[],"content":[]}"""))
-        node().assertExists()
+        whenever { show(decodeTile("""{"type":"PermanentNavigationDrawer",$REQUIRED,"drawerContent":[],"content":[]}""")) }
+
+        then { node().assertExists() }
     }
 
     @Test
     fun theDrawerIsAlwaysBesideTheContentAndTellsNothing() = tileScreenTest {
-        show(drawer(events = drawerListeners + gestures))
-        assertTrue(isInView("inside"))
-        assertEquals(252f, place("main").left)
+        given {
+            show(drawer(events = drawerListeners + gestures))
+            assertTrue(isInView("inside"))
+            assertEquals(252f, place("main").left)
+        }
 
-        node().assert(isNotInteractive).performTouchInput { swipe(Offset(500f, 250f), Offset(10f, 250f), durationMillis = 200) }
-        waitForIdle()
-        assertEquals(252f, place("main").left)
-        assertEquals(emptyList(), harness.ran)
+        whenever {
+            node().assert(isNotInteractive).performTouchInput { swipe(Offset(500f, 250f), Offset(10f, 250f), durationMillis = 200) }
+            waitForIdle()
+        }
+
+        then {
+            assertEquals(252f, place("main").left)
+            assertEquals(emptyList(), harness.ran)
+        }
     }
 }

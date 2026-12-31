@@ -204,12 +204,11 @@ class AnimationBuildersTest {
 
     @Test
     fun fadeThroughSplitsTheDurationBetweenTheOutAndTheIn() = testCase {
-        val t = given { fadeThrough(400) }
-        val out = given { t.exit.single() as ExitTransitionSchema.FadeOut }
-
-        val enter = whenever { t.enter.single() as EnterTransitionSchema.FadeIn }
+        val transition = whenever { fadeThrough(400) }
 
         then {
+            val out = transition.exit.single() as ExitTransitionSchema.FadeOut
+            val enter = transition.enter.single() as EnterTransitionSchema.FadeIn
             assertEquals(AnimationSpecSchema.Tween(durationMillis = 100), out.animationSpec)
             assertEquals(AnimationSpecSchema.Tween(durationMillis = 300, delayMillis = 100), enter.animationSpec)
         }

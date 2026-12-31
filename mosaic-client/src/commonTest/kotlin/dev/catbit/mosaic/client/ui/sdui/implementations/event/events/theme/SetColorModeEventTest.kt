@@ -20,28 +20,36 @@ class SetColorModeEventTest {
 
     @Test
     fun theAppStartsFollowingTheSystem() = eventTest { harness ->
-        assertEquals(MosaicColorMode.ColorMode.SYSTEM_DEFAULT, harness.current)
+        val mode = whenever { harness.current }
+
+        then { assertEquals(MosaicColorMode.ColorMode.SYSTEM_DEFAULT, mode) }
     }
 
     @Test
     fun eachModeIsAppliedOverThePreviousOneAndOnSuccessFiresWithoutData() = eventTest { harness ->
-        harness.run(mode(ColorMode.Dark))
-        assertEquals(MosaicColorMode.ColorMode.DARK, harness.current)
+        val table = given {
+            mapOf(
+                ColorMode.Dark to MosaicColorMode.ColorMode.DARK,
+                ColorMode.Light to MosaicColorMode.ColorMode.LIGHT,
+                ColorMode.SystemDefault to MosaicColorMode.ColorMode.SYSTEM_DEFAULT
+            )
+        }
 
-        harness.run(mode(ColorMode.Light))
-        assertEquals(MosaicColorMode.ColorMode.LIGHT, harness.current)
+        forEachCase(table) { (mode, expected) ->
+            whenever { harness.run(mode(mode)) }
 
-        harness.run(mode(ColorMode.SystemDefault))
-        assertEquals(MosaicColorMode.ColorMode.SYSTEM_DEFAULT, harness.current)
-        assertEquals<List<Pair<String, Any?>>>(List(3) { "onSuccess" to null }, harness.received)
+            then { assertEquals(expected, harness.current) }
+        }
+
+        then { assertEquals<List<Pair<String, Any?>>>(List(3) { "onSuccess" to null }, harness.received) }
     }
 
     @Test
     fun theColorSchemesStay() = eventTest { harness ->
-        val light = harness.screen.koin.get<MosaicColors>().lightColorScheme.toString()
+        val light = given { harness.screen.koin.get<MosaicColors>().lightColorScheme.toString() }
 
-        harness.run(mode(ColorMode.Dark))
+        whenever { harness.run(mode(ColorMode.Dark)) }
 
-        assertEquals(light, harness.screen.koin.get<MosaicColors>().lightColorScheme.toString())
+        then { assertEquals(light, harness.screen.koin.get<MosaicColors>().lightColorScheme.toString()) }
     }
 }

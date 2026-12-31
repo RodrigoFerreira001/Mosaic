@@ -33,29 +33,38 @@ class ToggleMenuEventTest {
 
     @Test
     fun eachToggleFlipsTheMenuAndOnSuccessFiresWithoutData() = eventTest(listOf(closedMenu)) { harness ->
-        harness.run(toggle("menu"))
-        assertTrue(harness.expanded)
+        given {
+            harness.run(toggle("menu"))
+            assertTrue(harness.expanded)
+        }
 
-        harness.run(toggle("menu"))
-        assertFalse(harness.expanded)
-        assertEquals<List<Pair<String, Any?>>>(List(2) { "onSuccess" to null }, harness.received)
+        whenever { harness.run(toggle("menu")) }
+
+        then {
+            assertFalse(harness.expanded)
+            assertEquals<List<Pair<String, Any?>>>(List(2) { "onSuccess" to null }, harness.received)
+        }
     }
 
     @Test
     fun aTileOfAnotherTypeIgnoresTheToggleAndOnSuccessStillFires() = eventTest(listOf(closedMenu, checkbox("leaf", checked = true))) { harness ->
-        harness.run(toggle("leaf"))
+        whenever { harness.run(toggle("leaf")) }
 
-        assertEquals(checkbox("leaf", checked = true), assertIs<CheckboxTileSchema>(harness.screen.find("leaf")).copy(events = null))
-        assertFalse(harness.expanded)
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then {
+            assertEquals(checkbox("leaf", checked = true), assertIs<CheckboxTileSchema>(harness.screen.find("leaf")).copy(events = null))
+            assertFalse(harness.expanded)
+            assertEquals(listOf("onSuccess"), harness.ran)
+        }
     }
 
     @Test
     fun anUnknownIdFiresOnFailureWithTheError() = eventTest(listOf(closedMenu)) { harness ->
-        harness.run(toggle("missing"))
+        whenever { harness.run(toggle("missing")) }
 
-        assertEquals("No tile with id 'missing' found", assertIs<TileNotFoundException>(harness.dataOf("onFailure")).message)
-        assertEquals(listOf("onFailure"), harness.ran)
-        assertFalse(harness.expanded)
+        then {
+            assertEquals("No tile with id 'missing' found", assertIs<TileNotFoundException>(harness.dataOf("onFailure")).message)
+            assertEquals(listOf("onFailure"), harness.ran)
+            assertFalse(harness.expanded)
+        }
     }
 }

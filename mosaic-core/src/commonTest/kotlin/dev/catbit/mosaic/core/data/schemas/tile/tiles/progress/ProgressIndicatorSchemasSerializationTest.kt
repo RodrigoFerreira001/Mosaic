@@ -41,17 +41,17 @@ class ProgressIndicatorSchemasSerializationTest {
 
     @Test
     fun untouchedTilesEncodeNoneOfTheNewKeys() = testCase {
-        val encoded = given {
-            listOf(
-                enc(circular(false)) to listOf("color", "trackColor", "strokeWidth", "strokeCap"),
-                enc(linear(false)) to listOf("color", "trackColor", "strokeCap")
+        val table = given {
+            listOf<Pair<() -> String, List<String>>>(
+                { enc(circular(false)) } to listOf("color", "trackColor", "strokeWidth", "strokeCap"),
+                { enc(linear(false)) } to listOf("color", "trackColor", "strokeCap")
             )
         }
 
-        forEachCase(encoded) { (json, keys) ->
-            val present = whenever { keys.filter { "\"$it\"" in json } }
+        forEachCase(table) { (encode, keys) ->
+            val json = whenever { encode() }
 
-            then { assertEquals(emptyList(), present, json) }
+            then { assertEquals(emptyList(), keys.filter { "\"$it\"" in json }, json) }
         }
     }
 
@@ -69,12 +69,12 @@ class ProgressIndicatorSchemasSerializationTest {
 
     @Test
     fun everyStrokeCapRoundTrips() = testCase {
-        forEachCase(StrokeCapSchema.entries) { case ->
-            val t = given { linear(false).copy(strokeCap = case) }
+        forEachCase(StrokeCapSchema.entries) { cap ->
+            val t = given { linear(false).copy(strokeCap = cap) }
 
             val result = whenever { json.decodeFromString(LinearProgressIndicatorTileSchema.serializer(), enc(t)).strokeCap }
 
-            then { assertEquals(case, result, "$case") }
+            then { assertEquals(cap, result, "$cap") }
         }
     }
 

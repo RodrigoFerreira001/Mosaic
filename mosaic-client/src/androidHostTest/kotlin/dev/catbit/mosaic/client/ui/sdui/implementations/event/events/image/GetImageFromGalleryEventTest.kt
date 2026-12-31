@@ -46,63 +46,77 @@ class GetImageFromGalleryEventTest : PlatformUiTest() {
 
     @Test
     fun withoutCompressionThePickedBytesComeUntouchedWhateverTheyAre() = eventTest { harness ->
-        val text = "not an image".encodeToByteArray()
         var picked = image
-        val picker = SystemPicker { deviceFile("picked", picked) }
 
-        assertContentEquals(image, harness.imageOf(pick(resize = ImageResizeOptions(maxLongEdgePx = 30))))
-        picked = text
-        assertContentEquals(text, harness.imageOf(pick()))
-        assertEquals(List(2) { "image/*" }, picker.launches.map { it.type })
-        assertTrue(picker.launches.none { it.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false) })
+        val picker = given { SystemPicker { deviceFile("picked", picked) } }
+
+        val table = given { listOf(image to pick(resize = ImageResizeOptions(maxLongEdgePx = 30)), "not an image".encodeToByteArray() to pick()) }
+
+        forEachCase(table) { (bytes, event) ->
+            given { picked = bytes }
+
+            val result = whenever { harness.imageOf(event) }
+
+            then { assertContentEquals(bytes, result) }
+        }
+
+        then {
+            assertEquals(List(2) { "image/*" }, picker.launches.map { it.type })
+            assertTrue(picker.launches.none { it.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false) })
+        }
     }
 
     @Test
     fun base64EncodesTheImage() = eventTest { harness ->
-        SystemPicker { deviceFile("a.png", image) }
+        given { SystemPicker { deviceFile("a.png", image) } }
 
-        harness.runToEnd(pick(OutputType.Base64))
+        whenever { harness.runToEnd(pick(OutputType.Base64)) }
 
-        assertContentEquals(image, Base64.decode(assertIs<String>(harness.dataOf("onSuccess"))))
+        then { assertContentEquals(image, Base64.decode(assertIs<String>(harness.dataOf("onSuccess")))) }
     }
 
     @Test
     fun compressionReencodesTheImageAndResizeAppliesInTheSamePass() = eventTest { harness ->
-        SystemPicker { deviceFile("a.png", image) }
+        given { SystemPicker { deviceFile("a.png", image) } }
 
-        val high = harness.imageOf(pick(compression = CompressionScheme.ByQuality(90f)))
-        val low = harness.imageOf(pick(compression = CompressionScheme.ByQuality(10f)))
-        val small = harness.imageOf(pick(compression = CompressionScheme.ByTargetSize(5), resize = ImageResizeOptions(maxLongEdgePx = 60)))
+        val high = given { harness.imageOf(pick(compression = CompressionScheme.ByQuality(90f))) }
+        val low = given { harness.imageOf(pick(compression = CompressionScheme.ByQuality(10f))) }
 
-        assertTrue(low.size < high.size && high.size < image.size, "${low.size} < ${high.size} < ${image.size}")
-        assertEquals(listOf(120 to 60, 120 to 60, 60 to 30), listOf(high, low, small).map(::sizeOf))
+        val small = whenever { harness.imageOf(pick(compression = CompressionScheme.ByTargetSize(5), resize = ImageResizeOptions(maxLongEdgePx = 60))) }
+
+        then {
+            assertTrue(low.size < high.size && high.size < image.size, "${low.size} < ${high.size} < ${image.size}")
+            assertEquals(listOf(120 to 60, 120 to 60, 60 to 30), listOf(high, low, small).map(::sizeOf))
+        }
     }
 
     @Test
     fun compressingAFileThatIsNotAnImageFails() = eventTest { harness ->
-        SystemPicker { deviceFile("a.txt", "not an image".encodeToByteArray()) }
+        given { SystemPicker { deviceFile("a.txt", "not an image".encodeToByteArray()) } }
 
-        harness.runToEnd(pick(compression = CompressionScheme.ByQuality(80f)))
+        whenever { harness.runToEnd(pick(compression = CompressionScheme.ByQuality(80f))) }
 
-        assertIs<Throwable>(harness.dataOf("onFailure"))
-        assertEquals(listOf("onFailure"), harness.ran)
+        then {
+            assertIs<Throwable>(harness.dataOf("onFailure"))
+            assertEquals(listOf("onFailure"), harness.ran)
+        }
     }
 
     @Test
     fun backingOutFiresOnlyOnCancelledWithoutData() = eventTest { harness ->
-        SystemPicker()
+        given { SystemPicker() }
 
-        harness.runToEnd(pick())
+        whenever { harness.runToEnd(pick()) }
 
-        assertEquals<List<Pair<String, Any?>>>(listOf("onCancelled" to null), harness.received)
+        then { assertEquals<List<Pair<String, Any?>>>(listOf("onCancelled" to null), harness.received) }
     }
 
     @Test
     fun cancellingTheEventWhileThePickerIsOpenFiresNothing() = eventTest { harness ->
-        val picker = SystemPicker(answers = false)
+        val picker = given { SystemPicker(answers = false) }
 
-        harness.cancelDuring(pick()) { picker.awaitLaunch() }
+        whenever { harness.cancelDuring(pick()) { picker.awaitLaunch() } }
 
-        assertEquals(emptyList(), harness.ran)
+        then { assertEquals(emptyList(), harness.ran) }
     }
 }

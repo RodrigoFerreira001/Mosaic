@@ -73,125 +73,268 @@ class ScreenTileTest : PlatformUiTest() {
     }
 
     @Test
-    fun itFillsTheWindowWithTheTilesOfItsState() = tileScreenTest {
-        show(square("i0", 20), square("i1", 40))
-        assertEquals(listOf("0,0 20x20", "0,0 40x40"), List(2) { place("i$it") }, "one over the other")
-        assertEquals(onAllNodes(isRoot())[0].fetchSemanticsNode().size, node(screen).fetchSemanticsNode().size)
+    fun itFillsTheWindowWithItsTilesOneOverTheOther() = tileScreenTest {
+        whenever { show(square("i0", 20), square("i1", 40)) }
 
-        goTo(content(square("content")))
-        assertTrue(isShown("content"))
-        assertFalse(isShown("i0"))
-        goTo(State.Failure)
-        assertTrue(isShown("failed"))
-        assertFalse(isShown("content"))
-        goTo(State.Initial)
-        assertTrue(isShown("i0"))
+        then {
+            assertEquals(listOf("0,0 20x20", "0,0 40x40"), List(2) { place("i$it") }, "one over the other")
+            assertEquals(onAllNodes(isRoot())[0].fetchSemanticsNode().size, node(screen).fetchSemanticsNode().size)
+        }
     }
 
     @Test
-    fun eachStateIsDisplayedStartedAndResumedAndThePreviousOnePausedAndStopped() = tileScreenTest {
-        show(square("loading"))
-        goTo(content(square("content"), events = lifecycleListeners))
-        assertEquals<Set<Pair<String, Any?>>>(setOf("display" to null, "start" to null, "resume" to null), harness.received.toSet())
-        assertEquals(3, harness.ran.size)
-        assertTrue(harness.ran.indexOf("start") < harness.ran.indexOf("resume"), "${harness.ran}")
+    fun aDisplayedScreenShowsOnlyItsContent() = tileScreenTest {
+        given { show(square("i0", 20), square("i1", 40)) }
 
-        harness.received.clear()
-        goTo(State.Failure)
-        assertEquals(setOf("pause", "stop"), harness.ran.toSet())
-        assertEquals(2, harness.ran.size)
+        whenever { goTo(content(square("content"))) }
 
-        harness.received.clear()
-        goTo(content(square("content"), events = lifecycleListeners))
-        assertEquals(setOf("display", "start", "resume"), harness.ran.toSet(), "displayed again")
+        then {
+            assertTrue(isShown("content"))
+            assertFalse(isShown("i0"))
+        }
+    }
+
+    @Test
+    fun aFailedScreenShowsOnlyItsFailureTiles() = tileScreenTest {
+        given {
+            show(square("i0", 20), square("i1", 40))
+            goTo(content(square("content")))
+        }
+
+        whenever { goTo(State.Failure) }
+
+        then {
+            assertTrue(isShown("failed"))
+            assertFalse(isShown("content"))
+        }
+    }
+
+    @Test
+    fun goingBackToTheInitialStateShowsItsTiles() = tileScreenTest {
+        given {
+            show(square("i0", 20), square("i1", 40))
+            goTo(content(square("content")))
+            goTo(State.Failure)
+        }
+
+        whenever { goTo(State.Initial) }
+
+        then { assertTrue(isShown("i0")) }
+    }
+
+    @Test
+    fun aNewStateIsDisplayedStartedAndResumed() = tileScreenTest {
+        given { show(square("loading")) }
+
+        whenever { goTo(content(square("content"), events = lifecycleListeners)) }
+
+        then {
+            assertEquals<Set<Pair<String, Any?>>>(setOf("display" to null, "start" to null, "resume" to null), harness.received.toSet())
+            assertEquals(3, harness.ran.size)
+            assertTrue(harness.ran.indexOf("start") < harness.ran.indexOf("resume"), "${harness.ran}")
+        }
+    }
+
+    @Test
+    fun theStateItLeavesIsPausedAndStopped() = tileScreenTest {
+        given {
+            show(square("loading"))
+            goTo(content(square("content"), events = lifecycleListeners))
+            harness.received.clear()
+        }
+
+        whenever {
+            goTo(State.Failure)
+        }
+
+        then {
+            assertEquals(setOf("pause", "stop"), harness.ran.toSet())
+            assertEquals(2, harness.ran.size)
+        }
+    }
+
+    @Test
+    fun aStateItComesBackToIsDisplayedAgain() = tileScreenTest {
+        given {
+            show(square("loading"))
+            goTo(content(square("content"), events = lifecycleListeners))
+            harness.received.clear()
+            goTo(State.Failure)
+            harness.received.clear()
+        }
+
+        whenever {
+            goTo(content(square("content"), events = lifecycleListeners))
+        }
+
+        then { assertEquals(setOf("display", "start", "resume"), harness.ran.toSet(), "displayed again") }
     }
 
     @Test
     fun theLifecycleOfTheAppIsTold() = tileScreenTest {
-        val app = AppLifecycle()
-        lifecycle = app
-        runOnIdle { app.moveTo(Lifecycle.State.RESUMED) }
-        show(square("loading"))
-        goTo(content(square("content"), events = lifecycleListeners))
-        fun told(state: Lifecycle.State): List<String> {
+        val app = given { AppLifecycle() }
+
+        fun TileScreen.told(state: Lifecycle.State): List<String> {
             harness.received.clear()
             runOnIdle { app.moveTo(state) }
             waitForIdle()
             return harness.ran
         }
 
-        assertEquals(listOf("pause"), told(Lifecycle.State.STARTED))
-        assertEquals(listOf("resume"), told(Lifecycle.State.RESUMED))
-        assertEquals(listOf("pause", "stop"), told(Lifecycle.State.CREATED))
-        assertEquals(listOf("start", "resume"), told(Lifecycle.State.RESUMED))
+        given {
+            lifecycle = app
+            runOnIdle { app.moveTo(Lifecycle.State.RESUMED) }
+            show(square("loading"))
+        }
+
+        whenever { goTo(content(square("content"), events = lifecycleListeners)) }
+
+        then {
+            assertEquals(listOf("pause"), told(Lifecycle.State.STARTED))
+            assertEquals(listOf("resume"), told(Lifecycle.State.RESUMED))
+            assertEquals(listOf("pause", "stop"), told(Lifecycle.State.CREATED))
+            assertEquals(listOf("start", "resume"), told(Lifecycle.State.RESUMED))
+        }
     }
 
     @Test
     fun itHearsTheSystemBroadcasts() = tileScreenTest {
-        show(square("loading"))
-        goTo(content(square("content"), events = listOf(listener("cart", EventTriggers.onSystemBroadcast("cart")))))
+        fun TileScreen.broadcast(id: String) = BroadcastToSystemEventSchema("broadcast", EventTriggers.onClick(), null, id, BroadcastToSystemEventSchema.BroadcastData.Inline(id.length))
 
-        fun broadcast(id: String) = BroadcastToSystemEventSchema("broadcast", EventTriggers.onClick(), null, id, BroadcastToSystemEventSchema.BroadcastData.Inline(id.length))
-        run(broadcast("cart"), broadcast("other"))
+        given { show(square("loading")) }
 
-        assertEquals(listOf<Pair<String, Any?>>("cart" to 4), harness.received)
+        whenever {
+            goTo(content(square("content"), events = listOf(listener("cart", EventTriggers.onSystemBroadcast("cart")))))
+            run(broadcast("cart"), broadcast("other"))
+        }
+
+        then { assertEquals(listOf<Pair<String, Any?>>("cart" to 4), harness.received) }
     }
 
     @Test
-    fun theEventsOpenAndCloseItsDrawer() = tileScreenTest {
-        showWithDrawer()
-        assertFalse(isDrawerOpen(), "it starts closed")
+    fun itsDrawerStartsClosed() = tileScreenTest {
+        whenever { showWithDrawer() }
 
-        run(openDrawer)
-        assertTrue(isDrawerOpen())
-        run(openDrawer)
-        assertTrue(isDrawerOpen())
-        node("inside").performTouchInput { click() }
-        waitForIdle()
-        assertEquals(listOf("tapped"), harness.ran)
-
-        update("style" to mapOf("size" to mapOf("width" to mapOf("type" to "fixed", "value" to 120), "height" to mapOf("type" to "fixed", "value" to 50))), id = "inside")
-        assertEquals(120, node("inside").fetchSemanticsNode().size.width)
-
-        run(closeDrawer)
-        assertFalse(isDrawerOpen())
+        then { assertFalse(isDrawerOpen(), "at first") }
     }
 
     @Test
-    fun theUserOpensAndClosesItsDrawer() = tileScreenTest {
-        showWithDrawer()
+    fun anEventOpensItsDrawer() = tileScreenTest {
+        given { showWithDrawer() }
 
-        swipeFrom(2f, 300f)
-        assertTrue(isDrawerOpen(), "a swipe from the side")
-        swipeFrom(250f, 2f)
-        assertFalse(isDrawerOpen(), "a swipe back")
+        whenever { run(openDrawer) }
 
-        run(openDrawer)
-        node(screen).performTouchInput { click(Offset(width - 5f, height / 2f)) }
-        waitForIdle()
-        assertFalse(isDrawerOpen(), "a tap outside")
+        then { assertTrue(isDrawerOpen(), "opened") }
+    }
+
+    @Test
+    fun openingItsOpenDrawerKeepsItOpen() = tileScreenTest {
+        given {
+            showWithDrawer()
+            run(openDrawer)
+        }
+
+        whenever { run(openDrawer) }
+
+        then { assertTrue(isDrawerOpen(), "opened again") }
+    }
+
+    @Test
+    fun anEventClosesItsDrawer() = tileScreenTest {
+        given {
+            showWithDrawer()
+            run(openDrawer)
+        }
+
+        whenever { run(closeDrawer) }
+
+        then { assertFalse(isDrawerOpen(), "closed") }
+    }
+
+    @Test
+    fun theTilesOfItsDrawerRunTheirEventsAndTakeUpdates() = tileScreenTest {
+        given {
+            showWithDrawer()
+            run(openDrawer)
+            node("inside").performTouchInput { click() }
+            waitForIdle()
+            assertEquals(listOf("tapped"), harness.ran)
+        }
+
+        whenever {
+            update("style" to mapOf("size" to mapOf("width" to mapOf("type" to "fixed", "value" to 120), "height" to mapOf("type" to "fixed", "value" to 50))), id = "inside")
+        }
+
+        then { assertEquals(120, node("inside").fetchSemanticsNode().size.width) }
+    }
+
+    @Test
+    fun aSwipeFromTheSideOpensItsDrawer() = tileScreenTest {
+        given { showWithDrawer() }
+
+        whenever { swipeFrom(2f, 300f) }
+
+        then { assertTrue(isDrawerOpen(), "a swipe from the side") }
+    }
+
+    @Test
+    fun aSwipeBackClosesItsDrawer() = tileScreenTest {
+        given {
+            showWithDrawer()
+            swipeFrom(2f, 300f)
+        }
+
+        whenever { swipeFrom(250f, 2f) }
+
+        then { assertFalse(isDrawerOpen(), "a swipe back") }
+    }
+
+    @Test
+    fun aTapOutsideClosesItsDrawer() = tileScreenTest {
+        given {
+            showWithDrawer()
+            run(openDrawer)
+        }
+
+        whenever {
+            node(screen).performTouchInput { click(Offset(width - 5f, height / 2f)) }
+            waitForIdle()
+        }
+
+        then { assertFalse(isDrawerOpen(), "a tap outside") }
     }
 
     @Test
     fun aScreenWithNoDrawerHasNoneToOpen() = tileScreenTest {
-        show(square("loading"))
-        goTo(content(square("content")))
-        val before = pixels(screen)
-        run(openDrawer)
-        swipeFrom(2f, 300f)
-        assertTrue(before.sameAs(pixels(screen)))
+        given {
+            show(square("loading"))
+            goTo(content(square("content")))
+        }
 
-        showWithDrawer()
-        assertFalse(isDrawerOpen(), "a drawer that comes later does not open by what was asked before")
+        val before = given { pixels(screen) }
+
+        given {
+            run(openDrawer)
+            swipeFrom(2f, 300f)
+            assertTrue(before.sameAs(pixels(screen)))
+        }
+
+        whenever { showWithDrawer() }
+
+        then { assertFalse(isDrawerOpen(), "a drawer that comes later does not open by what was asked before") }
     }
 
     @Test
     fun itsDrawerCanLeaveAndComeBackClosed() = tileScreenTest {
-        showWithDrawer()
-        run(openDrawer)
-        goTo(content(square("content")))
-        assertFalse(isShown("inside"))
-        goTo(content(square("content"), drawer = listOf(block("inside", 200, 50))))
-        assertFalse(isDrawerOpen())
+        given {
+            showWithDrawer()
+            run(openDrawer)
+            goTo(content(square("content")))
+            assertFalse(isShown("inside"))
+        }
+
+        whenever { goTo(content(square("content"), drawer = listOf(block("inside", 200, 50)))) }
+
+        then { assertFalse(isDrawerOpen()) }
     }
 }

@@ -8,17 +8,13 @@ import dev.catbit.mosaic.core.data.schemas.event.events.data.ProcessDataEventSch
 import kotlinx.serialization.SerializationException
 import org.koin.dsl.bind
 import org.koin.dsl.module
-import dev.catbit.mosaic.client.test.support.EventHarness
 import dev.catbit.mosaic.client.test.support.eventTest
-import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.outcomes
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlin.test.assertTrue
 
 class ProcessDataEventTest {
 
@@ -46,60 +42,66 @@ class ProcessDataEventTest {
 
     @Test
     fun theRegisteredProcessorGetsTheIncomingDataAndOnSuccessFiresWithoutData() = eventTest(additionalModule = hostProcessors) { harness ->
-        harness.run(process("HOST"), data = mapOf("a" to 1))
+        whenever { harness.run(process("HOST"), data = mapOf("a" to 1)) }
 
-        assertEquals(listOf<Any>(mapOf("a" to 1)), processed)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        then {
+            assertEquals(listOf<Any>(mapOf("a" to 1)), processed)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onSuccess" to null), harness.received)
+        }
     }
 
     @Test
     fun aFailingProcessorFiresOnFailureWithItsThrowable() = eventTest(additionalModule = hostProcessors) { harness ->
-        harness.run(process("HOST"), data = "bad")
+        whenever { harness.run(process("HOST"), data = "bad") }
 
-        assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to failure), harness.received)
+        then { assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to failure), harness.received) }
     }
 
     @Test
     fun anUnknownProcessorFiresOnFailureWithoutData() = eventTest(additionalModule = hostProcessors) { harness ->
-        harness.run(process("NOPE"), data = 1)
+        whenever { harness.run(process("NOPE"), data = 1) }
 
-        assertEquals(emptyList(), processed)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received)
+        then {
+            assertEquals(emptyList(), processed)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received)
+        }
     }
 
     @Test
     fun withoutIncomingDataOnFailureFiresWithoutDataAndNothingIsProcessed() = eventTest(additionalModule = hostProcessors) { harness ->
-        harness.run(process("HOST"))
+        whenever { harness.run(process("HOST")) }
 
-        assertEquals(emptyList(), processed)
-        assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received)
+        then {
+            assertEquals(emptyList(), processed)
+            assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to null), harness.received)
+        }
     }
 
     @Test
     fun theEventRunnerProcessorRunsAnEventGivenAsAMap() = eventTest(tiles) { harness ->
-        harness.run(process("EVENT_RUNNER"), data = triggerJson("target"))
+        whenever { harness.run(process("EVENT_RUNNER"), data = triggerJson("target")) }
 
-        assertEquals(listOf("target", "onSuccess"), harness.ran)
+        then { assertEquals(listOf("target", "onSuccess"), harness.ran) }
     }
 
     @Test
     fun theEventRunnerProcessorRunsAListOfEventsInOrderSkippingItemsThatAreNotMaps() = eventTest(tiles) { harness ->
-        harness.run(process("EVENT_RUNNER"), data = listOf(triggerJson("other"), "skipped", triggerJson("target")))
+        whenever { harness.run(process("EVENT_RUNNER"), data = listOf(triggerJson("other"), "skipped", triggerJson("target"))) }
 
-        assertEquals(listOf("other", "target", "onSuccess"), harness.ran)
+        then { assertEquals(listOf("other", "target", "onSuccess"), harness.ran) }
     }
 
     @Test
     fun theEventRunnerProcessorAcceptsAndIgnoresAValueThatIsNeitherAMapNorAList() = eventTest(tiles) { harness ->
-        harness.run(process("EVENT_RUNNER"), data = "text")
+        whenever { harness.run(process("EVENT_RUNNER"), data = "text") }
 
-        assertEquals(listOf("onSuccess"), harness.ran)
+        then { assertEquals(listOf("onSuccess"), harness.ran) }
     }
 
     @Test
     fun theEventRunnerProcessorFailsWithTheDecodingErrorOnAMapThatIsNotAnEvent() = eventTest(tiles) { harness ->
-        harness.run(process("EVENT_RUNNER"), data = mapOf("type" to "NoSuchEvent"))
+        whenever { harness.run(process("EVENT_RUNNER"), data = mapOf("type" to "NoSuchEvent")) }
 
-        assertIs<SerializationException>(harness.dataOf("onFailure"))
+        then { assertIs<SerializationException>(harness.dataOf("onFailure")) }
     }
 }

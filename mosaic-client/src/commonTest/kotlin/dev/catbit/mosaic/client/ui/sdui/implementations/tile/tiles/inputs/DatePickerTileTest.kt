@@ -10,8 +10,10 @@ import androidx.compose.ui.test.hasText
 import dev.catbit.mosaic.client.extensions.dialogProperties
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
+import dev.catbit.mosaic.client.test.support.TileScreen
 import dev.catbit.mosaic.client.test.support.at
 import dev.catbit.mosaic.client.test.support.boundsOf
+import dev.catbit.mosaic.client.test.support.followsTheBaseContract
 import dev.catbit.mosaic.client.test.support.label
 import dev.catbit.mosaic.client.test.support.listener
 import dev.catbit.mosaic.client.test.support.redColor
@@ -27,6 +29,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.DatePickerTileSchema
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -103,135 +106,180 @@ class DatePickerTileTest : PlatformUiTest() {
 
     @Test
     fun pickingADayChangesTheFieldOnlyOnceConfirmed() = tileScreenTest {
-        show(picker())
-        tapMarch(11)
-        assertEquals("2026-03-05", fieldValue())
-        assertEquals(emptyList(), harness.ran)
+        given {
+            show(picker())
+            tapMarch(11)
+            assertEquals("2026-03-05", fieldValue())
+            assertEquals(emptyList(), harness.ran)
+        }
 
-        tapButton("OK")
+        whenever { tapButton("OK") }
 
-        assertEquals("2026-03-11", fieldValue())
-        assertEquals<List<Pair<String, Any?>>>(listOf("pick" to "2026-03-11", "close" to null), harness.received)
+        then {
+            assertEquals("2026-03-11", fieldValue())
+            assertEquals<List<Pair<String, Any?>>>(listOf("pick" to "2026-03-11", "close" to null), harness.received)
+        }
     }
 
     @Test
     fun aCanceledDayIsForgotten() = tileScreenTest {
-        show(picker())
-        tapMarch(11)
-        tapButton("Cancel")
-        update("expanded" to true)
+        given { show(picker()) }
 
-        march(5).assertIsSelected()
-        march(11).assertIsNotSelected()
+        whenever {
+            tapMarch(11)
+            tapButton("Cancel")
+            update("expanded" to true)
+        }
+
+        then {
+            march(5).assertIsSelected()
+            march(11).assertIsNotSelected()
+        }
     }
 
     @Test
     fun nothingCanBeConfirmedUntilADayIsPicked() = tileScreenTest {
-        listOf(null, "not a date").forEach {
-            show(picker(date = it))
-            onNode(hasText("OK") and hasClickAction()).assertIsNotEnabled()
+        forEachCase(listOf(null, "not a date")) { text ->
+            whenever { show(picker(date = text)) }
+
+            then { onNode(hasText("OK") and hasClickAction()).assertIsNotEnabled() }
         }
     }
 
     @Test
     fun theTitleAndTheHeadlineAreMaterialsUnlessSet() = tileScreenTest {
-        show(picker())
-        assertTrue(shows("Select date") && (shows("Mar 5, 2026") || shows("5 Mar 2026")))
+        given {
+            show(picker())
+            assertTrue(shows("Select date") && (shows("Mar 5, 2026") || shows("5 Mar 2026")))
+        }
 
-        show(picker().copy(pickerTitle = "Choose a day", pickerHeadline = "Your birthday"))
-        assertTrue(shows("Choose a day") && shows("Your birthday"))
-        assertFalse(shows("Select date") || shows("Mar 5, 2026") || shows("5 Mar 2026"))
+        whenever { show(picker().copy(pickerTitle = "Choose a day", pickerHeadline = "Your birthday")) }
+
+        then {
+            assertTrue(shows("Choose a day") && shows("Your birthday"))
+            assertFalse(shows("Select date") || shows("Mar 5, 2026") || shows("5 Mar 2026"))
+        }
     }
 
     @Test
-    fun theColorsReachTheCalendarAndTheDialog() = tileScreenTest {
+    fun theColorsReachTheCalendar() = tileScreenTest {
         theColorsReachTheCalendar(exact = false) { show(picker().copy(pickerTitle = "HTH", pickerHeadline = "HDH", pickerColors = it)) }
+    }
 
-        show(picker())
-        assertNull(dialogPixels().boundsOf(redColor))
-        show(picker().copy(pickerColors = DatePickerColorsSchema(containerColor = red)))
-        assertNotNull(dialogPixels().boundsOf(redColor))
+    @Test
+    fun theContainerColorPaintsTheDialog() = tileScreenTest {
+        given {
+            show(picker())
+            assertNull(dialogPixels().boundsOf(redColor))
+        }
+
+        whenever { show(picker().copy(pickerColors = DatePickerColorsSchema(containerColor = red))) }
+
+        then { assertNotNull(dialogPixels().boundsOf(redColor)) }
     }
 
     @Test
     fun theDialogTakesItsShape() = tileScreenTest {
-        suspend fun cornerIsFilled(shape: ShapeSchema?): Boolean {
+        suspend fun TileScreen.cornerIsFilled(shape: ShapeSchema?): Boolean {
             show(picker().copy(dialogShape = shape, pickerColors = DatePickerColorsSchema(containerColor = red)))
             val pixels = dialogPixels()
             val (left, top) = assertNotNull(pixels.boundsOf(redColor))
             return pixels.at(left, top) == redColor
         }
 
-        assertTrue(cornerIsFilled(ShapeSchema.Rectangle))
-        assertFalse(cornerIsFilled(null))
+        val results = whenever { listOf(cornerIsFilled(ShapeSchema.Rectangle), cornerIsFilled(null)) }
+
+        then { assertEquals(listOf(true, false), results) }
     }
 
     @Test
     fun theTonalElevationTintsASurfaceColoredDialog() = tileScreenTest {
-        suspend fun tinted(dp: Int): PixelMap {
+        suspend fun TileScreen.tinted(dp: Int): PixelMap {
             show(picker().copy(dialogTonalElevation = ElevationSchema.Dp(dp), pickerColors = DatePickerColorsSchema(containerColor = ColorSchema.Theme(ColorSchema.Theme.Color.SURFACE))))
             return dialogPixels()
         }
 
-        assertFalse(tinted(0).sameAs(tinted(12)))
+        val result = whenever { tinted(0).sameAs(tinted(12)) }
+
+        then { assertFalse(result) }
     }
 
     @Test
     fun theYearRangeLimitsTheYears() = tileScreenTest {
-        show(picker().copy(yearRange = DatePickerTileSchema.YearRange(2025, 2027)))
-        openYears()
-        assertTrue(offersYear(2027))
-        assertFalse(offersYear(2028))
+        given {
+            show(picker().copy(yearRange = DatePickerTileSchema.YearRange(2025, 2027)))
+            openYears()
+            assertTrue(offersYear(2027))
+            assertFalse(offersYear(2028))
+            show(picker())
+        }
 
-        show(picker())
-        openYears()
-        assertTrue(offersYear(2028))
+        whenever { openYears() }
+
+        then { assertTrue(offersYear(2028)) }
     }
 
     @Test
     fun aYearRangeThatEndsBeforeItStartsIsIgnored() = tileScreenTest {
-        show(picker().copy(yearRange = DatePickerTileSchema.YearRange(2027, 2025)))
+        whenever { show(picker().copy(yearRange = DatePickerTileSchema.YearRange(2027, 2025))) }
 
-        march(5).assertIsSelected()
+        then { march(5).assertIsSelected() }
     }
 
     @Test
-    fun theDisplayModeIsTheOneItOpensInAndTheToggleCanBeHidden() = tileScreenTest {
-        show(picker())
-        val fields = onAllNodes(isField).fetchSemanticsNodes().size
-        assertTrue(hasModeToggle())
-        show(picker().copy(displayMode = DatePickerTileSchema.DisplayMode.PICKER, pickerShowModeToggle = true))
-        assertEquals(fields, onAllNodes(isField).fetchSemanticsNodes().size)
-        assertTrue(hasModeToggle())
+    fun theDisplayModeIsTheOneItOpensIn() = tileScreenTest {
+        given { show(picker()) }
 
-        show(picker().copy(displayMode = DatePickerTileSchema.DisplayMode.INPUT, pickerShowModeToggle = false))
-        assertEquals(fields + 1, onAllNodes(isField).fetchSemanticsNodes().size)
-        assertFalse(hasModeToggle())
+        val fields = given { onAllNodes(isField).fetchSemanticsNodes().size }
+
+        given {
+            show(picker().copy(displayMode = DatePickerTileSchema.DisplayMode.PICKER))
+            assertEquals(fields, onAllNodes(isField).fetchSemanticsNodes().size, "the calendar, as by default")
+        }
+
+        whenever { show(picker().copy(displayMode = DatePickerTileSchema.DisplayMode.INPUT)) }
+
+        then { assertEquals(fields + 1, onAllNodes(isField).fetchSemanticsNodes().size, "the field of the date") }
     }
 
     @Test
-    fun theDialogDismissesOnBothWaysUnlessToldNotTo() {
+    fun theModeToggleIsThereUnlessItIsHidden() = tileScreenTest {
+        forEachCase(mapOf(null to true, true to true, false to false)) { (shown, expected) ->
+            whenever { show(picker().copy(pickerShowModeToggle = shown)) }
+
+            then { assertEquals(expected, hasModeToggle(), "showModeToggle $shown") }
+        }
+    }
+
+    @Test
+    fun theDialogDismissesOnBothWaysUnlessToldNotTo() = testCase {
         fun ways(back: Boolean?, outside: Boolean?) = dialogProperties(back, outside).let { it.dismissOnBackPress to it.dismissOnClickOutside }
 
-        assertEquals(true to true, ways(null, null))
-        assertEquals(false to true, ways(false, true))
-        assertEquals(true to false, ways(true, false))
+        val results = whenever { listOf(ways(null, null), ways(false, true), ways(true, false)) }
+
+        then { assertEquals(listOf(true to true, false to true, true to false), results) }
     }
 
     @Test
     fun aPayloadWithOnlyTheRequiredFieldsIsAClosedPickerWithTheDefaultLooks() = tileScreenTest {
-        val decoded = looks(
-            plainPayload(
-                "DatePicker",
-                """"expanded":false,"selectedDate":"2026-03-05","enabled":true,"kind":"OUTLINED","confirmLabel":"OK","cancelLabel":"Cancel",
-                "supportingText":null,"state":"NORMAL","iconStyle":"OUTLINED""""
+        val decoded = whenever {
+            looks(
+                plainPayload(
+                    "DatePicker",
+                    """"expanded":false,"selectedDate":"2026-03-05","enabled":true,"kind":"OUTLINED","confirmLabel":"OK","cancelLabel":"Cancel",
+                    "supportingText":null,"state":"NORMAL","iconStyle":"OUTLINED""""
+                )
             )
-        )
+        }
 
-        assertFalse(isDialogOpen())
-        assertTrue(looks(picker(PickerField()).copy(style = wrapStyle)).sameAs(decoded))
+        then {
+            assertFalse(isDialogOpen())
+            assertTrue(looks(picker(PickerField()).copy(style = wrapStyle)).sameAs(decoded))
+        }
     }
 
     @Test
-    fun itFollowsTheBaseContract() = tileScreenTest { followsTheBaseContract { picker(PickerField(), visibility = it) } }
+    fun itFollowsTheBaseContract() = tileScreenTest {
+        followsTheBaseContract { picker(PickerField(), visibility = it) }
+    }
 }
