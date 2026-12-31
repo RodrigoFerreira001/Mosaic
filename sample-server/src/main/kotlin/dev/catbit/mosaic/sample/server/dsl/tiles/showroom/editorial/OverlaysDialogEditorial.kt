@@ -279,7 +279,7 @@ private fun displayDialogGuides() = listOf(
     ShowroomPropertyGuide(
         name = "usePlatformDefaultWidth",
         signature = "Boolean · default false in the DSL",
-        description = "In a narrow window, true keeps the platform's default dialog width, which leaves a margin at the sides, and false takes the whole width. Either way the dialog is at most 560 dp wide and fills that width whatever its content, so in a wide window both look the same.",
+        description = "false sizes the dialog from its content: at least 280 dp, at most 560 dp or the whole window when it is narrower; a tile that fills the width makes it that wide. true takes the platform's default width whatever the content: up to 560 dp, with a margin at the sides of a narrow window where the platform leaves one.",
         demo = {
             editResult("ddw")
             editButtons {
@@ -289,7 +289,7 @@ private fun displayDialogGuides() = listOf(
                         dialogId = "ddw_dialog_true",
                         usePlatformDefaultWidth = true,
                         tiles = {
-                            SimpleText(text = "Platform width. This sentence is long enough to wrap if the dialog is narrow.", typography = typographyBodyMedium())
+                            SimpleText(text = "Same width for any text.", typography = typographyBodyMedium())
                             closeButton("ddw_dialog_true")
                         }
                     )
@@ -300,7 +300,7 @@ private fun displayDialogGuides() = listOf(
                         dialogId = "ddw_dialog_false",
                         usePlatformDefaultWidth = false,
                         tiles = {
-                            SimpleText(text = "Whole width. This sentence is long enough to wrap if the dialog is narrow.", typography = typographyBodyMedium())
+                            SimpleText(text = "As wide as this text.", typography = typographyBodyMedium())
                             closeButton("ddw_dialog_false")
                         }
                     )
@@ -312,7 +312,7 @@ private fun displayDialogGuides() = listOf(
                 trigger = EventTriggers.onClick(),
                 dialogId = "wide",
                 usePlatformDefaultWidth = false,
-                tiles = { SimpleText(text = "Edge to edge on a phone") }
+                tiles = { SimpleText(text = "Takes the width it needs") }
             )
         """.trimIndent()
     ),

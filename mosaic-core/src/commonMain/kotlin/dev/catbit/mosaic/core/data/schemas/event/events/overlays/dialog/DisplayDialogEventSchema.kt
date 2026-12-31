@@ -19,10 +19,10 @@ import kotlinx.serialization.Serializable
  * close it.
  *
  * [isCancellable] decides whether the user can dismiss it with the back gesture or a scrim tap,
- * and [usePlatformDefaultWidth] how wide it is in a narrow window: `true` keeps the width the platform
- * gives a dialog, which leaves a margin at the sides, and `false` takes the whole width of the window.
- * Either way the dialog is at most 560 dp wide and its surface fills that width whatever its content, so
- * in a window with room for it both look the same.
+ * and [usePlatformDefaultWidth] how wide it is. With `false` the dialog sizes itself from its content:
+ * at least 280 dp, at most 560 dp or the whole window when it is narrower, so a tile that fills the width
+ * makes it that wide. With `true` it takes the width the platform gives a dialog whatever its content: up
+ * to 560 dp, with a margin at the sides of a narrow window where the platform leaves one.
  *
  * [appearance] gives the dialog's surface a shape, colors and elevation (see [DialogAppearanceSchema]); absent, the
  * dialog looks as before.

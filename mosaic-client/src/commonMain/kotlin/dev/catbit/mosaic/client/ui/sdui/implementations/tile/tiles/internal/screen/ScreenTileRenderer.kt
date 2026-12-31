@@ -404,18 +404,14 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
         ) {
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .then(if (overlay.usePlatformDefaultWidth) Modifier.fillMaxWidth() else Modifier)
                     .wrapContentHeight(),
                 shape = overlay.appearance?.shape?.toComposeShape() ?: MaterialTheme.shapes.large,
                 color = dialogContainer,
                 contentColor = overlay.appearance?.contentColor?.toComposeColor() ?: contentColorFor(dialogContainer),
                 tonalElevation = overlay.appearance?.tonalElevation?.toDp() ?: 0.dp
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp)
-                ) {
+                Column(modifier = Modifier.padding(24.dp)) {
                     ProvideParentScope { RenderChildren(overlay.tiles) }
                 }
             }

@@ -34,8 +34,8 @@ internal class DisplayDialogEventBuilder(
 /**
  * Shows a dialog built from [tiles], registered under [dialogId] so a later `DismissDialog` can
  * close it. [isCancellable] decides whether the user can dismiss it with the back gesture or a
- * scrim tap, and [usePlatformDefaultWidth] whether, in a narrow window, it keeps the margins of the
- * platform's default width or takes the whole width (up to 560 dp, whatever its content). Does not consume `incomingData`. Dispatches `onSuccess` (no
+ * scrim tap, and [usePlatformDefaultWidth] whether it takes the platform's default width or
+ * sizes itself from its content (280 to 560 dp). Does not consume `incomingData`. Dispatches `onSuccess` (no
  * data) when the dialog was added; `onFailure` (carrying the thrown exception) when it could not
  * be added, typically because [dialogId] is already in use; `onDisplay` once, when the dialog actually enters
  * composition on screen; `onDismiss` (no data) once, after the dialog has left the screen however it
@@ -46,7 +46,7 @@ internal class DisplayDialogEventBuilder(
  * @param events Child events chained after this one, wired to its triggers (`onSuccess`, `onFailure`, `onDisplay`, `onDismiss`).
  * @param dialogId Id the dialog is registered under, matched by a later `DismissDialog`.
  * @param isCancellable Whether the user can dismiss the dialog with the back gesture or a scrim tap. Defaults to true.
- * @param usePlatformDefaultWidth Whether the dialog keeps the platform's default width in a narrow window instead of taking all of it. It is never wider than 560 dp and never narrows to its content. Defaults to false.
+ * @param usePlatformDefaultWidth Whether the dialog takes the platform's default width, whatever its content, instead of sizing itself from it. It is never wider than 560 dp. Defaults to false.
  * @param appearance Shape, colors and elevation of the dialog's surface built with `dialogAppearance(...)`. Defaults to none, which keeps the current look.
  * @param tiles Tile tree rendered as the dialog's content.
  */

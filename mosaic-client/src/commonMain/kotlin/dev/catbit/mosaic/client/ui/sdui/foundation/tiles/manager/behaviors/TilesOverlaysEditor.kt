@@ -99,8 +99,8 @@ interface TilesOverlaysEditor {
      * @param id id to register this dialog under. Adding fails if this id is already in use by a
      * currently-showing dialog.
      * @param isCancellable whether the back gesture or a scrim tap dismisses it.
-     * @param usePlatformDefaultWidth `true` keeps the platform's default dialog width in a narrow
-     * window; `false` takes the whole width. Neither passes 560 dp nor narrows to the content.
+     * @param usePlatformDefaultWidth `true` takes the platform's default dialog width whatever the
+     * content; `false` lets the dialog size itself from its content, between 280 and 560 dp.
      * @param tileSchemas the dialog's content.
      * @param onDisplay runs once, the first time the overlay enters composition.
      * @param onDismiss runs once, after the overlay has left the screen however it was closed (its dismiss,

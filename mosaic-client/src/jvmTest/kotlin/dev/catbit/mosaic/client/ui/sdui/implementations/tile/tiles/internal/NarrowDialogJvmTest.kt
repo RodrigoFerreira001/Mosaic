@@ -18,7 +18,7 @@ import kotlinx.collections.immutable.persistentListOf
 class NarrowDialogJvmTest {
 
     @Test
-    fun theFlagOnlyMattersInANarrowWindow() = runSkikoComposeUiTest(size = Size(390f, 844f)) {
+    fun aNarrowWindowIsFilledOrLeftWithAMargin() = runSkikoComposeUiTest(size = Size(390f, 844f)) {
         val screen = TileScreen(this, 1f)
         suspend fun width(platformWidth: Boolean): Int {
             screen.show(square("behind"))

@@ -1020,7 +1020,7 @@ Shows a dialog built from `tiles`, registered under `dialogId`.
 | `dialogId` | `String` | required | Id this dialog is registered under. |
 | `tiles` | `List<TileSchema>` | required | Dialog content. |
 | `isCancellable` | `Boolean` | required | Whether the back gesture or a scrim tap dismisses it. |
-| `usePlatformDefaultWidth` | `Boolean` | required | In a narrow window, `true` keeps the platform's default width, with a margin at the sides, and `false` takes the whole width. Either way the dialog is at most 560 dp wide and fills that width whatever its content, so in a wide window both look the same. |
+| `usePlatformDefaultWidth` | `Boolean` | required | `false` sizes the dialog from its content: at least 280 dp, at most 560 dp or the whole window when it is narrower; a tile that fills the width makes it that wide. `true` takes the platform's default width whatever the content: up to 560 dp, with a margin at the sides of a narrow window where the platform leaves one. |
 | `appearance` | `DialogAppearanceSchema?` | `null` | `dialogAppearance(shape, containerColor, contentColor, tonalElevation)` for the dialog's surface. A value left out keeps the current look (large shape, `surface` color, no elevation). |
 
 **DSL example:**

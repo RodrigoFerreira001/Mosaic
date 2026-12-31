@@ -148,16 +148,27 @@ class ScreenOverlayLooksTest : PlatformUiTest() {
         }
     }
 
+    /** How wide the dialog around [tile] is, which is centered in the window with 24 of padding. */
+    private suspend fun TileScreen.dialogAround(tile: TileSchema, platformWidth: Boolean): Float {
+        open(OverlayKind.DIALOG, tile, platformWidth = platformWidth)
+        return window().width - 2 * (node("inside").fetchSemanticsNode().positionOnScreen.x - 24)
+    }
+
     @Test
-    fun aDialogIsAsWideAsTheWindowLetsItUpTo560() = tileScreenTest {
-        open(OverlayKind.DIALOG)
-        val free = width()
-        assertEquals(minOf(window().width, 560) - 48, free)
-        open(OverlayKind.DIALOG, platformWidth = true)
-        assertTrue(width() <= free)
-        open(OverlayKind.DIALOG, block("inside", 40, 40))
-        assertEquals(40, width())
-        node("inside").fetchSemanticsNode().positionOnScreen.let { assertEquals((window().width - free) / 2f, it.x, "a narrow tile does not narrow it") }
+    fun aDialogIsAsWideAsItsContentFrom280To560() = tileScreenTest {
+        assertEquals(280f, dialogAround(block("inside", 40, 40), platformWidth = false))
+        val widest = minOf(window().width, 560).toFloat()
+        assertEquals(348f, dialogAround(block("inside", 300, 40), platformWidth = false))
+        assertEquals(widest, dialogAround(clear(), platformWidth = false))
+        assertEquals(widest.toInt() - 48, width())
+        assertEquals(widest, dialogAround(block("inside", 900, 40), platformWidth = false))
+    }
+
+    @Test
+    fun aDialogWithThePlatformWidthIgnoresItsContent() = tileScreenTest {
+        val widths = listOf(block("inside", 40, 40), clear()).map { dialogAround(it, platformWidth = true) }
+        assertEquals(widths.last(), widths.first())
+        assertTrue(widths.first() > 280f, "was ${widths.first()}")
     }
 
     @Test

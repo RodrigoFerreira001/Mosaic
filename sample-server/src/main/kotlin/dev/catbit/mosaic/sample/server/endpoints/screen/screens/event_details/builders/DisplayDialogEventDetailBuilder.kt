@@ -166,11 +166,10 @@ object DisplayDialogEventDetailBuilder : EventDetailBuilder {
                     )
                 }
 
-                ShowroomDemoCard(title = "3. usePlatformDefaultWidth — platform width vs. the whole window") {
+                ShowroomDemoCard(title = "3. usePlatformDefaultWidth — platform width vs. content width") {
                     ShowroomParagraph(
-                        "Open both in a phone-sized window and compare: with true, the platform's width leaves a " +
-                            "margin at the sides; with false, the dialog takes the whole width. It never passes " +
-                            "560 dp and never narrows to its content, so in a wide window both look the same."
+                        "Open both and compare: with true, the platform decides the width whatever the content; " +
+                            "with false, the dialog is as wide as its content needs, between 280 and 560 dp."
                     )
                     Button(
                         text = "usePlatformDefaultWidth = true",
@@ -184,8 +183,7 @@ object DisplayDialogEventDetailBuilder : EventDetailBuilder {
                                 tiles = {
                                     DialogBody(title = "Platform width") {
                                         Paragraph(
-                                            "This dialog's width came from the platform. In a narrow window it leaves " +
-                                                "a margin at the sides."
+                                            "This dialog's width came from the platform."
                                         )
                                         CloseDialogButton(PLATFORM_WIDTH_DIALOG_ID)
                                     }
@@ -203,10 +201,9 @@ object DisplayDialogEventDetailBuilder : EventDetailBuilder {
                                 isCancellable = true,
                                 usePlatformDefaultWidth = false,
                                 tiles = {
-                                    DialogBody(title = "Whole width") {
+                                    DialogBody(title = "Content width") {
                                         Paragraph(
-                                            "In a narrow window this dialog takes the whole width. In a wide one it " +
-                                                "stops at 560 dp, like the other."
+                                            "This dialog's width came from its content."
                                         )
                                         CloseDialogButton(WIDE_DIALOG_ID)
                                     }
