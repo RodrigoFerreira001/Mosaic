@@ -26,8 +26,8 @@
 ## 3B. Test rules and review (added 2026-12-31 at the maintainer's request)
 
 - [x] 3B.1 Write the test rules in `docs/testing.md` from the maintainer's guide and the primary sources, and check the mechanical ones with `scripts/check_tests.py`
-- [ ] 3B.2 Review every existing test against the rules, module by module, and rewrite those that break them, each seen failing
-- [ ] 3B.3 Write every test in the `given`, `whenever` and `then` of the new `test-support` module, remove the unused imports, and make both a rule that `scripts/check_tests.py` checks; every platform passes and a sample is seen failing
+- [x] 3B.2 Review every existing test against the rules, module by module, and rewrite those that break them, each seen failing
+- [x] 3B.3 Write every test in the `given`, `whenever` and `then` of the new `test-support` module, remove the unused imports, and make both a rule that `scripts/check_tests.py` checks; every platform passes and a sample is seen failing
 
 ## 4. Platform code
 

@@ -12,6 +12,8 @@ import dev.catbit.mosaic.client.exceptions.GetRequestWithBodyException
 import dev.catbit.mosaic.client.exceptions.NetworkResponseException
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.FakeServer
+import dev.catbit.mosaic.client.test.support.TransferServer
+import dev.catbit.mosaic.client.test.support.transferServer
 import dev.catbit.mosaic.client.test.support.bodyText
 import dev.catbit.mosaic.client.test.support.withTestStorage
 import dev.catbit.mosaic.core.data.models.graph.GraphModel
@@ -68,6 +70,16 @@ class MosaicRepositoryTest : PlatformUiTest() {
     private fun test(block: suspend TestCase<Koin>.(FakeServer, MosaicRepository) -> Unit) = runTest {
         val server = FakeServer()
         withTestStorage(additionalModule = server.module) { testCase(this) { block(server, this@withTestStorage.get()) } }
+    }
+
+    /** A [test] whose server also gets the downloads and uploads of the browser, which do not go through Ktor. */
+    private fun transferTest(block: suspend TestCase<Koin>.(TransferServer, MosaicRepository) -> Unit) = runTest {
+        val server = transferServer()
+        try {
+            withTestStorage(additionalModule = server.module) { testCase(this) { block(server, this@withTestStorage.get()) } }
+        } finally {
+            server.close()
+        }
     }
 
     private fun Koin.answer(server: FakeServer, graph: GraphResponse) =
@@ -397,24 +409,35 @@ class MosaicRepositoryTest : PlatformUiTest() {
     }
 
     @Test
-    fun transfersReachTheNetworkThroughTheRepository() = test { server, repository ->
+    fun downloadsReachTheNetworkThroughTheRepository() = transferTest { server, repository ->
         val failures = given { mutableListOf<Throwable>() }
 
-        val file = given {
-            server.answer = { respond("", HttpStatusCode.NotFound) }
-            get<MosaicFileSystem>().saveFile("up.txt", byteArrayOf(1))
-            assertNotNull(get<MosaicFileSystem>().getFilePlatformFile("up.txt"))
-        }
+        given { server.respond(status = 404) }
 
-        val uploaded = whenever {
+        whenever {
             repository.downloadFileToMemory("http://f/a", null, body = null, httpMethod = HttpMethod.Get, onDownloadFailure = { failures += it })
-            repository.downloadFileToDisk("http://f/a", null, body = null, httpMethod = HttpMethod.Get, targetFileName = "a", onDownloadFailure = { failures += it })
-            repository.uploadFile("http://f/up", null, httpMethod = HttpMethod.Post, contentType = null, platformFile = file).getOrThrow().statusCode
+            repository.downloadFileToDisk("http://f/b", null, body = null, httpMethod = HttpMethod.Get, targetFileName = "a", onDownloadFailure = { failures += it })
         }
 
         then {
             assertEquals(List(2) { HttpStatusCode.NotFound }, failures.map { assertIs<NetworkResponseException>(it).status })
-            assertEquals(404, uploaded)
+            assertEquals(listOf("http://f/a", "http://f/b"), server.transfers.map { it.url })
+        }
+    }
+
+    @Test
+    fun anUploadReachesTheNetworkThroughTheRepository() = transferTest { server, repository ->
+        val file = given {
+            server.respond(status = 404)
+            get<MosaicFileSystem>().saveFile("up.txt", "sent".encodeToByteArray())
+            assertNotNull(get<MosaicFileSystem>().getFilePlatformFile("up.txt"))
+        }
+
+        val uploaded = whenever { repository.uploadFile("http://f/up", null, httpMethod = HttpMethod.Post, contentType = null, platformFile = file) }
+
+        then {
+            assertEquals(404, uploaded.getOrThrow().statusCode)
+            assertEquals(listOf("POST", "http://f/up", "sent"), server.transfers.single().let { listOf(it.method, it.url, it.body) })
         }
     }
 
