@@ -15,9 +15,9 @@ import dev.catbit.mosaic.server.builder.style.checkboxColors
 import dev.catbit.mosaic.server.builder.style.radioButtonColors
 import dev.catbit.mosaic.server.builder.style.switchColors
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class SelectionControlTileSchemaBuildersTest {
@@ -28,54 +28,73 @@ class SelectionControlTileSchemaBuildersTest {
         TileSchemaBuilderScope().apply(block).build().single() as T
 
     @Test
-    fun controlsWithoutAppearanceHaveNoneOfTheNewFields() {
-        val checkbox = build<CheckboxTileSchema> { Checkbox() }
-        val switch = build<SwitchTileSchema> { Switch() }
-        val radio = build<RadioButtonTileSchema> { RadioButton(groupId = "g") }
+    fun aCheckboxWithoutAppearanceHasNoOptionalFields() = testCase {
+        val checkbox = whenever { build<CheckboxTileSchema> { Checkbox() } }
 
-        assertNull(checkbox.colors)
-        assertNull(switch.colors)
-        assertNull(switch.thumbIcon)
-        assertNull(radio.colors)
-        val jsons = listOf(
-            serializer.json.encodeToString(CheckboxTileSchema.serializer(), checkbox),
-            serializer.json.encodeToString(SwitchTileSchema.serializer(), switch),
-            serializer.json.encodeToString(RadioButtonTileSchema.serializer(), radio)
-        )
-        jsons.forEach { json ->
-            assertFalse(json.contains("\"colors\""), json)
-            assertFalse(json.contains("\"thumbIcon\""), json)
+        then {
+            assertNull(checkbox.colors)
+            assertEquals(emptyList(), listOf("colors", "thumbIcon").filter { "\"$it\"" in serializer.json.encodeToString(CheckboxTileSchema.serializer(), checkbox) })
         }
     }
 
     @Test
-    fun checkboxColorsReachTheSchema() {
-        val tile = build<CheckboxTileSchema> {
-            Checkbox(colors = checkboxColors(checkedBoxColor = color(themeColorPrimary())))
-        }
+    fun aSwitchWithoutAppearanceHasNoOptionalFields() = testCase {
+        val switch = whenever { build<SwitchTileSchema> { Switch() } }
 
-        assertEquals(CheckboxColorsSchema(checkedBoxColor = color(themeColorPrimary())), tile.colors)
+        then {
+            assertNull(switch.colors)
+            assertNull(switch.thumbIcon)
+            assertEquals(emptyList(), listOf("colors", "thumbIcon").filter { "\"$it\"" in serializer.json.encodeToString(SwitchTileSchema.serializer(), switch) })
+        }
     }
 
     @Test
-    fun switchColorsAndThumbIconReachTheSchema() {
-        val tile = build<SwitchTileSchema> {
-            Switch(
-                colors = switchColors(checkedTrackColor = color(themeColorTertiary())),
-                thumbIcon = IconSchema(name = "check")
-            )
+    fun aRadioButtonWithoutAppearanceHasNoOptionalFields() = testCase {
+        val radio = whenever { build<RadioButtonTileSchema> { RadioButton(groupId = "g") } }
+
+        then {
+            assertNull(radio.colors)
+            assertEquals(emptyList(), listOf("colors", "thumbIcon").filter { "\"$it\"" in serializer.json.encodeToString(RadioButtonTileSchema.serializer(), radio) })
+        }
+    }
+
+
+    @Test
+    fun checkboxColorsReachTheSchema() = testCase {
+        val tile = whenever {
+            build<CheckboxTileSchema> {
+                Checkbox(colors = checkboxColors(checkedBoxColor = color(themeColorPrimary())))
+            }
         }
 
-        assertEquals(SwitchColorsSchema(checkedTrackColor = color(themeColorTertiary())), tile.colors)
-        assertEquals(IconSchema(name = "check"), tile.thumbIcon)
+        then { assertEquals(CheckboxColorsSchema(checkedBoxColor = color(themeColorPrimary())), tile.colors) }
     }
 
     @Test
-    fun radioButtonColorsReachTheSchema() {
-        val tile = build<RadioButtonTileSchema> {
-            RadioButton(groupId = "g", colors = radioButtonColors(selectedColor = color(themeColorPrimary())))
+    fun switchColorsAndThumbIconReachTheSchema() = testCase {
+        val tile = whenever {
+            build<SwitchTileSchema> {
+                Switch(
+                    colors = switchColors(checkedTrackColor = color(themeColorTertiary())),
+                    thumbIcon = IconSchema(name = "check")
+                )
+            }
         }
 
-        assertEquals(RadioButtonColorsSchema(selectedColor = color(themeColorPrimary())), tile.colors)
+        then {
+            assertEquals(SwitchColorsSchema(checkedTrackColor = color(themeColorTertiary())), tile.colors)
+            assertEquals(IconSchema(name = "check"), tile.thumbIcon)
+        }
+    }
+
+    @Test
+    fun radioButtonColorsReachTheSchema() = testCase {
+        val tile = whenever {
+            build<RadioButtonTileSchema> {
+                RadioButton(groupId = "g", colors = radioButtonColors(selectedColor = color(themeColorPrimary())))
+            }
+        }
+
+        then { assertEquals(RadioButtonColorsSchema(selectedColor = color(themeColorPrimary())), tile.colors) }
     }
 }

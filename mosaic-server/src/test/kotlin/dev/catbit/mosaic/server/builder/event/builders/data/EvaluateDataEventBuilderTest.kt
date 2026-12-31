@@ -14,6 +14,7 @@ import dev.catbit.mosaic.server.builder.data.screenPlainData
 import dev.catbit.mosaic.server.builder.data.singleAccessMode
 import dev.catbit.mosaic.server.builder.event.EventSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.event.builders.event.TriggerEvent
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
@@ -25,54 +26,67 @@ class EvaluateDataEventBuilderTest {
     private val noon = LocalDateTime(2026, 12, 21, 12, 0)
 
     @Test
-    fun evaluateDataCarriesEveryParameter() {
-        val expression = incomingData().isNotNull()
+    fun evaluateDataCarriesEveryParameter() = testCase {
+        val expression = given { incomingData().isNotNull() }
 
-        val events = EventSchemaBuilderScope().apply {
-            EvaluateData(id = "check", trigger = EventTriggers.onClick(), events = {
-                TriggerEvent(id = "next", trigger = EventTriggers.onSuccess(), eventId = "save")
-            }, expression = expression)
-        }.build()
+        val events = whenever {
+            EventSchemaBuilderScope().apply {
+                EvaluateData(id = "check", trigger = EventTriggers.onClick(), events = {
+                    TriggerEvent(id = "next", trigger = EventTriggers.onSuccess(), eventId = "save")
+                }, expression = expression)
+            }.build()
+        }
 
-        assertEquals(
-            listOf<EventSchema>(
-                EvaluateDataEventSchema(
-                    id = "check",
-                    trigger = EventTriggers.onClick(),
-                    events = persistentListOf(TriggerEventEventSchema(id = "next", trigger = EventTriggers.onSuccess(), events = persistentListOf(), eventId = "save")),
-                    expression = DataExpression(input, Operation.NullOperation.IsNotNull)
-                )
-            ),
-            events
-        )
+        then {
+            assertEquals(
+                listOf<EventSchema>(
+                    EvaluateDataEventSchema(
+                        id = "check",
+                        trigger = EventTriggers.onClick(),
+                        events = persistentListOf(TriggerEventEventSchema(id = "next", trigger = EventTriggers.onSuccess(), events = persistentListOf(), eventId = "save")),
+                        expression = DataExpression(input, Operation.NullOperation.IsNotNull)
+                    )
+                ),
+                events
+            )
+        }
     }
 
     @Test
-    fun theDataHelpersNameTheIncomingDataOrAReading() {
-        assertEquals(Data.IncomingData, incomingData())
-        assertEquals(
-            Data.DataSourceData(Data.DataSourceData.Reading(DataSourceSchema.ScreenPlainData, AccessModeSchema.Single("email"))),
-            dataSourceData(screenPlainData(), singleAccessMode("email"))
-        )
+    fun theDataHelpersNameTheIncomingDataOrAReading() = testCase {
+        val results = whenever { listOf(incomingData(), dataSourceData(screenPlainData(), singleAccessMode("email"))) }
+
+        then {
+            assertEquals(
+                listOf(
+                    Data.IncomingData,
+                    Data.DataSourceData(Data.DataSourceData.Reading(DataSourceSchema.ScreenPlainData, AccessModeSchema.Single("email")))
+                ),
+                results
+            )
+        }
     }
 
     @Test
-    fun notAndAndOrNestTheirExpressionsInOrder() {
-        val a = incomingData().isTrue()
-        val b = incomingData().isNull()
-        val c = incomingData().isBlank()
+    fun notAndAndOrNestTheirExpressionsInOrder() = testCase {
+        val a = given { incomingData().isTrue() }
+        val b = given { incomingData().isNull() }
 
-        assertEquals(
-            Expression.OrExpression(
-                leftExpression = Expression.AndExpression(leftExpression = Expression.NotExpression(a), rightExpression = b),
-                rightExpression = c
-            ),
-            not(a) and b or c
-        )
+        val c = whenever { incomingData().isBlank() }
+
+        then {
+            assertEquals(
+                Expression.OrExpression(
+                    leftExpression = Expression.AndExpression(leftExpression = Expression.NotExpression(a), rightExpression = b),
+                    rightExpression = c
+                ),
+                not(a) and b or c
+            )
+        }
     }
 
     @Test
-    fun everyOperationHelperBuildsItsOperationOverTheData() {
+    fun everyOperationHelperBuildsItsOperationOverTheData() = testCase {
         listOf(
             incomingData().isNull() to Operation.NullOperation.IsNull,
             incomingData().isNotNull() to Operation.NullOperation.IsNotNull,
@@ -142,58 +156,69 @@ class EvaluateDataEventBuilderTest {
         ).forEachIndexed { index, (built, operation) ->
             assertEquals<Expression>(DataExpression(input, operation), built, "helper #$index")
         }
+
+        val values = whenever {
+            listOf<Pair<Any?, Any?>>(
+
+            )
+        }
+
+        then { values.forEach { (built, expected) -> assertEquals(expected, built) } }
     }
 
     @Test
-    fun everyValueAtKeyHelperValidatesTheValueUnderThatKey() {
-        val name = incomingData().valueAtKey("name")
-        listOf(
-            name.isNull() to Operation.NullOperation.IsNull,
-            name.isNotNull() to Operation.NullOperation.IsNotNull,
-            name.isEqualsTo("a") to Operation.StringOperation.IsEqualsTo("a"),
-            name.isLengthSmallerThan(1) to Operation.StringOperation.IsLengthSmallerThan(1),
-            name.isLengthSmallerThanOrEquals(2) to Operation.StringOperation.IsLengthSmallerThanOrEquals(2),
-            name.isLengthEqualsTo(3) to Operation.StringOperation.IsLengthEqualsTo(3),
-            name.isLengthBiggerThan(4) to Operation.StringOperation.IsLengthBiggerThan(4),
-            name.isLengthBiggerThanOrEquals(5) to Operation.StringOperation.IsLengthBiggerThanOrEquals(5),
-            name.matchesRegex("^a$") to Operation.StringOperation.MatchesRegex("^a$"),
-            name.containsSubstring("b") to Operation.StringOperation.Contains("b"),
-            name.startsWith("c") to Operation.StringOperation.StartsWith("c"),
-            name.endsWith("d") to Operation.StringOperation.EndsWith("d"),
-            name.equalsIgnoreCase("E") to Operation.StringOperation.EqualsIgnoreCase("E"),
-            name.isBlank() to Operation.StringOperation.IsBlank,
-            name.isNotBlank() to Operation.StringOperation.IsNotBlank,
-            name.isEven() to Operation.IntOperation.IsEven,
-            name.isOdd() to Operation.IntOperation.IsOdd,
-            name.isSmallerThan(1) to Operation.IntOperation.IsSmallerThan(1),
-            name.isSmallerThanOrEquals(2) to Operation.IntOperation.IsSmallerThanOrEquals(2),
-            name.isEqualsTo(3) to Operation.IntOperation.IsEqualsTo(3),
-            name.isBiggerThan(4) to Operation.IntOperation.IsBiggerThan(4),
-            name.isBiggerThanOrEquals(5) to Operation.IntOperation.IsBiggerThanOrEquals(5),
-            name.isSmallerThan(1L) to Operation.LongOperation.IsSmallerThan(1L),
-            name.isSmallerThanOrEquals(2L) to Operation.LongOperation.IsSmallerThanOrEquals(2L),
-            name.isEqualsTo(3L) to Operation.LongOperation.IsEqualsTo(3L),
-            name.isBiggerThan(4L) to Operation.LongOperation.IsBiggerThan(4L),
-            name.isBiggerThanOrEquals(5L) to Operation.LongOperation.IsBiggerThanOrEquals(5L),
-            name.isSmallerThan(1f) to Operation.FloatOperation.IsSmallerThan(1f),
-            name.isSmallerThanOrEquals(2f) to Operation.FloatOperation.IsSmallerThanOrEquals(2f),
-            name.isEqualsTo(3f) to Operation.FloatOperation.IsEqualsTo(3f),
-            name.isBiggerThan(4f) to Operation.FloatOperation.IsBiggerThan(4f),
-            name.isBiggerThanOrEquals(5f) to Operation.FloatOperation.IsBiggerThanOrEquals(5f),
-            name.isSmallerThan(1.0) to Operation.DoubleOperation.IsSmallerThan(1.0),
-            name.isSmallerThanOrEquals(2.0) to Operation.DoubleOperation.IsSmallerThanOrEquals(2.0),
-            name.isEqualsTo(3.0) to Operation.DoubleOperation.IsEqualsTo(3.0),
-            name.isBiggerThan(4.0) to Operation.DoubleOperation.IsBiggerThan(4.0),
-            name.isBiggerThanOrEquals(5.0) to Operation.DoubleOperation.IsBiggerThanOrEquals(5.0),
-            name.isTrue() to Operation.BooleanOperation.IsTrue,
-            name.isFalse() to Operation.BooleanOperation.IsFalse,
-            name.isEqualTo(noon) to Operation.LocalDateTimeOperation.IsEqualTo(noon),
-            name.isBefore(noon) to Operation.LocalDateTimeOperation.IsBefore(noon),
-            name.isAfter(noon) to Operation.LocalDateTimeOperation.IsAfter(noon),
-            name.isWeekend() to Operation.LocalDateTimeOperation.IsWeekend,
-            name.isWeekday() to Operation.LocalDateTimeOperation.IsWeekday
-        ).forEachIndexed { index, (built, validation) ->
-            assertEquals<Expression>(DataExpression(input, Operation.MapOperation.ValueAtKeyValidate("name", validation)), built, "helper #$index")
+    fun everyValueAtKeyHelperValidatesTheValueUnderThatKey() = testCase {
+        val name = whenever { incomingData().valueAtKey("name") }
+
+        then {
+            listOf(
+                name.isNull() to Operation.NullOperation.IsNull,
+                name.isNotNull() to Operation.NullOperation.IsNotNull,
+                name.isEqualsTo("a") to Operation.StringOperation.IsEqualsTo("a"),
+                name.isLengthSmallerThan(1) to Operation.StringOperation.IsLengthSmallerThan(1),
+                name.isLengthSmallerThanOrEquals(2) to Operation.StringOperation.IsLengthSmallerThanOrEquals(2),
+                name.isLengthEqualsTo(3) to Operation.StringOperation.IsLengthEqualsTo(3),
+                name.isLengthBiggerThan(4) to Operation.StringOperation.IsLengthBiggerThan(4),
+                name.isLengthBiggerThanOrEquals(5) to Operation.StringOperation.IsLengthBiggerThanOrEquals(5),
+                name.matchesRegex("^a$") to Operation.StringOperation.MatchesRegex("^a$"),
+                name.containsSubstring("b") to Operation.StringOperation.Contains("b"),
+                name.startsWith("c") to Operation.StringOperation.StartsWith("c"),
+                name.endsWith("d") to Operation.StringOperation.EndsWith("d"),
+                name.equalsIgnoreCase("E") to Operation.StringOperation.EqualsIgnoreCase("E"),
+                name.isBlank() to Operation.StringOperation.IsBlank,
+                name.isNotBlank() to Operation.StringOperation.IsNotBlank,
+                name.isEven() to Operation.IntOperation.IsEven,
+                name.isOdd() to Operation.IntOperation.IsOdd,
+                name.isSmallerThan(1) to Operation.IntOperation.IsSmallerThan(1),
+                name.isSmallerThanOrEquals(2) to Operation.IntOperation.IsSmallerThanOrEquals(2),
+                name.isEqualsTo(3) to Operation.IntOperation.IsEqualsTo(3),
+                name.isBiggerThan(4) to Operation.IntOperation.IsBiggerThan(4),
+                name.isBiggerThanOrEquals(5) to Operation.IntOperation.IsBiggerThanOrEquals(5),
+                name.isSmallerThan(1L) to Operation.LongOperation.IsSmallerThan(1L),
+                name.isSmallerThanOrEquals(2L) to Operation.LongOperation.IsSmallerThanOrEquals(2L),
+                name.isEqualsTo(3L) to Operation.LongOperation.IsEqualsTo(3L),
+                name.isBiggerThan(4L) to Operation.LongOperation.IsBiggerThan(4L),
+                name.isBiggerThanOrEquals(5L) to Operation.LongOperation.IsBiggerThanOrEquals(5L),
+                name.isSmallerThan(1f) to Operation.FloatOperation.IsSmallerThan(1f),
+                name.isSmallerThanOrEquals(2f) to Operation.FloatOperation.IsSmallerThanOrEquals(2f),
+                name.isEqualsTo(3f) to Operation.FloatOperation.IsEqualsTo(3f),
+                name.isBiggerThan(4f) to Operation.FloatOperation.IsBiggerThan(4f),
+                name.isBiggerThanOrEquals(5f) to Operation.FloatOperation.IsBiggerThanOrEquals(5f),
+                name.isSmallerThan(1.0) to Operation.DoubleOperation.IsSmallerThan(1.0),
+                name.isSmallerThanOrEquals(2.0) to Operation.DoubleOperation.IsSmallerThanOrEquals(2.0),
+                name.isEqualsTo(3.0) to Operation.DoubleOperation.IsEqualsTo(3.0),
+                name.isBiggerThan(4.0) to Operation.DoubleOperation.IsBiggerThan(4.0),
+                name.isBiggerThanOrEquals(5.0) to Operation.DoubleOperation.IsBiggerThanOrEquals(5.0),
+                name.isTrue() to Operation.BooleanOperation.IsTrue,
+                name.isFalse() to Operation.BooleanOperation.IsFalse,
+                name.isEqualTo(noon) to Operation.LocalDateTimeOperation.IsEqualTo(noon),
+                name.isBefore(noon) to Operation.LocalDateTimeOperation.IsBefore(noon),
+                name.isAfter(noon) to Operation.LocalDateTimeOperation.IsAfter(noon),
+                name.isWeekend() to Operation.LocalDateTimeOperation.IsWeekend,
+                name.isWeekday() to Operation.LocalDateTimeOperation.IsWeekday
+            ).forEachIndexed { index, (built, validation) ->
+                assertEquals<Expression>(DataExpression(input, Operation.MapOperation.ValueAtKeyValidate("name", validation)), built, "helper #$index")
+            }
         }
     }
 }

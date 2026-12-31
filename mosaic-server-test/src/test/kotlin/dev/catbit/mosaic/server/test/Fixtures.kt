@@ -1,5 +1,8 @@
 package dev.catbit.mosaic.server.test
 
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.runComposeUiTest
 import dev.catbit.mosaic.core.data.responses.graph.GraphResponse
 import dev.catbit.mosaic.core.data.responses.screen.ScreenResponse
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
@@ -7,6 +10,8 @@ import dev.catbit.mosaic.server.builder.graph.Graph
 import dev.catbit.mosaic.server.builder.screen.Screen
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
+import dev.catbit.mosaic.test.TestCase
+import dev.catbit.mosaic.test.testCase
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -46,3 +51,17 @@ internal fun ktorModuleOf(graph: GraphResponse, screens: Map<String, ScreenRespo
         }
     }
 }
+
+/** Runs [block] as a [TestCase] whose phases run on a [mosaicTest] session. */
+internal fun mosaicTestCase(
+    server: MosaicTestServer,
+    device: DeviceProfile = DeviceProfile.phone(),
+    network: NetworkProfile = NetworkProfile.wifi,
+    resources: DeviceResources = DeviceResources(),
+    options: MosaicTestOptions = MosaicTestOptions(),
+    block: TestCase<MosaicTestSession>.() -> Unit
+) = mosaicTest(server, device, network, resources, options) { testCase(this) { block() } }
+
+/** Runs [block] as a [TestCase] whose phases run on a Compose UI test. */
+@OptIn(ExperimentalTestApi::class)
+internal fun composeTestCase(block: suspend TestCase<ComposeUiTest>.() -> Unit) = runComposeUiTest { testCase(this) { block() } }

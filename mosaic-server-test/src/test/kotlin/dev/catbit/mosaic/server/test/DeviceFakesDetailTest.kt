@@ -11,6 +11,7 @@ import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 class DeviceFakesDetailTest {
 
@@ -47,47 +48,63 @@ class DeviceFakesDetailTest {
         timeline.entries.filterIsInstance<TimelineEntry.TriggerFired>().filter { it.eventId == eventId }.map { it.triggerName }
 
     @Test
-    fun `a camera without a configured image takes a small blank picture, saved without a quota`() = mosaicTest(server()) {
-        start()
+    fun `a camera without a configured image takes a small blank picture, saved without a quota`() = mosaicTestCase(server()) {
+        given {
+            start()
+            tile("photo").click()
+            waitForIdle()
+        }
 
-        tile("photo").click()
-        waitForIdle()
+        val picture = whenever { ImageIO.read(ByteArrayInputStream(assertNotNull(savedFile("photo.png")))) }
 
-        val picture = ImageIO.read(ByteArrayInputStream(assertNotNull(savedFile("photo.png"))))
-        assertEquals(4 to 4, picture.width to picture.height)
-        assertEquals(listOf("OnSuccess"), fired("save"))
+        then {
+            assertEquals(4 to 4, picture.width to picture.height)
+            assertEquals(listOf("OnSuccess"), fired("save"))
+        }
     }
 
     @Test
-    fun `saving over a file counts only the growth against the quota`() = mosaicTest(server()) {
-        start()
-        resources.camera(available = true, image = ByteArray(5_000) { 1 })
-        tile("photo").click()
-        waitForIdle()
-        resources.diskQuota(resources.diskUsedBytes + 1_000)
+    fun `saving over a file counts only the growth against the quota`() = mosaicTestCase(server()) {
+        given {
+            start()
+            resources.camera(available = true, image = ByteArray(5_000) { 1 })
+            tile("photo").click()
+            waitForIdle()
+            resources.diskQuota(resources.diskUsedBytes + 1_000)
+        }
 
-        tile("photo").click()
-        waitForIdle()
+        whenever {
+            tile("photo").click()
+            waitForIdle()
+        }
 
-        assertEquals(listOf("OnSuccess", "OnSuccess"), fired("save"))
+        then { assertEquals(listOf("OnSuccess", "OnSuccess"), fired("save")) }
     }
 
     @Test
-    fun `a saved file can be read back as a platform file, and a missing one is not found`() = mosaicTest(server()) {
-        start()
-        tile("photo").click()
-        waitForIdle()
+    fun `a saved file can be read back as a platform file, and a missing one is not found`() = mosaicTestCase(server()) {
+        given {
+            start()
+            tile("photo").click()
+            waitForIdle()
+        }
 
-        tile("read").click()
-        tile("read_missing").click()
-        waitForIdle()
+        whenever {
+            tile("read").click()
+            tile("read_missing").click()
+            waitForIdle()
+        }
 
-        assertEquals(listOf("OnSuccess"), fired("read"))
-        assertEquals(listOf("OnFailure"), fired("read_missing"))
+        then {
+            assertEquals(listOf("OnSuccess"), fired("read"))
+            assertEquals(listOf("OnFailure"), fired("read_missing"))
+        }
     }
 
     @Test
-    fun `a session that never starts closes without a database to close`() = mosaicTest(server()) {
-        assertEquals(null, currentScreen)
+    fun `a session that never starts closes without a database to close`() = mosaicTestCase(server()) {
+        val screen = whenever { currentScreen }
+
+        then { assertNull(screen) }
     }
 }

@@ -7,10 +7,10 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.PaddingSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class ContainerParametersSerializationTest {
@@ -68,55 +68,77 @@ class ContainerParametersSerializationTest {
         itemVerticalAlignment = itemVerticalAlignment, maxLines = maxLines, overflow = overflow
     )
 
-    private fun assertKeysAbsent(text: String, vararg keys: String) =
-        keys.forEach { assertFalse(text.contains("\"$it\""), "$it in $text") }
-
     @Test
-    fun untouchedTilesEncodeNoneOfTheNewKeys() {
-        assertKeysAbsent(json.encodeToString(LazyColumnTileSchema.serializer(), lazyColumn()), "contentPadding", "reverseLayout", "userScrollEnabled")
-        assertKeysAbsent(json.encodeToString(LazyRowTileSchema.serializer(), lazyRow()), "contentPadding", "reverseLayout", "userScrollEnabled")
-        assertKeysAbsent(json.encodeToString(PagerTileSchema.serializer(), pager()), "verticalAlignment", "userScrollEnabled", "reverseLayout")
-        assertKeysAbsent(json.encodeToString(FlowRowTileSchema.serializer(), flowRow()), "itemVerticalAlignment", "maxLines", "overflow")
-    }
+    fun untouchedTilesEncodeNoneOfTheNewKeys() = testCase {
+        val encoded = given {
+            listOf(
+                json.encodeToString(LazyColumnTileSchema.serializer(), lazyColumn()) to listOf("contentPadding", "reverseLayout", "userScrollEnabled"),
+                json.encodeToString(LazyRowTileSchema.serializer(), lazyRow()) to listOf("contentPadding", "reverseLayout", "userScrollEnabled"),
+                json.encodeToString(PagerTileSchema.serializer(), pager()) to listOf("verticalAlignment", "userScrollEnabled", "reverseLayout"),
+                json.encodeToString(FlowRowTileSchema.serializer(), flowRow()) to listOf("itemVerticalAlignment", "maxLines", "overflow")
+            )
+        }
 
-    @Test
-    fun everyTileRoundTripsWithItsNewFields() {
-        val lc = lazyColumn(padding, true, false)
-        val lr = lazyRow(padding, true, false)
-        val p = pager(AlignmentSchema.Vertical.Bottom, false, true)
-        val f = flowRow(AlignmentSchema.Vertical.Center, 2, FlowRowTileSchema.FlowOverflowSchema.Visible)
+        forEachCase(encoded) { (json, keys) ->
+            val present = whenever { keys.filter { "\"$it\"" in json } }
 
-        assertEquals(lc, json.decodeFromString(LazyColumnTileSchema.serializer(), json.encodeToString(LazyColumnTileSchema.serializer(), lc)))
-        assertEquals(lr, json.decodeFromString(LazyRowTileSchema.serializer(), json.encodeToString(LazyRowTileSchema.serializer(), lr)))
-        assertEquals(p, json.decodeFromString(PagerTileSchema.serializer(), json.encodeToString(PagerTileSchema.serializer(), p)))
-        assertEquals(f, json.decodeFromString(FlowRowTileSchema.serializer(), json.encodeToString(FlowRowTileSchema.serializer(), f)))
-    }
-
-    @Test
-    fun everyOverflowValueRoundTrips() {
-        FlowRowTileSchema.FlowOverflowSchema.entries.forEach { overflow ->
-            val tile = flowRow(overflow = overflow)
-
-            assertEquals(overflow, json.decodeFromString(FlowRowTileSchema.serializer(), json.encodeToString(FlowRowTileSchema.serializer(), tile)).overflow)
+            then { assertEquals(emptyList(), present, json) }
         }
     }
 
     @Test
-    fun payloadsWrittenBeforeTheFieldsStillDecode() {
-        val common = """"tiles":[],"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE""""
+    fun everyTileRoundTripsWithItsOptionalFields() = testCase {
+        val lc = given { lazyColumn(padding, true, false) }
+        val lr = given { lazyRow(padding, true, false) }
+        val p = given { pager(AlignmentSchema.Vertical.Bottom, false, true) }
 
-        val lc = json.decodeFromString(LazyColumnTileSchema.serializer(), """{"id":"a",$common,"arrangement":{"type":"Top"},"alignment":{"type":"start"}}""")
-        val p = json.decodeFromString(PagerTileSchema.serializer(), """{"id":"b",$common}""")
-        val f = json.decodeFromString(FlowRowTileSchema.serializer(), """{"id":"c",$common}""")
+        val f = given { flowRow(AlignmentSchema.Vertical.Center, 2, FlowRowTileSchema.FlowOverflowSchema.Visible) }
 
-        assertNull(lc.contentPadding)
-        assertNull(lc.reverseLayout)
-        assertNull(lc.userScrollEnabled)
-        assertNull(p.verticalAlignment)
-        assertNull(p.userScrollEnabled)
-        assertNull(p.reverseLayout)
-        assertNull(f.itemVerticalAlignment)
-        assertNull(f.maxLines)
-        assertNull(f.overflow)
+        val results = whenever {
+            listOf(
+                json.decodeFromString(LazyColumnTileSchema.serializer(), json.encodeToString(LazyColumnTileSchema.serializer(), lc)),
+                json.decodeFromString(LazyRowTileSchema.serializer(), json.encodeToString(LazyRowTileSchema.serializer(), lr)),
+                json.decodeFromString(PagerTileSchema.serializer(), json.encodeToString(PagerTileSchema.serializer(), p)),
+                json.decodeFromString(FlowRowTileSchema.serializer(), json.encodeToString(FlowRowTileSchema.serializer(), f))
+            )
+        }
+
+        then { assertEquals(listOf(lc, lr, p, f), results) }
+    }
+
+    @Test
+    fun everyOverflowValueRoundTrips() = testCase {
+        forEachCase(FlowRowTileSchema.FlowOverflowSchema.entries) { overflow ->
+            val tile = given { flowRow(overflow = overflow) }
+
+            val result = whenever { json.decodeFromString(FlowRowTileSchema.serializer(), json.encodeToString(FlowRowTileSchema.serializer(), tile)).overflow }
+
+            then { assertEquals(overflow, result, "$overflow") }
+        }
+    }
+
+    @Test
+    fun payloadsWithoutTheOptionalFieldsDecode() = testCase {
+        val common = given { """"tiles":[],"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE"""" }
+
+        val lc = given {
+            json.decodeFromString(LazyColumnTileSchema.serializer(), """{"id":"a",$common,"arrangement":{"type":"Top"},"alignment":{"type":"start"}}""")
+        }
+
+        val p = given { json.decodeFromString(PagerTileSchema.serializer(), """{"id":"b",$common}""") }
+
+        val f = whenever { json.decodeFromString(FlowRowTileSchema.serializer(), """{"id":"c",$common}""") }
+
+        then {
+            assertNull(lc.contentPadding)
+            assertNull(lc.reverseLayout)
+            assertNull(lc.userScrollEnabled)
+            assertNull(p.verticalAlignment)
+            assertNull(p.userScrollEnabled)
+            assertNull(p.reverseLayout)
+            assertNull(f.itemVerticalAlignment)
+            assertNull(f.maxLines)
+            assertNull(f.overflow)
+        }
     }
 }

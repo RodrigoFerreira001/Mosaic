@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.style
 
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
@@ -19,13 +20,15 @@ class BlurSerializationTest {
         json.decodeFromString(StyleSchema.serializer(), json.encodeToString(StyleSchema.serializer(), style))
 
     @Test
-    fun anUntouchedStyleEncodesNoBlur() {
-        assertFalse(json.encodeToString(StyleSchema.serializer(), base).contains("\"blur\""))
+    fun anUntouchedStyleEncodesNoBlur() = testCase {
+        val result = whenever { json.encodeToString(StyleSchema.serializer(), base).contains("\"blur\"") }
+
+        then { assertFalse(result) }
     }
 
     @Test
-    fun everyRadiusVariantRoundTrips() {
-        listOf(
+    fun everyRadiusVariantRoundTrips() = testCase {
+        forEachCase(listOf(
             BlurRadiusSchema.Uniform(8),
             BlurRadiusSchema.Uniform(12, 2),
             BlurRadiusSchema.VerticalGradient(stops),
@@ -34,53 +37,76 @@ class BlurSerializationTest {
             BlurRadiusSchema.LinearGradient(stops),
             BlurRadiusSchema.RadialGradient(stops, OffsetSchema(40, 40), 60),
             BlurRadiusSchema.RadialGradient(stops)
-        ).forEach { radius ->
-            val style = base.copy(blur = BlurSchema(radius))
+        )) { radius ->
+            val style = given { base.copy(blur = BlurSchema(radius)) }
 
-            assertEquals(style, roundTrip(style), radius.toString())
+            val result = whenever { roundTrip(style) }
+
+            then { assertEquals(style, result, radius.toString()) }
         }
     }
 
     @Test
-    fun everyEdgeTreatmentRoundTrips() {
-        listOf(
+    fun everyEdgeTreatmentRoundTrips() = testCase {
+        forEachCase(listOf(
             null,
             BlurEdgeTreatmentSchema.Rectangle,
             BlurEdgeTreatmentSchema.Unbounded,
             BlurEdgeTreatmentSchema.Shape(ShapeSchema.Circle)
-        ).forEach { edge ->
-            val style = base.copy(blur = BlurSchema(BlurRadiusSchema.Uniform(4), edge))
+        )) { edge ->
+            val style = given { base.copy(blur = BlurSchema(BlurRadiusSchema.Uniform(4), edge)) }
 
-            assertEquals(style, roundTrip(style), edge.toString())
+            val result = whenever { roundTrip(style) }
+
+            then { assertEquals(style, result, edge.toString()) }
         }
     }
 
     @Test
-    fun theVariantsCarryTheirWireNames() {
-        val encoded = json.encodeToString(
-            StyleSchema.serializer(),
-            base.copy(blur = BlurSchema(BlurRadiusSchema.VerticalGradient(stops), BlurEdgeTreatmentSchema.Unbounded))
-        )
+    fun theVariantsCarryTheirWireNames() = testCase {
+        val encoded = whenever {
+            json.encodeToString(
+                StyleSchema.serializer(),
+                base.copy(blur = BlurSchema(BlurRadiusSchema.VerticalGradient(stops), BlurEdgeTreatmentSchema.Unbounded))
+            )
+        }
 
-        assertTrue(encoded.contains("\"vertical_gradient\""), encoded)
-        assertTrue(encoded.contains("\"unbounded\""), encoded)
+        then {
+            assertTrue(encoded.contains("\"vertical_gradient\""), encoded)
+            assertTrue(encoded.contains("\"unbounded\""), encoded)
+        }
     }
 
     @Test
-    fun theSmallFieldsKeepTheirDefaults() {
-        assertNull(BlurSchema(BlurRadiusSchema.Uniform(1)).edgeTreatment)
-        assertNull(BlurRadiusSchema.Uniform(1).radiusY)
-        assertNull(BlurRadiusSchema.LinearGradient(stops).end)
-        assertEquals(OffsetSchema.Zero, BlurRadiusSchema.LinearGradient(stops).start)
-        assertNull(BlurRadiusSchema.RadialGradient(stops).center)
-        assertNull(BlurRadiusSchema.RadialGradient(stops).fallOffRadius)
+    fun theSmallFieldsKeepTheirDefaults() = testCase {
+        val defaults = whenever {
+            mapOf(
+                "edgeTreatment" to BlurSchema(BlurRadiusSchema.Uniform(1)).edgeTreatment,
+                "radiusY" to BlurRadiusSchema.Uniform(1).radiusY,
+                "start of a line" to BlurRadiusSchema.LinearGradient(stops).start,
+                "end of a line" to BlurRadiusSchema.LinearGradient(stops).end,
+                "center" to BlurRadiusSchema.RadialGradient(stops).center,
+                "fallOffRadius" to BlurRadiusSchema.RadialGradient(stops).fallOffRadius
+            )
+        }
+
+        then {
+            assertEquals(
+                mapOf(
+                    "edgeTreatment" to null, "radiusY" to null, "start of a line" to OffsetSchema.Zero,
+                    "end of a line" to null, "center" to null, "fallOffRadius" to null
+                ),
+                defaults
+            )
+        }
     }
 
     @Test
-    fun aStyleWrittenBeforeBlurDecodesWithNone() {
-        val written = json.parseToJsonElement(json.encodeToString(StyleSchema.serializer(), base)).jsonObject
-        val old = json.decodeFromJsonElement(StyleSchema.serializer(), JsonObject(written.filterKeys { it != "blur" }))
+    fun aStyleWrittenBeforeBlurDecodesWithNone() = testCase {
+        val written = given { json.parseToJsonElement(json.encodeToString(StyleSchema.serializer(), base)).jsonObject }
 
-        assertNull(old.blur)
+        val old = whenever { json.decodeFromJsonElement(StyleSchema.serializer(), JsonObject(written.filterKeys { it != "blur" })) }
+
+        then { assertNull(old.blur) }
     }
 }

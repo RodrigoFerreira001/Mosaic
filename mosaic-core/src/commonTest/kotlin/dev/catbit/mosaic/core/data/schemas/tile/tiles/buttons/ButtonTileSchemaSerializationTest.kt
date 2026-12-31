@@ -12,10 +12,13 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.failureOf
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import kotlin.test.assertIs
+import kotlinx.serialization.SerializationException
 
 class ButtonTileSchemaSerializationTest {
 
@@ -55,50 +58,62 @@ class ButtonTileSchemaSerializationTest {
         contentPadding = contentPadding
     )
 
-
     @Test
-    fun untouchedButtonEncodesNoneOfTheNewKeys() {
-        val json = encode(button())
+    fun untouchedButtonEncodesNoneOfTheNewKeys() = testCase {
+        val json = given { encode(button()) }
 
-        listOf("colors", "elevation", "border", "contentPadding").forEach { key ->
-            assertFalse(json.contains("\"$key\""), "$key in $json")
+        forEachCase(listOf("colors", "elevation", "border", "contentPadding")) { key ->
+            val result = whenever { json.contains("\"$key\"") }
+
+            then { assertFalse(result, "$key in $json") }
         }
-        assertFalse(json.contains("\"shape\""), json)
+
+        then { assertFalse(json.contains("\"shape\""), json) }
     }
 
     @Test
-    fun buttonWithEveryNewFieldRoundTrips() {
-        val tile = button(
-            shape = ShapeSchema.Theme(ShapeSchema.Theme.Shape.MEDIUM),
-            colors = ButtonColorsSchema(containerColor = ColorSchema.Hex("#FF0000")),
-            elevation = ButtonElevationSchema(pressedElevation = ElevationSchema.Dp(4)),
-            border = BorderStrokeSchema(ColorSchema.Theme(ColorSchema.Theme.Color.OUTLINE), 2),
-            contentPadding = PaddingSchema(top = 4, end = 16, bottom = 4, start = 16)
-        )
+    fun buttonWithEveryNewFieldRoundTrips() = testCase {
+        val tile = given {
+            button(
+                shape = ShapeSchema.Theme(ShapeSchema.Theme.Shape.MEDIUM),
+                colors = ButtonColorsSchema(containerColor = ColorSchema.Hex("#FF0000")),
+                elevation = ButtonElevationSchema(pressedElevation = ElevationSchema.Dp(4)),
+                border = BorderStrokeSchema(ColorSchema.Theme(ColorSchema.Theme.Color.OUTLINE), 2),
+                contentPadding = PaddingSchema(top = 4, end = 16, bottom = 4, start = 16)
+            )
+        }
 
-        assertEquals(tile, decode(encode(tile)))
+        val result = whenever { decode(encode(tile)) }
+
+        then { assertEquals(tile, result) }
     }
 
     @Test
-    fun buttonWithAnyShapeRoundTrips() {
-        listOf(
+    fun buttonWithAnyShapeRoundTrips() = testCase {
+        forEachCase(listOf(
             ShapeSchema.Circle,
             ShapeSchema.Rectangle,
             ShapeSchema.CutCornerRectangle(RadiusSchema(4, 4, 4, 4))
-        ).forEach { shape ->
-            val tile = button(shape = shape)
+        )) { shape ->
+            val tile = given { button(shape = shape) }
 
-            assertEquals(tile, decode(encode(tile)), shape.toString())
+            val result = whenever { decode(encode(tile)) }
+
+            then { assertEquals(tile, result, shape.toString()) }
         }
     }
 
     @Test
-    fun theFormerEnumShapeFailsToDecode() {
-        val former = encode(button()).replace(
-            "\"visibility\"",
-            "\"shape\":\"ROUNDED\",\"visibility\""
-        )
+    fun aShapeGivenAsAnEnumFailsToDecode() = testCase {
+        val former = given {
+            encode(button()).replace(
+                "\"visibility\"",
+                "\"shape\":\"ROUNDED\",\"visibility\""
+            )
+        }
 
-        assertTrue(runCatching { decode(former) }.isFailure)
+        val failure = whenever { failureOf { decode(former) } }
+
+        then { assertIs<SerializationException>(failure) }
     }
 }

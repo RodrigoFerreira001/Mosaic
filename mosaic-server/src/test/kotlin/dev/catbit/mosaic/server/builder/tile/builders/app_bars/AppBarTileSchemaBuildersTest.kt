@@ -17,6 +17,7 @@ import dev.catbit.mosaic.server.builder.style.paddingValues
 import dev.catbit.mosaic.server.builder.style.topAppBarColors
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -27,66 +28,90 @@ class AppBarTileSchemaBuildersTest {
         TileSchemaBuilderScope().apply(block).build().single() as T
 
     @Test
-    fun untouchedBarsHaveNoneOfTheNewFields() {
-        val t = build<TopAppBarTileSchema> { TopAppBar { SimpleText(text = "t") } }
-        val b = build<BottomAppBarTileSchema> { BottomAppBar { } }
+    fun anUntouchedTopAppBarHasNoOptionalFields() = testCase {
+        val t = whenever { build<TopAppBarTileSchema> { TopAppBar { SimpleText(text = "t") } } }
 
-        listOf(t.colors, t.containerInsets, t.expandedHeight, t.collapsedHeight, t.contentPadding, t.subtitle, t.titleHorizontalAlignment, t.scrollBehavior)
-            .forEach { assertNull(it) }
-        listOf(b.containerColor, b.contentColor, b.tonalElevation, b.contentPadding, b.containerInsets).forEach { assertNull(it) }
+        then {
+            listOf(t.colors, t.containerInsets, t.expandedHeight, t.collapsedHeight, t.contentPadding, t.subtitle, t.titleHorizontalAlignment,
+                t.scrollBehavior).forEach { assertNull(it) }
+        }
     }
 
     @Test
-    fun everyTopBarParameterReachesTheSchema() {
-        val colors = topAppBarColors(containerColor = color(themeColorPrimary()))
-        val padding = paddingValues(horizontal = 8, vertical = 2)
+    fun anUntouchedBottomAppBarHasNoOptionalFields() = testCase {
+        val b = whenever { build<BottomAppBarTileSchema> { BottomAppBar { } } }
 
-        val t = build<TopAppBarTileSchema> {
-            TopAppBar(
-                colors = colors,
-                containerInsets = containerInsetsStatusBar(),
-                expandedHeight = 80,
-                collapsedHeight = 56,
-                contentPadding = padding,
-                subtitle = { SimpleText(id = "sub", text = "s") },
-                titleHorizontalAlignment = alignHorizontallyToCenter(),
-                scrollBehavior = exitUntilCollapsedScrollBehavior()
-            ) { SimpleText(text = "t") }
+        then { listOf(b.containerColor, b.contentColor, b.tonalElevation, b.contentPadding, b.containerInsets).forEach { assertNull(it) } }
+    }
+
+    @Test
+    fun everyTopBarParameterReachesTheSchema() = testCase {
+        val colors = given { topAppBarColors(containerColor = color(themeColorPrimary())) }
+        val padding = given { paddingValues(horizontal = 8, vertical = 2) }
+
+        val t = whenever {
+            build<TopAppBarTileSchema> {
+                TopAppBar(
+                    colors = colors,
+                    containerInsets = containerInsetsStatusBar(),
+                    expandedHeight = 80,
+                    collapsedHeight = 56,
+                    contentPadding = padding,
+                    subtitle = { SimpleText(id = "sub", text = "s") },
+                    titleHorizontalAlignment = alignHorizontallyToCenter(),
+                    scrollBehavior = exitUntilCollapsedScrollBehavior()
+                ) { SimpleText(text = "t") }
+            }
         }
 
-        assertEquals(colors, t.colors)
-        assertEquals(WindowInsetsSchema.StatusBar, t.containerInsets)
-        assertEquals(80, t.expandedHeight)
-        assertEquals(56, t.collapsedHeight)
-        assertEquals(padding, t.contentPadding)
-        assertEquals("sub", t.subtitle?.id)
-        assertEquals(AlignmentSchema.Horizontal.Center, t.titleHorizontalAlignment)
-        assertEquals(TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED, t.scrollBehavior)
+        then {
+            assertEquals(colors, t.colors)
+            assertEquals(WindowInsetsSchema.StatusBar, t.containerInsets)
+            assertEquals(80, t.expandedHeight)
+            assertEquals(56, t.collapsedHeight)
+            assertEquals(padding, t.contentPadding)
+            assertEquals("sub", t.subtitle?.id)
+            assertEquals(AlignmentSchema.Horizontal.Center, t.titleHorizontalAlignment)
+            assertEquals(TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED, t.scrollBehavior)
+        }
     }
 
     @Test
-    fun theScrollBehaviorHelpersMapToTheirValues() {
-        assertEquals(TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.PINNED, pinnedScrollBehavior())
-        assertEquals(TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.ENTER_ALWAYS, enterAlwaysScrollBehavior())
-        assertEquals(TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED, exitUntilCollapsedScrollBehavior())
+    fun theScrollBehaviorHelpersMapToTheirValues() = testCase {
+        val results = whenever { listOf(pinnedScrollBehavior(), enterAlwaysScrollBehavior(), exitUntilCollapsedScrollBehavior()) }
+
+        then {
+            assertEquals(
+                listOf(
+                    TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.PINNED,
+                    TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.ENTER_ALWAYS,
+                    TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED
+                ),
+                results
+            )
+        }
     }
 
     @Test
-    fun everyBottomBarParameterReachesTheSchema() {
-        val b = build<BottomAppBarTileSchema> {
-            BottomAppBar(
-                containerColor = color(themeColorPrimary()),
-                contentColor = ColorSchema.Hex("#FFFFFF"),
-                tonalElevation = elevation(6),
-                contentPadding = paddingValues(all = 4),
-                containerInsets = containerInsetsNavigationBar()
-            ) { }
+    fun everyBottomBarParameterReachesTheSchema() = testCase {
+        val b = whenever {
+            build<BottomAppBarTileSchema> {
+                BottomAppBar(
+                    containerColor = color(themeColorPrimary()),
+                    contentColor = ColorSchema.Hex("#FFFFFF"),
+                    tonalElevation = elevation(6),
+                    contentPadding = paddingValues(all = 4),
+                    containerInsets = containerInsetsNavigationBar()
+                ) { }
+            }
         }
 
-        assertEquals(color(themeColorPrimary()), b.containerColor)
-        assertEquals(ColorSchema.Hex("#FFFFFF"), b.contentColor)
-        assertEquals(ElevationSchema.Dp(6), b.tonalElevation)
-        assertEquals(PaddingSchema(4, 4, 4, 4), b.contentPadding)
-        assertEquals(WindowInsetsSchema.NavigationBar, b.containerInsets)
+        then {
+            assertEquals(color(themeColorPrimary()), b.containerColor)
+            assertEquals(ColorSchema.Hex("#FFFFFF"), b.contentColor)
+            assertEquals(ElevationSchema.Dp(6), b.tonalElevation)
+            assertEquals(PaddingSchema(4, 4, 4, 4), b.contentPadding)
+            assertEquals(WindowInsetsSchema.NavigationBar, b.containerInsets)
+        }
     }
 }

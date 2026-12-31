@@ -54,74 +54,107 @@ class RequestLogTest {
     }
 
     @Test
-    fun `the app's requests are recorded in the order they were sent`() = mosaicTest(server()) {
-        start()
-        tile("open").click()
-        waitForIdle()
-        assertEquals(listOf("/version", "/initialGraph", "/screens/home", "/screens/detail"), requests.all.map { it.path })
-        assertEquals((0..3).toList(), requests.all.map { it.index })
-    }
+    fun `the app's requests are recorded in the order they were sent`() = mosaicTestCase(server()) {
+        given { start() }
 
-    @Test
-    fun `a navigation request carries the navigation data as query and the standard headers`() = mosaicTest(server()) {
-        start()
-        tile("open").click()
-        waitForIdle()
-        val request = requests.assertRequested("/screens/detail", times = 1)
-        assertEquals("GET", request.method)
-        assertEquals("42", request.queryParameter("productId"))
-        assertEquals("reviews", request.queryParameter("tab"))
-        request.assertMosaicHeaders()
-        request.assertHeader("x-mosaic-platform-name", "Android")
-        assertEquals(200, request.status)
-        assertTrue(request.matched)
-        assertEquals("detail", currentScreen)
-    }
-
-    @Test
-    fun `a request the app sends to its own API is recorded with its body and query`() = mosaicTest(server()) {
-        start()
-        tile("save").click()
-        waitForIdle()
-        val request = requests.assertRequested("/api/save")
-        assertEquals("POST", request.method)
-        assertEquals("home", request.queryParameter("source"))
-        assertEquals("""{"name":"Ada"}""", request.bodyText)
-        assertTrue(request.matched)
-    }
-
-    @Test
-    fun `a screen the server does not define is answered with an error and marked unmatched`() = mosaicTest(server()) {
-        start()
-        tile("broken").click()
-        waitForIdle()
-        val request = requests.assertRequested("/screens/missing")
-        assertEquals(404, request.status)
-        assertFalse(request.matched)
-        assertEquals(listOf(request), requests.unmatched)
-    }
-
-    @Test
-    fun `assertRequested fails listing the requests that were made`() = mosaicTest(server()) {
-        start()
-        val error = assertFailsWith<AssertionError> { requests.assertRequested("/screens/nowhere") }
-        assertTrue("/screens/nowhere" in error.message!!, error.message)
-        assertTrue("/screens/home" in error.message!!, error.message)
-    }
-
-    @Test
-    fun `assertHeader fails naming the header and both values`() = mosaicTest(server()) {
-        start()
-        val error = assertFailsWith<AssertionError> {
-            requests.assertRequested("/screens/home").assertHeader("x-mosaic-locale", "pt-BR")
+        whenever {
+            tile("open").click()
+            waitForIdle()
         }
-        assertTrue("x-mosaic-locale" in error.message!! && "pt-BR" in error.message!! && "en-US" in error.message!!, error.message)
+
+        then {
+            assertEquals(listOf("/version", "/initialGraph", "/screens/home", "/screens/detail"), requests.all.map { it.path })
+            assertEquals((0..3).toList(), requests.all.map { it.index })
+        }
     }
 
     @Test
-    fun `assertNotRequested fails when the path was requested`() = mosaicTest(server()) {
-        start()
-        assertFailsWith<AssertionError> { requests.assertNotRequested("/screens/home") }
-        requests.assertNotRequested("/screens/detail")
+    fun `a navigation request carries the navigation data as query and the standard headers`() = mosaicTestCase(server()) {
+        given {
+            start()
+            tile("open").click()
+            waitForIdle()
+        }
+
+        val request = whenever { requests.assertRequested("/screens/detail", times = 1) }
+
+        then {
+            assertEquals("GET", request.method)
+            assertEquals("42", request.queryParameter("productId"))
+            assertEquals("reviews", request.queryParameter("tab"))
+            request.assertMosaicHeaders()
+            request.assertHeader("x-mosaic-platform-name", "Android")
+            assertEquals(200, request.status)
+            assertTrue(request.matched)
+            assertEquals("detail", currentScreen)
+        }
+    }
+
+    @Test
+    fun `a request the app sends to its own API is recorded with its body and query`() = mosaicTestCase(server()) {
+        given {
+            start()
+            tile("save").click()
+            waitForIdle()
+        }
+
+        val request = whenever { requests.assertRequested("/api/save") }
+
+        then {
+            assertEquals("POST", request.method)
+            assertEquals("home", request.queryParameter("source"))
+            assertEquals("""{"name":"Ada"}""", request.bodyText)
+            assertTrue(request.matched)
+        }
+    }
+
+    @Test
+    fun `a screen the server does not define is answered with an error and marked unmatched`() = mosaicTestCase(server()) {
+        given {
+            start()
+            tile("broken").click()
+            waitForIdle()
+        }
+
+        val request = whenever { requests.assertRequested("/screens/missing") }
+
+        then {
+            assertEquals(404, request.status)
+            assertFalse(request.matched)
+            assertEquals(listOf(request), requests.unmatched)
+        }
+    }
+
+    @Test
+    fun `assertRequested fails listing the requests that were made`() = mosaicTestCase(server()) {
+        whenever { start() }
+
+        then {
+            val error = assertFailsWith<AssertionError> { requests.assertRequested("/screens/nowhere") }
+            assertTrue("/screens/nowhere" in error.message!!, error.message)
+            assertTrue("/screens/home" in error.message!!, error.message)
+        }
+    }
+
+    @Test
+    fun `assertHeader fails naming the header and both values`() = mosaicTestCase(server()) {
+        whenever { start() }
+
+        then {
+            val error = assertFailsWith<AssertionError> {
+                requests.assertRequested("/screens/home").assertHeader("x-mosaic-locale", "pt-BR")
+            }
+            assertTrue("x-mosaic-locale" in error.message!! && "pt-BR" in error.message!! && "en-US" in error.message!!, error.message)
+        }
+    }
+
+    @Test
+    fun `assertNotRequested fails when the path was requested`() = mosaicTestCase(server()) {
+        whenever { start() }
+
+        then {
+            assertFailsWith<AssertionError> { requests.assertNotRequested("/screens/home") }
+            requests.assertNotRequested("/screens/detail")
+        }
     }
 }

@@ -16,7 +16,6 @@ import dev.catbit.mosaic.server.builder.tile.builders.grouping.pageFixed
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.uncontained
 import dev.catbit.mosaic.server.builder.tile.builders.inputs.datePickerYearRange
 import dev.catbit.mosaic.server.builder.tile.builders.inputs.dateRangePickerYearRange
-import dev.catbit.mosaic.server.builder.tile.builders.inputs.keyboardCapitalizationWords
 import dev.catbit.mosaic.server.builder.tile.builders.inputs.keyboardImeActionDone
 import dev.catbit.mosaic.server.builder.tile.builders.inputs.keyboardTypeEmail
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
@@ -85,10 +84,10 @@ import dev.catbit.mosaic.server.builder.tile.builders.text.RichText
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 import dev.catbit.mosaic.server.builder.tile.builders.text.textLinkStyles
 import dev.catbit.mosaic.server.builder.style.listItemShapes
+import dev.catbit.mosaic.test.failureOf
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
-import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 
@@ -99,189 +98,316 @@ class TileHelpersAndEdgeCasesTest {
     private val icon = TileSchemaBuilderScope().apply { SimpleText(id = "icon", text = "*") }.build().single()
 
     @Test
-    fun everyBreakpointHelperNamesItsBreakpointAndDirection() {
-        assertEquals(
+    fun everyBreakpointHelperNamesItsBreakpointAndDirection() = testCase {
+        val results = whenever {
             listOf(
-                WidthVisibility.VisibleFrom(WidthBreakpoint.Compact), WidthVisibility.VisibleFrom(WidthBreakpoint.Medium),
-                WidthVisibility.VisibleFrom(WidthBreakpoint.Expanded), WidthVisibility.VisibleFrom(WidthBreakpoint.Large),
-                WidthVisibility.VisibleFrom(WidthBreakpoint.ExtraLarge),
-                WidthVisibility.VisibleUntil(WidthBreakpoint.Compact), WidthVisibility.VisibleUntil(WidthBreakpoint.Medium),
-                WidthVisibility.VisibleUntil(WidthBreakpoint.Expanded), WidthVisibility.VisibleUntil(WidthBreakpoint.Large),
-                WidthVisibility.VisibleUntil(WidthBreakpoint.ExtraLarge)
-            ),
-            listOf(
-                widthVisibleFromCompact(), widthVisibleFromMedium(), widthVisibleFromExpanded(), widthVisibleFromLarge(),
-                widthVisibleFromExtraLarge(), widthVisibleUntilCompact(), widthVisibleUntilMedium(), widthVisibleUntilExpanded(),
-                widthVisibleUntilLarge(), widthVisibleUntilExtraLarge()
+                listOf(
+                        widthVisibleFromCompact(), widthVisibleFromMedium(), widthVisibleFromExpanded(), widthVisibleFromLarge(),
+                        widthVisibleFromExtraLarge(), widthVisibleUntilCompact(), widthVisibleUntilMedium(), widthVisibleUntilExpanded(),
+                        widthVisibleUntilLarge(), widthVisibleUntilExtraLarge()
+                    ),
+                listOf(
+                        heightVisibleFromCompact(), heightVisibleFromMedium(), heightVisibleFromExpanded(),
+                        heightVisibleUntilCompact(), heightVisibleUntilMedium(), heightVisibleUntilExpanded()
+                    )
             )
-        )
-        assertEquals(
-            listOf(
-                HeightVisibility.VisibleFrom(HeightBreakpoint.Compact), HeightVisibility.VisibleFrom(HeightBreakpoint.Medium),
-                HeightVisibility.VisibleFrom(HeightBreakpoint.Expanded), HeightVisibility.VisibleUntil(HeightBreakpoint.Compact),
-                HeightVisibility.VisibleUntil(HeightBreakpoint.Medium), HeightVisibility.VisibleUntil(HeightBreakpoint.Expanded)
-            ),
-            listOf(
-                heightVisibleFromCompact(), heightVisibleFromMedium(), heightVisibleFromExpanded(),
-                heightVisibleUntilCompact(), heightVisibleUntilMedium(), heightVisibleUntilExpanded()
-            )
-        )
-    }
-
-    @Test
-    fun theGridTrackHelpersCarryTheirValue() {
-        assertEquals(
-            listOf(GridTrackSchema.Fraction(0.25f), GridTrackSchema.Flexible(2f), GridTrackSchema.Fraction(0.75f), GridTrackSchema.Flexible(3f)),
-            listOf(gridRowFraction(0.25f), gridRowFlexible(2f), gridColumnFraction(0.75f), gridColumnFlexible(3f))
-        )
-    }
-
-    @Test
-    fun theImageModelHelpersCarryTheirSource() {
-        val bytes = byteArrayOf(1, 2, 3)
-        assertEquals(AsyncImageTileSchema.Model.Url("https://example.com/a.png"), urlImageModel("https://example.com/a.png"))
-        assertEquals(AsyncImageTileSchema.Model.Base64("AQID"), base64ImageModel("AQID"))
-        assertContentEquals(bytes, assertIs<AsyncImageTileSchema.Model.ArrayOfBytes>(arrayOfBytesImageModel(bytes)).byteArray)
-        assertEquals(AsyncImageTileSchema.Model.ArrayOfBytes(byteArrayOf(1, 2, 3)), arrayOfBytesImageModel(bytes))
-    }
-
-    @Test
-    fun keyboardOptionsLeavesEverythingUnspecifiedByDefault() {
-        assertEquals(
-            KeyboardOptions(
-                autoCorrectEnabled = null,
-                showKeyboardOnFocus = null,
-                capitalization = KeyboardOptions.KeyboardCapitalization.Unspecified,
-                keyboardType = KeyboardOptions.KeyboardType.Unspecified,
-                imeAction = KeyboardOptions.ImeAction.Unspecified
-            ),
-            keyboardOptions()
-        )
-        assertEquals(
-            listOf(
-                KeyboardOptions.KeyboardCapitalization.Unspecified, KeyboardOptions.KeyboardCapitalization.None,
-                KeyboardOptions.KeyboardCapitalization.Characters, KeyboardOptions.KeyboardCapitalization.Words,
-                KeyboardOptions.KeyboardCapitalization.Sentences, KeyboardOptions.KeyboardType.Unspecified,
-                KeyboardOptions.ImeAction.Unspecified, TextFieldTileSchema.VisualTransformation.Custom("###-###")
-            ),
-            listOf(
-                keyboardCapitalizationUnspecified(), keyboardCapitalizationNone(), keyboardCapitalizationCharacters(),
-                keyboardCapitalizationWords(), keyboardCapitalizationSentences(), keyboardTypeUnspecified(),
-                keyboardImeActionUnspecified(), keyboardVisualTransformationCustom("###-###")
-            )
-        )
-    }
-
-    @Test
-    fun theTabIndicatorAndDividerLeaveEachPartToTheDefaultTabRow() {
-        assertEquals(TabIndicatorSchema(color = null, width = null, height = null, shape = null), tabIndicator())
-        assertEquals(TabDividerSchema(visible = null, color = null, thickness = null), tabDivider())
-        assertEquals(
-            TabIndicatorSchema(color = ColorSchema.Hex("#112233"), width = 40, height = 3, shape = ShapeSchema.Circle),
-            tabIndicator(color = ColorSchema.Hex("#112233"), width = 40, height = 3, shape = ShapeSchema.Circle)
-        )
-    }
-
-    @Test
-    fun aUrlLinkAppendsItsTextAndCoversItWithTheLink() {
-        val text = assertIs<RichTextTileSchema>(single { RichText { urlLink("Mosaic", "https://example.com") } })
-        assertEquals("Mosaic", text.text)
-        assertEquals<List<RichTextTileSchema.TextSpan>?>(listOf(RichTextTileSchema.TextSpan.Url(0, 6, "https://example.com", null)), text.spans)
-        assertEquals(TextLinkStylesSchema(style = null, focusedStyle = null, hoveredStyle = null, pressedStyle = null), textLinkStyles())
-    }
-
-    @Test
-    fun aTopAppBarWithoutATitleIsRefused() {
-        val error = assertFailsWith<IllegalArgumentException> { single { TopAppBar(title = {}) } }
-        assertEquals("TopAppBar requires at least one title", error.message)
-        assertEquals(icon, assertIs<TopAppBarTileSchema>(single { TopAppBar(title = { SimpleText(id = "icon", text = "*") }) }).title)
-    }
-
-    @Test
-    fun aSegmentedListItemWithoutAHeadlineIsRefused() {
-        val error = assertFailsWith<IllegalArgumentException> { single { SegmentedListItem(shapes = listItemShapes(), headline = {}) } }
-        assertEquals("SegmentedListItem requires a headline", error.message)
-    }
-
-    @Test
-    fun aDropdownListWhoseSelectionIsNotAnOptionIsRefused() {
-        val error = assertFailsWith<IllegalArgumentException> {
-            single { DropdownList(options = listOf(selectOption(id = "a", label = "A")), selectedOptionId = "b") }
         }
-        assertEquals("The list of SelectOption must contain an option with id equals to b", error.message)
+
+        then {
+            assertEquals(
+                listOf(
+                    listOf(
+                            WidthVisibility.VisibleFrom(WidthBreakpoint.Compact), WidthVisibility.VisibleFrom(WidthBreakpoint.Medium),
+                            WidthVisibility.VisibleFrom(WidthBreakpoint.Expanded), WidthVisibility.VisibleFrom(WidthBreakpoint.Large),
+                            WidthVisibility.VisibleFrom(WidthBreakpoint.ExtraLarge),
+                            WidthVisibility.VisibleUntil(WidthBreakpoint.Compact), WidthVisibility.VisibleUntil(WidthBreakpoint.Medium),
+                            WidthVisibility.VisibleUntil(WidthBreakpoint.Expanded), WidthVisibility.VisibleUntil(WidthBreakpoint.Large),
+                            WidthVisibility.VisibleUntil(WidthBreakpoint.ExtraLarge)
+                        ),
+                    listOf(
+                            HeightVisibility.VisibleFrom(HeightBreakpoint.Compact), HeightVisibility.VisibleFrom(HeightBreakpoint.Medium),
+                            HeightVisibility.VisibleFrom(HeightBreakpoint.Expanded), HeightVisibility.VisibleUntil(HeightBreakpoint.Compact),
+                            HeightVisibility.VisibleUntil(HeightBreakpoint.Medium), HeightVisibility.VisibleUntil(HeightBreakpoint.Expanded)
+                        )
+                ),
+                results
+            )
+        }
     }
 
     @Test
-    fun anIconSlotDeclaredEmptyHasNoIcon() {
-        val search = assertIs<SearchBarTileSchema>(single { SearchBar(leadingIcon = {}, trailingIcon = {}) })
-        val docked = assertIs<DockedSearchBarTileSchema>(single { DockedSearchBar(leadingIcon = {}, trailingIcon = {}) })
-        val fullScreen = assertIs<ExpandedFullScreenSearchBarTileSchema>(single { ExpandedFullScreenSearchBar(leadingIcon = {}, trailingIcon = {}) })
-        val drawerItem = assertIs<NavigationDrawerItemTileSchema>(single { NavigationDrawerItem(label = "Inbox", selected = false, badge = {}) })
-        assertNull(search.leadingIcon)
-        assertNull(search.trailingIcon)
-        assertNull(docked.leadingIcon)
-        assertNull(docked.trailingIcon)
-        assertNull(fullScreen.leadingIcon)
-        assertNull(fullScreen.trailingIcon)
-        assertNull(drawerItem.badge)
+    fun theGridTrackHelpersCarryTheirValue() = testCase {
+        val result = whenever { listOf(gridRowFraction(0.25f), gridRowFlexible(2f), gridColumnFraction(0.75f), gridColumnFlexible(3f)) }
+
+        then {
+            assertEquals(listOf(GridTrackSchema.Fraction(0.25f), GridTrackSchema.Flexible(2f), GridTrackSchema.Fraction(0.75f), GridTrackSchema.Flexible(3f)), result)
+        }
     }
 
     @Test
-    fun keyboardOptionsPutsEachOptionInItsOwnField() {
-        assertEquals(
-            KeyboardOptions(
-                autoCorrectEnabled = false,
-                showKeyboardOnFocus = true,
-                capitalization = KeyboardOptions.KeyboardCapitalization.Words,
-                keyboardType = KeyboardOptions.KeyboardType.Email,
-                imeAction = KeyboardOptions.ImeAction.Done
-            ),
+    fun theImageModelHelpersCarryTheirSource() = testCase {
+        val bytes = given { byteArrayOf(1, 2, 3) }
+
+        val models = whenever { listOf(urlImageModel("https://example.com/a.png"), base64ImageModel("AQID"), arrayOfBytesImageModel(bytes)) }
+
+        then {
+            assertEquals(
+                listOf(
+                    AsyncImageTileSchema.Model.Url("https://example.com/a.png"),
+                    AsyncImageTileSchema.Model.Base64("AQID"),
+                    AsyncImageTileSchema.Model.ArrayOfBytes(byteArrayOf(1, 2, 3))
+                ),
+                models
+            )
+        }
+    }
+
+    @Test
+    fun keyboardOptionsLeavesEverythingUnspecifiedByDefault() = testCase {
+        val results = whenever {
+            listOf(
+                keyboardOptions(),
+                listOf(
+                        keyboardCapitalizationUnspecified(), keyboardCapitalizationNone(), keyboardCapitalizationCharacters(),
+                        keyboardCapitalizationWords(), keyboardCapitalizationSentences(), keyboardTypeUnspecified(),
+                        keyboardImeActionUnspecified(), keyboardVisualTransformationCustom("###-###")
+                    )
+            )
+        }
+
+        then {
+            assertEquals(
+                listOf(
+                    KeyboardOptions(
+                            autoCorrectEnabled = null,
+                            showKeyboardOnFocus = null,
+                            capitalization = KeyboardOptions.KeyboardCapitalization.Unspecified,
+                            keyboardType = KeyboardOptions.KeyboardType.Unspecified,
+                            imeAction = KeyboardOptions.ImeAction.Unspecified
+                        ),
+                    listOf(
+                            KeyboardOptions.KeyboardCapitalization.Unspecified, KeyboardOptions.KeyboardCapitalization.None,
+                            KeyboardOptions.KeyboardCapitalization.Characters, KeyboardOptions.KeyboardCapitalization.Words,
+                            KeyboardOptions.KeyboardCapitalization.Sentences, KeyboardOptions.KeyboardType.Unspecified,
+                            KeyboardOptions.ImeAction.Unspecified, TextFieldTileSchema.VisualTransformation.Custom("###-###")
+                        )
+                ),
+                results
+            )
+        }
+    }
+
+    @Test
+    fun theTabIndicatorAndDividerLeaveEachPartToTheDefaultTabRow() = testCase {
+        val results = whenever {
+            listOf(
+                tabIndicator(),
+                tabDivider(),
+                tabIndicator(color = ColorSchema.Hex("#112233"), width = 40, height = 3, shape = ShapeSchema.Circle)
+            )
+        }
+
+        then {
+            assertEquals(
+                listOf(
+                    TabIndicatorSchema(color = null, width = null, height = null, shape = null),
+                    TabDividerSchema(visible = null, color = null, thickness = null),
+                    TabIndicatorSchema(color = ColorSchema.Hex("#112233"), width = 40, height = 3, shape = ShapeSchema.Circle)
+                ),
+                results
+            )
+        }
+    }
+
+    @Test
+    fun aUrlLinkAppendsItsTextAndCoversItWithTheLink() = testCase {
+        val tile = whenever { single { RichText { urlLink("Mosaic", "https://example.com") } } }
+
+        then {
+            val text = assertIs<RichTextTileSchema>(tile)
+            assertEquals("Mosaic", text.text)
+            assertEquals<List<RichTextTileSchema.TextSpan>?>(listOf(RichTextTileSchema.TextSpan.Url(0, 6, "https://example.com", null)), text.spans)
+        }
+    }
+
+    @Test
+    fun theStylesOfALinkAreAllOptional() = testCase {
+        val styles = whenever { textLinkStyles() }
+
+        then { assertEquals(TextLinkStylesSchema(style = null, focusedStyle = null, hoveredStyle = null, pressedStyle = null), styles) }
+    }
+
+    @Test
+    fun aTopAppBarWithoutATitleIsRefused() = testCase {
+        val failure = whenever { failureOf { single { TopAppBar(title = {}) } } }
+
+        then { assertEquals("TopAppBar requires at least one title", assertIs<IllegalArgumentException>(failure).message) }
+    }
+
+    @Test
+    fun aTopAppBarKeepsTheTileDeclaredAsItsTitle() = testCase {
+        val tile = whenever { single { TopAppBar(title = { SimpleText(id = "icon", text = "*") }) } }
+
+        then { assertEquals(icon, assertIs<TopAppBarTileSchema>(tile).title) }
+    }
+
+    @Test
+    fun aSegmentedListItemWithoutAHeadlineIsRefused() = testCase {
+        val failure = whenever { failureOf { single { SegmentedListItem(shapes = listItemShapes(), headline = {}) } } }
+
+        then { assertEquals("SegmentedListItem requires a headline", assertIs<IllegalArgumentException>(failure).message) }
+    }
+
+    @Test
+    fun aDropdownListWhoseSelectionIsNotAnOptionIsRefused() = testCase {
+        val failure = whenever {
+            failureOf { single { DropdownList(options = listOf(selectOption(id = "a", label = "A")), selectedOptionId = "b") } }
+        }
+
+        then { assertEquals("The list of SelectOption must contain an option with id equals to b", assertIs<IllegalArgumentException>(failure).message) }
+    }
+
+    @Test
+    fun aSearchBarWithEmptyIconSlotsHasNoIcons() = testCase {
+        val tile = whenever { single { SearchBar(leadingIcon = {}, trailingIcon = {}) } }
+
+        then {
+            assertIs<SearchBarTileSchema>(tile)
+            assertNull(tile.leadingIcon)
+            assertNull(tile.trailingIcon)
+        }
+    }
+
+    @Test
+    fun aDockedSearchBarWithEmptyIconSlotsHasNoIcons() = testCase {
+        val tile = whenever { single { DockedSearchBar(leadingIcon = {}, trailingIcon = {}) } }
+
+        then {
+            assertIs<DockedSearchBarTileSchema>(tile)
+            assertNull(tile.leadingIcon)
+            assertNull(tile.trailingIcon)
+        }
+    }
+
+    @Test
+    fun aFullScreenSearchBarWithEmptyIconSlotsHasNoIcons() = testCase {
+        val tile = whenever { single { ExpandedFullScreenSearchBar(leadingIcon = {}, trailingIcon = {}) } }
+
+        then {
+            assertIs<ExpandedFullScreenSearchBarTileSchema>(tile)
+            assertNull(tile.leadingIcon)
+            assertNull(tile.trailingIcon)
+        }
+    }
+
+    @Test
+    fun aDrawerItemWithAnEmptyBadgeSlotHasNoBadge() = testCase {
+        val tile = whenever { single { NavigationDrawerItem(label = "Inbox", selected = false, badge = {}) } }
+
+        then {
+            assertIs<NavigationDrawerItemTileSchema>(tile)
+            assertNull(tile.badge)
+        }
+    }
+
+    @Test
+    fun keyboardOptionsPutsEachOptionInItsOwnField() = testCase {
+        val result = whenever {
             keyboardOptions(
-                autoCorrectEnabled = false,
-                showKeyboardOnFocus = true,
-                capitalization = keyboardCapitalizationWords(),
-                keyboardType = keyboardTypeEmail(),
-                imeAction = keyboardImeActionDone()
+                    autoCorrectEnabled = false,
+                    showKeyboardOnFocus = true,
+                    capitalization = keyboardCapitalizationWords(),
+                    keyboardType = keyboardTypeEmail(),
+                    imeAction = keyboardImeActionDone()
+                )
+        }
+
+        then {
+            assertEquals(KeyboardOptions(
+                    autoCorrectEnabled = false,
+                    showKeyboardOnFocus = true,
+                    capitalization = KeyboardOptions.KeyboardCapitalization.Words,
+                    keyboardType = KeyboardOptions.KeyboardType.Email,
+                    imeAction = KeyboardOptions.ImeAction.Done
+                ), result)
+        }
+    }
+
+    @Test
+    fun theAnimationValueHelpersPutEachValueInItsOwnField() = testCase {
+        val results = whenever {
+            listOf(
+                animatedValues(
+                        alpha = 0.1f, rotationX = 2f, rotationY = 3f, rotationZ = 4f,
+                        scaleX = 5f, scaleY = 6f, translationX = 7f, translationY = 8f
+                    ),
+                animatedValues(),
+                animationKeyframe(0.4f, animatedValues(scaleX = 2f))
             )
-        )
-    }
+        }
 
-    @Test
-    fun theAnimationValueHelpersPutEachValueInItsOwnField() {
-        assertEquals(
-            AnimatedValuesSchema(
-                alpha = 0.1f, rotationX = 2f, rotationY = 3f, rotationZ = 4f,
-                scaleX = 5f, scaleY = 6f, translationX = 7f, translationY = 8f
-            ),
-            animatedValues(
-                alpha = 0.1f, rotationX = 2f, rotationY = 3f, rotationZ = 4f,
-                scaleX = 5f, scaleY = 6f, translationX = 7f, translationY = 8f
+        then {
+            assertEquals(
+                listOf(
+                    AnimatedValuesSchema(
+                            alpha = 0.1f, rotationX = 2f, rotationY = 3f, rotationZ = 4f,
+                            scaleX = 5f, scaleY = 6f, translationX = 7f, translationY = 8f
+                        ),
+                    AnimatedValuesSchema(alpha = null, rotationX = null, rotationY = null, rotationZ = null, scaleX = null, scaleY = null, translationX = null, translationY = null),
+                    AnimationKeyframeSchema(fraction = 0.4f, values = AnimatedValuesSchema(scaleX = 2f))
+                ),
+                results
             )
-        )
-        assertEquals(
-            AnimatedValuesSchema(alpha = null, rotationX = null, rotationY = null, rotationZ = null, scaleX = null, scaleY = null, translationX = null, translationY = null),
-            animatedValues()
-        )
-        assertEquals(AnimationKeyframeSchema(fraction = 0.4f, values = AnimatedValuesSchema(scaleX = 2f)), animationKeyframe(0.4f, animatedValues(scaleX = 2f)))
+        }
     }
 
     @Test
-    fun theLayoutValueHelpersCarryTheirSizes() {
-        assertEquals(CarouselTypeSchema.MultiBrowse(preferredItemWidth = 120, minSmallItemWidth = 40, maxSmallItemWidth = 60), multiBrowse(120, minSmallItemWidth = 40, maxSmallItemWidth = 60))
-        assertEquals(CarouselTypeSchema.MultiBrowse(preferredItemWidth = 120, minSmallItemWidth = null, maxSmallItemWidth = null), multiBrowse(120))
-        assertEquals(CarouselTypeSchema.Uncontained(itemWidth = 90), uncontained(90))
-        assertEquals(PageSizeSchema.Fixed(value = 70), pageFixed(70))
-        assertEquals(PageSizeSchema.Fill, pageFill())
+    fun theLayoutValueHelpersCarryTheirSizes() = testCase {
+        val results = whenever {
+            listOf(
+                multiBrowse(120, minSmallItemWidth = 40, maxSmallItemWidth = 60),
+                multiBrowse(120),
+                uncontained(90),
+                pageFixed(70),
+                pageFill()
+            )
+        }
+
+        then {
+            assertEquals(
+                listOf(
+                    CarouselTypeSchema.MultiBrowse(preferredItemWidth = 120, minSmallItemWidth = 40, maxSmallItemWidth = 60),
+                    CarouselTypeSchema.MultiBrowse(preferredItemWidth = 120, minSmallItemWidth = null, maxSmallItemWidth = null),
+                    CarouselTypeSchema.Uncontained(itemWidth = 90),
+                    PageSizeSchema.Fixed(value = 70),
+                    PageSizeSchema.Fill
+                ),
+                results
+            )
+        }
     }
 
     @Test
-    fun theInputValueHelpersCarryTheirValues() {
-        assertEquals(DatePickerTileSchema.YearRange(start = 1990, end = 2040), datePickerYearRange(1990, 2040))
-        assertEquals(DateRangePickerTileSchema.YearRange(start = 1980, end = 2050), dateRangePickerYearRange(1980, 2050))
-        assertEquals(
-            DropdownListTileSchema.SelectOption(id = "a", label = "A", leadingIcon = icon("left"), trailingIcon = icon("right")),
-            selectOption(id = "a", label = "A", leadingIcon = icon("left"), trailingIcon = icon("right"))
-        )
-        assertEquals(DropdownListTileSchema.SelectOption(id = "b", label = "B", leadingIcon = null, trailingIcon = null), selectOption(id = "b", label = "B"))
+    fun theInputValueHelpersCarryTheirValues() = testCase {
+        val results = whenever {
+            listOf(
+                datePickerYearRange(1990, 2040),
+                dateRangePickerYearRange(1980, 2050),
+                selectOption(id = "a", label = "A", leadingIcon = icon("left"), trailingIcon = icon("right")),
+                selectOption(id = "b", label = "B")
+            )
+        }
+
+        then {
+            assertEquals(
+                listOf(
+                    DatePickerTileSchema.YearRange(start = 1990, end = 2040),
+                    DateRangePickerTileSchema.YearRange(start = 1980, end = 2050),
+                    DropdownListTileSchema.SelectOption(id = "a", label = "A", leadingIcon = icon("left"), trailingIcon = icon("right")),
+                    DropdownListTileSchema.SelectOption(id = "b", label = "B", leadingIcon = null, trailingIcon = null)
+                ),
+                results
+            )
+        }
     }
 }

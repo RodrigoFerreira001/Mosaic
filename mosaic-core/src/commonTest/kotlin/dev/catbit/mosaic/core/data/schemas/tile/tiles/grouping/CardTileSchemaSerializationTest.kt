@@ -11,6 +11,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
 import dev.catbit.mosaic.core.triggers.BuiltInTriggerRegistry
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -56,45 +57,55 @@ class CardTileSchemaSerializationTest {
     )
 
     @Test
-    fun anUntouchedCardEncodesNoneOfTheNewKeys() {
-        val json = encode(card())
+    fun anUntouchedCardEncodesNoneOfTheNewKeys() = testCase {
+        val json = given { encode(card()) }
 
-        listOf("shape", "colors", "elevation", "border", "enabled").forEach { key ->
-            assertFalse(json.contains("\"$key\""), "$key in $json")
+        forEachCase(listOf("shape", "colors", "elevation", "border", "enabled")) { key ->
+            val result = whenever { json.contains("\"$key\"") }
+
+            then { assertFalse(result, "$key in $json") }
         }
     }
 
     @Test
-    fun aCardWithEveryNewFieldRoundTrips() {
-        val tile = card(
-            shape = ShapeSchema.Theme(ShapeSchema.Theme.Shape.LARGE),
-            colors = CardColorsSchema(containerColor = ColorSchema.Hex("#112233")),
-            elevation = CardElevationSchema(pressedElevation = ElevationSchema.Dp(4)),
-            border = BorderStrokeSchema(ColorSchema.Hex("#445566"), 2),
-            enabled = false
-        )
+    fun aCardWithEveryNewFieldRoundTrips() = testCase {
+        val tile = given {
+            card(
+                shape = ShapeSchema.Theme(ShapeSchema.Theme.Shape.LARGE),
+                colors = CardColorsSchema(containerColor = ColorSchema.Hex("#112233")),
+                elevation = CardElevationSchema(pressedElevation = ElevationSchema.Dp(4)),
+                border = BorderStrokeSchema(ColorSchema.Hex("#445566"), 2),
+                enabled = false
+            )
+        }
 
-        assertEquals(tile, decode(encode(tile)))
+        val result = whenever { decode(encode(tile)) }
+
+        then { assertEquals(tile, result) }
     }
 
     @Test
-    fun aCardWrittenBeforeTheFieldsStillDecodes() {
-        val before = """{"id":"card","tiles":[],"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","kind":"ELEVATED"}"""
+    fun aCardWithoutTheOptionalFieldsDecodes() = testCase {
+        val before = given {
+            """{"id":"card","tiles":[],"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","kind":"ELEVATED"}"""
+        }
 
-        val decoded = decode(before)
+        val decoded = whenever { decode(before) }
 
-        assertEquals(CardTileSchema.Kind.ELEVATED, decoded.kind)
-        assertNull(decoded.shape)
-        assertNull(decoded.colors)
-        assertNull(decoded.elevation)
-        assertNull(decoded.border)
-        assertNull(decoded.enabled)
+        then {
+            assertEquals(CardTileSchema.Kind.ELEVATED, decoded.kind)
+            assertNull(decoded.shape)
+            assertNull(decoded.colors)
+            assertNull(decoded.elevation)
+            assertNull(decoded.border)
+            assertNull(decoded.enabled)
+        }
     }
 
     @Test
-    fun theRegistryListsOnClickAndOnLongPressForTheCard() {
-        val fired = assertNotNull(BuiltInTriggerRegistry["Card"]).fired.map { it.trigger }
+    fun theRegistryListsOnClickAndOnLongPressForTheCard() = testCase {
+        val fired = whenever { assertNotNull(BuiltInTriggerRegistry["Card"]).fired.map { it.trigger } }
 
-        assertTrue("OnClick" in fired && "OnLongPress" in fired, fired.toString())
+        then { assertTrue(fired.containsAll(listOf("OnClick", "OnLongPress")), "$fired") }
     }
 }

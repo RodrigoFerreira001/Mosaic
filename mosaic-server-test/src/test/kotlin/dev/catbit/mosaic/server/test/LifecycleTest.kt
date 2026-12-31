@@ -54,37 +54,69 @@ class LifecycleTest {
             .filter { it in setOf("OnPause", "OnScreenStop", "OnScreenStart", "OnResume") }
 
     @Test
-    fun `background and foreground fire the screen's lifecycle triggers in order`() = mosaicTest(server()) {
-        start()
-        val before = screenTriggers().size
-        sendToBackground()
-        assertEquals(listOf("OnPause", "OnScreenStop"), screenTriggers().drop(before).distinct())
-        val afterBackground = screenTriggers().size
-        bringToForeground()
-        assertEquals(listOf("OnScreenStart", "OnResume"), screenTriggers().drop(afterBackground).distinct())
-        tile("to_list").assertVisible()
+    fun `going to the background fires the screen's pause and stop in order`() = mosaicTestCase(server()) {
+        given { start() }
+
+        val before = given { screenTriggers().size }
+
+        whenever { sendToBackground() }
+
+        then { assertEquals(listOf("OnPause", "OnScreenStop"), screenTriggers().drop(before).distinct()) }
     }
 
     @Test
-    fun `after process death the same screen and back stack are current again`() = mosaicTest(server()) {
+    fun `coming back to the foreground fires the screen's start and resume in order`() = mosaicTestCase(server()) {
+        given {
+            start()
+            sendToBackground()
+        }
+
+        val before = given { screenTriggers().size }
+
+        whenever { bringToForeground() }
+
+        then {
+            assertEquals(listOf("OnScreenStart", "OnResume"), screenTriggers().drop(before).distinct())
+            tile("to_list").assertVisible()
+        }
+    }
+
+    private fun MosaicTestSession.reachTheProduct() {
         start()
-        tile("to_list").click()
-        waitForIdle()
-        tile("to_product").click()
-        waitForIdle()
-        tile("favorite").click()
-        waitForIdle()
+        listOf("to_list", "to_product", "favorite").forEach {
+            tile(it).click()
+            waitForIdle()
+        }
         assertEquals(listOf("home", "list", "product"), backStack)
+    }
 
-        killAndRestore()
+    @Test
+    fun `after process death the same screen and back stack are current again`() = mosaicTestCase(server()) {
+        given { reachTheProduct() }
 
-        assertEquals("product", currentScreen)
-        assertEquals(listOf("home", "list", "product"), backStack)
-        tile("product_title").assertVisible()
-        assertEquals(true, savedPlainData("favorite"))
-        assertEquals(true, back())
-        waitForIdle()
-        assertEquals("list", currentScreen)
-        tile("to_product").assertVisible()
+        whenever { killAndRestore() }
+
+        then {
+            assertEquals("product", currentScreen)
+            assertEquals(listOf("home", "list", "product"), backStack)
+            tile("product_title").assertVisible()
+            assertEquals(true, savedPlainData("favorite"))
+        }
+    }
+
+    @Test
+    fun `back after process death goes to the screen below`() = mosaicTestCase(server()) {
+        given {
+            reachTheProduct()
+            killAndRestore()
+        }
+
+        val went = whenever { back().also { waitForIdle() } }
+
+        then {
+            assertEquals(true, went)
+            assertEquals("list", currentScreen)
+            tile("to_product").assertVisible()
+        }
     }
 }

@@ -56,6 +56,8 @@ kotlin {
 tasks.test {
     systemProperty("java.awt.headless", "true")
     filter { excludeTestsMatching("*RecordEnvironmentTest") }
+    // A session spends most of its time waiting, and each has a storage of its own
+    maxParallelForks = 3
 }
 
 val recordEnvironmentTest by tasks.registering(Test::class) {
@@ -108,6 +110,7 @@ dependencies {
     implementation(libs.kotlin.test)
 
     testImplementation(libs.kotlin.test)
+    testImplementation(projects.testSupport)
     testImplementation(libs.ktor.server.content.negotiation)
     testImplementation(libs.ktor.serialization.kotlinx.json)
 }

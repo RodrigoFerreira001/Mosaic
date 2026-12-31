@@ -3,6 +3,7 @@ package dev.catbit.mosaic.core.data.schemas.event
 import dev.catbit.mosaic.core.data.schemas.event.events.event.RunCancellableEventsEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.serialization.PolymorphicSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -24,28 +25,34 @@ class RunCancellableEventsSerializationTest {
     }
 
     @Test
-    fun `the job is independent of the screen by default`() {
-        assertFalse(event().tieToScreenLifecycle)
+    fun `the job is independent of the screen by default`() = testCase {
+        val result = whenever { event().tieToScreenLifecycle }
+
+        then { assertFalse(result) }
     }
 
     @Test
-    fun `tieToScreenLifecycle survives the wire`() {
-        val tied = event(tie = true)
+    fun `tieToScreenLifecycle survives the wire`() = testCase {
+        val tied = given { event(tie = true) }
 
-        val decoded = json.decodeFromString(serializer, json.encodeToString(serializer, tied))
+        val decoded = whenever { json.decodeFromString(serializer, json.encodeToString(serializer, tied)) }
 
-        assertEquals(tied, decoded)
-        assertTrue((decoded as RunCancellableEventsEventSchema).tieToScreenLifecycle)
+        then {
+            assertEquals(tied, decoded)
+            assertTrue((decoded as RunCancellableEventsEventSchema).tieToScreenLifecycle)
+        }
     }
 
     @Test
-    fun `a payload from before the field existed decodes as not tied`() {
-        val wire = json.encodeToString(serializer, event(tie = true))
-        val withoutField = JsonObject(Json.parseToJsonElement(wire).jsonObject.filterKeys { it != "tieToScreenLifecycle" }).toString()
+    fun `a payload from before the field existed decodes as not tied`() = testCase {
+        val wire = given { json.encodeToString(serializer, event(tie = true)) }
+        val withoutField = given { JsonObject(Json.parseToJsonElement(wire).jsonObject.filterKeys { it != "tieToScreenLifecycle" }).toString() }
 
-        val decoded = json.decodeFromString(serializer, withoutField) as RunCancellableEventsEventSchema
+        val decoded = whenever { json.decodeFromString(serializer, withoutField) as RunCancellableEventsEventSchema }
 
-        assertFalse(decoded.tieToScreenLifecycle)
-        assertEquals("job", decoded.cancellableEventId)
+        then {
+            assertFalse(decoded.tieToScreenLifecycle)
+            assertEquals("job", decoded.cancellableEventId)
+        }
     }
 }

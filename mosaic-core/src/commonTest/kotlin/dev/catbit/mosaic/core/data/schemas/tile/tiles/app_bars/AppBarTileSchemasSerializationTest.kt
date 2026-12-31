@@ -12,11 +12,10 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.TopAppBarColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.WindowInsetsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.IconTileSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
 
 class AppBarTileSchemasSerializationTest {
 
@@ -65,56 +64,84 @@ class AppBarTileSchemasSerializationTest {
     private fun encode(t: BottomAppBarTileSchema) = json.encodeToString(BottomAppBarTileSchema.serializer(), t)
 
     @Test
-    fun untouchedBarsEncodeNoneOfTheNewKeys() {
-        listOf("colors", "containerInsets", "expandedHeight", "collapsedHeight", "contentPadding", "subtitle", "titleHorizontalAlignment", "scrollBehavior")
-            .forEach { assertFalse(encode(top()).contains("\"$it\""), it) }
-        listOf("containerColor", "contentColor", "tonalElevation", "contentPadding", "containerInsets")
-            .forEach { assertFalse(encode(bottom()).contains("\"$it\""), it) }
-    }
+    fun untouchedBarsEncodeNoneOfTheNewKeys() = testCase {
+        val encoded = given {
+            listOf(
+                encode(top()) to listOf("colors", "containerInsets", "expandedHeight", "collapsedHeight", "contentPadding", "subtitle", "titleHorizontalAlignment", "scrollBehavior"),
+                encode(bottom()) to listOf("containerColor", "contentColor", "tonalElevation", "contentPadding", "containerInsets")
+            )
+        }
 
-    @Test
-    fun aTopBarWithEveryNewFieldRoundTrips() {
-        val t = top(
-            colors = TopAppBarColorsSchema(containerColor = ColorSchema.Hex("#112233")),
-            containerInsets = WindowInsetsSchema.StatusBar,
-            expandedHeight = 80, collapsedHeight = 56,
-            contentPadding = PaddingSchema(top = 1, end = 2, bottom = 3, start = 4),
-            subtitle = icon("sub"),
-            titleHorizontalAlignment = AlignmentSchema.Horizontal.Center,
-            scrollBehavior = TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED
-        )
+        forEachCase(encoded) { (json, keys) ->
+            val present = whenever { keys.filter { "\"$it\"" in json } }
 
-        assertEquals(t, json.decodeFromString(TopAppBarTileSchema.serializer(), encode(t)))
-    }
-
-    @Test
-    fun everyScrollBehaviorRoundTrips() {
-        TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.entries.forEach {
-            val t = top(scrollBehavior = it)
-            assertEquals(it, json.decodeFromString(TopAppBarTileSchema.serializer(), encode(t)).scrollBehavior)
+            then { assertEquals(emptyList(), present, json) }
         }
     }
 
     @Test
-    fun aBottomBarWithEveryNewFieldRoundTrips() {
-        val b = bottom(
-            ColorSchema.Hex("#112233"), ColorSchema.Hex("#445566"), ElevationSchema.Dp(6),
-            PaddingSchema(top = 1, end = 2, bottom = 3, start = 4), WindowInsetsSchema.NavigationBar
-        )
+    fun aTopBarWithEveryNewFieldRoundTrips() = testCase {
+        val t = given {
+            top(
+                colors = TopAppBarColorsSchema(containerColor = ColorSchema.Hex("#112233")),
+                containerInsets = WindowInsetsSchema.StatusBar,
+                expandedHeight = 80, collapsedHeight = 56,
+                contentPadding = PaddingSchema(top = 1, end = 2, bottom = 3, start = 4),
+                subtitle = icon("sub"),
+                titleHorizontalAlignment = AlignmentSchema.Horizontal.Center,
+                scrollBehavior = TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED
+            )
+        }
 
-        assertEquals(b, json.decodeFromString(BottomAppBarTileSchema.serializer(), encode(b)))
+        val result = whenever { json.decodeFromString(TopAppBarTileSchema.serializer(), encode(t)) }
+
+        then { assertEquals(t, result) }
     }
 
     @Test
-    fun barsWrittenBeforeTheFieldsStillDecode() {
-        val common = """"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE""""
-        val title = """{"type":"Icon","id":"t",$common,"icon":{"name":"star"}}"""
+    fun everyScrollBehaviorRoundTrips() = testCase {
+        forEachCase(TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.entries) { case ->
+            val t = given { top(scrollBehavior = case) }
 
-        val t = json.decodeFromString(TopAppBarTileSchema.serializer(), """{"id":"a",$common,"title":$title}""")
-        val b = json.decodeFromString(BottomAppBarTileSchema.serializer(), """{"id":"b",$common,"actions":[]}""")
+            val result = whenever { json.decodeFromString(TopAppBarTileSchema.serializer(), encode(t)).scrollBehavior }
 
-        listOf(t.colors, t.containerInsets, t.expandedHeight, t.collapsedHeight, t.contentPadding, t.subtitle, t.titleHorizontalAlignment, t.scrollBehavior)
-            .forEach { assertNull(it) }
-        listOf(b.containerColor, b.contentColor, b.tonalElevation, b.contentPadding, b.containerInsets).forEach { assertNull(it) }
+            then { assertEquals(case, result, "$case") }
+        }
+    }
+
+    @Test
+    fun aBottomBarWithEveryNewFieldRoundTrips() = testCase {
+        val b = given {
+            bottom(
+                ColorSchema.Hex("#112233"), ColorSchema.Hex("#445566"), ElevationSchema.Dp(6),
+                PaddingSchema(top = 1, end = 2, bottom = 3, start = 4), WindowInsetsSchema.NavigationBar
+            )
+        }
+
+        val result = whenever { json.decodeFromString(BottomAppBarTileSchema.serializer(), encode(b)) }
+
+        then { assertEquals(b, result) }
+    }
+
+    @Test
+    fun barsWithoutTheOptionalFieldsDecode() = testCase {
+        val common = given { """"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE"""" }
+        val title = given { """{"type":"Icon","id":"t",$common,"icon":{"name":"star"}}""" }
+
+        val (t, b) = whenever {
+            Pair(
+                json.decodeFromString(TopAppBarTileSchema.serializer(), """{"id":"a",$common,"title":$title}"""),
+                json.decodeFromString(BottomAppBarTileSchema.serializer(), """{"id":"b",$common,"actions":[]}""")
+            )
+        }
+
+        then {
+            val optional = listOf(
+                t.colors, t.containerInsets, t.expandedHeight, t.collapsedHeight, t.contentPadding, t.subtitle,
+                t.titleHorizontalAlignment, t.scrollBehavior, b.containerColor, b.contentColor, b.tonalElevation, b.contentPadding,
+                b.containerInsets
+            )
+            assertEquals(List(13) { null }, optional)
+        }
     }
 }

@@ -26,257 +26,273 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.TileModeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TranslateSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.WindowInsetsSchema
 import dev.catbit.mosaic.core.test.Contract
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.serialization.PolymorphicSerializer
 
 class CheckboxTileSchemaContractTest {
 
     @Test
-    fun checkboxTileSchemaTravelsWithEveryField() = Contract.assertRoundTrip(
-        PolymorphicSerializer(TileSchema::class),
-        CheckboxTileSchema(
-            id = "id",
-            events = persistentListOf(Contract.event),
-            style = StyleSchema(
-                size = SizeSchema(
-                    width = SizeSchema.Behavior.Horizontal.Fill(
-                        max = 4
+    fun checkboxTileSchemaTravelsWithEveryField() = testCase {
+        val schema = given {
+            CheckboxTileSchema(
+                id = "id",
+                events = persistentListOf(Contract.event),
+                style = StyleSchema(
+                    size = SizeSchema(
+                        width = SizeSchema.Behavior.Horizontal.Fill(
+                            max = 4
+                        ),
+                        height = SizeSchema.Behavior.Vertical.Fill(
+                            max = 5
+                        )
                     ),
-                    height = SizeSchema.Behavior.Vertical.Fill(
-                        max = 5
-                    )
-                ),
-                margin = MarginSchema(
-                    top = 6,
-                    end = 7,
-                    bottom = 8,
-                    start = 9
-                ),
-                padding = PaddingSchema(
-                    top = 10,
-                    end = 2,
-                    bottom = 3,
-                    start = 4
-                ),
-                background = BackgroundSchema.HorizontalGradient(
-                    colorStops = persistentListOf(ColorStopSchema(
+                    margin = MarginSchema(
+                        top = 6,
+                        end = 7,
+                        bottom = 8,
+                        start = 9
+                    ),
+                    padding = PaddingSchema(
+                        top = 10,
+                        end = 2,
+                        bottom = 3,
+                        start = 4
+                    ),
+                    background = BackgroundSchema.HorizontalGradient(
+                        colorStops = persistentListOf(ColorStopSchema(
+                            color = ColorSchema.Hex(
+                                value = "value"
+                            ),
+                            stop = 0.125f
+                        )),
+                        startX = 6,
+                        endX = 7,
+                        tileMode = TileModeSchema.DECAL,
+                        alpha = 0.5f
+                    ),
+                    border = BorderSchema(
                         color = ColorSchema.Hex(
                             value = "value"
                         ),
-                        stop = 0.125f
-                    )),
-                    startX = 6,
-                    endX = 7,
-                    tileMode = TileModeSchema.DECAL,
-                    alpha = 0.5f
-                ),
-                border = BorderSchema(
-                    color = ColorSchema.Hex(
-                        value = "value"
+                        thickness = 9,
+                        radius = RadiusSchema(
+                            topStart = 10,
+                            topEnd = 2,
+                            bottomStart = 3,
+                            bottomEnd = 4
+                        )
                     ),
-                    thickness = 9,
-                    radius = RadiusSchema(
-                        topStart = 10,
-                        topEnd = 2,
-                        bottomStart = 3,
-                        bottomEnd = 4
+                    clip = ClipSchema(
+                        shape = ShapeSchema.Circle
+                    ),
+                    windowInsets = WindowInsetsSchema.CaptionBar,
+                    align = AlignmentSchema.Horizontal.Center,
+                    matchParentSize = true,
+                    alpha = 0.375f,
+                    rotate = 0.5f,
+                    scale = ScaleSchema(
+                        x = 0.625f,
+                        y = 0.75f
+                    ),
+                    translate = TranslateSchema(
+                        x = 9,
+                        y = 10
+                    ),
+                    shadow = ShadowSchema(
+                        elevation = ElevationSchema.Dp(
+                            value = 2
+                        ),
+                        shape = ShapeSchema.Circle,
+                        clip = true,
+                        ambientColor = ColorSchema.Hex(
+                            value = "value"
+                        ),
+                        spotColor = ColorSchema.Hex(
+                            value = "value"
+                        )
+                    ),
+                    aspectRatio = AspectRatioSchema(
+                        ratio = 0.375f,
+                        matchHeightConstraintsFirst = true
+                    ),
+                    zIndex = 0.5f,
+                    blur = BlurSchema(
+                        radius = BlurRadiusSchema.HorizontalGradient(
+                            stops = persistentListOf(BlurStopSchema(
+                                fraction = 0.625f,
+                                radius = 6
+                            ))
+                        ),
+                        edgeTreatment = BlurEdgeTreatmentSchema.Rectangle
                     )
                 ),
-                clip = ClipSchema(
-                    shape = ShapeSchema.Circle
-                ),
-                windowInsets = WindowInsetsSchema.CaptionBar,
-                align = AlignmentSchema.Horizontal.Center,
-                matchParentSize = true,
-                alpha = 0.375f,
-                rotate = 0.5f,
-                scale = ScaleSchema(
-                    x = 0.625f,
-                    y = 0.75f
-                ),
-                translate = TranslateSchema(
-                    x = 9,
-                    y = 10
-                ),
-                shadow = ShadowSchema(
-                    elevation = ElevationSchema.Dp(
-                        value = 2
-                    ),
-                    shape = ShapeSchema.Circle,
-                    clip = true,
-                    ambientColor = ColorSchema.Hex(
+                searchableTerms = persistentListOf("searchableTerms"),
+                visibility = TileSchema.Visibility.GONE,
+                checked = true,
+                enabled = true,
+                colors = CheckboxColorsSchema(
+                    checkedCheckmarkColor = ColorSchema.Hex(
                         value = "value"
                     ),
-                    spotColor = ColorSchema.Hex(
+                    uncheckedCheckmarkColor = ColorSchema.Hex(
+                        value = "value"
+                    ),
+                    disabledCheckmarkColor = ColorSchema.Hex(
+                        value = "value"
+                    ),
+                    checkedBoxColor = ColorSchema.Hex(
+                        value = "value"
+                    ),
+                    uncheckedBoxColor = ColorSchema.Hex(
+                        value = "value"
+                    ),
+                    disabledCheckedBoxColor = ColorSchema.Hex(
+                        value = "value"
+                    ),
+                    disabledUncheckedBoxColor = ColorSchema.Hex(
+                        value = "value"
+                    ),
+                    disabledIndeterminateBoxColor = ColorSchema.Hex(
+                        value = "value"
+                    ),
+                    checkedBorderColor = ColorSchema.Hex(
+                        value = "value"
+                    ),
+                    uncheckedBorderColor = ColorSchema.Hex(
+                        value = "value"
+                    ),
+                    disabledBorderColor = ColorSchema.Hex(
+                        value = "value"
+                    ),
+                    disabledUncheckedBorderColor = ColorSchema.Hex(
+                        value = "value"
+                    ),
+                    disabledIndeterminateBorderColor = ColorSchema.Hex(
                         value = "value"
                     )
-                ),
-                aspectRatio = AspectRatioSchema(
-                    ratio = 0.375f,
-                    matchHeightConstraintsFirst = true
-                ),
-                zIndex = 0.5f,
-                blur = BlurSchema(
-                    radius = BlurRadiusSchema.HorizontalGradient(
-                        stops = persistentListOf(BlurStopSchema(
-                            fraction = 0.625f,
-                            radius = 6
-                        ))
-                    ),
-                    edgeTreatment = BlurEdgeTreatmentSchema.Rectangle
-                )
-            ),
-            searchableTerms = persistentListOf("searchableTerms"),
-            visibility = TileSchema.Visibility.GONE,
-            checked = true,
-            enabled = true,
-            colors = CheckboxColorsSchema(
-                checkedCheckmarkColor = ColorSchema.Hex(
-                    value = "value"
-                ),
-                uncheckedCheckmarkColor = ColorSchema.Hex(
-                    value = "value"
-                ),
-                disabledCheckmarkColor = ColorSchema.Hex(
-                    value = "value"
-                ),
-                checkedBoxColor = ColorSchema.Hex(
-                    value = "value"
-                ),
-                uncheckedBoxColor = ColorSchema.Hex(
-                    value = "value"
-                ),
-                disabledCheckedBoxColor = ColorSchema.Hex(
-                    value = "value"
-                ),
-                disabledUncheckedBoxColor = ColorSchema.Hex(
-                    value = "value"
-                ),
-                disabledIndeterminateBoxColor = ColorSchema.Hex(
-                    value = "value"
-                ),
-                checkedBorderColor = ColorSchema.Hex(
-                    value = "value"
-                ),
-                uncheckedBorderColor = ColorSchema.Hex(
-                    value = "value"
-                ),
-                disabledBorderColor = ColorSchema.Hex(
-                    value = "value"
-                ),
-                disabledUncheckedBorderColor = ColorSchema.Hex(
-                    value = "value"
-                ),
-                disabledIndeterminateBorderColor = ColorSchema.Hex(
-                    value = "value"
                 )
             )
-        ),
-        "type", "id", "events", "style", "searchableTerms", "visibility", "checked", "enabled", "colors"
-    )
+        }
+
+        val wire = whenever { Contract.roundTrip(PolymorphicSerializer(TileSchema::class), schema) }
+
+        then {
+            assertEquals(setOf("type", "id", "events", "style", "searchableTerms", "visibility", "checked", "enabled", "colors"), wire.keys)
+            assertEquals(schema, wire.decoded)
+        }
+    }
 
     @Test
-    fun checkboxTileSchemaFillsTheFieldsAPayloadLeavesOut() = Contract.assertDecodes(
-        PolymorphicSerializer(TileSchema::class),
-        CheckboxTileSchema(
-            id = "id",
-            events = null,
-            style = StyleSchema(
-                size = SizeSchema(
-                    width = SizeSchema.Behavior.Horizontal.Fill(
-                        max = 7
-                    ),
-                    height = SizeSchema.Behavior.Vertical.Fill(
-                        max = 8
-                    )
-                ),
-                margin = MarginSchema(
-                    top = 9,
-                    end = 10,
-                    bottom = 2,
-                    start = 3
-                ),
-                padding = PaddingSchema(
-                    top = 4,
-                    end = 5,
-                    bottom = 6,
-                    start = 7
-                ),
-                background = BackgroundSchema.HorizontalGradient(
-                    colorStops = persistentListOf(ColorStopSchema(
-                        color = ColorSchema.Hex(
-                            value = "value"
+    fun checkboxTileSchemaFillsTheFieldsAPayloadLeavesOut() = testCase {
+        val payload = given { """{"type":"Checkbox","id":"id","style":{"size":{"width":{"type":"fill","max":7},"height":{"type":"fill","max":8}},"margin":{"top":9,"end":10,"bottom":2,"start":3},"padding":{"top":4,"end":5,"bottom":6,"start":7},"background":{"type":"horizontal_gradient","colorStops":[{"color":{"type":"hex","value":"value"},"stop":0.375}],"startX":9,"endX":10,"tileMode":"DECAL","alpha":0.75},"border":{"color":{"type":"hex","value":"value"},"thickness":3,"radius":{"topStart":4,"topEnd":5,"bottomStart":6,"bottomEnd":7}},"clip":{"shape":{"type":"circle"}},"windowInsets":{"type":"caption_bar"},"align":{"type":"center_horizontally"},"matchParentSize":true,"alpha":0.625,"rotate":0.75,"scale":{"x":0.875,"y":0.125},"translate":{"x":3,"y":4},"shadow":{"elevation":{"type":"dp","value":5},"shape":{"type":"circle"},"clip":true,"ambientColor":{"type":"hex","value":"value"},"spotColor":{"type":"hex","value":"value"}},"aspectRatio":{"ratio":0.625,"matchHeightConstraintsFirst":true},"zIndex":0.75,"blur":{"radius":{"type":"horizontal_gradient","stops":[{"fraction":0.875,"radius":9}]},"edgeTreatment":{"type":"rectangle"}}},"visibility":"GONE","checked":true,"enabled":true}""" }
+
+        val decoded = whenever { Contract.decode(PolymorphicSerializer(TileSchema::class), payload) }
+
+        then {
+            assertEquals(
+                CheckboxTileSchema(
+                    id = "id",
+                    events = null,
+                    style = StyleSchema(
+                        size = SizeSchema(
+                            width = SizeSchema.Behavior.Horizontal.Fill(
+                                max = 7
+                            ),
+                            height = SizeSchema.Behavior.Vertical.Fill(
+                                max = 8
+                            )
                         ),
-                        stop = 0.375f
-                    )),
-                    startX = 9,
-                    endX = 10,
-                    tileMode = TileModeSchema.DECAL,
-                    alpha = 0.75f
-                ),
-                border = BorderSchema(
-                    color = ColorSchema.Hex(
-                        value = "value"
+                        margin = MarginSchema(
+                            top = 9,
+                            end = 10,
+                            bottom = 2,
+                            start = 3
+                        ),
+                        padding = PaddingSchema(
+                            top = 4,
+                            end = 5,
+                            bottom = 6,
+                            start = 7
+                        ),
+                        background = BackgroundSchema.HorizontalGradient(
+                            colorStops = persistentListOf(ColorStopSchema(
+                                color = ColorSchema.Hex(
+                                    value = "value"
+                                ),
+                                stop = 0.375f
+                            )),
+                            startX = 9,
+                            endX = 10,
+                            tileMode = TileModeSchema.DECAL,
+                            alpha = 0.75f
+                        ),
+                        border = BorderSchema(
+                            color = ColorSchema.Hex(
+                                value = "value"
+                            ),
+                            thickness = 3,
+                            radius = RadiusSchema(
+                                topStart = 4,
+                                topEnd = 5,
+                                bottomStart = 6,
+                                bottomEnd = 7
+                            )
+                        ),
+                        clip = ClipSchema(
+                            shape = ShapeSchema.Circle
+                        ),
+                        windowInsets = WindowInsetsSchema.CaptionBar,
+                        align = AlignmentSchema.Horizontal.Center,
+                        matchParentSize = true,
+                        alpha = 0.625f,
+                        rotate = 0.75f,
+                        scale = ScaleSchema(
+                            x = 0.875f,
+                            y = 0.125f
+                        ),
+                        translate = TranslateSchema(
+                            x = 3,
+                            y = 4
+                        ),
+                        shadow = ShadowSchema(
+                            elevation = ElevationSchema.Dp(
+                                value = 5
+                            ),
+                            shape = ShapeSchema.Circle,
+                            clip = true,
+                            ambientColor = ColorSchema.Hex(
+                                value = "value"
+                            ),
+                            spotColor = ColorSchema.Hex(
+                                value = "value"
+                            )
+                        ),
+                        aspectRatio = AspectRatioSchema(
+                            ratio = 0.625f,
+                            matchHeightConstraintsFirst = true
+                        ),
+                        zIndex = 0.75f,
+                        blur = BlurSchema(
+                            radius = BlurRadiusSchema.HorizontalGradient(
+                                stops = persistentListOf(BlurStopSchema(
+                                    fraction = 0.875f,
+                                    radius = 9
+                                ))
+                            ),
+                            edgeTreatment = BlurEdgeTreatmentSchema.Rectangle
+                        )
                     ),
-                    thickness = 3,
-                    radius = RadiusSchema(
-                        topStart = 4,
-                        topEnd = 5,
-                        bottomStart = 6,
-                        bottomEnd = 7
-                    )
+                    searchableTerms = null,
+                    visibility = TileSchema.Visibility.GONE,
+                    checked = true,
+                    enabled = true,
+                    colors = null
                 ),
-                clip = ClipSchema(
-                    shape = ShapeSchema.Circle
-                ),
-                windowInsets = WindowInsetsSchema.CaptionBar,
-                align = AlignmentSchema.Horizontal.Center,
-                matchParentSize = true,
-                alpha = 0.625f,
-                rotate = 0.75f,
-                scale = ScaleSchema(
-                    x = 0.875f,
-                    y = 0.125f
-                ),
-                translate = TranslateSchema(
-                    x = 3,
-                    y = 4
-                ),
-                shadow = ShadowSchema(
-                    elevation = ElevationSchema.Dp(
-                        value = 5
-                    ),
-                    shape = ShapeSchema.Circle,
-                    clip = true,
-                    ambientColor = ColorSchema.Hex(
-                        value = "value"
-                    ),
-                    spotColor = ColorSchema.Hex(
-                        value = "value"
-                    )
-                ),
-                aspectRatio = AspectRatioSchema(
-                    ratio = 0.625f,
-                    matchHeightConstraintsFirst = true
-                ),
-                zIndex = 0.75f,
-                blur = BlurSchema(
-                    radius = BlurRadiusSchema.HorizontalGradient(
-                        stops = persistentListOf(BlurStopSchema(
-                            fraction = 0.875f,
-                            radius = 9
-                        ))
-                    ),
-                    edgeTreatment = BlurEdgeTreatmentSchema.Rectangle
-                )
-            ),
-            searchableTerms = null,
-            visibility = TileSchema.Visibility.GONE,
-            checked = true,
-            enabled = true,
-            colors = null
-        ),
-        """{"type":"Checkbox","id":"id","style":{"size":{"width":{"type":"fill","max":7},"height":{"type":"fill","max":8}},"margin":{"top":9,"end":10,"bottom":2,"start":3},"padding":{"top":4,"end":5,"bottom":6,"start":7},"background":{"type":"horizontal_gradient","colorStops":[{"color":{"type":"hex","value":"value"},"stop":0.375}],"startX":9,"endX":10,"tileMode":"DECAL","alpha":0.75},"border":{"color":{"type":"hex","value":"value"},"thickness":3,"radius":{"topStart":4,"topEnd":5,"bottomStart":6,"bottomEnd":7}},"clip":{"shape":{"type":"circle"}},"windowInsets":{"type":"caption_bar"},"align":{"type":"center_horizontally"},"matchParentSize":true,"alpha":0.625,"rotate":0.75,"scale":{"x":0.875,"y":0.125},"translate":{"x":3,"y":4},"shadow":{"elevation":{"type":"dp","value":5},"shape":{"type":"circle"},"clip":true,"ambientColor":{"type":"hex","value":"value"},"spotColor":{"type":"hex","value":"value"}},"aspectRatio":{"ratio":0.625,"matchHeightConstraintsFirst":true},"zIndex":0.75,"blur":{"radius":{"type":"horizontal_gradient","stops":[{"fraction":0.875,"radius":9}]},"edgeTreatment":{"type":"rectangle"}}},"visibility":"GONE","checked":true,"enabled":true}"""
-    )
+                decoded
+            )
+        }
+    }
 }

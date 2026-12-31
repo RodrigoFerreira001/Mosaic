@@ -7,6 +7,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.IconTileSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,32 +39,39 @@ class PullToRefreshTileSchemaSerializationTest {
     private fun encode(t: PullToRefreshTileSchema) = json.encodeToString(PullToRefreshTileSchema.serializer(), t)
 
     @Test
-    fun anUntouchedTileEncodesNoneOfTheNewKeys() {
-        val text = encode(tile())
+    fun anUntouchedTileEncodesNoneOfTheNewKeys() = testCase {
+        val text = whenever { encode(tile()) }
 
-        listOf("enabled", "threshold", "contentAlignment", "indicator").forEach { assertFalse(text.contains("\"$it\""), text) }
+        then { listOf("enabled", "threshold", "contentAlignment", "indicator").forEach { assertFalse(text.contains("\"$it\""), text) } }
     }
 
     @Test
-    fun aTileWithEveryNewFieldRoundTrips() {
-        val indicator = IconTileSchema(
-            id = "spinner", events = null, style = style, searchableTerms = null,
-            visibility = TileSchema.Visibility.VISIBLE, icon = IconSchema(name = "refresh")
-        )
-        val t = tile(false, 120, AlignmentSchema.TwoDimensional.Center, indicator)
+    fun aTileWithEveryNewFieldRoundTrips() = testCase {
+        val indicator = given {
+            IconTileSchema(
+                id = "spinner", events = null, style = style, searchableTerms = null,
+                visibility = TileSchema.Visibility.VISIBLE, icon = IconSchema(name = "refresh")
+            )
+        }
 
-        assertEquals(t, json.decodeFromString(PullToRefreshTileSchema.serializer(), encode(t)))
+        val t = given { tile(false, 120, AlignmentSchema.TwoDimensional.Center, indicator) }
+
+        val result = whenever { json.decodeFromString(PullToRefreshTileSchema.serializer(), encode(t)) }
+
+        then { assertEquals(t, result) }
     }
 
     @Test
-    fun aTileWrittenBeforeTheFieldsStillDecodes() {
-        val before = """{"id":"ptr","tiles":[],"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE"}"""
+    fun aTileWithoutTheOptionalFieldsDecodes() = testCase {
+        val before = given { """{"id":"ptr","tiles":[],"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE"}""" }
 
-        val decoded = json.decodeFromString(PullToRefreshTileSchema.serializer(), before)
+        val decoded = whenever { json.decodeFromString(PullToRefreshTileSchema.serializer(), before) }
 
-        assertNull(decoded.enabled)
-        assertNull(decoded.threshold)
-        assertNull(decoded.contentAlignment)
-        assertNull(decoded.indicator)
+        then {
+            assertNull(decoded.enabled)
+            assertNull(decoded.threshold)
+            assertNull(decoded.contentAlignment)
+            assertNull(decoded.indicator)
+        }
     }
 }

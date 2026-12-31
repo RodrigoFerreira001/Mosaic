@@ -7,6 +7,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.serialization.PolymorphicSerializer
 import kotlin.test.Test
@@ -43,26 +44,34 @@ class SurfaceTileSerializationTest {
         json.decodeFromString(tileSerializer, json.encodeToString(tileSerializer, tile))
 
     @Test
-    fun aSurfaceWithEveryFieldRoundTrips() {
-        val tile = surface(
-            shape = ShapeSchema.Circle, color = ColorSchema.Hex("#112233"), contentColor = ColorSchema.Hex("#445566"),
-            tonalElevation = ElevationSchema.Dp(2), shadowElevation = ElevationSchema.Dp(8),
-            border = BorderStrokeSchema(ColorSchema.Hex("#FF0000"), 2), enabled = false, selected = true, checked = false
-        )
+    fun aSurfaceWithEveryFieldRoundTrips() = testCase {
+        val tile = given {
+            surface(
+                shape = ShapeSchema.Circle, color = ColorSchema.Hex("#112233"), contentColor = ColorSchema.Hex("#445566"),
+                tonalElevation = ElevationSchema.Dp(2), shadowElevation = ElevationSchema.Dp(8),
+                border = BorderStrokeSchema(ColorSchema.Hex("#FF0000"), 2), enabled = false, selected = true, checked = false
+            )
+        }
 
-        assertEquals(tile, roundTrip(tile))
+        val result = whenever { roundTrip(tile) }
+
+        then { assertEquals(tile, result) }
     }
 
     @Test
-    fun anUntouchedSurfaceEncodesNoneOfTheOptionalFields() {
-        val encoded = json.encodeToString(tileSerializer, surface())
+    fun anUntouchedSurfaceEncodesNoneOfTheOptionalFields() = testCase {
+        val encoded = whenever { json.encodeToString(tileSerializer, surface()) }
 
-        optionalKeys.forEach { assertFalse(encoded.contains("\"$it\""), "$it in $encoded") }
-        assertEquals(surface(), roundTrip(surface()))
+        then {
+            optionalKeys.forEach { assertFalse(encoded.contains("\"$it\""), "$it in $encoded") }
+            assertEquals(surface(), roundTrip(surface()))
+        }
     }
 
     @Test
-    fun theTileUsesTheComposeNameOnTheWire() {
-        assertTrue(json.encodeToString(tileSerializer, surface()).contains("\"Surface\""))
+    fun theTileUsesTheComposeNameOnTheWire() = testCase {
+        val result = whenever { json.encodeToString(tileSerializer, surface()).contains("\"Surface\"") }
+
+        then { assertTrue(result) }
     }
 }

@@ -17,6 +17,7 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTextLinkClic
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPageChangedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnScrolledEventTrigger
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.serialization.PolymorphicSerializer
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,9 +28,10 @@ class EventTriggersTest {
 
     private val triggerSerializer = PolymorphicSerializer(EventTrigger::class)
 
-    private fun assertWire(expected: String, trigger: EventTrigger) {
-        assertEquals(expected, json.encodeToString(triggerSerializer, trigger))
-        assertEquals(trigger, json.decodeFromString(triggerSerializer, expected))
+    /** The text of [trigger] on the wire, and what comes back from it. */
+    private fun send(trigger: EventTrigger): Pair<String, EventTrigger> {
+        val text = json.encodeToString(triggerSerializer, trigger)
+        return text to json.decodeFromString(triggerSerializer, text)
     }
 
     private val triggersWithoutArguments = listOf<Pair<String, EventTrigger>>(
@@ -112,157 +114,212 @@ class EventTriggersTest {
     )
 
     @Test
-    fun everyTriggerWithoutArgumentsTravelsAsItsWireName() {
-        triggersWithoutArguments.forEach { (wireName, trigger) ->
-            assertWire("""{"type":"$wireName"}""", trigger)
+    fun everyTriggerWithoutArgumentsTravelsAsItsWireName() = testCase {
+        forEachCase(triggersWithoutArguments) { (wireName, trigger) ->
+            val sent = whenever { send(trigger) }
+
+            then { assertEquals("""{"type":"$wireName"}""" to trigger, sent) }
         }
     }
 
     @Test
-    fun noTwoFactoriesShareAWireName() {
-        assertEquals(triggersWithoutArguments.size, triggersWithoutArguments.map { it.first }.toSet().size)
+    fun noTwoFactoriesShareAWireName() = testCase {
+        val result = whenever { triggersWithoutArguments.map { it.first }.toSet().size }
+
+        then { assertEquals(triggersWithoutArguments.size, result) }
     }
 
     @Test
-    fun onDropdownListItemSelectedCarriesItsArgumentOnTheWire() {
-        val trigger = EventTriggers.onDropdownListItemSelected("item")
+    fun onDropdownListItemSelectedCarriesItsArgumentOnTheWire() = testCase {
+        val trigger = given { EventTriggers.onDropdownListItemSelected("item") }
 
-        assertEquals(OnDropdownListItemSelectedEventTrigger("item"), trigger)
-        assertWire("""{"type":"OnDropdownListItemSelected","id":"item"}""", trigger)
-        assertEquals("item", trigger.id)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals("""{"type":"OnDropdownListItemSelected","id":"item"}""" to OnDropdownListItemSelectedEventTrigger("item"), sent)
+            assertEquals("item", trigger.id)
+        }
     }
 
     @Test
-    fun onMenuItemClickCarriesItsArgumentOnTheWire() {
-        val trigger = EventTriggers.onMenuItemClick("item")
+    fun onMenuItemClickCarriesItsArgumentOnTheWire() = testCase {
+        val trigger = given { EventTriggers.onMenuItemClick("item") }
 
-        assertEquals(OnMenuItemClickEventTrigger("item"), trigger)
-        assertWire("""{"type":"OnMenuItemClick","itemId":"item"}""", trigger)
-        assertEquals("item", trigger.itemId)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals("""{"type":"OnMenuItemClick","itemId":"item"}""" to OnMenuItemClickEventTrigger("item"), sent)
+            assertEquals("item", trigger.itemId)
+        }
     }
 
     @Test
-    fun onNavigationBarItemClickCarriesItsArgumentOnTheWire() {
-        val trigger = EventTriggers.onNavigationBarItemClick("item")
+    fun onNavigationBarItemClickCarriesItsArgumentOnTheWire() = testCase {
+        val trigger = given { EventTriggers.onNavigationBarItemClick("item") }
 
-        assertEquals(OnNavigationBarItemClickEventTrigger("item"), trigger)
-        assertWire("""{"type":"OnNavigationBarItemClick","itemId":"item"}""", trigger)
-        assertEquals("item", trigger.itemId)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals("""{"type":"OnNavigationBarItemClick","itemId":"item"}""" to OnNavigationBarItemClickEventTrigger("item"), sent)
+            assertEquals("item", trigger.itemId)
+        }
     }
 
     @Test
-    fun onNavigationEntrySetCarriesItsArgumentOnTheWire() {
-        val trigger = EventTriggers.onNavigationEntrySet("item")
+    fun onNavigationEntrySetCarriesItsArgumentOnTheWire() = testCase {
+        val trigger = given { EventTriggers.onNavigationEntrySet("item") }
 
-        assertEquals(OnNavigationEntrySetEventTrigger("item"), trigger)
-        assertWire("""{"type":"OnNavigationEntrySet","screenId":"item"}""", trigger)
-        assertEquals("item", trigger.screenId)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals("""{"type":"OnNavigationEntrySet","screenId":"item"}""" to OnNavigationEntrySetEventTrigger("item"), sent)
+            assertEquals("item", trigger.screenId)
+        }
     }
 
     @Test
-    fun onNavigationRailItemClickCarriesItsArgumentOnTheWire() {
-        val trigger = EventTriggers.onNavigationRailItemClick("item")
+    fun onNavigationRailItemClickCarriesItsArgumentOnTheWire() = testCase {
+        val trigger = given { EventTriggers.onNavigationRailItemClick("item") }
 
-        assertEquals(OnNavigationRailItemClickEventTrigger("item"), trigger)
-        assertWire("""{"type":"OnNavigationRailItemClick","itemId":"item"}""", trigger)
-        assertEquals("item", trigger.itemId)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals("""{"type":"OnNavigationRailItemClick","itemId":"item"}""" to OnNavigationRailItemClickEventTrigger("item"), sent)
+            assertEquals("item", trigger.itemId)
+        }
     }
 
     @Test
-    fun onNetworkFailureCarriesItsArgumentOnTheWire() {
-        val trigger = EventTriggers.onNetworkFailure(404)
+    fun onNetworkFailureCarriesItsArgumentOnTheWire() = testCase {
+        val trigger = given { EventTriggers.onNetworkFailure(404) }
 
-        assertEquals(OnNetworkFailureEventTrigger(404), trigger)
-        assertWire("""{"type":"OnNetworkFailure","httpCode":404}""", trigger)
-        assertEquals(404, trigger.httpCode)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals("""{"type":"OnNetworkFailure","httpCode":404}""" to OnNetworkFailureEventTrigger(404), sent)
+            assertEquals(404, trigger.httpCode)
+        }
     }
 
     @Test
-    fun onNetworkResponseCarriesItsArgumentOnTheWire() {
-        val trigger = EventTriggers.onNetworkResponse(404)
+    fun onNetworkResponseCarriesItsArgumentOnTheWire() = testCase {
+        val trigger = given { EventTriggers.onNetworkResponse(404) }
 
-        assertEquals(OnNetworkResponseEventTrigger(404), trigger)
-        assertWire("""{"type":"OnNetworkResponse","httpCode":404}""", trigger)
-        assertEquals(404, trigger.httpCode)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals("""{"type":"OnNetworkResponse","httpCode":404}""" to OnNetworkResponseEventTrigger(404), sent)
+            assertEquals(404, trigger.httpCode)
+        }
     }
 
     @Test
-    fun onSystemBroadcastCarriesItsArgumentOnTheWire() {
-        val trigger = EventTriggers.onSystemBroadcast("item")
+    fun onSystemBroadcastCarriesItsArgumentOnTheWire() = testCase {
+        val trigger = given { EventTriggers.onSystemBroadcast("item") }
 
-        assertEquals(OnSystemBroadcastEventTrigger("item"), trigger)
-        assertWire("""{"type":"OnSystemBroadcast","broadcastId":"item"}""", trigger)
-        assertEquals("item", trigger.broadcastId)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals("""{"type":"OnSystemBroadcast","broadcastId":"item"}""" to OnSystemBroadcastEventTrigger("item"), sent)
+            assertEquals("item", trigger.broadcastId)
+        }
     }
 
     @Test
-    fun onTabItemClickCarriesItsArgumentOnTheWire() {
-        val trigger = EventTriggers.onTabItemClick("item")
+    fun onTabItemClickCarriesItsArgumentOnTheWire() = testCase {
+        val trigger = given { EventTriggers.onTabItemClick("item") }
 
-        assertEquals(OnTabItemClickEventTrigger("item"), trigger)
-        assertWire("""{"type":"OnTabItemClick","itemId":"item"}""", trigger)
-        assertEquals("item", trigger.itemId)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals("""{"type":"OnTabItemClick","itemId":"item"}""" to OnTabItemClickEventTrigger("item"), sent)
+            assertEquals("item", trigger.itemId)
+        }
     }
 
     @Test
-    fun onTextLinkClickCarriesItsArgumentOnTheWire() {
-        val trigger = EventTriggers.onTextLinkClick("item")
+    fun onTextLinkClickCarriesItsArgumentOnTheWire() = testCase {
+        val trigger = given { EventTriggers.onTextLinkClick("item") }
 
-        assertEquals(OnTextLinkClickEventTrigger("item"), trigger)
-        assertWire("""{"type":"OnTextLinkClick","tag":"item"}""", trigger)
-        assertEquals("item", trigger.tag)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals("""{"type":"OnTextLinkClick","tag":"item"}""" to OnTextLinkClickEventTrigger("item"), sent)
+            assertEquals("item", trigger.tag)
+        }
     }
 
     @Test
-    fun onButtonGroupItemClickCarriesItsArgumentOnTheWire() {
-        val trigger = EventTriggers.onButtonGroupItemClick("item")
+    fun onButtonGroupItemClickCarriesItsArgumentOnTheWire() = testCase {
+        val trigger = given { EventTriggers.onButtonGroupItemClick("item") }
 
-        assertEquals(OnButtonGroupItemClickEventTrigger("item"), trigger)
-        assertWire("""{"type":"OnButtonGroupItemClick","itemId":"item"}""", trigger)
-        assertEquals("item", trigger.itemId)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals("""{"type":"OnButtonGroupItemClick","itemId":"item"}""" to OnButtonGroupItemClickEventTrigger("item"), sent)
+            assertEquals("item", trigger.itemId)
+        }
     }
 
     @Test
-    fun onSegmentedButtonItemClickCarriesItsArgumentOnTheWire() {
-        val trigger = EventTriggers.onSegmentedButtonItemClick("item")
+    fun onSegmentedButtonItemClickCarriesItsArgumentOnTheWire() = testCase {
+        val trigger = given { EventTriggers.onSegmentedButtonItemClick("item") }
 
-        assertEquals(OnSegmentedButtonItemClickEventTrigger("item"), trigger)
-        assertWire("""{"type":"OnSegmentedButtonItemClick","itemId":"item"}""", trigger)
-        assertEquals("item", trigger.itemId)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals("""{"type":"OnSegmentedButtonItemClick","itemId":"item"}""" to OnSegmentedButtonItemClickEventTrigger("item"), sent)
+            assertEquals("item", trigger.itemId)
+        }
     }
 
     @Test
-    fun onSplitButtonItemClickCarriesItsArgumentOnTheWire() {
-        val trigger = EventTriggers.onSplitButtonItemClick("item")
+    fun onSplitButtonItemClickCarriesItsArgumentOnTheWire() = testCase {
+        val trigger = given { EventTriggers.onSplitButtonItemClick("item") }
 
-        assertEquals(OnSplitButtonItemClickEventTrigger("item"), trigger)
-        assertWire("""{"type":"OnSplitButtonItemClick","itemId":"item"}""", trigger)
-        assertEquals("item", trigger.itemId)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals("""{"type":"OnSplitButtonItemClick","itemId":"item"}""" to OnSplitButtonItemClickEventTrigger("item"), sent)
+            assertEquals("item", trigger.itemId)
+        }
     }
 
     @Test
-    fun onFabMenuItemClickCarriesItsArgumentOnTheWire() {
-        val trigger = EventTriggers.onFabMenuItemClick("item")
+    fun onFabMenuItemClickCarriesItsArgumentOnTheWire() = testCase {
+        val trigger = given { EventTriggers.onFabMenuItemClick("item") }
 
-        assertEquals(OnFabMenuItemClickEventTrigger("item"), trigger)
-        assertWire("""{"type":"OnFabMenuItemClick","itemId":"item"}""", trigger)
-        assertEquals("item", trigger.itemId)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals("""{"type":"OnFabMenuItemClick","itemId":"item"}""" to OnFabMenuItemClickEventTrigger("item"), sent)
+            assertEquals("item", trigger.itemId)
+        }
     }
 
     @Test
-    fun onPageChangedCarriesItsDirection() {
-        val trigger = EventTriggers.onPageChanged(OnPageChangedEventTrigger.Direction.Index(3))
+    fun onPageChangedCarriesItsDirection() = testCase {
+        val trigger = given { EventTriggers.onPageChanged(OnPageChangedEventTrigger.Direction.Index(3)) }
 
-        assertEquals(OnPageChangedEventTrigger(OnPageChangedEventTrigger.Direction.Index(3)), trigger)
-        assertWire("""{"type":"OnPageChanged","direction":{"type":"Index","index":3}}""", trigger)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals(
+                """{"type":"OnPageChanged","direction":{"type":"Index","index":3}}""" to OnPageChangedEventTrigger(OnPageChangedEventTrigger.Direction.Index(3)),
+                sent
+            )
+        }
     }
 
     @Test
-    fun onScrolledCarriesItsDirection() {
-        val trigger = EventTriggers.onScrolled(OnScrolledEventTrigger.ScrollDirection.Bottom)
+    fun onScrolledCarriesItsDirection() = testCase {
+        val trigger = given { EventTriggers.onScrolled(OnScrolledEventTrigger.ScrollDirection.Bottom) }
 
-        assertEquals(OnScrolledEventTrigger(OnScrolledEventTrigger.ScrollDirection.Bottom), trigger)
-        assertWire("""{"type":"OnScrolled","direction":"Bottom"}""", trigger)
-        assertEquals(OnScrolledEventTrigger.ScrollDirection.Bottom, trigger.direction)
+        val sent = whenever { send(trigger) }
+
+        then {
+            assertEquals("""{"type":"OnScrolled","direction":"Bottom"}""" to OnScrolledEventTrigger(OnScrolledEventTrigger.ScrollDirection.Bottom), sent)
+            assertEquals(OnScrolledEventTrigger.ScrollDirection.Bottom, trigger.direction)
+        }
     }
 }

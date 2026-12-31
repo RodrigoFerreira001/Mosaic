@@ -9,6 +9,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -49,34 +50,44 @@ class IconButtonTileSchemaSerializationTest {
     )
 
     @Test
-    fun untouchedIconButtonEncodesNoneOfTheNewKeys() {
-        val json = encode(iconButton())
+    fun untouchedIconButtonEncodesNoneOfTheNewKeys() = testCase {
+        val json = given { encode(iconButton()) }
 
-        listOf("colors", "shape", "border").forEach { key ->
-            assertFalse(json.contains("\"$key\""), "$key in $json")
+        forEachCase(listOf("colors", "shape", "border")) { key ->
+            val result = whenever { json.contains("\"$key\"") }
+
+            then { assertFalse(result, "$key in $json") }
         }
     }
 
     @Test
-    fun iconButtonWithEveryNewFieldRoundTrips() {
-        val tile = iconButton(
-            colors = IconButtonColorsSchema(containerColor = ColorSchema.Hex("#FF0000")),
-            shape = ShapeSchema.Theme(ShapeSchema.Theme.Shape.LARGE),
-            border = BorderStrokeSchema(ColorSchema.Theme(ColorSchema.Theme.Color.OUTLINE), 2)
-        )
+    fun iconButtonWithEveryNewFieldRoundTrips() = testCase {
+        val tile = given {
+            iconButton(
+                colors = IconButtonColorsSchema(containerColor = ColorSchema.Hex("#FF0000")),
+                shape = ShapeSchema.Theme(ShapeSchema.Theme.Shape.LARGE),
+                border = BorderStrokeSchema(ColorSchema.Theme(ColorSchema.Theme.Color.OUTLINE), 2)
+            )
+        }
 
-        assertEquals(tile, decode(encode(tile)))
+        val result = whenever { decode(encode(tile)) }
+
+        then { assertEquals(tile, result) }
     }
 
     @Test
-    fun aPayloadWrittenBeforeTheNewFieldsStillDecodes() {
-        val before = """{"type":"IconButton","id":"i","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","icon":{"name":"star","style":"OUTLINED"},"buttonType":"FILLED","loading":false,"enabled":true}"""
+    fun aPayloadWithoutTheOptionalFieldsDecodes() = testCase {
+        val before = given {
+            """{"type":"IconButton","id":"i","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","icon":{"name":"star","style":"OUTLINED"},"buttonType":"FILLED","loading":false,"enabled":true}"""
+        }
 
-        val decoded = decodePolymorphic(before) as IconButtonTileSchema
+        val decoded = whenever { decodePolymorphic(before) as IconButtonTileSchema }
 
-        assertEquals(null, decoded.colors)
-        assertEquals(null, decoded.shape)
-        assertEquals(null, decoded.border)
-        assertEquals(IconButtonTileSchema.Type.FILLED, decoded.buttonType)
+        then {
+            assertEquals(null, decoded.colors)
+            assertEquals(null, decoded.shape)
+            assertEquals(null, decoded.border)
+            assertEquals(IconButtonTileSchema.Type.FILLED, decoded.buttonType)
+        }
     }
 }

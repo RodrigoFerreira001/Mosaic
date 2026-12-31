@@ -58,6 +58,7 @@ sourceSets {
 
 dependencies {
     testImplementation(libs.kotlin.test)
+    testImplementation(projects.testSupport)
     testImplementation(projects.mosaicServerTest)
     testImplementation(projects.sampleClient.shared)
 

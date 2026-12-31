@@ -16,6 +16,7 @@ import dev.catbit.mosaic.server.builder.style.StyleSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 import dev.catbit.mosaic.server.builder.tile.gone
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.collections.immutable.persistentListOf
@@ -33,51 +34,59 @@ class MenuTileParametersTest {
     private fun single(block: TileSchemaBuilderScope.() -> Unit) = TileSchemaBuilderScope().apply(block).build().single()
 
     @Test
-    fun menuPutsEveryParameterInItsField() {
-        val expandedValue = true
-        val offsetXValue = 899
-        val offsetYValue = 900
-        val focusableValue = false
-        val dismissOnBackPressValue = true
-        val dismissOnClickOutsideValue = false
-        val shapeValue = ShapeSchema.RoundedCornerRectangle(RadiusSchema(904, 904, 904, 904))
-        val containerColorValue = ColorSchema.Hex("#000389")
-        val tonalElevationValue = ElevationSchema.Dp(906)
-        val shadowElevationValue = ElevationSchema.Dp(907)
-        val borderValue = BorderStrokeSchema(color = ColorSchema.Hex("#00038C"), thickness = 908)
-        val colorsValue = MenuItemColorsSchema(textColor = ColorSchema.Hex("#00038D"))
-        val contentPaddingValue = PaddingSchema(top = 910, end = 1910, bottom = 2910, start = 3910)
-        val items: MenuItemSchemaBuilderScope.() -> Unit = { addMenuItem(id = "menuA", label = "Menu A") }
-        val tiles: TileSchemaBuilderScope.() -> Unit = { SimpleText(id = "tiles", text = "tiles") }
-        assertEquals(
-            MenuTileSchema(
-                id = "t",
-                events = EventSchemaBuilderScope().apply(events).build(),
-                style = StyleSchemaBuilderScope().apply(style).buildStyle(),
-                searchableTerms = terms,
-                visibility = TileSchema.Visibility.GONE,
-                tiles = TileSchemaBuilderScope().apply(tiles).build(),
-                items = MenuItemSchemaBuilderScope().apply(items).build(),
-                expanded = expandedValue,
-                offsetX = offsetXValue,
-                offsetY = offsetYValue,
-                focusable = focusableValue,
-                dismissOnBackPress = dismissOnBackPressValue,
-                dismissOnClickOutside = dismissOnClickOutsideValue,
-                shape = shapeValue,
-                containerColor = containerColorValue,
-                tonalElevation = tonalElevationValue,
-                shadowElevation = shadowElevationValue,
-                border = borderValue,
-                colors = colorsValue,
-                contentPadding = contentPaddingValue
-            ),
+    fun menuPutsEveryParameterInItsField() = testCase {
+        val expandedValue = given { true }
+        val offsetXValue = given { 899 }
+        val offsetYValue = given { 900 }
+        val focusableValue = given { false }
+        val dismissOnBackPressValue = given { true }
+        val dismissOnClickOutsideValue = given { false }
+        val shapeValue = given { ShapeSchema.RoundedCornerRectangle(RadiusSchema(904, 904, 904, 904)) }
+        val containerColorValue = given { ColorSchema.Hex("#000389") }
+        val tonalElevationValue = given { ElevationSchema.Dp(906) }
+        val shadowElevationValue = given { ElevationSchema.Dp(907) }
+        val borderValue = given { BorderStrokeSchema(color = ColorSchema.Hex("#00038C"), thickness = 908) }
+        val colorsValue = given { MenuItemColorsSchema(textColor = ColorSchema.Hex("#00038D")) }
+        val contentPaddingValue = given { PaddingSchema(top = 910, end = 1910, bottom = 2910, start = 3910) }
+        val items: MenuItemSchemaBuilderScope.() -> Unit = given { { addMenuItem(id = "menuA", label = "Menu A") } }
+        val tiles: TileSchemaBuilderScope.() -> Unit = given { { SimpleText(id = "tiles", text = "tiles") } }
+
+        val result = whenever {
             single {
-                Menu(
+                    Menu(
+                        id = "t",
+                        style = style,
+                        visibility = gone(),
+                        searchableTerms = terms,
+                        expanded = expandedValue,
+                        offsetX = offsetXValue,
+                        offsetY = offsetYValue,
+                        focusable = focusableValue,
+                        dismissOnBackPress = dismissOnBackPressValue,
+                        dismissOnClickOutside = dismissOnClickOutsideValue,
+                        shape = shapeValue,
+                        containerColor = containerColorValue,
+                        tonalElevation = tonalElevationValue,
+                        shadowElevation = shadowElevationValue,
+                        border = borderValue,
+                        colors = colorsValue,
+                        contentPadding = contentPaddingValue,
+                        items = items,
+                        events = events,
+                        tiles = tiles
+                    )
+                }
+        }
+
+        then {
+            assertEquals(MenuTileSchema(
                     id = "t",
-                    style = style,
-                    visibility = gone(),
+                    events = EventSchemaBuilderScope().apply(events).build(),
+                    style = StyleSchemaBuilderScope().apply(style).buildStyle(),
                     searchableTerms = terms,
+                    visibility = TileSchema.Visibility.GONE,
+                    tiles = TileSchemaBuilderScope().apply(tiles).build(),
+                    items = MenuItemSchemaBuilderScope().apply(items).build(),
                     expanded = expandedValue,
                     offsetX = offsetXValue,
                     offsetY = offsetYValue,
@@ -90,43 +99,41 @@ class MenuTileParametersTest {
                     shadowElevation = shadowElevationValue,
                     border = borderValue,
                     colors = colorsValue,
-                    contentPadding = contentPaddingValue,
-                    items = items,
-                    events = events,
-                    tiles = tiles
-                )
-            }
-        )
+                    contentPadding = contentPaddingValue
+                ), result)
+        }
     }
 
     @Test
-    fun menuWithOnlyTheRequiredParametersTakesItsDefaults() {
-        val items: MenuItemSchemaBuilderScope.() -> Unit = { addMenuItem(id = "menuA", label = "Menu A") }
-        val tiles: TileSchemaBuilderScope.() -> Unit = { SimpleText(id = "tiles", text = "tiles") }
-        assertEquals(
-            MenuTileSchema(
-                id = "t",
-                events = persistentListOf(),
-                style = StyleSchemaBuilderScope().buildStyle(),
-                searchableTerms = null,
-                visibility = TileSchema.Visibility.VISIBLE,
-                tiles = TileSchemaBuilderScope().apply(tiles).build(),
-                items = MenuItemSchemaBuilderScope().apply(items).build(),
-                expanded = false,
-                offsetX = null,
-                offsetY = null,
-                focusable = null,
-                dismissOnBackPress = null,
-                dismissOnClickOutside = null,
-                shape = null,
-                containerColor = null,
-                tonalElevation = null,
-                shadowElevation = null,
-                border = null,
-                colors = null,
-                contentPadding = null
-            ),
-            single { Menu(id = "t", items = items, tiles = tiles) }
-        )
+    fun menuWithOnlyTheRequiredParametersTakesItsDefaults() = testCase {
+        val items: MenuItemSchemaBuilderScope.() -> Unit = given { { addMenuItem(id = "menuA", label = "Menu A") } }
+        val tiles: TileSchemaBuilderScope.() -> Unit = given { { SimpleText(id = "tiles", text = "tiles") } }
+
+        val result = whenever { single { Menu(id = "t", items = items, tiles = tiles) } }
+
+        then {
+            assertEquals(MenuTileSchema(
+                    id = "t",
+                    events = persistentListOf(),
+                    style = StyleSchemaBuilderScope().buildStyle(),
+                    searchableTerms = null,
+                    visibility = TileSchema.Visibility.VISIBLE,
+                    tiles = TileSchemaBuilderScope().apply(tiles).build(),
+                    items = MenuItemSchemaBuilderScope().apply(items).build(),
+                    expanded = false,
+                    offsetX = null,
+                    offsetY = null,
+                    focusable = null,
+                    dismissOnBackPress = null,
+                    dismissOnClickOutside = null,
+                    shape = null,
+                    containerColor = null,
+                    tonalElevation = null,
+                    shadowElevation = null,
+                    border = null,
+                    colors = null,
+                    contentPadding = null
+                ), result)
+        }
     }
 }

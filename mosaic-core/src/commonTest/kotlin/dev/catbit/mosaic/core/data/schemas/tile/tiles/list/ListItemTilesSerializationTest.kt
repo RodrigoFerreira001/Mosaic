@@ -12,6 +12,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.divider.HorizontalDividerTileSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.serialization.PolymorphicSerializer
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -60,43 +61,64 @@ class ListItemTilesSerializationTest {
         json.decodeFromString(tileSerializer, json.encodeToString(tileSerializer, tile))
 
     @Test
-    fun eachTileRoundTripsWithEveryField() {
-        val colors = ListItemColorsSchema(
-            containerColor = ColorSchema.Hex("#010203"), disabledSupportingContentColor = ColorSchema.Hex("#040506"),
-            selectedLeadingContentColor = ColorSchema.Hex("#070809"), draggedOverlineContentColor = ColorSchema.Hex("#0A0B0C")
-        )
-        val shapes = ListItemShapesSchema(shape = ShapeSchema.Circle, selectedShape = ShapeSchema.Rectangle, draggedShape = ShapeSchema.Circle)
-        val l = listItem(full = true, colors = colors, shapes = shapes, elevation = ListItemElevationSchema(ElevationSchema.Dp(1), ElevationSchema.Dp(9)))
-        val s = segmented(full = true, shapes = shapes)
+    fun eachTileRoundTripsWithEveryField() = testCase {
+        val colors = given {
+            ListItemColorsSchema(
+                containerColor = ColorSchema.Hex("#010203"), disabledSupportingContentColor = ColorSchema.Hex("#040506"),
+                selectedLeadingContentColor = ColorSchema.Hex("#070809"), draggedOverlineContentColor = ColorSchema.Hex("#0A0B0C")
+            )
+        }
 
-        assertEquals(l, roundTrip(l))
-        assertEquals(s, roundTrip(s))
+        val shapes = given { ListItemShapesSchema(shape = ShapeSchema.Circle, selectedShape = ShapeSchema.Rectangle, draggedShape = ShapeSchema.Circle) }
+
+        val l = given {
+            listItem(full = true, colors = colors, shapes = shapes, elevation = ListItemElevationSchema(ElevationSchema.Dp(1), ElevationSchema.Dp(9)))
+        }
+
+        val s = given { segmented(full = true, shapes = shapes) }
+
+        val results = whenever { listOf(roundTrip(l), roundTrip(s)) }
+
+        then { assertEquals(listOf(l, s), results) }
     }
 
     @Test
-    fun anUntouchedListItemEncodesNoneOfTheOptionalFields() {
-        listOf(listItem(), segmented()).forEach {
-            val encoded = json.encodeToString(tileSerializer, it)
-            optionalKeys.forEach { key -> assertFalse(encoded.contains("\"$key\""), "$key in $encoded") }
-            assertEquals(it, roundTrip(it))
+    fun anUntouchedListItemEncodesNoneOfTheOptionalFields() = testCase {
+        forEachCase(listOf(listItem(), segmented())) { case ->
+            val encoded = whenever { json.encodeToString(tileSerializer, case) }
+
+            then {
+                optionalKeys.forEach { key -> assertFalse(encoded.contains("\"$key\""), "$key in $encoded") }
+                assertEquals(case, roundTrip(case), "$case")
+            }
         }
     }
 
     @Test
-    fun anEmptyColorsShapesOrElevationRoundTrips() {
-        val l = listItem(colors = ListItemColorsSchema(), shapes = ListItemShapesSchema(), elevation = ListItemElevationSchema())
+    fun anEmptyColorsShapesOrElevationRoundTrips() = testCase {
+        val l = given { listItem(colors = ListItemColorsSchema(), shapes = ListItemShapesSchema(), elevation = ListItemElevationSchema()) }
 
-        assertEquals(l, roundTrip(l))
+        val result = whenever { roundTrip(l) }
+
+        then { assertEquals(l, result) }
     }
 
     @Test
-    fun theSegmentedItemAlwaysEncodesItsShapes() {
-        assertTrue(json.encodeToString(tileSerializer, segmented()).contains("\"shapes\""))
+    fun theSegmentedItemAlwaysEncodesItsShapes() = testCase {
+        val result = whenever { json.encodeToString(tileSerializer, segmented()).contains("\"shapes\"") }
+
+        then { assertTrue(result) }
     }
 
     @Test
-    fun theTilesUseTheComposeNamesOnTheWire() {
-        assertTrue(json.encodeToString(tileSerializer, listItem()).contains("\"ListItem\""))
-        assertTrue(json.encodeToString(tileSerializer, segmented()).contains("\"SegmentedListItem\""))
+    fun theTilesUseTheComposeNamesOnTheWire() = testCase {
+        val results = whenever {
+            listOf(
+                json.encodeToString(tileSerializer, listItem()).contains("\"ListItem\""),
+                json.encodeToString(tileSerializer, segmented()).contains("\"SegmentedListItem\"")
+            )
+        }
+
+        then { assertEquals(listOf(true, true), results) }
     }
 }

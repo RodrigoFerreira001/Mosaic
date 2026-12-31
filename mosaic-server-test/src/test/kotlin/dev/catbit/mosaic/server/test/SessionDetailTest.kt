@@ -5,6 +5,7 @@ import dev.catbit.mosaic.server.builder.event.builders.networking.SendNetworkReq
 import dev.catbit.mosaic.server.builder.event.builders.networking.httpGet
 import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
+import dev.catbit.mosaic.test.testCase
 import kotlinx.coroutines.awaitCancellation
 import java.util.TimeZone
 import kotlin.test.Test
@@ -37,123 +38,160 @@ class SessionDetailTest {
     private fun failure(block: () -> Unit): String = assertFailsWith<Throwable> { block() }.message!!
 
     @Test
-    fun `the session reports the network and the resources it runs with`() = mosaicTest(server(), network = NetworkProfile.threeG) {
-        assertEquals(NetworkProfile.threeG, network)
-        assertEquals(DeviceResources(), resources.current)
+    fun `the session reports the network and the resources it runs with`() = mosaicTestCase(server(), network = NetworkProfile.threeG) {
+        val reported = whenever { network to resources.current }
+
+        then { assertEquals(NetworkProfile.threeG to DeviceResources(), reported) }
     }
 
     @Test
-    fun `turning the camera off keeps the image it was given`() = mosaicTest(server()) {
-        val image = byteArrayOf(1, 2, 3)
-        resources.camera(available = true, image = image)
+    fun `turning the camera off keeps the image it was given`() = mosaicTestCase(server()) {
+        val image = given { byteArrayOf(1, 2, 3) }
 
-        resources.camera(available = false)
+        given { resources.camera(available = true, image = image) }
 
-        assertFalse(resources.current.cameraAvailable)
-        assertTrue(resources.current.cameraImage.contentEquals(image))
-    }
+        whenever { resources.camera(available = false) }
 
-    @Test
-    fun `a device time zone becomes the default and a device without one restores the JVM's`() {
-        val jvm = TimeZone.getDefault()
-        val other = if (jvm.id == "Asia/Tokyo") "America/Sao_Paulo" else "Asia/Tokyo"
-        mosaicTest(server()) {
-            start()
-            device = device.copy(timezone = other)
-            assertEquals(other, TimeZone.getDefault().id)
-
-            device = device.copy(timezone = null)
-
-            assertEquals(jvm, TimeZone.getDefault())
+        then {
+            assertFalse(resources.current.cameraAvailable)
+            assertTrue(resources.current.cameraImage.contentEquals(image))
         }
     }
 
     @Test
-    fun `the session refuses to seed after start, to start twice and to kill before starting`() = mosaicTest(server()) {
-        assertEquals("Start the app before killing it", failure { killAndRestore() })
-        start(waitForIdle = false)
+    fun `a device time zone becomes the default and a device without one restores the JVM's`() = testCase {
+        val jvm = given { TimeZone.getDefault() }
 
-        assertEquals("Seed data before start()", failure { seedSegmentedData("s", "k", 1) })
-        assertEquals("The session has already started", failure { start() })
+        val other = whenever { if (jvm.id == "Asia/Tokyo") "America/Sao_Paulo" else "Asia/Tokyo" }
+
+        then {
+            mosaicTest(server()) {
+                start()
+                device = device.copy(timezone = other)
+                assertEquals(other, TimeZone.getDefault().id)
+
+                device = device.copy(timezone = null)
+
+                assertEquals(jvm, TimeZone.getDefault())
+            }
+        }
     }
 
     @Test
-    fun `before the app starts there is no back stack and nothing to go back to`() = mosaicTest(server()) {
-        assertEquals(emptyList(), backStack("root"))
-        assertFalse(back())
+    fun `the session refuses to be killed before starting`() = mosaicTestCase(server()) {
+        val message = whenever { failure { killAndRestore() } }
+
+        then { assertEquals("Start the app before killing it", message) }
     }
 
     @Test
-    fun `an unknown navigator has an empty back stack`() = mosaicTest(server()) {
-        start()
+    fun `the session refuses to seed after start and to start twice`() = mosaicTestCase(server()) {
+        given { start(waitForIdle = false) }
 
-        assertEquals(emptyList(), backStack("nowhere"))
-        assertEquals(listOf("home"), backStack("root"))
+        val messages = whenever { listOf(failure { seedSegmentedData("s", "k", 1) }, failure { start() }) }
+
+        then { assertEquals(listOf("Seed data before start()", "The session has already started"), messages) }
     }
 
     @Test
-    fun `an app whose graph never arrives fails the start naming the timeout and the requests`() = mosaicTest(
+    fun `before the app starts there is no back stack and nothing to go back to`() = mosaicTestCase(server()) {
+        val results = whenever { listOf(backStack("root"), back()) }
+
+        then { assertEquals(listOf<Any>(emptyList<String>(), false), results) }
+    }
+
+    @Test
+    fun `an unknown navigator has an empty back stack`() = mosaicTestCase(server()) {
+        whenever { start() }
+
+        then {
+            assertEquals(emptyList(), backStack("nowhere"))
+            assertEquals(listOf("home"), backStack("root"))
+        }
+    }
+
+    @Test
+    fun `an app whose graph never arrives fails the start naming the timeout and the requests`() = mosaicTestCase(
         lambdaServer { route("GET", "/initialGraph") { awaitCancellation() } },
         options = quick
     ) {
-        val message = failure { start() }
+        val message = whenever { failure { start() } }
 
-        assertTrue(message.startsWith("The app showed no screen within 5000 ms of starting.\nRequests:\n"), message)
-        assertTrue("/initialGraph -> pending" in message, message)
+        then {
+            assertTrue(message.startsWith("The app showed no screen within 5000 ms of starting.\nRequests:\n"), message)
+            assertTrue("/initialGraph -> pending" in message, message)
+        }
     }
 
     @Test
-    fun `an event that never ends fails the wait for idle naming it`() = mosaicTest(server(), options = quick) {
-        start()
-        tile("hang").click()
+    fun `an event that never ends fails the wait for idle naming it`() = mosaicTestCase(server(), options = quick) {
+        given {
+            start()
+            tile("hang").click()
+        }
 
-        val message = failure { waitForIdle() }
+        val message = whenever { failure { waitForIdle() } }
 
-        assertTrue(message.startsWith("The app did not become idle within 5000 ms.\nEvents running: [hang_request]"), message)
+        then { assertTrue(message.startsWith("The app did not become idle within 5000 ms.\nEvents running: [hang_request]"), message) }
     }
 
     @Test
-    fun `waitUntil returns once the condition holds and fails naming what it waited for`() = mosaicTest(server()) {
-        start()
+    fun `waitUntil returns once the condition holds`() = mosaicTestCase(server()) {
+        given { start() }
+
         var checks = 0
-        waitUntil("the third check") { ++checks == 3 }
-        assertEquals(3, checks)
 
-        val message = failure { waitUntil("a miracle", timeoutMillis = 50) { false } }
+        whenever { waitUntil("the third check") { ++checks == 3 } }
 
-        assertTrue(message.startsWith("Timed out after 50 ms waiting for a miracle.\nTimeline:\n"), message)
+        then { assertEquals(3, checks) }
     }
 
     @Test
-    fun `time cannot be moved back`() = mosaicTest(server()) {
-        start()
+    fun `waitUntil fails naming what it waited for`() = mosaicTestCase(server()) {
+        given { start() }
 
-        assertEquals("Time cannot go back (-1 ms)", failure { advanceTimeBy(-1) })
+        val message = whenever { failure { waitUntil("a miracle", timeoutMillis = 50) { false } } }
+
+        then { assertTrue(message.startsWith("Timed out after 50 ms waiting for a miracle.\nTimeline:\n"), message) }
     }
 
     @Test
-    fun `clicking a text fails when no clickable node or more than one shows it`() = mosaicTest(server()) {
-        start()
+    fun `time cannot be moved back`() = mosaicTestCase(server()) {
+        whenever { start() }
 
-        val none = failure { clickText("Nowhere") }
-        val two = failure { clickText("Same") }
-
-        assertTrue(none.startsWith("Expected one clickable node showing 'Nowhere', found 0. Texts on screen: ["), none)
-        assertTrue("Welcome" in none, none)
-        assertTrue(two.startsWith("Expected one clickable node showing 'Same', found 2."), two)
+        then { assertEquals("Time cannot go back (-1 ms)", failure { advanceTimeBy(-1) }) }
     }
 
     @Test
-    fun `a screen capture with the default golden settings is compared against the module goldens`() = mosaicTest(server()) {
-        start()
-        val name = "screen-absent-by-default-${System.nanoTime()}"
-        val expected = GoldenConfig().golden(name)
+    fun `clicking a text fails when no clickable node or more than one shows it`() = mosaicTestCase(server()) {
+        given { start() }
 
-        try {
-            val message = failure { assertScreenMatchesGolden(name) }
-            assertTrue("No golden '$name' at ${expected.path}" in message, message)
-        } finally {
-            expected.delete()
+        val none = given { failure { clickText("Nowhere") } }
+
+        val two = whenever { failure { clickText("Same") } }
+
+        then {
+            assertTrue(none.startsWith("Expected one clickable node showing 'Nowhere', found 0. Texts on screen: ["), none)
+            assertTrue("Welcome" in none, none)
+            assertTrue(two.startsWith("Expected one clickable node showing 'Same', found 2."), two)
+        }
+    }
+
+    @Test
+    fun `a screen capture with the default golden settings is compared against the module goldens`() = mosaicTestCase(server()) {
+        given { start() }
+
+        val name = given { "screen-absent-by-default-${System.nanoTime()}" }
+
+        val expected = whenever { GoldenConfig().golden(name) }
+
+        then {
+            try {
+                val message = failure { assertScreenMatchesGolden(name) }
+                assertTrue("No golden '$name' at ${expected.path}" in message, message)
+            } finally {
+                expected.delete()
+            }
         }
     }
 }

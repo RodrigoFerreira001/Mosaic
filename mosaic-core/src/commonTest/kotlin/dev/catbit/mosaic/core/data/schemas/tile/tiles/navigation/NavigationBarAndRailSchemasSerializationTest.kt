@@ -10,11 +10,10 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.WindowInsetsSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
 
 class NavigationBarAndRailSchemasSerializationTest {
 
@@ -59,37 +58,68 @@ class NavigationBarAndRailSchemasSerializationTest {
     private fun encode(t: NavigationRailTileSchema) = json.encodeToString(NavigationRailTileSchema.serializer(), t)
 
     @Test
-    fun untouchedTilesEncodeNoneOfTheNewKeys() {
-        listOf("containerColor", "contentColor", "tonalElevation", "containerInsets", "colors", "alwaysShowLabel", "enabled", "badgeText", "selectedIcon")
-            .forEach {
-                assertFalse(encode(bar(false)).contains("\"$it\""), "bar $it")
-                assertFalse(encode(rail(false)).contains("\"$it\""), "rail $it")
+    fun untouchedTilesEncodeNoneOfTheNewKeys() = testCase {
+        forEachCase(listOf("containerColor", "contentColor", "tonalElevation", "containerInsets", "colors", "alwaysShowLabel", "enabled", "badgeText", "selectedIcon")
+            ) { case ->
+            val results = whenever {
+                mapOf(
+                    "bar $case" to encode(bar(false)).contains("\"$case\""),
+                    "rail $case" to encode(rail(false)).contains("\"$case\"")
+                )
             }
+
+            then {
+                assertEquals(
+                    mapOf(
+                        "bar $case" to false,
+                        "rail $case" to false
+                    ),
+                    results
+                )
+            }
+        }
     }
 
     @Test
-    fun tilesWithEveryNewFieldRoundTrip() {
-        assertEquals(bar(true), json.decodeFromString(NavigationBarTileSchema.serializer(), encode(bar(true))))
-        assertEquals(rail(true), json.decodeFromString(NavigationRailTileSchema.serializer(), encode(rail(true))))
+    fun tilesWithEveryNewFieldRoundTrip() = testCase {
+        val results = whenever {
+            listOf(
+                json.decodeFromString(NavigationBarTileSchema.serializer(), encode(bar(true))),
+                json.decodeFromString(NavigationRailTileSchema.serializer(), encode(rail(true)))
+            )
+        }
+
+        then { assertEquals(listOf(bar(true), rail(true)), results) }
     }
 
     @Test
-    fun anEmptyBadgeTextSurvivesAsTheDotAndIsNotNull() {
-        val decoded = json.decodeFromString(NavigationRailTileSchema.serializer(), encode(rail(true)))
+    fun anEmptyBadgeTextSurvivesAsTheDotAndIsNotNull() = testCase {
+        val decoded = whenever { json.decodeFromString(NavigationRailTileSchema.serializer(), encode(rail(true))) }
 
-        assertEquals("", decoded.items.single().badgeText)
+        then { assertEquals("", decoded.items.single().badgeText) }
     }
 
     @Test
-    fun tilesWrittenBeforeTheFieldsStillDecode() {
-        val common = """"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","selectedItemId":"a","items":[{"id":"a","icon":{"name":"home"},"label":"Home"}]"""
+    fun tilesWithoutTheOptionalFieldsDecode() = testCase {
+        val common = given {
+            """"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","selectedItemId":"a","items":[{"id":"a","icon":{"name":"home"},"label":"Home"}]"""
+        }
 
-        val b = json.decodeFromString(NavigationBarTileSchema.serializer(), """{"id":"b",$common}""")
-        val r = json.decodeFromString(NavigationRailTileSchema.serializer(), """{"id":"r",$common}""")
+        val (b, r) = whenever {
+            Pair(
+                json.decodeFromString(NavigationBarTileSchema.serializer(), """{"id":"b",$common}"""),
+                json.decodeFromString(NavigationRailTileSchema.serializer(), """{"id":"r",$common}""")
+            )
+        }
 
-        listOf(b.containerColor, b.contentColor, b.tonalElevation, b.containerInsets, b.colors, b.alwaysShowLabel,
-            b.items.single().enabled, b.items.single().badgeText, b.items.single().selectedIcon,
-            r.containerColor, r.contentColor, r.containerInsets, r.colors, r.alwaysShowLabel,
-            r.items.single().enabled, r.items.single().badgeText, r.items.single().selectedIcon).forEach { assertNull(it) }
+        then {
+            val optional = listOf(
+                b.containerColor, b.contentColor, b.tonalElevation, b.containerInsets, b.colors, b.alwaysShowLabel,
+                b.items.single().enabled, b.items.single().badgeText, b.items.single().selectedIcon, r.containerColor, r.contentColor,
+                r.containerInsets, r.colors, r.alwaysShowLabel, r.items.single().enabled, r.items.single().badgeText,
+                r.items.single().selectedIcon
+            )
+            assertEquals(List(17) { null }, optional)
+        }
     }
 }

@@ -12,6 +12,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SheetAppearanceSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SnackbarAppearanceSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,36 +34,56 @@ class OverlayAppearanceSerializationTest {
     private fun snackbar(a: SnackbarAppearanceSchema?) = DisplaySnackbarEventSchema("s", EventTriggers.onClick(), null, "Hi", appearance = a)
 
     @Test
-    fun untouchedEventsEncodeNoAppearanceKey() {
-        listOf(
+    fun untouchedEventsEncodeNoAppearanceKey() = testCase {
+        forEachCase(listOf(
             json.encodeToString(DisplayDialogEventSchema.serializer(), dialog(null)),
             json.encodeToString(DisplayBottomSheetEventSchema.serializer(), sheet(null)),
             json.encodeToString(DisplayModalBottomSheetEventSchema.serializer(), modal(null)),
             json.encodeToString(DisplaySnackbarEventSchema.serializer(), snackbar(null))
-        ).forEach { assertFalse(it.contains("\"appearance\""), it) }
+        )) { case ->
+            val result = whenever { case.contains("\"appearance\"") }
+
+            then { assertFalse(result, case) }
+        }
     }
 
     @Test
-    fun everyEventRoundTripsWithItsAppearance() {
-        val d = dialog(dialogAppearance); val s = sheet(sheetAppearance); val m = modal(sheetAppearance); val sn = snackbar(snackbarAppearance)
+    fun everyEventRoundTripsWithItsAppearance() = testCase {
+        val d = given { dialog(dialogAppearance) }
+        val s = given { sheet(sheetAppearance) }
+        val m = given { modal(sheetAppearance) }
 
-        assertEquals(d, json.decodeFromString(DisplayDialogEventSchema.serializer(), json.encodeToString(DisplayDialogEventSchema.serializer(), d)))
-        assertEquals(s, json.decodeFromString(DisplayBottomSheetEventSchema.serializer(), json.encodeToString(DisplayBottomSheetEventSchema.serializer(), s)))
-        assertEquals(m, json.decodeFromString(DisplayModalBottomSheetEventSchema.serializer(), json.encodeToString(DisplayModalBottomSheetEventSchema.serializer(), m)))
-        assertEquals(sn, json.decodeFromString(DisplaySnackbarEventSchema.serializer(), json.encodeToString(DisplaySnackbarEventSchema.serializer(), sn)))
+        val sn = given { snackbar(snackbarAppearance) }
+
+        val results = whenever {
+            listOf(
+                json.decodeFromString(DisplayDialogEventSchema.serializer(), json.encodeToString(DisplayDialogEventSchema.serializer(), d)),
+                json.decodeFromString(DisplayBottomSheetEventSchema.serializer(), json.encodeToString(DisplayBottomSheetEventSchema.serializer(), s)),
+                json.decodeFromString(DisplayModalBottomSheetEventSchema.serializer(), json.encodeToString(DisplayModalBottomSheetEventSchema.serializer(), m)),
+                json.decodeFromString(DisplaySnackbarEventSchema.serializer(), json.encodeToString(DisplaySnackbarEventSchema.serializer(), sn))
+            )
+        }
+
+        then { assertEquals(listOf(d, s, m, sn), results) }
     }
 
     @Test
-    fun anEmptyAppearanceEncodesAsAnEmptyObject() {
-        assertEquals("{}", json.encodeToString(DialogAppearanceSchema.serializer(), DialogAppearanceSchema()))
-        assertEquals("{}", json.encodeToString(SheetAppearanceSchema.serializer(), SheetAppearanceSchema()))
-        assertEquals("{}", json.encodeToString(SnackbarAppearanceSchema.serializer(), SnackbarAppearanceSchema()))
+    fun anEmptyAppearanceEncodesAsAnEmptyObject() = testCase {
+        val results = whenever {
+            listOf(
+                json.encodeToString(DialogAppearanceSchema.serializer(), DialogAppearanceSchema()),
+                json.encodeToString(SheetAppearanceSchema.serializer(), SheetAppearanceSchema()),
+                json.encodeToString(SnackbarAppearanceSchema.serializer(), SnackbarAppearanceSchema())
+            )
+        }
+
+        then { assertEquals(listOf("{}", "{}", "{}"), results) }
     }
 
     @Test
-    fun eventsWrittenBeforeTheFieldDecodeWithNoAppearance() {
-        val snack = json.decodeFromString(DisplaySnackbarEventSchema.serializer(), """{"id":"s","trigger":{"type":"OnClick"},"message":"Hi"}""")
+    fun eventsWrittenBeforeTheFieldDecodeWithNoAppearance() = testCase {
+        val snack = whenever { json.decodeFromString(DisplaySnackbarEventSchema.serializer(), """{"id":"s","trigger":{"type":"OnClick"},"message":"Hi"}""") }
 
-        assertNull(snack.appearance)
+        then { assertNull(snack.appearance) }
     }
 }

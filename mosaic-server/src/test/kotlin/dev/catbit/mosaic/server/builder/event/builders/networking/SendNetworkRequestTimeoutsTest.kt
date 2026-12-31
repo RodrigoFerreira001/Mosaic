@@ -5,6 +5,7 @@ import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.network.TimeoutsSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
 import dev.catbit.mosaic.server.builder.event.EventSchemaBuilderScope
+import dev.catbit.mosaic.test.testCase
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
@@ -35,42 +36,50 @@ class SendNetworkRequestTimeoutsTest {
         .single() as SendNetworkRequestEventSchema
 
     @Test
-    fun `timeout builder maps every value`() {
-        assertEquals(
-            TimeoutsSchema(
-                requestTimeoutMillis = 1,
-                connectTimeoutMillis = 2,
-                socketTimeoutMillis = 3
-            ),
+    fun `timeout builder maps every value`() = testCase {
+        val result = whenever {
             timeout(
-                requestTimeoutMillis = 1,
-                connectTimeoutMillis = 2,
-                socketTimeoutMillis = 3
-            )
-        )
+                    requestTimeoutMillis = 1,
+                    connectTimeoutMillis = 2,
+                    socketTimeoutMillis = 3
+                )
+        }
+
+        then {
+            assertEquals(TimeoutsSchema(
+                    requestTimeoutMillis = 1,
+                    connectTimeoutMillis = 2,
+                    socketTimeoutMillis = 3
+                ), result)
+        }
     }
 
     @Test
-    fun `timeouts survive a serialization round trip`() {
-        val event = buildRequest(
-            timeouts = timeout(
-                requestTimeoutMillis = 60_000,
-                socketTimeoutMillis = 60_000
+    fun `timeouts survive a serialization round trip`() = testCase {
+        val event = given {
+            buildRequest(
+                timeouts = timeout(
+                    requestTimeoutMillis = 60_000,
+                    socketTimeoutMillis = 60_000
+                )
             )
-        )
+        }
 
-        val json = serializer.encodeEventToJsonElement(event)
-        val timeoutsJson = json.jsonObject.getValue("timeouts").jsonObject
+        val json = given { serializer.encodeEventToJsonElement(event) }
 
-        assertEquals(60_000, timeoutsJson.getValue("requestTimeoutMillis").jsonPrimitive.long)
-        assertEquals(60_000, timeoutsJson.getValue("socketTimeoutMillis").jsonPrimitive.long)
-        assertEquals(event, roundTrip(event))
+        val timeoutsJson = whenever { json.jsonObject.getValue("timeouts").jsonObject }
+
+        then {
+            assertEquals(60_000, timeoutsJson.getValue("requestTimeoutMillis").jsonPrimitive.long)
+            assertEquals(60_000, timeoutsJson.getValue("socketTimeoutMillis").jsonPrimitive.long)
+            assertEquals(event, roundTrip(event))
+        }
     }
 
     @Test
-    fun `missing timeouts decode as null`() {
-        val event = buildRequest(timeouts = null)
+    fun `missing timeouts decode as null`() = testCase {
+        val event = whenever { buildRequest(timeouts = null) }
 
-        assertNull(roundTrip(event).timeouts)
+        then { assertNull(roundTrip(event).timeouts) }
     }
 }

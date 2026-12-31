@@ -2,6 +2,7 @@ package dev.catbit.mosaic.sample.server.testing_guide
 
 import dev.catbit.mosaic.server.test.MosaicTestOptions
 import dev.catbit.mosaic.server.test.mosaicTest
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.koin.dsl.module
@@ -14,7 +15,10 @@ class ExposedDependenciesTest {
         checkoutServer(),
         options = MosaicTestOptions(additionalKoinModule = module { single { "from the test" } })
     ) {
-        start()
-        assertEquals("from the test", KoinPlatform.getKoin().get<String>())
+        testCase(this) {
+            whenever { start() }
+
+            then { assertEquals("from the test", KoinPlatform.getKoin().get<String>()) }
+        }
     }
 }

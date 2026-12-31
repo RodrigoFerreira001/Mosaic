@@ -11,6 +11,7 @@ import dev.catbit.mosaic.server.builder.style.borderStroke
 import dev.catbit.mosaic.server.builder.style.circleShape
 import dev.catbit.mosaic.server.builder.style.iconButtonColors
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -25,31 +26,37 @@ class IconButtonTileSchemaBuilderTest {
         TileSchemaBuilderScope().apply(block).build().single() as IconButtonTileSchema
 
     @Test
-    fun anIconButtonWithoutAppearanceHasNoneOfTheNewFields() {
-        val tile = build { IconButton(icon = star) }
+    fun anIconButtonWithoutAppearanceHasNoOptionalFields() = testCase {
+        val tile = whenever { build { IconButton(icon = star) } }
 
-        assertNull(tile.colors)
-        assertNull(tile.shape)
-        assertNull(tile.border)
-        val json = serializer.json.encodeToString(IconButtonTileSchema.serializer(), tile)
-        listOf("colors", "shape", "border").forEach { assertFalse(json.contains("\"$it\""), json) }
+        then {
+            assertNull(tile.colors)
+            assertNull(tile.shape)
+            assertNull(tile.border)
+            val json = serializer.json.encodeToString(IconButtonTileSchema.serializer(), tile)
+            listOf("colors", "shape", "border").forEach { assertFalse(json.contains("\"$it\""), json) }
+        }
     }
 
     @Test
-    fun everyNewParameterReachesTheSchema() {
-        val tile = build {
-            IconButton(
-                icon = star,
-                buttonType = outlinedIconButton(),
-                colors = iconButtonColors(contentColor = color(themeColorPrimary())),
-                shape = circleShape(),
-                border = borderStroke(color(themeColorOutline()), 2)
-            )
+    fun everyNewParameterReachesTheSchema() = testCase {
+        val tile = whenever {
+            build {
+                IconButton(
+                    icon = star,
+                    buttonType = outlinedIconButton(),
+                    colors = iconButtonColors(contentColor = color(themeColorPrimary())),
+                    shape = circleShape(),
+                    border = borderStroke(color(themeColorOutline()), 2)
+                )
+            }
         }
 
-        assertEquals(IconButtonColorsSchema(contentColor = color(themeColorPrimary())), tile.colors)
-        assertEquals(circleShape(), tile.shape)
-        assertEquals(borderStroke(color(themeColorOutline()), 2), tile.border)
-        assertEquals(IconButtonTileSchema.Type.OUTLINED, tile.buttonType)
+        then {
+            assertEquals(IconButtonColorsSchema(contentColor = color(themeColorPrimary())), tile.colors)
+            assertEquals(circleShape(), tile.shape)
+            assertEquals(borderStroke(color(themeColorOutline()), 2), tile.border)
+            assertEquals(IconButtonTileSchema.Type.OUTLINED, tile.buttonType)
+        }
     }
 }

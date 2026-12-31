@@ -8,11 +8,11 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TabDividerSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TabIndicatorSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 
 class TabsTileSchemaSerializationTest {
 
@@ -41,42 +41,64 @@ class TabsTileSchemaSerializationTest {
     private fun encode(t: TabsTileSchema) = json.encodeToString(TabsTileSchema.serializer(), t)
 
     @Test
-    fun anUntouchedTileEncodesNoneOfTheNewKeys() {
-        listOf("containerColor", "contentColor", "selectedContentColor", "unselectedContentColor", "indicator", "divider", "iconPosition", "edgePadding", "minTabWidth", "enabled")
-            .forEach { assertFalse(encode(tabs(false)).contains("\"$it\""), it) }
-    }
+    fun anUntouchedTileEncodesNoneOfTheNewKeys() = testCase {
+        forEachCase(listOf("containerColor", "contentColor", "selectedContentColor", "unselectedContentColor", "indicator", "divider", "iconPosition", "edgePadding", "minTabWidth", "enabled")
+            ) { case ->
+            val result = whenever { encode(tabs(false)).contains("\"$case\"") }
 
-    @Test
-    fun aTileWithEveryNewFieldRoundTrips() {
-        assertEquals(tabs(true), json.decodeFromString(TabsTileSchema.serializer(), encode(tabs(true))))
-    }
-
-    @Test
-    fun everyIconPositionRoundTrips() {
-        TabsTileSchema.IconPosition.entries.forEach {
-            val t = tabs(false).copy(iconPosition = it)
-            assertEquals(it, json.decodeFromString(TabsTileSchema.serializer(), encode(t)).iconPosition)
+            then { assertFalse(result, case) }
         }
     }
 
     @Test
-    fun theIndicatorAndDividerSchemasRoundTripOnTheirOwnAndEmpty() {
-        val indicator = TabIndicatorSchema(height = 5)
-        val divider = TabDividerSchema(visible = false)
+    fun aTileWithEveryNewFieldRoundTrips() = testCase {
+        val result = whenever { json.decodeFromString(TabsTileSchema.serializer(), encode(tabs(true))) }
 
-        assertEquals(indicator, json.decodeFromString(TabIndicatorSchema.serializer(), json.encodeToString(TabIndicatorSchema.serializer(), indicator)))
-        assertEquals(divider, json.decodeFromString(TabDividerSchema.serializer(), json.encodeToString(TabDividerSchema.serializer(), divider)))
-        assertEquals("{}", json.encodeToString(TabIndicatorSchema.serializer(), TabIndicatorSchema()))
-        assertEquals("{}", json.encodeToString(TabDividerSchema.serializer(), TabDividerSchema()))
+        then { assertEquals(tabs(true), result) }
     }
 
     @Test
-    fun aTileWrittenBeforeTheFieldsStillDecodes() {
-        val before = """{"id":"t","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","selectedTabId":"a","tabType":"PRIMARY","scrollable":false,"tabItems":[{"id":"a","label":"A"}]}"""
+    fun everyIconPositionRoundTrips() = testCase {
+        forEachCase(TabsTileSchema.IconPosition.entries) { case ->
+            val t = given { tabs(false).copy(iconPosition = case) }
 
-        val t = json.decodeFromString(TabsTileSchema.serializer(), before)
+            val result = whenever { json.decodeFromString(TabsTileSchema.serializer(), encode(t)).iconPosition }
 
-        listOf(t.containerColor, t.contentColor, t.selectedContentColor, t.unselectedContentColor, t.indicator, t.divider,
-            t.iconPosition, t.edgePadding, t.minTabWidth, t.tabItems.single().enabled).forEach { assertNull(it) }
+            then { assertEquals(case, result, "$case") }
+        }
+    }
+
+    @Test
+    fun theIndicatorAndDividerSchemasRoundTripOnTheirOwnAndEmpty() = testCase {
+        val indicator = given { TabIndicatorSchema(height = 5) }
+        val divider = given { TabDividerSchema(visible = false) }
+
+        val results = whenever {
+            listOf(
+                json.decodeFromString(TabIndicatorSchema.serializer(), json.encodeToString(TabIndicatorSchema.serializer(), indicator)),
+                json.decodeFromString(TabDividerSchema.serializer(), json.encodeToString(TabDividerSchema.serializer(), divider)),
+                json.encodeToString(TabIndicatorSchema.serializer(), TabIndicatorSchema()),
+                json.encodeToString(TabDividerSchema.serializer(), TabDividerSchema())
+            )
+        }
+
+        then { assertEquals(listOf(indicator, divider, "{}", "{}"), results) }
+    }
+
+    @Test
+    fun aTileWithoutTheOptionalFieldsDecodes() = testCase {
+        val before = given {
+            """{"id":"t","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","selectedTabId":"a","tabType":"PRIMARY","scrollable":false,"tabItems":[{"id":"a","label":"A"}]}"""
+        }
+
+        val t = whenever { json.decodeFromString(TabsTileSchema.serializer(), before) }
+
+        then {
+            val optional = listOf(
+                t.containerColor, t.contentColor, t.selectedContentColor, t.unselectedContentColor, t.indicator, t.divider,
+                t.iconPosition, t.edgePadding, t.minTabWidth, t.tabItems.single().enabled
+            )
+            assertEquals(List(10) { null }, optional)
+        }
     }
 }

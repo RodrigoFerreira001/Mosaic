@@ -1,20 +1,11 @@
 package dev.catbit.mosaic.server.builder
 
-import dev.catbit.mosaic.core.data.schemas.animation.AnimatedValuesSchema
 import dev.catbit.mosaic.core.data.schemas.animation.AnimationDirection
 import dev.catbit.mosaic.core.data.schemas.animation.AnimationIterations
-import dev.catbit.mosaic.core.data.schemas.animation.AnimationKeyframeSchema
-import dev.catbit.mosaic.core.data.schemas.animation.AnimationSpecSchema
-import dev.catbit.mosaic.core.data.schemas.animation.ContentTransitionSchema
-import dev.catbit.mosaic.core.data.schemas.animation.EasingType
-import dev.catbit.mosaic.core.data.schemas.animation.EnterTransitionSchema
-import dev.catbit.mosaic.core.data.schemas.animation.ExitTransitionSchema
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnPageChangedEventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnScrolledEventTrigger
-import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema.Style
-import dev.catbit.mosaic.core.data.schemas.text.AutoSizeSchema
 import dev.catbit.mosaic.core.data.schemas.text.FontFamilySchema
 import dev.catbit.mosaic.core.data.schemas.text.FontStyleSchema
 import dev.catbit.mosaic.core.data.schemas.text.FontWeightSchema
@@ -26,57 +17,12 @@ import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.ArrangementSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.BlendModeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.BlurEdgeTreatmentSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.BlurRadiusSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.BlurStopSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.BorderStrokeSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.ButtonColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.ButtonElevationSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.CardColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.CardElevationSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.CheckboxColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.ChipColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.ChipElevationSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.ColorFilterSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.CornerPercentSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.DatePickerColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ElevationSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.FilterChipColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.FilterQualitySchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.FloatRangeSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.FloatingActionButtonElevationSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.IconButtonColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.IconToggleButtonColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.InputChipColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.ListItemColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.ListItemElevationSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.ListItemShapesSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.MenuItemColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.NavigationBarItemColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.NavigationDrawerItemColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.NavigationItemColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.NavigationItemIconPositionSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.NavigationRailItemColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.OffsetSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.PaddingSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.PainterSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.RadioButtonColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.RadiusSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.SegmentedButtonColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.SelectableChipElevationSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.SliderColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StrokeCapSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.SwitchColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.TabDividerSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.TabIndicatorSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.TextFieldColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.TextSelectionColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.TimePickerColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.ToggleButtonColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.ToggleButtonShapesSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ToggleableStateSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.TopAppBarColorsSchema
-import dev.catbit.mosaic.core.data.schemas.tile.style.WideNavigationRailColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.WindowInsetsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.app_bars.TopAppBarTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.ButtonTileSchema
@@ -91,17 +37,14 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.chips.AssistChipTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.chips.FilterChipTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.chips.SuggestionChipTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.CardTileSchema
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.FlexBoxTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.FlexBoxTileSchema.FlexAlignContentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.FlexBoxTileSchema.FlexAlignItemsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.FlexBoxTileSchema.FlexDirectionSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.FlexBoxTileSchema.FlexJustifyContentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.FlexBoxTileSchema.FlexWrapSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.FlowRowTileSchema
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.GridTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.GridTileSchema.GridFlowSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.GridTileSchema.GridTrackSchema
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.PagerTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.PagerTileSchema.PageSizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.AsyncImageTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.ImageTileSchema
@@ -112,19 +55,11 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.TextFieldTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.TimePickerTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.ShortNavigationBarTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.TabsTileSchema
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.progress.CircularProgressIndicatorTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.search.SearchBarTileSchema
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.BaselineShiftSchema
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.ParagraphStyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.PlaceholderVerticalAlignSchema
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.SpanStyleSchema
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.TextIndentSchema
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.TextLinkStylesSchema
-import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.TextSpan
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.tooltip.TooltipTileSchema
 import dev.catbit.mosaic.core.data.schemas.typography.TypographySchema
-import dev.catbit.mosaic.core.extensions.randomId
 import dev.catbit.mosaic.server.builder.animation.alternateDirection
 import dev.catbit.mosaic.server.builder.animation.infiniteIterations
 import dev.catbit.mosaic.server.builder.animation.normalDirection
@@ -502,691 +437,892 @@ import dev.catbit.mosaic.server.builder.typography.typographyLabelSmall
 import dev.catbit.mosaic.server.builder.typography.typographyTitleLarge
 import dev.catbit.mosaic.server.builder.typography.typographyTitleMedium
 import dev.catbit.mosaic.server.builder.typography.typographyTitleSmall
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @Suppress("DEPRECATION")
 class ValueHelpersTest {
 
-    private fun assertMapping(vararg pairs: Pair<Any, Any>) {
+    private fun assertEachReturnsItsValue(pairs: List<Pair<Any, Any>>) {
         pairs.forEach { (built, expected) -> assertEquals(expected, built) }
     }
 
     @Test
-    fun everyAnimationValueHelperReturnsItsValue() {
-        assertMapping(
-            infiniteIterations() to AnimationIterations.Infinite,
-            normalDirection() to AnimationDirection.Normal,
-            reverseDirection() to AnimationDirection.Reverse,
-            alternateDirection() to AnimationDirection.Alternate
-        )
+    fun everyAnimationValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                infiniteIterations() to AnimationIterations.Infinite,
+                normalDirection() to AnimationDirection.Normal,
+                reverseDirection() to AnimationDirection.Reverse,
+                alternateDirection() to AnimationDirection.Alternate
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyColorValueHelperReturnsItsValue() {
-        assertMapping(
-            themeColorPrimary() to ColorSchema.Theme.Color.PRIMARY,
-            themeColorOnPrimary() to ColorSchema.Theme.Color.ON_PRIMARY,
-            themeColorPrimaryContainer() to ColorSchema.Theme.Color.PRIMARY_CONTAINER,
-            themeColorOnPrimaryContainer() to ColorSchema.Theme.Color.ON_PRIMARY_CONTAINER,
-            themeColorSecondary() to ColorSchema.Theme.Color.SECONDARY,
-            themeColorOnSecondary() to ColorSchema.Theme.Color.ON_SECONDARY,
-            themeColorSecondaryContainer() to ColorSchema.Theme.Color.SECONDARY_CONTAINER,
-            themeColorOnSecondaryContainer() to ColorSchema.Theme.Color.ON_SECONDARY_CONTAINER,
-            themeColorTertiary() to ColorSchema.Theme.Color.TERTIARY,
-            themeColorOnTertiary() to ColorSchema.Theme.Color.ON_TERTIARY,
-            themeColorTertiaryContainer() to ColorSchema.Theme.Color.TERTIARY_CONTAINER,
-            themeColorOnTertiaryContainer() to ColorSchema.Theme.Color.ON_TERTIARY_CONTAINER,
-            themeColorError() to ColorSchema.Theme.Color.ERROR,
-            themeColorOnError() to ColorSchema.Theme.Color.ON_ERROR,
-            themeColorErrorContainer() to ColorSchema.Theme.Color.ERROR_CONTAINER,
-            themeColorOnErrorContainer() to ColorSchema.Theme.Color.ON_ERROR_CONTAINER,
-            themeColorBackground() to ColorSchema.Theme.Color.BACKGROUND,
-            themeColorOnBackground() to ColorSchema.Theme.Color.ON_BACKGROUND,
-            themeColorSurface() to ColorSchema.Theme.Color.SURFACE,
-            themeColorOnSurface() to ColorSchema.Theme.Color.ON_SURFACE,
-            themeColorSurfaceVariant() to ColorSchema.Theme.Color.SURFACE_VARIANT,
-            themeColorOnSurfaceVariant() to ColorSchema.Theme.Color.ON_SURFACE_VARIANT,
-            themeColorOutline() to ColorSchema.Theme.Color.OUTLINE,
-            themeColorOutlineVariant() to ColorSchema.Theme.Color.OUTLINE_VARIANT,
-            themeColorScrim() to ColorSchema.Theme.Color.SCRIM,
-            themeColorInverseSurface() to ColorSchema.Theme.Color.INVERSE_SURFACE,
-            themeColorInverseOnSurface() to ColorSchema.Theme.Color.INVERSE_ON_SURFACE,
-            themeColorInversePrimary() to ColorSchema.Theme.Color.INVERSE_PRIMARY,
-            themeColorSurfaceDim() to ColorSchema.Theme.Color.SURFACE_DIM,
-            themeColorSurfaceBright() to ColorSchema.Theme.Color.SURFACE_BRIGHT,
-            themeColorSurfaceContainerLowest() to ColorSchema.Theme.Color.SURFACE_CONTAINER_LOWEST,
-            themeColorSurfaceContainerLow() to ColorSchema.Theme.Color.SURFACE_CONTAINER_LOW,
-            themeColorSurfaceContainer() to ColorSchema.Theme.Color.SURFACE_CONTAINER,
-            themeColorSurfaceContainerHigh() to ColorSchema.Theme.Color.SURFACE_CONTAINER_HIGH,
-            themeColorSurfaceContainerHighest() to ColorSchema.Theme.Color.SURFACE_CONTAINER_HIGHEST,
-            themeColorSurfaceTint() to ColorSchema.Theme.Color.SURFACE_TINT,
-            themeColorPrimaryFixed() to ColorSchema.Theme.Color.PRIMARY_FIXED,
-            themeColorPrimaryFixedDim() to ColorSchema.Theme.Color.PRIMARY_FIXED_DIM,
-            themeColorOnPrimaryFixed() to ColorSchema.Theme.Color.ON_PRIMARY_FIXED,
-            themeColorOnPrimaryFixedVariant() to ColorSchema.Theme.Color.ON_PRIMARY_FIXED_VARIANT,
-            themeColorSecondaryFixed() to ColorSchema.Theme.Color.SECONDARY_FIXED,
-            themeColorSecondaryFixedDim() to ColorSchema.Theme.Color.SECONDARY_FIXED_DIM,
-            themeColorOnSecondaryFixed() to ColorSchema.Theme.Color.ON_SECONDARY_FIXED,
-            themeColorOnSecondaryFixedVariant() to ColorSchema.Theme.Color.ON_SECONDARY_FIXED_VARIANT,
-            themeColorTertiaryFixed() to ColorSchema.Theme.Color.TERTIARY_FIXED,
-            themeColorTertiaryFixedDim() to ColorSchema.Theme.Color.TERTIARY_FIXED_DIM,
-            themeColorOnTertiaryFixed() to ColorSchema.Theme.Color.ON_TERTIARY_FIXED,
-            themeColorOnTertiaryFixedVariant() to ColorSchema.Theme.Color.ON_TERTIARY_FIXED_VARIANT
-        )
+    fun everyColorValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                themeColorPrimary() to ColorSchema.Theme.Color.PRIMARY,
+                themeColorOnPrimary() to ColorSchema.Theme.Color.ON_PRIMARY,
+                themeColorPrimaryContainer() to ColorSchema.Theme.Color.PRIMARY_CONTAINER,
+                themeColorOnPrimaryContainer() to ColorSchema.Theme.Color.ON_PRIMARY_CONTAINER,
+                themeColorSecondary() to ColorSchema.Theme.Color.SECONDARY,
+                themeColorOnSecondary() to ColorSchema.Theme.Color.ON_SECONDARY,
+                themeColorSecondaryContainer() to ColorSchema.Theme.Color.SECONDARY_CONTAINER,
+                themeColorOnSecondaryContainer() to ColorSchema.Theme.Color.ON_SECONDARY_CONTAINER,
+                themeColorTertiary() to ColorSchema.Theme.Color.TERTIARY,
+                themeColorOnTertiary() to ColorSchema.Theme.Color.ON_TERTIARY,
+                themeColorTertiaryContainer() to ColorSchema.Theme.Color.TERTIARY_CONTAINER,
+                themeColorOnTertiaryContainer() to ColorSchema.Theme.Color.ON_TERTIARY_CONTAINER,
+                themeColorError() to ColorSchema.Theme.Color.ERROR,
+                themeColorOnError() to ColorSchema.Theme.Color.ON_ERROR,
+                themeColorErrorContainer() to ColorSchema.Theme.Color.ERROR_CONTAINER,
+                themeColorOnErrorContainer() to ColorSchema.Theme.Color.ON_ERROR_CONTAINER,
+                themeColorBackground() to ColorSchema.Theme.Color.BACKGROUND,
+                themeColorOnBackground() to ColorSchema.Theme.Color.ON_BACKGROUND,
+                themeColorSurface() to ColorSchema.Theme.Color.SURFACE,
+                themeColorOnSurface() to ColorSchema.Theme.Color.ON_SURFACE,
+                themeColorSurfaceVariant() to ColorSchema.Theme.Color.SURFACE_VARIANT,
+                themeColorOnSurfaceVariant() to ColorSchema.Theme.Color.ON_SURFACE_VARIANT,
+                themeColorOutline() to ColorSchema.Theme.Color.OUTLINE,
+                themeColorOutlineVariant() to ColorSchema.Theme.Color.OUTLINE_VARIANT,
+                themeColorScrim() to ColorSchema.Theme.Color.SCRIM,
+                themeColorInverseSurface() to ColorSchema.Theme.Color.INVERSE_SURFACE,
+                themeColorInverseOnSurface() to ColorSchema.Theme.Color.INVERSE_ON_SURFACE,
+                themeColorInversePrimary() to ColorSchema.Theme.Color.INVERSE_PRIMARY,
+                themeColorSurfaceDim() to ColorSchema.Theme.Color.SURFACE_DIM,
+                themeColorSurfaceBright() to ColorSchema.Theme.Color.SURFACE_BRIGHT,
+                themeColorSurfaceContainerLowest() to ColorSchema.Theme.Color.SURFACE_CONTAINER_LOWEST,
+                themeColorSurfaceContainerLow() to ColorSchema.Theme.Color.SURFACE_CONTAINER_LOW,
+                themeColorSurfaceContainer() to ColorSchema.Theme.Color.SURFACE_CONTAINER,
+                themeColorSurfaceContainerHigh() to ColorSchema.Theme.Color.SURFACE_CONTAINER_HIGH,
+                themeColorSurfaceContainerHighest() to ColorSchema.Theme.Color.SURFACE_CONTAINER_HIGHEST,
+                themeColorSurfaceTint() to ColorSchema.Theme.Color.SURFACE_TINT,
+                themeColorPrimaryFixed() to ColorSchema.Theme.Color.PRIMARY_FIXED,
+                themeColorPrimaryFixedDim() to ColorSchema.Theme.Color.PRIMARY_FIXED_DIM,
+                themeColorOnPrimaryFixed() to ColorSchema.Theme.Color.ON_PRIMARY_FIXED,
+                themeColorOnPrimaryFixedVariant() to ColorSchema.Theme.Color.ON_PRIMARY_FIXED_VARIANT,
+                themeColorSecondaryFixed() to ColorSchema.Theme.Color.SECONDARY_FIXED,
+                themeColorSecondaryFixedDim() to ColorSchema.Theme.Color.SECONDARY_FIXED_DIM,
+                themeColorOnSecondaryFixed() to ColorSchema.Theme.Color.ON_SECONDARY_FIXED,
+                themeColorOnSecondaryFixedVariant() to ColorSchema.Theme.Color.ON_SECONDARY_FIXED_VARIANT,
+                themeColorTertiaryFixed() to ColorSchema.Theme.Color.TERTIARY_FIXED,
+                themeColorTertiaryFixedDim() to ColorSchema.Theme.Color.TERTIARY_FIXED_DIM,
+                themeColorOnTertiaryFixed() to ColorSchema.Theme.Color.ON_TERTIARY_FIXED,
+                themeColorOnTertiaryFixedVariant() to ColorSchema.Theme.Color.ON_TERTIARY_FIXED_VARIANT
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyIconValueHelperReturnsItsValue() {
-        assertMapping(
-            outlinedIcon() to Style.OUTLINED,
-            roundedIcon() to Style.ROUNDED,
-            sharpIcon() to Style.SHARP
-        )
+    fun everyIconValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                outlinedIcon() to Style.OUTLINED,
+                roundedIcon() to Style.ROUNDED,
+                sharpIcon() to Style.SHARP
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyAligmentValueHelperReturnsItsValue() {
-        assertMapping(
-            alignVerticallyToTop() to AlignmentSchema.Vertical.Top,
-            alignVerticallyToCenter() to AlignmentSchema.Vertical.Center,
-            alignVerticallyToBottom() to AlignmentSchema.Vertical.Bottom,
-            alignHorizontallyToStart() to AlignmentSchema.Horizontal.Start,
-            alignHorizontallyToCenter() to AlignmentSchema.Horizontal.Center,
-            alignHorizontallyToEnd() to AlignmentSchema.Horizontal.End,
-            alignToTopStart() to AlignmentSchema.TwoDimensional.TopStart,
-            alignToTopCenter() to AlignmentSchema.TwoDimensional.TopCenter,
-            alignToTopEnd() to AlignmentSchema.TwoDimensional.TopEnd,
-            alignToCenterStart() to AlignmentSchema.TwoDimensional.CenterStart,
-            alignToCenter() to AlignmentSchema.TwoDimensional.Center,
-            alignToCenterEnd() to AlignmentSchema.TwoDimensional.CenterEnd,
-            alignToBottomStart() to AlignmentSchema.TwoDimensional.BottomStart,
-            alignToBottomCenter() to AlignmentSchema.TwoDimensional.BottomCenter,
-            alignToBottomEnd() to AlignmentSchema.TwoDimensional.BottomEnd
-        )
+    fun everyAlignmentValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                alignVerticallyToTop() to AlignmentSchema.Vertical.Top,
+                alignVerticallyToCenter() to AlignmentSchema.Vertical.Center,
+                alignVerticallyToBottom() to AlignmentSchema.Vertical.Bottom,
+                alignHorizontallyToStart() to AlignmentSchema.Horizontal.Start,
+                alignHorizontallyToCenter() to AlignmentSchema.Horizontal.Center,
+                alignHorizontallyToEnd() to AlignmentSchema.Horizontal.End,
+                alignToTopStart() to AlignmentSchema.TwoDimensional.TopStart,
+                alignToTopCenter() to AlignmentSchema.TwoDimensional.TopCenter,
+                alignToTopEnd() to AlignmentSchema.TwoDimensional.TopEnd,
+                alignToCenterStart() to AlignmentSchema.TwoDimensional.CenterStart,
+                alignToCenter() to AlignmentSchema.TwoDimensional.Center,
+                alignToCenterEnd() to AlignmentSchema.TwoDimensional.CenterEnd,
+                alignToBottomStart() to AlignmentSchema.TwoDimensional.BottomStart,
+                alignToBottomCenter() to AlignmentSchema.TwoDimensional.BottomCenter,
+                alignToBottomEnd() to AlignmentSchema.TwoDimensional.BottomEnd
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyArrangementValueHelperReturnsItsValue() {
-        assertMapping(
-            arrangeVerticallyToTop() to ArrangementSchema.Vertical.Top,
-            arrangeVerticallyToBottom() to ArrangementSchema.Vertical.Bottom,
-            arrangeHorizontallyToStart() to ArrangementSchema.Horizontal.Start,
-            arrangeHorizontallyToEnd() to ArrangementSchema.Horizontal.End,
-            arrangeToCenter() to ArrangementSchema.HorizontalOrVertical.Center,
-            arrangeSpaceEvenly() to ArrangementSchema.HorizontalOrVertical.SpaceEvenly,
-            arrangeSpaceBetween() to ArrangementSchema.HorizontalOrVertical.SpaceBetween,
-            arrangeSpaceAround() to ArrangementSchema.HorizontalOrVertical.SpaceAround
-        )
+    fun everyArrangementValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                arrangeVerticallyToTop() to ArrangementSchema.Vertical.Top,
+                arrangeVerticallyToBottom() to ArrangementSchema.Vertical.Bottom,
+                arrangeHorizontallyToStart() to ArrangementSchema.Horizontal.Start,
+                arrangeHorizontallyToEnd() to ArrangementSchema.Horizontal.End,
+                arrangeToCenter() to ArrangementSchema.HorizontalOrVertical.Center,
+                arrangeSpaceEvenly() to ArrangementSchema.HorizontalOrVertical.SpaceEvenly,
+                arrangeSpaceBetween() to ArrangementSchema.HorizontalOrVertical.SpaceBetween,
+                arrangeSpaceAround() to ArrangementSchema.HorizontalOrVertical.SpaceAround
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyAppearanceValueHelperReturnsItsValue() {
-        assertMapping(
-            elevationLevel0() to ElevationSchema.Level.Value.LEVEL_0,
-            elevationLevel1() to ElevationSchema.Level.Value.LEVEL_1,
-            elevationLevel2() to ElevationSchema.Level.Value.LEVEL_2,
-            elevationLevel3() to ElevationSchema.Level.Value.LEVEL_3,
-            elevationLevel4() to ElevationSchema.Level.Value.LEVEL_4,
-            elevationLevel5() to ElevationSchema.Level.Value.LEVEL_5,
-            toggleableOn() to ToggleableStateSchema.ON,
-            toggleableOff() to ToggleableStateSchema.OFF,
-            toggleableIndeterminate() to ToggleableStateSchema.INDETERMINATE,
-            navigationItemIconPositionTop() to NavigationItemIconPositionSchema.TOP,
-            navigationItemIconPositionStart() to NavigationItemIconPositionSchema.START
-        )
+    fun everyAppearanceValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                elevationLevel0() to ElevationSchema.Level.Value.LEVEL_0,
+                elevationLevel1() to ElevationSchema.Level.Value.LEVEL_1,
+                elevationLevel2() to ElevationSchema.Level.Value.LEVEL_2,
+                elevationLevel3() to ElevationSchema.Level.Value.LEVEL_3,
+                elevationLevel4() to ElevationSchema.Level.Value.LEVEL_4,
+                elevationLevel5() to ElevationSchema.Level.Value.LEVEL_5,
+                toggleableOn() to ToggleableStateSchema.ON,
+                toggleableOff() to ToggleableStateSchema.OFF,
+                toggleableIndeterminate() to ToggleableStateSchema.INDETERMINATE,
+                navigationItemIconPositionTop() to NavigationItemIconPositionSchema.TOP,
+                navigationItemIconPositionStart() to NavigationItemIconPositionSchema.START
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyBlurValueHelperReturnsItsValue() {
-        assertMapping(
-            rectangleBlurEdge() to BlurEdgeTreatmentSchema.Rectangle,
-            unboundedBlurEdge() to BlurEdgeTreatmentSchema.Unbounded
-        )
+    fun everyBlurValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                rectangleBlurEdge() to BlurEdgeTreatmentSchema.Rectangle,
+                unboundedBlurEdge() to BlurEdgeTreatmentSchema.Unbounded
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyContainerInsetsValueHelperReturnsItsValue() {
-        assertMapping(
-            containerInsetsSystemBars() to WindowInsetsSchema.SystemBars,
-            containerInsetsCaptionBar() to WindowInsetsSchema.CaptionBar,
-            containerInsetsStatusBar() to WindowInsetsSchema.StatusBar,
-            containerInsetsNavigationBar() to WindowInsetsSchema.NavigationBar,
-            containerInsetsIme() to WindowInsetsSchema.Ime,
-            containerInsetsDisplayCutout() to WindowInsetsSchema.DisplayCutout,
-            containerInsetsWaterfall() to WindowInsetsSchema.Waterfall
-        )
+    fun everyContainerInsetsValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                containerInsetsSystemBars() to WindowInsetsSchema.SystemBars,
+                containerInsetsCaptionBar() to WindowInsetsSchema.CaptionBar,
+                containerInsetsStatusBar() to WindowInsetsSchema.StatusBar,
+                containerInsetsNavigationBar() to WindowInsetsSchema.NavigationBar,
+                containerInsetsIme() to WindowInsetsSchema.Ime,
+                containerInsetsDisplayCutout() to WindowInsetsSchema.DisplayCutout,
+                containerInsetsWaterfall() to WindowInsetsSchema.Waterfall
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyImageValueHelperReturnsItsValue() {
-        assertMapping(
-            filterQualityNone() to FilterQualitySchema.NONE,
-            filterQualityLow() to FilterQualitySchema.LOW,
-            filterQualityMedium() to FilterQualitySchema.MEDIUM,
-            filterQualityHigh() to FilterQualitySchema.HIGH,
-            blendModeClear() to BlendModeSchema.CLEAR,
-            blendModeSrc() to BlendModeSchema.SRC,
-            blendModeDst() to BlendModeSchema.DST,
-            blendModeSrcOver() to BlendModeSchema.SRC_OVER,
-            blendModeDstOver() to BlendModeSchema.DST_OVER,
-            blendModeSrcIn() to BlendModeSchema.SRC_IN,
-            blendModeDstIn() to BlendModeSchema.DST_IN,
-            blendModeSrcOut() to BlendModeSchema.SRC_OUT,
-            blendModeDstOut() to BlendModeSchema.DST_OUT,
-            blendModeSrcAtop() to BlendModeSchema.SRC_ATOP,
-            blendModeDstAtop() to BlendModeSchema.DST_ATOP,
-            blendModeXor() to BlendModeSchema.XOR,
-            blendModePlus() to BlendModeSchema.PLUS,
-            blendModeModulate() to BlendModeSchema.MODULATE,
-            blendModeScreen() to BlendModeSchema.SCREEN,
-            blendModeOverlay() to BlendModeSchema.OVERLAY,
-            blendModeDarken() to BlendModeSchema.DARKEN,
-            blendModeLighten() to BlendModeSchema.LIGHTEN,
-            blendModeColorDodge() to BlendModeSchema.COLOR_DODGE,
-            blendModeColorBurn() to BlendModeSchema.COLOR_BURN,
-            blendModeHardlight() to BlendModeSchema.HARDLIGHT,
-            blendModeSoftlight() to BlendModeSchema.SOFTLIGHT,
-            blendModeDifference() to BlendModeSchema.DIFFERENCE,
-            blendModeExclusion() to BlendModeSchema.EXCLUSION,
-            blendModeMultiply() to BlendModeSchema.MULTIPLY,
-            blendModeHue() to BlendModeSchema.HUE,
-            blendModeSaturation() to BlendModeSchema.SATURATION,
-            blendModeColor() to BlendModeSchema.COLOR,
-            blendModeLuminosity() to BlendModeSchema.LUMINOSITY
-        )
+    fun everyImageValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                filterQualityNone() to FilterQualitySchema.NONE,
+                filterQualityLow() to FilterQualitySchema.LOW,
+                filterQualityMedium() to FilterQualitySchema.MEDIUM,
+                filterQualityHigh() to FilterQualitySchema.HIGH,
+                blendModeClear() to BlendModeSchema.CLEAR,
+                blendModeSrc() to BlendModeSchema.SRC,
+                blendModeDst() to BlendModeSchema.DST,
+                blendModeSrcOver() to BlendModeSchema.SRC_OVER,
+                blendModeDstOver() to BlendModeSchema.DST_OVER,
+                blendModeSrcIn() to BlendModeSchema.SRC_IN,
+                blendModeDstIn() to BlendModeSchema.DST_IN,
+                blendModeSrcOut() to BlendModeSchema.SRC_OUT,
+                blendModeDstOut() to BlendModeSchema.DST_OUT,
+                blendModeSrcAtop() to BlendModeSchema.SRC_ATOP,
+                blendModeDstAtop() to BlendModeSchema.DST_ATOP,
+                blendModeXor() to BlendModeSchema.XOR,
+                blendModePlus() to BlendModeSchema.PLUS,
+                blendModeModulate() to BlendModeSchema.MODULATE,
+                blendModeScreen() to BlendModeSchema.SCREEN,
+                blendModeOverlay() to BlendModeSchema.OVERLAY,
+                blendModeDarken() to BlendModeSchema.DARKEN,
+                blendModeLighten() to BlendModeSchema.LIGHTEN,
+                blendModeColorDodge() to BlendModeSchema.COLOR_DODGE,
+                blendModeColorBurn() to BlendModeSchema.COLOR_BURN,
+                blendModeHardlight() to BlendModeSchema.HARDLIGHT,
+                blendModeSoftlight() to BlendModeSchema.SOFTLIGHT,
+                blendModeDifference() to BlendModeSchema.DIFFERENCE,
+                blendModeExclusion() to BlendModeSchema.EXCLUSION,
+                blendModeMultiply() to BlendModeSchema.MULTIPLY,
+                blendModeHue() to BlendModeSchema.HUE,
+                blendModeSaturation() to BlendModeSchema.SATURATION,
+                blendModeColor() to BlendModeSchema.COLOR,
+                blendModeLuminosity() to BlendModeSchema.LUMINOSITY
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyShapeValueHelperReturnsItsValue() {
-        assertMapping(
-            circleShape() to ShapeSchema.Circle,
-            rectangleShape() to ShapeSchema.Rectangle,
-            themeShapeExtraSmall() to ShapeSchema.Theme.Shape.EXTRA_SMALL,
-            themeShapeSmall() to ShapeSchema.Theme.Shape.SMALL,
-            themeShapeMedium() to ShapeSchema.Theme.Shape.MEDIUM,
-            themeShapeLarge() to ShapeSchema.Theme.Shape.LARGE,
-            themeShapeLargeIncreased() to ShapeSchema.Theme.Shape.LARGE_INCREASED,
-            themeShapeExtraLarge() to ShapeSchema.Theme.Shape.EXTRA_LARGE,
-            themeShapeExtraLargeIncreased() to ShapeSchema.Theme.Shape.EXTRA_LARGE_INCREASED,
-            themeShapeExtraExtraLarge() to ShapeSchema.Theme.Shape.EXTRA_EXTRA_LARGE
-        )
+    fun everyShapeValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                circleShape() to ShapeSchema.Circle,
+                rectangleShape() to ShapeSchema.Rectangle,
+                themeShapeExtraSmall() to ShapeSchema.Theme.Shape.EXTRA_SMALL,
+                themeShapeSmall() to ShapeSchema.Theme.Shape.SMALL,
+                themeShapeMedium() to ShapeSchema.Theme.Shape.MEDIUM,
+                themeShapeLarge() to ShapeSchema.Theme.Shape.LARGE,
+                themeShapeLargeIncreased() to ShapeSchema.Theme.Shape.LARGE_INCREASED,
+                themeShapeExtraLarge() to ShapeSchema.Theme.Shape.EXTRA_LARGE,
+                themeShapeExtraLargeIncreased() to ShapeSchema.Theme.Shape.EXTRA_LARGE_INCREASED,
+                themeShapeExtraExtraLarge() to ShapeSchema.Theme.Shape.EXTRA_EXTRA_LARGE
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyFontFamilyValueHelperReturnsItsValue() {
-        assertMapping(
-            defaultFontFamily() to FontFamilySchema.DEFAULT,
-            serifFontFamily() to FontFamilySchema.SERIF,
-            sansSerifFontFamily() to FontFamilySchema.SANS_SERIF,
-            monospaceFontFamily() to FontFamilySchema.MONOSPACE,
-            cursiveFontFamily() to FontFamilySchema.CURSIVE
-        )
+    fun everyFontFamilyValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                defaultFontFamily() to FontFamilySchema.DEFAULT,
+                serifFontFamily() to FontFamilySchema.SERIF,
+                sansSerifFontFamily() to FontFamilySchema.SANS_SERIF,
+                monospaceFontFamily() to FontFamilySchema.MONOSPACE,
+                cursiveFontFamily() to FontFamilySchema.CURSIVE
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyFontStyleValueHelperReturnsItsValue() {
-        assertMapping(
-            normalFontStyle() to FontStyleSchema.NORMAL,
-            italicFontStyle() to FontStyleSchema.ITALIC
-        )
+    fun everyFontStyleValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                normalFontStyle() to FontStyleSchema.NORMAL,
+                italicFontStyle() to FontStyleSchema.ITALIC
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyFontWeightValueHelperReturnsItsValue() {
-        assertMapping(
-            thinFontWeight() to FontWeightSchema.THIN,
-            extraLightFontWeight() to FontWeightSchema.EXTRA_LIGHT,
-            lightFontWeight() to FontWeightSchema.LIGHT,
-            normalFontWeight() to FontWeightSchema.NORMAL,
-            mediumFontWeight() to FontWeightSchema.MEDIUM,
-            semiBoldFontWeight() to FontWeightSchema.SEMI_BOLD,
-            boldFontWeight() to FontWeightSchema.BOLD,
-            extraBoldFontWeight() to FontWeightSchema.EXTRA_BOLD,
-            blackFontWeight() to FontWeightSchema.BLACK
-        )
+    fun everyFontWeightValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                thinFontWeight() to FontWeightSchema.THIN,
+                extraLightFontWeight() to FontWeightSchema.EXTRA_LIGHT,
+                lightFontWeight() to FontWeightSchema.LIGHT,
+                normalFontWeight() to FontWeightSchema.NORMAL,
+                mediumFontWeight() to FontWeightSchema.MEDIUM,
+                semiBoldFontWeight() to FontWeightSchema.SEMI_BOLD,
+                boldFontWeight() to FontWeightSchema.BOLD,
+                extraBoldFontWeight() to FontWeightSchema.EXTRA_BOLD,
+                blackFontWeight() to FontWeightSchema.BLACK
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyTextAlignValueHelperReturnsItsValue() {
-        assertMapping(
-            leftTextAlign() to TextAlignSchema.LEFT,
-            rightTextAlign() to TextAlignSchema.RIGHT,
-            centerTextAlign() to TextAlignSchema.CENTER,
-            justifyTextAlign() to TextAlignSchema.JUSTIFY,
-            startTextAlign() to TextAlignSchema.START,
-            endTextAlign() to TextAlignSchema.END
-        )
+    fun everyTextAlignValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                leftTextAlign() to TextAlignSchema.LEFT,
+                rightTextAlign() to TextAlignSchema.RIGHT,
+                centerTextAlign() to TextAlignSchema.CENTER,
+                justifyTextAlign() to TextAlignSchema.JUSTIFY,
+                startTextAlign() to TextAlignSchema.START,
+                endTextAlign() to TextAlignSchema.END
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyTextDecorationValueHelperReturnsItsValue() {
-        assertMapping(
-            noneTextDecoration() to TextDecorationSchema.NONE,
-            underlineTextDecoration() to TextDecorationSchema.UNDERLINE,
-            lineThroughTextDecoration() to TextDecorationSchema.LINE_THROUGH
-        )
+    fun everyTextDecorationValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                noneTextDecoration() to TextDecorationSchema.NONE,
+                underlineTextDecoration() to TextDecorationSchema.UNDERLINE,
+                lineThroughTextDecoration() to TextDecorationSchema.LINE_THROUGH
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyTextOverflowValueHelperReturnsItsValue() {
-        assertMapping(
-            clipTextOverflow() to TextOverflowSchema.CLIP,
-            ellipsisTextOverflow() to TextOverflowSchema.ELLIPSIS,
-            visibleTextOverflow() to TextOverflowSchema.VISIBLE
-        )
+    fun everyTextOverflowValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                clipTextOverflow() to TextOverflowSchema.CLIP,
+                ellipsisTextOverflow() to TextOverflowSchema.ELLIPSIS,
+                visibleTextOverflow() to TextOverflowSchema.VISIBLE
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyValueHelperReturnsItsValue() {
-        assertMapping(
-            visible() to TileSchema.Visibility.VISIBLE,
-            invisible() to TileSchema.Visibility.INVISIBLE,
-            gone() to TileSchema.Visibility.GONE
-        )
+    fun everyValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                visible() to TileSchema.Visibility.VISIBLE,
+                invisible() to TileSchema.Visibility.INVISIBLE,
+                gone() to TileSchema.Visibility.GONE
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyTopAppBarValueHelperReturnsItsValue() {
-        assertMapping(
-            defaultTopAppBar() to TopAppBarTileSchema.TopAppBarStyle.DEFAULT,
-            centerAlignedTopAppBar() to TopAppBarTileSchema.TopAppBarStyle.CENTER_ALIGNED,
-            mediumTopAppBar() to TopAppBarTileSchema.TopAppBarStyle.MEDIUM,
-            largeTopAppBar() to TopAppBarTileSchema.TopAppBarStyle.LARGE,
-            pinnedScrollBehavior() to TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.PINNED,
-            enterAlwaysScrollBehavior() to TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.ENTER_ALWAYS,
-            exitUntilCollapsedScrollBehavior() to TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED
-        )
+    fun everyTopAppBarValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                defaultTopAppBar() to TopAppBarTileSchema.TopAppBarStyle.DEFAULT,
+                centerAlignedTopAppBar() to TopAppBarTileSchema.TopAppBarStyle.CENTER_ALIGNED,
+                mediumTopAppBar() to TopAppBarTileSchema.TopAppBarStyle.MEDIUM,
+                largeTopAppBar() to TopAppBarTileSchema.TopAppBarStyle.LARGE,
+                pinnedScrollBehavior() to TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.PINNED,
+                enterAlwaysScrollBehavior() to TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.ENTER_ALWAYS,
+                exitUntilCollapsedScrollBehavior() to TopAppBarTileSchema.TopAppBarScrollBehaviorSchema.EXIT_UNTIL_COLLAPSED
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyButtonValueHelperReturnsItsValue() {
-        assertMapping(
-            filledButton() to ButtonTileSchema.Type.FILLED,
-            elevatedButton() to ButtonTileSchema.Type.ELEVATED,
-            filledTonalButton() to ButtonTileSchema.Type.FILLED_TONAL,
-            outlinedButton() to ButtonTileSchema.Type.OUTLINED,
-            textButton() to ButtonTileSchema.Type.TEXT,
-            iconAtStart() to ButtonTileSchema.IconPosition.START,
-            iconAtEnd() to ButtonTileSchema.IconPosition.END
-        )
+    fun everyButtonValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                filledButton() to ButtonTileSchema.Type.FILLED,
+                elevatedButton() to ButtonTileSchema.Type.ELEVATED,
+                filledTonalButton() to ButtonTileSchema.Type.FILLED_TONAL,
+                outlinedButton() to ButtonTileSchema.Type.OUTLINED,
+                textButton() to ButtonTileSchema.Type.TEXT,
+                iconAtStart() to ButtonTileSchema.IconPosition.START,
+                iconAtEnd() to ButtonTileSchema.IconPosition.END
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyExtendedFloatingActionButtonValueHelperReturnsItsValue() {
-        assertMapping(
-            defaultExtendedFloatingActionButton() to ExtendedFloatingActionButtonTileSchema.Size.DEFAULT,
-            smallExtendedFloatingActionButton() to ExtendedFloatingActionButtonTileSchema.Size.SMALL,
-            mediumExtendedFloatingActionButton() to ExtendedFloatingActionButtonTileSchema.Size.MEDIUM,
-            largeExtendedFloatingActionButton() to ExtendedFloatingActionButtonTileSchema.Size.LARGE
-        )
+    fun everyExtendedFloatingActionButtonValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                defaultExtendedFloatingActionButton() to ExtendedFloatingActionButtonTileSchema.Size.DEFAULT,
+                smallExtendedFloatingActionButton() to ExtendedFloatingActionButtonTileSchema.Size.SMALL,
+                mediumExtendedFloatingActionButton() to ExtendedFloatingActionButtonTileSchema.Size.MEDIUM,
+                largeExtendedFloatingActionButton() to ExtendedFloatingActionButtonTileSchema.Size.LARGE
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyFloatingActionButtonMenuValueHelperReturnsItsValue() {
-        assertMapping(
-            defaultFabMenuSize() to FloatingActionButtonMenuTileSchema.Size.DEFAULT,
-            mediumFabMenuSize() to FloatingActionButtonMenuTileSchema.Size.MEDIUM,
-            largeFabMenuSize() to FloatingActionButtonMenuTileSchema.Size.LARGE
-        )
+    fun everyFloatingActionButtonMenuValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                defaultFabMenuSize() to FloatingActionButtonMenuTileSchema.Size.DEFAULT,
+                mediumFabMenuSize() to FloatingActionButtonMenuTileSchema.Size.MEDIUM,
+                largeFabMenuSize() to FloatingActionButtonMenuTileSchema.Size.LARGE
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyFloatingActionButtonValueHelperReturnsItsValue() {
-        assertMapping(
-            smallFloatingActionButton() to FloatingActionButtonTileSchema.Size.SMALL,
-            standardFloatingActionButton() to FloatingActionButtonTileSchema.Size.STANDARD,
-            expressiveMediumFloatingActionButton() to FloatingActionButtonTileSchema.Size.EXPRESSIVE_MEDIUM,
-            largeFloatingActionButton() to FloatingActionButtonTileSchema.Size.LARGE,
-            defaultFloatingActionButon() to FloatingActionButtonTileSchema.Size.DEFAULT,
-            mediumFloatingActionButon() to FloatingActionButtonTileSchema.Size.MEDIUM,
-            largeFloatingActionButon() to FloatingActionButtonTileSchema.Size.LARGE
-        )
+    fun everyFloatingActionButtonValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                smallFloatingActionButton() to FloatingActionButtonTileSchema.Size.SMALL,
+                standardFloatingActionButton() to FloatingActionButtonTileSchema.Size.STANDARD,
+                expressiveMediumFloatingActionButton() to FloatingActionButtonTileSchema.Size.EXPRESSIVE_MEDIUM,
+                largeFloatingActionButton() to FloatingActionButtonTileSchema.Size.LARGE,
+                defaultFloatingActionButon() to FloatingActionButtonTileSchema.Size.DEFAULT,
+                mediumFloatingActionButon() to FloatingActionButtonTileSchema.Size.MEDIUM,
+                largeFloatingActionButon() to FloatingActionButtonTileSchema.Size.LARGE
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyIconButtonValueHelperReturnsItsValue() {
-        assertMapping(
-            defaultIconButton() to IconButtonTileSchema.Type.DEFAULT,
-            filledIconButton() to IconButtonTileSchema.Type.FILLED,
-            filledTonalIconButton() to IconButtonTileSchema.Type.FILLED_TONAL,
-            outlinedIconButton() to IconButtonTileSchema.Type.OUTLINED
-        )
+    fun everyIconButtonValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                defaultIconButton() to IconButtonTileSchema.Type.DEFAULT,
+                filledIconButton() to IconButtonTileSchema.Type.FILLED,
+                filledTonalIconButton() to IconButtonTileSchema.Type.FILLED_TONAL,
+                outlinedIconButton() to IconButtonTileSchema.Type.OUTLINED
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyIconToggleButtonValueHelperReturnsItsValue() {
-        assertMapping(
-            defaultIconToggleButton() to IconToggleButtonTileSchema.Type.DEFAULT,
-            filledIconToggleButton() to IconToggleButtonTileSchema.Type.FILLED,
-            filledTonalIconToggleButton() to IconToggleButtonTileSchema.Type.FILLED_TONAL,
-            outlinedIconToggleButton() to IconToggleButtonTileSchema.Type.OUTLINED
-        )
+    fun everyIconToggleButtonValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                defaultIconToggleButton() to IconToggleButtonTileSchema.Type.DEFAULT,
+                filledIconToggleButton() to IconToggleButtonTileSchema.Type.FILLED,
+                filledTonalIconToggleButton() to IconToggleButtonTileSchema.Type.FILLED_TONAL,
+                outlinedIconToggleButton() to IconToggleButtonTileSchema.Type.OUTLINED
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everySplitButtonValueHelperReturnsItsValue() {
-        assertMapping(
-            filledSplitButton() to SplitButtonTileSchema.Type.FILLED,
-            tonalSplitButton() to SplitButtonTileSchema.Type.TONAL,
-            elevatedSplitButton() to SplitButtonTileSchema.Type.ELEVATED,
-            outlinedSplitButton() to SplitButtonTileSchema.Type.OUTLINED,
-            extraSmallSplitButton() to SplitButtonTileSchema.Size.EXTRA_SMALL,
-            smallSplitButton() to SplitButtonTileSchema.Size.SMALL,
-            mediumSplitButton() to SplitButtonTileSchema.Size.MEDIUM,
-            largeSplitButton() to SplitButtonTileSchema.Size.LARGE,
-            extraLargeSplitButton() to SplitButtonTileSchema.Size.EXTRA_LARGE
-        )
+    fun everySplitButtonValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                filledSplitButton() to SplitButtonTileSchema.Type.FILLED,
+                tonalSplitButton() to SplitButtonTileSchema.Type.TONAL,
+                elevatedSplitButton() to SplitButtonTileSchema.Type.ELEVATED,
+                outlinedSplitButton() to SplitButtonTileSchema.Type.OUTLINED,
+                extraSmallSplitButton() to SplitButtonTileSchema.Size.EXTRA_SMALL,
+                smallSplitButton() to SplitButtonTileSchema.Size.SMALL,
+                mediumSplitButton() to SplitButtonTileSchema.Size.MEDIUM,
+                largeSplitButton() to SplitButtonTileSchema.Size.LARGE,
+                extraLargeSplitButton() to SplitButtonTileSchema.Size.EXTRA_LARGE
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyToggleButtonValueHelperReturnsItsValue() {
-        assertMapping(
-            defaultToggleButton() to ToggleButtonTileSchema.Type.DEFAULT,
-            elevatedToggleButton() to ToggleButtonTileSchema.Type.ELEVATED,
-            tonalToggleButton() to ToggleButtonTileSchema.Type.TONAL,
-            outlinedToggleButton() to ToggleButtonTileSchema.Type.OUTLINED
-        )
+    fun everyToggleButtonValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                defaultToggleButton() to ToggleButtonTileSchema.Type.DEFAULT,
+                elevatedToggleButton() to ToggleButtonTileSchema.Type.ELEVATED,
+                tonalToggleButton() to ToggleButtonTileSchema.Type.TONAL,
+                outlinedToggleButton() to ToggleButtonTileSchema.Type.OUTLINED
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyAssistChipValueHelperReturnsItsValue() {
-        assertMapping(
-            defaultAssistChip() to AssistChipTileSchema.Variant.DEFAULT,
-            elevatedAssistChip() to AssistChipTileSchema.Variant.ELEVATED
-        )
+    fun everyAssistChipValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                defaultAssistChip() to AssistChipTileSchema.Variant.DEFAULT,
+                elevatedAssistChip() to AssistChipTileSchema.Variant.ELEVATED
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyFilterChipValueHelperReturnsItsValue() {
-        assertMapping(
-            defaultFilterChip() to FilterChipTileSchema.Variant.DEFAULT,
-            elevatedFilterChip() to FilterChipTileSchema.Variant.ELEVATED
-        )
+    fun everyFilterChipValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                defaultFilterChip() to FilterChipTileSchema.Variant.DEFAULT,
+                elevatedFilterChip() to FilterChipTileSchema.Variant.ELEVATED
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everySuggestionChipValueHelperReturnsItsValue() {
-        assertMapping(
-            defaultSuggestionChip() to SuggestionChipTileSchema.Variant.DEFAULT,
-            elevatedSuggestionChip() to SuggestionChipTileSchema.Variant.ELEVATED
-        )
+    fun everySuggestionChipValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                defaultSuggestionChip() to SuggestionChipTileSchema.Variant.DEFAULT,
+                elevatedSuggestionChip() to SuggestionChipTileSchema.Variant.ELEVATED
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyCardValueHelperReturnsItsValue() {
-        assertMapping(
-            defaultCard() to CardTileSchema.Kind.DEFAULT,
-            elevatedCard() to CardTileSchema.Kind.ELEVATED,
-            outlinedCard() to CardTileSchema.Kind.OUTLINED
-        )
+    fun everyCardValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                defaultCard() to CardTileSchema.Kind.DEFAULT,
+                elevatedCard() to CardTileSchema.Kind.ELEVATED,
+                outlinedCard() to CardTileSchema.Kind.OUTLINED
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyFlexBoxValueHelperReturnsItsValue() {
-        assertMapping(
-            flexDirectionRow() to FlexDirectionSchema.Row,
-            flexDirectionRowReverse() to FlexDirectionSchema.RowReverse,
-            flexDirectionColumn() to FlexDirectionSchema.Column,
-            flexDirectionColumnReverse() to FlexDirectionSchema.ColumnReverse,
-            flexJustifyStart() to FlexJustifyContentSchema.Start,
-            flexJustifyCenter() to FlexJustifyContentSchema.Center,
-            flexJustifyEnd() to FlexJustifyContentSchema.End,
-            flexJustifySpaceBetween() to FlexJustifyContentSchema.SpaceBetween,
-            flexJustifySpaceAround() to FlexJustifyContentSchema.SpaceAround,
-            flexJustifySpaceEvenly() to FlexJustifyContentSchema.SpaceEvenly,
-            flexAlignItemsStart() to FlexAlignItemsSchema.Start,
-            flexAlignItemsCenter() to FlexAlignItemsSchema.Center,
-            flexAlignItemsEnd() to FlexAlignItemsSchema.End,
-            flexAlignItemsStretch() to FlexAlignItemsSchema.Stretch,
-            flexAlignItemsBaseline() to FlexAlignItemsSchema.Baseline,
-            flexAlignContentStart() to FlexAlignContentSchema.Start,
-            flexAlignContentCenter() to FlexAlignContentSchema.Center,
-            flexAlignContentEnd() to FlexAlignContentSchema.End,
-            flexAlignContentStretch() to FlexAlignContentSchema.Stretch,
-            flexAlignContentSpaceBetween() to FlexAlignContentSchema.SpaceBetween,
-            flexAlignContentSpaceAround() to FlexAlignContentSchema.SpaceAround,
-            flexNoWrap() to FlexWrapSchema.NoWrap,
-            flexWrap() to FlexWrapSchema.Wrap,
-            flexWrapReverse() to FlexWrapSchema.WrapReverse
-        )
+    fun everyFlexBoxValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                flexDirectionRow() to FlexDirectionSchema.Row,
+                flexDirectionRowReverse() to FlexDirectionSchema.RowReverse,
+                flexDirectionColumn() to FlexDirectionSchema.Column,
+                flexDirectionColumnReverse() to FlexDirectionSchema.ColumnReverse,
+                flexJustifyStart() to FlexJustifyContentSchema.Start,
+                flexJustifyCenter() to FlexJustifyContentSchema.Center,
+                flexJustifyEnd() to FlexJustifyContentSchema.End,
+                flexJustifySpaceBetween() to FlexJustifyContentSchema.SpaceBetween,
+                flexJustifySpaceAround() to FlexJustifyContentSchema.SpaceAround,
+                flexJustifySpaceEvenly() to FlexJustifyContentSchema.SpaceEvenly,
+                flexAlignItemsStart() to FlexAlignItemsSchema.Start,
+                flexAlignItemsCenter() to FlexAlignItemsSchema.Center,
+                flexAlignItemsEnd() to FlexAlignItemsSchema.End,
+                flexAlignItemsStretch() to FlexAlignItemsSchema.Stretch,
+                flexAlignItemsBaseline() to FlexAlignItemsSchema.Baseline,
+                flexAlignContentStart() to FlexAlignContentSchema.Start,
+                flexAlignContentCenter() to FlexAlignContentSchema.Center,
+                flexAlignContentEnd() to FlexAlignContentSchema.End,
+                flexAlignContentStretch() to FlexAlignContentSchema.Stretch,
+                flexAlignContentSpaceBetween() to FlexAlignContentSchema.SpaceBetween,
+                flexAlignContentSpaceAround() to FlexAlignContentSchema.SpaceAround,
+                flexNoWrap() to FlexWrapSchema.NoWrap,
+                flexWrap() to FlexWrapSchema.Wrap,
+                flexWrapReverse() to FlexWrapSchema.WrapReverse
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyFlowRowValueHelperReturnsItsValue() {
-        assertMapping(
-            flowOverflowClip() to FlowRowTileSchema.FlowOverflowSchema.Clip,
-            flowOverflowVisible() to FlowRowTileSchema.FlowOverflowSchema.Visible
-        )
+    fun everyFlowRowValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                flowOverflowClip() to FlowRowTileSchema.FlowOverflowSchema.Clip,
+                flowOverflowVisible() to FlowRowTileSchema.FlowOverflowSchema.Visible
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyGridValueHelperReturnsItsValue() {
-        assertMapping(
-            flowGridThroughRows() to GridFlowSchema.Row,
-            flowGridThroughColumns() to GridFlowSchema.Column,
-            gridRowAuto() to GridTrackSchema.Auto,
-            gridRowMaxContent() to GridTrackSchema.MaxContent,
-            gridRowMinContent() to GridTrackSchema.MinContent,
-            gridColumnAuto() to GridTrackSchema.Auto,
-            gridColumnMaxContent() to GridTrackSchema.MaxContent,
-            gridColumnMinContent() to GridTrackSchema.MinContent
-        )
+    fun everyGridValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                flowGridThroughRows() to GridFlowSchema.Row,
+                flowGridThroughColumns() to GridFlowSchema.Column,
+                gridRowAuto() to GridTrackSchema.Auto,
+                gridRowMaxContent() to GridTrackSchema.MaxContent,
+                gridRowMinContent() to GridTrackSchema.MinContent,
+                gridColumnAuto() to GridTrackSchema.Auto,
+                gridColumnMaxContent() to GridTrackSchema.MaxContent,
+                gridColumnMinContent() to GridTrackSchema.MinContent
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyPagerValueHelperReturnsItsValue() {
-        assertMapping(
-            pageFill() to PageSizeSchema.Fill
-        )
+    fun everyPagerValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                pageFill() to PageSizeSchema.Fill
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyAsyncImageValueHelperReturnsItsValue() {
-        assertMapping(
-            cropContentScale() to AsyncImageTileSchema.ContentScale.CROP,
-            fitContentScale() to AsyncImageTileSchema.ContentScale.FIT,
-            fillHeightContentScale() to AsyncImageTileSchema.ContentScale.FILL_HEIGHT,
-            fillWidthContentScale() to AsyncImageTileSchema.ContentScale.FILL_WIDTH,
-            insideContentScale() to AsyncImageTileSchema.ContentScale.INSIDE,
-            fillBoundsContentScale() to AsyncImageTileSchema.ContentScale.FILL_BOUNDS
-        )
+    fun everyAsyncImageValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                cropContentScale() to AsyncImageTileSchema.ContentScale.CROP,
+                fitContentScale() to AsyncImageTileSchema.ContentScale.FIT,
+                fillHeightContentScale() to AsyncImageTileSchema.ContentScale.FILL_HEIGHT,
+                fillWidthContentScale() to AsyncImageTileSchema.ContentScale.FILL_WIDTH,
+                insideContentScale() to AsyncImageTileSchema.ContentScale.INSIDE,
+                fillBoundsContentScale() to AsyncImageTileSchema.ContentScale.FILL_BOUNDS
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyImage2ValueHelperReturnsItsValue() {
-        assertMapping(
-            imageCropContentScale() to ImageTileSchema.ContentScale.CROP,
-            imageFitContentScale() to ImageTileSchema.ContentScale.FIT,
-            imageFillHeightContentScale() to ImageTileSchema.ContentScale.FILL_HEIGHT,
-            imageFillWidthContentScale() to ImageTileSchema.ContentScale.FILL_WIDTH,
-            imageInsideContentScale() to ImageTileSchema.ContentScale.INSIDE,
-            imageFillBoundsContentScale() to ImageTileSchema.ContentScale.FILL_BOUNDS
-        )
+    fun everyImageTileValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                imageCropContentScale() to ImageTileSchema.ContentScale.CROP,
+                imageFitContentScale() to ImageTileSchema.ContentScale.FIT,
+                imageFillHeightContentScale() to ImageTileSchema.ContentScale.FILL_HEIGHT,
+                imageFillWidthContentScale() to ImageTileSchema.ContentScale.FILL_WIDTH,
+                imageInsideContentScale() to ImageTileSchema.ContentScale.INSIDE,
+                imageFillBoundsContentScale() to ImageTileSchema.ContentScale.FILL_BOUNDS
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyDatePickerValueHelperReturnsItsValue() {
-        assertMapping(
-            filledDatePicker() to DatePickerTileSchema.Kind.FILLED,
-            outlinedDatePicker() to DatePickerTileSchema.Kind.OUTLINED,
-            normalDatePicker() to DatePickerTileSchema.State.NORMAL,
-            errorDatePicker() to DatePickerTileSchema.State.ERROR,
-            outlinedDatePickerIcon() to DatePickerTileSchema.Style.OUTLINED,
-            roundedDatePickerIcon() to DatePickerTileSchema.Style.ROUNDED,
-            sharpDatePickerIcon() to DatePickerTileSchema.Style.SHARP,
-            pickerDatePickerMode() to DatePickerTileSchema.DisplayMode.PICKER,
-            inputDatePickerMode() to DatePickerTileSchema.DisplayMode.INPUT
-        )
+    fun everyDatePickerValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                filledDatePicker() to DatePickerTileSchema.Kind.FILLED,
+                outlinedDatePicker() to DatePickerTileSchema.Kind.OUTLINED,
+                normalDatePicker() to DatePickerTileSchema.State.NORMAL,
+                errorDatePicker() to DatePickerTileSchema.State.ERROR,
+                outlinedDatePickerIcon() to DatePickerTileSchema.Style.OUTLINED,
+                roundedDatePickerIcon() to DatePickerTileSchema.Style.ROUNDED,
+                sharpDatePickerIcon() to DatePickerTileSchema.Style.SHARP,
+                pickerDatePickerMode() to DatePickerTileSchema.DisplayMode.PICKER,
+                inputDatePickerMode() to DatePickerTileSchema.DisplayMode.INPUT
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyDateRangePickerValueHelperReturnsItsValue() {
-        assertMapping(
-            pickerDateRangePickerMode() to DateRangePickerTileSchema.DisplayMode.PICKER,
-            inputDateRangePickerMode() to DateRangePickerTileSchema.DisplayMode.INPUT
-        )
+    fun everyDateRangePickerValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                pickerDateRangePickerMode() to DateRangePickerTileSchema.DisplayMode.PICKER,
+                inputDateRangePickerMode() to DateRangePickerTileSchema.DisplayMode.INPUT
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyDropdownListValueHelperReturnsItsValue() {
-        assertMapping(
-            filledDropdownList() to DropdownListTileSchema.Kind.FILLED,
-            outlinedDropdownList() to DropdownListTileSchema.Kind.OUTLINED,
-            normalDropdownList() to DropdownListTileSchema.State.NORMAL,
-            errorDropdownList() to DropdownListTileSchema.State.ERROR
-        )
+    fun everyDropdownListValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                filledDropdownList() to DropdownListTileSchema.Kind.FILLED,
+                outlinedDropdownList() to DropdownListTileSchema.Kind.OUTLINED,
+                normalDropdownList() to DropdownListTileSchema.State.NORMAL,
+                errorDropdownList() to DropdownListTileSchema.State.ERROR
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyTextFieldValueHelperReturnsItsValue() {
-        assertMapping(
-            filledTextField() to TextFieldTileSchema.Kind.FILLED,
-            outlinedTextField() to TextFieldTileSchema.Kind.OUTLINED,
-            normalTextField() to TextFieldTileSchema.State.NORMAL,
-            errorTextField() to TextFieldTileSchema.State.ERROR,
-            keyboardCapitalizationNone() to TextFieldTileSchema.KeyboardOptions.KeyboardCapitalization.None,
-            keyboardCapitalizationWords() to TextFieldTileSchema.KeyboardOptions.KeyboardCapitalization.Words,
-            keyboardTypeUnspecified() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Unspecified,
-            keyboardTypeText() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Text,
-            keyboardTypeAscii() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Ascii,
-            keyboardTypeNumber() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Number,
-            keyboardTypePhone() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Phone,
-            keyboardTypeUri() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Uri,
-            keyboardTypeEmail() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Email,
-            keyboardTypePassword() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Password,
-            keyboardTypeNumberPassword() to TextFieldTileSchema.KeyboardOptions.KeyboardType.NumberPassword,
-            keyboardTypeDecimal() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Decimal,
-            keyboardImeActionUnspecified() to TextFieldTileSchema.KeyboardOptions.ImeAction.Unspecified,
-            keyboardImeActionDefault() to TextFieldTileSchema.KeyboardOptions.ImeAction.Default,
-            keyboardImeActionNone() to TextFieldTileSchema.KeyboardOptions.ImeAction.None,
-            keyboardImeActionGo() to TextFieldTileSchema.KeyboardOptions.ImeAction.Go,
-            keyboardImeActionSearch() to TextFieldTileSchema.KeyboardOptions.ImeAction.Search,
-            keyboardImeActionSend() to TextFieldTileSchema.KeyboardOptions.ImeAction.Send,
-            keyboardImeActionPrevious() to TextFieldTileSchema.KeyboardOptions.ImeAction.Previous,
-            keyboardImeActionNext() to TextFieldTileSchema.KeyboardOptions.ImeAction.Next,
-            keyboardImeActionDone() to TextFieldTileSchema.KeyboardOptions.ImeAction.Done,
-            keyboardVisualTransformationNone() to TextFieldTileSchema.VisualTransformation.None,
-            keyboardVisualTransformationPassword() to TextFieldTileSchema.VisualTransformation.Password
-        )
+    fun everyTextFieldValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                filledTextField() to TextFieldTileSchema.Kind.FILLED,
+                outlinedTextField() to TextFieldTileSchema.Kind.OUTLINED,
+                normalTextField() to TextFieldTileSchema.State.NORMAL,
+                errorTextField() to TextFieldTileSchema.State.ERROR,
+                keyboardCapitalizationNone() to TextFieldTileSchema.KeyboardOptions.KeyboardCapitalization.None,
+                keyboardCapitalizationWords() to TextFieldTileSchema.KeyboardOptions.KeyboardCapitalization.Words,
+                keyboardTypeUnspecified() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Unspecified,
+                keyboardTypeText() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Text,
+                keyboardTypeAscii() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Ascii,
+                keyboardTypeNumber() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Number,
+                keyboardTypePhone() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Phone,
+                keyboardTypeUri() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Uri,
+                keyboardTypeEmail() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Email,
+                keyboardTypePassword() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Password,
+                keyboardTypeNumberPassword() to TextFieldTileSchema.KeyboardOptions.KeyboardType.NumberPassword,
+                keyboardTypeDecimal() to TextFieldTileSchema.KeyboardOptions.KeyboardType.Decimal,
+                keyboardImeActionUnspecified() to TextFieldTileSchema.KeyboardOptions.ImeAction.Unspecified,
+                keyboardImeActionDefault() to TextFieldTileSchema.KeyboardOptions.ImeAction.Default,
+                keyboardImeActionNone() to TextFieldTileSchema.KeyboardOptions.ImeAction.None,
+                keyboardImeActionGo() to TextFieldTileSchema.KeyboardOptions.ImeAction.Go,
+                keyboardImeActionSearch() to TextFieldTileSchema.KeyboardOptions.ImeAction.Search,
+                keyboardImeActionSend() to TextFieldTileSchema.KeyboardOptions.ImeAction.Send,
+                keyboardImeActionPrevious() to TextFieldTileSchema.KeyboardOptions.ImeAction.Previous,
+                keyboardImeActionNext() to TextFieldTileSchema.KeyboardOptions.ImeAction.Next,
+                keyboardImeActionDone() to TextFieldTileSchema.KeyboardOptions.ImeAction.Done,
+                keyboardVisualTransformationNone() to TextFieldTileSchema.VisualTransformation.None,
+                keyboardVisualTransformationPassword() to TextFieldTileSchema.VisualTransformation.Password
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyTimePickerValueHelperReturnsItsValue() {
-        assertMapping(
-            filledTimePicker() to TimePickerTileSchema.Kind.FILLED,
-            outlinedTimePicker() to TimePickerTileSchema.Kind.OUTLINED,
-            normalTimePicker() to TimePickerTileSchema.State.NORMAL,
-            errorTimePicker() to TimePickerTileSchema.State.ERROR,
-            outlinedTimePickerIcon() to TimePickerTileSchema.Style.OUTLINED,
-            roundedTimePickerIcon() to TimePickerTileSchema.Style.ROUNDED,
-            sharpTimePickerIcon() to TimePickerTileSchema.Style.SHARP,
-            verticalTimePickerLayout() to TimePickerTileSchema.LayoutType.VERTICAL,
-            horizontalTimePickerLayout() to TimePickerTileSchema.LayoutType.HORIZONTAL
-        )
+    fun everyTimePickerValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                filledTimePicker() to TimePickerTileSchema.Kind.FILLED,
+                outlinedTimePicker() to TimePickerTileSchema.Kind.OUTLINED,
+                normalTimePicker() to TimePickerTileSchema.State.NORMAL,
+                errorTimePicker() to TimePickerTileSchema.State.ERROR,
+                outlinedTimePickerIcon() to TimePickerTileSchema.Style.OUTLINED,
+                roundedTimePickerIcon() to TimePickerTileSchema.Style.ROUNDED,
+                sharpTimePickerIcon() to TimePickerTileSchema.Style.SHARP,
+                verticalTimePickerLayout() to TimePickerTileSchema.LayoutType.VERTICAL,
+                horizontalTimePickerLayout() to TimePickerTileSchema.LayoutType.HORIZONTAL
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyShortNavigationBarValueHelperReturnsItsValue() {
-        assertMapping(
-            shortNavigationBarEqualWeight() to ShortNavigationBarTileSchema.Arrangement.EQUAL_WEIGHT,
-            shortNavigationBarCentered() to ShortNavigationBarTileSchema.Arrangement.CENTERED
-        )
+    fun everyShortNavigationBarValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                shortNavigationBarEqualWeight() to ShortNavigationBarTileSchema.Arrangement.EQUAL_WEIGHT,
+                shortNavigationBarCentered() to ShortNavigationBarTileSchema.Arrangement.CENTERED
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyTabsValueHelperReturnsItsValue() {
-        assertMapping(
-            primaryTabs() to TabsTileSchema.Type.PRIMARY,
-            secondaryTabs() to TabsTileSchema.Type.SECONDARY,
-            iconAboveLabel() to TabsTileSchema.IconPosition.TOP,
-            iconBeforeLabel() to TabsTileSchema.IconPosition.START
-        )
+    fun everyTabsValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                primaryTabs() to TabsTileSchema.Type.PRIMARY,
+                secondaryTabs() to TabsTileSchema.Type.SECONDARY,
+                iconAboveLabel() to TabsTileSchema.IconPosition.TOP,
+                iconBeforeLabel() to TabsTileSchema.IconPosition.START
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyCircularProgressIndicatorValueHelperReturnsItsValue() {
-        assertMapping(
-            strokeCapButt() to StrokeCapSchema.BUTT,
-            strokeCapRound() to StrokeCapSchema.ROUND,
-            strokeCapSquare() to StrokeCapSchema.SQUARE
-        )
+    fun everyCircularProgressIndicatorValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                strokeCapButt() to StrokeCapSchema.BUTT,
+                strokeCapRound() to StrokeCapSchema.ROUND,
+                strokeCapSquare() to StrokeCapSchema.SQUARE
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everySearchBarValueHelperReturnsItsValue() {
-        assertMapping(
-            outlinedSearchBarClearIcon() to SearchBarTileSchema.Style.OUTLINED,
-            roundedSearchBarClearIcon() to SearchBarTileSchema.Style.ROUNDED,
-            sharpSearchBarClearIcon() to SearchBarTileSchema.Style.SHARP
-        )
+    fun everySearchBarValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                outlinedSearchBarClearIcon() to SearchBarTileSchema.Style.OUTLINED,
+                roundedSearchBarClearIcon() to SearchBarTileSchema.Style.ROUNDED,
+                sharpSearchBarClearIcon() to SearchBarTileSchema.Style.SHARP
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyRichTextValueHelperReturnsItsValue() {
-        assertMapping(
-            superscriptBaselineShift() to BaselineShiftSchema.Superscript,
-            subscriptBaselineShift() to BaselineShiftSchema.Subscript,
-            aboveBaselineInlineIconAlign() to PlaceholderVerticalAlignSchema.ABOVE_BASELINE,
-            topInlineIconAlign() to PlaceholderVerticalAlignSchema.TOP,
-            bottomInlineIconAlign() to PlaceholderVerticalAlignSchema.BOTTOM,
-            centerInlineIconAlign() to PlaceholderVerticalAlignSchema.CENTER,
-            textTopInlineIconAlign() to PlaceholderVerticalAlignSchema.TEXT_TOP,
-            textBottomInlineIconAlign() to PlaceholderVerticalAlignSchema.TEXT_BOTTOM,
-            textCenterInlineIconAlign() to PlaceholderVerticalAlignSchema.TEXT_CENTER
-        )
+    fun everyRichTextValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                superscriptBaselineShift() to BaselineShiftSchema.Superscript,
+                subscriptBaselineShift() to BaselineShiftSchema.Subscript,
+                aboveBaselineInlineIconAlign() to PlaceholderVerticalAlignSchema.ABOVE_BASELINE,
+                topInlineIconAlign() to PlaceholderVerticalAlignSchema.TOP,
+                bottomInlineIconAlign() to PlaceholderVerticalAlignSchema.BOTTOM,
+                centerInlineIconAlign() to PlaceholderVerticalAlignSchema.CENTER,
+                textTopInlineIconAlign() to PlaceholderVerticalAlignSchema.TEXT_TOP,
+                textBottomInlineIconAlign() to PlaceholderVerticalAlignSchema.TEXT_BOTTOM,
+                textCenterInlineIconAlign() to PlaceholderVerticalAlignSchema.TEXT_CENTER
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyTooltipValueHelperReturnsItsValue() {
-        assertMapping(
-            tooltipPositionAbove() to TooltipTileSchema.Position.ABOVE,
-            tooltipPositionBelow() to TooltipTileSchema.Position.BELOW,
-            tooltipPositionLeft() to TooltipTileSchema.Position.LEFT,
-            tooltipPositionRight() to TooltipTileSchema.Position.RIGHT,
-            tooltipPositionStart() to TooltipTileSchema.Position.START,
-            tooltipPositionEnd() to TooltipTileSchema.Position.END
-        )
+    fun everyTooltipValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                tooltipPositionAbove() to TooltipTileSchema.Position.ABOVE,
+                tooltipPositionBelow() to TooltipTileSchema.Position.BELOW,
+                tooltipPositionLeft() to TooltipTileSchema.Position.LEFT,
+                tooltipPositionRight() to TooltipTileSchema.Position.RIGHT,
+                tooltipPositionStart() to TooltipTileSchema.Position.START,
+                tooltipPositionEnd() to TooltipTileSchema.Position.END
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyOnPageChangedValueHelperReturnsItsValue() {
-        assertMapping(
-            onPageChangedToStart() to OnPageChangedEventTrigger.Direction.Start,
-            onPageChangedToEnd() to OnPageChangedEventTrigger.Direction.End,
-            onPageChangedToAny() to OnPageChangedEventTrigger.Direction.Any
-        )
+    fun everyOnPageChangedValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                onPageChangedToStart() to OnPageChangedEventTrigger.Direction.Start,
+                onPageChangedToEnd() to OnPageChangedEventTrigger.Direction.End,
+                onPageChangedToAny() to OnPageChangedEventTrigger.Direction.Any
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyOnScrolledValueHelperReturnsItsValue() {
-        assertMapping(
-            onScrolledToTop() to OnScrolledEventTrigger.ScrollDirection.Top,
-            onScrolledToBottom() to OnScrolledEventTrigger.ScrollDirection.Bottom,
-            onScrolledToStart() to OnScrolledEventTrigger.ScrollDirection.Start,
-            onScrolledToEnd() to OnScrolledEventTrigger.ScrollDirection.End
-        )
+    fun everyOnScrolledValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                onScrolledToTop() to OnScrolledEventTrigger.ScrollDirection.Top,
+                onScrolledToBottom() to OnScrolledEventTrigger.ScrollDirection.Bottom,
+                onScrolledToStart() to OnScrolledEventTrigger.ScrollDirection.Start,
+                onScrolledToEnd() to OnScrolledEventTrigger.ScrollDirection.End
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     @Test
-    fun everyTypographyValueHelperReturnsItsValue() {
-        assertMapping(
-            typographyDisplayLarge() to TypographySchema.DISPLAY_LARGE,
-            typographyDisplayMedium() to TypographySchema.DISPLAY_MEDIUM,
-            typographyDisplaySmall() to TypographySchema.DISPLAY_SMALL,
-            typographyHeadlineLarge() to TypographySchema.HEADLINE_LARGE,
-            typographyHeadlineMedium() to TypographySchema.HEADLINE_MEDIUM,
-            typographyHeadlineSmall() to TypographySchema.HEADLINE_SMALL,
-            typographyTitleLarge() to TypographySchema.TITLE_LARGE,
-            typographyTitleMedium() to TypographySchema.TITLE_MEDIUM,
-            typographyTitleSmall() to TypographySchema.TITLE_SMALL,
-            typographyBodyLarge() to TypographySchema.BODY_LARGE,
-            typographyBodyMedium() to TypographySchema.BODY_MEDIUM,
-            typographyBodySmall() to TypographySchema.BODY_SMALL,
-            typographyLabelLarge() to TypographySchema.LABEL_LARGE,
-            typographyLabelMedium() to TypographySchema.LABEL_MEDIUM,
-            typographyLabelSmall() to TypographySchema.LABEL_SMALL
-        )
+    fun everyTypographyValueHelperReturnsItsValue() = testCase {
+        val values = whenever {
+            listOf<Pair<Any, Any>>(
+                typographyDisplayLarge() to TypographySchema.DISPLAY_LARGE,
+                typographyDisplayMedium() to TypographySchema.DISPLAY_MEDIUM,
+                typographyDisplaySmall() to TypographySchema.DISPLAY_SMALL,
+                typographyHeadlineLarge() to TypographySchema.HEADLINE_LARGE,
+                typographyHeadlineMedium() to TypographySchema.HEADLINE_MEDIUM,
+                typographyHeadlineSmall() to TypographySchema.HEADLINE_SMALL,
+                typographyTitleLarge() to TypographySchema.TITLE_LARGE,
+                typographyTitleMedium() to TypographySchema.TITLE_MEDIUM,
+                typographyTitleSmall() to TypographySchema.TITLE_SMALL,
+                typographyBodyLarge() to TypographySchema.BODY_LARGE,
+                typographyBodyMedium() to TypographySchema.BODY_MEDIUM,
+                typographyBodySmall() to TypographySchema.BODY_SMALL,
+                typographyLabelLarge() to TypographySchema.LABEL_LARGE,
+                typographyLabelMedium() to TypographySchema.LABEL_MEDIUM,
+                typographyLabelSmall() to TypographySchema.LABEL_SMALL
+            )
+        }
+
+        then { assertEachReturnsItsValue(values) }
     }
 
     companion object {

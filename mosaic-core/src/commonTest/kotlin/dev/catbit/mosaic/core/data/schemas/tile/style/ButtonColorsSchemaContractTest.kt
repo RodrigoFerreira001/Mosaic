@@ -2,39 +2,55 @@ package dev.catbit.mosaic.core.data.schemas.tile.style
 
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.test.Contract
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class ButtonColorsSchemaContractTest {
 
     @Test
-    fun buttonColorsSchemaTravelsWithEveryField() = Contract.assertRoundTrip(
-        ButtonColorsSchema.serializer(),
-        ButtonColorsSchema(
-            containerColor = ColorSchema.Hex(
-                value = "value"
-            ),
-            contentColor = ColorSchema.Hex(
-                value = "value"
-            ),
-            disabledContainerColor = ColorSchema.Hex(
-                value = "value"
-            ),
-            disabledContentColor = ColorSchema.Hex(
-                value = "value"
+    fun buttonColorsSchemaTravelsWithEveryField() = testCase {
+        val schema = given {
+            ButtonColorsSchema(
+                containerColor = ColorSchema.Hex(
+                    value = "value"
+                ),
+                contentColor = ColorSchema.Hex(
+                    value = "value"
+                ),
+                disabledContainerColor = ColorSchema.Hex(
+                    value = "value"
+                ),
+                disabledContentColor = ColorSchema.Hex(
+                    value = "value"
+                )
             )
-        ),
-        "containerColor", "contentColor", "disabledContainerColor", "disabledContentColor"
-    )
+        }
+
+        val wire = whenever { Contract.roundTrip(ButtonColorsSchema.serializer(), schema) }
+
+        then {
+            assertEquals(setOf("containerColor", "contentColor", "disabledContainerColor", "disabledContentColor"), wire.keys)
+            assertEquals(schema, wire.decoded)
+        }
+    }
 
     @Test
-    fun buttonColorsSchemaFillsTheFieldsAPayloadLeavesOut() = Contract.assertDecodes(
-        ButtonColorsSchema.serializer(),
-        ButtonColorsSchema(
-            containerColor = null,
-            contentColor = null,
-            disabledContainerColor = null,
-            disabledContentColor = null
-        ),
-        """{}"""
-    )
+    fun buttonColorsSchemaFillsTheFieldsAPayloadLeavesOut() = testCase {
+        val payload = given { """{}""" }
+
+        val decoded = whenever { Contract.decode(ButtonColorsSchema.serializer(), payload) }
+
+        then {
+            assertEquals(
+                ButtonColorsSchema(
+                    containerColor = null,
+                    contentColor = null,
+                    disabledContainerColor = null,
+                    disabledContentColor = null
+                ),
+                decoded
+            )
+        }
+    }
 }

@@ -9,6 +9,7 @@ import dev.catbit.mosaic.core.triggers.FiredTrigger
 import dev.catbit.mosaic.core.triggers.NodeKind
 import dev.catbit.mosaic.core.triggers.NodeTriggers
 import dev.catbit.mosaic.core.triggers.TriggerRegistry
+import dev.catbit.mosaic.test.testCase
 import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import java.io.ByteArrayOutputStream
 import kotlin.test.Test
@@ -48,7 +49,7 @@ class TriggerRegistryProcessorTest {
     private fun JvmCompilationResult.registry(name: String): TriggerRegistry =
         classLoader.loadClass(name).getField("INSTANCE").get(null) as TriggerRegistry
 
-    private fun JvmCompilationResult.assertFails(message: String) {
+    private fun JvmCompilationResult.assertRefusedWith(message: String) {
         assertEquals(KotlinCompilation.ExitCode.COMPILATION_ERROR, exitCode, messages)
         assertTrue(message in messages, messages)
         assertEquals(emptyList(), sourcesGeneratedBySymbolProcessor.toList())
@@ -57,180 +58,224 @@ class TriggerRegistryProcessorTest {
     private val options = mapOf("mosaic.triggers.package" to "fixture.registry", "mosaic.triggers.name" to "FixtureRegistry")
 
     @Test
-    fun theRegistryHasEveryAnnotatedTileAndEventByWireNameWithTriggersInDeclarationOrder() {
-        val result = compile(
-            """
-            @Triggers([OnDisplayEventTrigger::class, OnClickEventTrigger::class])
-            @SerialName("Card")
-            abstract class CardTile : TileSchema
+    fun theRegistryHasEveryAnnotatedTileAndEventByWireNameWithTriggersInDeclarationOrder() = testCase {
+        val result = whenever {
+            compile(
+                """
+                @Triggers([OnDisplayEventTrigger::class, OnClickEventTrigger::class])
+                @SerialName("Card")
+                abstract class CardTile : TileSchema
 
-            @Triggers(
-                [OnClickEventTrigger::class, OnMenuItemClickEventTrigger::class],
-                itemTriggers = [ItemTrigger(OnMenuItemClickEventTrigger::class, itemList = "items")]
+                @Triggers(
+                    [OnClickEventTrigger::class, OnMenuItemClickEventTrigger::class],
+                    itemTriggers = [ItemTrigger(OnMenuItemClickEventTrigger::class, itemList = "items")]
+                )
+                @SerialName("Menu")
+                abstract class MenuTile : TileSchema
+
+                @Triggers([OnSuccessEventTrigger::class, OnFailureEventTrigger::class])
+                @SerialName("Fetch")
+                abstract class FetchEvent : EventSchema
+
+                @Triggers([])
+                @SerialName("Quiet")
+                abstract class QuietTile : TileSchema
+
+                @SerialName("Unannotated")
+                abstract class UnannotatedTile : TileSchema
+                """,
+                options
             )
-            @SerialName("Menu")
-            abstract class MenuTile : TileSchema
+        }
 
-            @Triggers([OnSuccessEventTrigger::class, OnFailureEventTrigger::class])
-            @SerialName("Fetch")
-            abstract class FetchEvent : EventSchema
-
-            @Triggers([])
-            @SerialName("Quiet")
-            abstract class QuietTile : TileSchema
-
-            @SerialName("Unannotated")
-            abstract class UnannotatedTile : TileSchema
-            """,
-            options
-        )
-
-        assertEquals(KotlinCompilation.ExitCode.OK, result.exitCode, result.messages)
-        val registry = result.registry("fixture.registry.FixtureRegistry")
-        assertEquals(
-            mapOf(
-                "Card" to NodeTriggers(NodeKind.TILE, listOf(FiredTrigger("OnDisplay"), FiredTrigger("OnClick"))),
-                "Fetch" to NodeTriggers(NodeKind.EVENT, listOf(FiredTrigger("OnSuccess"), FiredTrigger("OnFailure"))),
-                "Menu" to NodeTriggers(NodeKind.TILE, listOf(FiredTrigger("OnClick"), FiredTrigger("OnMenuItemClick", "items"))),
-                "Quiet" to NodeTriggers(NodeKind.TILE, emptyList()),
-            ),
-            registry.nodes
-        )
-        assertEquals(listOf("Card", "Fetch", "Menu", "Quiet"), registry.nodes.keys.toList())
+        then {
+            assertEquals(KotlinCompilation.ExitCode.OK, result.exitCode, result.messages)
+            val registry = result.registry("fixture.registry.FixtureRegistry")
+            assertEquals(
+                mapOf(
+                    "Card" to NodeTriggers(NodeKind.TILE, listOf(FiredTrigger("OnDisplay"), FiredTrigger("OnClick"))),
+                    "Fetch" to NodeTriggers(NodeKind.EVENT, listOf(FiredTrigger("OnSuccess"), FiredTrigger("OnFailure"))),
+                    "Menu" to NodeTriggers(NodeKind.TILE, listOf(FiredTrigger("OnClick"), FiredTrigger("OnMenuItemClick", "items"))),
+                    "Quiet" to NodeTriggers(NodeKind.TILE, emptyList()),
+                ),
+                registry.nodes
+            )
+            assertEquals(listOf("Card", "Fetch", "Menu", "Quiet"), registry.nodes.keys.toList())
+        }
     }
 
     @Test
-    fun withoutOptionsTheRegistryGetsTheDefaultPackageAndName() {
-        val result = compile(
-            """
-            @Triggers([OnClickEventTrigger::class])
-            @SerialName("Chip")
-            abstract class ChipTile : TileSchema
-            """
-        )
+    fun withoutOptionsTheRegistryGetsTheDefaultPackageAndName() = testCase {
+        val result = whenever {
+            compile(
+                """
+                @Triggers([OnClickEventTrigger::class])
+                @SerialName("Chip")
+                abstract class ChipTile : TileSchema
+                """
+            )
+        }
 
-        assertEquals(KotlinCompilation.ExitCode.OK, result.exitCode, result.messages)
-        assertEquals(setOf("Chip"), result.registry("dev.catbit.mosaic.triggers.generated.GeneratedTriggerRegistry").nodes.keys)
+        then {
+            assertEquals(KotlinCompilation.ExitCode.OK, result.exitCode, result.messages)
+            assertEquals(setOf("Chip"), result.registry("dev.catbit.mosaic.triggers.generated.GeneratedTriggerRegistry").nodes.keys)
+        }
     }
 
     @Test
-    fun aModuleWithoutAnnotatedSchemasGetsNoRegistry() {
-        val result = compile(
-            """
-            @SerialName("Plain")
-            abstract class PlainTile : TileSchema
-            """,
-            options
-        )
+    fun aModuleWithoutAnnotatedSchemasGetsNoRegistry() = testCase {
+        val result = whenever {
+            compile(
+                """
+                @SerialName("Plain")
+                abstract class PlainTile : TileSchema
+                """,
+                options
+            )
+        }
 
-        assertEquals(KotlinCompilation.ExitCode.OK, result.exitCode, result.messages)
-        assertEquals(emptyList(), result.sourcesGeneratedBySymbolProcessor.toList())
+        then {
+            assertEquals(KotlinCompilation.ExitCode.OK, result.exitCode, result.messages)
+            assertEquals(emptyList(), result.sourcesGeneratedBySymbolProcessor.toList())
+        }
     }
 
     @Test
-    fun aSchemaWithoutSerialNameFails() {
-        compile(
-            """
-            @Triggers([OnClickEventTrigger::class])
-            abstract class NamelessTile : TileSchema
-            """,
-            options
-        ).assertFails("fixture.NamelessTile has @Triggers but no @SerialName")
+    fun aSchemaWithoutSerialNameFails() = testCase {
+        val result = whenever {
+            compile(
+                """
+                @Triggers([OnClickEventTrigger::class])
+                abstract class NamelessTile : TileSchema
+                """,
+                options
+            )
+        }
+
+        then { result.assertRefusedWith("fixture.NamelessTile has @Triggers but no @SerialName") }
     }
 
     @Test
-    fun aClassThatIsNeitherATileNorAnEventFails() {
-        compile(
-            """
-            @Triggers([OnClickEventTrigger::class])
-            @SerialName("Stray")
-            abstract class Stray
-            """,
-            options
-        ).assertFails("fixture.Stray has @Triggers but is neither a tile nor an event schema")
+    fun aClassThatIsNeitherATileNorAnEventFails() = testCase {
+        val result = whenever {
+            compile(
+                """
+                @Triggers([OnClickEventTrigger::class])
+                @SerialName("Stray")
+                abstract class Stray
+                """,
+                options
+            )
+        }
+
+        then { result.assertRefusedWith("fixture.Stray has @Triggers but is neither a tile nor an event schema") }
     }
 
     @Test
-    fun aTriggerWithoutSerialNameFails() {
-        compile(
-            """
-            object NamelessTrigger : EventTrigger
+    fun aTriggerWithoutSerialNameFails() = testCase {
+        val result = whenever {
+            compile(
+                """
+                object NamelessTrigger : EventTrigger
 
-            @Triggers([NamelessTrigger::class])
-            @SerialName("Odd")
-            abstract class OddTile : TileSchema
-            """,
-            options
-        ).assertFails("fixture.OddTile declares the trigger fixture.NamelessTrigger, which has no @SerialName")
+                @Triggers([NamelessTrigger::class])
+                @SerialName("Odd")
+                abstract class OddTile : TileSchema
+                """,
+                options
+            )
+        }
+
+        then { result.assertRefusedWith("fixture.OddTile declares the trigger fixture.NamelessTrigger, which has no @SerialName") }
     }
 
     @Test
-    fun anItemTriggerWhoseTriggerHasNoSerialNameFails() {
-        compile(
-            """
-            object NamelessTrigger : EventTrigger
+    fun anItemTriggerWhoseTriggerHasNoSerialNameFails() = testCase {
+        val result = whenever {
+            compile(
+                """
+                object NamelessTrigger : EventTrigger
 
-            @Triggers([OnClickEventTrigger::class], itemTriggers = [ItemTrigger(NamelessTrigger::class, itemList = "items")])
-            @SerialName("Odd")
-            abstract class OddTile : TileSchema
-            """,
-            options
-        ).assertFails("fixture.OddTile has an @ItemTrigger that cannot be read")
+                @Triggers([OnClickEventTrigger::class], itemTriggers = [ItemTrigger(NamelessTrigger::class, itemList = "items")])
+                @SerialName("Odd")
+                abstract class OddTile : TileSchema
+                """,
+                options
+            )
+        }
+
+        then { result.assertRefusedWith("fixture.OddTile has an @ItemTrigger that cannot be read") }
     }
 
     @Test
-    fun anItemTriggerOutsideTheTriggersListFails() {
-        compile(
-            """
-            @Triggers([OnClickEventTrigger::class], itemTriggers = [ItemTrigger(OnMenuItemClickEventTrigger::class, itemList = "items")])
-            @SerialName("Odd")
-            abstract class OddTile : TileSchema
-            """,
-            options
-        ).assertFails("fixture.OddTile has an @ItemTrigger for OnMenuItemClick, which is not in its @Triggers list")
+    fun anItemTriggerOutsideTheTriggersListFails() = testCase {
+        val result = whenever {
+            compile(
+                """
+                @Triggers([OnClickEventTrigger::class], itemTriggers = [ItemTrigger(OnMenuItemClickEventTrigger::class, itemList = "items")])
+                @SerialName("Odd")
+                abstract class OddTile : TileSchema
+                """,
+                options
+            )
+        }
+
+        then { result.assertRefusedWith("fixture.OddTile has an @ItemTrigger for OnMenuItemClick, which is not in its @Triggers list") }
     }
 
     @Test
-    fun twoSchemasWithTheSameWireNameFail() {
-        compile(
-            """
-            @Triggers([OnClickEventTrigger::class])
-            @SerialName("Twin")
-            abstract class FirstTile : TileSchema
+    fun twoSchemasWithTheSameWireNameFail() = testCase {
+        val result = whenever {
+            compile(
+                """
+                @Triggers([OnClickEventTrigger::class])
+                @SerialName("Twin")
+                abstract class FirstTile : TileSchema
 
-            @Triggers([OnClickEventTrigger::class])
-            @SerialName("Twin")
-            abstract class SecondTile : TileSchema
-            """,
-            options
-        ).assertFails("repeats the wire name Twin")
+                @Triggers([OnClickEventTrigger::class])
+                @SerialName("Twin")
+                abstract class SecondTile : TileSchema
+                """,
+                options
+            )
+        }
+
+        then { result.assertRefusedWith("repeats the wire name Twin") }
     }
 
     @Test
-    fun aTriggerNamedThroughATypealiasFails() {
-        compile(
-            """
-            typealias Click = OnClickEventTrigger
+    fun aTriggerNamedThroughATypealiasFails() = testCase {
+        val result = whenever {
+            compile(
+                """
+                typealias Click = OnClickEventTrigger
 
-            @Triggers([Click::class])
-            @SerialName("Aliased")
-            abstract class AliasedTile : TileSchema
-            """,
-            options
-        ).assertFails("fixture.AliasedTile names the trigger fixture.Click through a typealias; @Triggers takes the trigger class itself")
+                @Triggers([Click::class])
+                @SerialName("Aliased")
+                abstract class AliasedTile : TileSchema
+                """,
+                options
+            )
+        }
+
+        then { result.assertRefusedWith("fixture.AliasedTile names the trigger fixture.Click through a typealias; @Triggers takes the trigger class itself") }
     }
 
     @Test
-    fun anItemTriggerNamedThroughATypealiasFails() {
-        compile(
-            """
-            typealias ItemClick = OnMenuItemClickEventTrigger
+    fun anItemTriggerNamedThroughATypealiasFails() = testCase {
+        val result = whenever {
+            compile(
+                """
+                typealias ItemClick = OnMenuItemClickEventTrigger
 
-            @Triggers([OnMenuItemClickEventTrigger::class], itemTriggers = [ItemTrigger(ItemClick::class, itemList = "items")])
-            @SerialName("Aliased")
-            abstract class AliasedTile : TileSchema
-            """,
-            options
-        ).assertFails("fixture.AliasedTile names the trigger fixture.ItemClick through a typealias; @Triggers takes the trigger class itself")
+                @Triggers([OnMenuItemClickEventTrigger::class], itemTriggers = [ItemTrigger(ItemClick::class, itemList = "items")])
+                @SerialName("Aliased")
+                abstract class AliasedTile : TileSchema
+                """,
+                options
+            )
+        }
+
+        then { result.assertRefusedWith("fixture.AliasedTile names the trigger fixture.ItemClick through a typealias; @Triggers takes the trigger class itself") }
     }
 }

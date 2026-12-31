@@ -9,6 +9,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -51,38 +52,48 @@ class FloatingActionButtonTileSchemaSerializationTest {
     )
 
     @Test
-    fun untouchedFabEncodesNoneOfTheNewKeys() {
-        val json = encode(fab())
+    fun untouchedFabEncodesNoneOfTheNewKeys() = testCase {
+        val json = given { encode(fab()) }
 
-        listOf("shape", "containerColor", "contentColor", "elevation").forEach { key ->
-            assertFalse(json.contains("\"$key\""), "$key in $json")
+        forEachCase(listOf("shape", "containerColor", "contentColor", "elevation")) { key ->
+            val result = whenever { json.contains("\"$key\"") }
+
+            then { assertFalse(result, "$key in $json") }
         }
     }
 
     @Test
-    fun fabWithEveryNewFieldRoundTrips() {
-        val tile = fab(
-            shape = ShapeSchema.CutCornerPercentRectangle(
-                dev.catbit.mosaic.core.data.schemas.tile.style.CornerPercentSchema(25, 25, 25, 25)
-            ),
-            containerColor = ColorSchema.Theme(ColorSchema.Theme.Color.TERTIARY_CONTAINER),
-            contentColor = ColorSchema.Hex("#FFFFFF"),
-            elevation = FloatingActionButtonElevationSchema(hoveredElevation = ElevationSchema.Dp(10))
-        )
+    fun fabWithEveryNewFieldRoundTrips() = testCase {
+        val tile = given {
+            fab(
+                shape = ShapeSchema.CutCornerPercentRectangle(
+                    dev.catbit.mosaic.core.data.schemas.tile.style.CornerPercentSchema(25, 25, 25, 25)
+                ),
+                containerColor = ColorSchema.Theme(ColorSchema.Theme.Color.TERTIARY_CONTAINER),
+                contentColor = ColorSchema.Hex("#FFFFFF"),
+                elevation = FloatingActionButtonElevationSchema(hoveredElevation = ElevationSchema.Dp(10))
+            )
+        }
 
-        assertEquals(tile, decode(encode(tile)))
+        val result = whenever { decode(encode(tile)) }
+
+        then { assertEquals(tile, result) }
     }
 
     @Test
-    fun aPayloadWrittenBeforeTheNewFieldsStillDecodes() {
-        val before = """{"type":"FloatingActionButton","id":"f","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","icon":{"name":"add","style":"OUTLINED"},"size":"LARGE"}"""
+    fun aPayloadWithoutTheOptionalFieldsDecodes() = testCase {
+        val before = given {
+            """{"type":"FloatingActionButton","id":"f","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","icon":{"name":"add","style":"OUTLINED"},"size":"LARGE"}"""
+        }
 
-        val decoded = decodePolymorphic(before) as FloatingActionButtonTileSchema
+        val decoded = whenever { decodePolymorphic(before) as FloatingActionButtonTileSchema }
 
-        assertEquals(FloatingActionButtonTileSchema.Size.LARGE, decoded.size)
-        assertEquals(null, decoded.shape)
-        assertEquals(null, decoded.containerColor)
-        assertEquals(null, decoded.contentColor)
-        assertEquals(null, decoded.elevation)
+        then {
+            assertEquals(FloatingActionButtonTileSchema.Size.LARGE, decoded.size)
+            assertEquals(null, decoded.shape)
+            assertEquals(null, decoded.containerColor)
+            assertEquals(null, decoded.contentColor)
+            assertEquals(null, decoded.elevation)
+        }
     }
 }

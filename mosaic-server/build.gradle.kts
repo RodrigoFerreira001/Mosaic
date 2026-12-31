@@ -62,6 +62,7 @@ tasks.test {
 dependencies {
     // Test
     testImplementation(libs.kotlin.test)
+    testImplementation(projects.testSupport)
 
     // Mosaic core
     implementation(projects.mosaicCore)

@@ -33,62 +33,106 @@ import dev.catbit.mosaic.server.builder.tile.invisible
 import dev.catbit.mosaic.server.builder.tile.visible
 import dev.catbit.mosaic.server.builder.tile.gone
 import dev.catbit.mosaic.server.builder.trigger.on_page_changed.onPageChangedToIndex
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ParameterHelpersTest {
 
     @Test
-    fun colorBuildsAHexAnRgbaOrAThemeColor() {
-        assertEquals(ColorSchema.Hex("#FF0000"), color("#FF0000"))
-        assertEquals(ColorSchema.Rgba(r = 0.1f, g = 0.2f, b = 0.3f, alpha = 0.4f), color(r = 0.1f, g = 0.2f, b = 0.3f, alpha = 0.4f))
-        assertEquals(ColorSchema.Rgba(r = 0f, g = 0f, b = 0f, alpha = 1f), color())
-        assertEquals(ColorSchema.Theme(ColorSchema.Theme.Color.SECONDARY, alpha = 0.6f), color(themeColorSecondary(), 0.6f))
+    fun colorBuildsAHexAnRgbaOrAThemeColor() = testCase {
+        val results = whenever { listOf(color("#FF0000"), color(r = 0.1f, g = 0.2f, b = 0.3f, alpha = 0.4f), color(), color(themeColorSecondary(), 0.6f)) }
+
+        then {
+            assertEquals(
+                listOf(
+                    ColorSchema.Hex("#FF0000"),
+                    ColorSchema.Rgba(r = 0.1f, g = 0.2f, b = 0.3f, alpha = 0.4f),
+                    ColorSchema.Rgba(r = 0f, g = 0f, b = 0f, alpha = 1f),
+                    ColorSchema.Theme(ColorSchema.Theme.Color.SECONDARY, alpha = 0.6f)
+                ),
+                results
+            )
+        }
     }
 
     @Test
-    fun iconIsAnOutlined24WithoutColorByDefault() {
-        assertEquals(IconSchema(name = "home", color = null, size = 24, style = IconSchema.Style.OUTLINED), icon("home"))
-        assertEquals(
-            IconSchema(name = "star", color = ColorSchema.Hex("#123456"), size = null, style = IconSchema.Style.SHARP),
-            icon("star", color = color("#123456"), size = null, style = sharpIcon())
-        )
+    fun iconIsAnOutlined24WithoutColorByDefault() = testCase {
+        val results = whenever { listOf(icon("home"), icon("star", color = color("#123456"), size = null, style = sharpIcon())) }
+
+        then {
+            assertEquals(
+                listOf(
+                    IconSchema(name = "home", color = null, size = 24, style = IconSchema.Style.OUTLINED),
+                    IconSchema(name = "star", color = ColorSchema.Hex("#123456"), size = null, style = IconSchema.Style.SHARP)
+                ),
+                results
+            )
+        }
     }
 
     @Test
-    fun spacedByArrangementsAlignToTheStartByDefault() {
-        assertEquals(ArrangementSchema.Vertical.SpacedBy(8, AlignmentSchema.Vertical.Top), arrangeVerticallySpacedBy(8))
-        assertEquals(ArrangementSchema.Vertical.SpacedBy(12, AlignmentSchema.Vertical.Bottom), arrangeVerticallySpacedBy(12, alignVerticallyToBottom()))
-        assertEquals(ArrangementSchema.Horizontal.SpacedBy(4, AlignmentSchema.Horizontal.Start), arrangeHorizontallySpacedBy(4))
-        assertEquals(ArrangementSchema.Horizontal.SpacedBy(6, AlignmentSchema.Horizontal.End), arrangeHorizontallySpacedBy(6, alignHorizontallyToEnd()))
+    fun spacedByArrangementsAlignToTheStartByDefault() = testCase {
+        val results = whenever {
+            listOf(
+                arrangeVerticallySpacedBy(8),
+                arrangeVerticallySpacedBy(12, alignVerticallyToBottom()),
+                arrangeHorizontallySpacedBy(4),
+                arrangeHorizontallySpacedBy(6, alignHorizontallyToEnd())
+            )
+        }
+
+        then {
+            assertEquals(
+                listOf(
+                    ArrangementSchema.Vertical.SpacedBy(8, AlignmentSchema.Vertical.Top),
+                    ArrangementSchema.Vertical.SpacedBy(12, AlignmentSchema.Vertical.Bottom),
+                    ArrangementSchema.Horizontal.SpacedBy(4, AlignmentSchema.Horizontal.Start),
+                    ArrangementSchema.Horizontal.SpacedBy(6, AlignmentSchema.Horizontal.End)
+                ),
+                results
+            )
+        }
     }
 
     @Test
-    fun theRemainingParameterHelpersCarryTheirValues() {
-        assertEquals(AutoSizeSchema.StepBased(minFontSize = 10f, maxFontSize = 20f, stepSize = 2f), stepBasedAutoSize(minFontSize = 10f, maxFontSize = 20f, stepSize = 2f))
-        assertEquals<GridCellsSchema>(GridCellsSchema.Fixed(2), fixedGridCells(2))
-        assertEquals<GridCellsSchema>(GridCellsSchema.Adaptive(120), adaptiveGridCells(120))
-        assertEquals<GridCellsSchema>(GridCellsSchema.FixedSize(80), fixedSizeGridCells(80))
-        assertEquals<OnPageChangedEventTrigger.Direction>(OnPageChangedEventTrigger.Direction.Index(3), onPageChangedToIndex(3))
-        assertEquals(
-            listOf(TileSchema.Visibility.VISIBLE, TileSchema.Visibility.INVISIBLE, TileSchema.Visibility.GONE),
-            listOf(visible(), invisible(), gone())
-        )
+    fun theRemainingParameterHelpersCarryTheirValues() = testCase {
+        val values = whenever {
+            listOf<Pair<Any?, Any?>>(
+                stepBasedAutoSize(minFontSize = 10f, maxFontSize = 20f, stepSize = 2f) to AutoSizeSchema.StepBased(minFontSize = 10f, maxFontSize = 20f, stepSize = 2f),
+                fixedGridCells(2) to GridCellsSchema.Fixed(2),
+                adaptiveGridCells(120) to GridCellsSchema.Adaptive(120),
+                fixedSizeGridCells(80) to GridCellsSchema.FixedSize(80),
+                onPageChangedToIndex(3) to OnPageChangedEventTrigger.Direction.Index(3),
+                listOf(visible(), invisible(), gone()) to listOf(TileSchema.Visibility.VISIBLE, TileSchema.Visibility.INVISIBLE, TileSchema.Visibility.GONE)
+            )
+        }
+
+        then { values.forEach { (built, expected) -> assertEquals(expected, built) } }
     }
 
     @Test
-    fun tileListBuildsTheDeclaredTilesAndIsEmptyByDefault() {
-        assertEquals(listOf("a", "b"), TileList { HorizontalDivider(id = "a"); HorizontalDivider(id = "b") }.map { it.id })
-        assertEquals(emptyList<TileSchema>(), TileList())
+    fun tileListBuildsTheDeclaredTilesAndIsEmptyByDefault() = testCase {
+        val (declared, empty) = whenever { TileList { HorizontalDivider(id = "a"); HorizontalDivider(id = "b") } to TileList() }
+
+        then {
+            assertEquals(listOf("a", "b"), declared.map { it.id })
+            assertEquals(emptyList<TileSchema>(), empty)
+        }
     }
 
     @Test
-    fun everyEntryOfTheValueEnumsHasAHelper() {
-        val covered = ValueHelpersTest.helperValues()
-        listOf(
-            TypographySchema.entries, FontFamilySchema.entries, FontStyleSchema.entries, FontWeightSchema.entries,
-            TextAlignSchema.entries, TextDecorationSchema.entries, TextOverflowSchema.entries, IconSchema.Style.entries,
-            ColorSchema.Theme.Color.entries
-        ).forEach { entries -> assertEquals(emptyList(), entries - covered, "entries without a helper") }
+    fun everyEntryOfTheValueEnumsHasAHelper() = testCase {
+        val entries = given {
+            listOf<List<Any>>(
+                TypographySchema.entries, FontFamilySchema.entries, FontStyleSchema.entries, FontWeightSchema.entries,
+                TextAlignSchema.entries, TextDecorationSchema.entries, TextOverflowSchema.entries, IconSchema.Style.entries,
+                ColorSchema.Theme.Color.entries
+            ).flatten()
+        }
+
+        val withoutAHelper = whenever { entries - ValueHelpersTest.helperValues() }
+
+        then { assertEquals(emptyList(), withoutAHelper) }
     }
 }

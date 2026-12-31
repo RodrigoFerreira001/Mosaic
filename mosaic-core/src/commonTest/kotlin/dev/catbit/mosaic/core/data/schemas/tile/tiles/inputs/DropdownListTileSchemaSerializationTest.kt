@@ -12,6 +12,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TextFieldColorsSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -57,53 +58,61 @@ class DropdownListTileSchemaSerializationTest {
     )
 
     @Test
-    fun anUntouchedDropdownEncodesNoneOfTheNewKeys() {
-        val json = encode(dropdown())
+    fun anUntouchedDropdownEncodesNoneOfTheNewKeys() = testCase {
+        val json = whenever { encode(dropdown()) }
 
-        newKeys.forEach { key -> assertFalse(json.contains("\"$key\""), "$key in $json") }
+        then { newKeys.forEach { key -> assertFalse(json.contains("\"$key\""), "$key in $json") } }
     }
 
     @Test
-    fun aDropdownWithEveryNewFieldRoundTrips() {
-        val tile = dropdown().copy(
-            options = persistentListOf(
-                DropdownListTileSchema.SelectOption(
-                    id = "a",
-                    label = "A",
-                    leadingIcon = IconSchema(name = "star"),
-                    trailingIcon = IconSchema(name = "check")
-                )
-            ),
-            label = "Plan",
-            placeholder = "Pick one",
-            shape = ShapeSchema.Rectangle,
-            colors = TextFieldColorsSchema(unfocusedContainerColor = ColorSchema.Hex("#FF0000")),
-            menuShape = ShapeSchema.Theme(ShapeSchema.Theme.Shape.LARGE),
-            menuContainerColor = ColorSchema.Theme(ColorSchema.Theme.Color.SURFACE_VARIANT),
-            menuTonalElevation = ElevationSchema.Dp(3),
-            menuShadowElevation = ElevationSchema.Dp(6),
-            menuBorder = BorderStrokeSchema(ColorSchema.Theme(ColorSchema.Theme.Color.OUTLINE), 1),
-            menuMatchAnchorWidth = false,
-            itemColors = MenuItemColorsSchema(textColor = ColorSchema.Hex("#0000FF")),
-            itemContentPadding = PaddingSchema(top = 4, end = 16, bottom = 4, start = 16)
-        )
+    fun aDropdownWithEveryNewFieldRoundTrips() = testCase {
+        val tile = given {
+            dropdown().copy(
+                options = persistentListOf(
+                    DropdownListTileSchema.SelectOption(
+                        id = "a",
+                        label = "A",
+                        leadingIcon = IconSchema(name = "star"),
+                        trailingIcon = IconSchema(name = "check")
+                    )
+                ),
+                label = "Plan",
+                placeholder = "Pick one",
+                shape = ShapeSchema.Rectangle,
+                colors = TextFieldColorsSchema(unfocusedContainerColor = ColorSchema.Hex("#FF0000")),
+                menuShape = ShapeSchema.Theme(ShapeSchema.Theme.Shape.LARGE),
+                menuContainerColor = ColorSchema.Theme(ColorSchema.Theme.Color.SURFACE_VARIANT),
+                menuTonalElevation = ElevationSchema.Dp(3),
+                menuShadowElevation = ElevationSchema.Dp(6),
+                menuBorder = BorderStrokeSchema(ColorSchema.Theme(ColorSchema.Theme.Color.OUTLINE), 1),
+                menuMatchAnchorWidth = false,
+                itemColors = MenuItemColorsSchema(textColor = ColorSchema.Hex("#0000FF")),
+                itemContentPadding = PaddingSchema(top = 4, end = 16, bottom = 4, start = 16)
+            )
+        }
 
-        assertEquals(tile, decode(encode(tile)))
+        val result = whenever { decode(encode(tile)) }
+
+        then { assertEquals(tile, result) }
     }
 
     @Test
-    fun aPayloadWrittenBeforeTheNewFieldsStillDecodes() {
-        val before = """{"type":"DropdownList","id":"d","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","expanded":false,"options":[{"id":"a","label":"A"}],"selectedOptionId":"a","enabled":true,"kind":"FILLED","state":"NORMAL"}"""
+    fun aPayloadWithoutTheOptionalFieldsDecodes() = testCase {
+        val before = given {
+            """{"type":"DropdownList","id":"d","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","expanded":false,"options":[{"id":"a","label":"A"}],"selectedOptionId":"a","enabled":true,"kind":"FILLED","state":"NORMAL"}"""
+        }
 
-        val decoded = serializer.decodeTileFromJsonElement(serializer.json.parseToJsonElement(before)) as DropdownListTileSchema
+        val decoded = whenever { serializer.decodeTileFromJsonElement(serializer.json.parseToJsonElement(before)) as DropdownListTileSchema }
 
-        assertEquals("a", decoded.selectedOptionId)
-        assertEquals(null, decoded.label)
-        assertEquals(null, decoded.colors)
-        assertEquals(null, decoded.menuShape)
-        assertEquals(null, decoded.menuMatchAnchorWidth)
-        assertEquals(null, decoded.itemColors)
-        assertEquals(null, decoded.options.single().leadingIcon)
-        assertEquals(null, decoded.options.single().trailingIcon)
+        then {
+            assertEquals("a", decoded.selectedOptionId)
+            assertEquals(null, decoded.label)
+            assertEquals(null, decoded.colors)
+            assertEquals(null, decoded.menuShape)
+            assertEquals(null, decoded.menuMatchAnchorWidth)
+            assertEquals(null, decoded.itemColors)
+            assertEquals(null, decoded.options.single().leadingIcon)
+            assertEquals(null, decoded.options.single().trailingIcon)
+        }
     }
 }

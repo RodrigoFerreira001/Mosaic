@@ -17,6 +17,7 @@ import dev.catbit.mosaic.server.builder.event.builders.event.TriggerEvent
 import dev.catbit.mosaic.server.builder.style.StyleSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.gone
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.collections.immutable.persistentListOf
@@ -34,96 +35,106 @@ class ProgressTileParametersTest {
     private fun single(block: TileSchemaBuilderScope.() -> Unit) = TileSchemaBuilderScope().apply(block).build().single()
 
     @Test
-    fun circularProgressIndicatorPutsEveryParameterInItsField() {
-        val progressValue = 1058.5f
-        val colorValue = ColorSchema.Hex("#000423")
-        val trackColorValue = ColorSchema.Hex("#000424")
-        val strokeWidthValue = 1061
-        val strokeCapValue = StrokeCapSchema.SQUARE
-        assertEquals(
-            CircularProgressIndicatorTileSchema(
-                id = "t",
-                events = EventSchemaBuilderScope().apply(events).build(),
-                style = StyleSchemaBuilderScope().apply(style).buildStyle(),
-                searchableTerms = terms,
-                visibility = TileSchema.Visibility.GONE,
-                progress = progressValue,
-                color = colorValue,
-                trackColor = trackColorValue,
-                strokeWidth = strokeWidthValue,
-                strokeCap = strokeCapValue
-            ),
+    fun circularProgressIndicatorPutsEveryParameterInItsField() = testCase {
+        val progressValue = given { 1058.5f }
+        val colorValue = given { ColorSchema.Hex("#000423") }
+        val trackColorValue = given { ColorSchema.Hex("#000424") }
+        val strokeWidthValue = given { 1061 }
+        val strokeCapValue = given { StrokeCapSchema.SQUARE }
+
+        val result = whenever {
             single {
-                CircularProgressIndicator(
+                    CircularProgressIndicator(
+                        id = "t",
+                        events = events,
+                        style = style,
+                        visibility = gone(),
+                        searchableTerms = terms,
+                        progress = progressValue,
+                        color = colorValue,
+                        trackColor = trackColorValue,
+                        strokeWidth = strokeWidthValue,
+                        strokeCap = strokeCapValue
+                    )
+                }
+        }
+
+        then {
+            assertEquals(CircularProgressIndicatorTileSchema(
                     id = "t",
-                    events = events,
-                    style = style,
-                    visibility = gone(),
+                    events = EventSchemaBuilderScope().apply(events).build(),
+                    style = StyleSchemaBuilderScope().apply(style).buildStyle(),
                     searchableTerms = terms,
+                    visibility = TileSchema.Visibility.GONE,
                     progress = progressValue,
                     color = colorValue,
                     trackColor = trackColorValue,
                     strokeWidth = strokeWidthValue,
                     strokeCap = strokeCapValue
-                )
-            }
-        )
+                ), result)
+        }
     }
 
     @Test
-    fun circularProgressIndicatorWithOnlyTheRequiredParametersTakesItsDefaults() {
-        assertEquals(
-            CircularProgressIndicatorTileSchema(
-                id = "t",
-                events = persistentListOf(),
-                style = StyleSchemaBuilderScope().apply { size(width = fixedHorizontally(48), height = fixedVertically(48)) }.buildStyle(),
-                searchableTerms = null,
-                visibility = TileSchema.Visibility.VISIBLE,
-                progress = null,
-                color = null,
-                trackColor = null,
-                strokeWidth = null,
-                strokeCap = null
-            ),
-            single { CircularProgressIndicator(id = "t") }
-        )
-    }
+    fun circularProgressIndicatorWithOnlyTheRequiredParametersTakesItsDefaults() = testCase {
+        val result = whenever { single { CircularProgressIndicator(id = "t") } }
 
-    @Test
-    fun circularWavyProgressIndicatorPutsEveryParameterInItsField() {
-        val progressValue = 1068.5f
-        val colorValue = ColorSchema.Hex("#00042D")
-        val trackColorValue = ColorSchema.Hex("#00042E")
-        val strokeWidthValue = 1071
-        val trackStrokeWidthValue = 1072
-        val gapSizeValue = 1073
-        val amplitudeValue = 1074.5f
-        val wavelengthValue = 1075
-        val waveSpeedValue = 1076
-        assertEquals(
-            CircularWavyProgressIndicatorTileSchema(
-                id = "t",
-                events = EventSchemaBuilderScope().apply(events).build(),
-                style = StyleSchemaBuilderScope().apply(style).buildStyle(),
-                searchableTerms = terms,
-                visibility = TileSchema.Visibility.GONE,
-                progress = progressValue,
-                color = colorValue,
-                trackColor = trackColorValue,
-                strokeWidth = strokeWidthValue,
-                trackStrokeWidth = trackStrokeWidthValue,
-                gapSize = gapSizeValue,
-                amplitude = amplitudeValue,
-                wavelength = wavelengthValue,
-                waveSpeed = waveSpeedValue
-            ),
-            single {
-                CircularWavyProgressIndicator(
+        then {
+            assertEquals(CircularProgressIndicatorTileSchema(
                     id = "t",
-                    events = events,
-                    style = style,
-                    visibility = gone(),
+                    events = persistentListOf(),
+                    style = StyleSchemaBuilderScope().apply { size(width = fixedHorizontally(48), height = fixedVertically(48)) }.buildStyle(),
+                    searchableTerms = null,
+                    visibility = TileSchema.Visibility.VISIBLE,
+                    progress = null,
+                    color = null,
+                    trackColor = null,
+                    strokeWidth = null,
+                    strokeCap = null
+                ), result)
+        }
+    }
+
+    @Test
+    fun circularWavyProgressIndicatorPutsEveryParameterInItsField() = testCase {
+        val progressValue = given { 1068.5f }
+        val colorValue = given { ColorSchema.Hex("#00042D") }
+        val trackColorValue = given { ColorSchema.Hex("#00042E") }
+        val strokeWidthValue = given { 1071 }
+        val trackStrokeWidthValue = given { 1072 }
+        val gapSizeValue = given { 1073 }
+        val amplitudeValue = given { 1074.5f }
+        val wavelengthValue = given { 1075 }
+        val waveSpeedValue = given { 1076 }
+
+        val result = whenever {
+            single {
+                    CircularWavyProgressIndicator(
+                        id = "t",
+                        events = events,
+                        style = style,
+                        visibility = gone(),
+                        searchableTerms = terms,
+                        progress = progressValue,
+                        color = colorValue,
+                        trackColor = trackColorValue,
+                        strokeWidth = strokeWidthValue,
+                        trackStrokeWidth = trackStrokeWidthValue,
+                        gapSize = gapSizeValue,
+                        amplitude = amplitudeValue,
+                        wavelength = wavelengthValue,
+                        waveSpeed = waveSpeedValue
+                    )
+                }
+        }
+
+        then {
+            assertEquals(CircularWavyProgressIndicatorTileSchema(
+                    id = "t",
+                    events = EventSchemaBuilderScope().apply(events).build(),
+                    style = StyleSchemaBuilderScope().apply(style).buildStyle(),
                     searchableTerms = terms,
+                    visibility = TileSchema.Visibility.GONE,
                     progress = progressValue,
                     color = colorValue,
                     trackColor = trackColorValue,
@@ -133,175 +144,190 @@ class ProgressTileParametersTest {
                     amplitude = amplitudeValue,
                     wavelength = wavelengthValue,
                     waveSpeed = waveSpeedValue
-                )
-            }
-        )
+                ), result)
+        }
     }
 
     @Test
-    fun circularWavyProgressIndicatorWithOnlyTheRequiredParametersTakesItsDefaults() {
-        assertEquals(
-            CircularWavyProgressIndicatorTileSchema(
-                id = "t",
-                events = persistentListOf(),
-                style = StyleSchemaBuilderScope().buildStyle(),
-                searchableTerms = null,
-                visibility = TileSchema.Visibility.VISIBLE,
-                progress = null,
-                color = null,
-                trackColor = null,
-                strokeWidth = null,
-                trackStrokeWidth = null,
-                gapSize = null,
-                amplitude = null,
-                wavelength = null,
-                waveSpeed = null
-            ),
-            single { CircularWavyProgressIndicator(id = "t") }
-        )
-    }
+    fun circularWavyProgressIndicatorWithOnlyTheRequiredParametersTakesItsDefaults() = testCase {
+        val result = whenever { single { CircularWavyProgressIndicator(id = "t") } }
 
-    @Test
-    fun containedLoadingIndicatorPutsEveryParameterInItsField() {
-        val progressValue = 1082.5f
-        val containerColorValue = ColorSchema.Hex("#00043B")
-        val indicatorColorValue = ColorSchema.Hex("#00043C")
-        val containerShapeValue = ShapeSchema.RoundedCornerRectangle(RadiusSchema(1085, 1085, 1085, 1085))
-        assertEquals(
-            ContainedLoadingIndicatorTileSchema(
-                id = "t",
-                events = EventSchemaBuilderScope().apply(events).build(),
-                style = StyleSchemaBuilderScope().apply(style).buildStyle(),
-                searchableTerms = terms,
-                visibility = TileSchema.Visibility.GONE,
-                progress = progressValue,
-                containerColor = containerColorValue,
-                indicatorColor = indicatorColorValue,
-                containerShape = containerShapeValue
-            ),
-            single {
-                ContainedLoadingIndicator(
+        then {
+            assertEquals(CircularWavyProgressIndicatorTileSchema(
                     id = "t",
-                    events = events,
-                    style = style,
-                    visibility = gone(),
+                    events = persistentListOf(),
+                    style = StyleSchemaBuilderScope().buildStyle(),
+                    searchableTerms = null,
+                    visibility = TileSchema.Visibility.VISIBLE,
+                    progress = null,
+                    color = null,
+                    trackColor = null,
+                    strokeWidth = null,
+                    trackStrokeWidth = null,
+                    gapSize = null,
+                    amplitude = null,
+                    wavelength = null,
+                    waveSpeed = null
+                ), result)
+        }
+    }
+
+    @Test
+    fun containedLoadingIndicatorPutsEveryParameterInItsField() = testCase {
+        val progressValue = given { 1082.5f }
+        val containerColorValue = given { ColorSchema.Hex("#00043B") }
+        val indicatorColorValue = given { ColorSchema.Hex("#00043C") }
+        val containerShapeValue = given { ShapeSchema.RoundedCornerRectangle(RadiusSchema(1085, 1085, 1085, 1085)) }
+
+        val result = whenever {
+            single {
+                    ContainedLoadingIndicator(
+                        id = "t",
+                        events = events,
+                        style = style,
+                        visibility = gone(),
+                        searchableTerms = terms,
+                        progress = progressValue,
+                        containerColor = containerColorValue,
+                        indicatorColor = indicatorColorValue,
+                        containerShape = containerShapeValue
+                    )
+                }
+        }
+
+        then {
+            assertEquals(ContainedLoadingIndicatorTileSchema(
+                    id = "t",
+                    events = EventSchemaBuilderScope().apply(events).build(),
+                    style = StyleSchemaBuilderScope().apply(style).buildStyle(),
                     searchableTerms = terms,
+                    visibility = TileSchema.Visibility.GONE,
                     progress = progressValue,
                     containerColor = containerColorValue,
                     indicatorColor = indicatorColorValue,
                     containerShape = containerShapeValue
-                )
-            }
-        )
+                ), result)
+        }
     }
 
     @Test
-    fun containedLoadingIndicatorWithOnlyTheRequiredParametersTakesItsDefaults() {
-        assertEquals(
-            ContainedLoadingIndicatorTileSchema(
-                id = "t",
-                events = persistentListOf(),
-                style = StyleSchemaBuilderScope().buildStyle(),
-                searchableTerms = null,
-                visibility = TileSchema.Visibility.VISIBLE,
-                progress = null,
-                containerColor = null,
-                indicatorColor = null,
-                containerShape = null
-            ),
-            single { ContainedLoadingIndicator(id = "t") }
-        )
-    }
+    fun containedLoadingIndicatorWithOnlyTheRequiredParametersTakesItsDefaults() = testCase {
+        val result = whenever { single { ContainedLoadingIndicator(id = "t") } }
 
-    @Test
-    fun linearProgressIndicatorPutsEveryParameterInItsField() {
-        val progressValue = 1091.5f
-        val colorValue = ColorSchema.Hex("#000444")
-        val trackColorValue = ColorSchema.Hex("#000445")
-        val strokeCapValue = StrokeCapSchema.SQUARE
-        assertEquals(
-            LinearProgressIndicatorTileSchema(
-                id = "t",
-                events = EventSchemaBuilderScope().apply(events).build(),
-                style = StyleSchemaBuilderScope().apply(style).buildStyle(),
-                searchableTerms = terms,
-                visibility = TileSchema.Visibility.GONE,
-                progress = progressValue,
-                color = colorValue,
-                trackColor = trackColorValue,
-                strokeCap = strokeCapValue
-            ),
-            single {
-                LinearProgressIndicator(
+        then {
+            assertEquals(ContainedLoadingIndicatorTileSchema(
                     id = "t",
-                    events = events,
-                    style = style,
-                    visibility = gone(),
+                    events = persistentListOf(),
+                    style = StyleSchemaBuilderScope().buildStyle(),
+                    searchableTerms = null,
+                    visibility = TileSchema.Visibility.VISIBLE,
+                    progress = null,
+                    containerColor = null,
+                    indicatorColor = null,
+                    containerShape = null
+                ), result)
+        }
+    }
+
+    @Test
+    fun linearProgressIndicatorPutsEveryParameterInItsField() = testCase {
+        val progressValue = given { 1091.5f }
+        val colorValue = given { ColorSchema.Hex("#000444") }
+        val trackColorValue = given { ColorSchema.Hex("#000445") }
+        val strokeCapValue = given { StrokeCapSchema.SQUARE }
+
+        val result = whenever {
+            single {
+                    LinearProgressIndicator(
+                        id = "t",
+                        events = events,
+                        style = style,
+                        visibility = gone(),
+                        searchableTerms = terms,
+                        progress = progressValue,
+                        color = colorValue,
+                        trackColor = trackColorValue,
+                        strokeCap = strokeCapValue
+                    )
+                }
+        }
+
+        then {
+            assertEquals(LinearProgressIndicatorTileSchema(
+                    id = "t",
+                    events = EventSchemaBuilderScope().apply(events).build(),
+                    style = StyleSchemaBuilderScope().apply(style).buildStyle(),
                     searchableTerms = terms,
+                    visibility = TileSchema.Visibility.GONE,
                     progress = progressValue,
                     color = colorValue,
                     trackColor = trackColorValue,
                     strokeCap = strokeCapValue
-                )
-            }
-        )
+                ), result)
+        }
     }
 
     @Test
-    fun linearProgressIndicatorWithOnlyTheRequiredParametersTakesItsDefaults() {
-        assertEquals(
-            LinearProgressIndicatorTileSchema(
-                id = "t",
-                events = persistentListOf(),
-                style = StyleSchemaBuilderScope().buildStyle(),
-                searchableTerms = null,
-                visibility = TileSchema.Visibility.VISIBLE,
-                progress = null,
-                color = null,
-                trackColor = null,
-                strokeCap = null
-            ),
-            single { LinearProgressIndicator(id = "t") }
-        )
-    }
+    fun linearProgressIndicatorWithOnlyTheRequiredParametersTakesItsDefaults() = testCase {
+        val result = whenever { single { LinearProgressIndicator(id = "t") } }
 
-    @Test
-    fun linearWavyProgressIndicatorPutsEveryParameterInItsField() {
-        val progressValue = 1100.5f
-        val colorValue = ColorSchema.Hex("#00044D")
-        val trackColorValue = ColorSchema.Hex("#00044E")
-        val strokeWidthValue = 1103
-        val trackStrokeWidthValue = 1104
-        val gapSizeValue = 1105
-        val amplitudeValue = 1106.5f
-        val wavelengthValue = 1107
-        val waveSpeedValue = 1108
-        val stopSizeValue = 1109
-        assertEquals(
-            LinearWavyProgressIndicatorTileSchema(
-                id = "t",
-                events = EventSchemaBuilderScope().apply(events).build(),
-                style = StyleSchemaBuilderScope().apply(style).buildStyle(),
-                searchableTerms = terms,
-                visibility = TileSchema.Visibility.GONE,
-                progress = progressValue,
-                color = colorValue,
-                trackColor = trackColorValue,
-                strokeWidth = strokeWidthValue,
-                trackStrokeWidth = trackStrokeWidthValue,
-                gapSize = gapSizeValue,
-                amplitude = amplitudeValue,
-                wavelength = wavelengthValue,
-                waveSpeed = waveSpeedValue,
-                stopSize = stopSizeValue
-            ),
-            single {
-                LinearWavyProgressIndicator(
+        then {
+            assertEquals(LinearProgressIndicatorTileSchema(
                     id = "t",
-                    events = events,
-                    style = style,
-                    visibility = gone(),
+                    events = persistentListOf(),
+                    style = StyleSchemaBuilderScope().buildStyle(),
+                    searchableTerms = null,
+                    visibility = TileSchema.Visibility.VISIBLE,
+                    progress = null,
+                    color = null,
+                    trackColor = null,
+                    strokeCap = null
+                ), result)
+        }
+    }
+
+    @Test
+    fun linearWavyProgressIndicatorPutsEveryParameterInItsField() = testCase {
+        val progressValue = given { 1100.5f }
+        val colorValue = given { ColorSchema.Hex("#00044D") }
+        val trackColorValue = given { ColorSchema.Hex("#00044E") }
+        val strokeWidthValue = given { 1103 }
+        val trackStrokeWidthValue = given { 1104 }
+        val gapSizeValue = given { 1105 }
+        val amplitudeValue = given { 1106.5f }
+        val wavelengthValue = given { 1107 }
+        val waveSpeedValue = given { 1108 }
+        val stopSizeValue = given { 1109 }
+
+        val result = whenever {
+            single {
+                    LinearWavyProgressIndicator(
+                        id = "t",
+                        events = events,
+                        style = style,
+                        visibility = gone(),
+                        searchableTerms = terms,
+                        progress = progressValue,
+                        color = colorValue,
+                        trackColor = trackColorValue,
+                        strokeWidth = strokeWidthValue,
+                        trackStrokeWidth = trackStrokeWidthValue,
+                        gapSize = gapSizeValue,
+                        amplitude = amplitudeValue,
+                        wavelength = wavelengthValue,
+                        waveSpeed = waveSpeedValue,
+                        stopSize = stopSizeValue
+                    )
+                }
+        }
+
+        then {
+            assertEquals(LinearWavyProgressIndicatorTileSchema(
+                    id = "t",
+                    events = EventSchemaBuilderScope().apply(events).build(),
+                    style = StyleSchemaBuilderScope().apply(style).buildStyle(),
                     searchableTerms = terms,
+                    visibility = TileSchema.Visibility.GONE,
                     progress = progressValue,
                     color = colorValue,
                     trackColor = trackColorValue,
@@ -312,76 +338,81 @@ class ProgressTileParametersTest {
                     wavelength = wavelengthValue,
                     waveSpeed = waveSpeedValue,
                     stopSize = stopSizeValue
-                )
-            }
-        )
+                ), result)
+        }
     }
 
     @Test
-    fun linearWavyProgressIndicatorWithOnlyTheRequiredParametersTakesItsDefaults() {
-        assertEquals(
-            LinearWavyProgressIndicatorTileSchema(
-                id = "t",
-                events = persistentListOf(),
-                style = StyleSchemaBuilderScope().buildStyle(),
-                searchableTerms = null,
-                visibility = TileSchema.Visibility.VISIBLE,
-                progress = null,
-                color = null,
-                trackColor = null,
-                strokeWidth = null,
-                trackStrokeWidth = null,
-                gapSize = null,
-                amplitude = null,
-                wavelength = null,
-                waveSpeed = null,
-                stopSize = null
-            ),
-            single { LinearWavyProgressIndicator(id = "t") }
-        )
-    }
+    fun linearWavyProgressIndicatorWithOnlyTheRequiredParametersTakesItsDefaults() = testCase {
+        val result = whenever { single { LinearWavyProgressIndicator(id = "t") } }
 
-    @Test
-    fun loadingIndicatorPutsEveryParameterInItsField() {
-        val progressValue = 1115.5f
-        val colorValue = ColorSchema.Hex("#00045C")
-        assertEquals(
-            LoadingIndicatorTileSchema(
-                id = "t",
-                events = EventSchemaBuilderScope().apply(events).build(),
-                style = StyleSchemaBuilderScope().apply(style).buildStyle(),
-                searchableTerms = terms,
-                visibility = TileSchema.Visibility.GONE,
-                progress = progressValue,
-                color = colorValue
-            ),
-            single {
-                LoadingIndicator(
+        then {
+            assertEquals(LinearWavyProgressIndicatorTileSchema(
                     id = "t",
-                    events = events,
-                    style = style,
-                    visibility = gone(),
+                    events = persistentListOf(),
+                    style = StyleSchemaBuilderScope().buildStyle(),
+                    searchableTerms = null,
+                    visibility = TileSchema.Visibility.VISIBLE,
+                    progress = null,
+                    color = null,
+                    trackColor = null,
+                    strokeWidth = null,
+                    trackStrokeWidth = null,
+                    gapSize = null,
+                    amplitude = null,
+                    wavelength = null,
+                    waveSpeed = null,
+                    stopSize = null
+                ), result)
+        }
+    }
+
+    @Test
+    fun loadingIndicatorPutsEveryParameterInItsField() = testCase {
+        val progressValue = given { 1115.5f }
+        val colorValue = given { ColorSchema.Hex("#00045C") }
+
+        val result = whenever {
+            single {
+                    LoadingIndicator(
+                        id = "t",
+                        events = events,
+                        style = style,
+                        visibility = gone(),
+                        searchableTerms = terms,
+                        progress = progressValue,
+                        color = colorValue
+                    )
+                }
+        }
+
+        then {
+            assertEquals(LoadingIndicatorTileSchema(
+                    id = "t",
+                    events = EventSchemaBuilderScope().apply(events).build(),
+                    style = StyleSchemaBuilderScope().apply(style).buildStyle(),
                     searchableTerms = terms,
+                    visibility = TileSchema.Visibility.GONE,
                     progress = progressValue,
                     color = colorValue
-                )
-            }
-        )
+                ), result)
+        }
     }
 
     @Test
-    fun loadingIndicatorWithOnlyTheRequiredParametersTakesItsDefaults() {
-        assertEquals(
-            LoadingIndicatorTileSchema(
-                id = "t",
-                events = persistentListOf(),
-                style = StyleSchemaBuilderScope().buildStyle(),
-                searchableTerms = null,
-                visibility = TileSchema.Visibility.VISIBLE,
-                progress = null,
-                color = null
-            ),
-            single { LoadingIndicator(id = "t") }
-        )
+    fun loadingIndicatorWithOnlyTheRequiredParametersTakesItsDefaults() = testCase {
+        val result = whenever { single { LoadingIndicator(id = "t") } }
+
+        then {
+            assertEquals(LoadingIndicatorTileSchema(
+                    id = "t",
+                    events = persistentListOf(),
+                    style = StyleSchemaBuilderScope().buildStyle(),
+                    searchableTerms = null,
+                    visibility = TileSchema.Visibility.VISIBLE,
+                    progress = null,
+                    color = null
+                ), result)
+        }
     }
 }

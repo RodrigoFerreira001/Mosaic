@@ -2,7 +2,6 @@ package dev.catbit.mosaic.core.data.schemas.tile.tiles.text
 
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.triggers.OnTextLinkClickEventTrigger
 import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.text.FontWeightSchema
@@ -20,6 +19,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.Te
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.RichTextTileSchema.TextSpan
 import dev.catbit.mosaic.core.data.schemas.typography.TypographySchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -79,50 +79,62 @@ class RichTextTileSchemaSerializationTest {
     private fun encode(tile: RichTextTileSchema) = serializer.json.encodeToString(RichTextTileSchema.serializer(), tile)
 
     @Test
-    fun aTileWithOneSpanOfEveryVariantRoundTrips() {
-        val tile = richText(everySpan)
+    fun aTileWithOneSpanOfEveryVariantRoundTrips() = testCase {
+        val tile = given { richText(everySpan) }
 
-        assertEquals(tile, serializer.json.decodeFromString(RichTextTileSchema.serializer(), encode(tile)))
+        val result = whenever { serializer.json.decodeFromString(RichTextTileSchema.serializer(), encode(tile)) }
+
+        then { assertEquals(tile, result) }
     }
 
     @Test
-    fun eachSpanVariantKeepsItsWireName() {
-        val names = everySpan.map {
-            serializer.json.encodeToString(TextSpan.serializer(), it).substringAfter("\"type\":\"").substringBefore("\"")
+    fun eachSpanVariantKeepsItsWireName() = testCase {
+        val names = whenever {
+            everySpan.map {
+                serializer.json.encodeToString(TextSpan.serializer(), it).substringAfter("\"type\":\"").substringBefore("\"")
+            }
         }
 
-        assertEquals(listOf("style", "style", "style", "paragraph", "url", "clickable", "inlineIcon"), names)
+        then { assertEquals(listOf("style", "style", "style", "paragraph", "url", "clickable", "inlineIcon"), names) }
     }
 
     @Test
-    fun aPlainTileEncodesNoSpansAndNoWholeTextOverrides() {
-        val json = encode(richText())
+    fun aPlainTileEncodesNoSpansAndNoWholeTextOverrides() = testCase {
+        val json = whenever { encode(richText()) }
 
-        listOf("spans", "color", "typography", "fontSize", "maxLines").forEach { assertFalse(json.contains("\"$it\""), json) }
+        then { listOf("spans", "color", "typography", "fontSize", "maxLines").forEach { assertFalse(json.contains("\"$it\""), json) } }
     }
 
     @Test
-    fun theTilePolymorphicallyDecodesAsARichText() {
-        val json = encode(richText(everySpan)).replaceFirst("{", "{\"type\":\"RichText\",")
+    fun theTilePolymorphicallyDecodesAsARichText() = testCase {
+        val json = given { encode(richText(everySpan)).replaceFirst("{", "{\"type\":\"RichText\",") }
 
-        val decoded = serializer.decodeTileFromJsonElement(serializer.json.parseToJsonElement(json))
+        val decoded = whenever { serializer.decodeTileFromJsonElement(serializer.json.parseToJsonElement(json)) }
 
-        assertTrue(decoded is RichTextTileSchema)
-        assertEquals(everySpan.size, (decoded as RichTextTileSchema).spans?.size)
+        then {
+            assertTrue(decoded is RichTextTileSchema)
+            assertEquals(everySpan.size, (decoded as RichTextTileSchema).spans?.size)
+        }
     }
 
     @Test
-    fun theLinkTriggerCarriesItsTagAndRoundTrips() {
-        val trigger: EventTrigger = EventTriggers.onTextLinkClick("terms")
+    fun theLinkTriggerCarriesItsTagAndRoundTrips() = testCase {
+        val trigger = given { OnTextLinkClickEventTrigger("terms") }
 
-        assertEquals(OnTextLinkClickEventTrigger("terms"), trigger)
-        assertNotEquals(trigger, EventTriggers.onTextLinkClick("privacy"))
-        val json = serializer.json.encodeToString(OnTextLinkClickEventTrigger.serializer(), OnTextLinkClickEventTrigger("terms"))
-        assertEquals(OnTextLinkClickEventTrigger("terms"), serializer.json.decodeFromString(OnTextLinkClickEventTrigger.serializer(), json))
+        val decoded = whenever {
+            serializer.json.decodeFromString(OnTextLinkClickEventTrigger.serializer(), serializer.json.encodeToString(OnTextLinkClickEventTrigger.serializer(), trigger))
+        }
+
+        then {
+            assertEquals(trigger, decoded)
+            assertNotEquals(EventTriggers.onTextLinkClick("privacy"), decoded)
+        }
     }
 
     @Test
-    fun theTextIndentDefaultsToZero() {
-        assertEquals(TextIndentSchema(0f, 0f), serializer.json.decodeFromString(TextIndentSchema.serializer(), "{}"))
+    fun theTextIndentDefaultsToZero() = testCase {
+        val result = whenever { serializer.json.decodeFromString(TextIndentSchema.serializer(), "{}") }
+
+        then { assertEquals(TextIndentSchema(0f, 0f), result) }
     }
 }

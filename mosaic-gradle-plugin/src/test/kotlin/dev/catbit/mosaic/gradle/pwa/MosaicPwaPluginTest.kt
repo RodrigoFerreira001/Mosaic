@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.gradle.pwa
 
+import dev.catbit.mosaic.test.testCase
 import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.TaskOutcome
 import java.awt.Color
@@ -68,113 +69,138 @@ class MosaicPwaPluginTest {
     private fun dist(root: File) = File(root, "build/dist/wasmJs/productionExecutable")
 
     @Test
-    fun leavesTheDistributionUntouchedWhenDisabled() {
-        val root = project(temp("pwa-off"), "mosaicPwa { name = \"App\"; icon = file(\"icon.png\") }")
+    fun leavesTheDistributionUntouchedWhenDisabled() = testCase {
+        val root = given { project(temp("pwa-off"), "mosaicPwa { name = \"App\"; icon = file(\"icon.png\") }") }
 
-        val result = run(root, "wasmJsBrowserDistribution").build()
+        val result = whenever { run(root, "wasmJsBrowserDistribution").build() }
 
-        assertEquals(TaskOutcome.SKIPPED, result.task(":mosaicPwaAssets")?.outcome)
-        assertEquals(originalIndex, File(dist(root), "index.html").readText())
-        assertFalse(File(dist(root), "manifest.webmanifest").exists())
-        assertFalse(File(dist(root), "sw.js").exists())
+        then {
+            assertEquals(TaskOutcome.SKIPPED, result.task(":mosaicPwaAssets")?.outcome)
+            assertEquals(originalIndex, File(dist(root), "index.html").readText())
+            assertFalse(File(dist(root), "manifest.webmanifest").exists())
+            assertFalse(File(dist(root), "sw.js").exists())
+        }
     }
 
     @Test
-    fun turnsTheDistributionIntoAPwaWhenEnabled() {
-        val root = project(
-            temp("pwa-on"),
-            """
-            mosaicPwa {
-                enabled = true
-                name = "My \"App\""
-                shortName = "App"
-                description = "Hello"
-                themeColor = "#6750A4"
-                backgroundColor = "#fff"
-                icon = file("icon.png")
-            }
-            """.trimIndent()
-        )
+    fun turnsTheDistributionIntoAPwaWhenEnabled() = testCase {
+        val root = given {
+            project(
+                temp("pwa-on"),
+                """
+                mosaicPwa {
+                    enabled = true
+                    name = "My \"App\""
+                    shortName = "App"
+                    description = "Hello"
+                    themeColor = "#6750A4"
+                    backgroundColor = "#fff"
+                    icon = file("icon.png")
+                }
+                """.trimIndent()
+            )
+        }
 
-        val result = run(root, "wasmJsBrowserDistribution").build()
-        val dist = dist(root)
+        val result = whenever { run(root, "wasmJsBrowserDistribution").build() }
 
-        assertEquals(TaskOutcome.SUCCESS, result.task(":mosaicPwaAssets")?.outcome)
+        then {
+            val dist = dist(root)
 
-        val manifest = File(dist, "manifest.webmanifest").readText()
-        assertTrue(manifest.contains("\"name\": \"My \\\"App\\\"\""))
-        assertTrue(manifest.contains("\"short_name\": \"App\""))
-        assertTrue(manifest.contains("\"start_url\": \"./\""))
-        assertTrue(manifest.contains("\"theme_color\": \"#6750A4\""))
-        assertTrue(manifest.contains("\"purpose\": \"maskable\""))
+            assertEquals(TaskOutcome.SUCCESS, result.task(":mosaicPwaAssets")?.outcome)
 
-        listOf("icon-192.png" to 192, "icon-512.png" to 512, "icon-maskable-512.png" to 512, "apple-touch-icon.png" to 180)
-            .forEach { (name, size) ->
-                val image = ImageIO.read(File(dist, "pwa/$name"))
-                assertEquals(size, image.width, name)
-                assertEquals(size, image.height, name)
-            }
+            val manifest = File(dist, "manifest.webmanifest").readText()
+            assertTrue(manifest.contains("\"name\": \"My \\\"App\\\"\""))
+            assertTrue(manifest.contains("\"short_name\": \"App\""))
+            assertTrue(manifest.contains("\"start_url\": \"./\""))
+            assertTrue(manifest.contains("\"theme_color\": \"#6750A4\""))
+            assertTrue(manifest.contains("\"purpose\": \"maskable\""))
 
-        val maskable = ImageIO.read(File(dist, "pwa/icon-maskable-512.png"))
-        assertEquals(Color.WHITE.rgb, maskable.getRGB(2, 2))
-        assertEquals(Color.RED.rgb, maskable.getRGB(256, 256))
+            listOf("icon-192.png" to 192, "icon-512.png" to 512, "icon-maskable-512.png" to 512, "apple-touch-icon.png" to 180)
+                .forEach { (name, size) ->
+                    val image = ImageIO.read(File(dist, "pwa/$name"))
+                    assertEquals(size, image.width, name)
+                    assertEquals(size, image.height, name)
+                }
 
-        val index = File(dist, "index.html").readText()
-        assertTrue(index.contains("<link rel=\"manifest\" href=\"manifest.webmanifest\""))
-        assertTrue(index.contains("register('sw.js')"))
-        assertFalse(index.contains("coi-serviceworker.js"))
-        assertTrue(index.contains("webApp.js"))
+            val maskable = ImageIO.read(File(dist, "pwa/icon-maskable-512.png"))
+            assertEquals(Color.WHITE.rgb, maskable.getRGB(2, 2))
+            assertEquals(Color.RED.rgb, maskable.getRGB(256, 256))
 
-        val worker = File(dist, "sw.js").readText()
-        assertTrue(worker.contains("\"index.html\""))
-        assertTrue(worker.contains("\"webApp.js\""))
-        assertTrue(worker.contains("\"app.wasm\""))
-        assertTrue(worker.contains("\"manifest.webmanifest\""))
-        assertTrue(worker.contains("\"pwa/icon-192.png\""))
-        assertFalse(worker.contains("app.wasm.map"))
-        assertFalse(worker.contains("coi-serviceworker.js"))
-        assertTrue(worker.contains("const ISOLATE = true;"))
+            val index = File(dist, "index.html").readText()
+            assertTrue(index.contains("<link rel=\"manifest\" href=\"manifest.webmanifest\""))
+            assertTrue(index.contains("register('sw.js')"))
+            assertFalse(index.contains("coi-serviceworker.js"))
+            assertTrue(index.contains("webApp.js"))
+
+            val worker = File(dist, "sw.js").readText()
+            assertTrue(worker.contains("\"index.html\""))
+            assertTrue(worker.contains("\"webApp.js\""))
+            assertTrue(worker.contains("\"app.wasm\""))
+            assertTrue(worker.contains("\"manifest.webmanifest\""))
+            assertTrue(worker.contains("\"pwa/icon-192.png\""))
+            assertFalse(worker.contains("app.wasm.map"))
+            assertFalse(worker.contains("coi-serviceworker.js"))
+            assertTrue(worker.contains("const ISOLATE = true;"))
+        }
+    }
+
+
+    @Test
+    fun cacheVersionChangesWithTheContentOfTheShell() = testCase {
+        val root = given {
+            project(
+                temp("pwa-hash"),
+                "mosaicPwa { enabled = true; name = \"App\"; icon = file(\"icon.png\") }"
+            )
+        }
+
+        given { run(root, "wasmJsBrowserDistribution").build() }
+
+        val first = given { Regex("mosaic-pwa-' \\+ '(\\w+)'|CACHE_PREFIX \\+ '(\\w+)'").find(File(dist(root), "sw.js").readText())!!.value }
+
+        given {
+            File(root, "build.gradle.kts").writeText(
+                File(root, "build.gradle.kts").readText().replace("console.log('app')", "console.log('changed')")
+            )
+            run(root, "wasmJsBrowserDistribution").build()
+        }
+
+        val second = whenever { Regex("mosaic-pwa-' \\+ '(\\w+)'|CACHE_PREFIX \\+ '(\\w+)'").find(File(dist(root), "sw.js").readText())!!.value }
+
+        then { assertTrue(first != second) }
     }
 
     @Test
-    fun cacheVersionChangesWithTheContentOfTheShell() {
-        val root = project(
-            temp("pwa-hash"),
-            "mosaicPwa { enabled = true; name = \"App\"; icon = file(\"icon.png\") }"
-        )
-        run(root, "wasmJsBrowserDistribution").build()
-        val first = Regex("mosaic-pwa-' \\+ '(\\w+)'|CACHE_PREFIX \\+ '(\\w+)'").find(File(dist(root), "sw.js").readText())!!.value
+    fun canLeaveCrossOriginIsolationToTheHost() = testCase {
+        val root = given {
+            project(
+                temp("pwa-no-coi"),
+                "mosaicPwa { enabled = true; name = \"App\"; icon = file(\"icon.png\"); crossOriginIsolation = false }"
+            )
+        }
 
-        File(root, "build.gradle.kts").writeText(
-            File(root, "build.gradle.kts").readText().replace("console.log('app')", "console.log('changed')")
-        )
-        run(root, "wasmJsBrowserDistribution").build()
-        val second = Regex("mosaic-pwa-' \\+ '(\\w+)'|CACHE_PREFIX \\+ '(\\w+)'").find(File(dist(root), "sw.js").readText())!!.value
+        whenever { run(root, "wasmJsBrowserDistribution").build() }
 
-        assertTrue(first != second)
+        then { assertTrue(File(dist(root), "sw.js").readText().contains("const ISOLATE = false;")) }
     }
 
     @Test
-    fun canLeaveCrossOriginIsolationToTheHost() {
-        val root = project(
-            temp("pwa-no-coi"),
-            "mosaicPwa { enabled = true; name = \"App\"; icon = file(\"icon.png\"); crossOriginIsolation = false }"
-        )
+    fun failsClearlyWhenTheIconIsMissing() = testCase {
+        val root = given { project(temp("pwa-no-icon"), "mosaicPwa { enabled = true; name = \"App\" }") }
 
-        run(root, "wasmJsBrowserDistribution").build()
+        val result = whenever { run(root, "wasmJsBrowserDistribution").buildAndFail() }
 
-        assertTrue(File(dist(root), "sw.js").readText().contains("const ISOLATE = false;"))
+        then { assertTrue(result.output.contains("mosaicPwa.icon is required"), result.output) }
     }
 
     @Test
-    fun failsClearlyWhenTheIconIsMissingOrTooSmall() {
-        val missing = project(temp("pwa-no-icon"), "mosaicPwa { enabled = true; name = \"App\" }")
-        val noIcon = run(missing, "wasmJsBrowserDistribution").buildAndFail()
-        assertTrue(noIcon.output.contains("mosaicPwa.icon is required"))
+    fun failsClearlyWhenTheIconIsTooSmall() = testCase {
+        val root = given { project(temp("pwa-small"), "mosaicPwa { enabled = true; name = \"App\"; icon = file(\"icon.png\") }") }
 
-        val small = project(temp("pwa-small"), "mosaicPwa { enabled = true; name = \"App\"; icon = file(\"icon.png\") }")
-        ImageIO.write(BufferedImage(100, 100, BufferedImage.TYPE_INT_ARGB), "png", File(small, "icon.png"))
-        val tooSmall = run(small, "wasmJsBrowserDistribution").buildAndFail()
-        assertTrue(tooSmall.output.contains("at least 512x512"))
+        given { ImageIO.write(BufferedImage(100, 100, BufferedImage.TYPE_INT_ARGB), "png", File(root, "icon.png")) }
+
+        val result = whenever { run(root, "wasmJsBrowserDistribution").buildAndFail() }
+
+        then { assertTrue(result.output.contains("at least 512x512"), result.output) }
     }
 }

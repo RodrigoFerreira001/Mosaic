@@ -10,6 +10,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SliderColorsSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ToggleableStateSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.serialization.PolymorphicSerializer
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -64,76 +65,96 @@ class ValueControlTilesSerializationTest {
     )
 
     @Test
-    fun aSliderWithEveryFieldRoundTrips() {
-        val tile = slider(0.5f, FloatRangeSchema(0f, 10f), 4, false, sliderColors)
+    fun aSliderWithEveryFieldRoundTrips() = testCase {
+        val tile = given { slider(0.5f, FloatRangeSchema(0f, 10f), 4, false, sliderColors) }
 
-        assertEquals(tile, roundTrip(tile))
+        val result = whenever { roundTrip(tile) }
+
+        then { assertEquals(tile, result) }
     }
 
     @Test
-    fun anUntouchedSliderEncodesNoneOfTheOptionalFields() {
-        val encoded = json.encodeToString(tileSerializer, slider())
+    fun anUntouchedSliderEncodesNoneOfTheOptionalFields() = testCase {
+        val encoded = whenever { json.encodeToString(tileSerializer, slider()) }
 
-        listOf("valueRange", "steps", "enabled", "colors").forEach { assertFalse(encoded.contains("\"$it\""), it) }
-        assertTrue(encoded.contains("\"Slider\""))
-        assertEquals(slider(), roundTrip(slider()))
-    }
-
-    @Test
-    fun aRangeSliderWithEveryFieldRoundTrips() {
-        val tile = rangeSlider(FloatRangeSchema(2f, 6f), FloatRangeSchema(0f, 10f), 9, true, sliderColors)
-
-        assertEquals(tile, roundTrip(tile))
-    }
-
-    @Test
-    fun anUntouchedRangeSliderEncodesNoneOfTheOptionalFields() {
-        val encoded = json.encodeToString(tileSerializer, rangeSlider())
-
-        listOf("valueRange", "steps", "enabled", "colors").forEach { assertFalse(encoded.contains("\"$it\""), it) }
-        assertTrue(encoded.contains("\"RangeSlider\""))
-        assertEquals(rangeSlider(), roundTrip(rangeSlider()))
-    }
-
-    @Test
-    fun anEmptySliderColorsRoundTrips() {
-        val tile = slider(colors = SliderColorsSchema())
-
-        assertEquals(tile, roundTrip(tile))
-    }
-
-    @Test
-    fun aTriStateCheckboxRoundTripsInEveryState() {
-        ToggleableStateSchema.entries.forEach {
-            val tile = triState(it, false, CheckboxColorsSchema(checkedBoxColor = ColorSchema.Hex("#112233")))
-            assertEquals(tile, roundTrip(tile))
+        then {
+            listOf("valueRange", "steps", "enabled", "colors").forEach { assertFalse(encoded.contains("\"$it\""), it) }
+            assertTrue(encoded.contains("\"Slider\""))
+            assertEquals(slider(), roundTrip(slider()))
         }
     }
 
     @Test
-    fun theStatesUseLowercaseNamesOnTheWire() {
-        val encoded = json.encodeToString(tileSerializer, triState(ToggleableStateSchema.INDETERMINATE))
+    fun aRangeSliderWithEveryFieldRoundTrips() = testCase {
+        val tile = given { rangeSlider(FloatRangeSchema(2f, 6f), FloatRangeSchema(0f, 10f), 9, true, sliderColors) }
 
-        assertTrue(encoded.contains("\"state\":\"indeterminate\""), encoded)
-        assertTrue(encoded.contains("\"TriStateCheckbox\""))
+        val result = whenever { roundTrip(tile) }
+
+        then { assertEquals(tile, result) }
     }
 
     @Test
-    fun anUntouchedTriStateCheckboxEncodesNoneOfTheOptionalFields() {
-        val encoded = json.encodeToString(tileSerializer, triState())
+    fun anUntouchedRangeSliderEncodesNoneOfTheOptionalFields() = testCase {
+        val encoded = whenever { json.encodeToString(tileSerializer, rangeSlider()) }
 
-        listOf("enabled", "colors").forEach { assertFalse(encoded.contains("\"$it\""), it) }
-        assertEquals(triState(), roundTrip(triState()))
+        then {
+            listOf("valueRange", "steps", "enabled", "colors").forEach { assertFalse(encoded.contains("\"$it\""), it) }
+            assertTrue(encoded.contains("\"RangeSlider\""))
+            assertEquals(rangeSlider(), roundTrip(rangeSlider()))
+        }
     }
 
     @Test
-    fun theValueTriggersSerializeByTheirWireNames() {
-        val changed = json.encodeToString(triggerSerializer, EventTriggers.onValueChanged())
-        val finished = json.encodeToString(triggerSerializer, EventTriggers.onValueChangeFinished())
+    fun anEmptySliderColorsRoundTrips() = testCase {
+        val tile = given { slider(colors = SliderColorsSchema()) }
 
-        assertTrue(changed.contains("OnValueChanged"), changed)
-        assertTrue(finished.contains("OnValueChangeFinished"), finished)
-        assertEquals(EventTriggers.onValueChanged(), json.decodeFromString(triggerSerializer, changed))
-        assertEquals(EventTriggers.onValueChangeFinished(), json.decodeFromString(triggerSerializer, finished))
+        val result = whenever { roundTrip(tile) }
+
+        then { assertEquals(tile, result) }
+    }
+
+    @Test
+    fun aTriStateCheckboxRoundTripsInEveryState() = testCase {
+        forEachCase(ToggleableStateSchema.entries) { case ->
+            val tile = given { triState(case, false, CheckboxColorsSchema(checkedBoxColor = ColorSchema.Hex("#112233"))) }
+
+            val result = whenever { roundTrip(tile) }
+
+            then { assertEquals(tile, result, "$case") }
+        }
+    }
+
+    @Test
+    fun theStatesUseLowercaseNamesOnTheWire() = testCase {
+        val encoded = whenever { json.encodeToString(tileSerializer, triState(ToggleableStateSchema.INDETERMINATE)) }
+
+        then {
+            assertTrue(encoded.contains("\"state\":\"indeterminate\""), encoded)
+            assertTrue(encoded.contains("\"TriStateCheckbox\""))
+        }
+    }
+
+    @Test
+    fun anUntouchedTriStateCheckboxEncodesNoneOfTheOptionalFields() = testCase {
+        val encoded = whenever { json.encodeToString(tileSerializer, triState()) }
+
+        then {
+            listOf("enabled", "colors").forEach { assertFalse(encoded.contains("\"$it\""), it) }
+            assertEquals(triState(), roundTrip(triState()))
+        }
+    }
+
+    @Test
+    fun theValueTriggersSerializeByTheirWireNames() = testCase {
+        val changed = given { json.encodeToString(triggerSerializer, EventTriggers.onValueChanged()) }
+
+        val finished = whenever { json.encodeToString(triggerSerializer, EventTriggers.onValueChangeFinished()) }
+
+        then {
+            assertTrue(changed.contains("OnValueChanged"), changed)
+            assertTrue(finished.contains("OnValueChangeFinished"), finished)
+            assertEquals(EventTriggers.onValueChanged(), json.decodeFromString(triggerSerializer, changed))
+            assertEquals(EventTriggers.onValueChangeFinished(), json.decodeFromString(triggerSerializer, finished))
+        }
     }
 }

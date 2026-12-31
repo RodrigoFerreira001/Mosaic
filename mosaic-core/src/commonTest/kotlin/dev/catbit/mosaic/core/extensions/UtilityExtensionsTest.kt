@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.core.extensions
 
+import dev.catbit.mosaic.test.failureOf
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.datetime.LocalDateTime
@@ -10,7 +12,6 @@ import kotlin.time.Clock
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -19,105 +20,130 @@ import kotlin.test.assertTrue
 class UtilityExtensionsTest {
 
     @Test
-    fun currentDateTimeIsNowInUtc() {
-        val before = Clock.System.now().toLocalDateTime(TimeZone.UTC)
-        val now = currentDateTime()
-        val after = Clock.System.now().toLocalDateTime(TimeZone.UTC)
+    fun currentDateTimeIsNowInUtc() = testCase {
+        val before = given { Clock.System.now().toLocalDateTime(TimeZone.UTC) }
+        val now = given { currentDateTime() }
 
-        assertTrue(now in before..after, "$before <= $now <= $after")
+        val after = whenever { Clock.System.now().toLocalDateTime(TimeZone.UTC) }
+
+        then { assertTrue(now in before..after, "$before <= $now <= $after") }
     }
 
     @Test
-    fun withNotNullRunsTheBlockOnlyOnAValue() {
+    fun withNotNullRunsTheBlockOnlyOnAValue() = testCase {
         var runs = 0
 
-        assertNull(withNotNull(null as String?) { runs++; length })
-        assertEquals(3, withNotNull("abc") { runs++; length })
-        assertEquals(1, runs)
+        val lengths = whenever { listOf(null, "abc").map { text -> withNotNull(text) { runs++; length } } }
+
+        then {
+            assertEquals(listOf(null, 3), lengths)
+            assertEquals(1, runs)
+        }
     }
 
     @Test
-    fun immutableMapToKeepsOrderAndReturnsAPersistentList() {
-        val mapped = listOf(3, 1, 2).immutableMapTo { it * 10 }
+    fun immutableMapToKeepsOrderAndReturnsAPersistentList() = testCase {
+        val mapped = whenever { listOf(3, 1, 2).immutableMapTo { it * 10 } }
 
-        assertIs<PersistentList<Int>>(mapped)
-        assertEquals(listOf(30, 10, 20), mapped)
-        assertEquals(emptyList(), emptyList<Int>().immutableMapTo { it })
+        then {
+            assertIs<PersistentList<Int>>(mapped)
+            assertEquals(listOf(30, 10, 20), mapped)
+            assertEquals(emptyList(), emptyList<Int>().immutableMapTo { it })
+        }
     }
 
     @Test
-    fun immutableMapValuesToKeepsKeysAndReturnsAPersistentMap() {
-        val mapped = linkedMapOf("b" to 2, "a" to 1).immutableMapValuesTo { "v$it" }
+    fun immutableMapValuesToKeepsKeysAndReturnsAPersistentMap() = testCase {
+        val mapped = whenever { linkedMapOf("b" to 2, "a" to 1).immutableMapValuesTo { "v$it" } }
 
-        assertIs<PersistentMap<String, String>>(mapped)
-        assertEquals(mapOf("b" to "v2", "a" to "v1"), mapped)
-        assertEquals(listOf("b", "a"), mapped.keys.toList())
+        then {
+            assertIs<PersistentMap<String, String>>(mapped)
+            assertEquals(mapOf("b" to "v2", "a" to "v1"), mapped)
+            assertEquals(listOf("b", "a"), mapped.keys.toList())
+        }
     }
 
     @Test
-    fun runSafelyRunsTheBlockAndLeavesOnErrorAloneWhenNothingFails() {
+    fun runSafelyRunsTheBlockAndLeavesOnErrorAloneWhenNothingFails() = testCase {
         var ran = false
+
         var error: Throwable? = null
 
-        runSafely(onError = { error = it }) { ran = true }
+        whenever { runSafely(onError = { error = it }) { ran = true } }
 
-        assertTrue(ran)
-        assertNull(error)
+        then {
+            assertTrue(ran)
+            assertNull(error)
+        }
     }
 
     @Test
-    fun runSafelyHandsAFailureToOnError() {
-        val failure = IllegalStateException("boom")
+    fun runSafelyHandsAFailureToOnError() = testCase {
+        val failure = given { IllegalStateException("boom") }
+
         var error: Throwable? = null
 
-        runSafely(onError = { error = it }) { throw failure }
+        whenever { runSafely(onError = { error = it }) { throw failure } }
 
-        assertSame(failure, error)
+        then { assertSame(failure, error) }
     }
 
     @Test
-    fun runSafelyLetsACancellationThroughWithoutCallingOnError() {
-        val cancellation = CancellationException("cancelled")
+    fun runSafelyLetsACancellationThroughWithoutCallingOnError() = testCase {
+        val cancellation = given { CancellationException("cancelled") }
         var error: Throwable? = null
 
-        val thrown = assertFailsWith<CancellationException> {
-            runSafely(onError = { error = it }) { throw cancellation }
+        val thrown = whenever { failureOf { runSafely(onError = { error = it }) { throw cancellation } } }
+
+        then {
+            assertSame<Throwable?>(cancellation, thrown)
+            assertNull(error)
+        }
+    }
+
+    @Test
+    fun runSafelySwallowsAFailureByDefault() = testCase {
+        val thrown = whenever { failureOf { runSafely { throw IllegalStateException("boom") } } }
+
+        then { assertNull(thrown) }
+    }
+
+    @Test
+    fun randomIdIsADistinctUuidEachCall() = testCase {
+        val uuid = given { Regex("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$") }
+
+        val ids = whenever { List(50) { randomId() } }
+
+        then {
+            assertEquals(50, ids.toSet().size)
+            assertEquals(emptyList(), ids.filterNot { uuid.matches(it) })
+        }
+    }
+
+    @Test
+    fun toSafeLocalDateTimeParsesIsoByDefault() = testCase {
+        val date = whenever { "2026-12-21T10:30:15".toSafeLocalDateTime() }
+
+        then { assertEquals(LocalDateTime(2026, 12, 21, 10, 30, 15), date) }
+    }
+
+    @Test
+    fun toSafeLocalDateTimeReturnsNullForTextThatDoesNotParse() = testCase {
+        val dates = whenever { listOf("21/12/2026", "").map { it.toSafeLocalDateTime() } }
+
+        then { assertEquals(listOf(null, null), dates) }
+    }
+
+    @Test
+    fun toSafeLocalDateTimeAcceptsAnotherFormat() = testCase {
+        val format = given {
+            LocalDateTime.Format {
+                day(); char('/'); monthNumber(); char('/'); year(); char(' '); hour(); char(':'); minute()
+            }
         }
 
-        assertSame(cancellation, thrown)
-        assertNull(error)
-    }
+        val date = whenever { "21/12/2026 10:30".toSafeLocalDateTime(format) }
 
-    @Test
-    fun runSafelySwallowsAFailureByDefault() {
-        runSafely { throw IllegalStateException("boom") }
-    }
-
-    @Test
-    fun randomIdIsADistinctUuidEachCall() {
-        val ids = List(50) { randomId() }
-
-        assertEquals(50, ids.toSet().size)
-        ids.forEach { assertTrue(Regex("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$").matches(it), it) }
-    }
-
-    @Test
-    fun toSafeLocalDateTimeParsesIsoByDefault() {
-        assertEquals(LocalDateTime(2026, 12, 21, 10, 30, 15), "2026-12-21T10:30:15".toSafeLocalDateTime())
-    }
-
-    @Test
-    fun toSafeLocalDateTimeReturnsNullForTextThatDoesNotParse() {
-        assertNull("21/12/2026".toSafeLocalDateTime())
-        assertNull("".toSafeLocalDateTime())
-    }
-
-    @Test
-    fun toSafeLocalDateTimeAcceptsAnotherFormat() {
-        val format = LocalDateTime.Format {
-            day(); char('/'); monthNumber(); char('/'); year(); char(' '); hour(); char(':'); minute()
-        }
-
-        assertEquals(LocalDateTime(2026, 12, 21, 10, 30), "21/12/2026 10:30".toSafeLocalDateTime(format))
+        then { assertEquals(LocalDateTime(2026, 12, 21, 10, 30), date) }
     }
 }

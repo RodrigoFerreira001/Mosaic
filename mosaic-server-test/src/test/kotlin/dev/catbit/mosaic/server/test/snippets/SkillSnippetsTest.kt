@@ -16,7 +16,6 @@ import dev.catbit.mosaic.server.builder.tile.builders.buttons.Button
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 import dev.catbit.mosaic.server.test.DeviceProfile
-import dev.catbit.mosaic.server.test.DeviceResources
 import dev.catbit.mosaic.server.test.GoldenConfig
 import dev.catbit.mosaic.server.test.GoldenTolerance
 import dev.catbit.mosaic.server.test.NetworkProfile

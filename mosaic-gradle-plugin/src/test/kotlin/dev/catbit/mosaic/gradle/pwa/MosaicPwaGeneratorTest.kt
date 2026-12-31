@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.gradle.pwa
 
+import dev.catbit.mosaic.test.testCase
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
@@ -22,21 +23,28 @@ class MosaicPwaGeneratorTest {
     )
 
     @Test
-    fun generatingAgainReplacesThePreviousInjectionInsteadOfStackingIt() {
-        val distribution = createTempDirectory("pwa-generator").toFile()
-        File(distribution, "index.html").writeText("<html><head><title>x</title></head><body></body></html>")
-        val icon = File(distribution.parentFile, "pwa-generator-icon.png")
-        ImageIO.write(BufferedImage(512, 512, BufferedImage.TYPE_INT_ARGB), "png", icon)
+    fun generatingAgainReplacesThePreviousInjectionInsteadOfStackingIt() = testCase {
+        val distribution = given { createTempDirectory("pwa-generator").toFile() }
 
-        MosaicPwaGenerator.generate(distribution, icon, options("#111111"))
-        MosaicPwaGenerator.generate(distribution, icon, options("#222222"))
+        given { File(distribution, "index.html").writeText("<html><head><title>x</title></head><body></body></html>") }
 
-        val index = File(distribution, "index.html").readText()
-        assertEquals(1, Regex("rel=\"manifest\"").findAll(index).count())
-        assertEquals(1, Regex("register\\('sw.js'\\)").findAll(index).count())
-        assertTrue(index.contains("content=\"#222222\""))
-        assertFalse(index.contains("#111111"))
-        assertTrue(index.contains("<title>x</title>"))
+        val icon = given { File(distribution.parentFile, "pwa-generator-icon.png") }
+
+        given {
+            ImageIO.write(BufferedImage(512, 512, BufferedImage.TYPE_INT_ARGB), "png", icon)
+            MosaicPwaGenerator.generate(distribution, icon, options("#111111"))
+            MosaicPwaGenerator.generate(distribution, icon, options("#222222"))
+        }
+
+        val index = whenever { File(distribution, "index.html").readText() }
+
+        then {
+            assertEquals(1, Regex("rel=\"manifest\"").findAll(index).count())
+            assertEquals(1, Regex("register\\('sw.js'\\)").findAll(index).count())
+            assertTrue(index.contains("content=\"#222222\""))
+            assertFalse(index.contains("#111111"))
+            assertTrue(index.contains("<title>x</title>"))
+        }
     }
 
     private fun generated(viewport: String, edgeToEdge: Boolean): String {
@@ -49,59 +57,76 @@ class MosaicPwaGeneratorTest {
     }
 
     @Test
-    fun edgeToEdgeAddsViewportFitCoverToTheViewportMeta() {
-        val index = generated("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">", edgeToEdge = true)
+    fun edgeToEdgeAddsViewportFitCoverToTheViewportMeta() = testCase {
+        val index = whenever { generated("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">", edgeToEdge = true) }
 
-        assertTrue(index.contains("content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\""))
+        then { assertTrue(index.contains("content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\"")) }
     }
 
     @Test
-    fun edgeToEdgeReplacesAnExistingViewportFit() {
-        val index = generated("<meta name='viewport' content='width=device-width, viewport-fit=auto'>", edgeToEdge = true)
+    fun edgeToEdgeReplacesAnExistingViewportFit() = testCase {
+        val index = whenever { generated("<meta name='viewport' content='width=device-width, viewport-fit=auto'>", edgeToEdge = true) }
 
-        assertTrue(index.contains("viewport-fit=cover"))
-        assertFalse(index.contains("viewport-fit=auto"))
+        then {
+            assertTrue(index.contains("viewport-fit=cover"))
+            assertFalse(index.contains("viewport-fit=auto"))
+        }
     }
 
     @Test
-    fun viewportIsLeftAloneWithoutEdgeToEdge() {
-        val index = generated("<meta name=\"viewport\" content=\"width=device-width\">", edgeToEdge = false)
+    fun viewportIsLeftAloneWithoutEdgeToEdge() = testCase {
+        val index = whenever { generated("<meta name=\"viewport\" content=\"width=device-width\">", edgeToEdge = false) }
 
-        assertFalse(index.contains("viewport-fit"))
+        then { assertFalse(index.contains("viewport-fit")) }
     }
 
     @Test
-    fun firstInstallActivatesAtOnceAndPrecachesAfterwards() {
-        val distribution = createTempDirectory("pwa-worker").toFile()
-        File(distribution, "index.html").writeText("<html><head></head><body></body></html>")
-        val icon = File(distribution.parentFile, "pwa-worker-icon.png")
-        ImageIO.write(BufferedImage(512, 512, BufferedImage.TYPE_INT_ARGB), "png", icon)
+    fun firstInstallActivatesAtOnceAndPrecachesAfterwards() = testCase {
+        val distribution = given { createTempDirectory("pwa-worker").toFile() }
+        val icon = given { File(distribution.parentFile, "pwa-worker-icon.png") }
 
-        MosaicPwaGenerator.generate(distribution, icon, options("#111111"))
+        given {
+            File(distribution, "index.html").writeText("<html><head></head><body></body></html>")
+            ImageIO.write(BufferedImage(512, 512, BufferedImage.TYPE_INT_ARGB), "png", icon)
+        }
 
-        val worker = File(distribution, "sw.js").readText()
-        assertTrue(worker.contains("self.registration.active ? precache() : self.skipWaiting()"))
-        assertTrue(worker.contains("event.data === 'mosaic-pwa-precache'"))
-        val index = File(distribution, "index.html").readText()
-        assertTrue(index.contains("window.stop()"))
-        assertTrue(index.contains("postMessage('mosaic-pwa-precache')"))
+        whenever { MosaicPwaGenerator.generate(distribution, icon, options("#111111")) }
+
+        then {
+            val worker = File(distribution, "sw.js").readText()
+            val index = File(distribution, "index.html").readText()
+            assertTrue(worker.contains("self.registration.active ? precache() : self.skipWaiting()"))
+            assertTrue(worker.contains("event.data === 'mosaic-pwa-precache'"))
+            assertTrue(index.contains("window.stop()"))
+            assertTrue(index.contains("postMessage('mosaic-pwa-precache')"))
+        }
     }
 
     @Test
-    fun rejectsAnInvalidDisplayModeAndColor() {
-        val distribution = createTempDirectory("pwa-generator-invalid").toFile()
-        File(distribution, "index.html").writeText("<html><head></head></html>")
-        val icon = File(distribution.parentFile, "pwa-generator-invalid-icon.png")
-        ImageIO.write(BufferedImage(512, 512, BufferedImage.TYPE_INT_ARGB), "png", icon)
+    fun rejectsAnInvalidDisplayModeAndColor() = testCase {
+        val distribution = given { createTempDirectory("pwa-generator-invalid").toFile() }
 
-        val display = runCatching {
-            MosaicPwaGenerator.generate(distribution, icon, options("#111111").copy(display = "tablet"))
-        }.exceptionOrNull()
-        val color = runCatching {
-            MosaicPwaGenerator.generate(distribution, icon, options("blue"))
-        }.exceptionOrNull()
+        given { File(distribution, "index.html").writeText("<html><head></head></html>") }
 
-        assertTrue(display?.message.orEmpty().contains("mosaicPwa.display"))
-        assertTrue(color?.message.orEmpty().contains("mosaicPwa.themeColor"))
+        val icon = given { File(distribution.parentFile, "pwa-generator-invalid-icon.png") }
+
+        given { ImageIO.write(BufferedImage(512, 512, BufferedImage.TYPE_INT_ARGB), "png", icon) }
+
+        val display = given {
+            runCatching {
+                MosaicPwaGenerator.generate(distribution, icon, options("#111111").copy(display = "tablet"))
+            }.exceptionOrNull()
+        }
+
+        val color = whenever {
+            runCatching {
+                MosaicPwaGenerator.generate(distribution, icon, options("blue"))
+            }.exceptionOrNull()
+        }
+
+        then {
+            assertTrue(display?.message.orEmpty().contains("mosaicPwa.display"))
+            assertTrue(color?.message.orEmpty().contains("mosaicPwa.themeColor"))
+        }
     }
 }

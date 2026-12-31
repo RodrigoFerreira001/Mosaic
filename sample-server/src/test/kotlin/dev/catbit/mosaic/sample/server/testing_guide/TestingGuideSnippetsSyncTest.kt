@@ -5,10 +5,11 @@ import dev.catbit.mosaic.sample.server.endpoints.screen.screens.testing.GRADLE_S
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.testing.GRADLE_SETUP_TOML
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.testing.testingPages
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.testing.testingSnippets
+import dev.catbit.mosaic.test.testCase
 import java.io.File
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlin.test.fail
 
 class TestingGuideSnippetsSyncTest {
 
@@ -31,24 +32,30 @@ class TestingGuideSnippetsSyncTest {
     }
 
     @Test
-    fun `the generated snippets are the regions of the testing guide tests`() {
-        val fresh = regions()
-        val stale = (fresh.keys + testingSnippets.keys).filter { fresh[it] != testingSnippets[it] }
-        if (stale.isNotEmpty()) {
-            fail("Snippets out of date: $stale. Run sample-server/tools/generate_testing_snippets.py")
-        }
+    fun `the generated snippets are the regions of the testing guide tests`() = testCase {
+        val fresh = given { regions() }
+
+        val stale = whenever { (fresh.keys + testingSnippets.keys).filter { fresh[it] != testingSnippets[it] } }
+
+        then { assertEquals(emptyList(), stale, "Snippets out of date. Run sample-server/tools/generate_testing_snippets.py") }
     }
 
     @Test
-    fun `every Kotlin block on a Testing page is a compiled snippet, and every snippet is shown`() {
-        val snippets = testingSnippets.values.toSet()
-        val notCompiled = pageBlocks().filter { (_, code) -> code != GRADLE_SETUP_KTS && code !in snippets }
-        if (notCompiled.isNotEmpty()) {
-            fail("Code on these pages is not a compiled snippet:\n" + notCompiled.joinToString("\n") { (page, code) -> "  $page: ${code.lineSequence().first()}" })
-        }
-        val shown = pageBlocks().map { it.second }.toSet()
-        val unused = testingSnippets.filterValues { it !in shown }.keys
-        if (unused.isNotEmpty()) fail("Snippets no Testing page shows: $unused")
+    fun `every Kotlin block on a Testing page is a compiled snippet`() = testCase {
+        val snippets = given { testingSnippets.values.toSet() }
+
+        val notCompiled = whenever { pageBlocks().filter { (_, code) -> code != GRADLE_SETUP_KTS && code !in snippets } }
+
+        then { assertEquals(emptyList(), notCompiled.map { (page, code) -> "$page: ${code.lineSequence().first()}" }) }
+    }
+
+    @Test
+    fun `every snippet is shown on a Testing page`() = testCase {
+        val shown = given { pageBlocks().map { it.second }.toSet() }
+
+        val unused = whenever { testingSnippets.filterValues { it !in shown }.keys }
+
+        then { assertEquals(emptySet(), unused) }
     }
 
     @Test

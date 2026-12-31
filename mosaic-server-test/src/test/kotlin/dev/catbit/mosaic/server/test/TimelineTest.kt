@@ -49,36 +49,55 @@ class TimelineTest {
     }
 
     @Test
-    fun `an onSuccess chain is listed as tile, first event, trigger, second event`() = mosaicTest(server()) {
-        start()
-        tile("load").click()
-        waitForIdle()
-        timeline.assertInOrder("tile:load:OnClick", "start:fetch", "trigger:fetch:OnSuccess", "start:store")
-        val fetch = timeline.entries.filterIsInstance<TimelineEntry.EventStarted>().single { it.eventId == "fetch" }
-        val store = timeline.entries.filterIsInstance<TimelineEntry.EventStarted>().single { it.eventId == "store" }
-        assertEquals(Origin.Tile("load"), fetch.origin)
-        assertEquals(Origin.Event("fetch"), store.origin)
-        assertEquals("SendNetworkRequest", fetch.eventType)
-        assertEquals("Ada", savedPlainData("name"))
+    fun `an onSuccess chain is listed as tile, first event, trigger, second event`() = mosaicTestCase(server()) {
+        given {
+            start()
+            tile("load").click()
+            waitForIdle()
+            timeline.assertInOrder("tile:load:OnClick", "start:fetch", "trigger:fetch:OnSuccess", "start:store")
+        }
+
+        val fetch = given { timeline.entries.filterIsInstance<TimelineEntry.EventStarted>().single { it.eventId == "fetch" } }
+
+        val store = whenever { timeline.entries.filterIsInstance<TimelineEntry.EventStarted>().single { it.eventId == "store" } }
+
+        then {
+            assertEquals(Origin.Tile("load"), fetch.origin)
+            assertEquals(Origin.Event("fetch"), store.origin)
+            assertEquals("SendNetworkRequest", fetch.eventType)
+            assertEquals("Ada", savedPlainData("name"))
+        }
     }
 
     @Test
-    fun `a failing request fires OnFailure and the onSuccess child never starts`() = mosaicTest(server(status = 500)) {
-        start()
-        tile("load").click()
-        waitForIdle()
-        timeline.assertInOrder("start:fetch", "trigger:fetch:OnFailure")
-        assertTrue("start:store" !in timeline.steps(), timeline.describe())
+    fun `a failing request fires OnFailure and the onSuccess child never starts`() = mosaicTestCase(server(status = 500)) {
+        given { start() }
+
+        whenever {
+            tile("load").click()
+            waitForIdle()
+        }
+
+        then {
+            timeline.assertInOrder("start:fetch", "trigger:fetch:OnFailure")
+            assertTrue("start:store" !in timeline.steps(), timeline.describe())
+        }
     }
 
     @Test
-    fun `assertInOrder fails with the whole timeline when the order differs`() = mosaicTest(server()) {
-        start()
-        tile("load").click()
-        waitForIdle()
-        val error = assertFailsWith<AssertionError> { timeline.assertInOrder("start:store", "start:fetch") }
-        assertTrue("start:fetch" in error.message!! && "Timeline:" in error.message!!, error.message)
-        assertIs<TimelineEntry>(timeline.entries.first())
+    fun `assertInOrder fails with the whole timeline when the order differs`() = mosaicTestCase(server()) {
+        given { start() }
+
+        whenever {
+            tile("load").click()
+            waitForIdle()
+        }
+
+        then {
+            val error = assertFailsWith<AssertionError> { timeline.assertInOrder("start:store", "start:fetch") }
+            assertTrue("start:fetch" in error.message!! && "Timeline:" in error.message!!, error.message)
+            assertIs<TimelineEntry>(timeline.entries.first())
+        }
     }
 
     private fun dialogServer() = lambdaServer {
@@ -99,18 +118,23 @@ class TimelineTest {
     }
 
     @Test
-    fun `a dialog's OnDismiss is a trigger of the event that showed it and starts its children once the dialog is gone`() = mosaicTest(dialogServer()) {
-        start()
-        tile("open").click()
-        waitForIdle()
-        tile("close").click()
-        waitForIdle()
+    fun `a dialog's OnDismiss is a trigger of the event that showed it and starts its children once the dialog is gone`() = mosaicTestCase(dialogServer()) {
+        given { start() }
 
-        tile("close").assertDoesNotExist()
-        timeline.assertInOrder("trigger:show:OnDisplay", "tile:close:OnClick", "start:hide", "trigger:show:OnDismiss", "start:closed_save")
-        assertEquals(Origin.Event("show"), timeline.originOf("closed_save"))
-        assertEquals(1, timeline.steps().count { it == "trigger:show:OnDismiss" })
-        assertEquals(true, savedPlainData("closed"))
+        whenever {
+            tile("open").click()
+            waitForIdle()
+            tile("close").click()
+            waitForIdle()
+        }
+
+        then {
+            tile("close").assertDoesNotExist()
+            timeline.assertInOrder("trigger:show:OnDisplay", "tile:close:OnClick", "start:hide", "trigger:show:OnDismiss", "start:closed_save")
+            assertEquals(Origin.Event("show"), timeline.originOf("closed_save"))
+            assertEquals(1, timeline.steps().count { it == "trigger:show:OnDismiss" })
+            assertEquals(true, savedPlainData("closed"))
+        }
     }
 
     private fun twoButtonsServer() = lambdaServer {
@@ -137,39 +161,60 @@ class TimelineTest {
         entries.filterIsInstance<TimelineEntry.EventStarted>().last { it.eventId == eventId }.origin
 
     @Test
-    fun `two tiles firing the same trigger are each credited with their own events`() = mosaicTest(twoButtonsServer()) {
-        start()
-        tile("second").click()
-        waitForIdle()
-        tile("first").click()
-        waitForIdle()
-        assertEquals(Origin.Tile("second"), timeline.originOf("second_save"))
-        assertEquals(Origin.Tile("first"), timeline.originOf("first_save"))
+    fun `two tiles firing the same trigger are each credited with their own events`() = mosaicTestCase(twoButtonsServer()) {
+        given { start() }
+
+        whenever {
+            tile("second").click()
+            waitForIdle()
+            tile("first").click()
+            waitForIdle()
+        }
+
+        then {
+            assertEquals(Origin.Tile("second"), timeline.originOf("second_save"))
+            assertEquals(Origin.Tile("first"), timeline.originOf("first_save"))
+        }
     }
 
     @Test
-    fun `a tile trigger no event listens to is still recorded`() = mosaicTest(twoButtonsServer()) {
-        start()
-        tile("silent").click()
-        waitForIdle()
-        val entry = timeline.entries.filterIsInstance<TimelineEntry.TileTriggered>().single { it.tileId == "silent" }
-        assertEquals("OnClick", entry.triggerName)
-        timeline.assertInOrder("tile:silent:OnClick")
+    fun `a tile trigger no event listens to is still recorded`() = mosaicTestCase(twoButtonsServer()) {
+        given {
+            start()
+            tile("silent").click()
+            waitForIdle()
+        }
+
+        val entry = whenever { timeline.entries.filterIsInstance<TimelineEntry.TileTriggered>().single { it.tileId == "silent" } }
+
+        then {
+            assertEquals("OnClick", entry.triggerName)
+            timeline.assertInOrder("tile:silent:OnClick")
+        }
     }
 
     @Test
-    fun `the target a TriggerEvent runs has the screen as its origin`() = mosaicTest(twoButtonsServer()) {
-        start()
-        tile("relay").click()
-        waitForIdle()
-        assertEquals(Origin.Tile("relay"), timeline.originOf("relay_first"))
-        assertEquals(Origin.Screen, timeline.originOf("first_save"))
+    fun `the target a TriggerEvent runs has the screen as its origin`() = mosaicTestCase(twoButtonsServer()) {
+        given { start() }
+
+        whenever {
+            tile("relay").click()
+            waitForIdle()
+        }
+
+        then {
+            assertEquals(Origin.Tile("relay"), timeline.originOf("relay_first"))
+            assertEquals(Origin.Screen, timeline.originOf("first_save"))
+        }
     }
 
     @Test
-    fun `the screen's own events are credited to its root tile`() = mosaicTest(twoButtonsServer()) {
-        start()
-        assertEquals(Origin.Tile("mosaic::root"), timeline.originOf("home::getScreen"))
-        assertEquals(Origin.Event("home::getScreen"), timeline.originOf("home::changeScreenState"))
+    fun `the screen's own events are credited to its root tile`() = mosaicTestCase(twoButtonsServer()) {
+        whenever { start() }
+
+        then {
+            assertEquals(Origin.Tile("mosaic::root"), timeline.originOf("home::getScreen"))
+            assertEquals(Origin.Event("home::getScreen"), timeline.originOf("home::changeScreenState"))
+        }
     }
 }

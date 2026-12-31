@@ -102,87 +102,129 @@ class TransportDetailTest {
         timeline.entries.filterIsInstance<TimelineEntry.TriggerFired>().filter { it.eventId == eventId }.map { it.triggerName to it.at }
 
     @Test
-    fun `a body that cannot arrive before the timeout fails it after the server has answered`() = mosaicTest(server()) {
-        start()
-        network = NetworkProfile(bandwidthBytesPerSecond = 1_000)
-        val sentAt = clock.now
+    fun `a body that cannot arrive before the timeout fails it after the server has answered`() = mosaicTestCase(server()) {
+        given {
+            start()
+            network = NetworkProfile(bandwidthBytesPerSecond = 1_000)
+        }
 
-        tile("slow").click()
-        waitForIdle()
+        val sentAt = given { clock.now }
 
-        val request = requests.to("/slow").single()
-        assertEquals(1, slowBodyHits.get())
-        assertTrue(request.failure!!.contains("timeout", ignoreCase = true), request.toString())
-        assertNull(request.status)
-        assertEquals(sentAt + 2_000, request.finishedAt)
-        assertEquals(listOf("OnStart" to sentAt, "OnFailure" to sentAt + 2_000), fired("slow_request"))
+        given {
+            tile("slow").click()
+            waitForIdle()
+        }
+
+        val request = whenever { requests.to("/slow").single() }
+
+        then {
+            assertEquals(1, slowBodyHits.get())
+            assertTrue(request.failure!!.contains("timeout", ignoreCase = true), request.toString())
+            assertNull(request.status)
+            assertEquals(sentAt + 2_000, request.finishedAt)
+            assertEquals(listOf("OnStart" to sentAt, "OnFailure" to sentAt + 2_000), fired("slow_request"))
+        }
     }
 
     @Test
-    fun `a request to a host without a path is recorded at the root path`() = mosaicTest(server()) {
-        start()
+    fun `a request to a host without a path is recorded at the root path`() = mosaicTestCase(server()) {
+        given { start() }
 
-        tile("root").click()
-        waitForIdle()
+        whenever {
+            tile("root").click()
+            waitForIdle()
+        }
 
-        assertEquals(200, requests.to("/").single().status)
-        assertEquals(listOf("OnStart", "OnSuccess"), fired("root_request").map { it.first })
+        then {
+            assertEquals(200, requests.to("/").single().status)
+            assertEquals(listOf("OnStart", "OnSuccess"), fired("root_request").map { it.first })
+        }
     }
 
     @Test
-    fun `a download arrives whole over a bandwidth, its last chunk shorter than the others`() = mosaicTest(server()) {
-        start()
-        network = NetworkProfile(bandwidthBytesPerSecond = 10_000)
-        val sentAt = clock.now
+    fun `a download arrives whole over a bandwidth, its last chunk shorter than the others`() = mosaicTestCase(server()) {
+        given {
+            start()
+            network = NetworkProfile(bandwidthBytesPerSecond = 10_000)
+        }
 
-        tile("download").click()
-        waitForIdle()
+        val sentAt = given { clock.now }
 
-        assertContentEquals(download, savedFile("file.bin"))
-        assertEquals(sentAt + 5_000, requests.to("/file.bin").single().finishedAt)
+        whenever {
+            tile("download").click()
+            waitForIdle()
+        }
+
+        then {
+            assertContentEquals(download, savedFile("file.bin"))
+            assertEquals(sentAt + 5_000, requests.to("/file.bin").single().finishedAt)
+        }
     }
 
     @Test
-    fun `an empty download arrives at once over a bandwidth, as an empty file`() = mosaicTest(server()) {
-        start()
-        network = NetworkProfile(bandwidthBytesPerSecond = 10_000)
-        val sentAt = clock.now
+    fun `an empty download arrives at once over a bandwidth, as an empty file`() = mosaicTestCase(server()) {
+        given {
+            start()
+            network = NetworkProfile(bandwidthBytesPerSecond = 10_000)
+        }
 
-        tile("empty").click()
-        waitForIdle()
+        val sentAt = given { clock.now }
 
-        assertContentEquals(ByteArray(0), savedFile("empty.bin"))
-        assertEquals(sentAt, requests.to("/empty.bin").single().finishedAt)
-        assertEquals(listOf("OnStart", "OnDownloadFinish", "OnSuccess"), fired("empty_request").map { it.first })
+        whenever {
+            tile("empty").click()
+            waitForIdle()
+        }
+
+        then {
+            assertContentEquals(ByteArray(0), savedFile("empty.bin"))
+            assertEquals(sentAt, requests.to("/empty.bin").single().finishedAt)
+            assertEquals(listOf("OnStart", "OnDownloadFinish", "OnSuccess"), fired("empty_request").map { it.first })
+        }
     }
 
     @Test
-    fun `an infinite timeout never expires, however long the body takes`() = mosaicTest(server()) {
-        start()
-        network = NetworkProfile(bandwidthBytesPerSecond = 1_000)
-        val sentAt = clock.now
+    fun `an infinite timeout never expires, however long the body takes`() = mosaicTestCase(server()) {
+        given {
+            start()
+            network = NetworkProfile(bandwidthBytesPerSecond = 1_000)
+        }
 
-        tile("patient").click()
-        waitForIdle()
+        val sentAt = given { clock.now }
 
-        val request = requests.to("/big").single()
-        assertEquals(200, request.status)
-        assertEquals(sentAt + 50_000, request.finishedAt)
-        assertEquals(listOf("OnStart" to sentAt, "OnSuccess" to sentAt + 50_000), fired("patient_request"))
+        given {
+            tile("patient").click()
+            waitForIdle()
+        }
+
+        val request = whenever { requests.to("/big").single() }
+
+        then {
+            assertEquals(200, request.status)
+            assertEquals(sentAt + 50_000, request.finishedAt)
+            assertEquals(listOf("OnStart" to sentAt, "OnSuccess" to sentAt + 50_000), fired("patient_request"))
+        }
     }
 
     @Test
-    fun `a request without a timeout of its own fails at the client's 20 s default`() = mosaicTest(server()) {
-        start()
-        network = NetworkProfile(bandwidthBytesPerSecond = 1_000)
-        val sentAt = clock.now
+    fun `a request without a timeout of its own fails at the client's 20 s default`() = mosaicTestCase(server()) {
+        given {
+            start()
+            network = NetworkProfile(bandwidthBytesPerSecond = 1_000)
+        }
 
-        tile("impatient").click()
-        waitForIdle()
+        val sentAt = given { clock.now }
 
-        val request = requests.to("/big").single()
-        assertNull(request.status)
-        assertEquals(sentAt + 20_000, request.finishedAt)
-        assertEquals(listOf("OnStart" to sentAt, "OnFailure" to sentAt + 20_000), fired("impatient_request"))
+        given {
+            tile("impatient").click()
+            waitForIdle()
+        }
+
+        val request = whenever { requests.to("/big").single() }
+
+        then {
+            assertNull(request.status)
+            assertEquals(sentAt + 20_000, request.finishedAt)
+            assertEquals(listOf("OnStart" to sentAt, "OnFailure" to sentAt + 20_000), fired("impatient_request"))
+        }
     }
 }

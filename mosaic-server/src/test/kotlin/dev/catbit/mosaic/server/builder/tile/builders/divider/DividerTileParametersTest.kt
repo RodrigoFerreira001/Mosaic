@@ -10,6 +10,7 @@ import dev.catbit.mosaic.server.builder.event.builders.event.TriggerEvent
 import dev.catbit.mosaic.server.builder.style.StyleSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.gone
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.collections.immutable.persistentListOf
@@ -27,90 +28,100 @@ class DividerTileParametersTest {
     private fun single(block: TileSchemaBuilderScope.() -> Unit) = TileSchemaBuilderScope().apply(block).build().single()
 
     @Test
-    fun horizontalDividerPutsEveryParameterInItsField() {
-        val thicknessValue = 360
-        val colorValue = ColorSchema.Hex("#000169")
-        assertEquals(
-            HorizontalDividerTileSchema(
-                id = "t",
-                events = EventSchemaBuilderScope().apply(events).build(),
-                style = StyleSchemaBuilderScope().apply(style).buildStyle(),
-                searchableTerms = terms,
-                visibility = TileSchema.Visibility.GONE,
-                thickness = thicknessValue,
-                color = colorValue
-            ),
+    fun horizontalDividerPutsEveryParameterInItsField() = testCase {
+        val thicknessValue = given { 360 }
+        val colorValue = given { ColorSchema.Hex("#000169") }
+
+        val result = whenever {
             single {
-                HorizontalDivider(
+                    HorizontalDivider(
+                        id = "t",
+                        events = events,
+                        style = style,
+                        visibility = gone(),
+                        searchableTerms = terms,
+                        thickness = thicknessValue,
+                        color = colorValue
+                    )
+                }
+        }
+
+        then {
+            assertEquals(HorizontalDividerTileSchema(
                     id = "t",
-                    events = events,
-                    style = style,
-                    visibility = gone(),
+                    events = EventSchemaBuilderScope().apply(events).build(),
+                    style = StyleSchemaBuilderScope().apply(style).buildStyle(),
                     searchableTerms = terms,
+                    visibility = TileSchema.Visibility.GONE,
                     thickness = thicknessValue,
                     color = colorValue
-                )
-            }
-        )
+                ), result)
+        }
     }
 
     @Test
-    fun horizontalDividerWithOnlyTheRequiredParametersTakesItsDefaults() {
-        assertEquals(
-            HorizontalDividerTileSchema(
-                id = "t",
-                events = persistentListOf(),
-                style = StyleSchemaBuilderScope().buildStyle(),
-                searchableTerms = null,
-                visibility = TileSchema.Visibility.VISIBLE,
-                thickness = null,
-                color = null
-            ),
-            single { HorizontalDivider(id = "t") }
-        )
-    }
+    fun horizontalDividerWithOnlyTheRequiredParametersTakesItsDefaults() = testCase {
+        val result = whenever { single { HorizontalDivider(id = "t") } }
 
-    @Test
-    fun verticalDividerPutsEveryParameterInItsField() {
-        val thicknessValue = 367
-        val colorValue = ColorSchema.Hex("#000170")
-        assertEquals(
-            VerticalDividerTileSchema(
-                id = "t",
-                events = EventSchemaBuilderScope().apply(events).build(),
-                style = StyleSchemaBuilderScope().apply(style).buildStyle(),
-                searchableTerms = terms,
-                visibility = TileSchema.Visibility.GONE,
-                thickness = thicknessValue,
-                color = colorValue
-            ),
-            single {
-                VerticalDivider(
+        then {
+            assertEquals(HorizontalDividerTileSchema(
                     id = "t",
-                    events = events,
-                    style = style,
-                    visibility = gone(),
+                    events = persistentListOf(),
+                    style = StyleSchemaBuilderScope().buildStyle(),
+                    searchableTerms = null,
+                    visibility = TileSchema.Visibility.VISIBLE,
+                    thickness = null,
+                    color = null
+                ), result)
+        }
+    }
+
+    @Test
+    fun verticalDividerPutsEveryParameterInItsField() = testCase {
+        val thicknessValue = given { 367 }
+        val colorValue = given { ColorSchema.Hex("#000170") }
+
+        val result = whenever {
+            single {
+                    VerticalDivider(
+                        id = "t",
+                        events = events,
+                        style = style,
+                        visibility = gone(),
+                        searchableTerms = terms,
+                        thickness = thicknessValue,
+                        color = colorValue
+                    )
+                }
+        }
+
+        then {
+            assertEquals(VerticalDividerTileSchema(
+                    id = "t",
+                    events = EventSchemaBuilderScope().apply(events).build(),
+                    style = StyleSchemaBuilderScope().apply(style).buildStyle(),
                     searchableTerms = terms,
+                    visibility = TileSchema.Visibility.GONE,
                     thickness = thicknessValue,
                     color = colorValue
-                )
-            }
-        )
+                ), result)
+        }
     }
 
     @Test
-    fun verticalDividerWithOnlyTheRequiredParametersTakesItsDefaults() {
-        assertEquals(
-            VerticalDividerTileSchema(
-                id = "t",
-                events = persistentListOf(),
-                style = StyleSchemaBuilderScope().buildStyle(),
-                searchableTerms = null,
-                visibility = TileSchema.Visibility.VISIBLE,
-                thickness = null,
-                color = null
-            ),
-            single { VerticalDivider(id = "t") }
-        )
+    fun verticalDividerWithOnlyTheRequiredParametersTakesItsDefaults() = testCase {
+        val result = whenever { single { VerticalDivider(id = "t") } }
+
+        then {
+            assertEquals(VerticalDividerTileSchema(
+                    id = "t",
+                    events = persistentListOf(),
+                    style = StyleSchemaBuilderScope().buildStyle(),
+                    searchableTerms = null,
+                    visibility = TileSchema.Visibility.VISIBLE,
+                    thickness = null,
+                    color = null
+                ), result)
+        }
     }
 }

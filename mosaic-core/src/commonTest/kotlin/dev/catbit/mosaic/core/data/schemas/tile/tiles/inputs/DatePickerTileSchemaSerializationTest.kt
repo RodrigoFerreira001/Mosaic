@@ -9,6 +9,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TextFieldColorsSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -52,46 +53,54 @@ class DatePickerTileSchemaSerializationTest {
     )
 
     @Test
-    fun anUntouchedPickerEncodesNoneOfTheNewKeys() {
-        val json = encode(datePicker())
+    fun anUntouchedPickerEncodesNoneOfTheNewKeys() = testCase {
+        val json = whenever { encode(datePicker()) }
 
-        newKeys.forEach { key -> assertFalse(json.contains("\"$key\""), "$key in $json") }
+        then { newKeys.forEach { key -> assertFalse(json.contains("\"$key\""), "$key in $json") } }
     }
 
     @Test
-    fun aPickerWithEveryNewFieldRoundTrips() {
-        val tile = datePicker().copy(
-            label = "Birthday",
-            placeholder = "Pick a date",
-            shape = ShapeSchema.Rectangle,
-            colors = TextFieldColorsSchema(unfocusedContainerColor = ColorSchema.Hex("#FF0000")),
-            dialogShape = ShapeSchema.Theme(ShapeSchema.Theme.Shape.LARGE),
-            dialogTonalElevation = ElevationSchema.Dp(6),
-            dialogDismissOnBackPress = false,
-            dialogDismissOnClickOutside = false,
-            pickerColors = DatePickerColorsSchema(selectedDayContainerColor = ColorSchema.Hex("#00FF00")),
-            pickerTitle = "Choose a day",
-            pickerHeadline = "Your birthday",
-            pickerShowModeToggle = false,
-            yearRange = DatePickerTileSchema.YearRange(start = 2020, end = 2030),
-            displayMode = DatePickerTileSchema.DisplayMode.INPUT
-        )
+    fun aPickerWithEveryNewFieldRoundTrips() = testCase {
+        val tile = given {
+            datePicker().copy(
+                label = "Birthday",
+                placeholder = "Pick a date",
+                shape = ShapeSchema.Rectangle,
+                colors = TextFieldColorsSchema(unfocusedContainerColor = ColorSchema.Hex("#FF0000")),
+                dialogShape = ShapeSchema.Theme(ShapeSchema.Theme.Shape.LARGE),
+                dialogTonalElevation = ElevationSchema.Dp(6),
+                dialogDismissOnBackPress = false,
+                dialogDismissOnClickOutside = false,
+                pickerColors = DatePickerColorsSchema(selectedDayContainerColor = ColorSchema.Hex("#00FF00")),
+                pickerTitle = "Choose a day",
+                pickerHeadline = "Your birthday",
+                pickerShowModeToggle = false,
+                yearRange = DatePickerTileSchema.YearRange(start = 2020, end = 2030),
+                displayMode = DatePickerTileSchema.DisplayMode.INPUT
+            )
+        }
 
-        assertEquals(tile, decode(encode(tile)))
+        val result = whenever { decode(encode(tile)) }
+
+        then { assertEquals(tile, result) }
     }
 
     @Test
-    fun aPayloadWrittenBeforeTheNewFieldsStillDecodes() {
-        val before = """{"type":"DatePicker","id":"d","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","expanded":false,"enabled":true,"kind":"FILLED","confirmLabel":"OK","cancelLabel":"Cancel","state":"NORMAL","iconStyle":"OUTLINED"}"""
+    fun aPayloadWithoutTheOptionalFieldsDecodes() = testCase {
+        val before = given {
+            """{"type":"DatePicker","id":"d","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","expanded":false,"enabled":true,"kind":"FILLED","confirmLabel":"OK","cancelLabel":"Cancel","state":"NORMAL","iconStyle":"OUTLINED"}"""
+        }
 
-        val decoded = serializer.decodeTileFromJsonElement(serializer.json.parseToJsonElement(before)) as DatePickerTileSchema
+        val decoded = whenever { serializer.decodeTileFromJsonElement(serializer.json.parseToJsonElement(before)) as DatePickerTileSchema }
 
-        assertEquals("OK", decoded.confirmLabel)
-        assertEquals(null, decoded.label)
-        assertEquals(null, decoded.colors)
-        assertEquals(null, decoded.dialogShape)
-        assertEquals(null, decoded.pickerColors)
-        assertEquals(null, decoded.yearRange)
-        assertEquals(null, decoded.displayMode)
+        then {
+            assertEquals("OK", decoded.confirmLabel)
+            assertEquals(null, decoded.label)
+            assertEquals(null, decoded.colors)
+            assertEquals(null, decoded.dialogShape)
+            assertEquals(null, decoded.pickerColors)
+            assertEquals(null, decoded.yearRange)
+            assertEquals(null, decoded.displayMode)
+        }
     }
 }

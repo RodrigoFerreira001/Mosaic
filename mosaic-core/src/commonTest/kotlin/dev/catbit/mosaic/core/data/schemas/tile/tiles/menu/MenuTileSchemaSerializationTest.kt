@@ -10,11 +10,11 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 
 class MenuTileSchemaSerializationTest {
 
@@ -42,23 +42,36 @@ class MenuTileSchemaSerializationTest {
     private fun enc(t: MenuTileSchema) = json.encodeToString(MenuTileSchema.serializer(), t)
 
     @Test
-    fun anUntouchedMenuEncodesNoneOfTheNewKeys() {
-        listOf("offsetX", "offsetY", "focusable", "dismissOnBackPress", "dismissOnClickOutside", "shape", "containerColor", "tonalElevation", "shadowElevation", "border", "colors", "contentPadding", "enabled")
-            .forEach { assertFalse(enc(menu(false)).contains("\"$it\""), it) }
+    fun anUntouchedMenuEncodesNoneOfTheNewKeys() = testCase {
+        forEachCase(listOf("offsetX", "offsetY", "focusable", "dismissOnBackPress", "dismissOnClickOutside", "shape", "containerColor", "tonalElevation", "shadowElevation", "border", "colors", "contentPadding", "enabled")
+            ) { case ->
+            val result = whenever { enc(menu(false)).contains("\"$case\"") }
+
+            then { assertFalse(result, case) }
+        }
     }
 
     @Test
-    fun aMenuWithEveryNewFieldRoundTrips() {
-        assertEquals(menu(true), json.decodeFromString(MenuTileSchema.serializer(), enc(menu(true))))
+    fun aMenuWithEveryNewFieldRoundTrips() = testCase {
+        val result = whenever { json.decodeFromString(MenuTileSchema.serializer(), enc(menu(true))) }
+
+        then { assertEquals(menu(true), result) }
     }
 
     @Test
-    fun aMenuWrittenBeforeTheFieldsStillDecodes() {
-        val before = """{"id":"m","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","tiles":[],"expanded":false,"items":[{"id":"a","label":"A"}]}"""
+    fun aMenuWithoutTheOptionalFieldsDecodes() = testCase {
+        val before = given {
+            """{"id":"m","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","tiles":[],"expanded":false,"items":[{"id":"a","label":"A"}]}"""
+        }
 
-        val m = json.decodeFromString(MenuTileSchema.serializer(), before)
+        val m = whenever { json.decodeFromString(MenuTileSchema.serializer(), before) }
 
-        listOf(m.offsetX, m.offsetY, m.focusable, m.dismissOnBackPress, m.dismissOnClickOutside, m.shape, m.containerColor,
-            m.tonalElevation, m.shadowElevation, m.border, m.colors, m.contentPadding, m.items.single().enabled).forEach { assertNull(it) }
+        then {
+            val optional = listOf(
+                m.offsetX, m.offsetY, m.focusable, m.dismissOnBackPress, m.dismissOnClickOutside, m.shape, m.containerColor,
+                m.tonalElevation, m.shadowElevation, m.border, m.colors, m.contentPadding, m.items.single().enabled
+            )
+            assertEquals(List(13) { null }, optional)
+        }
     }
 }

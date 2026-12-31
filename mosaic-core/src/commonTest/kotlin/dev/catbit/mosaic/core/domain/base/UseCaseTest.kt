@@ -1,15 +1,15 @@
 package dev.catbit.mosaic.core.domain.base
 
+import dev.catbit.mosaic.test.coroutineTestCase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.test.runTest
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertSame
-import kotlin.test.assertTrue
 
 class UseCaseTest {
 
@@ -26,24 +26,25 @@ class UseCaseTest {
     }
 
     @Test
-    fun invokeReturnsWhatExecuteProduced() = runTest {
-        assertEquals(Result.success(8), Doubler()(4))
+    fun invokeReturnsWhatExecuteProduced() = coroutineTestCase {
+        val result = whenever { Doubler()(4) }
+
+        then { assertEquals(Result.success(8), result) }
     }
 
     @Test
-    fun invokeRunsExecuteOnTheIoDispatcher() = runTest {
-        val useCase = Doubler()
+    fun invokeRunsExecuteOnTheIoDispatcher() = coroutineTestCase {
+        val useCase = given { Doubler() }
 
-        useCase(1)
+        whenever { useCase(1) }
 
-        assertSame<CoroutineContext?>(Dispatchers.IO, useCase.dispatcher)
+        then { assertSame<CoroutineContext?>(Dispatchers.IO, useCase.dispatcher) }
     }
 
     @Test
-    fun aUnitUseCaseIsCalledWithoutArgumentsAndKeepsItsFailure() = runTest {
-        val result = Fails()()
+    fun aUnitUseCaseIsCalledWithoutArgumentsAndKeepsItsFailure() = coroutineTestCase {
+        val result = whenever { Fails()() }
 
-        assertTrue(result.isFailure)
-        assertEquals("down", result.exceptionOrNull()?.message)
+        then { assertEquals("down", assertIs<IllegalStateException>(result.exceptionOrNull()).message) }
     }
 }

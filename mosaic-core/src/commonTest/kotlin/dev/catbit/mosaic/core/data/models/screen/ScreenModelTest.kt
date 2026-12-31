@@ -7,6 +7,7 @@ import dev.catbit.mosaic.core.data.schemas.event.EventSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.divider.HorizontalDividerTileSchema
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,31 +20,40 @@ class ScreenModelTest {
     )
 
     @Test
-    fun aResponseBecomesAModelWithItsTilesDrawerAndEvents() {
-        val event = TriggerEventEventSchema(id = "e", trigger = OnDisplayEventTrigger, events = null, eventId = "target")
-        val response = ScreenResponse(
-            id = "home",
-            tiles = persistentListOf(divider("body")),
-            navigationDrawerTiles = persistentListOf(divider("drawer")),
-            events = persistentListOf(event),
-            ttl = "2026-12-21T10:00:00"
-        )
+    fun aResponseBecomesAModelWithItsTilesDrawerAndEvents() = testCase {
+        val event = given { TriggerEventEventSchema(id = "e", trigger = OnDisplayEventTrigger, events = null, eventId = "target") }
 
-        val model = ScreenModel.fromScreenResponse(response)
+        val response = given {
+            ScreenResponse(
+                id = "home",
+                tiles = persistentListOf(divider("body")),
+                navigationDrawerTiles = persistentListOf(divider("drawer")),
+                events = persistentListOf(event),
+                ttl = "2026-12-21T10:00:00"
+            )
+        }
 
-        assertEquals(listOf<TileSchema>(divider("body")), model.tiles)
-        assertEquals<List<TileSchema>?>(listOf(divider("drawer")), model.navigationDrawerTiles)
-        assertEquals<List<EventSchema>?>(listOf(event), model.events)
+        val model = whenever { ScreenModel.fromScreenResponse(response) }
+
+        then {
+            assertEquals(listOf<TileSchema>(divider("body")), model.tiles)
+            assertEquals<List<TileSchema>?>(listOf(divider("drawer")), model.navigationDrawerTiles)
+            assertEquals<List<EventSchema>?>(listOf(event), model.events)
+        }
     }
 
     @Test
-    fun aResponseWithoutDrawerOrEventsKeepsThemNull() {
-        val model = ScreenModel.fromScreenResponse(
-            ScreenResponse(id = "home", tiles = persistentListOf(), navigationDrawerTiles = null, events = null)
-        )
+    fun aResponseWithoutDrawerOrEventsKeepsThemNull() = testCase {
+        val model = whenever {
+            ScreenModel.fromScreenResponse(
+                ScreenResponse(id = "home", tiles = persistentListOf(), navigationDrawerTiles = null, events = null)
+            )
+        }
 
-        assertEquals(emptyList(), model.tiles)
-        assertNull(model.navigationDrawerTiles)
-        assertNull(model.events)
+        then {
+            assertEquals(emptyList(), model.tiles)
+            assertNull(model.navigationDrawerTiles)
+            assertNull(model.events)
+        }
     }
 }

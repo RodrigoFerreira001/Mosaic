@@ -18,9 +18,9 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.IconTileSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 
 class ChipTileSchemasSerializationTest {
@@ -86,56 +86,80 @@ class ChipTileSchemasSerializationTest {
     )
 
     @Test
-    fun untouchedChipsEncodeNoneOfTheNewKeys() {
-        val encoded = listOf(
-            json.encodeToString(AssistChipTileSchema.serializer(), assist(plain = true)),
-            json.encodeToString(SuggestionChipTileSchema.serializer(), suggestion(plain = true)),
-            json.encodeToString(FilterChipTileSchema.serializer(), filter(plain = true)),
-            json.encodeToString(InputChipTileSchema.serializer(), input(plain = true))
-        )
-
-        encoded.forEach { raw -> newKeys.forEach { key -> assertFalse(raw.contains("\"$key\""), "$key in $raw") } }
-    }
-
-    @Test
-    fun everyChipWithEveryNewFieldRoundTrips() {
-        val assist = assist(plain = false)
-        val suggestion = suggestion(plain = false)
-        val filter = filter(plain = false)
-        val input = input(plain = false)
-
-        assertEquals(assist, json.decodeFromString(AssistChipTileSchema.serializer(), json.encodeToString(AssistChipTileSchema.serializer(), assist)))
-        assertEquals(suggestion, json.decodeFromString(SuggestionChipTileSchema.serializer(), json.encodeToString(SuggestionChipTileSchema.serializer(), suggestion)))
-        assertEquals(filter, json.decodeFromString(FilterChipTileSchema.serializer(), json.encodeToString(FilterChipTileSchema.serializer(), filter)))
-        assertEquals(input, json.decodeFromString(InputChipTileSchema.serializer(), json.encodeToString(InputChipTileSchema.serializer(), input)))
-    }
-
-    @Test
-    fun theInputChipAvatarKeepsItsTileType() {
-        val encoded = json.encodeToString(InputChipTileSchema.serializer(), input(plain = false))
-        val decoded = json.decodeFromString(InputChipTileSchema.serializer(), encoded)
-
-        assertNotNull(decoded.avatar)
-        assertEquals("avatar", decoded.avatar?.id)
-        assertEquals(true, decoded.avatar is IconTileSchema)
-    }
-
-    @Test
-    fun payloadsWrittenBeforeTheNewFieldsStillDecode() {
-        val common = """"id":"x","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","text":"T","enabled":true"""
-        val payloads = mapOf(
-            "AssistChip" to """{"type":"AssistChip",$common,"variant":"ELEVATED"}""",
-            "SuggestionChip" to """{"type":"SuggestionChip",$common}""",
-            "FilterChip" to """{"type":"FilterChip",$common,"selected":true}""",
-            "InputChip" to """{"type":"InputChip",$common,"selected":false}"""
-        )
-
-        payloads.forEach { (name, raw) ->
-            val decoded = decodePolymorphic(raw)
-
-            assertEquals(name, decoded::class.simpleName?.removeSuffix("TileSchema"))
+    fun untouchedChipsEncodeNoneOfTheNewKeys() = testCase {
+        val encoded = given {
+            listOf(
+                json.encodeToString(AssistChipTileSchema.serializer(), assist(plain = true)) to newKeys,
+                json.encodeToString(SuggestionChipTileSchema.serializer(), suggestion(plain = true)) to newKeys,
+                json.encodeToString(FilterChipTileSchema.serializer(), filter(plain = true)) to newKeys,
+                json.encodeToString(InputChipTileSchema.serializer(), input(plain = true)) to newKeys
+            )
         }
-        assertEquals(null, (decodePolymorphic(payloads.getValue("InputChip")) as InputChipTileSchema).avatar)
-        assertEquals(AssistChipTileSchema.Variant.ELEVATED, (decodePolymorphic(payloads.getValue("AssistChip")) as AssistChipTileSchema).variant)
+
+        forEachCase(encoded) { (json, keys) ->
+            val present = whenever { keys.filter { "\"$it\"" in json } }
+
+            then { assertEquals(emptyList(), present, json) }
+        }
+    }
+
+    @Test
+    fun everyChipWithEveryNewFieldRoundTrips() = testCase {
+        val assist = given { assist(plain = false) }
+        val suggestion = given { suggestion(plain = false) }
+        val filter = given { filter(plain = false) }
+
+        val input = given { input(plain = false) }
+
+        val results = whenever {
+            listOf(
+                json.decodeFromString(AssistChipTileSchema.serializer(), json.encodeToString(AssistChipTileSchema.serializer(), assist)),
+                json.decodeFromString(SuggestionChipTileSchema.serializer(), json.encodeToString(SuggestionChipTileSchema.serializer(), suggestion)),
+                json.decodeFromString(FilterChipTileSchema.serializer(), json.encodeToString(FilterChipTileSchema.serializer(), filter)),
+                json.decodeFromString(InputChipTileSchema.serializer(), json.encodeToString(InputChipTileSchema.serializer(), input))
+            )
+        }
+
+        then { assertEquals(listOf(assist, suggestion, filter, input), results) }
+    }
+
+    @Test
+    fun theInputChipAvatarKeepsItsTileType() = testCase {
+        val encoded = given { json.encodeToString(InputChipTileSchema.serializer(), input(plain = false)) }
+
+        val decoded = whenever { json.decodeFromString(InputChipTileSchema.serializer(), encoded) }
+
+        then {
+            assertNotNull(decoded.avatar)
+            assertEquals("avatar", decoded.avatar?.id)
+            assertEquals(true, decoded.avatar is IconTileSchema)
+        }
+    }
+
+    @Test
+    fun payloadsWithoutTheOptionalFieldsDecode() = testCase {
+        val common = given {
+            """"id":"x","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","text":"T","enabled":true"""
+        }
+
+        val payloads = given {
+            mapOf(
+                "AssistChip" to """{"type":"AssistChip",$common,"variant":"ELEVATED"}""",
+                "SuggestionChip" to """{"type":"SuggestionChip",$common}""",
+                "FilterChip" to """{"type":"FilterChip",$common,"selected":true}""",
+                "InputChip" to """{"type":"InputChip",$common,"selected":false}"""
+            )
+        }
+
+        forEachCase(payloads) { (name, raw) ->
+            val decoded = whenever { decodePolymorphic(raw) }
+
+            then { assertEquals(name, decoded::class.simpleName?.removeSuffix("TileSchema"), "$name") }
+        }
+
+        then {
+            assertEquals(null, (decodePolymorphic(payloads.getValue("InputChip")) as InputChipTileSchema).avatar)
+            assertEquals(AssistChipTileSchema.Variant.ELEVATED, (decodePolymorphic(payloads.getValue("AssistChip")) as AssistChipTileSchema).variant)
+        }
     }
 }

@@ -4,6 +4,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.server.builder.placement.alignHorizontallyToEnd
 import dev.catbit.mosaic.server.builder.placement.alignToTopEnd
 import dev.catbit.mosaic.server.builder.placement.alignVerticallyToBottom
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -13,33 +14,46 @@ class StyleSchemaBuilderPositionTest {
     private fun style(block: StyleSchemaBuilderScope.() -> Unit) = StyleSchemaBuilderScope().apply(block).buildStyle()
 
     @Test
-    fun anUntouchedStyleHasNeitherField() {
-        val built = style { }
+    fun anUntouchedStyleHasNeitherField() = testCase {
+        val built = whenever { style { } }
 
-        assertNull(built.align)
-        assertNull(built.matchParentSize)
+        then {
+            assertNull(built.align)
+            assertNull(built.matchParentSize)
+        }
     }
 
     @Test
-    fun theAlignmentHelpersOfEveryKindReachTheStyle() {
-        assertEquals(AlignmentSchema.TwoDimensional.TopEnd, style { align(alignToTopEnd()) }.align)
-        assertEquals(AlignmentSchema.Horizontal.End, style { align(alignHorizontallyToEnd()) }.align)
-        assertEquals(AlignmentSchema.Vertical.Bottom, style { align(alignVerticallyToBottom()) }.align)
-    }
-
-    @Test
-    fun matchParentSizeDefaultsToTrueAndCanBeTurnedOff() {
-        assertEquals(true, style { matchParentSize() }.matchParentSize)
-        assertEquals(false, style { matchParentSize(false) }.matchParentSize)
-    }
-
-    @Test
-    fun theLastCallWins() {
-        val built = style {
-            align(alignToTopEnd())
-            align(alignHorizontallyToEnd())
+    fun theAlignmentHelpersOfEveryKindReachTheStyle() = testCase {
+        val results = whenever {
+            listOf(
+                style { align(alignToTopEnd()) }.align,
+                style { align(alignHorizontallyToEnd()) }.align,
+                style { align(alignVerticallyToBottom()) }.align
+            )
         }
 
-        assertEquals(AlignmentSchema.Horizontal.End, built.align)
+        then {
+            assertEquals(listOf(AlignmentSchema.TwoDimensional.TopEnd, AlignmentSchema.Horizontal.End, AlignmentSchema.Vertical.Bottom), results)
+        }
+    }
+
+    @Test
+    fun matchParentSizeDefaultsToTrueAndCanBeTurnedOff() = testCase {
+        val results = whenever { listOf(style { matchParentSize() }.matchParentSize, style { matchParentSize(false) }.matchParentSize) }
+
+        then { assertEquals(listOf(true, false), results) }
+    }
+
+    @Test
+    fun theLastCallWins() = testCase {
+        val built = whenever {
+            style {
+                align(alignToTopEnd())
+                align(alignHorizontallyToEnd())
+            }
+        }
+
+        then { assertEquals(AlignmentSchema.Horizontal.End, built.align) }
     }
 }

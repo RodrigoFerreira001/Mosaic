@@ -1,6 +1,8 @@
 package dev.catbit.mosaic.core.serialization.serializers
 
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.failureOf
+import dev.catbit.mosaic.test.testCase
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -11,7 +13,7 @@ import kotlinx.serialization.modules.EmptySerializersModule
 import kotlinx.serialization.modules.SerializersModule
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 
 @OptIn(ExperimentalSerializationApi::class)
 class AnySerializerTest {
@@ -33,32 +35,40 @@ class AnySerializerTest {
     }
 
     @Test
-    fun inJsonAPayloadIsEmbeddedAsItsStructure() {
-        val payload = mapOf("name" to "Ana", "tags" to listOf("a", "b"), "age" to 30)
+    fun inJsonAPayloadIsEmbeddedAsItsStructure() = testCase {
+        val payload = given { mapOf("name" to "Ana", "tags" to listOf("a", "b"), "age" to 30) }
 
-        val encoded = json.encodeToString(AnySerializer, payload)
+        val encoded = whenever { json.encodeToString(AnySerializer, payload) }
 
-        assertEquals("""{"name":"Ana","tags":["a","b"],"age":30}""", encoded)
-        assertEquals(payload, json.decodeFromString(AnySerializer, encoded))
+        then {
+            assertEquals("""{"name":"Ana","tags":["a","b"],"age":30}""", encoded)
+            assertEquals(payload, json.decodeFromString(AnySerializer, encoded))
+        }
     }
 
     @Test
-    fun inJsonANullPayloadIsRejected() {
-        assertFailsWith<SerializationException> { json.decodeFromString(AnySerializer, "null") }
+    fun inJsonANullPayloadIsRejected() = testCase {
+        val failure = whenever { failureOf { json.decodeFromString(AnySerializer, "null") } }
+
+        then { assertIs<SerializationException>(failure) }
     }
 
     @Test
-    fun inAnotherFormatThePayloadTravelsAsOneJsonString() {
-        val encoder = StringEncoder()
+    fun inAnotherFormatThePayloadTravelsAsOneJsonString() = testCase {
+        val encoder = given { StringEncoder() }
 
-        AnySerializer.serialize(encoder, mapOf("a" to 1))
+        whenever { AnySerializer.serialize(encoder, mapOf("a" to 1)) }
 
-        assertEquals("""{"a":1}""", encoder.written)
-        assertEquals(mapOf("a" to 1), AnySerializer.deserialize(StringDecoder("""{"a":1}""")))
+        then {
+            assertEquals("""{"a":1}""", encoder.written)
+            assertEquals(mapOf("a" to 1), AnySerializer.deserialize(StringDecoder("""{"a":1}""")))
+        }
     }
 
     @Test
-    fun inAnotherFormatANullPayloadIsRejected() {
-        assertFailsWith<SerializationException> { AnySerializer.deserialize(StringDecoder("null")) }
+    fun inAnotherFormatANullPayloadIsRejected() = testCase {
+        val failure = whenever { failureOf { AnySerializer.deserialize(StringDecoder("null")) } }
+
+        then { assertIs<SerializationException>(failure) }
     }
 }

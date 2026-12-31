@@ -6,6 +6,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
 import dev.catbit.mosaic.core.triggers.BuiltInTriggerRegistry
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -36,50 +37,61 @@ class LeafTileInteractionSchemaTest {
     )
 
     @Test
-    fun theFourLeafTilesDeclareOnClickAndOnLongPress() {
-        listOf("Icon", "Image", "AsyncImage", "Badge").forEach { wireName ->
-            val triggers = fired(wireName)
-            assertTrue("OnClick" in triggers, "$wireName: $triggers")
-            assertTrue("OnLongPress" in triggers, "$wireName: $triggers")
+    fun theFourLeafTilesDeclareOnClickAndOnLongPress() = testCase {
+        forEachCase(listOf("Icon", "Image", "AsyncImage", "Badge")) { wireName ->
+            val triggers = whenever { fired(wireName) }
+
+            then {
+                assertTrue("OnClick" in triggers, "$wireName: $triggers")
+                assertTrue("OnLongPress" in triggers, "$wireName: $triggers")
+            }
         }
     }
 
     @Test
-    fun theAsyncImageKeepsItsLoadTriggers() {
-        val triggers = fired("AsyncImage")
+    fun theAsyncImageKeepsItsLoadTriggers() = testCase {
+        val triggers = whenever { fired("AsyncImage") }
 
-        assertTrue(
-            triggers.containsAll(listOf("OnAsyncImageLoadStart", "OnAsyncImageLoadSuccess", "OnAsyncImageLoadFailure")),
-            triggers.toString()
-        )
+        then {
+            assertTrue(
+                triggers.containsAll(listOf("OnAsyncImageLoadStart", "OnAsyncImageLoadSuccess", "OnAsyncImageLoadFailure")),
+                triggers.toString()
+            )
+        }
     }
 
     @Test
-    fun anUntouchedIconEncodesNoContentDescription() {
-        val json = serializer.json.encodeToString(IconTileSchema.serializer(), icon())
+    fun anUntouchedIconEncodesNoContentDescription() = testCase {
+        val json = whenever { serializer.json.encodeToString(IconTileSchema.serializer(), icon()) }
 
-        assertFalse(json.contains("contentDescription"), json)
+        then { assertFalse(json.contains("contentDescription"), json) }
     }
 
     @Test
-    fun anIconWithADescriptionRoundTrips() {
-        val tile = icon("Favorite")
+    fun anIconWithADescriptionRoundTrips() = testCase {
+        val tile = given { icon("Favorite") }
 
-        val decoded = serializer.json.decodeFromString(
-            IconTileSchema.serializer(),
-            serializer.json.encodeToString(IconTileSchema.serializer(), tile)
-        )
+        val decoded = whenever {
+            serializer.json.decodeFromString(
+                IconTileSchema.serializer(),
+                serializer.json.encodeToString(IconTileSchema.serializer(), tile)
+            )
+        }
 
-        assertEquals(tile, decoded)
+        then { assertEquals(tile, decoded) }
     }
 
     @Test
-    fun aPayloadWrittenBeforeTheDescriptionStillDecodes() {
-        val before = """{"type":"Icon","id":"i","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","icon":{"name":"star","style":"OUTLINED"}}"""
+    fun aPayloadWrittenBeforeTheDescriptionStillDecodes() = testCase {
+        val before = given {
+            """{"type":"Icon","id":"i","style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE","icon":{"name":"star","style":"OUTLINED"}}"""
+        }
 
-        val decoded = serializer.decodeTileFromJsonElement(serializer.json.parseToJsonElement(before))
+        val decoded = whenever { serializer.decodeTileFromJsonElement(serializer.json.parseToJsonElement(before)) }
 
-        assertNotNull(decoded)
-        assertEquals(null, (decoded as IconTileSchema).contentDescription)
+        then {
+            assertNotNull(decoded)
+            assertEquals(null, (decoded as IconTileSchema).contentDescription)
+        }
     }
 }

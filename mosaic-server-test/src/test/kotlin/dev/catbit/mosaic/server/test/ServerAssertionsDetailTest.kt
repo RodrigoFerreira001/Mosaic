@@ -25,6 +25,7 @@ import dev.catbit.mosaic.server.builder.icon.icon
 import dev.catbit.mosaic.server.builder.tile.builders.progress.LinearProgressIndicator
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 import dev.catbit.mosaic.server.builder.event.EventSchemaBuilderScope
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
@@ -53,13 +54,19 @@ class ServerAssertionsDetailTest {
     )
 
     @Test
-    fun `a node reads its trigger type only from a trigger object that names one, and prints as its path`() {
-        assertEquals("OnClick", node(buildJsonObject { put("trigger", buildJsonObject { put("type", "OnClick") }) }).trigger)
-        assertNull(node(buildJsonObject { }).trigger)
-        assertNull(node(buildJsonObject { put("trigger", "OnClick") }).trigger)
-        assertNull(node(buildJsonObject { put("trigger", buildJsonObject { }) }).trigger)
-        assertNull(node(JsonObject(mapOf("trigger" to JsonObject(mapOf("type" to JsonNull))))).trigger)
-        assertEquals("screen 'home' > Navigate 'go'", node(buildJsonObject { }).toString())
+    fun `a node reads its trigger type only from a trigger object that names one, and prints as its path`() = testCase {
+        val results = whenever {
+            listOf(
+                node(buildJsonObject { put("trigger", buildJsonObject { put("type", "OnClick") }) }).trigger,
+                node(buildJsonObject { }).trigger,
+                node(buildJsonObject { put("trigger", "OnClick") }).trigger,
+                node(buildJsonObject { put("trigger", buildJsonObject { }) }).trigger,
+                node(JsonObject(mapOf("trigger" to JsonObject(mapOf("type" to JsonNull))))).trigger,
+                node(buildJsonObject { }).toString()
+            )
+        }
+
+        then { assertEquals(listOf("OnClick", null, null, null, null, "screen 'home' > Navigate 'go'"), results) }
     }
 
     private val screen = Screen(id = "home") {
@@ -71,31 +78,36 @@ class ServerAssertionsDetailTest {
     }
 
     @Test
-    fun `asking for an event of the wrong type or a missing one names what the screen has`() {
-        val tree = screen.tree()
+    fun `asking for an event of the wrong type or a missing one names what the screen has`() = testCase {
+        val tree = whenever { screen.tree() }
 
-        assertEquals(
-            "Event 'go' on screen 'home' is a NavigateEventSchema, not a SendNetworkRequestEventSchema",
-            message { tree.event<SendNetworkRequestEventSchema>("go") }
-        )
-        assertEquals("No event 'nothing' on screen 'home'. Event ids on the screen: [go]", message { tree.event<EventSchema>("nothing") })
+        then {
+            assertEquals(
+                "Event 'go' on screen 'home' is a NavigateEventSchema, not a SendNetworkRequestEventSchema",
+                message { tree.event<SendNetworkRequestEventSchema>("go") }
+            )
+            assertEquals("No event 'nothing' on screen 'home'. Event ids on the screen: [go]", message { tree.event<EventSchema>("nothing") })
+        }
     }
 
     @Test
-    fun `an event under a tile that fires nothing says so`() {
-        val silent = Screen(id = "silent") {
-            LinearProgressIndicator(
-                id = "progress",
-                events = { Navigate(id = "never", trigger = EventTriggers.onClick(), destination = "done", navigatorId = "root") }
-            )
+    fun `an event under a tile that fires nothing says so`() = testCase {
+        val silent = given {
+            Screen(id = "silent") {
+                LinearProgressIndicator(
+                    id = "progress",
+                    events = { Navigate(id = "never", trigger = EventTriggers.onClick(), destination = "done", navigatorId = "root") }
+                )
+            }
         }
 
-        assertEquals(
-            "Screen 'silent' has events that never run:\n" +
-                "  Navigate 'never' waits for OnClick, which LinearProgressIndicator 'progress' never fires (it fires [nothing])\n" +
-                "    at screen 'silent' > LinearProgressIndicator 'progress' > Navigate 'never'",
-            message { silent.assertValidEventChains() }
-        )
+        val result = whenever { message { silent.assertValidEventChains() } }
+
+        then {
+            assertEquals("Screen 'silent' has events that never run:\n" +
+                    "  Navigate 'never' waits for OnClick, which LinearProgressIndicator 'progress' never fires (it fires [nothing])\n" +
+                    "    at screen 'silent' > LinearProgressIndicator 'progress' > Navigate 'never'", result)
+        }
     }
 
     private fun stateData(tiles: TileSchemaBuilderScope.() -> Unit, events: EventSchemaBuilderScope.() -> Unit) = ScreenData(
@@ -133,76 +145,90 @@ class ServerAssertionsDetailTest {
     }
 
     @Test
-    fun `everything a screen state carries is payload, nested or not, and its events are not chained to the event`() {
-        val tree = withState.tree()
+    fun `everything a screen state carries is payload, nested or not, and its events are not chained to the event`() = testCase {
+        val tree = whenever { withState.tree() }
 
-        assertEquals(
-            mapOf("list" to listOf(false, true), "row" to listOf(false, true), "inner" to listOf(true), "state_event" to listOf(false)),
-            tree.nodes.filter { it.id in setOf("list", "row", "inner", "state_event") }.groupBy({ it.id }, { it.inPayload })
-        )
-        assertEquals("state.data.events[0]", tree.node("state_event").field)
-        withState.assertNoDuplicateIds()
-        withState.assertValidEventChains()
-    }
-
-    @Test
-    fun `a tile with a screenId field is a node of the screen, not an entry of its own`() {
-        val drawer = Screen(id = "drawer") {
-            NavigationDrawerItem(id = "inbox", label = "Inbox", selected = true, screenId = "mail", badge = { SimpleText(id = "badge_text", text = "3") })
+        then {
+            assertEquals(
+                mapOf("list" to listOf(false, true), "row" to listOf(false, true), "inner" to listOf(true), "state_event" to listOf(false)),
+                tree.nodes.filter { it.id in setOf("list", "row", "inner", "state_event") }.groupBy({ it.id }, { it.inPayload })
+            )
+            assertEquals("state.data.events[0]", tree.node("state_event").field)
+            withState.assertNoDuplicateIds()
+            withState.assertValidEventChains()
         }
-
-        val tree = drawer.tree()
-
-        assertEquals("screen 'drawer'", tree.node("inbox").scope)
-        assertEquals("screen 'drawer' > NavigationDrawerItem 'inbox' > SimpleText 'badge_text'", tree.node("badge_text").path)
-        assertEquals("screen 'drawer'", tree.node("badge_text").scope)
-        assertEquals("inbox", tree.node("badge_text").parent?.id)
     }
 
     @Test
-    fun `bar items with or without a screen are not nodes, and the bar stays in the screen's scope`() {
-        val bar = Screen(id = "bar") {
-            NavigationBar(id = "nav", selectedItemId = "home") {
-                item(id = "home", icon = icon("home"), screenId = "home_tab")
-                item(id = "more", icon = icon("more"))
+    fun `a tile with a screenId field is a node of the screen, not an entry of its own`() = testCase {
+        val drawer = given {
+            Screen(id = "drawer") {
+                NavigationDrawerItem(id = "inbox", label = "Inbox", selected = true, screenId = "mail", badge = { SimpleText(id = "badge_text", text = "3") })
             }
         }
 
-        val tree = bar.tree()
+        val tree = whenever { drawer.tree() }
 
-        assertEquals("screen 'bar'", tree.node("nav").scope)
-        assertEquals(listOf("nav"), tree.nodes.map { it.id })
-        bar.assertValid()
+        then {
+            assertEquals("screen 'drawer'", tree.node("inbox").scope)
+            assertEquals("screen 'drawer' > NavigationDrawerItem 'inbox' > SimpleText 'badge_text'", tree.node("badge_text").path)
+            assertEquals("screen 'drawer'", tree.node("badge_text").scope)
+            assertEquals("inbox", tree.node("badge_text").parent?.id)
+        }
     }
 
     @Test
-    fun `free data shaped like a schema, without an id or with a screenId that is not text, is neither a node nor an entry`() {
-        val payload = Screen(id = "payload") {
-            Button(
-                id = "share",
-                text = "Share",
-                events = {
-                    BroadcastToSystem(
-                        id = "publish",
-                        trigger = EventTriggers.onClick(),
-                        broadcastId = "shared",
-                        data = inlineBroadcastData(
-                            listOf(
-                                mapOf("type" to "SimpleText", "text" to "Not a tile"),
-                                mapOf("type" to "Other", "screenId" to null),
-                                mapOf("type" to "Other", "screenId" to mapOf("nested" to true))
-                            )
-                        )
-                    )
+    fun `bar items with or without a screen are not nodes, and the bar stays in the screen's scope`() = testCase {
+        val bar = given {
+            Screen(id = "bar") {
+                NavigationBar(id = "nav", selectedItemId = "home") {
+                    item(id = "home", icon = icon("home"), screenId = "home_tab")
+                    item(id = "more", icon = icon("more"))
                 }
-            )
+            }
         }
 
-        val tree = payload.tree()
+        val tree = whenever { bar.tree() }
 
-        assertEquals(listOf("share", "publish"), tree.nodes.map { it.id })
-        assertEquals(listOf("screen 'payload'"), tree.nodes.map { it.scope }.distinct())
-        payload.assertValid()
+        then {
+            assertEquals("screen 'bar'", tree.node("nav").scope)
+            assertEquals(listOf("nav"), tree.nodes.map { it.id })
+            bar.assertValid()
+        }
+    }
+
+    @Test
+    fun `free data shaped like a schema, without an id or with a screenId that is not text, is neither a node nor an entry`() = testCase {
+        val payload = given {
+            Screen(id = "payload") {
+                Button(
+                    id = "share",
+                    text = "Share",
+                    events = {
+                        BroadcastToSystem(
+                            id = "publish",
+                            trigger = EventTriggers.onClick(),
+                            broadcastId = "shared",
+                            data = inlineBroadcastData(
+                                listOf(
+                                    mapOf("type" to "SimpleText", "text" to "Not a tile"),
+                                    mapOf("type" to "Other", "screenId" to null),
+                                    mapOf("type" to "Other", "screenId" to mapOf("nested" to true))
+                                )
+                            )
+                        )
+                    }
+                )
+            }
+        }
+
+        val tree = whenever { payload.tree() }
+
+        then {
+            assertEquals(listOf("share", "publish"), tree.nodes.map { it.id })
+            assertEquals(listOf("screen 'payload'"), tree.nodes.map { it.scope }.distinct())
+            payload.assertValid()
+        }
     }
 
     @Serializable
@@ -218,23 +244,31 @@ class ServerAssertionsDetailTest {
     }
 
     @Test
-    fun `an event under a tile the registry does not know is not chained to anything`() {
-        val serializer = MosaicSerializer(tileSerializers = mapOf(FragileTileSchema::class to FragileTileSchema.serializer()))
-        val navigate = EventSchemaBuilderScope().apply {
-            Navigate(id = "orphan", trigger = EventTriggers.onSuccess(), destination = "a", navigatorId = "root")
-        }.build()
-        val custom = ScreenResponse(
-            id = "custom",
-            tiles = persistentListOf(FragileTileSchema(id = "f", events = persistentListOf(*navigate.toTypedArray()))),
-            navigationDrawerTiles = null,
-            events = null
-        )
+    fun `an event under a tile the registry does not know is not chained to anything`() = testCase {
+        val serializer = given { MosaicSerializer(tileSerializers = mapOf(FragileTileSchema::class to FragileTileSchema.serializer())) }
 
-        val orphan = custom.tree(serializer).node("orphan")
+        val navigate = given {
+            EventSchemaBuilderScope().apply {
+                Navigate(id = "orphan", trigger = EventTriggers.onSuccess(), destination = "a", navigatorId = "root")
+            }.build()
+        }
 
-        assertNull(orphan.parent)
-        assertEquals("tiles[0].events[0]", orphan.field)
-        custom.assertValidEventChains(serializer)
+        val custom = given {
+            ScreenResponse(
+                id = "custom",
+                tiles = persistentListOf(FragileTileSchema(id = "f", events = persistentListOf(*navigate.toTypedArray()))),
+                navigationDrawerTiles = null,
+                events = null
+            )
+        }
+
+        val orphan = whenever { custom.tree(serializer).node("orphan") }
+
+        then {
+            assertNull(orphan.parent)
+            assertEquals("tiles[0].events[0]", orphan.field)
+            custom.assertValidEventChains(serializer)
+        }
     }
 
     private object WriteOnlySerializer : KSerializer<FragileTileSchema> {
@@ -247,22 +281,23 @@ class ServerAssertionsDetailTest {
         ScreenResponse(id = "fragile", tiles = persistentListOf(FragileTileSchema(id = "f")), navigationDrawerTiles = null, events = null)
 
     @Test
-    fun `a schema that encodes but cannot be decoded fails naming the decoding error`() {
-        val serializer = MosaicSerializer(tileSerializers = mapOf(FragileTileSchema::class to WriteOnlySerializer))
+    fun `a schema that encodes but cannot be decoded fails naming the decoding error`() = testCase {
+        val serializer = given { MosaicSerializer(tileSerializers = mapOf(FragileTileSchema::class to WriteOnlySerializer)) }
 
-        assertEquals(
-            "The screen 'fragile' was encoded but cannot be decoded: read is not supported",
-            message { fragileScreen().assertRoundTrip(serializer) }
-        )
+        val result = whenever { message { fragileScreen().assertRoundTrip(serializer) } }
+
+        then { assertEquals("The screen 'fragile' was encoded but cannot be decoded: read is not supported", result) }
     }
 
     @Test
-    fun `a schema that decodes to something not equal to what was sent fails showing both and the JSON`() {
-        val serializer = MosaicSerializer(tileSerializers = mapOf(FragileTileSchema::class to FragileTileSchema.serializer()))
+    fun `a schema that decodes to something not equal to what was sent fails showing both and the JSON`() = testCase {
+        val serializer = given { MosaicSerializer(tileSerializers = mapOf(FragileTileSchema::class to FragileTileSchema.serializer())) }
 
-        val text = message { fragileScreen().assertRoundTrip(serializer) }
+        val text = whenever { message { fragileScreen().assertRoundTrip(serializer) } }
 
-        assertTrue(text.startsWith("The screen 'fragile' changed on the way through JSON.\nSent:    "), text)
-        assertTrue("Fragile(f)" in text && "\nJSON: {" in text, text)
+        then {
+            assertTrue(text.startsWith("The screen 'fragile' changed on the way through JSON.\nSent:    "), text)
+            assertTrue("Fragile(f)" in text && "\nJSON: {" in text, text)
+        }
     }
 }

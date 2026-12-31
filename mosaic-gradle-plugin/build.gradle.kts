@@ -63,8 +63,14 @@ kotlin {
     jvmToolchain(17)
 }
 
+// This is an included build, which cannot depend on a module of the main one
+sourceSets.test {
+    kotlin.srcDir("../test-support/src/commonMain/kotlin")
+}
+
 dependencies {
     testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(gradleTestKit())
 }
 

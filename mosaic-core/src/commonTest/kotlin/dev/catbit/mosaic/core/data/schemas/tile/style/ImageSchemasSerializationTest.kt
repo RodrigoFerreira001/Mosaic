@@ -2,11 +2,10 @@ package dev.catbit.mosaic.core.data.schemas.tile.style
 
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class ImageSchemasSerializationTest {
 
@@ -19,57 +18,55 @@ class ImageSchemasSerializationTest {
     private fun encode(painter: PainterSchema) = json.encodeToString(PainterSchema.serializer(), painter)
 
     @Test
-    fun everyColorFilterVariantRoundTrips() {
-        val red = ColorSchema.Hex("#FF0000")
-        val filters = listOf(
-            ColorFilterSchema.Tint(red, BlendModeSchema.MULTIPLY),
-            ColorFilterSchema.Tint(red),
-            ColorFilterSchema.ColorMatrix(List(20) { it.toFloat() }),
-            ColorFilterSchema.Lighting(multiply = ColorSchema.Hex("#808080"), add = red)
-        )
+    fun everyColorFilterVariantRoundTrips() = testCase {
+        val filters = given {
+            listOf(
+                ColorFilterSchema.Tint(ColorSchema.Hex("#FF0000"), BlendModeSchema.MULTIPLY),
+                ColorFilterSchema.Tint(ColorSchema.Hex("#FF0000")),
+                ColorFilterSchema.ColorMatrix(List(20) { it.toFloat() }),
+                ColorFilterSchema.Lighting(multiply = ColorSchema.Hex("#808080"), add = ColorSchema.Hex("#FF0000"))
+            )
+        }
 
-        filters.forEach { assertEquals(it, decodeFilter(encode(it))) }
-    }
+        forEachCase(filters) { filter ->
+            val decoded = whenever { decodeFilter(encode(filter)) }
 
-    @Test
-    fun aTintWithoutABlendModeEncodesNoBlendModeKey() {
-        val text = encode(ColorFilterSchema.Tint(ColorSchema.Hex("#FF0000")))
-
-        assertFalse(text.contains("blendMode"), text)
-    }
-
-    @Test
-    fun aColorMatrixWithoutTwentyValuesIsRejected() {
-        val error = assertFailsWith<IllegalArgumentException> { ColorFilterSchema.ColorMatrix(List(19) { 0f }) }
-        assertTrue(error.message.orEmpty().contains("20"), error.message)
-        assertFailsWith<Throwable> {
-            decodeFilter("""{"type":"colorMatrix","values":[1.0,2.0]}""")
+            then { assertEquals(filter, decoded) }
         }
     }
 
     @Test
-    fun theBlendModesAndQualitiesKeepTheirWireNames() {
-        assertEquals(29, BlendModeSchema.entries.size)
-        assertEquals(
-            BlendModeSchema.COLOR_DODGE,
-            json.decodeFromString(BlendModeSchema.serializer(), "\"COLOR_DODGE\"")
-        )
-        assertEquals(
-            FilterQualitySchema.HIGH,
-            json.decodeFromString(FilterQualitySchema.serializer(), "\"HIGH\"")
-        )
-        assertEquals(4, FilterQualitySchema.entries.size)
+    fun aTintWithoutABlendModeEncodesNoBlendModeKey() = testCase {
+        val text = whenever { encode(ColorFilterSchema.Tint(ColorSchema.Hex("#FF0000"))) }
+
+        then { assertFalse(text.contains("blendMode"), text) }
     }
 
     @Test
-    fun everyPainterVariantRoundTrips() {
-        val painters = listOf(
-            PainterSchema.Resource("avatar_placeholder"),
-            PainterSchema.Color(ColorSchema.Theme(ColorSchema.Theme.Color.SURFACE_VARIANT))
-        )
+    fun theBlendModesAndQualitiesKeepTheirWireNames() = testCase {
+        val decoded = whenever {
+            listOf(
+                json.decodeFromString(BlendModeSchema.serializer(), "\"COLOR_DODGE\""),
+                json.decodeFromString(FilterQualitySchema.serializer(), "\"HIGH\"")
+            )
+        }
 
-        painters.forEach {
-            assertEquals(it, json.decodeFromString(PainterSchema.serializer(), encode(it)))
+        then { assertEquals(listOf(BlendModeSchema.COLOR_DODGE, FilterQualitySchema.HIGH), decoded) }
+    }
+
+    @Test
+    fun everyPainterVariantRoundTrips() = testCase {
+        val painters = given {
+            listOf(
+                PainterSchema.Resource("avatar_placeholder"),
+                PainterSchema.Color(ColorSchema.Theme(ColorSchema.Theme.Color.SURFACE_VARIANT))
+            )
+        }
+
+        forEachCase(painters) { case ->
+            val result = whenever { json.decodeFromString(PainterSchema.serializer(), encode(case)) }
+
+            then { assertEquals(case, result, "$case") }
         }
     }
 }

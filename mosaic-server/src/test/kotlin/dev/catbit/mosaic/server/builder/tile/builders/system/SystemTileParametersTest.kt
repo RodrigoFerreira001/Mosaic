@@ -9,6 +9,7 @@ import dev.catbit.mosaic.server.builder.style.StyleSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 import dev.catbit.mosaic.server.builder.tile.gone
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.collections.immutable.persistentListOf
@@ -26,43 +27,49 @@ class SystemTileParametersTest {
     private fun single(block: TileSchemaBuilderScope.() -> Unit) = TileSchemaBuilderScope().apply(block).build().single()
 
     @Test
-    fun systemBroadcastListenerPutsEveryParameterInItsField() {
-        val tiles: TileSchemaBuilderScope.() -> Unit = { SimpleText(id = "tiles", text = "tiles") }
-        assertEquals(
-            SystemBroadcastListenerTileSchema(
-                id = "t",
-                events = EventSchemaBuilderScope().apply(events).build(),
-                style = StyleSchemaBuilderScope().apply(style).buildStyle(),
-                searchableTerms = terms,
-                visibility = TileSchema.Visibility.GONE,
-                tiles = TileSchemaBuilderScope().apply(tiles).build()
-            ),
+    fun systemBroadcastListenerPutsEveryParameterInItsField() = testCase {
+        val tiles: TileSchemaBuilderScope.() -> Unit = given { { SimpleText(id = "tiles", text = "tiles") } }
+
+        val result = whenever {
             single {
-                SystemBroadcastListener(
+                    SystemBroadcastListener(
+                        id = "t",
+                        events = events,
+                        style = style,
+                        searchableTerms = terms,
+                        visibility = gone(),
+                        tiles = tiles
+                    )
+                }
+        }
+
+        then {
+            assertEquals(SystemBroadcastListenerTileSchema(
                     id = "t",
-                    events = events,
-                    style = style,
+                    events = EventSchemaBuilderScope().apply(events).build(),
+                    style = StyleSchemaBuilderScope().apply(style).buildStyle(),
                     searchableTerms = terms,
-                    visibility = gone(),
-                    tiles = tiles
-                )
-            }
-        )
+                    visibility = TileSchema.Visibility.GONE,
+                    tiles = TileSchemaBuilderScope().apply(tiles).build()
+                ), result)
+        }
     }
 
     @Test
-    fun systemBroadcastListenerWithOnlyTheRequiredParametersTakesItsDefaults() {
-        val tiles: TileSchemaBuilderScope.() -> Unit = { SimpleText(id = "tiles", text = "tiles") }
-        assertEquals(
-            SystemBroadcastListenerTileSchema(
-                id = "t",
-                events = persistentListOf(),
-                style = StyleSchemaBuilderScope().buildStyle(),
-                searchableTerms = null,
-                visibility = TileSchema.Visibility.VISIBLE,
-                tiles = TileSchemaBuilderScope().apply(tiles).build()
-            ),
-            single { SystemBroadcastListener(id = "t", tiles = tiles) }
-        )
+    fun systemBroadcastListenerWithOnlyTheRequiredParametersTakesItsDefaults() = testCase {
+        val tiles: TileSchemaBuilderScope.() -> Unit = given { { SimpleText(id = "tiles", text = "tiles") } }
+
+        val result = whenever { single { SystemBroadcastListener(id = "t", tiles = tiles) } }
+
+        then {
+            assertEquals(SystemBroadcastListenerTileSchema(
+                    id = "t",
+                    events = persistentListOf(),
+                    style = StyleSchemaBuilderScope().buildStyle(),
+                    searchableTerms = null,
+                    visibility = TileSchema.Visibility.VISIBLE,
+                    tiles = TileSchemaBuilderScope().apply(tiles).build()
+                ), result)
+        }
     }
 }

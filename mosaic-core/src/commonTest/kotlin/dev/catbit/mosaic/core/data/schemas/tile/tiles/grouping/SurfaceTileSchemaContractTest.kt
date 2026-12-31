@@ -26,244 +26,260 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.TileModeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.TranslateSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.WindowInsetsSchema
 import dev.catbit.mosaic.core.test.Contract
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.serialization.PolymorphicSerializer
 
 class SurfaceTileSchemaContractTest {
 
     @Test
-    fun surfaceTileSchemaTravelsWithEveryField() = Contract.assertRoundTrip(
-        PolymorphicSerializer(TileSchema::class),
-        SurfaceTileSchema(
-            id = "id",
-            tiles = persistentListOf(Contract.tile),
-            events = persistentListOf(Contract.event),
-            style = StyleSchema(
-                size = SizeSchema(
-                    width = SizeSchema.Behavior.Horizontal.Fill(
-                        max = 10
+    fun surfaceTileSchemaTravelsWithEveryField() = testCase {
+        val schema = given {
+            SurfaceTileSchema(
+                id = "id",
+                tiles = persistentListOf(Contract.tile),
+                events = persistentListOf(Contract.event),
+                style = StyleSchema(
+                    size = SizeSchema(
+                        width = SizeSchema.Behavior.Horizontal.Fill(
+                            max = 10
+                        ),
+                        height = SizeSchema.Behavior.Vertical.Fill(
+                            max = 2
+                        )
                     ),
-                    height = SizeSchema.Behavior.Vertical.Fill(
-                        max = 2
-                    )
-                ),
-                margin = MarginSchema(
-                    top = 3,
-                    end = 4,
-                    bottom = 5,
-                    start = 6
-                ),
-                padding = PaddingSchema(
-                    top = 7,
-                    end = 8,
-                    bottom = 9,
-                    start = 10
-                ),
-                background = BackgroundSchema.HorizontalGradient(
-                    colorStops = persistentListOf(ColorStopSchema(
+                    margin = MarginSchema(
+                        top = 3,
+                        end = 4,
+                        bottom = 5,
+                        start = 6
+                    ),
+                    padding = PaddingSchema(
+                        top = 7,
+                        end = 8,
+                        bottom = 9,
+                        start = 10
+                    ),
+                    background = BackgroundSchema.HorizontalGradient(
+                        colorStops = persistentListOf(ColorStopSchema(
+                            color = ColorSchema.Hex(
+                                value = "value"
+                            ),
+                            stop = 0.625f
+                        )),
+                        startX = 3,
+                        endX = 4,
+                        tileMode = TileModeSchema.DECAL,
+                        alpha = 0.125f
+                    ),
+                    border = BorderSchema(
                         color = ColorSchema.Hex(
                             value = "value"
                         ),
-                        stop = 0.625f
-                    )),
-                    startX = 3,
-                    endX = 4,
-                    tileMode = TileModeSchema.DECAL,
-                    alpha = 0.125f
-                ),
-                border = BorderSchema(
-                    color = ColorSchema.Hex(
-                        value = "value"
+                        thickness = 6,
+                        radius = RadiusSchema(
+                            topStart = 7,
+                            topEnd = 8,
+                            bottomStart = 9,
+                            bottomEnd = 10
+                        )
                     ),
-                    thickness = 6,
-                    radius = RadiusSchema(
-                        topStart = 7,
-                        topEnd = 8,
-                        bottomStart = 9,
-                        bottomEnd = 10
+                    clip = ClipSchema(
+                        shape = ShapeSchema.Circle
+                    ),
+                    windowInsets = WindowInsetsSchema.CaptionBar,
+                    align = AlignmentSchema.Horizontal.Center,
+                    matchParentSize = true,
+                    alpha = 0.875f,
+                    rotate = 0.125f,
+                    scale = ScaleSchema(
+                        x = 0.25f,
+                        y = 0.375f
+                    ),
+                    translate = TranslateSchema(
+                        x = 6,
+                        y = 7
+                    ),
+                    shadow = ShadowSchema(
+                        elevation = ElevationSchema.Dp(
+                            value = 8
+                        ),
+                        shape = ShapeSchema.Circle,
+                        clip = true,
+                        ambientColor = ColorSchema.Hex(
+                            value = "value"
+                        ),
+                        spotColor = ColorSchema.Hex(
+                            value = "value"
+                        )
+                    ),
+                    aspectRatio = AspectRatioSchema(
+                        ratio = 0.875f,
+                        matchHeightConstraintsFirst = true
+                    ),
+                    zIndex = 0.125f,
+                    blur = BlurSchema(
+                        radius = BlurRadiusSchema.HorizontalGradient(
+                            stops = persistentListOf(BlurStopSchema(
+                                fraction = 0.25f,
+                                radius = 3
+                            ))
+                        ),
+                        edgeTreatment = BlurEdgeTreatmentSchema.Rectangle
                     )
                 ),
-                clip = ClipSchema(
-                    shape = ShapeSchema.Circle
-                ),
-                windowInsets = WindowInsetsSchema.CaptionBar,
-                align = AlignmentSchema.Horizontal.Center,
-                matchParentSize = true,
-                alpha = 0.875f,
-                rotate = 0.125f,
-                scale = ScaleSchema(
-                    x = 0.25f,
-                    y = 0.375f
-                ),
-                translate = TranslateSchema(
-                    x = 6,
-                    y = 7
-                ),
-                shadow = ShadowSchema(
-                    elevation = ElevationSchema.Dp(
-                        value = 8
-                    ),
-                    shape = ShapeSchema.Circle,
-                    clip = true,
-                    ambientColor = ColorSchema.Hex(
-                        value = "value"
-                    ),
-                    spotColor = ColorSchema.Hex(
-                        value = "value"
-                    )
-                ),
-                aspectRatio = AspectRatioSchema(
-                    ratio = 0.875f,
-                    matchHeightConstraintsFirst = true
-                ),
-                zIndex = 0.125f,
-                blur = BlurSchema(
-                    radius = BlurRadiusSchema.HorizontalGradient(
-                        stops = persistentListOf(BlurStopSchema(
-                            fraction = 0.25f,
-                            radius = 3
-                        ))
-                    ),
-                    edgeTreatment = BlurEdgeTreatmentSchema.Rectangle
-                )
-            ),
-            searchableTerms = persistentListOf("searchableTerms"),
-            visibility = TileSchema.Visibility.GONE,
-            shape = ShapeSchema.Circle,
-            color = ColorSchema.Hex(
-                value = "value"
-            ),
-            contentColor = ColorSchema.Hex(
-                value = "value"
-            ),
-            tonalElevation = ElevationSchema.Dp(
-                value = 4
-            ),
-            shadowElevation = ElevationSchema.Dp(
-                value = 5
-            ),
-            border = BorderStrokeSchema(
+                searchableTerms = persistentListOf("searchableTerms"),
+                visibility = TileSchema.Visibility.GONE,
+                shape = ShapeSchema.Circle,
                 color = ColorSchema.Hex(
                     value = "value"
                 ),
-                thickness = 6
-            ),
-            enabled = true,
-            selected = true,
-            checked = true
-        ),
-        "type", "id", "tiles", "events", "style", "searchableTerms", "visibility", "shape", "color", "contentColor", "tonalElevation", "shadowElevation", "border", "enabled", "selected", "checked"
-    )
-
-    @Test
-    fun surfaceTileSchemaFillsTheFieldsAPayloadLeavesOut() = Contract.assertDecodes(
-        PolymorphicSerializer(TileSchema::class),
-        SurfaceTileSchema(
-            id = "id",
-            tiles = persistentListOf(Contract.tile),
-            events = null,
-            style = StyleSchema(
-                size = SizeSchema(
-                    width = SizeSchema.Behavior.Horizontal.Fill(
-                        max = 7
-                    ),
-                    height = SizeSchema.Behavior.Vertical.Fill(
-                        max = 8
-                    )
+                contentColor = ColorSchema.Hex(
+                    value = "value"
                 ),
-                margin = MarginSchema(
-                    top = 9,
-                    end = 10,
-                    bottom = 2,
-                    start = 3
+                tonalElevation = ElevationSchema.Dp(
+                    value = 4
                 ),
-                padding = PaddingSchema(
-                    top = 4,
-                    end = 5,
-                    bottom = 6,
-                    start = 7
+                shadowElevation = ElevationSchema.Dp(
+                    value = 5
                 ),
-                background = BackgroundSchema.HorizontalGradient(
-                    colorStops = persistentListOf(ColorStopSchema(
-                        color = ColorSchema.Hex(
-                            value = "value"
-                        ),
-                        stop = 0.375f
-                    )),
-                    startX = 9,
-                    endX = 10,
-                    tileMode = TileModeSchema.DECAL,
-                    alpha = 0.75f
-                ),
-                border = BorderSchema(
+                border = BorderStrokeSchema(
                     color = ColorSchema.Hex(
                         value = "value"
                     ),
-                    thickness = 3,
-                    radius = RadiusSchema(
-                        topStart = 4,
-                        topEnd = 5,
-                        bottomStart = 6,
-                        bottomEnd = 7
-                    )
+                    thickness = 6
                 ),
-                clip = ClipSchema(
-                    shape = ShapeSchema.Circle
-                ),
-                windowInsets = WindowInsetsSchema.CaptionBar,
-                align = AlignmentSchema.Horizontal.Center,
-                matchParentSize = true,
-                alpha = 0.625f,
-                rotate = 0.75f,
-                scale = ScaleSchema(
-                    x = 0.875f,
-                    y = 0.125f
-                ),
-                translate = TranslateSchema(
-                    x = 3,
-                    y = 4
-                ),
-                shadow = ShadowSchema(
-                    elevation = ElevationSchema.Dp(
-                        value = 5
+                enabled = true,
+                selected = true,
+                checked = true
+            )
+        }
+
+        val wire = whenever { Contract.roundTrip(PolymorphicSerializer(TileSchema::class), schema) }
+
+        then {
+            assertEquals(setOf("type", "id", "tiles", "events", "style", "searchableTerms", "visibility", "shape", "color", "contentColor", "tonalElevation", "shadowElevation", "border", "enabled", "selected", "checked"), wire.keys)
+            assertEquals(schema, wire.decoded)
+        }
+    }
+
+    @Test
+    fun surfaceTileSchemaFillsTheFieldsAPayloadLeavesOut() = testCase {
+        val payload = given { """{"type":"Surface","id":"id","tiles":[{"type":"HorizontalDivider","id":"child","style":{"size":{"width":{"type":"fill"},"height":{"type":"fill"}}},"visibility":"VISIBLE"}],"style":{"size":{"width":{"type":"fill","max":7},"height":{"type":"fill","max":8}},"margin":{"top":9,"end":10,"bottom":2,"start":3},"padding":{"top":4,"end":5,"bottom":6,"start":7},"background":{"type":"horizontal_gradient","colorStops":[{"color":{"type":"hex","value":"value"},"stop":0.375}],"startX":9,"endX":10,"tileMode":"DECAL","alpha":0.75},"border":{"color":{"type":"hex","value":"value"},"thickness":3,"radius":{"topStart":4,"topEnd":5,"bottomStart":6,"bottomEnd":7}},"clip":{"shape":{"type":"circle"}},"windowInsets":{"type":"caption_bar"},"align":{"type":"center_horizontally"},"matchParentSize":true,"alpha":0.625,"rotate":0.75,"scale":{"x":0.875,"y":0.125},"translate":{"x":3,"y":4},"shadow":{"elevation":{"type":"dp","value":5},"shape":{"type":"circle"},"clip":true,"ambientColor":{"type":"hex","value":"value"},"spotColor":{"type":"hex","value":"value"}},"aspectRatio":{"ratio":0.625,"matchHeightConstraintsFirst":true},"zIndex":0.75,"blur":{"radius":{"type":"horizontal_gradient","stops":[{"fraction":0.875,"radius":9}]},"edgeTreatment":{"type":"rectangle"}}},"visibility":"GONE"}""" }
+
+        val decoded = whenever { Contract.decode(PolymorphicSerializer(TileSchema::class), payload) }
+
+        then {
+            assertEquals(
+                SurfaceTileSchema(
+                    id = "id",
+                    tiles = persistentListOf(Contract.tile),
+                    events = null,
+                    style = StyleSchema(
+                        size = SizeSchema(
+                            width = SizeSchema.Behavior.Horizontal.Fill(
+                                max = 7
+                            ),
+                            height = SizeSchema.Behavior.Vertical.Fill(
+                                max = 8
+                            )
+                        ),
+                        margin = MarginSchema(
+                            top = 9,
+                            end = 10,
+                            bottom = 2,
+                            start = 3
+                        ),
+                        padding = PaddingSchema(
+                            top = 4,
+                            end = 5,
+                            bottom = 6,
+                            start = 7
+                        ),
+                        background = BackgroundSchema.HorizontalGradient(
+                            colorStops = persistentListOf(ColorStopSchema(
+                                color = ColorSchema.Hex(
+                                    value = "value"
+                                ),
+                                stop = 0.375f
+                            )),
+                            startX = 9,
+                            endX = 10,
+                            tileMode = TileModeSchema.DECAL,
+                            alpha = 0.75f
+                        ),
+                        border = BorderSchema(
+                            color = ColorSchema.Hex(
+                                value = "value"
+                            ),
+                            thickness = 3,
+                            radius = RadiusSchema(
+                                topStart = 4,
+                                topEnd = 5,
+                                bottomStart = 6,
+                                bottomEnd = 7
+                            )
+                        ),
+                        clip = ClipSchema(
+                            shape = ShapeSchema.Circle
+                        ),
+                        windowInsets = WindowInsetsSchema.CaptionBar,
+                        align = AlignmentSchema.Horizontal.Center,
+                        matchParentSize = true,
+                        alpha = 0.625f,
+                        rotate = 0.75f,
+                        scale = ScaleSchema(
+                            x = 0.875f,
+                            y = 0.125f
+                        ),
+                        translate = TranslateSchema(
+                            x = 3,
+                            y = 4
+                        ),
+                        shadow = ShadowSchema(
+                            elevation = ElevationSchema.Dp(
+                                value = 5
+                            ),
+                            shape = ShapeSchema.Circle,
+                            clip = true,
+                            ambientColor = ColorSchema.Hex(
+                                value = "value"
+                            ),
+                            spotColor = ColorSchema.Hex(
+                                value = "value"
+                            )
+                        ),
+                        aspectRatio = AspectRatioSchema(
+                            ratio = 0.625f,
+                            matchHeightConstraintsFirst = true
+                        ),
+                        zIndex = 0.75f,
+                        blur = BlurSchema(
+                            radius = BlurRadiusSchema.HorizontalGradient(
+                                stops = persistentListOf(BlurStopSchema(
+                                    fraction = 0.875f,
+                                    radius = 9
+                                ))
+                            ),
+                            edgeTreatment = BlurEdgeTreatmentSchema.Rectangle
+                        )
                     ),
-                    shape = ShapeSchema.Circle,
-                    clip = true,
-                    ambientColor = ColorSchema.Hex(
-                        value = "value"
-                    ),
-                    spotColor = ColorSchema.Hex(
-                        value = "value"
-                    )
+                    searchableTerms = null,
+                    visibility = TileSchema.Visibility.GONE,
+                    shape = null,
+                    color = null,
+                    contentColor = null,
+                    tonalElevation = null,
+                    shadowElevation = null,
+                    border = null,
+                    enabled = null,
+                    selected = null,
+                    checked = null
                 ),
-                aspectRatio = AspectRatioSchema(
-                    ratio = 0.625f,
-                    matchHeightConstraintsFirst = true
-                ),
-                zIndex = 0.75f,
-                blur = BlurSchema(
-                    radius = BlurRadiusSchema.HorizontalGradient(
-                        stops = persistentListOf(BlurStopSchema(
-                            fraction = 0.875f,
-                            radius = 9
-                        ))
-                    ),
-                    edgeTreatment = BlurEdgeTreatmentSchema.Rectangle
-                )
-            ),
-            searchableTerms = null,
-            visibility = TileSchema.Visibility.GONE,
-            shape = null,
-            color = null,
-            contentColor = null,
-            tonalElevation = null,
-            shadowElevation = null,
-            border = null,
-            enabled = null,
-            selected = null,
-            checked = null
-        ),
-        """{"type":"Surface","id":"id","tiles":[{"type":"HorizontalDivider","id":"child","style":{"size":{"width":{"type":"fill"},"height":{"type":"fill"}}},"visibility":"VISIBLE"}],"style":{"size":{"width":{"type":"fill","max":7},"height":{"type":"fill","max":8}},"margin":{"top":9,"end":10,"bottom":2,"start":3},"padding":{"top":4,"end":5,"bottom":6,"start":7},"background":{"type":"horizontal_gradient","colorStops":[{"color":{"type":"hex","value":"value"},"stop":0.375}],"startX":9,"endX":10,"tileMode":"DECAL","alpha":0.75},"border":{"color":{"type":"hex","value":"value"},"thickness":3,"radius":{"topStart":4,"topEnd":5,"bottomStart":6,"bottomEnd":7}},"clip":{"shape":{"type":"circle"}},"windowInsets":{"type":"caption_bar"},"align":{"type":"center_horizontally"},"matchParentSize":true,"alpha":0.625,"rotate":0.75,"scale":{"x":0.875,"y":0.125},"translate":{"x":3,"y":4},"shadow":{"elevation":{"type":"dp","value":5},"shape":{"type":"circle"},"clip":true,"ambientColor":{"type":"hex","value":"value"},"spotColor":{"type":"hex","value":"value"}},"aspectRatio":{"ratio":0.625,"matchHeightConstraintsFirst":true},"zIndex":0.75,"blur":{"radius":{"type":"horizontal_gradient","stops":[{"fraction":0.875,"radius":9}]},"edgeTreatment":{"type":"rectangle"}}},"visibility":"GONE"}"""
-    )
+                decoded
+            )
+        }
+    }
 }

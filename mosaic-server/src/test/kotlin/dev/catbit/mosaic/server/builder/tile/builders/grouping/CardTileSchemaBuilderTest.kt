@@ -13,6 +13,7 @@ import dev.catbit.mosaic.server.builder.style.elevation
 import dev.catbit.mosaic.server.builder.style.themeShape
 import dev.catbit.mosaic.server.builder.style.themeShapeLarge
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -26,38 +27,44 @@ class CardTileSchemaBuilderTest {
         TileSchemaBuilderScope().apply(block).build().single() as CardTileSchema
 
     @Test
-    fun aCardWithoutAppearanceHasNoneOfTheNewFields() {
-        val tile = build { Card { } }
+    fun aCardWithoutAppearanceHasNoOptionalFields() = testCase {
+        val tile = whenever { build { Card { } } }
 
-        assertNull(tile.shape)
-        assertNull(tile.colors)
-        assertNull(tile.elevation)
-        assertNull(tile.border)
-        assertNull(tile.enabled)
-        val json = serializer.json.encodeToString(CardTileSchema.serializer(), tile)
-        listOf("shape", "colors", "elevation", "border", "enabled").forEach { assertFalse(json.contains("\"$it\""), json) }
+        then {
+            assertNull(tile.shape)
+            assertNull(tile.colors)
+            assertNull(tile.elevation)
+            assertNull(tile.border)
+            assertNull(tile.enabled)
+            val json = serializer.json.encodeToString(CardTileSchema.serializer(), tile)
+            listOf("shape", "colors", "elevation", "border", "enabled").forEach { assertFalse(json.contains("\"$it\""), json) }
+        }
     }
 
     @Test
-    fun everyNewParameterReachesTheSchema() {
-        val colors = cardColors(containerColor = color(themeColorPrimaryContainer()))
-        val elevation = cardElevation(defaultElevation = elevation(4))
-        val border = borderStroke(color(themeColorOutline()), 2)
+    fun everyNewParameterReachesTheSchema() = testCase {
+        val colors = given { cardColors(containerColor = color(themeColorPrimaryContainer())) }
+        val elevation = given { cardElevation(defaultElevation = elevation(4)) }
+        val border = given { borderStroke(color(themeColorOutline()), 2) }
 
-        val tile = build {
-            Card(
-                shape = themeShape(themeShapeLarge()),
-                colors = colors,
-                elevation = elevation,
-                border = border,
-                enabled = false
-            ) { }
+        val tile = whenever {
+            build {
+                Card(
+                    shape = themeShape(themeShapeLarge()),
+                    colors = colors,
+                    elevation = elevation,
+                    border = border,
+                    enabled = false
+                ) { }
+            }
         }
 
-        assertEquals(ShapeSchema.Theme(ShapeSchema.Theme.Shape.LARGE), tile.shape)
-        assertEquals(colors, tile.colors)
-        assertEquals(elevation, tile.elevation)
-        assertEquals(border, tile.border)
-        assertEquals(false, tile.enabled)
+        then {
+            assertEquals(ShapeSchema.Theme(ShapeSchema.Theme.Shape.LARGE), tile.shape)
+            assertEquals(colors, tile.colors)
+            assertEquals(elevation, tile.elevation)
+            assertEquals(border, tile.border)
+            assertEquals(false, tile.enabled)
+        }
     }
 }

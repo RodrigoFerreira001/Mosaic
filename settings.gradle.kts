@@ -44,6 +44,9 @@ include(":mosaic-core")
 include(":mosaic-ksp")
 include(":mosaic-server-test")
 
+// Shared by the tests of the modules above; not published
+include(":test-support")
+
 // Sample
 include(":sample-client:shared")
 include(":sample-client:androidApp")

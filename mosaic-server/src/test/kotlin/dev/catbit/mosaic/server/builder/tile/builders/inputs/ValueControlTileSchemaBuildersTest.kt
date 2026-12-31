@@ -14,6 +14,7 @@ import dev.catbit.mosaic.server.builder.style.toggleableIndeterminate
 import dev.catbit.mosaic.server.builder.style.toggleableOff
 import dev.catbit.mosaic.server.builder.style.toggleableOn
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -23,70 +24,89 @@ class ValueControlTileSchemaBuildersTest {
     private fun build(block: TileSchemaBuilderScope.() -> Unit) = TileSchemaBuilderScope().apply(block).build().single()
 
     @Test
-    fun anUntouchedSliderHasOnlyItsValue() {
-        val s = build { Slider() } as SliderTileSchema
+    fun anUntouchedSliderHasOnlyItsValue() = testCase {
+        val s = whenever { build { Slider() } as SliderTileSchema }
 
-        assertEquals(0f, s.value)
-        listOf(s.valueRange, s.steps, s.enabled, s.colors).forEach { assertNull(it) }
+        then {
+            assertEquals(0f, s.value)
+            listOf(s.valueRange, s.steps, s.enabled, s.colors).forEach { assertNull(it) }
+        }
     }
 
     @Test
-    fun everySliderParameterReachesTheSchema() {
-        val colors = sliderColors(thumbColor = color(themeColorPrimary()))
-        val s = build {
-            Slider(id = "s", value = 3f, valueRange = floatRange(0f, 10f), steps = 4, enabled = false, colors = colors)
-        } as SliderTileSchema
+    fun everySliderParameterReachesTheSchema() = testCase {
+        val colors = given { sliderColors(thumbColor = color(themeColorPrimary())) }
 
-        assertEquals("s", s.id)
-        assertEquals(3f, s.value)
-        assertEquals(FloatRangeSchema(0f, 10f), s.valueRange)
-        assertEquals(4, s.steps)
-        assertEquals(false, s.enabled)
-        assertEquals(colors, s.colors)
+        val s = whenever {
+            build {
+                Slider(id = "s", value = 3f, valueRange = floatRange(0f, 10f), steps = 4, enabled = false, colors = colors)
+            } as SliderTileSchema
+        }
+
+        then {
+            assertEquals("s", s.id)
+            assertEquals(3f, s.value)
+            assertEquals(FloatRangeSchema(0f, 10f), s.valueRange)
+            assertEquals(4, s.steps)
+            assertEquals(false, s.enabled)
+            assertEquals(colors, s.colors)
+        }
     }
 
     @Test
-    fun everyRangeSliderParameterReachesTheSchema() {
-        val colors = sliderColors(activeTrackColor = color(themeColorPrimary()))
-        val r = build {
-            RangeSlider(
-                id = "r", value = floatRange(2f, 6f), valueRange = floatRange(0f, 10f), steps = 9, enabled = true,
-                colors = colors
-            )
-        } as RangeSliderTileSchema
+    fun everyRangeSliderParameterReachesTheSchema() = testCase {
+        val colors = given { sliderColors(activeTrackColor = color(themeColorPrimary())) }
 
-        assertEquals(FloatRangeSchema(2f, 6f), r.value)
-        assertEquals(FloatRangeSchema(0f, 10f), r.valueRange)
-        assertEquals(9, r.steps)
-        assertEquals(true, r.enabled)
-        assertEquals(colors, r.colors)
+        val r = whenever {
+            build {
+                RangeSlider(
+                    id = "r", value = floatRange(2f, 6f), valueRange = floatRange(0f, 10f), steps = 9, enabled = true,
+                    colors = colors
+                )
+            } as RangeSliderTileSchema
+        }
+
+        then {
+            assertEquals(FloatRangeSchema(2f, 6f), r.value)
+            assertEquals(FloatRangeSchema(0f, 10f), r.valueRange)
+            assertEquals(9, r.steps)
+            assertEquals(true, r.enabled)
+            assertEquals(colors, r.colors)
+        }
     }
 
     @Test
-    fun anUntouchedTriStateCheckboxIsOffWithNoOptionalField() {
-        val t = build { TriStateCheckbox() } as TriStateCheckboxTileSchema
+    fun anUntouchedTriStateCheckboxIsOffWithNoOptionalField() = testCase {
+        val t = whenever { build { TriStateCheckbox() } as TriStateCheckboxTileSchema }
 
-        assertEquals(ToggleableStateSchema.OFF, t.state)
-        assertNull(t.enabled)
-        assertNull(t.colors)
+        then {
+            assertEquals(ToggleableStateSchema.OFF, t.state)
+            assertNull(t.enabled)
+            assertNull(t.colors)
+        }
     }
 
     @Test
-    fun everyTriStateCheckboxParameterReachesTheSchema() {
-        val colors = checkboxColors(checkedBoxColor = color(themeColorPrimary()))
-        val t = build {
-            TriStateCheckbox(id = "t", state = toggleableIndeterminate(), enabled = false, colors = colors)
-        } as TriStateCheckboxTileSchema
+    fun everyTriStateCheckboxParameterReachesTheSchema() = testCase {
+        val colors = given { checkboxColors(checkedBoxColor = color(themeColorPrimary())) }
 
-        assertEquals(ToggleableStateSchema.INDETERMINATE, t.state)
-        assertEquals(false, t.enabled)
-        assertEquals(colors, t.colors)
+        val t = whenever {
+            build {
+                TriStateCheckbox(id = "t", state = toggleableIndeterminate(), enabled = false, colors = colors)
+            } as TriStateCheckboxTileSchema
+        }
+
+        then {
+            assertEquals(ToggleableStateSchema.INDETERMINATE, t.state)
+            assertEquals(false, t.enabled)
+            assertEquals(colors, t.colors)
+        }
     }
 
     @Test
-    fun theStateHelpersReturnTheirStates() {
-        assertEquals(ToggleableStateSchema.ON, toggleableOn())
-        assertEquals(ToggleableStateSchema.OFF, toggleableOff())
-        assertEquals(ToggleableStateSchema.INDETERMINATE, toggleableIndeterminate())
+    fun theStateHelpersReturnTheirStates() = testCase {
+        val results = whenever { listOf(toggleableOn(), toggleableOff(), toggleableIndeterminate()) }
+
+        then { assertEquals(listOf(ToggleableStateSchema.ON, ToggleableStateSchema.OFF, ToggleableStateSchema.INDETERMINATE), results) }
     }
 }

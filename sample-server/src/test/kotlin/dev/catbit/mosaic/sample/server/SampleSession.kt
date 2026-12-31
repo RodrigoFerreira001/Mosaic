@@ -9,13 +9,16 @@ import dev.catbit.mosaic.server.test.MosaicTestSession
 import dev.catbit.mosaic.server.test.NetworkProfile
 import dev.catbit.mosaic.server.test.ktorServer
 import dev.catbit.mosaic.server.test.mosaicTest
+import dev.catbit.mosaic.test.TestCase
+import dev.catbit.mosaic.test.testCase
 import io.ktor.server.application.Application
 
+/** Runs [block] as a [TestCase] whose phases run on a session of the showroom. */
 internal fun sampleTest(
     network: NetworkProfile = NetworkProfile.wifi,
     device: DeviceProfile = DeviceProfile.phone(),
     initialDeepLink: String? = null,
-    block: MosaicTestSession.() -> Unit
+    block: TestCase<MosaicTestSession>.() -> Unit
 ) = mosaicTest(
     server = ktorServer(Application::module),
     device = device,
@@ -25,6 +28,5 @@ internal fun sampleTest(
         eventTriggerDefinitions = listOf(OnAdaptiveNavigationItemClickEventTriggerDefinition),
         initialDeepLink = initialDeepLink,
         idleTimeoutMillis = 60_000
-    ),
-    block = block
-)
+    )
+) { testCase(this) { block() } }

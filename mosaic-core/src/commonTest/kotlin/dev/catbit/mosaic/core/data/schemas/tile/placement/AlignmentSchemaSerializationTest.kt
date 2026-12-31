@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.core.data.schemas.tile.placement
 
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -20,41 +21,46 @@ class AlignmentSchemaSerializationTest {
         json.encodeToString(AlignmentSchema.serializer(), alignment).substringAfter("\"type\":\"").substringBefore("\"")
 
     @Test
-    fun everyLeafHasAWireNameUniqueAcrossTheWholeHierarchy() {
-        val names = everyAlignment.map(::wire)
+    fun everyLeafHasAWireNameUniqueAcrossTheWholeHierarchy() = testCase {
+        val names = whenever { everyAlignment.map(::wire) }
 
-        assertEquals(names.size, names.toSet().size, names.toString())
+        then { assertEquals(names.size, names.toSet().size, names.toString()) }
     }
 
     @Test
-    fun theRootRoundTripsEveryAlignmentToItsOwnKind() {
-        everyAlignment.forEach { alignment ->
-            val decoded = json.decodeFromString(AlignmentSchema.serializer(), json.encodeToString(AlignmentSchema.serializer(), alignment))
+    fun theRootRoundTripsEveryAlignmentToItsOwnKind() = testCase {
+        forEachCase(everyAlignment) { alignment ->
+            val decoded = whenever { json.decodeFromString(AlignmentSchema.serializer(), json.encodeToString(AlignmentSchema.serializer(), alignment)) }
 
-            assertEquals(alignment, decoded)
+            then { assertEquals(alignment, decoded, "$alignment") }
         }
     }
 
     @Test
-    fun theThreeCentersHaveTheirOwnWireNames() {
-        assertEquals("center_vertically", wire(AlignmentSchema.Vertical.Center))
-        assertEquals("center_horizontally", wire(AlignmentSchema.Horizontal.Center))
-        assertEquals("center", wire(AlignmentSchema.TwoDimensional.Center))
+    fun theThreeCentersHaveTheirOwnWireNames() = testCase {
+        val results = whenever {
+            listOf(
+                wire(AlignmentSchema.Vertical.Center),
+                wire(AlignmentSchema.Horizontal.Center),
+                wire(AlignmentSchema.TwoDimensional.Center)
+            )
+        }
+
+        then { assertEquals(listOf("center_vertically", "center_horizontally", "center"), results) }
     }
 
     @Test
-    fun theSubInterfacesUseTheSameNamesAsTheRoot() {
-        assertEquals(
-            "{\"type\":\"center_vertically\"}",
-            json.encodeToString(AlignmentSchema.Vertical.serializer(), AlignmentSchema.Vertical.Center)
-        )
-        assertEquals(
-            AlignmentSchema.Horizontal.Center,
-            json.decodeFromString(AlignmentSchema.Horizontal.serializer(), "{\"type\":\"center_horizontally\"}")
-        )
-        assertEquals(
-            AlignmentSchema.TwoDimensional.Center,
-            json.decodeFromString(AlignmentSchema.TwoDimensional.serializer(), "{\"type\":\"center\"}")
-        )
+    fun theSubInterfacesUseTheSameNamesAsTheRoot() = testCase {
+        val results = whenever {
+            listOf(
+                json.encodeToString(AlignmentSchema.Vertical.serializer(), AlignmentSchema.Vertical.Center),
+                json.decodeFromString(AlignmentSchema.Horizontal.serializer(), "{\"type\":\"center_horizontally\"}"),
+                json.decodeFromString(AlignmentSchema.TwoDimensional.serializer(), "{\"type\":\"center\"}")
+            )
+        }
+
+        then {
+            assertEquals(listOf("{\"type\":\"center_vertically\"}", AlignmentSchema.Horizontal.Center, AlignmentSchema.TwoDimensional.Center), results)
+        }
     }
 }

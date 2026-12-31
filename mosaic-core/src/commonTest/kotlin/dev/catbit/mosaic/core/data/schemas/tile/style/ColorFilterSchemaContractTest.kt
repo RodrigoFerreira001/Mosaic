@@ -2,46 +2,68 @@ package dev.catbit.mosaic.core.data.schemas.tile.style
 
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.test.Contract
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
-import kotlinx.collections.immutable.persistentListOf
+import kotlin.test.assertEquals
 
 class ColorFilterSchemaContractTest {
 
     @Test
-    fun tintTravelsWithEveryField() = Contract.assertRoundTrip(
-        ColorFilterSchema.serializer(),
-        ColorFilterSchema.Tint(
-            color = ColorSchema.Hex(
-                value = "value"
-            ),
-            blendMode = BlendModeSchema.LUMINOSITY
-        ),
-        "type", "color", "blendMode"
-    )
-
-    @Test
-    fun tintFillsTheFieldsAPayloadLeavesOut() = Contract.assertDecodes(
-        ColorFilterSchema.serializer(),
-        ColorFilterSchema.Tint(
-            color = ColorSchema.Hex(
-                value = "value"
-            ),
-            blendMode = null
-        ),
-        """{"type":"tint","color":{"type":"hex","value":"value"}}"""
-    )
-
-    @Test
-    fun lightingTravelsWithEveryField() = Contract.assertRoundTrip(
-        ColorFilterSchema.serializer(),
-        ColorFilterSchema.Lighting(
-            multiply = ColorSchema.Hex(
-                value = "value"
-            ),
-            add = ColorSchema.Hex(
-                value = "value"
+    fun tintTravelsWithEveryField() = testCase {
+        val schema = given {
+            ColorFilterSchema.Tint(
+                color = ColorSchema.Hex(
+                    value = "value"
+                ),
+                blendMode = BlendModeSchema.LUMINOSITY
             )
-        ),
-        "type", "multiply", "add"
-    )
+        }
+
+        val wire = whenever { Contract.roundTrip(ColorFilterSchema.serializer(), schema) }
+
+        then {
+            assertEquals(setOf("type", "color", "blendMode"), wire.keys)
+            assertEquals(schema, wire.decoded)
+        }
+    }
+
+    @Test
+    fun tintFillsTheFieldsAPayloadLeavesOut() = testCase {
+        val payload = given { """{"type":"tint","color":{"type":"hex","value":"value"}}""" }
+
+        val decoded = whenever { Contract.decode(ColorFilterSchema.serializer(), payload) }
+
+        then {
+            assertEquals(
+                ColorFilterSchema.Tint(
+                    color = ColorSchema.Hex(
+                        value = "value"
+                    ),
+                    blendMode = null
+                ),
+                decoded
+            )
+        }
+    }
+
+    @Test
+    fun lightingTravelsWithEveryField() = testCase {
+        val schema = given {
+            ColorFilterSchema.Lighting(
+                multiply = ColorSchema.Hex(
+                    value = "value"
+                ),
+                add = ColorSchema.Hex(
+                    value = "value"
+                )
+            )
+        }
+
+        val wire = whenever { Contract.roundTrip(ColorFilterSchema.serializer(), schema) }
+
+        then {
+            assertEquals(setOf("type", "multiply", "add"), wire.keys)
+            assertEquals(schema, wire.decoded)
+        }
+    }
 }

@@ -6,9 +6,9 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StrokeCapSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class ProgressIndicatorSchemasSerializationTest {
@@ -40,32 +40,51 @@ class ProgressIndicatorSchemasSerializationTest {
     private fun enc(t: LinearProgressIndicatorTileSchema) = json.encodeToString(LinearProgressIndicatorTileSchema.serializer(), t)
 
     @Test
-    fun untouchedTilesEncodeNoneOfTheNewKeys() {
-        listOf("color", "trackColor", "strokeWidth", "strokeCap").forEach { assertFalse(enc(circular(false)).contains("\"$it\""), it) }
-        listOf("color", "trackColor", "strokeCap").forEach { assertFalse(enc(linear(false)).contains("\"$it\""), it) }
-    }
+    fun untouchedTilesEncodeNoneOfTheNewKeys() = testCase {
+        val encoded = given {
+            listOf(
+                enc(circular(false)) to listOf("color", "trackColor", "strokeWidth", "strokeCap"),
+                enc(linear(false)) to listOf("color", "trackColor", "strokeCap")
+            )
+        }
 
-    @Test
-    fun tilesWithEveryNewFieldRoundTrip() {
-        assertEquals(circular(true), json.decodeFromString(CircularProgressIndicatorTileSchema.serializer(), enc(circular(true))))
-        assertEquals(linear(true), json.decodeFromString(LinearProgressIndicatorTileSchema.serializer(), enc(linear(true))))
-    }
+        forEachCase(encoded) { (json, keys) ->
+            val present = whenever { keys.filter { "\"$it\"" in json } }
 
-    @Test
-    fun everyStrokeCapRoundTrips() {
-        StrokeCapSchema.entries.forEach {
-            val t = linear(false).copy(strokeCap = it)
-            assertEquals(it, json.decodeFromString(LinearProgressIndicatorTileSchema.serializer(), enc(t)).strokeCap)
+            then { assertEquals(emptyList(), present, json) }
         }
     }
 
     @Test
-    fun tilesWrittenBeforeTheFieldsStillDecode() {
-        val common = """"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE""""
+    fun tilesWithEveryNewFieldRoundTrip() = testCase {
+        val results = whenever {
+            listOf(
+                json.decodeFromString(CircularProgressIndicatorTileSchema.serializer(), enc(circular(true))),
+                json.decodeFromString(LinearProgressIndicatorTileSchema.serializer(), enc(linear(true)))
+            )
+        }
 
-        val c = json.decodeFromString(CircularProgressIndicatorTileSchema.serializer(), """{"id":"c",$common,"progress":0.5}""")
-        val l = json.decodeFromString(LinearProgressIndicatorTileSchema.serializer(), """{"id":"l",$common}""")
+        then { assertEquals(listOf(circular(true), linear(true)), results) }
+    }
 
-        listOf(c.color, c.trackColor, c.strokeWidth, c.strokeCap, l.color, l.trackColor, l.strokeCap).forEach { assertNull(it) }
+    @Test
+    fun everyStrokeCapRoundTrips() = testCase {
+        forEachCase(StrokeCapSchema.entries) { case ->
+            val t = given { linear(false).copy(strokeCap = case) }
+
+            val result = whenever { json.decodeFromString(LinearProgressIndicatorTileSchema.serializer(), enc(t)).strokeCap }
+
+            then { assertEquals(case, result, "$case") }
+        }
+    }
+
+    @Test
+    fun tilesWithoutTheOptionalFieldsDecode() = testCase {
+        val common = given { """"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE"""" }
+        val c = given { json.decodeFromString(CircularProgressIndicatorTileSchema.serializer(), """{"id":"c",$common,"progress":0.5}""") }
+
+        val l = whenever { json.decodeFromString(LinearProgressIndicatorTileSchema.serializer(), """{"id":"l",$common}""") }
+
+        then { listOf(c.color, c.trackColor, c.strokeWidth, c.strokeCap, l.color, l.trackColor, l.strokeCap).forEach { assertNull(it) } }
     }
 }

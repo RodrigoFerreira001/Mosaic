@@ -37,47 +37,81 @@ class NavigationTest {
     )
 
     @Test
-    fun `the back stack lists the root screen and both pushed screens in order`() = mosaicTest(server()) {
-        start()
-        assertEquals("home", currentScreen)
-        assertEquals(listOf("home"), backStack)
-        tile("to_list").click()
-        waitForIdle()
-        tile("to_product").click()
-        waitForIdle()
-        assertEquals("product", currentScreen)
-        assertEquals(listOf("home", "list", "product"), backStack)
+    fun `the back stack lists the root screen and both pushed screens in order`() = mosaicTestCase(server()) {
+        given {
+            start()
+            assertEquals("home", currentScreen)
+            assertEquals(listOf("home"), backStack)
+        }
+
+        whenever {
+            tile("to_list").click()
+            waitForIdle()
+            tile("to_product").click()
+            waitForIdle()
+        }
+
+        then {
+            assertEquals("product", currentScreen)
+            assertEquals(listOf("home", "list", "product"), backStack)
+        }
     }
 
     @Test
-    fun `back pops to the previous screen and stops at the root`() = mosaicTest(server()) {
-        start()
-        tile("to_list").click()
-        waitForIdle()
-        assertTrue(back())
-        waitForIdle()
-        assertEquals("home", currentScreen)
-        assertEquals(listOf("home"), backStack)
-        tile("to_list").assertVisible()
-        assertFalse(back())
-        assertEquals("home", currentScreen)
+    fun `back pops to the previous screen`() = mosaicTestCase(server()) {
+        given {
+            start()
+            tile("to_list").click()
+            waitForIdle()
+            assertEquals("list", currentScreen)
+        }
+
+        val went = whenever { back().also { waitForIdle() } }
+
+        then {
+            assertTrue(went)
+            assertEquals("home", currentScreen)
+            assertEquals(listOf("home"), backStack)
+            tile("to_list").assertVisible()
+        }
     }
 
     @Test
-    fun `a declared deep link opens its route with the captured argument`() = mosaicTest(server()) {
-        start()
-        openDeepLink("https://shop.example.com/product/7")
-        waitForIdle()
-        assertEquals("product", currentScreen)
-        assertEquals(listOf("home", "list", "product"), backStack)
-        assertEquals("7", requests.toScreen("product").last().queryParameter("id"))
+    fun `back stops at the root`() = mosaicTestCase(server()) {
+        given { start() }
+
+        val went = whenever { back() }
+
+        then {
+            assertFalse(went)
+            assertEquals("home", currentScreen)
+        }
     }
 
     @Test
-    fun `the app can start on a deep link`() = mosaicTest(server(), options = MosaicTestOptions(initialDeepLink = "https://shop.example.com/product/9")) {
-        start()
-        assertEquals("product", currentScreen)
-        assertEquals(listOf("home", "list", "product"), backStack)
-        assertEquals("9", requests.toScreen("product").last().queryParameter("id"))
+    fun `a declared deep link opens its route with the captured argument`() = mosaicTestCase(server()) {
+        given { start() }
+
+        whenever {
+            openDeepLink("https://shop.example.com/product/7")
+            waitForIdle()
+        }
+
+        then {
+            assertEquals("product", currentScreen)
+            assertEquals(listOf("home", "list", "product"), backStack)
+            assertEquals("7", requests.toScreen("product").last().queryParameter("id"))
+        }
+    }
+
+    @Test
+    fun `the app can start on a deep link`() = mosaicTestCase(server(), options = MosaicTestOptions(initialDeepLink = "https://shop.example.com/product/9")) {
+        whenever { start() }
+
+        then {
+            assertEquals("product", currentScreen)
+            assertEquals(listOf("home", "list", "product"), backStack)
+            assertEquals("9", requests.toScreen("product").last().queryParameter("id"))
+        }
     }
 }

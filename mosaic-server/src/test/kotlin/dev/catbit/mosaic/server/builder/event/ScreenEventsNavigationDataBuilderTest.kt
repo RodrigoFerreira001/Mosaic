@@ -5,6 +5,7 @@ import dev.catbit.mosaic.core.data.schemas.event.events.screen.RefreshScreenEven
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.server.builder.event.builders.screen.GetScreen
 import dev.catbit.mosaic.server.builder.event.builders.screen.RefreshScreen
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -15,32 +16,42 @@ class ScreenEventsNavigationDataBuilderTest {
     private fun build(block: EventSchemaBuilderScope.() -> Unit) = EventSchemaBuilderScope().apply(block).build().single()
 
     @Test
-    fun `GetScreen sends every navigation argument by default`() {
-        val event = build { GetScreen(trigger = EventTriggers.onDisplay()) } as GetScreenEventSchema
+    fun `GetScreen sends every navigation argument by default`() = testCase {
+        val event = whenever { build { GetScreen(trigger = EventTriggers.onDisplay()) } as GetScreenEventSchema }
 
-        assertTrue(event.sendNavigationData)
-        assertNull(event.navigationDataKeys)
+        then {
+            assertTrue(event.sendNavigationData)
+            assertNull(event.navigationDataKeys)
+        }
     }
 
     @Test
-    fun `GetScreen can restrict the keys or send none`() {
-        val restricted = build { GetScreen(trigger = EventTriggers.onDisplay(), navigationDataKeys = listOf("event")) } as GetScreenEventSchema
-        val none = build { GetScreen(trigger = EventTriggers.onDisplay(), sendNavigationData = false) } as GetScreenEventSchema
+    fun `GetScreen can restrict the keys or send none`() = testCase {
+        val restricted = given { build { GetScreen(trigger = EventTriggers.onDisplay(), navigationDataKeys = listOf("event")) } as GetScreenEventSchema }
 
-        assertEquals(listOf("event"), restricted.navigationDataKeys)
-        assertEquals(false, none.sendNavigationData)
+        val none = whenever { build { GetScreen(trigger = EventTriggers.onDisplay(), sendNavigationData = false) } as GetScreenEventSchema }
+
+        then {
+            assertEquals(listOf("event"), restricted.navigationDataKeys)
+            assertEquals(false, none.sendNavigationData)
+        }
     }
 
     @Test
-    fun `RefreshScreen carries the same parameters`() {
-        val default = build { RefreshScreen(trigger = EventTriggers.onClick()) } as RefreshScreenEventSchema
-        val custom = build {
-            RefreshScreen(trigger = EventTriggers.onClick(), sendNavigationData = false, navigationDataKeys = listOf("a"))
-        } as RefreshScreenEventSchema
+    fun `RefreshScreen carries the same parameters`() = testCase {
+        val default = given { build { RefreshScreen(trigger = EventTriggers.onClick()) } as RefreshScreenEventSchema }
 
-        assertTrue(default.sendNavigationData)
-        assertNull(default.navigationDataKeys)
-        assertEquals(false, custom.sendNavigationData)
-        assertEquals(listOf("a"), custom.navigationDataKeys)
+        val custom = whenever {
+            build {
+                RefreshScreen(trigger = EventTriggers.onClick(), sendNavigationData = false, navigationDataKeys = listOf("a"))
+            } as RefreshScreenEventSchema
+        }
+
+        then {
+            assertTrue(default.sendNavigationData)
+            assertNull(default.navigationDataKeys)
+            assertEquals(false, custom.sendNavigationData)
+            assertEquals(listOf("a"), custom.navigationDataKeys)
+        }
     }
 }

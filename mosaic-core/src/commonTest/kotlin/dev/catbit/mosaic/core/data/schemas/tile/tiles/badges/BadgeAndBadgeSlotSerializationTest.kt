@@ -8,6 +8,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.buttons.IconButtonTileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.IconTileSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -37,41 +38,53 @@ class BadgeAndBadgeSlotSerializationTest {
     )
 
     @Test
-    fun untouchedTilesEncodeNoneOfTheNewKeys() {
-        val b = json.encodeToString(BadgeTileSchema.serializer(), badge())
-        val i = json.encodeToString(IconTileSchema.serializer(), icon())
-        val ib = json.encodeToString(IconButtonTileSchema.serializer(), button())
+    fun untouchedTilesEncodeNoneOfTheNewKeys() = testCase {
+        val b = given { json.encodeToString(BadgeTileSchema.serializer(), badge()) }
+        val i = given { json.encodeToString(IconTileSchema.serializer(), icon()) }
 
-        listOf("containerColor", "contentColor").forEach { assertFalse(b.contains("\"$it\""), b) }
-        assertFalse(i.contains("\"badge\""), i)
-        assertFalse(ib.contains("\"badge\""), ib)
+        val ib = whenever { json.encodeToString(IconButtonTileSchema.serializer(), button()) }
+
+        then {
+            listOf("containerColor", "contentColor").forEach { assertFalse(b.contains("\"$it\""), b) }
+            assertFalse(i.contains("\"badge\""), i)
+            assertFalse(ib.contains("\"badge\""), ib)
+        }
     }
 
     @Test
-    fun theBadgeColorsRoundTrip() {
-        val t = badge(ColorSchema.Hex("#112233"), ColorSchema.Hex("#445566"))
+    fun theBadgeColorsRoundTrip() = testCase {
+        val t = given { badge(ColorSchema.Hex("#112233"), ColorSchema.Hex("#445566")) }
 
-        assertEquals(t, json.decodeFromString(BadgeTileSchema.serializer(), json.encodeToString(BadgeTileSchema.serializer(), t)))
+        val result = whenever { json.decodeFromString(BadgeTileSchema.serializer(), json.encodeToString(BadgeTileSchema.serializer(), t)) }
+
+        then { assertEquals(t, result) }
     }
 
     @Test
-    fun anIconAndAnIconButtonCarryTheirBadgeThroughTheRoundTrip() {
-        val i = icon(badge())
-        val ib = button(badge(ColorSchema.Hex("#112233")))
+    fun anIconAndAnIconButtonCarryTheirBadgeThroughTheRoundTrip() = testCase {
+        val i = given { icon(badge()) }
 
-        assertEquals(i, json.decodeFromString(IconTileSchema.serializer(), json.encodeToString(IconTileSchema.serializer(), i)))
-        assertEquals(ib, json.decodeFromString(IconButtonTileSchema.serializer(), json.encodeToString(IconButtonTileSchema.serializer(), ib)))
-        assertEquals("badge", json.decodeFromString(IconTileSchema.serializer(), json.encodeToString(IconTileSchema.serializer(), i)).badge?.id)
+        val ib = given { button(badge(ColorSchema.Hex("#112233"))) }
+
+        val results = whenever {
+            listOf(
+                json.decodeFromString(IconTileSchema.serializer(), json.encodeToString(IconTileSchema.serializer(), i)),
+                json.decodeFromString(IconButtonTileSchema.serializer(), json.encodeToString(IconButtonTileSchema.serializer(), ib)),
+                json.decodeFromString(IconTileSchema.serializer(), json.encodeToString(IconTileSchema.serializer(), i)).badge?.id
+            )
+        }
+
+        then { assertEquals(listOf(i, ib, "badge"), results) }
     }
 
     @Test
-    fun tilesWrittenBeforeTheFieldsStillDecode() {
-        val common = """"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE""""
+    fun tilesWithoutTheOptionalFieldsDecode() = testCase {
+        val common = given { """"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE"""" }
+        val b = given { json.decodeFromString(BadgeTileSchema.serializer(), """{"id":"b",$common}""") }
+        val i = given { json.decodeFromString(IconTileSchema.serializer(), """{"id":"i",$common,"icon":{"name":"mail"}}""") }
 
-        val b = json.decodeFromString(BadgeTileSchema.serializer(), """{"id":"b",$common}""")
-        val i = json.decodeFromString(IconTileSchema.serializer(), """{"id":"i",$common,"icon":{"name":"mail"}}""")
-        val ib = json.decodeFromString(IconButtonTileSchema.serializer(), """{"id":"ib",$common,"icon":{"name":"mail"},"enabled":true}""")
+        val ib = whenever { json.decodeFromString(IconButtonTileSchema.serializer(), """{"id":"ib",$common,"icon":{"name":"mail"},"enabled":true}""") }
 
-        listOf(b.containerColor, b.contentColor, i.badge, ib.badge).forEach { assertNull(it) }
+        then { listOf(b.containerColor, b.contentColor, i.badge, ib.badge).forEach { assertNull(it) } }
     }
 }

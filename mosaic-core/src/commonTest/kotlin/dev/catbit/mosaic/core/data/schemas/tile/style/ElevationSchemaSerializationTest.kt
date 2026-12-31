@@ -1,7 +1,9 @@
 package dev.catbit.mosaic.core.data.schemas.tile.style
 
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
-import kotlinx.serialization.KSerializer
+import dev.catbit.mosaic.core.test.Contract
+import dev.catbit.mosaic.core.test.Contract.AllOptional
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -12,62 +14,70 @@ class ElevationSchemaSerializationTest {
     private val two = ElevationSchema.Dp(2)
     private val level = ElevationSchema.Level(ElevationSchema.Level.Value.LEVEL_3)
 
-    private fun <T> check(serializer: KSerializer<T>, empty: T, partial: T) {
-        assertEquals("{}", json.encodeToString(serializer, empty), serializer.descriptor.serialName)
-        assertEquals(empty, json.decodeFromString(serializer, "{}"))
-        assertEquals(partial, json.decodeFromString(serializer, json.encodeToString(serializer, partial)))
-    }
-
     @Test
-    fun elevationVariantsRoundTrip() {
-        val values = listOf<ElevationSchema>(ElevationSchema.Dp(0), two, ElevationSchema.Dp(-4)) +
-            ElevationSchema.Level.Value.entries.map { ElevationSchema.Level(it) }
+    fun elevationVariantsRoundTrip() = testCase {
+        val values = given {
+            listOf<ElevationSchema>(ElevationSchema.Dp(0), two, ElevationSchema.Dp(-4)) +
+                ElevationSchema.Level.Value.entries.map { ElevationSchema.Level(it) }
+        }
 
-        values.forEach { value ->
-            val encoded = json.encodeToString(ElevationSchema.serializer(), value)
+        forEachCase(values) { value ->
+            val encoded = whenever { json.encodeToString(ElevationSchema.serializer(), value) }
 
-            assertEquals(value, json.decodeFromString(ElevationSchema.serializer(), encoded), value.toString())
+            then { assertEquals(value, json.decodeFromString(ElevationSchema.serializer(), encoded), value.toString()) }
         }
     }
 
     @Test
-    fun elevationLevelsAreTheSixMaterialLevels() {
-        assertEquals(
-            listOf("LEVEL_0", "LEVEL_1", "LEVEL_2", "LEVEL_3", "LEVEL_4", "LEVEL_5"),
-            ElevationSchema.Level.Value.entries.map { it.name }
-        )
+    fun elevationLevelsAreTheSixMaterialLevels() = testCase {
+        val levels = whenever { ElevationSchema.Level.Value.entries.map { it.name } }
+
+        then { assertEquals(listOf("LEVEL_0", "LEVEL_1", "LEVEL_2", "LEVEL_3", "LEVEL_4", "LEVEL_5"), levels) }
     }
 
     @Test
-    fun elevationUsesItsOwnTypeNames() {
-        assertEquals("""{"type":"dp","value":2}""", json.encodeToString(ElevationSchema.serializer(), two))
-        assertEquals("""{"type":"level","value":"LEVEL_3"}""", json.encodeToString(ElevationSchema.serializer(), level))
+    fun elevationUsesItsOwnTypeNames() = testCase {
+        val results = whenever { listOf(json.encodeToString(ElevationSchema.serializer(), two), json.encodeToString(ElevationSchema.serializer(), level)) }
+
+        then { assertEquals(listOf("""{"type":"dp","value":2}""", """{"type":"level","value":"LEVEL_3"}"""), results) }
     }
 
     @Test
-    fun componentElevationSchemasRoundTrip() {
-        check(ButtonElevationSchema.serializer(), ButtonElevationSchema(), ButtonElevationSchema(pressedElevation = two))
-        check(ChipElevationSchema.serializer(), ChipElevationSchema(), ChipElevationSchema(elevation = level, draggedElevation = two))
-        check(
-            SelectableChipElevationSchema.serializer(),
-            SelectableChipElevationSchema(),
-            SelectableChipElevationSchema(disabledElevation = two)
-        )
-        check(CardElevationSchema.serializer(), CardElevationSchema(), CardElevationSchema(defaultElevation = level))
-        check(
-            FloatingActionButtonElevationSchema.serializer(),
-            FloatingActionButtonElevationSchema(),
-            FloatingActionButtonElevationSchema(hoveredElevation = two)
-        )
+    fun theElevationsOfTheComponentsAreAllOptional() = testCase {
+        val schemas = given {
+            listOf(
+                AllOptional(ButtonElevationSchema.serializer(), ButtonElevationSchema(), ButtonElevationSchema(pressedElevation = two)),
+                AllOptional(ChipElevationSchema.serializer(), ChipElevationSchema(), ChipElevationSchema(elevation = level, draggedElevation = two)),
+                AllOptional(
+                    SelectableChipElevationSchema.serializer(),
+                    SelectableChipElevationSchema(),
+                    SelectableChipElevationSchema(disabledElevation = two)
+                ),
+                AllOptional(CardElevationSchema.serializer(), CardElevationSchema(), CardElevationSchema(defaultElevation = level)),
+                AllOptional(
+                    FloatingActionButtonElevationSchema.serializer(),
+                    FloatingActionButtonElevationSchema(),
+                    FloatingActionButtonElevationSchema(hoveredElevation = two)
+                )
+            )
+        }
+
+        forEachCase(schemas) { schema ->
+            val sent = whenever { schema.send() }
+
+            then { assertEquals(Contract.everythingComesBack, sent) }
+        }
     }
 
     @Test
-    fun settingOneStateLeavesTheOthersNull() {
-        val elevation = ButtonElevationSchema(pressedElevation = two)
+    fun settingOneStateLeavesTheOthersNull() = testCase {
+        val elevation = whenever { ButtonElevationSchema(pressedElevation = two) }
 
-        assertNull(elevation.defaultElevation)
-        assertNull(elevation.focusedElevation)
-        assertNull(elevation.hoveredElevation)
-        assertNull(elevation.disabledElevation)
+        then {
+            assertNull(elevation.defaultElevation)
+            assertNull(elevation.focusedElevation)
+            assertNull(elevation.hoveredElevation)
+            assertNull(elevation.disabledElevation)
+        }
     }
 }

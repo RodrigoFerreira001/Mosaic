@@ -4,6 +4,7 @@ import dev.catbit.mosaic.core.data.schemas.icon.IconSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.image.IconTileSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -17,18 +18,20 @@ class IconTileSchemaBuilderTest {
         TileSchemaBuilderScope().apply(block).build().single() as IconTileSchema
 
     @Test
-    fun anIconWithoutADescriptionHasNone() {
-        val tile = build { Icon(icon = IconSchema(name = "star")) }
+    fun anIconWithoutADescriptionHasNone() = testCase {
+        val tile = whenever { build { Icon(icon = IconSchema(name = "star")) } }
 
-        assertNull(tile.contentDescription)
-        val json = serializer.json.encodeToString(IconTileSchema.serializer(), tile)
-        assertFalse(json.contains("contentDescription"), json)
+        then {
+            assertNull(tile.contentDescription)
+            val json = serializer.json.encodeToString(IconTileSchema.serializer(), tile)
+            assertFalse(json.contains("contentDescription"), json)
+        }
     }
 
     @Test
-    fun theDescriptionReachesTheSchema() {
-        val tile = build { Icon(icon = IconSchema(name = "star"), contentDescription = "Favorite") }
+    fun theDescriptionReachesTheSchema() = testCase {
+        val tile = whenever { build { Icon(icon = IconSchema(name = "star"), contentDescription = "Favorite") } }
 
-        assertEquals("Favorite", tile.contentDescription)
+        then { assertEquals("Favorite", tile.contentDescription) }
     }
 }

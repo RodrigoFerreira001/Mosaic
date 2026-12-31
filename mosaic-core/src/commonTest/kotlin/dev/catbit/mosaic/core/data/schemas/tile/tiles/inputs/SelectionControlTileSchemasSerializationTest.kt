@@ -9,9 +9,9 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SwitchColorsSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 
 class SelectionControlTileSchemasSerializationTest {
 
@@ -63,58 +63,69 @@ class SelectionControlTileSchemasSerializationTest {
     )
 
     @Test
-    fun untouchedControlsEncodeNoneOfTheNewKeys() {
-        val checkboxJson = serializer.json.encodeToString(CheckboxTileSchema.serializer(), checkbox())
-        val switchJson = serializer.json.encodeToString(SwitchTileSchema.serializer(), switch())
-        val radioJson = serializer.json.encodeToString(RadioButtonTileSchema.serializer(), radio())
+    fun untouchedControlsEncodeNoneOfTheNewKeys() = testCase {
+        val encoded = given {
+            listOf(
+                serializer.json.encodeToString(CheckboxTileSchema.serializer(), checkbox()) to listOf("colors", "thumbIcon"),
+                serializer.json.encodeToString(SwitchTileSchema.serializer(), switch()) to listOf("colors", "thumbIcon"),
+                serializer.json.encodeToString(RadioButtonTileSchema.serializer(), radio()) to listOf("colors", "thumbIcon")
+            )
+        }
 
-        listOf(checkboxJson, switchJson, radioJson).forEach { json ->
-            assertFalse(json.contains("\"colors\""), json)
-            assertFalse(json.contains("\"thumbIcon\""), json)
+        forEachCase(encoded) { (json, keys) ->
+            val present = whenever { keys.filter { "\"$it\"" in json } }
+
+            then { assertEquals(emptyList(), present, json) }
         }
     }
 
     @Test
-    fun checkboxWithColorsRoundTrips() {
-        val tile = checkbox(CheckboxColorsSchema(checkedBoxColor = ColorSchema.Hex("#FF0000")))
+    fun checkboxWithColorsRoundTrips() = testCase {
+        val tile = given { checkbox(CheckboxColorsSchema(checkedBoxColor = ColorSchema.Hex("#FF0000"))) }
 
-        val json = serializer.json.encodeToString(CheckboxTileSchema.serializer(), tile)
+        val json = whenever { serializer.json.encodeToString(CheckboxTileSchema.serializer(), tile) }
 
-        assertEquals(tile, serializer.json.decodeFromString(CheckboxTileSchema.serializer(), json))
+        then { assertEquals(tile, serializer.json.decodeFromString(CheckboxTileSchema.serializer(), json)) }
     }
 
     @Test
-    fun switchWithColorsAndThumbIconRoundTrips() {
-        val tile = switch(
-            colors = SwitchColorsSchema(checkedTrackColor = ColorSchema.Theme(ColorSchema.Theme.Color.TERTIARY)),
-            thumbIcon = IconSchema(name = "check")
-        )
+    fun switchWithColorsAndThumbIconRoundTrips() = testCase {
+        val tile = given {
+            switch(
+                colors = SwitchColorsSchema(checkedTrackColor = ColorSchema.Theme(ColorSchema.Theme.Color.TERTIARY)),
+                thumbIcon = IconSchema(name = "check")
+            )
+        }
 
-        val json = serializer.json.encodeToString(SwitchTileSchema.serializer(), tile)
+        val json = whenever { serializer.json.encodeToString(SwitchTileSchema.serializer(), tile) }
 
-        assertEquals(tile, serializer.json.decodeFromString(SwitchTileSchema.serializer(), json))
+        then { assertEquals(tile, serializer.json.decodeFromString(SwitchTileSchema.serializer(), json)) }
     }
 
     @Test
-    fun radioButtonWithColorsRoundTrips() {
-        val tile = radio(RadioButtonColorsSchema(selectedColor = ColorSchema.Hex("#00FF00")))
+    fun radioButtonWithColorsRoundTrips() = testCase {
+        val tile = given { radio(RadioButtonColorsSchema(selectedColor = ColorSchema.Hex("#00FF00"))) }
 
-        val json = serializer.json.encodeToString(RadioButtonTileSchema.serializer(), tile)
+        val json = whenever { serializer.json.encodeToString(RadioButtonTileSchema.serializer(), tile) }
 
-        assertEquals(tile, serializer.json.decodeFromString(RadioButtonTileSchema.serializer(), json))
+        then { assertEquals(tile, serializer.json.decodeFromString(RadioButtonTileSchema.serializer(), json)) }
     }
 
     @Test
-    fun payloadsWrittenBeforeTheNewFieldsStillDecode() {
-        val style = """"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE""""
+    fun payloadsWithoutTheOptionalFieldsDecode() = testCase {
+        val style = given { """"style":{"size":{"width":{"type":"wrap"},"height":{"type":"wrap"}}},"visibility":"VISIBLE"""" }
+        val checkbox = given { decodePolymorphic("""{"type":"Checkbox","id":"c",$style,"checked":true,"enabled":true}""") as CheckboxTileSchema }
+        val switch = given { decodePolymorphic("""{"type":"Switch","id":"s",$style,"checked":false,"enabled":true}""") as SwitchTileSchema }
 
-        val checkbox = decodePolymorphic("""{"type":"Checkbox","id":"c",$style,"checked":true,"enabled":true}""") as CheckboxTileSchema
-        val switch = decodePolymorphic("""{"type":"Switch","id":"s",$style,"checked":false,"enabled":true}""") as SwitchTileSchema
-        val radio = decodePolymorphic("""{"type":"RadioButton","id":"r",$style,"selected":true,"enabled":true,"groupId":"g"}""") as RadioButtonTileSchema
+        val radio = whenever {
+            decodePolymorphic("""{"type":"RadioButton","id":"r",$style,"selected":true,"enabled":true,"groupId":"g"}""") as RadioButtonTileSchema
+        }
 
-        assertEquals(null, checkbox.colors)
-        assertEquals(null, switch.colors)
-        assertEquals(null, switch.thumbIcon)
-        assertEquals(null, radio.colors)
+        then {
+            assertEquals(null, checkbox.colors)
+            assertEquals(null, switch.colors)
+            assertEquals(null, switch.thumbIcon)
+            assertEquals(null, radio.colors)
+        }
     }
 }

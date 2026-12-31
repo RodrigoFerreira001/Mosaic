@@ -55,6 +55,7 @@ dependencies {
     implementation(libs.kotlinpoet.ksp)
 
     testImplementation(libs.kotlin.test)
+    testImplementation(projects.testSupport)
     testImplementation(libs.kctfork.ksp)
     testImplementation(projects.mosaicCore)
 }

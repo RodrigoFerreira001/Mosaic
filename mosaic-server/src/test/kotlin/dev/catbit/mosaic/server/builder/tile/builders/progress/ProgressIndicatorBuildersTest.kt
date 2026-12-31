@@ -7,6 +7,7 @@ import dev.catbit.mosaic.server.builder.color.color
 import dev.catbit.mosaic.server.builder.color.themeColorPrimary
 import dev.catbit.mosaic.server.builder.color.themeColorSecondary
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -17,33 +18,41 @@ class ProgressIndicatorBuildersTest {
         TileSchemaBuilderScope().apply(block).build().single() as T
 
     @Test
-    fun untouchedIndicatorsHaveNoneOfTheNewFields() {
-        val c = build<CircularProgressIndicatorTileSchema> { CircularProgressIndicator() }
-        val l = build<LinearProgressIndicatorTileSchema> { LinearProgressIndicator() }
+    fun untouchedIndicatorsHaveNoOptionalFields() = testCase {
+        val c = given { build<CircularProgressIndicatorTileSchema> { CircularProgressIndicator() } }
 
-        listOf(c.color, c.trackColor, c.strokeWidth, c.strokeCap, l.color, l.trackColor, l.strokeCap).forEach { assertNull(it) }
+        val l = whenever { build<LinearProgressIndicatorTileSchema> { LinearProgressIndicator() } }
+
+        then { listOf(c.color, c.trackColor, c.strokeWidth, c.strokeCap, l.color, l.trackColor, l.strokeCap).forEach { assertNull(it) } }
     }
 
     @Test
-    fun everyNewParameterReachesTheSchema() {
-        val c = build<CircularProgressIndicatorTileSchema> {
-            CircularProgressIndicator(progress = 0.5f, color = color(themeColorPrimary()), trackColor = color(themeColorSecondary()), strokeWidth = 8, strokeCap = strokeCapSquare())
-        }
-        val l = build<LinearProgressIndicatorTileSchema> {
-            LinearProgressIndicator(color = color(themeColorPrimary()), trackColor = color(themeColorSecondary()), strokeCap = strokeCapButt())
+    fun everyNewParameterReachesTheSchema() = testCase {
+        val c = given {
+            build<CircularProgressIndicatorTileSchema> {
+                CircularProgressIndicator(progress = 0.5f, color = color(themeColorPrimary()), trackColor = color(themeColorSecondary()), strokeWidth = 8, strokeCap = strokeCapSquare())
+            }
         }
 
-        assertEquals(8, c.strokeWidth)
-        assertEquals(StrokeCapSchema.SQUARE, c.strokeCap)
-        assertEquals(color(themeColorSecondary()), c.trackColor)
-        assertEquals(StrokeCapSchema.BUTT, l.strokeCap)
-        assertEquals(color(themeColorPrimary()), l.color)
+        val l = whenever {
+            build<LinearProgressIndicatorTileSchema> {
+                LinearProgressIndicator(color = color(themeColorPrimary()), trackColor = color(themeColorSecondary()), strokeCap = strokeCapButt())
+            }
+        }
+
+        then {
+            assertEquals(8, c.strokeWidth)
+            assertEquals(StrokeCapSchema.SQUARE, c.strokeCap)
+            assertEquals(color(themeColorSecondary()), c.trackColor)
+            assertEquals(StrokeCapSchema.BUTT, l.strokeCap)
+            assertEquals(color(themeColorPrimary()), l.color)
+        }
     }
 
     @Test
-    fun theStrokeCapHelpersMapToTheirValues() {
-        assertEquals(StrokeCapSchema.BUTT, strokeCapButt())
-        assertEquals(StrokeCapSchema.ROUND, strokeCapRound())
-        assertEquals(StrokeCapSchema.SQUARE, strokeCapSquare())
+    fun theStrokeCapHelpersMapToTheirValues() = testCase {
+        val results = whenever { listOf(strokeCapButt(), strokeCapRound(), strokeCapSquare()) }
+
+        then { assertEquals(listOf(StrokeCapSchema.BUTT, StrokeCapSchema.ROUND, StrokeCapSchema.SQUARE), results) }
     }
 }

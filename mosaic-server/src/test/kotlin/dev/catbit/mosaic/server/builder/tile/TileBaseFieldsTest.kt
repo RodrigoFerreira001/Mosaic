@@ -106,6 +106,7 @@ import dev.catbit.mosaic.server.builder.tile.builders.system.SystemBroadcastList
 import dev.catbit.mosaic.server.builder.tile.builders.text.RichText
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 import dev.catbit.mosaic.server.builder.tile.builders.tooltip.Tooltip
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -122,221 +123,233 @@ class TileBaseFieldsTest {
     private val terms = listOf("find", "me")
 
     @Test
-    fun everyTileDslPutsTheBaseFieldsOnItsSchema() {
-        val tiles = TileSchemaBuilderScope().apply {
-            AnimatedContent(id = "t0", events = events, style = style, searchableTerms = terms, visibility = gone(), currentKey = "a", contents = {})
-            AnimatedTransform(id = "t1", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            AnimatedTransform(pulse(), id = "t2", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            AnimatedVisibility(id = "t3", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            BottomAppBar(id = "t4", events = events, style = style, searchableTerms = terms, visibility = gone())
-            FlexibleBottomAppBar(id = "t5", events = events, style = style, searchableTerms = terms, visibility = gone(), content = {})
-            TopAppBar(id = "t6", events = events, style = style, searchableTerms = terms, visibility = gone(), title = { SimpleText(text = "Inbox") })
-            Badge(id = "t7", events = events, style = style, searchableTerms = terms, visibility = gone())
-            ButtonGroup(id = "t8", events = events, style = style, searchableTerms = terms, visibility = gone(), items = {})
-            Button(id = "t9", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Save")
-            ExtendedFloatingActionButton(id = "t10", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Compose")
-            FloatingActionButtonMenu(id = "t11", events = events, style = style, searchableTerms = terms, visibility = gone(), icon = icon("add"), items = {})
-            FloatingActionButton(id = "t12", events = events, style = style, searchableTerms = terms, visibility = gone(), icon = icon("add"))
-            IconButton(id = "t13", events = events, style = style, searchableTerms = terms, visibility = gone(), icon = icon("menu"))
-            IconToggleButton(id = "t14", events = events, style = style, searchableTerms = terms, visibility = gone(), icon = icon("star"), checked = true)
-            MultiChoiceSegmentedButtonRow(id = "t15", events = events, style = style, searchableTerms = terms, visibility = gone(), items = {})
-            SingleChoiceSegmentedButtonRow(id = "t16", events = events, style = style, searchableTerms = terms, visibility = gone(), items = {})
-            SplitButton(id = "t17", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Send", items = {})
-            ToggleButton(id = "t18", events = events, style = style, searchableTerms = terms, visibility = gone(), checked = false)
-            AssistChip(id = "t19", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Help")
-            FilterChip(id = "t20", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Open")
-            InputChip(id = "t21", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Ana")
-            SuggestionChip(id = "t22", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Today")
-            HorizontalDivider(id = "t23", events = events, style = style, searchableTerms = terms, visibility = gone())
-            VerticalDivider(id = "t24", events = events, style = style, searchableTerms = terms, visibility = gone())
-            AdaptiveVisibility(id = "t25", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            Box(id = "t26", events = events, style = style, searchableTerms = terms, visibility = gone())
-            Card(id = "t27", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            Carousel(id = "t28", events = events, style = style, searchableTerms = terms, visibility = gone(), type = multiBrowse(preferredItemWidth = 120)) {}
-            Column(id = "t29", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            FlexBox(id = "t30", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            FlowRow(id = "t31", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            Grid(id = "t32", events = events, style = style, searchableTerms = terms, visibility = gone(), columns = listOf(gridColumnFixed(40)), rows = listOf(gridRowFixed(20))) {}
-            HorizontalCenteredHeroCarousel(id = "t33", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            LazyColumn(id = "t34", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            LazyHorizontalGrid(id = "t35", events = events, style = style, searchableTerms = terms, visibility = gone(), rows = fixedGridCells(2)) {}
-            LazyHorizontalStaggeredGrid(id = "t36", events = events, style = style, searchableTerms = terms, visibility = gone(), rows = fixedGridCells(3)) {}
-            LazyRow(id = "t37", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            LazyTiles(id = "t38", events = events, style = style, searchableTerms = terms, visibility = gone(), url = "https://a.test/tiles")
-            LazyVerticalGrid(id = "t39", events = events, style = style, searchableTerms = terms, visibility = gone(), columns = fixedGridCells(4)) {}
-            LazyVerticalStaggeredGrid(id = "t40", events = events, style = style, searchableTerms = terms, visibility = gone(), columns = fixedGridCells(5)) {}
-            Pager(id = "t41", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            PullToRefresh(id = "t42", events = events, style = style, searchableTerms = terms, visibility = gone(), tiles = {})
-            Row(id = "t43", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            SelectionContainer(id = "t44", events = events, style = style, searchableTerms = terms, visibility = gone())
-            Shimmer(id = "t45", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            Surface(id = "t46", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            VerticalPager(id = "t47", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            AsyncImage(id = "t48", events = events, style = style, searchableTerms = terms, visibility = gone(), model = urlImageModel("https://a.test/a.png"))
-            Icon(id = "t49", events = events, style = style, searchableTerms = terms, visibility = gone(), icon = icon("home"))
-            Image(id = "t50", events = events, style = style, searchableTerms = terms, visibility = gone(), resourceName = "logo")
-            Checkbox(id = "t51", events = events, style = style, searchableTerms = terms, visibility = gone())
-            DatePicker(id = "t52", events = events, style = style, searchableTerms = terms, visibility = gone(), confirmLabel = "OK", cancelLabel = "Cancel")
-            DateRangePicker(id = "t53", events = events, style = style, searchableTerms = terms, visibility = gone())
-            DropdownList(id = "t54", events = events, style = style, searchableTerms = terms, visibility = gone(), options = listOf(selectOption(id = "a", label = "A")), selectedOptionId = "a")
-            RadioButton(id = "t55", events = events, style = style, searchableTerms = terms, visibility = gone(), groupId = "plan")
-            RangeSlider(id = "t56", events = events, style = style, searchableTerms = terms, visibility = gone(), value = floatRange(0.2f, 0.8f))
-            Slider(id = "t57", events = events, style = style, searchableTerms = terms, visibility = gone())
-            Switch(id = "t58", events = events, style = style, searchableTerms = terms, visibility = gone())
-            TextField(id = "t59", events = events, style = style, searchableTerms = terms, visibility = gone())
-            TimeInput(id = "t60", events = events, style = style, searchableTerms = terms, visibility = gone())
-            TimePicker(id = "t61", events = events, style = style, searchableTerms = terms, visibility = gone(), confirmLabel = "OK", cancelLabel = "Cancel")
-            TriStateCheckbox(id = "t62", events = events, style = style, searchableTerms = terms, visibility = gone())
-            ListItem(id = "t63", events = events, style = style, searchableTerms = terms, visibility = gone(), headline = { SimpleText(text = "Row") })
-            SegmentedListItem(id = "t64", events = events, style = style, searchableTerms = terms, visibility = gone(), shapes = listItemShapes(), headline = { SimpleText(text = "Row") })
-            Menu(id = "t65", events = events, style = style, searchableTerms = terms, visibility = gone(), items = {}, tiles = {})
-            DismissibleNavigationDrawer(id = "t66", events = events, style = style, searchableTerms = terms, visibility = gone(), drawerContent = {}, content = {})
-            ModalNavigationDrawer(id = "t67", events = events, style = style, searchableTerms = terms, visibility = gone(), drawerContent = {}, content = {})
-            NavigationBar(id = "t68", events = events, style = style, searchableTerms = terms, visibility = gone(), selectedItemId = "home", items = {})
-            NavigationDrawerItem(id = "t69", events = events, style = style, searchableTerms = terms, visibility = gone(), label = "Inbox", selected = true)
-            NavigationRail(id = "t70", events = events, style = style, searchableTerms = terms, visibility = gone(), selectedItemId = "home", items = {})
-            NestedNavigationGraph(id = "t71", events = events, style = style, searchableTerms = terms, visibility = gone(), navigatorId = "inner", startEntryId = "start", entries = {})
-            PermanentNavigationDrawer(id = "t72", events = events, style = style, searchableTerms = terms, visibility = gone(), drawerContent = {}, content = {})
-            ShortNavigationBar(id = "t73", events = events, style = style, searchableTerms = terms, visibility = gone(), selectedItemId = "home", items = {})
-            Tabs(id = "t74", events = events, style = style, searchableTerms = terms, visibility = gone(), selectedTabId = "one", tabItems = {})
-            WideNavigationRail(id = "t75", events = events, style = style, searchableTerms = terms, visibility = gone(), selectedItemId = "home", items = {})
-            Popup(id = "t76", events = events, style = style, searchableTerms = terms, visibility = gone(), tiles = {}, popupTiles = {})
-            CircularProgressIndicator(id = "t77", events = events, style = style, searchableTerms = terms, visibility = gone())
-            CircularWavyProgressIndicator(id = "t78", events = events, style = style, searchableTerms = terms, visibility = gone())
-            ContainedLoadingIndicator(id = "t79", events = events, style = style, searchableTerms = terms, visibility = gone())
-            LinearProgressIndicator(id = "t80", events = events, style = style, searchableTerms = terms, visibility = gone())
-            LinearWavyProgressIndicator(id = "t81", events = events, style = style, searchableTerms = terms, visibility = gone())
-            LoadingIndicator(id = "t82", events = events, style = style, searchableTerms = terms, visibility = gone())
-            DockedSearchBar(id = "t83", events = events, style = style, searchableTerms = terms, visibility = gone())
-            ExpandedFullScreenSearchBar(id = "t84", events = events, style = style, searchableTerms = terms, visibility = gone())
-            SearchBar(id = "t85", events = events, style = style, searchableTerms = terms, visibility = gone())
-            SystemBroadcastListener(id = "t86", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
-            RichText(text = "Hello", id = "t87", events = events, style = style, searchableTerms = terms, visibility = gone())
-            RichText(id = "t88", events = events, style = style, searchableTerms = terms, visibility = gone(), content = { append("Hi") })
-            SimpleText(id = "t89", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Hello")
-            Tooltip(id = "t90", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Tip") {}
-        }.build()
+    fun everyTileDslPutsTheBaseFieldsOnItsSchema() = testCase {
+        val tiles = whenever {
+            TileSchemaBuilderScope().apply {
+                AnimatedContent(id = "t0", events = events, style = style, searchableTerms = terms, visibility = gone(), currentKey = "a", contents = {})
+                AnimatedTransform(id = "t1", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                AnimatedTransform(pulse(), id = "t2", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                AnimatedVisibility(id = "t3", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                BottomAppBar(id = "t4", events = events, style = style, searchableTerms = terms, visibility = gone())
+                FlexibleBottomAppBar(id = "t5", events = events, style = style, searchableTerms = terms, visibility = gone(), content = {})
+                TopAppBar(id = "t6", events = events, style = style, searchableTerms = terms, visibility = gone(), title = { SimpleText(text = "Inbox") })
+                Badge(id = "t7", events = events, style = style, searchableTerms = terms, visibility = gone())
+                ButtonGroup(id = "t8", events = events, style = style, searchableTerms = terms, visibility = gone(), items = {})
+                Button(id = "t9", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Save")
+                ExtendedFloatingActionButton(id = "t10", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Compose")
+                FloatingActionButtonMenu(id = "t11", events = events, style = style, searchableTerms = terms, visibility = gone(), icon = icon("add"), items = {})
+                FloatingActionButton(id = "t12", events = events, style = style, searchableTerms = terms, visibility = gone(), icon = icon("add"))
+                IconButton(id = "t13", events = events, style = style, searchableTerms = terms, visibility = gone(), icon = icon("menu"))
+                IconToggleButton(id = "t14", events = events, style = style, searchableTerms = terms, visibility = gone(), icon = icon("star"), checked = true)
+                MultiChoiceSegmentedButtonRow(id = "t15", events = events, style = style, searchableTerms = terms, visibility = gone(), items = {})
+                SingleChoiceSegmentedButtonRow(id = "t16", events = events, style = style, searchableTerms = terms, visibility = gone(), items = {})
+                SplitButton(id = "t17", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Send", items = {})
+                ToggleButton(id = "t18", events = events, style = style, searchableTerms = terms, visibility = gone(), checked = false)
+                AssistChip(id = "t19", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Help")
+                FilterChip(id = "t20", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Open")
+                InputChip(id = "t21", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Ana")
+                SuggestionChip(id = "t22", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Today")
+                HorizontalDivider(id = "t23", events = events, style = style, searchableTerms = terms, visibility = gone())
+                VerticalDivider(id = "t24", events = events, style = style, searchableTerms = terms, visibility = gone())
+                AdaptiveVisibility(id = "t25", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                Box(id = "t26", events = events, style = style, searchableTerms = terms, visibility = gone())
+                Card(id = "t27", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                Carousel(id = "t28", events = events, style = style, searchableTerms = terms, visibility = gone(), type = multiBrowse(preferredItemWidth = 120)) {}
+                Column(id = "t29", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                FlexBox(id = "t30", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                FlowRow(id = "t31", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                Grid(id = "t32", events = events, style = style, searchableTerms = terms, visibility = gone(), columns = listOf(gridColumnFixed(40)), rows = listOf(gridRowFixed(20))) {}
+                HorizontalCenteredHeroCarousel(id = "t33", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                LazyColumn(id = "t34", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                LazyHorizontalGrid(id = "t35", events = events, style = style, searchableTerms = terms, visibility = gone(), rows = fixedGridCells(2)) {}
+                LazyHorizontalStaggeredGrid(id = "t36", events = events, style = style, searchableTerms = terms, visibility = gone(), rows = fixedGridCells(3)) {}
+                LazyRow(id = "t37", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                LazyTiles(id = "t38", events = events, style = style, searchableTerms = terms, visibility = gone(), url = "https://a.test/tiles")
+                LazyVerticalGrid(id = "t39", events = events, style = style, searchableTerms = terms, visibility = gone(), columns = fixedGridCells(4)) {}
+                LazyVerticalStaggeredGrid(id = "t40", events = events, style = style, searchableTerms = terms, visibility = gone(), columns = fixedGridCells(5)) {}
+                Pager(id = "t41", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                PullToRefresh(id = "t42", events = events, style = style, searchableTerms = terms, visibility = gone(), tiles = {})
+                Row(id = "t43", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                SelectionContainer(id = "t44", events = events, style = style, searchableTerms = terms, visibility = gone())
+                Shimmer(id = "t45", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                Surface(id = "t46", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                VerticalPager(id = "t47", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                AsyncImage(id = "t48", events = events, style = style, searchableTerms = terms, visibility = gone(), model = urlImageModel("https://a.test/a.png"))
+                Icon(id = "t49", events = events, style = style, searchableTerms = terms, visibility = gone(), icon = icon("home"))
+                Image(id = "t50", events = events, style = style, searchableTerms = terms, visibility = gone(), resourceName = "logo")
+                Checkbox(id = "t51", events = events, style = style, searchableTerms = terms, visibility = gone())
+                DatePicker(id = "t52", events = events, style = style, searchableTerms = terms, visibility = gone(), confirmLabel = "OK", cancelLabel = "Cancel")
+                DateRangePicker(id = "t53", events = events, style = style, searchableTerms = terms, visibility = gone())
+                DropdownList(id = "t54", events = events, style = style, searchableTerms = terms, visibility = gone(), options = listOf(selectOption(id = "a", label = "A")), selectedOptionId = "a")
+                RadioButton(id = "t55", events = events, style = style, searchableTerms = terms, visibility = gone(), groupId = "plan")
+                RangeSlider(id = "t56", events = events, style = style, searchableTerms = terms, visibility = gone(), value = floatRange(0.2f, 0.8f))
+                Slider(id = "t57", events = events, style = style, searchableTerms = terms, visibility = gone())
+                Switch(id = "t58", events = events, style = style, searchableTerms = terms, visibility = gone())
+                TextField(id = "t59", events = events, style = style, searchableTerms = terms, visibility = gone())
+                TimeInput(id = "t60", events = events, style = style, searchableTerms = terms, visibility = gone())
+                TimePicker(id = "t61", events = events, style = style, searchableTerms = terms, visibility = gone(), confirmLabel = "OK", cancelLabel = "Cancel")
+                TriStateCheckbox(id = "t62", events = events, style = style, searchableTerms = terms, visibility = gone())
+                ListItem(id = "t63", events = events, style = style, searchableTerms = terms, visibility = gone(), headline = { SimpleText(text = "Row") })
+                SegmentedListItem(id = "t64", events = events, style = style, searchableTerms = terms, visibility = gone(), shapes = listItemShapes(), headline = { SimpleText(text = "Row") })
+                Menu(id = "t65", events = events, style = style, searchableTerms = terms, visibility = gone(), items = {}, tiles = {})
+                DismissibleNavigationDrawer(id = "t66", events = events, style = style, searchableTerms = terms, visibility = gone(), drawerContent = {}, content = {})
+                ModalNavigationDrawer(id = "t67", events = events, style = style, searchableTerms = terms, visibility = gone(), drawerContent = {}, content = {})
+                NavigationBar(id = "t68", events = events, style = style, searchableTerms = terms, visibility = gone(), selectedItemId = "home", items = {})
+                NavigationDrawerItem(id = "t69", events = events, style = style, searchableTerms = terms, visibility = gone(), label = "Inbox", selected = true)
+                NavigationRail(id = "t70", events = events, style = style, searchableTerms = terms, visibility = gone(), selectedItemId = "home", items = {})
+                NestedNavigationGraph(id = "t71", events = events, style = style, searchableTerms = terms, visibility = gone(), navigatorId = "inner", startEntryId = "start", entries = {})
+                PermanentNavigationDrawer(id = "t72", events = events, style = style, searchableTerms = terms, visibility = gone(), drawerContent = {}, content = {})
+                ShortNavigationBar(id = "t73", events = events, style = style, searchableTerms = terms, visibility = gone(), selectedItemId = "home", items = {})
+                Tabs(id = "t74", events = events, style = style, searchableTerms = terms, visibility = gone(), selectedTabId = "one", tabItems = {})
+                WideNavigationRail(id = "t75", events = events, style = style, searchableTerms = terms, visibility = gone(), selectedItemId = "home", items = {})
+                Popup(id = "t76", events = events, style = style, searchableTerms = terms, visibility = gone(), tiles = {}, popupTiles = {})
+                CircularProgressIndicator(id = "t77", events = events, style = style, searchableTerms = terms, visibility = gone())
+                CircularWavyProgressIndicator(id = "t78", events = events, style = style, searchableTerms = terms, visibility = gone())
+                ContainedLoadingIndicator(id = "t79", events = events, style = style, searchableTerms = terms, visibility = gone())
+                LinearProgressIndicator(id = "t80", events = events, style = style, searchableTerms = terms, visibility = gone())
+                LinearWavyProgressIndicator(id = "t81", events = events, style = style, searchableTerms = terms, visibility = gone())
+                LoadingIndicator(id = "t82", events = events, style = style, searchableTerms = terms, visibility = gone())
+                DockedSearchBar(id = "t83", events = events, style = style, searchableTerms = terms, visibility = gone())
+                ExpandedFullScreenSearchBar(id = "t84", events = events, style = style, searchableTerms = terms, visibility = gone())
+                SearchBar(id = "t85", events = events, style = style, searchableTerms = terms, visibility = gone())
+                SystemBroadcastListener(id = "t86", events = events, style = style, searchableTerms = terms, visibility = gone()) {}
+                RichText(text = "Hello", id = "t87", events = events, style = style, searchableTerms = terms, visibility = gone())
+                RichText(id = "t88", events = events, style = style, searchableTerms = terms, visibility = gone(), content = { append("Hi") })
+                SimpleText(id = "t89", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Hello")
+                Tooltip(id = "t90", events = events, style = style, searchableTerms = terms, visibility = gone(), text = "Tip") {}
+            }.build()
+        }
 
-        val expectedEvents = EventSchemaBuilderScope().apply(events).build()
-        val expectedStyle = StyleSchemaBuilderScope().apply(style).buildStyle()
-        assertEquals(91, tiles.size)
-        tiles.forEachIndexed { index, tile ->
-            val name = tile::class.simpleName
-            assertEquals("t$index", tile.id, name)
-            assertEquals<List<EventSchema>?>(expectedEvents, tile.events, name)
-            assertEquals(expectedStyle, tile.style, name)
-            assertEquals<List<String>?>(terms, tile.searchableTerms, name)
-            assertEquals(TileSchema.Visibility.GONE, tile.visibility, name)
+        then {
+            val expectedEvents = EventSchemaBuilderScope().apply(events).build()
+            val expectedStyle = StyleSchemaBuilderScope().apply(style).buildStyle()
+            assertEquals(91, tiles.size)
+            tiles.forEachIndexed { index, tile ->
+                val name = tile::class.simpleName
+                assertEquals("t$index", tile.id, name)
+                assertEquals<List<EventSchema>?>(expectedEvents, tile.events, name)
+                assertEquals(expectedStyle, tile.style, name)
+                assertEquals<List<String>?>(terms, tile.searchableTerms, name)
+                assertEquals(TileSchema.Visibility.GONE, tile.visibility, name)
+            }
         }
     }
 
     @Test
-    fun withOnlyTheRequiredParametersEveryTileIsVisibleUnstyledAndHasARandomIdNoEventsAndNoSearchTerms() {
-        val tiles = TileSchemaBuilderScope().apply {
-            AnimatedContent(currentKey = "a", contents = {})
-            AnimatedTransform() {}
-            AnimatedTransform(pulse()) {}
-            AnimatedVisibility() {}
-            BottomAppBar()
-            FlexibleBottomAppBar(content = {})
-            TopAppBar(title = { SimpleText(text = "Inbox") })
-            Badge()
-            ButtonGroup(items = {})
-            Button(text = "Save")
-            ExtendedFloatingActionButton(text = "Compose")
-            FloatingActionButtonMenu(icon = icon("add"), items = {})
-            FloatingActionButton(icon = icon("add"))
-            IconButton(icon = icon("menu"))
-            IconToggleButton(icon = icon("star"), checked = true)
-            MultiChoiceSegmentedButtonRow(items = {})
-            SingleChoiceSegmentedButtonRow(items = {})
-            SplitButton(text = "Send", items = {})
-            ToggleButton(checked = false)
-            AssistChip(text = "Help")
-            FilterChip(text = "Open")
-            InputChip(text = "Ana")
-            SuggestionChip(text = "Today")
-            HorizontalDivider()
-            VerticalDivider()
-            AdaptiveVisibility() {}
-            Box()
-            Card() {}
-            Carousel(type = multiBrowse(preferredItemWidth = 120)) {}
-            Column() {}
-            FlexBox() {}
-            FlowRow() {}
-            Grid(columns = listOf(gridColumnFixed(40)), rows = listOf(gridRowFixed(20))) {}
-            HorizontalCenteredHeroCarousel() {}
-            LazyColumn() {}
-            LazyHorizontalGrid(rows = fixedGridCells(2)) {}
-            LazyHorizontalStaggeredGrid(rows = fixedGridCells(3)) {}
-            LazyRow() {}
-            LazyTiles(url = "https://a.test/tiles")
-            LazyVerticalGrid(columns = fixedGridCells(4)) {}
-            LazyVerticalStaggeredGrid(columns = fixedGridCells(5)) {}
-            Pager() {}
-            PullToRefresh(tiles = {})
-            Row() {}
-            SelectionContainer()
-            Shimmer() {}
-            Surface() {}
-            VerticalPager() {}
-            AsyncImage(model = urlImageModel("https://a.test/a.png"))
-            Icon(icon = icon("home"))
-            Image(resourceName = "logo")
-            Checkbox()
-            DatePicker(confirmLabel = "OK", cancelLabel = "Cancel")
-            DateRangePicker()
-            DropdownList(options = listOf(selectOption(id = "a", label = "A")), selectedOptionId = "a")
-            RadioButton(groupId = "plan")
-            RangeSlider(value = floatRange(0.2f, 0.8f))
-            Slider()
-            Switch()
-            TextField()
-            TimeInput()
-            TimePicker(confirmLabel = "OK", cancelLabel = "Cancel")
-            TriStateCheckbox()
-            ListItem(headline = { SimpleText(text = "Row") })
-            SegmentedListItem(shapes = listItemShapes(), headline = { SimpleText(text = "Row") })
-            Menu(items = {}, tiles = {})
-            DismissibleNavigationDrawer(drawerContent = {}, content = {})
-            ModalNavigationDrawer(drawerContent = {}, content = {})
-            NavigationBar(selectedItemId = "home", items = {})
-            NavigationDrawerItem(label = "Inbox", selected = true)
-            NavigationRail(selectedItemId = "home", items = {})
-            NestedNavigationGraph(navigatorId = "inner", startEntryId = "start", entries = {})
-            PermanentNavigationDrawer(drawerContent = {}, content = {})
-            ShortNavigationBar(selectedItemId = "home", items = {})
-            Tabs(selectedTabId = "one", tabItems = {})
-            WideNavigationRail(selectedItemId = "home", items = {})
-            Popup(tiles = {}, popupTiles = {})
-            CircularProgressIndicator()
-            CircularWavyProgressIndicator()
-            ContainedLoadingIndicator()
-            LinearProgressIndicator()
-            LinearWavyProgressIndicator()
-            LoadingIndicator()
-            DockedSearchBar()
-            ExpandedFullScreenSearchBar()
-            SearchBar()
-            SystemBroadcastListener() {}
-            RichText(text = "Hello")
-            RichText(content = { append("Hi") })
-            SimpleText(text = "Hello")
-            Tooltip(text = "Tip") {}
-        }.build()
+    fun withOnlyTheRequiredParametersEveryTileIsVisibleUnstyledAndHasARandomIdNoEventsAndNoSearchTerms() = testCase {
+        val tiles = whenever {
+            TileSchemaBuilderScope().apply {
+                AnimatedContent(currentKey = "a", contents = {})
+                AnimatedTransform() {}
+                AnimatedTransform(pulse()) {}
+                AnimatedVisibility() {}
+                BottomAppBar()
+                FlexibleBottomAppBar(content = {})
+                TopAppBar(title = { SimpleText(text = "Inbox") })
+                Badge()
+                ButtonGroup(items = {})
+                Button(text = "Save")
+                ExtendedFloatingActionButton(text = "Compose")
+                FloatingActionButtonMenu(icon = icon("add"), items = {})
+                FloatingActionButton(icon = icon("add"))
+                IconButton(icon = icon("menu"))
+                IconToggleButton(icon = icon("star"), checked = true)
+                MultiChoiceSegmentedButtonRow(items = {})
+                SingleChoiceSegmentedButtonRow(items = {})
+                SplitButton(text = "Send", items = {})
+                ToggleButton(checked = false)
+                AssistChip(text = "Help")
+                FilterChip(text = "Open")
+                InputChip(text = "Ana")
+                SuggestionChip(text = "Today")
+                HorizontalDivider()
+                VerticalDivider()
+                AdaptiveVisibility() {}
+                Box()
+                Card() {}
+                Carousel(type = multiBrowse(preferredItemWidth = 120)) {}
+                Column() {}
+                FlexBox() {}
+                FlowRow() {}
+                Grid(columns = listOf(gridColumnFixed(40)), rows = listOf(gridRowFixed(20))) {}
+                HorizontalCenteredHeroCarousel() {}
+                LazyColumn() {}
+                LazyHorizontalGrid(rows = fixedGridCells(2)) {}
+                LazyHorizontalStaggeredGrid(rows = fixedGridCells(3)) {}
+                LazyRow() {}
+                LazyTiles(url = "https://a.test/tiles")
+                LazyVerticalGrid(columns = fixedGridCells(4)) {}
+                LazyVerticalStaggeredGrid(columns = fixedGridCells(5)) {}
+                Pager() {}
+                PullToRefresh(tiles = {})
+                Row() {}
+                SelectionContainer()
+                Shimmer() {}
+                Surface() {}
+                VerticalPager() {}
+                AsyncImage(model = urlImageModel("https://a.test/a.png"))
+                Icon(icon = icon("home"))
+                Image(resourceName = "logo")
+                Checkbox()
+                DatePicker(confirmLabel = "OK", cancelLabel = "Cancel")
+                DateRangePicker()
+                DropdownList(options = listOf(selectOption(id = "a", label = "A")), selectedOptionId = "a")
+                RadioButton(groupId = "plan")
+                RangeSlider(value = floatRange(0.2f, 0.8f))
+                Slider()
+                Switch()
+                TextField()
+                TimeInput()
+                TimePicker(confirmLabel = "OK", cancelLabel = "Cancel")
+                TriStateCheckbox()
+                ListItem(headline = { SimpleText(text = "Row") })
+                SegmentedListItem(shapes = listItemShapes(), headline = { SimpleText(text = "Row") })
+                Menu(items = {}, tiles = {})
+                DismissibleNavigationDrawer(drawerContent = {}, content = {})
+                ModalNavigationDrawer(drawerContent = {}, content = {})
+                NavigationBar(selectedItemId = "home", items = {})
+                NavigationDrawerItem(label = "Inbox", selected = true)
+                NavigationRail(selectedItemId = "home", items = {})
+                NestedNavigationGraph(navigatorId = "inner", startEntryId = "start", entries = {})
+                PermanentNavigationDrawer(drawerContent = {}, content = {})
+                ShortNavigationBar(selectedItemId = "home", items = {})
+                Tabs(selectedTabId = "one", tabItems = {})
+                WideNavigationRail(selectedItemId = "home", items = {})
+                Popup(tiles = {}, popupTiles = {})
+                CircularProgressIndicator()
+                CircularWavyProgressIndicator()
+                ContainedLoadingIndicator()
+                LinearProgressIndicator()
+                LinearWavyProgressIndicator()
+                LoadingIndicator()
+                DockedSearchBar()
+                ExpandedFullScreenSearchBar()
+                SearchBar()
+                SystemBroadcastListener() {}
+                RichText(text = "Hello")
+                RichText(content = { append("Hi") })
+                SimpleText(text = "Hello")
+                Tooltip(text = "Tip") {}
+            }.build()
+        }
 
-        val emptyStyle = StyleSchemaBuilderScope().buildStyle()
-        val circleStyle = StyleSchemaBuilderScope().apply { size(width = fixedHorizontally(48), height = fixedVertically(48)) }.buildStyle()
-        assertEquals(91, tiles.size)
-        assertEquals(tiles.size, tiles.map { it.id }.toSet().size)
-        tiles.forEach { tile ->
-            val name = tile::class.simpleName
-            assertTrue(tile.id.isNotBlank(), name)
-            assertEquals<List<EventSchema>?>(emptyList(), tile.events, name)
-            assertEquals(if (tile is CircularProgressIndicatorTileSchema) circleStyle else emptyStyle, tile.style, name)
-            assertNull(tile.searchableTerms, name)
-            assertEquals(TileSchema.Visibility.VISIBLE, tile.visibility, name)
+        then {
+            val emptyStyle = StyleSchemaBuilderScope().buildStyle()
+            val circleStyle = StyleSchemaBuilderScope().apply { size(width = fixedHorizontally(48), height = fixedVertically(48)) }.buildStyle()
+            assertEquals(91, tiles.size)
+            assertEquals(tiles.size, tiles.map { it.id }.toSet().size)
+
+            val (circles, others) = tiles.partition { it is CircularProgressIndicatorTileSchema }
+            assertEquals(listOf(circleStyle), circles.map { it.style }, "only the circular progress has a size of its own")
+            others.forEach { assertEquals(emptyStyle, it.style, it::class.simpleName) }
+
+            tiles.forEach { tile ->
+                val name = tile::class.simpleName
+                assertTrue(tile.id.isNotBlank(), name)
+                assertEquals<List<EventSchema>?>(emptyList(), tile.events, name)
+                assertNull(tile.searchableTerms, name)
+                assertEquals(TileSchema.Visibility.VISIBLE, tile.visibility, name)
+            }
         }
     }
 }

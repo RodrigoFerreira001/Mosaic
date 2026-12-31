@@ -10,6 +10,7 @@ import dev.catbit.mosaic.core.data.schemas.event.events.theme.SetThemeEventSchem
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.server.builder.event.EventSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.event.builders.event.TriggerEvent
+import dev.catbit.mosaic.test.testCase
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -128,97 +129,110 @@ class ThemeEventBuildersTest {
     )
 
     @Test
-    fun colorSchemePutsEachColorInItsOwnField() {
-        assertEquals(
-            ColorScheme(
-        primary = "#AA0000",
-        onPrimary = "#AA0001",
-        primaryContainer = "#AA0002",
-        onPrimaryContainer = "#AA0003",
-        inversePrimary = "#AA0004",
-        secondary = "#AA0005",
-        onSecondary = "#AA0006",
-        secondaryContainer = "#AA0007",
-        onSecondaryContainer = "#AA0008",
-        tertiary = "#AA0009",
-        onTertiary = "#AA000A",
-        tertiaryContainer = "#AA000B",
-        onTertiaryContainer = "#AA000C",
-        background = "#AA000D",
-        onBackground = "#AA000E",
-        surface = "#AA000F",
-        onSurface = "#AA0010",
-        surfaceVariant = "#AA0011",
-        onSurfaceVariant = "#AA0012",
-        surfaceTint = "#AA0013",
-        inverseSurface = "#AA0014",
-        inverseOnSurface = "#AA0015",
-        error = "#AA0016",
-        onError = "#AA0017",
-        errorContainer = "#AA0018",
-        onErrorContainer = "#AA0019",
-        outline = "#AA001A",
-        outlineVariant = "#AA001B",
-        scrim = "#AA001C",
-        surfaceBright = "#AA001D",
-        surfaceDim = "#AA001E",
-        surfaceContainer = "#AA001F",
-        surfaceContainerHigh = "#AA0020",
-        surfaceContainerHighest = "#AA0021",
-        surfaceContainerLow = "#AA0022",
-        surfaceContainerLowest = "#AA0023",
-        primaryFixed = "#AA0024",
-        primaryFixedDim = "#AA0025",
-        onPrimaryFixed = "#AA0026",
-        onPrimaryFixedVariant = "#AA0027",
-        secondaryFixed = "#AA0028",
-        secondaryFixedDim = "#AA0029",
-        onSecondaryFixed = "#AA002A",
-        onSecondaryFixedVariant = "#AA002B",
-        tertiaryFixed = "#AA002C",
-        tertiaryFixedDim = "#AA002D",
-        onTertiaryFixed = "#AA002E",
-        onTertiaryFixedVariant = "#AA002F"
-            ),
-            light
-        )
+    fun colorSchemePutsEachColorInItsOwnField() = testCase {
+        val scheme = whenever { light }
+
+        then {
+            assertEquals(
+                ColorScheme(
+                primary = "#AA0000",
+                onPrimary = "#AA0001",
+                primaryContainer = "#AA0002",
+                onPrimaryContainer = "#AA0003",
+                inversePrimary = "#AA0004",
+                secondary = "#AA0005",
+                onSecondary = "#AA0006",
+                secondaryContainer = "#AA0007",
+                onSecondaryContainer = "#AA0008",
+                tertiary = "#AA0009",
+                onTertiary = "#AA000A",
+                tertiaryContainer = "#AA000B",
+                onTertiaryContainer = "#AA000C",
+                background = "#AA000D",
+                onBackground = "#AA000E",
+                surface = "#AA000F",
+                onSurface = "#AA0010",
+                surfaceVariant = "#AA0011",
+                onSurfaceVariant = "#AA0012",
+                surfaceTint = "#AA0013",
+                inverseSurface = "#AA0014",
+                inverseOnSurface = "#AA0015",
+                error = "#AA0016",
+                onError = "#AA0017",
+                errorContainer = "#AA0018",
+                onErrorContainer = "#AA0019",
+                outline = "#AA001A",
+                outlineVariant = "#AA001B",
+                scrim = "#AA001C",
+                surfaceBright = "#AA001D",
+                surfaceDim = "#AA001E",
+                surfaceContainer = "#AA001F",
+                surfaceContainerHigh = "#AA0020",
+                surfaceContainerHighest = "#AA0021",
+                surfaceContainerLow = "#AA0022",
+                surfaceContainerLowest = "#AA0023",
+                primaryFixed = "#AA0024",
+                primaryFixedDim = "#AA0025",
+                onPrimaryFixed = "#AA0026",
+                onPrimaryFixedVariant = "#AA0027",
+                secondaryFixed = "#AA0028",
+                secondaryFixedDim = "#AA0029",
+                onSecondaryFixed = "#AA002A",
+                onSecondaryFixedVariant = "#AA002B",
+                tertiaryFixed = "#AA002C",
+                tertiaryFixedDim = "#AA002D",
+                onTertiaryFixed = "#AA002E",
+                onTertiaryFixedVariant = "#AA002F"
+                    ),
+                scheme
+            )
+        }
     }
 
     @Test
-    fun theThemeEventsCarryEveryParameter() {
-        assertEquals(
-            listOf<EventSchema>(
-                SetThemeEventSchema(id = "theme", trigger = EventTriggers.onClick(), events = persistentListOf(child), colorsScheme = ColorsScheme(lightColorScheme = light, darkColorScheme = dark)),
-                SetColorModeEventSchema(id = "mode", trigger = EventTriggers.onClick(), events = persistentListOf(child), colorMode = SetColorModeEventSchema.ColorMode.Dark),
-                ResetThemeEventSchema(id = "reset", trigger = EventTriggers.onClick(), events = persistentListOf(child))
-            ),
+    fun theThemeEventsCarryEveryParameter() = testCase {
+        val result = whenever {
             build {
-                SetTheme(id = "theme", trigger = EventTriggers.onClick(), events = children, colorsScheme = colorsScheme(lightColorScheme = light, darkColorScheme = dark))
-                SetColorMode(id = "mode", trigger = EventTriggers.onClick(), events = children, colorMode = colorModeDark())
-                ResetTheme(id = "reset", trigger = EventTriggers.onClick(), events = children)
-            }
-        )
-    }
-
-    @Test
-    fun theColorModeFollowsTheSystemByDefault() {
-        val event = build { SetColorMode(trigger = EventTriggers.onClick()) }.single() as SetColorModeEventSchema
-
-        assertEquals(SetColorModeEventSchema.ColorMode.SystemDefault, event.colorMode)
-        assertEquals(SetColorModeEventSchema.ColorMode.Light, colorModeLight())
-        assertEquals(SetColorModeEventSchema.ColorMode.Dark, colorModeDark())
-        assertEquals(SetColorModeEventSchema.ColorMode.SystemDefault, colorModeSystemDefault())
-    }
-
-    @Test
-    fun withOnlyTheRequiredParametersEachEventGetsARandomIdAndNoChildren() {
-        val events = build {
-            SetTheme(trigger = EventTriggers.onClick(), colorsScheme = colorsScheme(light, dark))
-            SetColorMode(trigger = EventTriggers.onClick())
-            ResetTheme(trigger = EventTriggers.onClick())
+                    SetTheme(id = "theme", trigger = EventTriggers.onClick(), events = children, colorsScheme = colorsScheme(lightColorScheme = light, darkColorScheme = dark))
+                    SetColorMode(id = "mode", trigger = EventTriggers.onClick(), events = children, colorMode = colorModeDark())
+                    ResetTheme(id = "reset", trigger = EventTriggers.onClick(), events = children)
+                }
         }
 
-        assertTrue(events.all { it.id.isNotBlank() && it.events == emptyList<EventSchema>() }, events.toString())
-        assertEquals(events.size, events.map { it.id }.toSet().size)
+        then {
+            assertEquals(listOf<EventSchema>(
+                    SetThemeEventSchema(id = "theme", trigger = EventTriggers.onClick(), events = persistentListOf(child), colorsScheme = ColorsScheme(lightColorScheme = light, darkColorScheme = dark)),
+                    SetColorModeEventSchema(id = "mode", trigger = EventTriggers.onClick(), events = persistentListOf(child), colorMode = SetColorModeEventSchema.ColorMode.Dark),
+                    ResetThemeEventSchema(id = "reset", trigger = EventTriggers.onClick(), events = persistentListOf(child))
+                ), result)
+        }
+    }
+
+    @Test
+    fun theColorModeFollowsTheSystemByDefault() = testCase {
+        val event = whenever { build { SetColorMode(trigger = EventTriggers.onClick()) }.single() as SetColorModeEventSchema }
+
+        then {
+            assertEquals(SetColorModeEventSchema.ColorMode.SystemDefault, event.colorMode)
+            assertEquals(SetColorModeEventSchema.ColorMode.Light, colorModeLight())
+            assertEquals(SetColorModeEventSchema.ColorMode.Dark, colorModeDark())
+            assertEquals(SetColorModeEventSchema.ColorMode.SystemDefault, colorModeSystemDefault())
+        }
+    }
+
+    @Test
+    fun withOnlyTheRequiredParametersEachEventGetsARandomIdAndNoChildren() = testCase {
+        val events = whenever {
+            build {
+                SetTheme(trigger = EventTriggers.onClick(), colorsScheme = colorsScheme(light, dark))
+                SetColorMode(trigger = EventTriggers.onClick())
+                ResetTheme(trigger = EventTriggers.onClick())
+            }
+        }
+
+        then {
+            assertTrue(events.all { it.id.isNotBlank() && it.events == emptyList<EventSchema>() }, events.toString())
+            assertEquals(events.size, events.map { it.id }.toSet().size)
+        }
     }
 }

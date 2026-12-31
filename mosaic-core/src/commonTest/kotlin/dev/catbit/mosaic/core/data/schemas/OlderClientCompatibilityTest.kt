@@ -5,11 +5,15 @@ import dev.catbit.mosaic.core.data.schemas.animation.ExitTransitionSchema
 import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.failureOf
+import dev.catbit.mosaic.test.testCase
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.serialization.SerializationException
 
 class OlderClientCompatibilityTest {
 
@@ -24,58 +28,59 @@ class OlderClientCompatibilityTest {
     )
 
     @Test
-    fun aClientFromBeforeAlphaIgnoresItAndKeepsTheRole() {
-        val wire = json.encodeToString(ColorSchema.serializer(), ColorSchema.Theme(ColorSchema.Theme.Color.ON_SURFACE, alpha = 0.38f))
+    fun aClientFromBeforeAlphaIgnoresItAndKeepsTheRole() = testCase {
+        val wire = given { json.encodeToString(ColorSchema.serializer(), ColorSchema.Theme(ColorSchema.Theme.Color.ON_SURFACE, alpha = 0.38f)) }
 
-        val previous = json.decodeFromString(PreviousTheme.serializer(), wire)
+        val previous = whenever { json.decodeFromString(PreviousTheme.serializer(), wire) }
 
-        assertEquals(PreviousThemeRole.ON_SURFACE, previous.value)
+        then { assertEquals(PreviousThemeRole.ON_SURFACE, previous.value) }
     }
 
     @Test
-    fun aClientFromBeforeTheNewRolesFailsToDecodeThem() {
-        val wire = json.encodeToString(ColorSchema.serializer(), ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY_FIXED))
+    fun aClientFromBeforeTheNewRolesFailsToDecodeThem() = testCase {
+        val wire = given { json.encodeToString(ColorSchema.serializer(), ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY_FIXED)) }
 
-        val failed = runCatching { json.decodeFromString(PreviousTheme.serializer(), wire) }.isFailure
+        val failure = whenever { failureOf { json.decodeFromString(PreviousTheme.serializer(), wire) } }
 
-        assertTrue(failed)
+        then { assertIs<SerializationException>(failure) }
     }
 
     @Test
-    fun aClientNeverSeesTheNewFieldsOfAnUntouchedColor() {
-        val wire = json.encodeToString(ColorSchema.serializer(), ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY))
+    fun aColorWithoutOptionalFieldsHasOnlyItsTypeAndValueOnTheWire() = testCase {
+        val wire = whenever { json.encodeToString(ColorSchema.serializer(), ColorSchema.Theme(ColorSchema.Theme.Color.PRIMARY)) }
 
-        assertEquals("""{"type":"theme","value":"PRIMARY"}""", wire)
+        then { assertEquals("""{"type":"theme","value":"PRIMARY"}""", wire) }
     }
 
     @Test
-    fun aClientThatDoesNotKnowAShapeTypeFailsToDecodeIt() {
-        val wire = json.encodeToString(ShapeSchema.serializer(), ShapeSchema.Theme(ShapeSchema.Theme.Shape.MEDIUM))
+    fun aClientThatDoesNotKnowAShapeTypeFailsToDecodeIt() = testCase {
+        val wire = given { json.encodeToString(ShapeSchema.serializer(), ShapeSchema.Theme(ShapeSchema.Theme.Shape.MEDIUM)) }
 
-        val failed = runCatching { json.decodeFromString(ShapeSchema.serializer(), wire.replace("\"theme\"", "\"unknown_shape\"")) }.isFailure
+        val failure = whenever { failureOf { json.decodeFromString(ShapeSchema.serializer(), wire.replace("\"theme\"", "\"unknown_shape\"")) } }
 
-        assertTrue(failed)
+        then { assertIs<SerializationException>(failure) }
     }
 
     @Test
-    fun theExistingTransitionVariantsKeepTheirWireNamesAndFields() {
-        val enter = json.encodeToString(EnterTransitionSchema.serializer(), EnterTransitionSchema.FadeIn(initialAlpha = 0.25f))
-        val exit = json.encodeToString(ExitTransitionSchema.serializer(), ExitTransitionSchema.SlideOutHorizontally())
+    fun theExistingTransitionVariantsKeepTheirWireNamesAndFields() = testCase {
+        val enter = given { json.encodeToString(EnterTransitionSchema.serializer(), EnterTransitionSchema.FadeIn(initialAlpha = 0.25f)) }
 
-        assertTrue(enter.startsWith("""{"type":"fadeIn","animationSpec":"""))
-        assertTrue(enter.endsWith(""","initialAlpha":0.25}"""))
-        assertTrue(exit.startsWith("""{"type":"slideOutHorizontally","animationSpec":"""))
-        assertTrue(exit.contains(""""targetOffset":"""))
+        val exit = whenever { json.encodeToString(ExitTransitionSchema.serializer(), ExitTransitionSchema.SlideOutHorizontally()) }
+
+        then {
+            assertTrue(enter.startsWith("""{"type":"fadeIn","animationSpec":"""))
+            assertTrue(enter.endsWith(""","initialAlpha":0.25}"""))
+            assertTrue(exit.startsWith("""{"type":"slideOutHorizontally","animationSpec":"""))
+            assertTrue(exit.contains(""""targetOffset":"""))
+        }
     }
 
     @Test
-    fun aClientThatDoesNotKnowTheNewTransitionVariantsFailsToDecodeThem() {
-        val wire = json.encodeToString(EnterTransitionSchema.serializer(), EnterTransitionSchema.ScaleIn())
+    fun aClientThatDoesNotKnowTheNewTransitionVariantsFailsToDecodeThem() = testCase {
+        val wire = given { json.encodeToString(EnterTransitionSchema.serializer(), EnterTransitionSchema.ScaleIn()) }
 
-        val failed = runCatching {
-            json.decodeFromString(EnterTransitionSchema.serializer(), wire.replace("\"scaleIn\"", "\"unknown_enter\""))
-        }.isFailure
+        val failure = whenever { failureOf { json.decodeFromString(EnterTransitionSchema.serializer(), wire.replace("\"scaleIn\"", "\"unknown_enter\"")) } }
 
-        assertTrue(failed)
+        then { assertIs<SerializationException>(failure) }
     }
 }

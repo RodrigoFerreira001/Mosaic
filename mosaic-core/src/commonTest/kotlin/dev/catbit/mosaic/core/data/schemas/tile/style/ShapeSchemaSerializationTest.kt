@@ -1,9 +1,12 @@
 package dev.catbit.mosaic.core.data.schemas.tile.style
 
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.failureOf
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import kotlin.test.assertIs
+import kotlinx.serialization.SerializationException
 
 class ShapeSchemaSerializationTest {
 
@@ -17,59 +20,80 @@ class ShapeSchemaSerializationTest {
     private val percent = CornerPercentSchema(topStart = 50, topEnd = 25, bottomStart = 0, bottomEnd = 100)
 
     @Test
-    fun existingShapesDecodeFromTheirEarlierJson() {
-        assertEquals(ShapeSchema.Circle, decode("""{"type":"circle"}"""))
-        assertEquals(ShapeSchema.Rectangle, decode("""{"type":"rectangle"}"""))
-        assertEquals(
-            ShapeSchema.RoundedCornerRectangle(radius),
-            decode("""{"type":"rounded_corner_rectangle","radius":{"topStart":8,"topEnd":4,"bottomStart":0,"bottomEnd":16}}""")
-        )
+    fun existingShapesDecodeFromTheirEarlierJson() = testCase {
+        val results = whenever {
+            listOf(
+                decode("""{"type":"circle"}"""),
+                decode("""{"type":"rectangle"}"""),
+                decode("""{"type":"rounded_corner_rectangle","radius":{"topStart":8,"topEnd":4,"bottomStart":0,"bottomEnd":16}}""")
+            )
+        }
+
+        then { assertEquals(listOf(ShapeSchema.Circle, ShapeSchema.Rectangle, ShapeSchema.RoundedCornerRectangle(radius)), results) }
     }
 
     @Test
-    fun everyVariantRoundTrips() {
-        val shapes = listOf(
-            ShapeSchema.Circle,
-            ShapeSchema.Rectangle,
-            ShapeSchema.RoundedCornerRectangle(radius),
-            ShapeSchema.CutCornerRectangle(radius),
-            ShapeSchema.RoundedCornerPercentRectangle(percent),
-            ShapeSchema.CutCornerPercentRectangle(percent)
-        ) + ShapeSchema.Theme.Shape.entries.map { ShapeSchema.Theme(it) }
+    fun everyVariantRoundTrips() = testCase {
+        val shapes = given {
+            listOf(
+                ShapeSchema.Circle,
+                ShapeSchema.Rectangle,
+                ShapeSchema.RoundedCornerRectangle(radius),
+                ShapeSchema.CutCornerRectangle(radius),
+                ShapeSchema.RoundedCornerPercentRectangle(percent),
+                ShapeSchema.CutCornerPercentRectangle(percent)
+            ) + ShapeSchema.Theme.Shape.entries.map { ShapeSchema.Theme(it) }
+        }
 
-        shapes.forEach { shape -> assertEquals(shape, decode(encode(shape)), shape.toString()) }
+        forEachCase(shapes) { shape ->
+            val decoded = whenever { decode(encode(shape)) }
+
+            then { assertEquals(shape, decoded) }
+        }
     }
 
     @Test
-    fun newVariantsUseTheirOwnTypeName() {
-        assertTrue(encode(ShapeSchema.CutCornerRectangle(radius)).contains("cut_corner_rectangle"))
-        assertTrue(encode(ShapeSchema.RoundedCornerPercentRectangle(percent)).contains("rounded_corner_percent_rectangle"))
-        assertTrue(encode(ShapeSchema.CutCornerPercentRectangle(percent)).contains("cut_corner_percent_rectangle"))
-        assertTrue(encode(ShapeSchema.Theme(ShapeSchema.Theme.Shape.MEDIUM)).contains(""""type":"theme""""))
+    fun newVariantsUseTheirOwnTypeName() = testCase {
+        val results = whenever {
+            listOf(
+                encode(ShapeSchema.CutCornerRectangle(radius)).contains("cut_corner_rectangle"),
+                encode(ShapeSchema.RoundedCornerPercentRectangle(percent)).contains("rounded_corner_percent_rectangle"),
+                encode(ShapeSchema.CutCornerPercentRectangle(percent)).contains("cut_corner_percent_rectangle"),
+                encode(ShapeSchema.Theme(ShapeSchema.Theme.Shape.MEDIUM)).contains(""""type":"theme"""")
+            )
+        }
+
+        then { assertEquals(listOf(true, true, true, true), results) }
     }
 
     @Test
-    fun themeShapesCoverTheMaterialTokens() {
-        assertEquals(
-            setOf(
-                "EXTRA_SMALL", "SMALL", "MEDIUM", "LARGE", "LARGE_INCREASED",
-                "EXTRA_LARGE", "EXTRA_LARGE_INCREASED", "EXTRA_EXTRA_LARGE"
-            ),
-            ShapeSchema.Theme.Shape.entries.map { it.name }.toSet()
-        )
+    fun themeShapesCoverTheMaterialTokens() = testCase {
+        val names = whenever { ShapeSchema.Theme.Shape.entries.map { it.name }.toSet() }
+
+        then {
+            assertEquals(
+                setOf(
+                    "EXTRA_SMALL", "SMALL", "MEDIUM", "LARGE", "LARGE_INCREASED",
+                    "EXTRA_LARGE", "EXTRA_LARGE_INCREASED", "EXTRA_EXTRA_LARGE"
+                ),
+                names
+            )
+        }
     }
 
     @Test
-    fun clipSchemaAcceptsNewShapes() {
-        val clip = ClipSchema(ShapeSchema.Theme(ShapeSchema.Theme.Shape.EXTRA_LARGE))
+    fun aClipTakesAThemeShape() = testCase {
+        val clip = given { ClipSchema(ShapeSchema.Theme(ShapeSchema.Theme.Shape.EXTRA_LARGE)) }
 
-        assertEquals(clip, serializer.decodeFromString<ClipSchema>(serializer.encodeToString(clip)))
+        val result = whenever { serializer.decodeFromString<ClipSchema>(serializer.encodeToString(clip)) }
+
+        then { assertEquals(clip, result) }
     }
 
     @Test
-    fun unknownThemeShapeFailsToDecode() {
-        val failed = runCatching { decode("""{"type":"theme","value":"GIGANTIC"}""") }.isFailure
+    fun unknownThemeShapeFailsToDecode() = testCase {
+        val failure = whenever { failureOf { decode("""{"type":"theme","value":"GIGANTIC"}""") } }
 
-        assertTrue(failed)
+        then { assertIs<SerializationException>(failure) }
     }
 }

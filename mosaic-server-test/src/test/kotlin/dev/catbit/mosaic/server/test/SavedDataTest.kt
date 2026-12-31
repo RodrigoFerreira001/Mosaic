@@ -40,23 +40,36 @@ class SavedDataTest {
     }
 
     @Test
-    fun `values an event saved can be read back by key`() = mosaicTest(server()) {
-        start()
-        assertNull(savedPlainData("theme"))
-        tile("save").click()
-        waitForIdle()
-        assertEquals("dark", savedPlainData("theme"))
-        assertEquals(3, (savedSegmentedData("cart", "count") as Number).toInt())
-        assertNull(savedSegmentedData("other", "count"))
+    fun `values an event saved can be read back by key`() = mosaicTestCase(server()) {
+        given {
+            start()
+            assertNull(savedPlainData("theme"))
+        }
+
+        whenever {
+            tile("save").click()
+            waitForIdle()
+        }
+
+        then {
+            assertEquals("dark", savedPlainData("theme"))
+            assertEquals(3, (savedSegmentedData("cart", "count") as Number).toInt())
+            assertNull(savedSegmentedData("other", "count"))
+        }
     }
 
     @Test
-    fun `a seeded value is there before the app's first request`() = mosaicTest(server()) {
-        seedPlainData("theme", "light")
-        seedSegmentedData("cart", "count", 5)
-        start()
-        assertEquals("light", savedPlainData("theme"))
-        assertEquals(5, (savedSegmentedData("cart", "count") as Number).toInt())
+    fun `a seeded value is there before the app's first request`() = mosaicTestCase(server()) {
+        whenever {
+            seedPlainData("theme", "light")
+            seedSegmentedData("cart", "count", 5)
+            start()
+        }
+
+        then {
+            assertEquals("light", savedPlainData("theme"))
+            assertEquals(5, (savedSegmentedData("cart", "count") as Number).toInt())
+        }
     }
 
     private fun greetingServer() = lambdaServer {
@@ -79,16 +92,22 @@ class SavedDataTest {
     }
 
     @Test
-    fun `a screen shows the value seeded before start`() = mosaicTest(greetingServer()) {
-        seedPlainData("user", "Ada")
-        start()
-        assertEquals("greeting", currentScreen)
-        tile("hello").assertText("Hello Ada")
+    fun `a screen shows the value seeded before start`() = mosaicTestCase(greetingServer()) {
+        whenever {
+            seedPlainData("user", "Ada")
+            start()
+        }
+
+        then {
+            assertEquals("greeting", currentScreen)
+            tile("hello").assertText("Hello Ada")
+        }
     }
 
     @Test
-    fun `seeding after start fails`() = mosaicTest(server()) {
-        start()
-        assertFailsWith<IllegalStateException> { seedPlainData("theme", "light") }
+    fun `seeding after start fails`() = mosaicTestCase(server()) {
+        whenever { start() }
+
+        then { assertFailsWith<IllegalStateException> { seedPlainData("theme", "light") } }
     }
 }

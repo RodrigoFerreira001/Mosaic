@@ -5,6 +5,7 @@ import dev.catbit.mosaic.core.data.schemas.event.events.screen.GetScreenEventSch
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.navigation.NestedNavigationGraphTileSchema
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.navigation.NestedNavigationGraph
+import dev.catbit.mosaic.test.testCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -15,27 +16,35 @@ class GraphEntryDefaultEventsTest {
         .entries.single().initialEvents.orEmpty()
 
     @Test
-    fun `the default events of an entry have ids derived from the entry`() {
-        val getScreen = assertIs<GetScreenEventSchema>(defaultEvents().single())
-        val change = assertIs<ChangeScreenStateEventSchema>(getScreen.events.orEmpty().single())
+    fun `the default events of an entry have ids derived from the entry`() = testCase {
+        val events = whenever { defaultEvents() }
 
-        assertEquals("home::getScreen", getScreen.id)
-        assertEquals("home::changeScreenState", change.id)
+        then {
+            val getScreen = assertIs<GetScreenEventSchema>(events.single())
+            assertEquals("home::getScreen", getScreen.id)
+            assertEquals("home::changeScreenState", assertIs<ChangeScreenStateEventSchema>(getScreen.events.orEmpty().single()).id)
+        }
     }
 
     @Test
-    fun `the default ids are the same in every build`() {
-        assertEquals(defaultEvents(), defaultEvents())
+    fun `the default ids are the same in every build`() = testCase {
+        val result = whenever { defaultEvents() }
+
+        then { assertEquals(defaultEvents(), result) }
     }
 
     @Test
-    fun `a nested graph entry has the same default ids`() {
-        val graph = TileSchemaBuilderScope().apply {
-            NestedNavigationGraph(navigatorId = "tabs", startEntryId = "feed") { entry(screenId = "feed") }
-        }.build().single() as NestedNavigationGraphTileSchema
-        val getScreen = assertIs<GetScreenEventSchema>(graph.entries.single().initialEvents.single())
+    fun `a nested graph entry has the same default ids`() = testCase {
+        val tile = whenever {
+            TileSchemaBuilderScope().apply {
+                NestedNavigationGraph(navigatorId = "tabs", startEntryId = "feed") { entry(screenId = "feed") }
+            }.build().single()
+        }
 
-        assertEquals("feed::getScreen", getScreen.id)
-        assertEquals("feed::changeScreenState", getScreen.events.orEmpty().single().id)
+        then {
+            val getScreen = assertIs<GetScreenEventSchema>(assertIs<NestedNavigationGraphTileSchema>(tile).entries.single().initialEvents.single())
+            assertEquals("feed::getScreen", getScreen.id)
+            assertEquals("feed::changeScreenState", getScreen.events.orEmpty().single().id)
+        }
     }
 }

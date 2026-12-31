@@ -106,7 +106,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
-            implementation(libs.kotlinx.coroutines.test)
+            implementation(projects.testSupport)
         }
         androidMain.dependencies {
             // Coroutines

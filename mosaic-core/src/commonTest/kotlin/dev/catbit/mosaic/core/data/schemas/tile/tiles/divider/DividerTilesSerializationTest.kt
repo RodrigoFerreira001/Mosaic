@@ -4,11 +4,11 @@ import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
+import dev.catbit.mosaic.test.testCase
 import kotlinx.serialization.PolymorphicSerializer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class DividerTilesSerializationTest {
 
@@ -29,27 +29,38 @@ class DividerTilesSerializationTest {
         json.decodeFromString(tileSerializer, json.encodeToString(tileSerializer, tile))
 
     @Test
-    fun eachDividerRoundTripsWithEveryField() {
-        val h = horizontal(4, ColorSchema.Hex("#112233"))
-        val v = vertical(2, ColorSchema.Hex("#445566"))
+    fun eachDividerRoundTripsWithEveryField() = testCase {
+        val h = given { horizontal(4, ColorSchema.Hex("#112233")) }
 
-        assertEquals(h, roundTrip(h))
-        assertEquals(v, roundTrip(v))
+        val v = given { vertical(2, ColorSchema.Hex("#445566")) }
+
+        val results = whenever { listOf(roundTrip(h), roundTrip(v)) }
+
+        then { assertEquals(listOf(h, v), results) }
     }
 
     @Test
-    fun anUntouchedDividerEncodesNeitherField() {
-        listOf(horizontal(), vertical()).forEach {
-            val encoded = json.encodeToString(tileSerializer, it)
-            assertFalse(encoded.contains("\"thickness\""), encoded)
-            assertFalse(encoded.contains("\"color\""), encoded)
-            assertEquals(it, roundTrip(it))
+    fun anUntouchedDividerEncodesNeitherField() = testCase {
+        forEachCase(listOf(horizontal(), vertical())) { case ->
+            val encoded = whenever { json.encodeToString(tileSerializer, case) }
+
+            then {
+                assertFalse(encoded.contains("\"thickness\""), encoded)
+                assertFalse(encoded.contains("\"color\""), encoded)
+                assertEquals(case, roundTrip(case), "$case")
+            }
         }
     }
 
     @Test
-    fun theTilesUseTheComposeNamesOnTheWire() {
-        assertTrue(json.encodeToString(tileSerializer, horizontal()).contains("\"HorizontalDivider\""))
-        assertTrue(json.encodeToString(tileSerializer, vertical()).contains("\"VerticalDivider\""))
+    fun theTilesUseTheComposeNamesOnTheWire() = testCase {
+        val results = whenever {
+            listOf(
+                json.encodeToString(tileSerializer, horizontal()).contains("\"HorizontalDivider\""),
+                json.encodeToString(tileSerializer, vertical()).contains("\"VerticalDivider\"")
+            )
+        }
+
+        then { assertEquals(listOf(true, true), results) }
     }
 }

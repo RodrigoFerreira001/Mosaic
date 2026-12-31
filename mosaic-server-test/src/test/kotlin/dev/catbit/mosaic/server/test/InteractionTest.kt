@@ -75,48 +75,85 @@ class InteractionTest {
     }
 
     @Test
-    fun `a click runs its chain into a request and a navigation`() = mosaicTest(server()) {
-        start()
-        tile("checkout").click()
-        waitForIdle()
-        assertEquals("""{"items":2}""", requests.assertRequested("/orders").bodyText)
-        assertEquals("done", currentScreen)
-        tile("thanks").assertVisible()
+    fun `a click runs its chain into a request and a navigation`() = mosaicTestCase(server()) {
+        given { start() }
+
+        whenever {
+            tile("checkout").click()
+            waitForIdle()
+        }
+
+        then {
+            assertEquals("""{"items":2}""", requests.assertRequested("/orders").bodyText)
+            assertEquals("done", currentScreen)
+            tile("thanks").assertVisible()
+        }
     }
 
     @Test
-    fun `a long press runs the tile's OnLongPress events`() = mosaicTest(server()) {
-        start()
-        tile("card").longPress()
-        waitForIdle()
-        assertEquals(true, savedPlainData("pressed"))
+    fun `a long press runs the tile's OnLongPress events`() = mosaicTestCase(server()) {
+        given { start() }
+
+        whenever {
+            tile("card").longPress()
+            waitForIdle()
+        }
+
+        then { assertEquals(true, savedPlainData("pressed")) }
     }
 
     @Test
-    fun `typing runs the text field's OnTextChanged events with the typed text`() = mosaicTest(server()) {
-        start()
-        tile("name").type("Ada")
-        waitForIdle()
-        assertEquals("Ada", savedPlainData("name"))
-        tile("name").assertText("Ada")
-        tile("name").clearText()
-        waitForIdle()
-        assertEquals("", savedPlainData("name"))
+    fun `typing runs the text field's OnTextChanged events with the typed text`() = mosaicTestCase(server()) {
+        given { start() }
+
+        whenever {
+            tile("name").type("Ada")
+            waitForIdle()
+        }
+
+        then {
+            assertEquals("Ada", savedPlainData("name"))
+            tile("name").assertText("Ada")
+        }
     }
 
     @Test
-    fun `scrolling brings a tile below the fold into view`() = mosaicTest(longServer()) {
-        start()
-        tile("row_79").assertExists().assertHidden()
-        tile("row_79").scrollTo().assertVisible()
-        tile("row_0").assertHidden()
+    fun `clearing the text runs the OnTextChanged events with an empty text`() = mosaicTestCase(server()) {
+        given {
+            start()
+            tile("name").type("Ada")
+            waitForIdle()
+            assertEquals("Ada", savedPlainData("name"))
+        }
+
+        whenever {
+            tile("name").clearText()
+            waitForIdle()
+        }
+
+        then { assertEquals("", savedPlainData("name")) }
     }
 
     @Test
-    fun `a swipe scrolls the content under it`() = mosaicTest(longServer()) {
-        start()
-        tile("row_0").assertVisible()
-        repeat(4) { tile("list").swipeUp() }
-        tile("row_0").assertHidden()
+    fun `scrolling brings a tile below the fold into view`() = mosaicTestCase(longServer()) {
+        whenever { start() }
+
+        then {
+            tile("row_79").assertExists().assertHidden()
+            tile("row_79").scrollTo().assertVisible()
+            tile("row_0").assertHidden()
+        }
+    }
+
+    @Test
+    fun `a swipe scrolls the content under it`() = mosaicTestCase(longServer()) {
+        given {
+            start()
+            tile("row_0").assertVisible()
+        }
+
+        whenever { repeat(4) { tile("list").swipeUp() } }
+
+        then { tile("row_0").assertHidden() }
     }
 }
