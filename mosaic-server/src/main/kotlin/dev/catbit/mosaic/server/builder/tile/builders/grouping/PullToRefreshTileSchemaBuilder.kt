@@ -57,7 +57,7 @@ internal class PullToRefreshTileSchemaBuilder(
  * @param searchableTerms Terms used by an ancestor's search/filter to decide whether this tile matches. Defaults to none.
  * @param isRefreshing Whether the refresh indicator is currently shown.
  * @param enabled `false` turns the pull gesture off, so `onPull` never fires. Defaults to `null`, which is `true`.
- * @param threshold Distance in dp the user must pull before the refresh starts. Defaults to `null`, which is the Material 3 default.
+ * @param threshold Distance in dp the indicator must be pulled before the refresh starts; the finger moves about twice that. Defaults to `null`, which is the Material 3 default.
  * @param contentAlignment Alignment of [tiles] inside the container, built with `alignTo…()`. Defaults to `null`, which is the top start.
  * @param indicator Tile drawn at the top center instead of the default spinner while refreshing; it gets no pull progress, so use a static or self-animated tile. Only the last tile of the block is used. Defaults to none.
  * @param tiles Child tiles wrapped by the pull-to-refresh container; the trailing lambda.

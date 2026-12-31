@@ -171,13 +171,13 @@ object RowTileDetailBuilder : TileDetailBuilder {
                 }
 
                 ShowroomSubheading("scrollable — overflow becomes horizontal scroll")
-                ShowroomDemoCard(title = "12 fixed-width chips in a row too narrow to fit them all") {
+                ShowroomDemoCard(title = "30 fixed-width chips in a row too narrow to fit them all: scroll sideways") {
                     Row(
                         scrollable = true,
                         arrangement = arrangeHorizontallySpacedBy(8),
                         style = { size(width = fillHorizontally(), height = wrapVertically()) }
                     ) {
-                        repeat(12) { i ->
+                        repeat(30) { i ->
                             RowChip("#$i", themeColorPrimaryContainer(), themeColorOnPrimaryContainer(), widthDp = 64)
                         }
                     }

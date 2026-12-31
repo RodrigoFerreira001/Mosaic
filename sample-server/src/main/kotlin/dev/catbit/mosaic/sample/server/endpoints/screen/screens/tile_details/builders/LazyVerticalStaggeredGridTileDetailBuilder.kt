@@ -1,12 +1,12 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.tileRelation
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomNote
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.tileRelation
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
 import dev.catbit.mosaic.server.builder.style.paddingValues
@@ -14,6 +14,7 @@ import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.LazyVerticalStaggeredGrid
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.adaptiveGridCells
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.fixedGridCells
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.fixedSizeGridCells
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 
 object LazyVerticalStaggeredGridTileDetailBuilder : TileDetailBuilder {
@@ -40,7 +41,7 @@ object LazyVerticalStaggeredGridTileDetailBuilder : TileDetailBuilder {
             ),
             variations = {
                 ShowroomSubheading("columns")
-                ShowroomDemoCard(title = "Two fixed lines") {
+                ShowroomDemoCard(title = "Two fixed columns") {
                     LazyVerticalStaggeredGrid(
                         columns = fixedGridCells(2),
                         style = { size(width = fillHorizontally(), height = fixedVertically(200)) }
@@ -50,9 +51,18 @@ object LazyVerticalStaggeredGridTileDetailBuilder : TileDetailBuilder {
                 }
 
                 ShowroomSubheading("columns with adaptiveGridCells and fixedSizeGridCells")
-                ShowroomDemoCard(title = "Adaptive lines of at least 80 dp") {
+                ShowroomDemoCard(title = "Adaptive columns of at least 80 dp") {
                     LazyVerticalStaggeredGrid(
                         columns = adaptiveGridCells(80),
+                        style = { size(width = fillHorizontally(), height = fixedVertically(200)) }
+                    ) {
+                        repeat(8) { i -> VerticalGridDemoCell(i, height = staggeredExtent(i)) }
+                    }
+                }
+
+                ShowroomDemoCard(title = "Columns of exactly 96 dp, whatever is left over stays empty") {
+                    LazyVerticalStaggeredGrid(
+                        columns = fixedSizeGridCells(96),
                         style = { size(width = fillHorizontally(), height = fixedVertically(200)) }
                     ) {
                         repeat(8) { i -> VerticalGridDemoCell(i, height = staggeredExtent(i)) }
@@ -81,6 +91,18 @@ object LazyVerticalStaggeredGridTileDetailBuilder : TileDetailBuilder {
                         style = { size(width = fillHorizontally(), height = fixedVertically(160)) }
                     ) {
                         repeat(6) { i -> VerticalGridDemoCell(i, height = staggeredExtent(i)) }
+                    }
+                }
+
+                ShowroomDemoCard(title = "filterChildrenByTerm = \"fruit\" keeps the children whose searchableTerms contain it") {
+                    LazyVerticalStaggeredGrid(
+                        columns = fixedGridCells(2),
+                        filterChildrenByTerm = "fruit",
+                        style = { size(width = fillHorizontally(), height = fixedVertically(120)) }
+                    ) {
+                        listOf("Apple" to "fruit", "Carrot" to "vegetable", "Banana" to "fruit", "Potato" to "vegetable").forEach { (name, group) ->
+                            SimpleText(text = name, searchableTerms = listOf(group), style = { padding(horizontal = 12, vertical = 12) })
+                        }
                     }
                 }
 

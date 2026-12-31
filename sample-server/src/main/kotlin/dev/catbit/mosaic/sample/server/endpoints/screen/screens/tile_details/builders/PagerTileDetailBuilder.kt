@@ -124,7 +124,7 @@ object PagerTileDetailBuilder : TileDetailBuilder {
                         repeat(3) { i -> SimpleText(text = "Page $i (bottom, reversed)") }
                     }
                 }
-                ShowroomDemoCard(title = "userScrollEnabled = false — swiping does nothing; ScrollPager commands still turn the page") {
+                ShowroomDemoCard(title = "userScrollEnabled = false — swiping does nothing; a ScrollPagerTile event still turns the page") {
                     Pager(
                         pageSize = pageFill(),
                         style = { size(width = fillHorizontally(), height = fixedVertically(60)) },

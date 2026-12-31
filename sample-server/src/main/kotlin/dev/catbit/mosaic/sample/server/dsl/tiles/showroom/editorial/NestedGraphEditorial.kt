@@ -295,5 +295,4 @@ private fun nestedNavigationGraphEditorial() = ShowroomEditorial(
         ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "Give a graph a bounded height. It fills its tile, and inside a scrolling page an unbounded height has nothing to fill."),
         ShowroomCalloutContent(ShowroomCalloutKind.TIP, "Entry state is kept per entry, so going Back and forward again keeps what the user typed in a field of that entry."),
     ),
-    replacesVariations = true,
 )

@@ -182,7 +182,6 @@ private fun lazyListEditorial(vertical: Boolean): ShowroomEditorial {
             ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "A lazy list needs a bounded size on its scroll axis. Inside a page that scrolls, give it a fixed height${if (vertical) "" else " and let the cards set their own width"}."),
             ShowroomCalloutContent(ShowroomCalloutKind.TIP, "`scrollThreshold` fires OnScrollThresholdReached near the end. Answer it with AddTiles to build infinite scroll."),
         ),
-        replacesVariations = true,
     )
 }
 
@@ -378,7 +377,6 @@ private fun pagerEditorial(vertical: Boolean): ShowroomEditorial {
             ShowroomCalloutContent(ShowroomCalloutKind.TIP, "Each page fills the pager, so give the pager a fixed height."),
             ShowroomCalloutContent(ShowroomCalloutKind.INFO, "`userScrollEnabled` false stops swiping, and commands addressed to the pager still move it."),
         ),
-        replacesVariations = true,
     )
 }
 
@@ -408,8 +406,8 @@ private fun pullToRefreshEditorial(): ShowroomEditorial {
     }
     return ShowroomEditorial(
         summary = "The Material 3 pull-to-refresh box around scrollable content.",
-        overview = "PullToRefresh wraps its `tiles` in a pull gesture and shows the refresh indicator while `isRefreshing` is true. The gesture only reports itself: OnPull fires when the user completes a pull, and the " +
-            "server decides what to do, which usually means patching `isRefreshing` to true, doing the work and then ending it, with a StopRefreshing event or a patch back to false. `threshold` sets how far the user must pull, " +
+        overview = "PullToRefresh wraps its `tiles` in a pull gesture and shows the refresh indicator while `isRefreshing` is true. A completed pull sets `isRefreshing` to true by itself and fires OnPull, and the " +
+            "server decides what to do, which usually means doing the work and then ending it, with a StopRefreshing event or a patch back to false. `threshold` sets how far the user must pull, " +
             "`enabled` turns the gesture off and `indicator` replaces the spinner.\n\nThe gesture is a touch gesture. On a phone, or in a browser with touch emulation, drag the list down. With a mouse on a desktop or a wide web window " +
             "it does not trigger, so the demos below also have a Refresh button that runs the same flow, patching `isRefreshing` by hand. Real screens should offer a refresh button too wherever a mouse is possible.",
         use = listOf("A list that can be refreshed by the user on a touch device.", "A screen that reloads from the server.", "A refresh with its own indicator.", "A gesture that can be disabled while busy."),
@@ -436,7 +434,6 @@ private fun pullToRefreshEditorial(): ShowroomEditorial {
                     PullToRefresh(
                         id = "feed_ptr",
                         events = {
-                            UpdateTiles(trigger = EventTriggers.onPull(), updates = { update("feed_ptr", inlineTileUpdateData("isRefreshing" to true)) })
                             StartCountdownTimer(
                                 trigger = EventTriggers.onPull(),
                                 timerData = seconds(initial = 2, step = 1),
@@ -471,10 +468,9 @@ private fun pullToRefreshEditorial(): ShowroomEditorial {
         ),
         callouts = listOf(
             ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "The pull gesture needs touch. With a mouse on desktop or a wide browser window it does not fire, so offer a Refresh button too."),
-            ShowroomCalloutContent(ShowroomCalloutKind.INFO, "The gesture only fires OnPull. The indicator shows only while `isRefreshing` is true, so you must patch it."),
+            ShowroomCalloutContent(ShowroomCalloutKind.INFO, "A pull turns `isRefreshing` on by itself. A refresh started any other way, such as by a button, has to patch it."),
             ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "Give every path an end: patch `isRefreshing` to false on success and on failure, or the indicator spins forever."),
         ),
-        replacesVariations = true,
     )
 }
 
@@ -570,7 +566,6 @@ private fun lazyTilesEditorial(): ShowroomEditorial {
             ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "An empty `failureTiles` leaves a blank region when the request fails. Always give the user something to read."),
             ShowroomCalloutContent(ShowroomCalloutKind.TIP, "Use a Shimmer skeleton shaped like the result as the placeholder, so the layout does not jump when it arrives."),
         ),
-        replacesVariations = true,
     )
 }
 
@@ -653,6 +648,5 @@ private fun gridFamilyEditorial(kind: GridKind): ShowroomEditorial {
             ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "A lazy grid needs a bounded size on its scroll axis. Inside a scrolling page, give it a fixed height."),
             ShowroomCalloutContent(ShowroomCalloutKind.TIP, "`adaptiveGridCells` fits as many cells as the minimum size allows, which is the responsive choice for wide windows."),
         ),
-        replacesVariations = true,
     )
 }

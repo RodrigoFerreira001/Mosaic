@@ -864,7 +864,7 @@ private fun tilePullToRefresh() = ShowroomCatalogData(
         ShowroomProperty("tiles", "List<TileSchema>", "required", "Content wrapped by the pull gesture — put a scrollable tile inside for the gesture to feel natural."),
         ShowroomProperty("isRefreshing", "Boolean", "false", "Whether the refresh indicator is currently shown."),
         ShowroomProperty("enabled", "Boolean?", "null (true)", "false turns the pull gesture off, so OnPull never fires."),
-        ShowroomProperty("threshold", "Int?", "null (Material 3 default)", "Distance in dp the user must pull before the refresh starts."),
+        ShowroomProperty("threshold", "Int?", "null (Material 3 default)", "Distance in dp the indicator must be pulled before the refresh starts; the finger moves about twice that."),
         ShowroomProperty("contentAlignment", "AlignmentSchema.TwoDimensional?", "null (top start)", "Alignment of tiles inside the container, alignTo…()."),
         ShowroomProperty("indicator", "TileSchema? (a tile block)", "null (default spinner)", "Tile drawn at the top center instead of the default spinner, only while refreshing. It gets no pull progress, so use a static or self-animated tile. Only the last tile of the block is used."),
     ),

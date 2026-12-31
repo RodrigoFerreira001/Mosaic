@@ -87,10 +87,10 @@ object LazyRowTileDetailBuilder : TileDetailBuilder {
                 ShowroomSubheading("contentPadding, reverseLayout, userScrollEnabled")
                 ShowroomDemoCard(title = "Padding of 24dp around the items, so the last item scrolls clear of the edge") {
                     LazyRow(
-                        style = { size(width = fillHorizontally(), height = fixedVertically(56)) },
+                        style = { size(width = fillHorizontally(), height = fixedVertically(96)) },
                         contentPadding = paddingValues(all = 24)
                     ) {
-                        repeat(6) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
+                        repeat(30) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
                     }
                 }
                 ShowroomDemoCard(title = "reverseLayout = true — the list still starts at the first item, which now sits at the end") {
@@ -98,15 +98,15 @@ object LazyRowTileDetailBuilder : TileDetailBuilder {
                         style = { size(width = fillHorizontally(), height = fixedVertically(56)) },
                         reverseLayout = true
                     ) {
-                        repeat(6) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
+                        repeat(30) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
                     }
                 }
-                ShowroomDemoCard(title = "userScrollEnabled = false — dragging does nothing; ScrollColumnTile-style commands still scroll it") {
+                ShowroomDemoCard(title = "userScrollEnabled = false — dragging does nothing; a ScrollRowTile event still scrolls it") {
                     LazyRow(
                         style = { size(width = fillHorizontally(), height = fixedVertically(56)) },
                         userScrollEnabled = false
                     ) {
-                        repeat(6) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
+                        repeat(30) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
                     }
                 }
 

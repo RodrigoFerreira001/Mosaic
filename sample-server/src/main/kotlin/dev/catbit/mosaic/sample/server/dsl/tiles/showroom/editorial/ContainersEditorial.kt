@@ -285,7 +285,6 @@ private fun rowEditorial() = ShowroomEditorial(
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "`scrollable` composes every child at once. Use LazyRow for long strips."),
         ShowroomCalloutContent(ShowroomCalloutKind.TIP, "A chip tapped while selected unchecks itself. Handle OnUncheck as well, or the group can end with none selected."),
     ),
-    replacesVariations = true,
 )
 
 private fun boxEditorial() = ShowroomEditorial(
@@ -458,7 +457,6 @@ private fun cardEditorial() = ShowroomEditorial(
         ShowroomCalloutContent(ShowroomCalloutKind.TIP, "Every action that changes the card needs its opposite on the card: Hide next to Show, Cancel next to Reserve."),
         ShowroomCalloutContent(ShowroomCalloutKind.TIP, "A tile that fills the card width, like a picture, must have a fixed height."),
     ),
-    replacesVariations = true,
 )
 
 private fun surfaceEditorial() = ShowroomEditorial(
@@ -542,7 +540,6 @@ private fun surfaceEditorial() = ShowroomEditorial(
         ShowroomCalloutContent(ShowroomCalloutKind.TIP, "The surface does not change its look when checked. Show the state yourself, with an icon or a line."),
         ShowroomCalloutContent(ShowroomCalloutKind.TIP, "Handle both OnCheck and OnUncheck so what you show can never disagree with the tile."),
     ),
-    replacesVariations = true,
 )
 
 private fun selectionEditorial() = ShowroomEditorial(
@@ -600,7 +597,6 @@ private fun selectionEditorial() = ShowroomEditorial(
         ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "SelectionContainer fires no trigger, not even OnDisplay. Events declared on it are never fired."),
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "A selection can span every text inside the container, so group the lines that belong together."),
     ),
-    replacesVariations = true,
 )
 
 private fun shimmerEditorial() = ShowroomEditorial(
@@ -664,7 +660,6 @@ private fun shimmerEditorial() = ShowroomEditorial(
         ShowroomCalloutContent(ShowroomCalloutKind.INFO, "The shimmer covers the whole subtree, so skeleton shapes are ordinary tiles with a color and a size."),
         ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "Turn the trigger off while the skeleton is up and give the skeleton an exit on every path, or it shimmers forever."),
     ),
-    replacesVariations = true,
 )
 
 internal fun TileSchemaBuilderScope.skeletonProfile() {
@@ -769,7 +764,7 @@ private fun flexBoxEditorial() = ShowroomEditorial(
 private fun flowRowEditorial() = ShowroomEditorial(
     summary = "A row that wraps onto new lines when the tiles no longer fit, with a line limit and overflow handling.",
     overview = "FlowRow lays its `tiles` out horizontally and wraps them onto new lines. `horizontalArrangement` and `verticalArrangement` space them, `maxItemsInEachRow` caps a line, `maxLines` caps the number of " +
-        "lines, and `overflow` decides what happens to what does not fit. The tiles beyond `maxLines` are not laid out.\n\nThe common need is a short list of skills or tags with a Show all control. The example keeps the extra tags as " +
+        "lines, and `overflow` decides what happens to what does not fit. The tiles beyond `maxLines` are left out, unless `overflow` keeps them drawn.\n\nThe common need is a short list of skills or tags with a Show all control. The example keeps the extra tags as " +
         "hidden tiles and shows or hides them together.",
     use = listOf("Tags and chips that must wrap.", "A list of options of unknown count.", "A limited number of lines with a Show more.", "Buttons that wrap on narrow screens."),
     avoid = listOf("A strict grid: Grid.", "One line: Row.", "A long list: LazyColumn.", "Flexbox rules: FlexBox."),
@@ -809,10 +804,9 @@ private fun flowRowEditorial() = ShowroomEditorial(
         tileRelation("Grid", "A strict grid"),
     ),
     callouts = listOf(
-        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "Tiles beyond `maxLines` are not laid out, and `overflow` decides whether a clip or an expand control shows."),
+        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "Tiles beyond `maxLines` are clipped away with `flowOverflowClip()`, the default, and stay drawn with `flowOverflowVisible()`."),
         ShowroomCalloutContent(ShowroomCalloutKind.TIP, "To show more, keep the extra tags as hidden tiles and show them by `visibility`."),
     ),
-    replacesVariations = true,
 )
 
 private fun TileSchemaBuilderScope.AssistChipLocal(text: String) {
@@ -899,7 +893,7 @@ private fun adaptiveEditorial() = ShowroomEditorial(
     summary = "Shows its children only when the window size class matches.",
     overview = "AdaptiveVisibility composes its `tiles` only when both `widthVisibility` and `heightVisibility` are satisfied, using the window size classes Compact, Medium, Expanded, Large and ExtraLarge for width and " +
         "Compact, Medium and Expanded for height. Each limit is a VisibleFrom or a VisibleUntil. Nothing is emitted when the condition fails, so the hidden children cost nothing.\n\nIt is how one screen holds a " +
-        "phone layout and a tablet layout at once: two blocks with opposite limits, so exactly one of them is composed at any width. The demo below has a side menu from Medium up and a menu button below it, so resizing the " +
+        "phone layout and a tablet layout at once: two blocks with opposite limits, so exactly one of them is composed at any width. The demo below has a side menu above Medium and a menu button up to Medium, so resizing the " +
         "browser window across the breakpoint swaps them.",
     use = listOf("A phone layout and a tablet layout in one screen.", "A side panel only on wide windows.", "A control that is hidden on short windows.", "A permanent drawer on large widths."),
     avoid = listOf("Showing and hiding by user action: `visibility`.", "A condition that is not the window size.", "Both limits that can never be true together.", "Hiding content that every size needs."),
@@ -924,7 +918,7 @@ private fun adaptiveEditorial() = ShowroomEditorial(
     useCases = listOf(
         ShowroomUseCase(
             title = "A side menu that becomes a button",
-            scenario = "From the Medium breakpoint up the screen shows a side menu next to the content. Below it, the same destinations collapse into a Menu button above the content. Resize the window across the breakpoint and the " +
+            scenario = "On windows wider than Medium the screen shows a side menu next to the content. Up to Medium, the same destinations collapse into a Menu button above the content. Resize the window across the breakpoint and the " +
                 "two layouts swap, and neither is ever missing or doubled.",
             code = """
                 Row {
@@ -968,5 +962,4 @@ private fun adaptiveEditorial() = ShowroomEditorial(
         ShowroomCalloutContent(ShowroomCalloutKind.TIP, "Use opposite limits on two blocks to switch layouts, so one is always composed."),
         ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "Height has three levels, not five. Width and height each need their own limit."),
     ),
-    replacesVariations = true,
 )

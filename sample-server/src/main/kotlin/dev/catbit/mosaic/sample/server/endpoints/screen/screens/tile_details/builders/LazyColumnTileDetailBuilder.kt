@@ -95,7 +95,7 @@ object LazyColumnTileDetailBuilder : TileDetailBuilder {
                             )
                         }
                     ) {
-                        repeat(6) { i -> SimpleText(id = randomId(), text = "Initial item ${i + 1}") }
+                        repeat(20) { i -> SimpleText(id = randomId(), text = "Initial item ${i + 1}") }
                     }
                 }
                 ShowroomNote(
@@ -140,7 +140,7 @@ object LazyColumnTileDetailBuilder : TileDetailBuilder {
                         repeat(6) { i -> SimpleText(text = "Item $i", style = { padding(horizontal = 12, vertical = 12) }) }
                     }
                 }
-                ShowroomDemoCard(title = "userScrollEnabled = false — dragging does nothing; ScrollColumnTile-style commands still scroll it") {
+                ShowroomDemoCard(title = "userScrollEnabled = false — dragging does nothing; a ScrollColumnTile event still scrolls it") {
                     LazyColumn(
                         style = { size(width = fillHorizontally(), height = fixedVertically(96)) },
                         userScrollEnabled = false

@@ -24,8 +24,8 @@ import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableLis
  *
  * **Appearance:** every field is optional and, when `null`, keeps the Compose default. [enabled] `false` turns
  * the pull gesture off, so no `OnPull` is fired and nothing is refreshed (`true` when `null`). [threshold] is the
- * distance in dp the user must pull before the refresh starts (`PullToRefreshDefaults.PositionalThreshold` when
- * `null`). [contentAlignment] aligns [tiles] inside the box (`Alignment.TopStart` when `null`). [indicator] is a tile
+ * distance in dp the indicator must be pulled before the refresh starts, and the finger moves about twice that
+ * (`PullToRefreshDefaults.PositionalThreshold` when `null`). [contentAlignment] aligns [tiles] inside the box (`Alignment.TopStart` when `null`). [indicator] is a tile
  * drawn at the top center in place of the default spinner while refreshing; it gets no pull progress, so use a
  * static or self-animated tile (a `CircularProgressIndicator`, an icon).
  *

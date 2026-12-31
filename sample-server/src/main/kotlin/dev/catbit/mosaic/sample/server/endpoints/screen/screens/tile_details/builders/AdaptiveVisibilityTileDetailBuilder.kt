@@ -72,7 +72,7 @@ object AdaptiveVisibilityTileDetailBuilder : TileDetailBuilder {
             tileRelation("NavigationBar"),
             ),
             variations = {
-                ShowroomSubheading("width_visibility — every VisibleFrom(breakpoint) value")
+                ShowroomSubheading("widthVisibility — every VisibleFrom(breakpoint) value")
                 ShowroomDemoCard(title = "\"visible now\" only shows where the label says it should") {
                     Column(arrangement = arrangeVerticallySpacedBy(10)) {
                         BreakpointRow("widthVisibleFromCompact() — always (Compact is the lowest rank)", widthVisibleFromCompact())
@@ -83,7 +83,7 @@ object AdaptiveVisibilityTileDetailBuilder : TileDetailBuilder {
                     }
                 }
 
-                ShowroomSubheading("width_visibility — every VisibleUntil(breakpoint) value")
+                ShowroomSubheading("widthVisibility — every VisibleUntil(breakpoint) value")
                 ShowroomDemoCard(title = "The mirror image — satisfied at or below the breakpoint") {
                     Column(arrangement = arrangeVerticallySpacedBy(10)) {
                         BreakpointRow("widthVisibleUntilCompact() — Compact only", widthVisibleUntilCompact())
@@ -94,7 +94,7 @@ object AdaptiveVisibilityTileDetailBuilder : TileDetailBuilder {
                     }
                 }
 
-                ShowroomSubheading("height_visibility — every value (only 3 ranks: Compact/Medium/Expanded)")
+                ShowroomSubheading("heightVisibility — every value (only 3 ranks: Compact/Medium/Expanded)")
                 ShowroomDemoCard(title = "Same idea, on the height axis — resize the window's height to test these") {
                     Column(arrangement = arrangeVerticallySpacedBy(10)) {
                         BreakpointRow("heightVisibleFromCompact() — always", heightVisibility = heightVisibleFromCompact())
@@ -107,7 +107,7 @@ object AdaptiveVisibilityTileDetailBuilder : TileDetailBuilder {
                 }
 
                 ShowroomSubheading("Real usage: a responsive side panel")
-                ShowroomDemoCard(title = "Only appears on Medium-width windows or larger — mirrors a real master/detail layout") {
+                ShowroomDemoCard(title = "widthVisibleFromMedium() is exclusive: the panel appears from Expanded up — mirrors a real master/detail layout") {
                     Row(style = { size(width = fillHorizontally(), height = fixedVertically(80)) }, arrangement = arrangeHorizontallySpacedBy(12)) {
                         Box(
                             style = {
@@ -126,7 +126,7 @@ object AdaptiveVisibilityTileDetailBuilder : TileDetailBuilder {
                                     background(color(themeColorPrimaryContainer()))
                                 }
                             ) {
-                                SimpleText(text = "Side panel — Medium+ only", style = { padding(horizontal = 16, vertical = 16) })
+                                SimpleText(text = "Side panel — above Medium", style = { padding(horizontal = 16, vertical = 16) })
                             }
                         }
                     }
@@ -151,7 +151,7 @@ private fun TileSchemaBuilderScope.BreakpointRow(
         SimpleText(
             text = label,
             typography = typographyLabelMedium(),
-            style = { size(width = fixedHorizontally(280), height = wrapVertically()) }
+            style = { size(width = weightHorizontally(1f), height = wrapVertically()) }
         )
         if (widthVisibility != null) {
             AdaptiveVisibility(widthVisibility = widthVisibility) { VisibleNowChip() }

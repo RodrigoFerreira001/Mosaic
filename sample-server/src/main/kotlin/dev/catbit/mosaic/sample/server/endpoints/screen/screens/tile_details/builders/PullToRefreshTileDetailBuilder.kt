@@ -1,23 +1,21 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.builders
 
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDetail
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomKind
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomSubheading
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.tileRelation
-import dev.catbit.mosaic.server.builder.placement.alignToBottomEnd
-import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
-import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomDemoCard
 import dev.catbit.mosaic.sample.server.endpoints.screen.screens.tile_details.TileDetailBuilder
 import dev.catbit.mosaic.server.builder.event.builders.event.RunCancellableEvents
-import dev.catbit.mosaic.server.builder.event.builders.event.CancelEvents
 import dev.catbit.mosaic.server.builder.event.builders.overlays.snackbar.DisplaySnackbar
 import dev.catbit.mosaic.server.builder.event.builders.pull_to_refresh.StopRefreshing
-import dev.catbit.mosaic.server.builder.event.builders.tiles.UpdateTiles
-import dev.catbit.mosaic.server.builder.event.builders.tiles.inlineTileUpdateData
 import dev.catbit.mosaic.server.builder.event.builders.time.StartCountdownTimer
 import dev.catbit.mosaic.server.builder.event.builders.time.seconds
+import dev.catbit.mosaic.server.builder.placement.alignToBottomEnd
 import dev.catbit.mosaic.server.builder.tile.TileSchemaBuilderScope
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.Column
+import dev.catbit.mosaic.server.builder.tile.builders.grouping.LazyColumn
 import dev.catbit.mosaic.server.builder.tile.builders.grouping.PullToRefresh
 import dev.catbit.mosaic.server.builder.tile.builders.text.SimpleText
 
@@ -39,10 +37,6 @@ object PullToRefreshTileDetailBuilder : TileDetailBuilder {
                     isRefreshing = false,
                     tiles = { LazyColumn(id = "feedList") { items.forEach { FeedItem(it) } } },
                     events = {
-                        UpdateTiles(
-                            trigger = EventTriggers.onPull(),
-                            updates = { update(tileId = "feedRefresh", updateData = inlineTileUpdateData("isRefreshing" to true)) }
-                        )
                         SendNetworkRequest(
                             trigger = EventTriggers.onPull(),
                             events = {
@@ -59,17 +53,11 @@ object PullToRefreshTileDetailBuilder : TileDetailBuilder {
             ),
             variations = {
                 ShowroomSubheading("Interactive demo")
-                ShowroomDemoCard(title = "Pull down — 2 seconds later StopRefreshing really ends it") {
+                ShowroomDemoCard(title = "Pull the list down with a finger — 2 seconds later StopRefreshing really ends it") {
                     PullToRefresh(
                         id = "pull_to_refresh_demo",
                         isRefreshing = false,
                         events = {
-                            UpdateTiles(
-                                trigger = EventTriggers.onPull(),
-                                updates = {
-                                    update(tileId = "pull_to_refresh_demo", updateData = inlineTileUpdateData("isRefreshing" to true))
-                                }
-                            )
                             RunCancellableEvents(
                                 trigger = EventTriggers.onPull(),
                                 cancellableEventId = "pull_to_refresh_demo_timer",
@@ -92,9 +80,7 @@ object PullToRefreshTileDetailBuilder : TileDetailBuilder {
                             )
                         },
                         tiles = {
-                            Column {
-                                SimpleText(text = "Pull down this area")
-                            }
+                            PullDemoList("Pull down this list")
                         }
                     )
                 }
@@ -103,13 +89,21 @@ object PullToRefreshTileDetailBuilder : TileDetailBuilder {
                 ShowroomDemoCard(title = "enabled = false — pulling does nothing and OnPull never fires") {
                     PullToRefresh(
                         enabled = false,
-                        tiles = { Column { SimpleText(text = "Pull is turned off here") } }
+                        tiles = { PullDemoList("Pull is turned off here") }
                     )
                 }
-                ShowroomDemoCard(title = "threshold = 200 — a much longer pull is needed before the refresh starts") {
+                ShowroomDemoCard(title = "threshold = 120 — a longer pull than the default 80 is needed before the refresh starts") {
                     PullToRefresh(
-                        threshold = 200,
-                        tiles = { Column { SimpleText(text = "Pull far down this area") } }
+                        id = "pull_to_refresh_far",
+                        threshold = 120,
+                        events = {
+                            StartCountdownTimer(
+                                trigger = EventTriggers.onPull(),
+                                timerData = seconds(initial = 2, step = 1),
+                                events = { StopRefreshing(trigger = EventTriggers.onTimeFinish(), tileId = "pull_to_refresh_far") }
+                            )
+                        },
+                        tiles = { PullDemoList("Pull this list far down") }
                     )
                 }
                 ShowroomDemoCard(title = "contentAlignment = alignToBottomEnd() — the content sits at the bottom end of the box") {
@@ -124,6 +118,7 @@ object PullToRefreshTileDetailBuilder : TileDetailBuilder {
                         isRefreshing = true,
                         style = { size(width = fillHorizontally(), height = fixedVertically(96)) },
                         indicator = { SimpleText(text = "Refreshing…") },
+                        contentAlignment = alignToBottomEnd(),
                         tiles = { Column { SimpleText(text = "isRefreshing = true keeps the custom indicator on screen") } }
                     )
                 }
@@ -131,5 +126,12 @@ object PullToRefreshTileDetailBuilder : TileDetailBuilder {
             
             }
         )
+    }
+}
+
+private fun TileSchemaBuilderScope.PullDemoList(text: String) {
+    LazyColumn(style = { size(width = fillHorizontally(), height = fixedVertically(120)) }) {
+        SimpleText(text = text)
+        repeat(8) { i -> SimpleText(text = "Item ${i + 1}") }
     }
 }
