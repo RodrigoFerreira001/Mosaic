@@ -1020,7 +1020,7 @@ Shows a dialog built from `tiles`, registered under `dialogId`.
 | `dialogId` | `String` | required | Id this dialog is registered under. |
 | `tiles` | `List<TileSchema>` | required | Dialog content. |
 | `isCancellable` | `Boolean` | required | Whether the back gesture or a scrim tap dismisses it. |
-| `usePlatformDefaultWidth` | `Boolean` | required | `true` keeps the platform's default width; `false` lets the dialog size itself from its content. |
+| `usePlatformDefaultWidth` | `Boolean` | required | In a narrow window, `true` keeps the platform's default width, with a margin at the sides, and `false` takes the whole width. Either way the dialog is at most 560 dp wide and fills that width whatever its content, so in a wide window both look the same. |
 | `appearance` | `DialogAppearanceSchema?` | `null` | `dialogAppearance(shape, containerColor, contentColor, tonalElevation)` for the dialog's surface. A value left out keeps the current look (large shape, `surface` color, no elevation). |
 
 **DSL example:**
@@ -1098,7 +1098,7 @@ Shows a snackbar with `message`, by broadcasting a display command on the screen
 | `message` | `String` | required | Snackbar text. |
 | `duration` | `SnackbarDuration` (`Short`/`Long`/`Indefinite`) | `Short` — `snackbarShortDuration()`/`snackbarLongDuration()`/`snackbarIndefiniteDuration()` | How long it stays visible. |
 | `actionLabel` | `String?` | `null` | Adds an action button when non-null. |
-| `appearance` | `SnackbarAppearanceSchema?` | `null` | `snackbarAppearance(containerColor, contentColor, actionContentColor, dismissActionContentColor, shape)`. A value left out keeps the Material 3 default. `OnSnackbarAction` and `OnSnackbarDismissed` fire as before. |
+| `appearance` | `SnackbarAppearanceSchema?` | `null` | `snackbarAppearance(containerColor, contentColor, actionContentColor, dismissActionContentColor, shape)`. A value left out keeps the Material 3 default. `actionContentColor` paints the text of the action button; `dismissActionContentColor` is for a close button this snackbar does not have, so it changes nothing. `OnSnackbarAction` and `OnSnackbarDismissed` fire as before. |
 
 **DSL example:**
 ```kotlin

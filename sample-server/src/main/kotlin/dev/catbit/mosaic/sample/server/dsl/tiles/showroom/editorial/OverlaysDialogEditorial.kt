@@ -279,7 +279,7 @@ private fun displayDialogGuides() = listOf(
     ShowroomPropertyGuide(
         name = "usePlatformDefaultWidth",
         signature = "Boolean · default false in the DSL",
-        description = "true keeps the platform's default dialog width, a narrow column. false lets the dialog take the width it needs from its content, up to the screen.",
+        description = "In a narrow window, true keeps the platform's default dialog width, which leaves a margin at the sides, and false takes the whole width. Either way the dialog is at most 560 dp wide and fills that width whatever its content, so in a wide window both look the same.",
         demo = {
             editResult("ddw")
             editButtons {
@@ -300,7 +300,7 @@ private fun displayDialogGuides() = listOf(
                         dialogId = "ddw_dialog_false",
                         usePlatformDefaultWidth = false,
                         tiles = {
-                            SimpleText(text = "Content width. This sentence is long enough to wrap if the dialog is narrow.", typography = typographyBodyMedium())
+                            SimpleText(text = "Whole width. This sentence is long enough to wrap if the dialog is narrow.", typography = typographyBodyMedium())
                             closeButton("ddw_dialog_false")
                         }
                     )
@@ -312,7 +312,7 @@ private fun displayDialogGuides() = listOf(
                 trigger = EventTriggers.onClick(),
                 dialogId = "wide",
                 usePlatformDefaultWidth = false,
-                tiles = { SimpleText(text = "Takes the width it needs") }
+                tiles = { SimpleText(text = "Edge to edge on a phone") }
             )
         """.trimIndent()
     ),

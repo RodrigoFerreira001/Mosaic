@@ -50,8 +50,8 @@ fun sheetAppearance(
  *
  * @param containerColor Color of the snackbar.
  * @param contentColor Color of the message.
- * @param actionContentColor Color of the action button.
- * @param dismissActionContentColor Color of the dismiss action.
+ * @param actionContentColor Color of the text of the action button.
+ * @param dismissActionContentColor Color of Material's close button, which the snackbar of `DisplaySnackbar` does not have; it changes nothing on screen.
  * @param shape Shape of the snackbar, any shape schema.
  */
 fun snackbarAppearance(

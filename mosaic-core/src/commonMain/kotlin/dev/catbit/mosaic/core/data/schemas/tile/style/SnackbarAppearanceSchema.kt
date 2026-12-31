@@ -7,8 +7,9 @@ import kotlinx.serialization.Serializable
 
 /**
  * Appearance of the snackbar a `DisplaySnackbar` event shows. A property left `null` keeps the Material 3 default
- * (`SnackbarDefaults`): [containerColor], [contentColor] (the message), [actionContentColor] (the action button),
- * [dismissActionContentColor] and [shape].
+ * (`SnackbarDefaults`): [containerColor], [contentColor] (the message), [actionContentColor] (the text of the action
+ * button) and [shape]. [dismissActionContentColor] is the color of Material's close button, which the snackbar of
+ * `DisplaySnackbar` does not have, so it changes nothing on screen.
  */
 @Immutable
 @Serializable

@@ -30,8 +30,8 @@ internal fun snackbarEventsEditorial() = mapOf(
 private val snackbarAppearanceRows = listOf(
     ShowroomProperty("containerColor", "ColorSchema?", "Material default", "Background of the snackbar."),
     ShowroomProperty("contentColor", "ColorSchema?", "Material default", "Color of the message."),
-    ShowroomProperty("actionContentColor", "ColorSchema?", "Material default", "Color of the action button."),
-    ShowroomProperty("dismissActionContentColor", "ColorSchema?", "Material default", "Color of the dismiss action."),
+    ShowroomProperty("actionContentColor", "ColorSchema?", "Material default", "Color of the text of the action button."),
+    ShowroomProperty("dismissActionContentColor", "ColorSchema?", "Material default", "Color of a close button, which this snackbar does not have: it changes nothing on screen."),
     ShowroomProperty("shape", "ShapeSchema?", "Material default", "Corner shape of the snackbar."),
 )
 

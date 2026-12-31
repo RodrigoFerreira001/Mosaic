@@ -456,6 +456,7 @@ object ScreenTileRenderer : TileRenderer<ScreenTileSchema> {
                     shape = appearance?.shape?.toComposeShape() ?: SnackbarDefaults.shape,
                     containerColor = appearance?.containerColor?.toComposeColor() ?: SnackbarDefaults.color,
                     contentColor = appearance?.contentColor?.toComposeColor() ?: SnackbarDefaults.contentColor,
+                    actionColor = appearance?.actionContentColor?.toComposeColor() ?: SnackbarDefaults.actionColor,
                     actionContentColor = appearance?.actionContentColor?.toComposeColor() ?: SnackbarDefaults.actionContentColor,
                     dismissActionContentColor = appearance?.dismissActionContentColor?.toComposeColor() ?: SnackbarDefaults.dismissActionContentColor
                 )

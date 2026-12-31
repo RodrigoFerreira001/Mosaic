@@ -21,7 +21,7 @@
 - [x] 3.2 Engine: holders, managers, event pipeline, overlays, broadcast, navigation, application lifecycle; coverage gate met for those packages
 - [x] 3.3 Data layer: repository, cache, Room, file storage, network, headers, transfers, DI; coverage gate met
 - [x] 3.4 Event runners, one catalog category per commit, with the component checklist
-- [ ] 3.5 Tile renderers, one catalog category per commit, with the component checklist, in common UI tests
+- [x] 3.5 Tile renderers, one catalog category per commit, with the component checklist, in common UI tests
 
 ## 4. Platform code
 

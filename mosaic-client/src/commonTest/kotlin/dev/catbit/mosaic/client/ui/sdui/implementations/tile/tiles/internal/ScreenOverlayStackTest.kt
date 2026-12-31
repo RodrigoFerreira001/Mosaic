@@ -13,6 +13,7 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.internal.scre
 import dev.catbit.mosaic.core.serialization.MosaicSerializer
 import kotlinx.collections.immutable.persistentListOf
 import org.koin.dsl.koinApplication
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -316,7 +317,7 @@ class ScreenOverlayStackTest {
             tileHolderBuilderManager = TileHolderBuilderManager(mapOf(ScreenTileSchema::class to ScreenTileHolderBuilder)),
             eventHolderBuilderManager = EventHolderBuilderManager(emptyMap()),
             serializer = MosaicSerializer(),
-            koinScope = koinApplication { }.koin.createScope<Any>("fresh-${System.nanoTime()}")
+            koinScope = koinApplication { }.koin.createScope<Any>("fresh-${Random.nextLong()}")
         )
         manager.setup(
             tiles = persistentListOf(),
