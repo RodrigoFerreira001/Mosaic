@@ -1,4 +1,8 @@
-.PHONY: install-skill publish-local run-sample-server dev-up dev-down
+.PHONY: check install-skill publish-local run-sample-server dev-up dev-down
+
+check:
+	python3 scripts/check_docs.py
+	python3 scripts/check_tests.py
 
 install-skill:
 	rm -rf ~/.claude/skills/mosaic ~/.claude/skills/mosaic-server ~/.claude/skills/mosaic-client ~/.claude/skills/mosaic-server-test

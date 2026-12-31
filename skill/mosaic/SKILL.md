@@ -135,6 +135,6 @@ No dedicated class enforces these — a typo or a missed step fails silently (it
 - **`skill/mosaic-client`** — bootstrapping a client app, and extending it with custom tiles/events: full file-by-file templates, and exactly which of the mechanisms in §4/§5 above a third party can actually reach.
 - **`skill/mosaic-server-test`** — testing a backend with the real client running offscreen: `mosaicTest`, `ktorServer`/`lambdaServer`, tiles by id, requests, timeline, saved data, goldens, simulated devices/networks/resources, the screen validators, custom tiles/events/triggers and single renderers; with its pitfalls and limitations.
 
-In the repository, `.agents/context/parity-matrix.md` maps every tile to the Compose/Material 3 composables it renders and the status of each parameter.
+In the repository, `docs/parity-matrix.md` maps every tile to the Compose/Material 3 composables it renders and the status of each parameter.
 
 Both of those skills are self-contained — they don't require this one to be loaded, but this one is the fastest way to understand *why* something in either of them works the way it does.

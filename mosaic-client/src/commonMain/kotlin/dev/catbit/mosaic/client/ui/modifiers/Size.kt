@@ -35,7 +35,7 @@ import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
  * checks `LocalLazyItemScope` **before** `LocalRowScope`/`LocalColumnScope`, so a weighted child
  * inside a `LazyColumn`/`LazyRow` gets `fillParentMaxWidth`/`Height` treatment rather than a plain
  * `Row`/`Column` `weight` — consistent with `LazyColumn`/`LazyRow` publishing `LazyItemScope` instead
- * of `ColumnScope`/`RowScope` to their children (see `tiles-catalog.md`'s `LazyColumn`/`LazyRow`
+ * of `ColumnScope`/`RowScope` to their children (see the tiles catalog's `LazyColumn`/`LazyRow`
  * entries).
  *
  * A cell of a `Grid` that spans both columns and rows is the exception to resolving each axis on its own:

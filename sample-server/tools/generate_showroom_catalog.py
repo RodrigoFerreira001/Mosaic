@@ -52,7 +52,7 @@ def parse(path):
 
 
 def generate(kind, catalog, function):
-    entries = parse(ROOT / ".agents/context" / catalog)
+    entries = parse(ROOT / "skill/mosaic-server/references" / catalog)
     out = [f"package {PACKAGE}", ""]
     out.append(f"fun {function}(name: String): ShowroomCatalogData? = when (name) {{")
     for name in entries:
@@ -78,5 +78,5 @@ def generate(kind, catalog, function):
     print(kind, len(entries), "entries,", sum(len(e["rows"]) for e in entries.values()), "properties")
 
 
-generate("tile", "tiles-catalog.md", "tileCatalogData")
-generate("event", "events-catalog.md", "eventCatalogData")
+generate("tile", "tiles.md", "tileCatalogData")
+generate("event", "events.md", "eventCatalogData")

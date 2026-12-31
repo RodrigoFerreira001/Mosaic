@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -c \"\nimport sys, json\ntry:\n    d = json.load(sys.stdin)\n    f = d.get('tool_input', {}).get('file_path', '')\n    patterns = ['Schema.kt', 'EventRunner.kt', 'TileRenderer.kt', 'Builder.kt']\n    if any(p in f for p in patterns):\n        print('REMINDER (Rule 8): You modified a Schema, EventRunner, TileRenderer, or Builder file.')\n        print('Update the corresponding catalog in .agents/context/ before finishing:')\n        print('  - *Schema.kt       \u2192 tiles-catalog.md or events-catalog.md')\n        print('  - *EventRunner.kt  \u2192 events-catalog.md (implementation status)')\n        print('  - *TileRenderer.kt \u2192 tiles-catalog.md (implementation status)')\n        print('  - *Builder.kt      \u2192 no catalog update needed unless new schema fields')\nexcept Exception:\n    pass\n\""
+            "command": "python3 -c \"\nimport sys, json\ntry:\n    f = json.load(sys.stdin).get('tool_input', {}).get('file_path', '')\n    if any(p in f for p in ('Schema.kt', 'EventRunner.kt', 'TileRenderer.kt', 'Builder.kt')) and '/src/' in f and 'Test' not in f:\n        print('REMINDER (Rule 8): a Schema, Runner, Renderer or Builder changed. Sync the KDoc, skill/mosaic-server/references, the other skills, the showroom and docs/parity-matrix.md. List: .claude/skills/mosaic-component/SKILL.md')\nexcept Exception:\n    pass\n\""
           }
         ]
       }

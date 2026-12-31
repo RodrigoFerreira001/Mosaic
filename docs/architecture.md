@@ -2,7 +2,7 @@
 
 This document exists so that anyone — human or LLM — can pick up the Mosaic codebase and have a working mental model of how it fits together, without having to re-derive it by reading all three modules from scratch. It covers the module boundaries, the pipeline that turns a `Screen{}` DSL call into rendered UI and a user tap into a running event chain, and — the part that matters most for anyone extending the framework — every mechanism that holds the runtime together, split into **explicit** (a named class/singleton you can reach and reason about directly) and **implicit** (behavior that emerges from a convention followed consistently across the codebase, with no single class "owning" it).
 
-For the exhaustive field-by-field reference of every Tile and Event, see [`tiles-catalog.md`](tiles-catalog.md) and [`events-catalog.md`](events-catalog.md). This document does not repeat that content — it explains the machinery those catalogs' entries run on top of.
+For the exhaustive field-by-field reference of every Tile and Event, see [`tiles.md`](../skill/mosaic-server/references/tiles.md) and [`events.md`](../skill/mosaic-server/references/events.md). This document does not repeat that content — it explains the machinery those catalogs' entries run on top of.
 
 ## 1. What Mosaic is
 
@@ -192,9 +192,9 @@ Two of `MosaicRepositoryImpl`'s ~30 methods have real cache logic (`getInitialGr
 
 ## 8. Where to go next
 
-- [`tiles-catalog.md`](tiles-catalog.md) — every Tile: parameters, DSL snippet, triggers fired, behavioral notes.
-- [`events-catalog.md`](events-catalog.md) — every Event: parameters, DSL snippet, triggers fired, behavioral notes.
-- `../../skill/mosaic/` — this same conceptual map, packaged as an agent skill.
-- `../../skill/mosaic-client/` — extending the client: custom `TileRenderer`/`EventRunner`, which mechanisms above are actually reachable from third-party code.
-- `../../skill/mosaic-server/` — writing screens with the `mosaic-server` DSL, backed by the two catalogs above.
-- `../../skill/mosaic-server-test/` — testing a backend end to end with `mosaic-server-test`: the API, recipes, the golden workflow, pitfalls and limitations.
+- [`tiles.md`](../skill/mosaic-server/references/tiles.md) — every Tile: parameters, DSL snippet, triggers fired, behavioral notes.
+- [`events.md`](../skill/mosaic-server/references/events.md) — every Event: parameters, DSL snippet, triggers fired, behavioral notes.
+- `../skill/mosaic/` — this same conceptual map, packaged as an agent skill.
+- `../skill/mosaic-client/` — extending the client: custom `TileRenderer`/`EventRunner`, which mechanisms above are actually reachable from third-party code.
+- `../skill/mosaic-server/` — writing screens with the `mosaic-server` DSL, backed by the two catalogs above.
+- `../skill/mosaic-server-test/` — testing a backend end to end with `mosaic-server-test`: the API, recipes, the golden workflow, pitfalls and limitations.

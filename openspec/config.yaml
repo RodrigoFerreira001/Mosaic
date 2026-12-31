@@ -10,10 +10,10 @@ context: |
   the client renders them with Compose Multiplatform at runtime.
   Modules: mosaic-core (Schemas + MosaicSerializer), mosaic-server (type-safe DSL builders),
   mosaic-client (Definition/Renderer/Holder/HolderBuilder/Runner), sample-server (Ktor + showroom),
-  sample-client (Android + Desktop).
+  sample-client (Android, iOS, Desktop, Web).
   Stack: Kotlin 2.x, Compose Multiplatform, Ktor, kotlinx.serialization, Koin, Coroutines, Room, Coil 3, Navigation 3.
   Core pattern: Schema -> Builder -> Renderer/Runner. Source of truth for rules is AGENTS.md;
-  architecture map is .agents/context/architecture.md.
+  architecture map is docs/architecture.md.
 
 rules:
   proposal:
@@ -28,14 +28,14 @@ rules:
     - Non-obvious scenarios (nested builder scopes, extra holder state, sealed subtypes) must be flagged for developer approval
   tasks:
     - Every task touching a Tile or Event must include a final group that syncs the schema KDoc, the catalog
-      (.agents/context/tiles-catalog.md or events-catalog.md), the relevant skill (skill/mosaic*) and the sample-server showroom detail page
+      (skill/mosaic-server/references/tiles.md or events.md), the other skills it affects (skill/mosaic*) and the sample-server showroom detail page
     - New Schemas must include registration in MosaicSerializer; new Definitions must include registration in MosaicModules.kt
     - Do not add code comments (//) unless explicitly requested
 
 operations:
   apply:
     guidance:
-      - Read AGENTS.md and the existing reference implementation before writing code
+      - Read AGENTS.md, docs/testing.md and the existing reference implementation before writing code
   archive:
     guidance:
       - Confirm Rule 8 sync (KDoc, catalog, skill, showroom) is done before archiving

@@ -23,6 +23,11 @@
 - [x] 3.4 Event runners, one catalog category per commit, with the component checklist
 - [x] 3.5 Tile renderers, one catalog category per commit, with the component checklist, in common UI tests
 
+## 3B. Test rules and review (added 2026-12-31 at the maintainer's request)
+
+- [ ] 3B.1 Write the test rules in `docs/testing.md` from the maintainer's guide and the primary sources, and check the mechanical ones with `scripts/check_tests.py`
+- [ ] 3B.2 Review every existing test against the rules, module by module, and rewrite those that break them, each seen failing
+
 ## 4. Platform code
 
 - [ ] 4.1 Android `actual`s in `androidHostTest`
@@ -34,7 +39,7 @@
 
 - [ ] 5.1 Set the line minimums to 100 and the branch minimums as decided in 1.4 (100 for server, server-test and the Gradle plugin; the reached value for core, client and ksp), make the completeness check fail, and verify each gate fails when a test is removed
 - [ ] 5.2 Add `.github/workflows/tests.yml` (Linux and macOS jobs) and the `make` targets; verify a run on a branch passes
-- [ ] 5.3 Update `README.md`, `AGENTS.md`, `architecture.md`, the skills, the handoff and `ROADMAD.md`; verify with `grep` that nothing still calls coverage pending
+- [ ] 5.3 Update `README.md`, `AGENTS.md`, `architecture.md`, the skills and `ROADMAP.md`; verify with `grep` that nothing still calls coverage pending
 - [ ] 5.4 Run everything once more, one module at a time, and list for the maintainer every defect found with its failing test
 
 ## Workflow follow-up
