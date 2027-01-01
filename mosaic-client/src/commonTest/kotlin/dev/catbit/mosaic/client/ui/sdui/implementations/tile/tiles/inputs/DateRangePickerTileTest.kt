@@ -206,6 +206,32 @@ class DateRangePickerTileTest : PlatformUiTest() {
     }
 
     @Test
+    fun aNewDisplayModeIsAppliedToThePickerThatIsShown() = tileScreenTest {
+        given { show(picker()) }
+
+        forEachCase(listOf("input" to 2, "picker" to 0)) { (mode, fields) ->
+            whenever { update("displayMode" to mode) }
+
+            then { onAllNodes(isField).assertCountEquals(fields) }
+        }
+    }
+
+    @Test
+    fun aNewYearRangeIsAppliedAndKeepsTheSelection() = tileScreenTest {
+        given { show(picker()) }
+
+        whenever { update("yearRange" to mapOf("start" to 2026, "end" to 2026)) }
+
+        then {
+            val months = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)).fetchSemanticsNode()
+                .config[SemanticsProperties.CollectionInfo].rowCount
+            assertEquals(12, months)
+            assertEquals("2026-03-05" to "2026-03-08", range())
+            march(5).assertIsSelected()
+        }
+    }
+
+    @Test
     fun aYearRangeThatEndsBeforeItStartsIsIgnored() = tileScreenTest {
         whenever { show(picker().copy(yearRange = DateRangePickerTileSchema.YearRange(2027, 2025))) }
 

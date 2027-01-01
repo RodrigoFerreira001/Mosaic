@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.vertical_pager
 
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.pager.PageCommands
+import androidx.compose.runtime.remember
 import dev.catbit.mosaic.client.ui.sdui.foundation.local_providers.ProvideParentScope
 import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.toAlignment
@@ -48,19 +50,12 @@ object VerticalPagerTileRenderer : TileRenderer<VerticalPagerTileSchema> {
                     }
             }
 
+            val pageCommands = remember { PageCommands() }
+
             observeScrollCommands<PagerTileScreenTilesBroadcastData> { data ->
-
-                val lastPage = (pagerState.pageCount - 1).coerceAtLeast(0)
-
-                val targetPage = when (data) {
-                    is PagerTileScreenTilesBroadcastData.ScrollToBegin -> 0
-                    is PagerTileScreenTilesBroadcastData.ScrollToEnd -> lastPage
-                    is PagerTileScreenTilesBroadcastData.ScrollToNextPage -> pagerState.currentPage + 1
-                    is PagerTileScreenTilesBroadcastData.ScrollToPreviousPage -> pagerState.currentPage - 1
-                }.coerceIn(0, lastPage)
-
-                if (data.smoothly) pagerState.animateScrollToPage(targetPage)
-                else pagerState.scrollToPage(targetPage)
+                pageCommands.run(data, pagerState.currentPage, pagerState.pageCount - 1) { page ->
+                    if (data.smoothly) pagerState.animateScrollToPage(page) else pagerState.scrollToPage(page)
+                }
             }
 
             VerticalPager(
