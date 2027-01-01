@@ -44,9 +44,9 @@ class EventHarness(
     additionalModule: Module = module { },
     navigationData: Map<String, Any>? = null
 ) {
-    val received = mutableListOf<Pair<String, Any?>>()
+    val received = Recording<Pair<String, Any?>>()
     val scripts = mutableMapOf<String, suspend EventRunningScope.(ScriptedEvent) -> Unit>()
-    val fired = mutableListOf<String>()
+    val fired = Recording<String>()
 
     /** What the app's observer does when an event starts; what it throws comes out of the run of that event. */
     var onStart: (EventSchema) -> Unit = {}

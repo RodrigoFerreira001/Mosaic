@@ -9,7 +9,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.junit.Assume.assumeTrue
 
 class PlatformJvmTest {
 
@@ -30,27 +29,27 @@ class PlatformJvmTest {
     private val linuxModel = File("/sys/devices/virtual/dmi/id/product_name").takeIf { it.canRead() }?.readText()?.trim()?.ifBlank { null }
         ?: "Unknown JVM Device"
 
-    private val isMac = System.getProperty("os.name").lowercase().contains("mac")
-
     private fun read(vararg command: String): String = ProcessBuilder(*command)
         .redirectError(ProcessBuilder.Redirect.DISCARD)
         .start()
         .let { process -> process.inputStream.bufferedReader().use { it.readText() }.trim().also { process.waitFor() } }
 
     @Test
-    fun `the device name is the machine's model`() = testCase {
-        whenever { assumeTrue("reads the model with sysctl", isMac) }
+    fun `the device name of a Mac is its model`() = testCase {
+        given { System.setProperty("os.name", "Mac OS X") }
 
-        then { assertEquals(read("sysctl", "-n", "hw.model"), Platform.device) }
+        val device = whenever { Platform.device }
+
+        then { assertEquals(read("sysctl", "-n", "hw.model"), device) }
     }
 
     @Test
-    fun `dark mode follows the system appearance`() = testCase {
-        given { assumeTrue("reads the appearance with defaults", isMac) }
+    fun `dark mode of a Mac follows its appearance`() = testCase {
+        given { System.setProperty("os.name", "Mac OS X") }
 
-        val dark = whenever { read("defaults", "read", "-g", "AppleInterfaceStyle").contains("dark", ignoreCase = true) }
+        val dark = whenever { Platform.darkMode }
 
-        then { assertEquals("$dark", Platform.darkMode) }
+        then { assertEquals("${read("defaults", "read", "-g", "AppleInterfaceStyle").contains("dark", ignoreCase = true)}", dark) }
     }
 
     @Test

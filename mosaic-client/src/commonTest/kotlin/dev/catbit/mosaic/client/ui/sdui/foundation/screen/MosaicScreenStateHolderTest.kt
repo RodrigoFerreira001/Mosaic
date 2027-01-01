@@ -1,5 +1,18 @@
 package dev.catbit.mosaic.client.ui.sdui.foundation.screen
 
+import dev.catbit.mosaic.core.serialization.serializers.SerializableImmutableList
+import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
+import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderingScope
+import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.renderer.TileRenderer
+import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.tile.TileHolderBuilder
+import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.event.EventHolder
+import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.tile.TileHolder
+import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.TileEventScope
+import dev.catbit.mosaic.client.ui.sdui.foundation.tiles.holder.BuilderScope
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.TileGroupEvent
+import dev.catbit.mosaic.client.ui.sdui.foundation.events.TileEvent
+import dev.catbit.mosaic.client.ui.sdui.foundation.definitions.TileDefinition
+import androidx.compose.runtime.Composable
 import dev.catbit.mosaic.client.test.support.RecordingLogger
 import dev.catbit.mosaic.client.test.support.ScriptedEvent
 import dev.catbit.mosaic.client.test.support.scriptedEvents
@@ -33,6 +46,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -41,6 +56,45 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+
+/** A tile of a host app whose own state code fails. */
+@Serializable
+@SerialName("Broken")
+private data class BrokenTile(override val id: String) : TileSchema {
+    override val events: SerializableImmutableList<EventSchema>? = null
+    override val style = StyleSchema.default()
+    override val visibility = TileSchema.Visibility.VISIBLE
+    override val searchableTerms: SerializableImmutableList<String>? = null
+}
+
+private data object Touched : TileEvent
+
+private data object AllTouched : TileGroupEvent
+
+private class BrokenTileHolder(override var tile: BrokenTile) : TileHolder<BrokenTile>() {
+    override val id = tile.id
+    override val events = mutableListOf<EventHolder<*>>()
+    override val tiles: MutableList<TileHolder<*>>? = null
+
+    override fun getTileSchema() = tile
+
+    override fun TileEventScope.onTileEvent(event: TileEvent): Unit = error("one failed")
+
+    override fun handlesGroupEvent(event: TileGroupEvent) = event is AllTouched
+
+    override fun TileEventScope.onTileGroupEvent(event: TileGroupEvent): Unit = error("all failed")
+}
+
+private object BrokenTileDefinition : TileDefinition<BrokenTile> {
+    override val tileSchemaClass = BrokenTile::class
+    override val tileRenderer = object : TileRenderer<BrokenTile> {
+        @Composable
+        override fun TileRenderingScope.Render(tileSchema: BrokenTile) = Unit
+    }
+    override val tileHolderBuilder = object : TileHolderBuilder<BrokenTile, BrokenTileHolder> {
+        override fun BuilderScope.build(tileModel: BrokenTile) = BrokenTileHolder(tileModel)
+    }
+}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MosaicScreenStateHolderTest {
@@ -295,6 +349,32 @@ class MosaicScreenStateHolderTest {
             assertTrue("runner failed" in logger.errors.single(), logger.errors.toString())
             assertEquals(listOf("a"), (holder.find("group") as ColumnTileSchema).tiles.map { it.id })
         }
+    }
+
+    @Test
+    fun anErrorInTheStateCodeOfATileIsLoggedAndTheScreenStays() = testCase {
+        val screen = given { TestScreen(initialTiles = listOf(BrokenTile("broken")), tileDefinitions = listOf(BrokenTileDefinition)) }
+
+        whenever {
+            screen.holder.send(UIEvent.TileEventHolderUIEvent("broken", Touched))
+            screen.holder.send(UIEvent.TileGroupEventHolderUIEvent(AllTouched))
+        }
+
+        then {
+            val (one, all) = screen.logger.errors
+            assertTrue(one.startsWith("TilesManager.onTileEvent") && "one failed" in one, one)
+            assertTrue(all.startsWith("TilesManager.onTileEvent") && "all failed" in all, all)
+            assertEquals(listOf<TileSchema>(BrokenTile("broken")), screen.root.tiles.toList())
+        }
+    }
+
+    @Test
+    fun anEventOfATileThatAlreadyLeftIsNotAnError() = testCase {
+        val (holder, logger) = given { screen() }
+
+        whenever { holder.send(UIEvent.TileEventHolderUIEvent("gone", CheckboxTileEvents.OnCheckChanged(true))) }
+
+        then { assertEquals(emptyList(), logger.errors) }
     }
 
     @Test

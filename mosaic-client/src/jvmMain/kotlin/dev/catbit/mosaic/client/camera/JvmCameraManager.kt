@@ -2,6 +2,10 @@ package dev.catbit.mosaic.client.camera
 
 import com.github.sarxos.webcam.Webcam
 import com.github.sarxos.webcam.WebcamPanel
+import dev.catbit.mosaic.client.generated.resources.Res
+import dev.catbit.mosaic.client.generated.resources.mosaic_camera_cancel
+import dev.catbit.mosaic.client.generated.resources.mosaic_camera_capture
+import dev.catbit.mosaic.client.generated.resources.mosaic_camera_title
 import dev.catbit.mosaic.client.ui.sdui.foundation.camera.CameraManager
 import java.awt.BorderLayout
 import java.awt.event.WindowAdapter
@@ -17,8 +21,11 @@ import javax.swing.SwingUtilities
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.getString
 
 class JvmCameraManager : CameraManager {
+
+    private class Labels(val title: String, val capture: String, val cancel: String)
 
     override suspend fun takePicture(): ByteArray? = withContext(Dispatchers.IO) {
         val webcam = Webcam.getDefault() ?: throw IllegalStateException("The computer has no camera available")
@@ -36,13 +43,18 @@ class JvmCameraManager : CameraManager {
     }
 
     private suspend fun capture(webcam: Webcam): BufferedImage? {
+        val labels = Labels(
+            title = getString(Res.string.mosaic_camera_title),
+            capture = getString(Res.string.mosaic_camera_capture),
+            cancel = getString(Res.string.mosaic_camera_cancel)
+        )
         val picture = CompletableDeferred<BufferedImage?>()
         var dialog: JDialog? = null
 
         SwingUtilities.invokeLater {
             if (picture.isCompleted) return@invokeLater
             try {
-                dialog = cameraDialog(webcam, picture).apply { isVisible = true }
+                dialog = cameraDialog(webcam, labels, picture).apply { isVisible = true }
             } catch (e: Exception) {
                 picture.completeExceptionally(e)
             }
@@ -56,14 +68,14 @@ class JvmCameraManager : CameraManager {
         }
     }
 
-    private fun cameraDialog(webcam: Webcam, picture: CompletableDeferred<BufferedImage?>): JDialog {
-        val dialog = JDialog(null as java.awt.Frame?, "Tirar foto", false)
+    private fun cameraDialog(webcam: Webcam, labels: Labels, picture: CompletableDeferred<BufferedImage?>): JDialog {
+        val dialog = JDialog(null as java.awt.Frame?, labels.title, false)
         val panel = WebcamPanel(webcam).apply {
             isFPSDisplayed = false
             isMirrored = true
         }
-        val captureButton = JButton("Capturar")
-        val cancelButton = JButton("Cancelar")
+        val captureButton = JButton(labels.capture)
+        val cancelButton = JButton(labels.cancel)
 
         captureButton.addActionListener {
             val image = webcam.image

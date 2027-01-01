@@ -23,7 +23,7 @@ import org.koin.dsl.module
  * logged.
  */
 class RecordingLogger : MosaicLogger(Level.DEBUG) {
-    val messages = mutableListOf<Pair<Level, String>>()
+    val messages = Recording<Pair<Level, String>>()
 
     override fun display(level: Level, msg: String) {
         messages += level to msg

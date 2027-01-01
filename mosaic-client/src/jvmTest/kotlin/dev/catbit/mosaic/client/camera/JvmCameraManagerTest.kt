@@ -22,6 +22,7 @@ import java.awt.GraphicsEnvironment
 import java.awt.image.BufferedImage
 import java.awt.Window
 import java.io.ByteArrayInputStream
+import java.util.Locale
 import javax.imageio.ImageIO
 import javax.swing.JButton
 import javax.swing.JDialog
@@ -65,8 +66,13 @@ class JvmCameraManagerTest {
         override fun isThreadSafe() = true
     })
 
+    private val systemLocale = Locale.getDefault()
+
     @AfterTest
-    fun disconnect() = Webcam.resetDriver()
+    fun disconnect() {
+        Webcam.resetDriver()
+        Locale.setDefault(systemLocale)
+    }
 
     private fun dialogs() = Window.getWindows().filterIsInstance<JDialog>().filter { it.isShowing }
 
@@ -178,6 +184,37 @@ class JvmCameraManagerTest {
         then {
             assertEquals(true, generateSequence(failure) { it.cause }.any { it.message == "no size" }, "$failure")
             assertEquals(false, webcam.isOpen)
+        }
+    }
+
+    @Test
+    fun theWindowSpeaksTheLanguageOfTheSystemAndEnglishForTheOthers() = coroutineTestCase {
+        given {
+            assumeFalse("needs a screen", GraphicsEnvironment.isHeadless())
+            connect(RedWebcam())
+        }
+        val texts = given {
+            mapOf(
+                "en-US" to listOf("Take a photo", "Capture", "Cancel"),
+                "pt-BR" to listOf("Tirar foto", "Capturar", "Cancelar"),
+                "es-ES" to listOf("Hacer una foto", "Capturar", "Cancelar"),
+                "ja-JP" to listOf("Take a photo", "Capture", "Cancel")
+            )
+        }
+
+        forEachCase(texts) { (locale, expected) ->
+            given { Locale.setDefault(Locale.forLanguageTag(locale)) }
+
+            val shown = whenever {
+                withTheWindow { dialog, picture ->
+                    val shown = listOf(dialog.title) + dialog.contentPane.buttons().map { it.text }
+                    SwingUtilities.invokeLater { dialog.dispose() }
+                    picture.await()
+                    shown
+                }
+            }
+
+            then { assertEquals(expected, shown) }
         }
     }
 }

@@ -303,7 +303,7 @@ kover {
 }
 
 tasks.named<Test>("jvmTest") {
-    // Stand-ins for the commands of Windows and Linux that `Platform` runs, so each system is tested on any other.
+    // Stand-ins for the commands that `Platform` runs on each system, so each one is tested on any other.
     environment("PATH", "$projectDir/src/jvmTest/bin:${System.getenv("PATH")}")
 }
 

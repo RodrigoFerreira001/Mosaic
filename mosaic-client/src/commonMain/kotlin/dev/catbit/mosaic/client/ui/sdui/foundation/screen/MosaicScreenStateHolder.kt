@@ -101,12 +101,12 @@ class MosaicScreenStateHolder(
                 tilesManager.onEvent(
                     tileId = event.event.tileId,
                     event = event.event.event
-                )
+                ).onFailure(tilesManager::logTileEventFailure)
 
             is UIEvent.TileGroupEventHolderUIEvent ->
                 tilesManager.onGroupEvent(
                     event = event.event.event
-                )
+                ).onFailure(tilesManager::logTileEventFailure)
 
             is UIEvent.EventSchemaHolderUIEvent -> {
                 val originTileId = event.event.originTileId

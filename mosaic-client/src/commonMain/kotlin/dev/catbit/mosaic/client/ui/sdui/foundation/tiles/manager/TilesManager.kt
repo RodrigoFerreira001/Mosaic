@@ -96,6 +96,11 @@ class TilesManager(
         }
     }
 
+    /** Logs what went wrong in an event of a tile of the screen, unless the tile is gone: it left before its last event arrived. */
+    internal fun logTileEventFailure(throwable: Throwable) {
+        if (throwable !is TileNotFoundException) builderScope.logError(tag = "TilesManager.onTileEvent", throwable = throwable)
+    }
+
     override fun updateState() {
         onUpdateRequest(screenTileHolder.get())
     }

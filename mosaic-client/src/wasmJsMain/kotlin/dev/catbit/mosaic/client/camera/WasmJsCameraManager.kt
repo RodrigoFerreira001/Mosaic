@@ -2,25 +2,43 @@
 
 package dev.catbit.mosaic.client.camera
 
+import dev.catbit.mosaic.client.generated.resources.Res
+import dev.catbit.mosaic.client.generated.resources.mosaic_camera_cancel
+import dev.catbit.mosaic.client.generated.resources.mosaic_camera_capture
 import dev.catbit.mosaic.client.ui.sdui.foundation.camera.CameraManager
 import kotlin.js.Promise
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.await
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.khronos.webgl.Int8Array
 import org.khronos.webgl.toByteArray
 
 class WasmJsCameraManager : CameraManager {
     override suspend fun takePicture(): ByteArray? {
-        val session = jsOpenCamera()
+        val session = jsOpenCamera(
+            captureLabel = label(Res.string.mosaic_camera_capture, default = "Capture"),
+            cancelLabel = label(Res.string.mosaic_camera_cancel, default = "Cancel")
+        )
         return try {
             jsPicture(session).await()?.toByteArray()
         } finally {
             jsCloseCamera(session)
         }
     }
+
+    // The browser downloads the texts when they are first used, and a photo does not need a connection.
+    private suspend fun label(resource: StringResource, default: String) = try {
+        getString(resource)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Throwable) {
+        default
+    }
 }
 
 @JsFun(
-    """() => {
+    """(captureLabel, cancelLabel) => {
     const session = {};
     session.picture = new Promise((resolve, reject) => {
     const overlay = document.createElement('div');
@@ -38,9 +56,9 @@ class WasmJsCameraManager : CameraManager {
     controls.style.cssText = 'margin-top:16px;display:flex;gap:12px;';
 
     const captureBtn = document.createElement('button');
-    captureBtn.textContent = 'Capturar';
+    captureBtn.textContent = captureLabel;
     const cancelBtn = document.createElement('button');
-    cancelBtn.textContent = 'Cancelar';
+    cancelBtn.textContent = cancelLabel;
 
     controls.appendChild(captureBtn);
     controls.appendChild(cancelBtn);
@@ -96,7 +114,7 @@ class WasmJsCameraManager : CameraManager {
     return session;
 }"""
 )
-private external fun jsOpenCamera(): JsAny
+private external fun jsOpenCamera(captureLabel: String, cancelLabel: String): JsAny
 
 @JsFun("(session) => session.picture")
 private external fun jsPicture(session: JsAny): Promise<Int8Array?>
