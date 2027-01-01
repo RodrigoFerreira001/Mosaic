@@ -263,3 +263,5 @@ Each step can be committed on its own.
   - **Camera texts:** the window on Desktop and the preview on the web had their texts fixed in Portuguese. They now come from the same translations as the failure screen (English, Spanish and Portuguese, English for any other language). On the web a text that cannot be downloaded falls back to English, so a photo still works without a connection.
   - **Errors of a tile's own state code:** an error thrown by `onTileEvent` or `onTileGroupEvent` was dropped when the screen sent the event. It is now logged as `TilesManager.onTileEvent`. An event of a tile that already left the screen is still ignored, since that is expected.
   - **`updateAs` stays**, although nothing in the framework uses it.
+- **Three tests lost in the rewrite, restored (2027-01-01).** The rewrite to given, whenever and then dropped three tests of `OpenFilePickerEventTest` (backing out, a file that cannot be read, a cancelled event). Comparing every test function from before the rewrite with today's found no other one lost without a replacement.
+- **Defect list:** `defects.md` has every defect the tests found, with the test that covers it.

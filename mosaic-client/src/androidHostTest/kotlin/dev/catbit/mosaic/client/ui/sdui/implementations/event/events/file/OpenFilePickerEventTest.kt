@@ -1,6 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.event.events.file
 
 import android.content.Intent
+import android.net.Uri
 import android.provider.MediaStore
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.deviceFile
@@ -99,5 +100,36 @@ class OpenFilePickerEventTest : PlatformUiTest() {
             assertEquals(setOf("application/pdf", "text/plain"), file.getStringArrayExtra(Intent.EXTRA_MIME_TYPES)?.toSet())
             assertTrue(picker.launches.none { it.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false) })
         }
+    }
+
+    @Test
+    fun backingOutFiresOnlyOnCancelledWithoutData() = eventTest { harness ->
+        given { SystemPicker { null } }
+
+        whenever { harness.runToEnd(open(FileOutputType.ArrayOfBytes)) }
+
+        then { assertEquals(listOf<Pair<String, Any?>>("onCancelled" to null), harness.received) }
+    }
+
+    @Test
+    fun aFileThatCannotBeReadFiresOnFailureWithTheError() = eventTest { harness ->
+        given { SystemPicker { Uri.parse("file:///nowhere/a.txt") } }
+
+        forEachCase(listOf(FileOutputType.ArrayOfBytes, FileOutputType.Base64, FileOutputType.MapObject)) { outputType ->
+            given { harness.received.clear() }
+
+            whenever { harness.runToEnd(open(outputType)) }
+
+            then { assertIs<Throwable>(harness.dataOf("onFailure")) }
+        }
+    }
+
+    @Test
+    fun cancellingTheEventWhileThePickerIsOpenFiresNothing() = eventTest { harness ->
+        val picker = given { SystemPicker(answers = false) }
+
+        whenever { harness.cancelDuring(open(FileOutputType.PlatformFile)) { picker.awaitLaunch() } }
+
+        then { assertEquals(emptyList(), harness.ran) }
     }
 }
