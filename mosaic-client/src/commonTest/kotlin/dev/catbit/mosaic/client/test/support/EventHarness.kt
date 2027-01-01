@@ -50,10 +50,15 @@ class EventHarness(
 
     /** What the app's observer does when an event starts; what it throws comes out of the run of that event. */
     var onStart: (EventSchema) -> Unit = {}
+
+    /** What the app's observer does when a tile fires a trigger, on the thread that fired it. */
+    var onTileTriggered: (EventTrigger) -> Unit = {}
     private val finished = MutableStateFlow(emptyList<String>())
 
     val screen = TestScreen(
         observer = object : MosaicRuntimeObserver {
+            override fun onTileTriggered(screenId: String, tileId: String, trigger: EventTrigger) = onTileTriggered(trigger)
+
             override fun onEventStarted(screenId: String, event: EventSchema) = onStart(event)
 
             override fun onTriggerFired(screenId: String, eventId: String, trigger: EventTrigger) {

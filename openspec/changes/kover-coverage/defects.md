@@ -48,6 +48,7 @@ Every defect below is fixed, and the class on the right covers it. The reasons, 
 | `Surface`, `ListItem` and `SegmentedListItem` did not expose `checked` | `SurfaceTileTest`, `ListItemTileTest`, `SegmentedListItemTileTest` |
 | Several smooth "next page" commands advanced one page | `PagerTileTest`, `CarouselTileTest` |
 | `LazyTiles` lost the tiles the server had already sent | `LazyTilesTileTest`, `DeclaredTilesTest` |
+| `LazyTiles` fired `OnLoadTilesStart` from another thread, so it could arrive after the result of the load | `LazyTilesTriggerThreadTest` |
 | The color of the snackbar's action did nothing | `ScreenOverlayLooksTest` |
 | A dialog filled the width instead of following its content | `NarrowDialogJvmTest` |
 
