@@ -838,12 +838,13 @@ private fun gridEditorial() = ShowroomEditorial(
     useCases = listOf(
         ShowroomUseCase(
             title = "A KPI dashboard",
-            scenario = "Four cards on four equal columns, each with an icon, a value and a label, centered. Tapping a card writes which report was opened, tapping it again writes the same, and Close report clears the line, so the dashboard is never left in a state with no way out.",
+            scenario = "Four cards on two equal columns, so they fit a phone, each with an icon, a value and a label, centered. Tapping a card writes which report was opened, tapping it again writes the same, and Close report clears the line, so the dashboard is never left in a state with no way out.",
             code = """
                 Grid(
-                    columns = List(4) { gridColumnFraction(0.245f) },
-                    rows = listOf(gridRowFixed(104)),
-                    columnGap = 12
+                    columns = List(2) { gridColumnFraction(0.48f) },
+                    rows = List(2) { gridRowFixed(112) },
+                    columnGap = 12,
+                    rowGap = 12
                 ) {
                     Card(events = { /* open the report */ }) { Column(alignment = alignHorizontallyToCenter()) { Icon(icon = icon("payments")); SimpleText(text = "R${'$'} 48.2k") } }
                 }
@@ -852,9 +853,10 @@ private fun gridEditorial() = ShowroomEditorial(
                 val kpis = listOf(Triple("payments", "R$ 48,2 mil", "Revenue"), Triple("group", "1.284", "Customers"), Triple("shopping_cart", "312", "Orders"), Triple("star", "4,8", "Rating"))
                 Column(arrangement = arrangeVerticallySpacedBy(12), style = { size(width = fillHorizontally(), height = wrapVertically()) }) {
                     Grid(
-                        columns = List(4) { gridColumnFraction(0.245f) },
-                        rows = listOf(gridRowFixed(104)),
+                        columns = List(2) { gridColumnFraction(0.48f) },
+                        rows = List(2) { gridRowFixed(112) },
                         columnGap = 12,
+                        rowGap = 12,
                         style = { size(width = fillHorizontally(), height = wrapVertically()) }
                     ) {
                         kpis.forEach { (iconName, value, label) ->

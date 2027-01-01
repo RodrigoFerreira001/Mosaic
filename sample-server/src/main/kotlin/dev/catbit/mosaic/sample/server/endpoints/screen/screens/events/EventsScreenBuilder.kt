@@ -1,5 +1,6 @@
 package dev.catbit.mosaic.sample.server.endpoints.screen.screens.events
 
+import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTrigger
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.HubTone
 import dev.catbit.mosaic.sample.server.dsl.tiles.showroom.ShowroomEditorialRegistry
@@ -170,17 +171,33 @@ private fun TileSchemaBuilderScope.featured(iconName: String, name: String, why:
     )
 }
 
+private fun EventSchemaBuilderScope.showAllEvents(trigger: EventTrigger, gridIds: List<String>) {
+    UpdateTiles(
+        trigger = trigger,
+        updates = {
+            gridIds.forEach { update(it, inlineTileUpdateData("filterChildrenByTerm" to null)) }
+            update("events_filter_line", inlineTileUpdateData("visibility" to "VISIBLE"))
+        }
+    )
+}
+
 private fun EventSchemaBuilderScope.searchEvents() {
     val ids = eventCategories.map { categoryKey(it.name) + "_grid" }
     EvaluateData(
         trigger = EventTriggers.onQueryChanged(),
         expression = incomingData().isNotBlank(),
         events = {
-            UpdateTiles(trigger = EventTriggers.onSuccess(), updates = { ids.forEach { update(it, mappedIncomingTileUpdateData("filterChildrenByTerm" to "<||>")) } })
-            UpdateTiles(trigger = EventTriggers.onFailure(), updates = { ids.forEach { update(it, inlineTileUpdateData("filterChildrenByTerm" to null)) } })
+            UpdateTiles(
+                trigger = EventTriggers.onSuccess(),
+                updates = {
+                    ids.forEach { update(it, mappedIncomingTileUpdateData("filterChildrenByTerm" to "<||>")) }
+                    update("events_filter_line", inlineTileUpdateData("visibility" to "GONE"))
+                }
+            )
+            showAllEvents(EventTriggers.onFailure(), ids)
         }
     )
-    UpdateTiles(trigger = EventTriggers.onQueryCleared(), updates = { ids.forEach { update(it, inlineTileUpdateData("filterChildrenByTerm" to null)) } })
+    showAllEvents(EventTriggers.onQueryCleared(), ids)
 }
 
 private fun EventSchemaBuilderScope.keepSelected(chipId: String) {
@@ -264,7 +281,7 @@ object EventsScreenBuilder : ScreenBuilder {
                                 searchableTerms = cards.flatMap { listOf(it.name, it.category, it.summary) },
                                 style = { size(width = flexHorizontally(grow = 1f, basis = flexBasisFraction(1f)), height = wrapVertically()); padding(top = 32) }
                             ) {
-                                ShowroomHubTitle(category.name + " (" + cards.size + ")", category.description, category.icon, HubTone.cycle(categoryIndex))
+                                ShowroomHubTitle(category.name, category.description, category.icon, HubTone.cycle(categoryIndex))
                             }
                             cards.forEach { card ->
                                 ShowroomHubIllustratedCard(
