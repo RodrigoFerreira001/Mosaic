@@ -15,8 +15,7 @@ Open work only: what is done is in the git history and in `openspec/changes/arch
 
 ## Known defects
 
-- **`TimeInput` on the web:** erasing and retyping the hour sometimes takes the page down with `Failed to execute 'setBaseAndExtent' on 'Selection'`. The stack is Compose 1.13.0 only (`DomInputStrategy.updateState`). The tests type through semantics, so they do not catch it.
-- **`ExpandedFullScreenSearchBar` on the web:** selecting all the text of the open bar and erasing it takes the page down with the same error. `DockedSearchBar` and `SearchBar` did not.
+None open.
 
 ## Not verified
 
