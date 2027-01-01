@@ -4,6 +4,7 @@ import kotlinx.coroutines.awaitAll
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.withTestStorage
 import dev.catbit.mosaic.test.TestCase
+import dev.catbit.mosaic.test.assertSameBytes
 import dev.catbit.mosaic.test.testCase
 import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.CompletableDeferred
@@ -147,8 +148,8 @@ class MosaicFileSystemTest : PlatformUiTest() {
 
         then {
             val expected = parts.fold(ByteArray(0)) { all, part -> all + part }
-            assertContentEquals(expected, files.getFile("$dir/big.bin"))
-            assertContentEquals(expected, read.fold(ByteArray(0)) { all, part -> all + part })
+            assertSameBytes(expected, files.getFile("$dir/big.bin"))
+            assertSameBytes(expected, read.fold(ByteArray(0)) { all, part -> all + part })
         }
     }
 

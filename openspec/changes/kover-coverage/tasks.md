@@ -31,10 +31,10 @@
 
 ## 4. Platform code
 
-- [ ] 4.1 Android `actual`s in `androidHostTest`
-- [ ] 4.2 iOS `actual`s in `iosTest`
-- [ ] 4.3 WasmJs `actual`s in `wasmJsTest`
-- [ ] 4.4 JVM `actual`s in `jvmTest`; the completeness check reports nothing missing
+- [x] 4.1 Android `actual`s in `androidHostTest`
+- [x] 4.2 iOS `actual`s in `iosTest`
+- [x] 4.3 WasmJs `actual`s in `wasmJsTest`
+- [x] 4.4 JVM `actual`s in `jvmTest`; the completeness check reports nothing missing
 
 ## 5. Gates, automation and docs
 

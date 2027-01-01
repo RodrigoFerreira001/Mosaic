@@ -7,6 +7,7 @@ import dev.catbit.mosaic.client.ui.sdui.implementations.event.events.data.failin
 import dev.catbit.mosaic.core.data.schemas.event.events.file.FileOutputType
 import dev.catbit.mosaic.core.data.schemas.event.events.file.GetFileEventSchema
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
+import dev.catbit.mosaic.test.assertSameBytes
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.readBytes
 import kotlinx.collections.immutable.toPersistentList
@@ -48,7 +49,7 @@ class GetFileEventTest : PlatformUiTest() {
         then {
             val chunks = assertIs<Flow<*>>(harness.dataOf("onSuccess")).toList().map { assertIs<ByteArray>(it) }
             assertTrue(chunks.size > 1, "${chunks.size} chunks")
-            assertContentEquals(content, chunks.fold(ByteArray(0)) { all, chunk -> all + chunk })
+            assertSameBytes(content, chunks.fold(ByteArray(0)) { all, chunk -> all + chunk })
         }
     }
 

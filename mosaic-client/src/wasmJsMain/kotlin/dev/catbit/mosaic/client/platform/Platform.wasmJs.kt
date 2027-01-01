@@ -1,9 +1,14 @@
 package dev.catbit.mosaic.client.platform
 
 import kotlinx.browser.window
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.offsetIn
-import kotlin.time.Clock
+import kotlinx.datetime.UtcOffset
+
+// kotlinx-datetime only knows the browser's zone as "SYSTEM".
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun timeZoneName(): String = js("Intl.DateTimeFormat().resolvedOptions().timeZone")
+
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun minutesBehindUtc(): Int = js("new Date().getTimezoneOffset()")
 
 actual object Platform {
     actual val name: String = "WasmJs"
@@ -18,9 +23,8 @@ actual object Platform {
         get() = window.navigator.language
     actual val timezone: String
         get() {
-            val tz = TimeZone.currentSystemDefault()
-            val offset = Clock.System.now().offsetIn(tz)
-            return "$offset|${tz.id}"
+            val offset = UtcOffset(minutes = -minutesBehindUtc())
+            return "$offset|${timeZoneName()}"
         }
     actual val darkMode: String
         get() = window.matchMedia("(prefers-color-scheme: dark)").matches.toString()

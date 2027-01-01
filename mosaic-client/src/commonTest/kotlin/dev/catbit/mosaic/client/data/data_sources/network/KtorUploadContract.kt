@@ -5,6 +5,7 @@ import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.FakeServer
 import dev.catbit.mosaic.client.test.support.withTestStorage
 import dev.catbit.mosaic.test.TestCase
+import dev.catbit.mosaic.test.assertSameBytes
 import dev.catbit.mosaic.test.testCase
 import io.github.vinceglb.filekit.PlatformFile
 import io.ktor.client.engine.mock.respond
@@ -15,7 +16,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
-import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.Test
@@ -58,7 +58,7 @@ abstract class KtorUploadContract : PlatformUiTest() {
         whenever { upload(file) }
 
         then {
-            assertContentEquals(content, received)
+            assertSameBytes(content, received)
             assertEquals(200_000L, request.body.contentLength)
         }
     }

@@ -52,9 +52,6 @@ private external fun xhrDownloadFile(
 @JsFun("(xhr) => xhr.status")
 private external fun jsXhrDownloadStatus(xhr: JsAny): Int
 
-@JsFun("(xhr) => xhr.statusText")
-private external fun jsXhrDownloadStatusText(xhr: JsAny): String
-
 @JsFun("(xhr) => xhr.response")
 private external fun jsXhrDownloadResponse(xhr: JsAny): JsAny?
 
@@ -103,17 +100,19 @@ private suspend fun performXhrDownload(
         progressJob.join()
     }
 
+    val arrayBuffer = jsXhrDownloadResponse(xhr)?.unsafeCast<ArrayBuffer>()
+    val uint8 = arrayBuffer?.let(::Uint8Array)
+    val content = uint8?.let { u -> ByteArray(u.length) { u[it] } } ?: ByteArray(0)
+
     val status = jsXhrDownloadStatus(xhr)
     if (status !in 200..299) {
         throw NetworkResponseException(
             status = HttpStatusCode.fromValue(status),
-            error = jsXhrDownloadStatusText(xhr)
+            error = content.decodeToString()
         )
     }
 
-    val arrayBuffer = jsXhrDownloadResponse(xhr)?.unsafeCast<ArrayBuffer>()
-    val uint8 = arrayBuffer?.let(::Uint8Array)
-    uint8?.let { u -> ByteArray(u.length) { u[it] } } ?: ByteArray(0)
+    content
 }
 
 internal actual suspend fun downloadPlatformFileToMemory(

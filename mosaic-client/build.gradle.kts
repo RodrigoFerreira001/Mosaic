@@ -79,6 +79,10 @@ kotlin {
         withHostTest {
             isIncludeAndroidResources = true
         }
+
+        withDeviceTest {
+            instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        }
     }
 
     iosArm64()
@@ -211,6 +215,16 @@ kotlin {
             implementation(libs.androidx.sqlite.bundled.jvm)
         }
 
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.kotlin.test)
+            implementation(projects.testSupport)
+            implementation(libs.androidx.test.runner)
+            implementation(libs.androidx.test.core)
+            implementation(libs.androidx.test.junit)
+            implementation(libs.androidx.test.uiautomator)
+            implementation(libs.androidx.activity.compose)
+        }
+
         wasmJsMain.dependencies {
             // Ktor
             implementation(libs.ktor.client.js)
@@ -285,8 +299,15 @@ kover {
     }
 }
 
+tasks.named<Test>("jvmTest") {
+    // Stand-ins for the commands of Windows and Linux that `Platform` runs, so each system is tested on any other.
+    environment("PATH", "$projectDir/src/jvmTest/bin:${System.getenv("PATH")}")
+}
+
 tasks.matching { it.name == "wasmJsBrowserTest" }.withType<org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest>().configureEach {
     // These tests start the whole MosaicApplication and wait for it with waitUntil, which in the
     // browser blocks the only thread the app needs to load its storage and its graph.
-    filter.excludeTestsMatching("dev.catbit.mosaic.client.application.*")
+    listOf("ApplicationStartupTest", "DeepLinkNavigationTest", "NestedDepthNavigationTest", "ScreenTransitionTest", "StateRestorationTest").forEach {
+        filter.excludeTestsMatching("dev.catbit.mosaic.client.application.$it")
+    }
 }

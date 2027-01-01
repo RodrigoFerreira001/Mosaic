@@ -2,6 +2,7 @@ package dev.catbit.mosaic.client.data.data_sources.file_system
 
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.withTestStorage
+import dev.catbit.mosaic.test.assertSameBytes
 import dev.catbit.mosaic.test.failureOf
 import dev.catbit.mosaic.test.TestCase
 import dev.catbit.mosaic.test.testCase
@@ -48,7 +49,7 @@ abstract class PlatformFileHandlerContract : PlatformUiTest() {
         val chunks = whenever { getFileStreaming("$dir/large")?.toList().orEmpty() }
 
         then {
-            assertContentEquals(content, chunks.fold(ByteArray(0)) { all, chunk -> all + chunk })
+            assertSameBytes(content, chunks.fold(ByteArray(0)) { all, chunk -> all + chunk })
             assertTrue(chunks.size > 1 && chunks.all { it.size <= 64 * 1024 }, "${chunks.map { it.size }}")
         }
     }

@@ -52,6 +52,8 @@ This is a `@Composable` function — call it as your app's root content (typical
 
 **Browser navigation (web).** `browserMode` picks how the browser history follows navigation: `Hierarchical` (default; history does not grow, Back goes up and leaves the page only at the start) or `Chronological` (every location change is a history entry, Back/Forward replay them). In both, the URL fragment is the current location, a typed or shared fragment is a deep link, and a reload returns to the same place; dialogs and overlays never touch history. It has no effect outside the web target.
 
+**Keyboard on Android.** For `windowInsetsIme()` to follow the keyboard, the host activity calls `enableEdgeToEdge()` and declares `android:windowSoftInputMode="adjustResize"` in the manifest. Without it the system also pans the window and the content moves up twice.
+
 **Deep links.** The backend declares which URLs open which screens (`deepLinks` on root `Graph` entries; see the `mosaic-server` skill). The host only forwards links: `initialDeepLink` is consumed once, when the first stack is built, and ignored when that stack is restored — so pass it only on a fresh launch. `deepLinks` replaces the whole navigator tree with the route of each link; a link that matches no declared pattern is logged and ignored (cold start opens the graph's start entry). Platform entry points: Android — declare a `VIEW`/`BROWSABLE` intent filter and `launchMode="singleTask"`, pass `intent.dataString.takeIf { savedInstanceState == null }` as `initialDeepLink`, and push `onNewIntent` data into the flow; Desktop — pass the first command-line argument as `initialDeepLink`.
 
 ---

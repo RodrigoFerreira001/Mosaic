@@ -14,10 +14,10 @@ import dev.catbit.mosaic.core.data.schemas.event.events.networking.DownloadFileT
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.network.HttpMethod
 import dev.catbit.mosaic.core.data.schemas.network.TimeoutsSchema
+import dev.catbit.mosaic.test.assertSameBytes
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import org.koin.dsl.module
-import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
@@ -58,7 +58,7 @@ class DownloadFileToDiskEventTest : PlatformUiTest() {
         then {
             assertEquals(listOf("onStart", "onDownloadFinish", "onSuccess"), harness.ranWithoutProgress())
             assertEquals(listOf<Any?>(null, target, target), listOf("onStart", "onDownloadFinish", "onSuccess").map(harness::dataOf))
-            assertContentEquals(content, harness.files.getFile(target))
+            assertSameBytes(content, harness.files.getFile(target))
             harness.assertProgressReachesTheEnd("onDownloadProgress")
             assertEquals("GET", server.transfers.single().method)
         }

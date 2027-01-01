@@ -20,7 +20,11 @@ O que já custou tempo e o código não conta. Uma linha entra aqui só quando a
 - No Android, dialog e popup são janelas próprias: capture o nó `isDialog()`/`isPopup()`, não a raiz, e meça com `positionOnScreen`.
 - Os testes do Android host do `mosaic-client` rodam no SDK 36 (`src/androidHostTest/resources/robolectric.properties`): no SDK 37 o Robolectric 4.18.1 deixa de desenhar campo de texto de linha única a partir do segundo do processo. Subir quando o Robolectric corrigir.
 - O `mosaic-client` declara `binaries.executable()` no `wasmJs` porque o guard `checkComposeUiTestConfigurationForWasmJs` exige isso para empacotar o Skiko com os testes de UI (CMP-4906).
-- Os testes de `dev.catbit.mosaic.client.application.*` ficam fora do Wasm: o `waitUntil` do browser trava a thread de que o app precisa.
+- Os testes de `commonTest` em `dev.catbit.mosaic.client.application` ficam fora do Wasm: o `waitUntil` do browser trava a thread de que o app precisa.
+- O `FileProvider` guarda as pastas num cache estático, que no Robolectric aponta para o diretório de um teste já encerrado: `hostActivity()` limpa esse cache. Os ids do `ShadowDownloadManager` começam em 0.
+- Nos testes de iOS não há app: `UIScreen` mede 0x0, `UIApplication` não abre links e pedir permissão sem a descrição de uso no `Info.plist` encerra o processo. Isso se confere no app de exemplo, no simulador.
+- No emulador, o grafo do Koin sobrevive à activity: sem `stopKoin()` entre os testes, o seguinte mostra a tela do anterior.
+- No Android, `WindowInsets.Ime` só funciona com a activity edge-to-edge e `android:windowSoftInputMode="adjustResize"`; sem isso o sistema também sobe a janela e o conteúdo sobe duas vezes (2027-01-01).
 - Seleção de texto por toque quebra no Robolectric (a lupa do Android fica sem `Surface`): o `SelectionContainerTileTest` seleciona com o mouse.
 - Sheet com meia altura no iOS (2026-12-31): no teste, um arraste para cima de 256 px em 200 ms volta para o meio, e os mais lentos, mais curtos ou mais longos expandem. Só no iOS, nos dois sheets do Material; o teste arrasta em 1 s. Não verificado num aparelho.
 

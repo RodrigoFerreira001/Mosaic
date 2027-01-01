@@ -20,6 +20,7 @@ internal class FakeBrowserApi(initialFragment: String = "", initialState: String
     override val state get() = entries[index].state
     override val changes = signal.asSharedFlow()
     val length get() = entries.size
+    val listeners get() = signal.subscriptionCount.value
     val canGoForward get() = index < entries.lastIndex
 
     override fun push(fragment: String, state: String) {

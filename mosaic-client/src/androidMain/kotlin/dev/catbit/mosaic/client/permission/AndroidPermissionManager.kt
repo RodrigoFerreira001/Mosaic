@@ -29,10 +29,12 @@ class AndroidPermissionManager(private val activityProvider: () -> ComponentActi
             deferred.complete(result)
         }
 
-        launcher.launch(androidPermissions.toTypedArray())
-
-        val result = deferred.await()
-        launcher.unregister()
+        val result = try {
+            launcher.launch(androidPermissions.toTypedArray())
+            deferred.await()
+        } finally {
+            launcher.unregister()
+        }
 
         val deniedPermissions = result.filter { !it.value }.keys
 

@@ -9,17 +9,28 @@ import org.khronos.webgl.Int8Array
 import org.khronos.webgl.toByteArray
 
 class WasmJsCameraManager : CameraManager {
-    override suspend fun takePicture(): ByteArray? = jsOpenCamera().await()?.toByteArray()
+    override suspend fun takePicture(): ByteArray? {
+        val session = jsOpenCamera()
+        return try {
+            jsPicture(session).await()?.toByteArray()
+        } finally {
+            jsCloseCamera(session)
+        }
+    }
 }
 
 @JsFun(
-    """() => new Promise((resolve, reject) => {
+    """() => {
+    const session = {};
+    session.picture = new Promise((resolve, reject) => {
     const overlay = document.createElement('div');
     overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;' +
         'display:flex;flex-direction:column;align-items:center;justify-content:center;';
 
     const video = document.createElement('video');
     video.autoplay = true;
+    // Browsers only start a video by themselves when it is muted.
+    video.muted = true;
     video.playsInline = true;
     video.style.cssText = 'max-width:100%;max-height:80%;';
 
@@ -61,13 +72,15 @@ class WasmJsCameraManager : CameraManager {
     } else {
         navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
             .then((s) => {
+                if (settled) { s.getTracks().forEach((t) => t.stop()); return; }
                 stream = s;
                 video.srcObject = s;
             })
             .catch((e) => fail((e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : 'Camera could not be opened')));
     }
 
-    cancelBtn.onclick = () => finish(null);
+    session.close = () => finish(null);
+    cancelBtn.onclick = session.close;
 
     captureBtn.onclick = () => {
         const canvas = document.createElement('canvas');
@@ -79,7 +92,15 @@ class WasmJsCameraManager : CameraManager {
             blob.arrayBuffer().then((buf) => finish(new Int8Array(buf)));
         }, 'image/png');
     };
-})"""
+    });
+    return session;
+}"""
 )
-private external fun jsOpenCamera(): Promise<Int8Array?>
+private external fun jsOpenCamera(): JsAny
+
+@JsFun("(session) => session.picture")
+private external fun jsPicture(session: JsAny): Promise<Int8Array?>
+
+@JsFun("(session) => session.close()")
+private external fun jsCloseCamera(session: JsAny)
 

@@ -16,6 +16,7 @@ import dev.catbit.mosaic.client.test.support.testJpeg
 import dev.catbit.mosaic.test.coroutineTestCase
 import dev.catbit.mosaic.test.failureOf
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.test.TestScope
 import org.jetbrains.compose.resources.decodeToImageBitmap
@@ -38,13 +39,13 @@ class AndroidCameraManagerTest : PlatformUiTest() {
 
     /** Opens the camera, which saves [photo] where it is told to and comes back with [resultCode]. */
     private suspend fun TestScope.takePicture(photo: ByteArray?, resultCode: Int = Activity.RESULT_OK): ByteArray? {
-        val picture = async(start = CoroutineStart.UNDISPATCHED) { AndroidCameraManager { activity }.takePicture() }
+        val picture = async(start = CoroutineStart.UNDISPATCHED) { runCatching { AndroidCameraManager { activity }.takePicture() } }
         launched = shadowOf(activity).nextStartedActivityForResult.intent
         val target = assertNotNull(IntentCompat.getParcelableExtra(launched, MediaStore.EXTRA_OUTPUT, Uri::class.java))
         photo?.let { content -> assertNotNull(activity.contentResolver.openOutputStream(target)).use { it.write(content) } }
         shadowOf(activity).receiveResult(launched, resultCode, null)
         idleMainLooper()
-        return picture.await()
+        return picture.await().getOrThrow()
     }
 
     private fun PixelMap.redCorner() = mapOf(
@@ -66,12 +67,16 @@ class AndroidCameraManagerTest : PlatformUiTest() {
     }
 
     @Test
-    fun aPhotoTakenWithTheDeviceTurnedComesUpright() = coroutineTestCase {
+    fun aPhotoTurnedOrMirroredByTheCameraComesUpright() = coroutineTestCase {
         forEachCase(
             mapOf(
                 1 to Triple(32, 16, "top left"),
+                2 to Triple(32, 16, "top right"),
                 3 to Triple(32, 16, "bottom right"),
+                4 to Triple(32, 16, "bottom left"),
+                5 to Triple(16, 32, "top left"),
                 6 to Triple(16, 32, "top right"),
+                7 to Triple(16, 32, "bottom right"),
                 8 to Triple(16, 32, "bottom left")
             )
         ) { (orientation, expected) ->
@@ -97,7 +102,35 @@ class AndroidCameraManagerTest : PlatformUiTest() {
 
         val failure = whenever { failureOf { AndroidCameraManager { activity }.takePicture() } }
 
-        then { assertIs<ActivityNotFoundException>(failure) }
+        then {
+            assertIs<ActivityNotFoundException>(failure)
+            assertEquals(emptyList(), photos)
+        }
+    }
+
+    @Test
+    fun aPhotoThatCannotBeReadFailsInsteadOfCountingAsCancelled() = coroutineTestCase {
+        val failure = whenever { failureOf { takePicture("broken".encodeToByteArray()) } }
+
+        then {
+            assertEquals("The photo the camera returned cannot be read", failure?.message)
+            assertEquals(emptyList(), photos)
+        }
+    }
+
+    @Test
+    fun aPhotoThatArrivesAfterTheEventWasCancelledIsDeleted() = coroutineTestCase {
+        whenever {
+            val picture = async(start = CoroutineStart.UNDISPATCHED) { AndroidCameraManager { activity }.takePicture() }
+            val request = shadowOf(activity).nextStartedActivityForResult.intent
+            val target = assertNotNull(IntentCompat.getParcelableExtra(request, MediaStore.EXTRA_OUTPUT, Uri::class.java))
+            picture.cancelAndJoin()
+            assertNotNull(activity.contentResolver.openOutputStream(target)).use { it.write(testJpeg(orientation = 1)) }
+            shadowOf(activity).receiveResult(request, Activity.RESULT_OK, null)
+            idleMainLooper()
+        }
+
+        then { assertEquals(emptyList(), photos) }
     }
 
     @Test

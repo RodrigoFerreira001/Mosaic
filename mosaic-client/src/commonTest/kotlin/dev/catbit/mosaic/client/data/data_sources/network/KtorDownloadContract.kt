@@ -5,6 +5,7 @@ import dev.catbit.mosaic.client.exceptions.NetworkResponseException
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.FakeServer
 import dev.catbit.mosaic.client.test.support.withTestStorage
+import dev.catbit.mosaic.test.assertSameBytes
 import dev.catbit.mosaic.test.failureOf
 import dev.catbit.mosaic.test.TestCase
 import dev.catbit.mosaic.test.testCase
@@ -60,8 +61,8 @@ abstract class KtorDownloadContract : PlatformUiTest() {
             }
 
             then {
-                assertContentEquals(content, inMemory)
-                assertContentEquals(content, files.getFile("whole"))
+                assertSameBytes(content, inMemory)
+                assertSameBytes(content, files.getFile("whole"))
             }
         }
     }

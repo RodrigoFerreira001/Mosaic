@@ -28,7 +28,9 @@ Mostre evidência: o comando e o resultado. O que não rodou é dito como não r
 | Android (Robolectric) | `testAndroidHostTest` | `--tests '<FQN>'` |
 | iOS (simulador) | `iosSimulatorArm64Test` | `--tests '*<Classe>*'` |
 | Wasm (Chrome headless) | `wasmJsBrowserTest` | `--tests '*.<Classe>.*'`; a suíte inteira roda por partes |
+| Android (emulador) | `connectedAndroidDeviceTest` | `-Pandroid.testInstrumentationRunnerArguments.class=<FQN>` |
 
+- O emulador é o AVD `mosaic_test` (Android 16, câmera emulada): `~/Library/Android/sdk/emulator/emulator -avd mosaic_test -no-window -no-audio -no-snapshot-save`. Resultado em `mosaic-client/build/outputs/androidTest-results/`. Ao fim, `adb emu kill`, só se foi você que o abriu.
 - Uma plataforma por vez, com `caffeinate -is` e heap menor: `./gradlew <tarefa> -Dorg.gradle.jvmargs=-Xmx4g --max-workers=2`.
 - Resultado: os XMLs em `<módulo>/build/test-results/<tarefa>/`. Saída vazia não prova que passou.
 - Teste novo: veja-o falhar contra código quebrado de propósito e restaure o código.

@@ -30,10 +30,10 @@ import kotlinx.serialization.Serializable
  * **Triggers fired:**
  * - `OnSuccessEventTrigger` — when a picture was taken and processed; the image, in the shape
  *   chosen by [outputType], is passed as incomingData.
- * - `OnCancelledEventTrigger` — when the camera returns nothing, such as the user backing out of
- *   the capture. No data is passed downstream.
- * - `OnFailureEventTrigger` — when capturing or compressing throws; the `Throwable` is passed as
- *   incomingData.
+ * - `OnCancelledEventTrigger` — when the user backs out of the capture. No data is passed
+ *   downstream.
+ * - `OnFailureEventTrigger` — when there is no camera or no permission to use it, the photo cannot
+ *   be read, or capturing or compressing throws; the `Throwable` is passed as incomingData.
  */
 @Immutable
 @Triggers(

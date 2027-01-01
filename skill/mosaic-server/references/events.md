@@ -557,7 +557,7 @@ TakePicture(
 )
 ```
 
-**Triggers fired:** `OnSuccess` (image in the chosen shape as incoming data), `OnCancelled` (camera returned nothing, e.g. user backed out), `OnFailure` (capturing or compressing threw — `Throwable` as incoming data).
+**Triggers fired:** `OnSuccess` (image in the chosen shape as incoming data), `OnCancelled` (the user backed out of the camera), `OnFailure` (no camera, no permission, a photo that cannot be read, or capturing or compressing threw — `Throwable` as incoming data).
 
 **Notes:** `incomingData` not consumed. `resize` is silently a no-op if `compression` is `null`. On the web the camera is a full-screen browser preview; a missing camera or a refused permission fires `OnFailure` with the browser's error, and only the Cancelar button fires `OnCancelled`.
 
@@ -1402,9 +1402,9 @@ Hands `url` to the platform so it opens outside the app — the system browser, 
 OpenExternalLink(trigger = EventTriggers.onClick(), url = "https://example.com/terms")
 ```
 
-**Triggers fired:** `OnSuccess` (platform accepted the request, no data forwarded), `OnFailure` (opening threw, e.g. nothing handles the URL — `Throwable` as incoming data, logged).
+**Triggers fired:** `OnSuccess` (platform accepted the request, no data forwarded), `OnFailure` (nothing on the device handles the URL, or the browser blocked the new tab — `Throwable` as incoming data, logged).
 
-**Notes:** `incomingData` not consumed. Accepting the request isn't proof the URL actually opened something meaningful — a scheme with no registered handler can still fail silently depending on the platform. In the browser client the event calls `window.open(url, "_blank")`, which never throws, so even an unreachable host ends in `OnSuccess` (the new tab shows the browser's own error).
+**Notes:** `incomingData` not consumed. Accepting the request isn't proof the page loaded. In the browser client the event opens a new tab: one the browser blocks ends in `OnFailure`, while an unreachable host still ends in `OnSuccess` (the new tab shows the browser's own error).
 
 ## Theme
 
