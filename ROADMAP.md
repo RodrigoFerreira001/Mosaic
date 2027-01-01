@@ -4,7 +4,7 @@ Open work only: what is done is in the git history and in `openspec/changes/arch
 
 ## Now
 
-- **`kover-coverage`**: the framework tested on the four platforms, with coverage gates and a CI workflow. Progress in `openspec/changes/kover-coverage/tasks.md`.
+No change of this roadmap is in progress.
 
 ## Next
 
