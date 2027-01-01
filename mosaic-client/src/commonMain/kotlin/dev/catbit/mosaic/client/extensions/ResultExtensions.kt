@@ -39,13 +39,7 @@ suspend fun safeNetworkCall(
  * `onFailure` handling. */
 fun <T> Result<T>.mapException(
     block: (Throwable) -> Throwable
-): Result<T> {
-    return if (this.isFailure) {
-        exceptionOrNull()?.let {
-            Result.failure(block(it))
-        } ?: this
-    } else this
-}
+): Result<T> = exceptionOrNull()?.let { Result.failure(block(it)) } ?: this
 
 /** Discards this [Result]'s success value, collapsing it to `Result<Unit>` — preserves the original
  * exception on failure. Used when a use case's caller only cares whether the operation succeeded,

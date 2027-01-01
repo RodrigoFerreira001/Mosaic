@@ -12,10 +12,11 @@ class LazyTilesTileHolder(
     override var tile: LazyTilesTileSchema,
     override val events: MutableList<EventHolder<*>>,
     val failureTiles: MutableList<TileHolder<*>>,
-    val placeholderTiles: MutableList<TileHolder<*>>
+    val placeholderTiles: MutableList<TileHolder<*>>,
+    loadedTiles: MutableList<TileHolder<*>>?
 ) : TileHolder<LazyTilesTileSchema>() {
 
-    private var internalTiles: MutableList<TileHolder<*>>? = null
+    private var internalTiles: MutableList<TileHolder<*>>? = loadedTiles
 
     override val tiles get() = mutableListOf<TileHolder<*>>().apply {
         addAll(placeholderTiles)

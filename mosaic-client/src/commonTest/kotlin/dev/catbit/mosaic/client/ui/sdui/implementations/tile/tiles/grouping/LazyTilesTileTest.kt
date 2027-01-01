@@ -1,5 +1,8 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping
 
+import kotlin.test.assertNotNull
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.inputs.CheckboxTileSchema
+import dev.catbit.mosaic.client.test.support.checkbox
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.TileScreen
@@ -198,6 +201,19 @@ class LazyTilesTileTest : PlatformUiTest() {
         then {
             node("failure").assertExists()
             assertEquals(emptyList(), harness.received)
+            assertEquals(0, endpoint.server.requests.size)
+        }
+    }
+
+    @Test
+    fun anEventReachesTheTilesTheServerAlreadySentAndKeepsThem() = lazyTilesTest {
+        given { show(lazyTiles().copy(tiles = persistentListOf(checkbox("sent"), checkbox("other")))) }
+
+        whenever { update("checked" to true, id = "sent") }
+
+        then {
+            val tiles = assertNotNull((harness.screen.find(TILE) as LazyTilesTileSchema).tiles)
+            assertEquals(listOf("sent" to true, "other" to false), tiles.map { it.id to (it as CheckboxTileSchema).checked })
             assertEquals(0, endpoint.server.requests.size)
         }
     }

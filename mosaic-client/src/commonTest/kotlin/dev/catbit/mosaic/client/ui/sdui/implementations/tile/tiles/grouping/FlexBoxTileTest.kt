@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping
 
+import kotlin.test.assertTrue
+import dev.catbit.mosaic.core.data.schemas.tile.tiles.text.SimpleTextTileSchema
 import dev.catbit.mosaic.client.test.PlatformUiTest
 import dev.catbit.mosaic.client.test.support.TILE
 import dev.catbit.mosaic.client.test.support.TileScreen
@@ -100,6 +102,28 @@ class FlexBoxTileTest : PlatformUiTest() {
     }
 
     @Test
+    fun aChildCanAlignItselfInsteadOfFollowingTheLine() = tileScreenTest {
+        forEachCase(
+            mapOf(
+                null to "0,40 20x20",
+                Flex.FlexAlignSelf.Auto to "0,40 20x20",
+                Flex.FlexAlignSelf.Start to "0,0 20x20",
+                Flex.FlexAlignSelf.Center to "0,40 20x20",
+                Flex.FlexAlignSelf.End to "0,80 20x20",
+                Flex.FlexAlignSelf.Stretch to "0,0 20x100"
+            )
+        ) { (self, expected) ->
+            val flex = given { Flex(grow = null, shrink = null, basis = Flex.FlexBasis.Fixed(20), alignSelf = self, order = null) }
+
+            val height = given { if (self == Flex.FlexAlignSelf.Stretch) SizeSchema.Behavior.Vertical.Wrap else SizeSchema.Behavior.Vertical.Fixed(20) }
+
+            whenever { show(flexBox(Base(listOf(block("i0", 0, 0, style = sized(flex, height))))).copy(alignItems = FlexAlignItemsSchema.Center)) }
+
+            then { assertEquals(expected, place("i0")) }
+        }
+    }
+
+    @Test
     fun aLineOfTextsCanShareItsBaseline() = tileScreenTest {
         val texts = given { listOf(text("i0", "x", 32), text("i1", "x", 12)) }
 
@@ -110,6 +134,21 @@ class FlexBoxTileTest : PlatformUiTest() {
                 val (first, second) = texts.map { (place(it.id).substringBefore(" ").substringAfter(",").toInt() + textLayout(it.id).firstBaseline).toInt() }
                 assertEquals(shared, first == second, "$first, $second")
             }
+        }
+    }
+
+    @Test
+    fun childrenCanShareTheirBaselineByThemselvesAndKeepTheirOwnWidth() = tileScreenTest {
+        val flex = given { Flex(grow = null, shrink = null, basis = Flex.FlexBasis.Auto, alignSelf = Flex.FlexAlignSelf.Baseline, order = null) }
+
+        val texts = given { listOf(text("i0", "x", 32), text("i1", "x", 12)).map { (it as SimpleTextTileSchema).copy(style = sized(flex)) } }
+
+        whenever { show(flexBox(Base(texts)).copy(alignItems = FlexAlignItemsSchema.Start)) }
+
+        then {
+            val (first, second) = texts.map { (place(it.id).substringBefore(" ").substringAfter(",").toInt() + textLayout(it.id).firstBaseline).toInt() }
+            assertEquals(first, second)
+            assertTrue(sizeOf("i0").substringBefore("x").toInt() > sizeOf("i1").substringBefore("x").toInt())
         }
     }
 

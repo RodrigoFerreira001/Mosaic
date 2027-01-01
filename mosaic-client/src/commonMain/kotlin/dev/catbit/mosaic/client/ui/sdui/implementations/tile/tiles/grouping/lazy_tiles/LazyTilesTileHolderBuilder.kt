@@ -14,6 +14,7 @@ object LazyTilesTileHolderBuilder : TileHolderBuilder<LazyTilesTileSchema, LazyT
             tile = tileModel,
             events = events.buildEventHolders(),
             placeholderTiles = placeholderTiles.buildTileHolders(),
+            loadedTiles = tiles?.buildTileHolders(),
             failureTiles = failureTiles.buildTileHolders()
         )
     }

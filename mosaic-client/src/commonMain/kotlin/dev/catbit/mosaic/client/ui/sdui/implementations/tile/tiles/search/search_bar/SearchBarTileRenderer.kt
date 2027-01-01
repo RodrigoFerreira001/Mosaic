@@ -209,8 +209,8 @@ object SearchBarTileRenderer : TileRenderer<SearchBarTileSchema> {
         shape: Shape? = null,
         color: Color? = null,
         contentColor: Color? = null,
-        tonalElevation: Dp = 0.dp,
-        shadowElevation: Dp = 0.dp,
+        tonalElevation: Dp,
+        shadowElevation: Dp,
         border: BorderStroke? = null,
         onFocused: () -> Unit = {},
         dropdown: (@Composable (SearchBarSurface) -> Unit)? = null

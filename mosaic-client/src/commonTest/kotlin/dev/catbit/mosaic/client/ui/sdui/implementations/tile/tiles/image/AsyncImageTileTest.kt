@@ -337,6 +337,27 @@ class AsyncImageTileTest : PlatformUiTest() {
     }
 
     @Test
+    fun alphaAndTheColorFilterReachThePlaceholderToo() = imageTest { server ->
+        suspend fun TileScreen.waiting(alpha: Float = 1f, filter: ColorFilterSchema? = null): Color {
+            show(asyncImage(Model.Url(URL), alpha = alpha, colorFilter = filter, placeholder = PainterSchema.Color(red)))
+            await("start")
+            return pixels().center()
+        }
+
+        val background = given { loaded(asyncImage())[0, 0] }
+
+        given { server.hold() }
+
+        val (plain, faded, tinted) = whenever { listOf(waiting(), waiting(alpha = 0.5f), waiting(filter = ColorFilterSchema.Tint(blue))) }
+
+        then {
+            assertEquals(redColor, plain)
+            assertEquals(background.green / 2, faded.green, 0.02f)
+            assertEquals(blueColor, tinted)
+        }
+    }
+
+    @Test
     fun theErrorShowsWhenTheLoadFails() = imageTest {
         val missing = given { Model.Url("https://images.test/missing.png") }
 

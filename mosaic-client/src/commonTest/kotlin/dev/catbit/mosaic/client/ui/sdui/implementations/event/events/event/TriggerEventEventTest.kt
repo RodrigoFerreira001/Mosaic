@@ -77,4 +77,18 @@ class TriggerEventEventTest {
             assertTrue(harness.screen.logger.errors.any { "boom" in it }, "${harness.screen.logger.errors}")
         }
     }
+
+    @Test
+    fun anErrorOfTheObserverInTheTargetFiresOnFailureWithItAndIsLogged() = test { harness ->
+        val failure = given { IllegalStateException("observer") }
+
+        given { harness.onStart = { if (it.id == "onTop") throw failure } }
+
+        whenever { harness.run(trigger("onTop")) }
+
+        then {
+            assertEquals<List<Pair<String, Any?>>>(listOf("onFailure" to failure), harness.received)
+            assertTrue(harness.screen.logger.errors.any { "TriggerEventEventRunner" in it && "observer" in it }, "${harness.screen.logger.errors}")
+        }
+    }
 }

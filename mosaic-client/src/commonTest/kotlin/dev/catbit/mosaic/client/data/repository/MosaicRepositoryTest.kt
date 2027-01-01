@@ -453,6 +453,19 @@ class MosaicRepositoryTest : PlatformUiTest() {
     }
 
     @Test
+    fun aDownloadNobodyListensToFailsQuietly() = test { _, repository ->
+        val results = whenever {
+            listOf(
+                repository.downloadFileToMemory("http://f/a", null, body = "b", httpMethod = HttpMethod.Get),
+                repository.downloadFileToDisk("http://f/a", null, body = "b", httpMethod = HttpMethod.Get, targetFileName = "a"),
+                repository.downloadFile("http://f/a", null, body = "b", httpMethod = HttpMethod.Get, targetFileName = "a", mimeType = null)
+            )
+        }
+
+        then { assertEquals(List(3) { Result.success(Unit) }, results) }
+    }
+
+    @Test
     fun plainDataIsSavedAndReadThroughTheRepository() = test { _, repository ->
         whenever {
             repository.savePlainData("a", 1)

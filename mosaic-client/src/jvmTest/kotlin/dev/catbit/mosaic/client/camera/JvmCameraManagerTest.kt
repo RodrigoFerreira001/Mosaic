@@ -35,13 +35,13 @@ import kotlin.test.Test
 /** The webcam is a fake one that shows red; the window of the camera is real, and open for an instant. */
 class JvmCameraManagerTest {
 
-    private class RedWebcam(private val failure: String? = null) : WebcamDevice {
+    private class RedWebcam(private val failure: String? = null, private val sizeFailure: String? = null) : WebcamDevice {
         private var open = false
         private val size = Dimension(64, 48)
 
         override fun getName() = "red"
         override fun getResolutions() = arrayOf(size)
-        override fun getResolution() = size
+        override fun getResolution() = if (open && sizeFailure != null) error(sizeFailure) else size
         override fun setResolution(size: Dimension) = Unit
         override fun getImage() = BufferedImage(64, 48, BufferedImage.TYPE_INT_RGB).apply {
             createGraphics().run {
@@ -165,5 +165,19 @@ class JvmCameraManagerTest {
         val failure = whenever { failureOf { JvmCameraManager().takePicture() } }
 
         then { assertEquals(true, generateSequence(failure) { it.cause }.any { it.message == "busy" }, "$failure") }
+    }
+
+    @Test
+    fun aWindowThatCannotBeBuiltFailsAndTurnsTheWebcamOff() = coroutineTestCase {
+        val webcam = given { RedWebcam(sizeFailure = "no size") }
+
+        given { connect(webcam) }
+
+        val failure = whenever { failureOf { JvmCameraManager().takePicture() } }
+
+        then {
+            assertEquals(true, generateSequence(failure) { it.cause }.any { it.message == "no size" }, "$failure")
+            assertEquals(false, webcam.isOpen)
+        }
     }
 }

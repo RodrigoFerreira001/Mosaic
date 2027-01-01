@@ -32,6 +32,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -97,6 +98,33 @@ class MosaicNetworkTest : PlatformUiTest() {
         then {
             assertIs<JsonConvertException>(graph.exceptionOrNull())
             assertIs<JsonConvertException>(screen.exceptionOrNull())
+        }
+    }
+
+    @Test
+    fun aCallNeedsOnlyItsRequest() = test { server, network ->
+        val file = given {
+            get<MosaicFileSystem>().saveFile("up.txt", "sent".encodeToByteArray())
+            assertNotNull(get<MosaicFileSystem>().getFilePlatformFile("up.txt"))
+        }
+
+        val (sent, uploaded, downloads) = whenever {
+            Triple(
+                network.sendHttpRequest("http://f", body = "b", httpMethod = HttpMethod.Get).exceptionOrNull(),
+                network.uploadFile("http://f", httpMethod = HttpMethod.Get, contentType = null, platformFile = file).exceptionOrNull(),
+                listOf(
+                    network.downloadFileToMemory("http://f", body = "b", httpMethod = HttpMethod.Get),
+                    network.downloadFileToDisk("http://f", body = "b", httpMethod = HttpMethod.Get, targetFileName = "a"),
+                    network.downloadFile("http://f", body = "b", httpMethod = HttpMethod.Get, targetFileName = "a")
+                )
+            )
+        }
+
+        then {
+            assertIs<GetRequestWithBodyException>(sent)
+            assertIs<GetRequestWithBodyException>(uploaded)
+            assertEquals(List(3) { Result.success(Unit) }, downloads, "a download tells its failure only to who listens")
+            assertTrue(server.requests.isEmpty())
         }
     }
 

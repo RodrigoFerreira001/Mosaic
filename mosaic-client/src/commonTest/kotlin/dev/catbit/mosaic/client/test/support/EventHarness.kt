@@ -47,10 +47,15 @@ class EventHarness(
     val received = mutableListOf<Pair<String, Any?>>()
     val scripts = mutableMapOf<String, suspend EventRunningScope.(ScriptedEvent) -> Unit>()
     val fired = mutableListOf<String>()
+
+    /** What the app's observer does when an event starts; what it throws comes out of the run of that event. */
+    var onStart: (EventSchema) -> Unit = {}
     private val finished = MutableStateFlow(emptyList<String>())
 
     val screen = TestScreen(
         observer = object : MosaicRuntimeObserver {
+            override fun onEventStarted(screenId: String, event: EventSchema) = onStart(event)
+
             override fun onTriggerFired(screenId: String, eventId: String, trigger: EventTrigger) {
                 fired += "$eventId ${trigger::class.simpleName?.removeSuffix("EventTrigger")}"
             }

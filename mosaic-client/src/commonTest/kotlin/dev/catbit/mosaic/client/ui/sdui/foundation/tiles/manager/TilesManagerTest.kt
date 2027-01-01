@@ -400,6 +400,20 @@ class TilesManagerTest {
     }
 
     @Test
+    fun aTileWithoutLocalStateAcceptsATileEventAndStaysAsItIs() = testCase {
+        val screen = given { Screen(listOf(column("plain", checkbox("c"), events = emptyList()))) }
+
+        val before = given { screen.find("plain") }
+
+        val result = whenever { screen.manager.onEvent("plain", CheckboxTileEvents.OnCheckChanged(true)) }
+
+        then {
+            assertTrue(result.isSuccess, "$result")
+            assertEquals(before, screen.find("plain"))
+        }
+    }
+
+    @Test
     fun aGroupEventReachesEveryTileOfTheGroupWhereverItSits() = testCase {
         val screen = given {
             Screen(

@@ -53,6 +53,9 @@ class TimeInputTileTest : PlatformUiTest() {
     private fun TileScreen.shown(): List<String> =
         onAllNodes(isField).fetchSemanticsNodes().map { it.config[SemanticsProperties.EditableText].text }
 
+    private fun TileScreen.focused(): List<Boolean> =
+        onAllNodes(isField).fetchSemanticsNodes().map { it.config[SemanticsProperties.Focused] }
+
     private fun TileScreen.type(field: Int, text: String) {
         onAllNodes(isField)[field].performTextReplacement(text)
         waitForIdle()
@@ -75,6 +78,20 @@ class TimeInputTileTest : PlatformUiTest() {
             assertEquals(told(), read, "its events already read the new time")
             assertTrue("11:20" in told())
         }
+    }
+
+    @Test
+    fun itTakesTheFocusOnlyWhenTapped() = tileScreenTest {
+        given { show(input()) }
+
+        val onShow = given { focused() }
+
+        whenever {
+            onAllNodes(isField)[0].performClick()
+            waitForIdle()
+        }
+
+        then { assertEquals(listOf(listOf(false, false), listOf(true, false)), listOf(onShow, focused())) }
     }
 
     @Test

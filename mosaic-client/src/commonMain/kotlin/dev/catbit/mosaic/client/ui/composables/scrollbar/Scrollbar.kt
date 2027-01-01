@@ -895,8 +895,6 @@ internal class SliderAdapter(
     val position: Double
         get() = if (reverseLayout) trackSize - thumbSize - rawPosition else rawPosition
 
-    val bounds get() = position..position + thumbSize
-
     // How much of the current drag was ignored because we've reached the end of the scrollbar area
     private var unscrolledDragDistance = 0.0
 

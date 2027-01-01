@@ -87,7 +87,7 @@ internal fun TileScreen.visibleSquares(count: Int): List<Int> {
     val list = node(TILE).fetchSemanticsNode().boundsInRoot
     return (0 until count).filter { index ->
         onAllNodes(androidx.compose.ui.test.hasTestTag("i$index"), useUnmergedTree = true).fetchSemanticsNodes().any { node ->
-            node.boundsInRoot.let { !it.isEmpty && it.overlaps(list) }
+            node.layoutInfo.isPlaced && node.boundsInRoot.let { !it.isEmpty && it.overlaps(list) }
         }
     }
 }
