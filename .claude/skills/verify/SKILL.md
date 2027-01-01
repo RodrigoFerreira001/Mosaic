@@ -27,14 +27,15 @@ Mostre evidência: o comando e o resultado. O que não rodou é dito como não r
 | JVM | `jvmTest` | `--tests '<FQN>'` |
 | Android (Robolectric) | `testAndroidHostTest` | `--tests '<FQN>'` |
 | iOS (simulador) | `iosSimulatorArm64Test` | `--tests '*<Classe>*'` |
-| Wasm (Chrome headless) | `wasmJsBrowserTest` | `--tests '*.<Classe>.*'`; a suíte inteira roda por partes |
+| Wasm (Chrome headless) | `wasmJsBrowserTest` | `--tests '*.<Classe>.*'`; a suíte inteira: `make test-wasm` |
 | Android (emulador) | `connectedAndroidDeviceTest` | `-Pandroid.testInstrumentationRunnerArguments.class=<FQN>` |
 
 - O emulador é o AVD `mosaic_test` (Android 16, câmera emulada): `~/Library/Android/sdk/emulator/emulator -avd mosaic_test -no-window -no-audio -no-snapshot-save`. Resultado em `mosaic-client/build/outputs/androidTest-results/`. Ao fim, `adb emu kill`, só se foi você que o abriu.
 - Uma plataforma por vez, com `caffeinate -is` e heap menor: `./gradlew <tarefa> -Dorg.gradle.jvmargs=-Xmx4g --max-workers=2`.
 - Resultado: os XMLs em `<módulo>/build/test-results/<tarefa>/`. Saída vazia não prova que passou.
 - Teste novo: veja-o falhar contra código quebrado de propósito e restaure o código.
-- Cobertura: `./gradlew koverVerify`.
+- Cobertura: `./gradlew koverVerify` confere os mínimos; `make coverage` gera os relatórios.
+- Tudo: `make test`, ou `make test-jvm`, `make test-ios` e `make test-wasm` (cerca de 35 min).
 - Ao fim, `./gradlew --stop`; pare só o que você subiu.
 
 ## 3. Showroom no browser

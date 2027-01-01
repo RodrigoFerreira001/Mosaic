@@ -314,6 +314,18 @@ make dev-down
 ./gradlew build
 ```
 
+## Running the tests
+
+The same tests run on Android, iOS, Desktop and Web, and every pull request runs them all (`.github/workflows/tests.yml`).
+
+```bash
+make test         # every suite, one platform at a time
+make test-jvm     # Desktop, Android (Robolectric) and the coverage gates
+make test-ios     # iOS simulator, needs Xcode
+make test-wasm    # headless Chrome, in parts
+make coverage     # HTML and XML coverage reports
+```
+
 ## License
 
 [Apache License 2.0](LICENSE).

@@ -1,8 +1,29 @@
-.PHONY: check install-skill publish-local run-sample-server dev-up dev-down
+.PHONY: check test test-jvm test-ios test-wasm coverage install-skill publish-local run-sample-server dev-up dev-down
 
 check:
 	python3 scripts/check_docs.py
 	python3 scripts/check_tests.py
+
+GRADLE_LIGHT = ./gradlew -Dorg.gradle.jvmargs=-Xmx4g -Pkotlin.daemon.jvmargs=-Xmx3g --max-workers=2
+
+test: check test-jvm test-ios test-wasm
+
+test-jvm:
+	$(GRADLE_LIGHT) koverVerify :sample-server:test
+	./gradlew -p mosaic-gradle-plugin koverVerify
+
+test-ios:
+	$(GRADLE_LIGHT) :mosaic-core:iosSimulatorArm64Test
+	$(GRADLE_LIGHT) :mosaic-client:iosSimulatorArm64Test
+
+test-wasm:
+	$(GRADLE_LIGHT) :mosaic-core:wasmJsBrowserTest
+	python3 scripts/wasm_tests.py -Dorg.gradle.jvmargs=-Xmx4g -Pkotlin.daemon.jvmargs=-Xmx3g --max-workers=2
+
+coverage:
+	$(GRADLE_LIGHT) koverHtmlReport koverXmlReport
+	@echo "Everything: $(CURDIR)/build/reports/kover/html/index.html"
+	@echo "Each module: $(CURDIR)/<module>/build/reports/kover/html/index.html"
 
 install-skill:
 	rm -rf ~/.claude/skills/mosaic ~/.claude/skills/mosaic-server ~/.claude/skills/mosaic-client ~/.claude/skills/mosaic-server-test

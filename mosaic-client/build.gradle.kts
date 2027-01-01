@@ -4,6 +4,7 @@
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import kotlinx.kover.gradle.plugin.dsl.AggregationType
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 
 plugins {
@@ -292,8 +293,10 @@ kover {
     reports {
         verify {
             rule {
-                minBound(50)
-                minBound(37, CoverageUnit.BRANCH)
+                // Kover cannot leave single lines out. These 71 run but are not counted (empty and inline bodies),
+                // or cannot run (the throw the compiler adds to an exhaustive when); any other line fails the build
+                maxBound(71, CoverageUnit.LINE, AggregationType.MISSED_COUNT)
+                minBound(88, CoverageUnit.BRANCH)
             }
         }
     }

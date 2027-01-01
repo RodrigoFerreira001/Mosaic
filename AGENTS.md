@@ -79,6 +79,7 @@ Os números são estáveis: specs, skills e código os citam.
 
 ```bash
 make check                                   # docs e regras de teste, em segundos
+make test                                    # todas as suítes, uma plataforma por vez
 ./gradlew :mosaic-client:jvmTest --tests '<FQN>'   # as outras plataformas: skill verify
 MOSAIC_OPEN_BROWSER=false make dev-up        # servidor :5090 e web :5080, sem abrir o Chrome
 make dev-down

@@ -96,13 +96,17 @@ O corpo de entrada depende do que o teste precisa:
 - **Event** (`<Nome>EventTest`): cada parâmetro, caso-limite documentado e trigger disparado com seu dado, inclusive a falha.
 - **Tile** (`<Nome>TileTest`): cada parâmetro, default, estado (desabilitado, selecionado, carregando), gesto e seu trigger, `UpdateTiles`, test tags (Regra 12) e o contrato base (`followsTheBaseContract`).
 
-O `CompletenessTest` do `mosaic-client` confere que a classe existe; não confere que ela é boa.
+O `CompletenessTest` do `mosaic-client` falha se a classe não existe; não confere que ela é boa. O `DeclaredTilesTest` e o `DeclaredEventsTest` passam por todo schema registrado e conferem que nada do que ele declara se perde quando um event dele muda.
 
 Prefira **uma tabela de casos** a testes copiados; **propriedades** (ida e volta, idempotência, invariantes) para parser, serializer e conversão; **golden** só para o que é visual e grande, com poucos arquivos.
 
 ## Cobertura
 
-Consequência, não objetivo: linha em 100% e branch travado por módulo (motivos em [`decisions.md`](decisions.md)). Não se escreve teste para alcançar uma linha. Se uma linha só é alcançada por um teste artificial, ela provavelmente está sobrando.
+Consequência, não objetivo: linha em 100% e branch travado por módulo (motivos em [`decisions.md`](decisions.md)). Não se escreve teste para alcançar uma linha. Se uma linha só é alcançada por um teste artificial, ela provavelmente está sobrando. `make coverage` gera os relatórios; `koverVerify` confere os mínimos.
+
+## Todas as suítes
+
+`make test` roda tudo, uma plataforma por vez; `make test-jvm` (Desktop, Android e cobertura), `make test-ios` e `make test-wasm` rodam uma parte. O `.github/workflows/tests.yml` roda o mesmo em todo pull request para a `main`.
 
 ## Suporte pronto
 

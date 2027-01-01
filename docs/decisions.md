@@ -30,7 +30,7 @@ Decisões do mantenedor que valem para o projeto todo, com o motivo. Decisão de
 
 ## Testes e cobertura
 
-- **Cobertura (2026-12-21):** linha em 100% é gate em todos os módulos. Branch é 100% em `mosaic-server` e no plugin Gradle; em `core`, `client`, `ksp` e `server-test` fica no valor que testes de comportamento alcançam, travado e só subindo. Nenhum teste é escrito só para alcançar código gerado.
+- **Cobertura (2026-12-21):** linha em 100% é gate em todos os módulos; no `mosaic-client`, o gate é o número exato de linhas que o Kover não conta ou que não têm como rodar (71), e só desce. Branch é 100% em `mosaic-server` e no plugin Gradle; em `core`, `client`, `ksp` e `server-test` fica no valor que testes de comportamento alcançam, travado e só subindo. Nenhum teste é escrito só para alcançar código gerado.
 - **Exclusões do Kover** numa lista só, `coverageExclusions`, no `build.gradle.kts` da raiz.
 - **Teste de mutação** fora: o plugin do PIT exige source sets Java, que módulos KMP não têm. O substituto é quebrar o código de propósito e ver o teste falhar.
 - **Android roda no Robolectric; iOS, no simulador.** O emulador `mosaic_test` confere o que depende do sistema real: câmera, permissões, seletores, downloads (2026-12-23).

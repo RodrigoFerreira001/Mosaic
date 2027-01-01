@@ -1,0 +1,100 @@
+name: Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_HEAP: -Dorg.gradle.jvmargs=-Xmx5g -Pkotlin.daemon.jvmargs=-Xmx4g
+
+jobs:
+  jvm-android-coverage:
+    name: JVM, Android host and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Docs and test rules
+        run: make check
+
+      # The Desktop camera tests open a window, which needs a display
+      - name: Tests and coverage gates
+        run: xvfb-run -a ./gradlew koverVerify :sample-server:test --continue $GRADLE_HEAP
+
+      - name: Gradle plugin tests and coverage gate
+        run: ./gradlew -p mosaic-gradle-plugin koverVerify
+
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jvm-android-reports
+          path: '**/build/reports/tests/'
+
+  wasm:
+    name: Wasm (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [ 1/5, 2/5, 3/5, 4/5, 5/5 ]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Core tests
+        if: matrix.part == '1/5'
+        run: ./gradlew :mosaic-core:wasmJsBrowserTest $GRADLE_HEAP
+
+      - name: Client tests
+        run: python3 scripts/wasm_tests.py ${{ matrix.part }} $GRADLE_HEAP
+
+  ios:
+    name: iOS simulator
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Core and client tests
+        run: ./gradlew :mosaic-core:iosSimulatorArm64Test :mosaic-client:iosSimulatorArm64Test --continue $GRADLE_HEAP

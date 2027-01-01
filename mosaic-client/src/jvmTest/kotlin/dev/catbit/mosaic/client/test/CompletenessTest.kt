@@ -8,8 +8,6 @@ import kotlin.test.assertTrue
 
 class CompletenessTest {
 
-    private val enforced = false
-
     private val repository = File("..").canonicalFile
 
     private val frameworkModules = listOf("mosaic-core", "mosaic-ksp", "mosaic-server", "mosaic-client", "mosaic-server-test")
@@ -88,7 +86,6 @@ class CompletenessTest {
     }
 
     private fun report(title: String, missing: List<String>) {
-        if (missing.isNotEmpty()) println("Completeness: ${missing.size} $title:\n" + missing.sorted().joinToString("\n") { "  $it" })
-        if (enforced) assertTrue(missing.isEmpty(), "${missing.size} $title: ${missing.sorted()}")
+        assertTrue(missing.isEmpty(), "${missing.size} $title:\n" + missing.sorted().joinToString("\n") { "  $it" })
     }
 }
