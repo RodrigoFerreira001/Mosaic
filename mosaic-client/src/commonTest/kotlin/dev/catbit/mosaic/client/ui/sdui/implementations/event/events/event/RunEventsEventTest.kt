@@ -75,6 +75,21 @@ class RunEventsEventTest {
     }
 
     @Test
+    fun anErrorOfTheObserverInOneEntryFiresOnFailureOnceAfterTheOthersRan() = test { harness ->
+        given { harness.onStart = { if (it.id == "a" || it.id == "b") error("observer") } }
+
+        whenever {
+            harness.run(runEvents(ScriptedEvent("a", EventTriggers.inline()), ScriptedEvent("b", EventTriggers.inline()), ScriptedEvent("c", EventTriggers.inline())))
+        }
+
+        then {
+            assertEquals(listOf("c"), harness.ran)
+            assertEquals(listOf("run OnFailure"), harness.fired)
+            assertEquals(2, harness.screen.logger.errors.count { "RunEventsEventRunner" in it && "observer" in it })
+        }
+    }
+
+    @Test
     fun withNoEventsOnSuccessFires() = test { harness ->
         whenever {
             harness.run(RunEventsEventSchema("none", EventTriggers.onClick(), null))

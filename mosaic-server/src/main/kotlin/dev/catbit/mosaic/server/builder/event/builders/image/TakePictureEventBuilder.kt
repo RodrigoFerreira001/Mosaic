@@ -34,9 +34,9 @@ internal class TakePictureEventBuilder(
  * is `null`); when [compression] is `null` the original
  * bytes are emitted untouched and [resize] has no effect. Does not consume `incomingData`.
  * Dispatches `onSuccess` (carrying the image, shaped by [outputType]) when a picture was taken
- * and processed; `onCancelled` (no data) when the camera returns nothing, e.g. the user backs out
- * of the capture; `onFailure` (carrying the thrown exception) when capturing or compressing
- * throws.
+ * and processed; `onCancelled` (no data) when the user backs out of the capture; `onFailure`
+ * (carrying the thrown exception) when there is no camera or no permission to use it, the photo
+ * cannot be read, or capturing or compressing throws.
  *
  * @param id Unique identifier of this event. Defaults to a random id.
  * @param trigger Trigger that fires this event, built via `EventTriggers`.

@@ -4,6 +4,7 @@
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import kotlinx.kover.gradle.plugin.dsl.AggregationType
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 
 plugins {
@@ -78,6 +79,10 @@ kotlin {
 
         withHostTest {
             isIncludeAndroidResources = true
+        }
+
+        withDeviceTest {
+            instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         }
     }
 
@@ -211,6 +216,16 @@ kotlin {
             implementation(libs.androidx.sqlite.bundled.jvm)
         }
 
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.kotlin.test)
+            implementation(projects.testSupport)
+            implementation(libs.androidx.test.runner)
+            implementation(libs.androidx.test.core)
+            implementation(libs.androidx.test.junit)
+            implementation(libs.androidx.test.uiautomator)
+            implementation(libs.androidx.activity.compose)
+        }
+
         wasmJsMain.dependencies {
             // Ktor
             implementation(libs.ktor.client.js)
@@ -278,15 +293,24 @@ kover {
     reports {
         verify {
             rule {
-                minBound(50)
-                minBound(37, CoverageUnit.BRANCH)
+                // Kover cannot leave single lines out. These 71 run but are not counted (empty and inline bodies),
+                // or cannot run (the throw the compiler adds to an exhaustive when); any other line fails the build
+                maxBound(71, CoverageUnit.LINE, AggregationType.MISSED_COUNT)
+                minBound(88, CoverageUnit.BRANCH)
             }
         }
     }
 }
 
+tasks.named<Test>("jvmTest") {
+    // Stand-ins for the commands that `Platform` runs on each system, so each one is tested on any other.
+    environment("PATH", "$projectDir/src/jvmTest/bin:${System.getenv("PATH")}")
+}
+
 tasks.matching { it.name == "wasmJsBrowserTest" }.withType<org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest>().configureEach {
     // These tests start the whole MosaicApplication and wait for it with waitUntil, which in the
     // browser blocks the only thread the app needs to load its storage and its graph.
-    filter.excludeTestsMatching("dev.catbit.mosaic.client.application.*")
+    listOf("ApplicationStartupTest", "DeepLinkNavigationTest", "NestedDepthNavigationTest", "ScreenTransitionTest", "StateRestorationTest").forEach {
+        filter.excludeTestsMatching("dev.catbit.mosaic.client.application.$it")
+    }
 }

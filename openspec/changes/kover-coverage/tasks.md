@@ -31,17 +31,17 @@
 
 ## 4. Platform code
 
-- [ ] 4.1 Android `actual`s in `androidHostTest`
-- [ ] 4.2 iOS `actual`s in `iosTest`
-- [ ] 4.3 WasmJs `actual`s in `wasmJsTest`
-- [ ] 4.4 JVM `actual`s in `jvmTest`; the completeness check reports nothing missing
+- [x] 4.1 Android `actual`s in `androidHostTest`
+- [x] 4.2 iOS `actual`s in `iosTest`
+- [x] 4.3 WasmJs `actual`s in `wasmJsTest`
+- [x] 4.4 JVM `actual`s in `jvmTest`; the completeness check reports nothing missing
 
 ## 5. Gates, automation and docs
 
-- [ ] 5.1 Set the line minimums to 100 and the branch minimums as decided in 1.4 (100 for server, server-test and the Gradle plugin; the reached value for core, client and ksp), make the completeness check fail, and verify each gate fails when a test is removed
-- [ ] 5.2 Add `.github/workflows/tests.yml` (Linux and macOS jobs) and the `make` targets; verify a run on a branch passes
-- [ ] 5.3 Update `README.md`, `AGENTS.md`, `architecture.md`, the skills and `ROADMAP.md`; verify with `grep` that nothing still calls coverage pending
-- [ ] 5.4 Run everything once more, one module at a time, and list for the maintainer every defect found with its failing test
+- [x] 5.1 Set the line minimums to 100 and the branch minimums as decided in 1.4 (100 for server and the Gradle plugin; the reached value for the others), make the completeness check fail, and verify each gate fails when a test is removed
+- [x] 5.2 Add `.github/workflows/tests.yml` (Linux and macOS jobs) and the `make` targets; verify a run on a branch passes
+- [x] 5.3 Update `README.md`, `AGENTS.md`, `architecture.md`, the skills and `ROADMAP.md`; verify with `grep` that nothing still calls coverage pending
+- [x] 5.4 Run everything once more, one module at a time, and list for the maintainer every defect found with its failing test
 
 ## Workflow follow-up
 

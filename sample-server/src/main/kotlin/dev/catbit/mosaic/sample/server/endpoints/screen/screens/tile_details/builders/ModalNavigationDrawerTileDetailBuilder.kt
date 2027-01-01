@@ -53,16 +53,17 @@ object ModalNavigationDrawerTileDetailBuilder : TileDetailBuilder {
             ),
             variations = {
                 ShowroomSubheading("drawerContent, content, opened")
-                ShowroomDemoCard(title = "Starts open") {
+                ShowroomDemoCard(title = "Opened by a button") {
                     ModalNavigationDrawer(
-                        opened = true,
+                        id = "modal_basic_demo",
+                        opened = false,
                         style = { size(width = fillHorizontally(), height = fixedVertically(320)) },
                         drawerContent = {
                             NavigationDrawerItem(label = "Inbox", selected = true, icon = icon("inbox"), style = { padding(top = 12) })
                             NavigationDrawerItem(label = "Sent", selected = false, icon = icon("send"))
                             NavigationDrawerItem(label = "Trash", selected = false, icon = icon("delete"))
                         },
-                        content = { SimpleText(text = "Screen content", style = { padding(horizontal = 16, vertical = 16) }) }
+                        content = { OpenDrawerContent("Screen content", drawerId = "modal_basic_demo") }
                     )
                 }
 
@@ -107,7 +108,8 @@ object ModalNavigationDrawerTileDetailBuilder : TileDetailBuilder {
                 ShowroomSubheading("drawerShape, drawerContainerColor, drawerContentColor, drawerTonalElevation, scrimColor")
                 ShowroomDemoCard(title = "Tertiary sheet") {
                     ModalNavigationDrawer(
-                        opened = true,
+                        id = "modal_sheet_demo",
+                        opened = false,
                         scrimColor = color(themeColorTertiary(), alpha = 0.5f),
                         drawerShape = roundedCornerShape(all = 24),
                         drawerContainerColor = color(themeColorTertiaryContainer()),
@@ -128,7 +130,7 @@ object ModalNavigationDrawerTileDetailBuilder : TileDetailBuilder {
                             NavigationDrawerItem(label = "Sent", selected = false, icon = icon("send"))
                             NavigationDrawerItem(label = "Trash", selected = false, icon = icon("delete"))
                         },
-                        content = { SimpleText(text = "Screen content", style = { padding(horizontal = 16, vertical = 16) }) }
+                        content = { OpenDrawerContent("Screen content", drawerId = "modal_sheet_demo") }
                     )
                 }
 
@@ -137,7 +139,7 @@ object ModalNavigationDrawerTileDetailBuilder : TileDetailBuilder {
                 ShowroomDemoCard(title = "Opening and closing show a snackbar") {
                     ModalNavigationDrawer(
                         id = "modal_trigger_demo",
-                        opened = true,
+                        opened = false,
                         events = {
                             DisplaySnackbar(trigger = EventTriggers.onDrawerOpen(), message = "Drawer opened")
                             DisplaySnackbar(trigger = EventTriggers.onDrawerClose(), message = "Drawer closed")
@@ -149,7 +151,7 @@ object ModalNavigationDrawerTileDetailBuilder : TileDetailBuilder {
                             NavigationDrawerItem(label = "Trash", selected = false, icon = icon("delete"))
                         },
                         content = {
-                            SimpleText(text = "Close the drawer, then open it again", style = { padding(horizontal = 16, vertical = 16) })
+                            SimpleText(text = "Open the drawer, then close it with a tap outside", style = { padding(horizontal = 16, vertical = 16) })
                             Button(
                                 text = "Open drawer",
                                 style = { padding(horizontal = 16, vertical = 8) },
@@ -163,8 +165,20 @@ object ModalNavigationDrawerTileDetailBuilder : TileDetailBuilder {
                         }
                     )
                 }
+            }
+        )
+    }
 
-            
+    private fun TileSchemaBuilderScope.OpenDrawerContent(text: String, drawerId: String) {
+        SimpleText(text = text, style = { padding(horizontal = 16, vertical = 16) })
+        Button(
+            text = "Open drawer",
+            style = { padding(horizontal = 16, vertical = 8) },
+            events = {
+                UpdateTiles(
+                    trigger = EventTriggers.onClick(),
+                    updates = { update(tileId = drawerId, updateData = inlineTileUpdateData("opened" to true)) }
+                )
             }
         )
     }

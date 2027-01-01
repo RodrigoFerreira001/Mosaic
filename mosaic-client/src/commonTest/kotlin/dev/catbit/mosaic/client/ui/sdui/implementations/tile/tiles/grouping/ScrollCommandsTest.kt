@@ -149,11 +149,21 @@ class ScrollCommandsTest : PlatformUiTest() {
 
     @Test
     fun commandsOfTheSameChainAreAllObeyed() = eachPagedTile { pages ->
-        given { show(pages(squares(6), emptyList())) }
+        forEachCase(listOf(false, true)) { smoothly ->
+            given { show(pages(squares(8), emptyList())) }
 
-        whenever { run(*Array(3) { toPage(ScrollPagerTileEventSchema.Where.NextPage, false) }) }
+            case("forwards") {
+                whenever { run(*Array(4) { toPage(ScrollPagerTileEventSchema.Where.NextPage, smoothly) }) }
 
-        then { assertEquals(3, page()) }
+                then { assertEquals(4, page(), "smoothly: $smoothly") }
+            }
+
+            case("and back") {
+                whenever { run(*Array(3) { toPage(ScrollPagerTileEventSchema.Where.PreviousPage, smoothly) }) }
+
+                then { assertEquals(1, page(), "smoothly: $smoothly") }
+            }
+        }
     }
 
     @Test

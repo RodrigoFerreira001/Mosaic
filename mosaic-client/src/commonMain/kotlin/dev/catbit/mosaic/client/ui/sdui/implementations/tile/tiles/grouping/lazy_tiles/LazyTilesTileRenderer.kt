@@ -76,8 +76,8 @@ object LazyTilesTileRenderer : TileRenderer<LazyTilesTileSchema> {
                             RenderChildren(failureTiles)
                         } else {
                             SingleEffect {
-                                withContext(Dispatchers.IO) {
-                                    triggerEvent(EventTriggers.onLoadTilesStart())
+                                triggerEvent(EventTriggers.onLoadTilesStart())
+                                val loaded = withContext(Dispatchers.IO) {
                                     try {
                                         val response = sendNetworkRequestUseCase(
                                             SendNetworkRequestUseCase.Params(
@@ -87,19 +87,27 @@ object LazyTilesTileRenderer : TileRenderer<LazyTilesTileSchema> {
                                                 body = body
                                             )
                                         ).getOrThrow()
-                                        val loadedTiles = mosaicSerializer.decodeFromJsonElement(
-                                            deserializer = ListSerializer(PolymorphicSerializer(TileSchema::class)),
-                                            element = response.body()
+                                        Result.success(
+                                            mosaicSerializer.decodeFromJsonElement(
+                                                deserializer = ListSerializer(PolymorphicSerializer(TileSchema::class)),
+                                                element = response.body()
+                                            )
                                         )
-                                        outcome = LoadOutcome.Success
-                                        dispatchEvent(LazyTilesTileEvents.OnTilesLoadedSuccessfully(tiles = loadedTiles))
                                     } catch (e: Throwable) {
                                         ensureActive()
-                                        mosaicLogger.error("LazyTilesTileRenderer: ${e.stackTraceToString()}")
-                                        outcome = LoadOutcome.Failure(e)
-                                        dispatchEvent(LazyTilesTileEvents.OnTilesLoadFailure)
+                                        Result.failure(e)
                                     }
                                 }
+                                loaded
+                                    .onSuccess { loadedTiles ->
+                                        outcome = LoadOutcome.Success
+                                        dispatchEvent(LazyTilesTileEvents.OnTilesLoadedSuccessfully(tiles = loadedTiles))
+                                    }
+                                    .onFailure { cause ->
+                                        mosaicLogger.error("LazyTilesTileRenderer: ${cause.stackTraceToString()}")
+                                        outcome = LoadOutcome.Failure(cause)
+                                        dispatchEvent(LazyTilesTileEvents.OnTilesLoadFailure)
+                                    }
                             }
 
                             RenderChildren(placeholderTiles)

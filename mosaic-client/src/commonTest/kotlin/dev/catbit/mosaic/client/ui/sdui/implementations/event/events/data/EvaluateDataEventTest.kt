@@ -210,6 +210,7 @@ class EvaluateDataEventTest : PlatformUiTest() {
         Triple(monday, Operation.LocalDateTimeOperation.IsWeekday, true),
         Triple(saturday, Operation.LocalDateTimeOperation.IsWeekday, false),
         Triple("19/12/2026", Operation.LocalDateTimeOperation.IsWeekend, false),
+        Triple("19/12/2026", Operation.LocalDateTimeOperation.IsWeekday, false),
         Triple(20261219, Operation.LocalDateTimeOperation.IsBefore(monday), false),
     )
 

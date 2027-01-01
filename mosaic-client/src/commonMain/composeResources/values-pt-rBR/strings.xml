@@ -6,4 +6,7 @@
     <string name="mosaic_date_picker_calendar_icon_description">Ícone de calendário</string>
     <string name="mosaic_time_picker_alarm_icon_description">Ícone de alarme</string>
     <string name="mosaic_search_bar_clear_icon_description">Ícone de limpar</string>
+    <string name="mosaic_camera_title">Tirar foto</string>
+    <string name="mosaic_camera_capture">Capturar</string>
+    <string name="mosaic_camera_cancel">Cancelar</string>
 </resources>

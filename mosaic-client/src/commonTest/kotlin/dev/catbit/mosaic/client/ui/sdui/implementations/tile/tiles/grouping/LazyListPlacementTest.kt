@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import dev.catbit.mosaic.client.test.PlatformUiTest
@@ -176,6 +178,65 @@ class LazyListPlacementTest : PlatformUiTest() {
         then {
             assertEquals(99, pixels("root").inkColumns().last)
             assertTrue(pixels("root").inkColumns().first > 0)
+        }
+    }
+
+    /** A list of ten squares, two in sight, with its bar; [along] is a point of the bar by its distance from the start of the track. */
+    private class Barred(val list: TileSchema, val along: (Float) -> Offset)
+
+    private fun barred(reverse: Boolean?) = mapOf(
+        "column" to Barred(column(fixedStyle(100, 100), squares(10), scrollbar = true, reverse = reverse)) { Offset(96f, it) },
+        "row" to Barred(row(fixedStyle(100, 100), squares(10), scrollbar = true, reverse = reverse)) { Offset(it, 96f) }
+    )
+
+    private fun TileScreen.dragBar(barred: Barred, from: Float, to: Float): List<Int> {
+        node("root").performTouchInput {
+            down(barred.along(from))
+            moveTo(barred.along(to))
+            up()
+        }
+        waitForIdle()
+        return visibleSquares(10)
+    }
+
+    @Test
+    fun draggingTheThumbScrollsTheList() = tileScreenTest {
+        forEachCase(listOf("column", "row")) { direction ->
+            val barred = given { barred(reverse = null).getValue(direction) }
+
+            given { show(inBox(barred.list)) }
+
+            val seen = whenever { listOf(10f to 20f, 20f to 60f, 60f to 0f).map { (from, to) -> dragBar(barred, from, to) } }
+
+            then { assertEquals(listOf(listOf(1, 2), listOf(5, 6), listOf(0, 1)), seen) }
+        }
+    }
+
+    @Test
+    fun draggingTheThumbOfAReversedListScrollsItFromTheEnd() = tileScreenTest {
+        forEachCase(listOf("column", "row")) { direction ->
+            val barred = given { barred(reverse = true).getValue(direction) }
+
+            given { show(inBox(barred.list)) }
+
+            val seen = whenever { listOf(90f to 80f, 80f to 40f).map { (from, to) -> dragBar(barred, from, to) } }
+
+            then { assertEquals(listOf(listOf(1, 2), listOf(5, 6)), seen) }
+        }
+    }
+
+    @Test
+    fun aTapOnTheTrackScrollsTheListOnePageTowardsIt() = tileScreenTest {
+        forEachCase(listOf("column" to false, "row" to false, "column" to true, "row" to true)) { (direction, reverse) ->
+            val barred = given { barred(reverse).getValue(direction) }
+
+            val taps = given { if (reverse) listOf(5f, 5f, 98f) else listOf(95f, 95f, 2f) }
+
+            given { show(inBox(barred.list)) }
+
+            val seen = whenever { taps.map { dragBar(barred, it, it) } }
+
+            then { assertEquals(listOf(listOf(2, 3), listOf(4, 5), listOf(2, 3)), seen) }
         }
     }
 

@@ -12,9 +12,11 @@ import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -37,84 +39,98 @@ object DateRangePickerTileRenderer : TileRenderer<DateRangePickerTileSchema> {
     ) {
         val scope by rememberUpdatedState(this)
 
-        with(tileSchema) {
-            val startMillis = startDate?.let(::isoDateToEpochMillis)
-            val endMillis = endDate?.let(::isoDateToEpochMillis)
-            val state = rememberDateRangePickerState(
-                initialSelectedStartDateMillis = startMillis,
-                initialSelectedEndDateMillis = endMillis,
-                yearRange = yearRange?.takeIf { it.start <= it.end }?.let { it.start..it.end } ?: DatePickerDefaults.YearRange,
-                initialDisplayMode = when (displayMode) {
-                    DateRangePickerTileSchema.DisplayMode.INPUT -> DisplayMode.Input
-                    DateRangePickerTileSchema.DisplayMode.PICKER, null -> DisplayMode.Picker
-                }
-            )
-            val resolvedColors = colors.resolve(DatePickerDefaults.colors())
-            val dateFormatter = remember { DatePickerDefaults.dateFormatter() }
+        // Material only takes the years when the state is created.
+        key(tileSchema.yearRange) {
+            with(tileSchema) {
+                val startMillis = startDate?.let(::isoDateToEpochMillis)
+                val endMillis = endDate?.let(::isoDateToEpochMillis)
+                val state = rememberDateRangePickerState(
+                    initialSelectedStartDateMillis = startMillis,
+                    initialSelectedEndDateMillis = endMillis,
+                    yearRange = yearRange?.takeIf { it.start <= it.end }?.let { it.start..it.end } ?: DatePickerDefaults.YearRange,
+                    initialDisplayMode = displayMode.toCompose()
+                )
+                var appliedDisplayMode by rememberSaveable { mutableStateOf(displayMode?.name) }
 
-            var knownSelection by remember { mutableStateOf(state.selectedStartDateMillis to state.selectedEndDateMillis) }
-
-            LaunchedEffect(startMillis, endMillis) {
-                if (state.selectedStartDateMillis != startMillis || state.selectedEndDateMillis != endMillis) {
-                    state.setSelection(startMillis, endMillis)
-                }
-                knownSelection = state.selectedStartDateMillis to state.selectedEndDateMillis
-            }
-
-            LaunchedEffect(state) {
-                snapshotFlow { state.selectedStartDateMillis to state.selectedEndDateMillis }
-                    .collect { selection ->
-                        if (selection != knownSelection) {
-                            knownSelection = selection
-                            val newStart = selection.first?.let(::epochMillisToIsoDate)
-                            val newEnd = selection.second?.let(::epochMillisToIsoDate)
-                            scope.dispatchEvent(DateRangePickerTileEvents.OnRangeChanged(newStart, newEnd))
-                            scope.triggerEvent(trigger = EventTriggers.onDateRangeSelected(), data = listOf(newStart, newEnd))
-                        }
+                LaunchedEffect(displayMode) {
+                    if (displayMode?.name != appliedDisplayMode) {
+                        appliedDisplayMode = displayMode?.name
+                        state.displayMode = displayMode.toCompose()
                     }
-            }
+                }
 
-            DateRangePicker(
-                state = state,
-                modifier = Modifier
-                    .visible(isVisible())
-                    .testTag(tileSchema.id)
-                    .styledWith(style),
-                dateFormatter = dateFormatter,
-                colors = resolvedColors,
-                title = {
-                    title?.let {
-                        Text(
-                            text = it,
+                val resolvedColors = colors.resolve(DatePickerDefaults.colors())
+                val dateFormatter = remember { DatePickerDefaults.dateFormatter() }
+
+                var knownSelection by remember { mutableStateOf(state.selectedStartDateMillis to state.selectedEndDateMillis) }
+
+                LaunchedEffect(startMillis, endMillis) {
+                    if (state.selectedStartDateMillis != startMillis || state.selectedEndDateMillis != endMillis) {
+                        state.setSelection(startMillis, endMillis)
+                    }
+                    knownSelection = state.selectedStartDateMillis to state.selectedEndDateMillis
+                }
+
+                LaunchedEffect(state) {
+                    snapshotFlow { state.selectedStartDateMillis to state.selectedEndDateMillis }
+                        .collect { selection ->
+                            if (selection != knownSelection) {
+                                knownSelection = selection
+                                val newStart = selection.first?.let(::epochMillisToIsoDate)
+                                val newEnd = selection.second?.let(::epochMillisToIsoDate)
+                                scope.dispatchEvent(DateRangePickerTileEvents.OnRangeChanged(newStart, newEnd))
+                                scope.triggerEvent(trigger = EventTriggers.onDateRangeSelected(), data = listOf(newStart, newEnd))
+                            }
+                        }
+                }
+
+                DateRangePicker(
+                    state = state,
+                    modifier = Modifier
+                        .visible(isVisible())
+                        .testTag(tileSchema.id)
+                        .styledWith(style),
+                    dateFormatter = dateFormatter,
+                    colors = resolvedColors,
+                    title = {
+                        title?.let {
+                            Text(
+                                text = it,
+                                modifier = Modifier.padding(TitlePadding),
+                                color = resolvedColors.titleContentColor
+                            )
+                        } ?: DateRangePickerDefaults.DateRangePickerTitle(
+                            displayMode = state.displayMode,
                             modifier = Modifier.padding(TitlePadding),
-                            color = resolvedColors.titleContentColor
+                            contentColor = resolvedColors.titleContentColor
                         )
-                    } ?: DateRangePickerDefaults.DateRangePickerTitle(
-                        displayMode = state.displayMode,
-                        modifier = Modifier.padding(TitlePadding),
-                        contentColor = resolvedColors.titleContentColor
-                    )
-                },
-                headline = {
-                    headline?.let {
-                        Text(
-                            text = it,
+                    },
+                    headline = {
+                        headline?.let {
+                            Text(
+                                text = it,
+                                modifier = Modifier.padding(HeadlinePadding),
+                                color = resolvedColors.headlineContentColor
+                            )
+                        } ?: DateRangePickerDefaults.DateRangePickerHeadline(
+                            selectedStartDateMillis = state.selectedStartDateMillis,
+                            selectedEndDateMillis = state.selectedEndDateMillis,
+                            displayMode = state.displayMode,
+                            dateFormatter = dateFormatter,
                             modifier = Modifier.padding(HeadlinePadding),
-                            color = resolvedColors.headlineContentColor
+                            contentColor = resolvedColors.headlineContentColor
                         )
-                    } ?: DateRangePickerDefaults.DateRangePickerHeadline(
-                        selectedStartDateMillis = state.selectedStartDateMillis,
-                        selectedEndDateMillis = state.selectedEndDateMillis,
-                        displayMode = state.displayMode,
-                        dateFormatter = dateFormatter,
-                        modifier = Modifier.padding(HeadlinePadding),
-                        contentColor = resolvedColors.headlineContentColor
-                    )
-                },
-                showModeToggle = showModeToggle ?: true
-            )
+                    },
+                    showModeToggle = showModeToggle ?: true
+                )
+            }
         }
     }
+}
+
+private fun DateRangePickerTileSchema.DisplayMode?.toCompose() = when (this) {
+    DateRangePickerTileSchema.DisplayMode.INPUT -> DisplayMode.Input
+    DateRangePickerTileSchema.DisplayMode.PICKER, null -> DisplayMode.Picker
 }
 
 private val TitlePadding = PaddingValues(start = 64.dp, end = 12.dp)

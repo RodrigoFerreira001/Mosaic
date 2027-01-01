@@ -5,7 +5,7 @@ O que já custou tempo e o código não conta. Uma linha entra aqui só quando a
 ## Rodar testes nesta máquina
 
 - O Mac entra em repouso sozinho e congela uma suíte longa sem erro (2026-12-24: 51 min no iOS). Rode com `caffeinate -is`; em dúvida, `pmset -g log`.
-- A suíte inteira do `mosaic-client` no Wasm já não cabe em poucos minutos (2026-12-24): os testes de tile levam de 1 a 2 s cada no browser, e os XMLs só aparecem no fim, então ela parece travada sem estar. O Karma derruba o browser após 90 s sem nenhum teste terminar; enquanto isso não acontece, ela avança. Rode por partes (`--tests '*.implementations.event.*'`, `'*.sdui.foundation.*'`, `'*.tile.tiles.<categoria>.*'`).
+- A suíte inteira do `mosaic-client` no Wasm já não cabe em poucos minutos (2026-12-24): os testes de tile levam de 1 a 2 s cada no browser, e os XMLs só aparecem no fim, então ela parece travada sem estar. O Karma derruba o browser após 90 s sem nenhum teste terminar; enquanto isso não acontece, ela avança. Rode por partes: `make test-wasm`, ou `python3 scripts/wasm_tests.py 2/15` para uma só.
 - `./gradlew ... -q | grep` que não imprime nada **não prova** que os testes passaram: confira os XMLs em `build/test-results/`.
 - Uma chamada do Gradle por vez e uma plataforma por chamada: JVM, Android, iOS e Wasm juntos levaram o swap a 11 de 12 GB, e 5 JVMs de 8 GB já travaram o Mac. O que é leve pode ir junto (`core`, `server`, `sample-server`), com `memory_pressure` acima de 25% livre.
 - O `./gradlew --stop` e a limpeza de processos param só o que você subiu: outra IA pode estar usando a mesma máquina. O simulador iOS ligado fica ligado.
@@ -20,7 +20,11 @@ O que já custou tempo e o código não conta. Uma linha entra aqui só quando a
 - No Android, dialog e popup são janelas próprias: capture o nó `isDialog()`/`isPopup()`, não a raiz, e meça com `positionOnScreen`.
 - Os testes do Android host do `mosaic-client` rodam no SDK 36 (`src/androidHostTest/resources/robolectric.properties`): no SDK 37 o Robolectric 4.18.1 deixa de desenhar campo de texto de linha única a partir do segundo do processo. Subir quando o Robolectric corrigir.
 - O `mosaic-client` declara `binaries.executable()` no `wasmJs` porque o guard `checkComposeUiTestConfigurationForWasmJs` exige isso para empacotar o Skiko com os testes de UI (CMP-4906).
-- Os testes de `dev.catbit.mosaic.client.application.*` ficam fora do Wasm: o `waitUntil` do browser trava a thread de que o app precisa.
+- Os testes de `commonTest` em `dev.catbit.mosaic.client.application` ficam fora do Wasm: o `waitUntil` do browser trava a thread de que o app precisa.
+- O `FileProvider` guarda as pastas num cache estático, que no Robolectric aponta para o diretório de um teste já encerrado: `hostActivity()` limpa esse cache. Os ids do `ShadowDownloadManager` começam em 0.
+- Nos testes de iOS não há app: `UIScreen` mede 0x0, `UIApplication` não abre links e pedir permissão sem a descrição de uso no `Info.plist` encerra o processo. Isso se confere no app de exemplo, no simulador.
+- No emulador, o grafo do Koin sobrevive à activity: sem `stopKoin()` entre os testes, o seguinte mostra a tela do anterior.
+- No Android, `WindowInsets.Ime` só funciona com a activity edge-to-edge e `android:windowSoftInputMode="adjustResize"`; sem isso o sistema também sobe a janela e o conteúdo sobe duas vezes (2027-01-01).
 - Seleção de texto por toque quebra no Robolectric (a lupa do Android fica sem `Surface`): o `SelectionContainerTileTest` seleciona com o mouse.
 - Sheet com meia altura no iOS (2026-12-31): no teste, um arraste para cima de 256 px em 200 ms volta para o meio, e os mais lentos, mais curtos ou mais longos expandem. Só no iOS, nos dois sheets do Material; o teste arrasta em 1 s. Não verificado num aparelho.
 
@@ -28,7 +32,7 @@ O que já custou tempo e o código não conta. Uma linha entra aqui só quando a
 
 - Room 3 no Wasm (2026-12-22): o `close()` do `RoomDatabase` não suspende e fica em espera ativa até acabar a atualização do `InvalidationTracker` que toda escrita dispara em segundo plano; na única thread do browser ela nunca acaba e a página congela (Karma: "ping timeout"). Teste que fecha o banco usa `closeWhenIdle()` (`TestStorage.kt`), que pega a conexão única antes de fechar. O app nunca fecha o banco.
 - Worker SQLite no Wasm (2026-12-22): nem o Room nem o `WebWorkerSQLiteDriver` encerram o `Worker`; com ~120 vivos o SQLite não abre mais banco (`SQLITE_CANTOPEN`) ou o teste trava. O worker agora é um `single` do Koin com `onClose { terminate() }`. O `worker.js` ignorava `close` do id 0 (teste por valor verdadeiro); corrigido na 1.0.1, coberto por `SqliteWasmWorkerTest`.
-- O Kover não filtra o `throw` que o compilador gera num `when` exaustivo dentro de um composable: ponha o `when` numa função comum. O corpo de uma função `inline` nunca aparece como executado.
+- O Kover não filtra o `throw` que o compilador gera num `when` exaustivo dentro de um composable: ponha o `when` numa função comum. O corpo de uma função `inline` e o corpo vazio nunca aparecem como executados.
 
 ## Compose e tiles
 

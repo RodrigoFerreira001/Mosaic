@@ -21,7 +21,7 @@ import org.koin.dsl.module
  * the real configuration `MosaicModules` adds to it.
  */
 class FakeServer {
-    val requests = mutableListOf<HttpRequestData>()
+    val requests = Recording<HttpRequestData>()
 
     var answer: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData = { respond("") }
 

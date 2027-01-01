@@ -22,7 +22,7 @@ import kotlinx.serialization.Serializable
  * [outputType] decides the shape handed to the next events: `ArrayOfBytes` or a Base64 `String`.
  *
  * On the web the camera is a full-screen browser preview; a missing camera or a refused permission
- * fires `OnFailureEventTrigger` with the browser's error, and only the Cancelar button fires
+ * fires `OnFailureEventTrigger` with the browser's error, and only the Cancel button fires
  * `OnCancelledEventTrigger`.
  *
  * **incomingData consumed:** not used.
@@ -30,10 +30,10 @@ import kotlinx.serialization.Serializable
  * **Triggers fired:**
  * - `OnSuccessEventTrigger` — when a picture was taken and processed; the image, in the shape
  *   chosen by [outputType], is passed as incomingData.
- * - `OnCancelledEventTrigger` — when the camera returns nothing, such as the user backing out of
- *   the capture. No data is passed downstream.
- * - `OnFailureEventTrigger` — when capturing or compressing throws; the `Throwable` is passed as
- *   incomingData.
+ * - `OnCancelledEventTrigger` — when the user backs out of the capture. No data is passed
+ *   downstream.
+ * - `OnFailureEventTrigger` — when there is no camera or no permission to use it, the photo cannot
+ *   be read, or capturing or compressing throws; the `Throwable` is passed as incomingData.
  */
 @Immutable
 @Triggers(

@@ -1,5 +1,7 @@
 package dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.horizontal_centered_hero_carousel
 
+import dev.catbit.mosaic.client.ui.sdui.implementations.tile.tiles.grouping.pager.PageCommands
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
@@ -60,19 +62,12 @@ object HorizontalCenteredHeroCarouselTileRenderer : TileRenderer<HorizontalCente
                     }
             }
 
+            val pageCommands = remember { PageCommands() }
+
             observeScrollCommands<PagerTileScreenTilesBroadcastData> { data ->
-
-                val lastItem = lastIndex.coerceAtLeast(0)
-
-                val targetItem = when (data) {
-                    is PagerTileScreenTilesBroadcastData.ScrollToBegin -> 0
-                    is PagerTileScreenTilesBroadcastData.ScrollToEnd -> lastItem
-                    is PagerTileScreenTilesBroadcastData.ScrollToNextPage -> carouselState.currentItem + 1
-                    is PagerTileScreenTilesBroadcastData.ScrollToPreviousPage -> carouselState.currentItem - 1
-                }.coerceIn(0, lastItem)
-
-                if (data.smoothly) carouselState.animateScrollToItem(targetItem)
-                else carouselState.scrollToItem(targetItem)
+                pageCommands.run(data, carouselState.currentItem, lastIndex) { page ->
+                    if (data.smoothly) carouselState.animateScrollToItem(page) else carouselState.scrollToItem(page)
+                }
             }
 
             // The Material carousels remember their layout without the padding: a new one is ignored unless they start over.

@@ -3,7 +3,9 @@ package dev.catbit.mosaic.client.permission
 import dev.catbit.mosaic.client.ui.sdui.foundation.permission.PermissionManager
 import dev.catbit.mosaic.client.ui.sdui.foundation.permission.PermissionResult
 import dev.catbit.mosaic.core.data.schemas.event.events.security.RequestPermissionEventSchema.Permissions
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import platform.AVFoundation.AVAuthorizationStatusAuthorized
 import platform.AVFoundation.AVAuthorizationStatusDenied
 import platform.AVFoundation.AVAuthorizationStatusNotDetermined
@@ -19,7 +21,6 @@ import platform.CoreLocation.CLLocationManager
 import platform.CoreLocation.CLLocationManagerDelegateProtocol
 import platform.CoreLocation.kCLAuthorizationStatusAuthorizedAlways
 import platform.CoreLocation.kCLAuthorizationStatusAuthorizedWhenInUse
-import platform.CoreLocation.kCLAuthorizationStatusDenied
 import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
 import platform.Foundation.NSError
 import platform.Photos.PHAuthorizationStatusAuthorized
@@ -30,10 +31,14 @@ import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionBadge
 import platform.UserNotifications.UNAuthorizationOptionSound
 import platform.UserNotifications.UNUserNotificationCenter
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
 import platform.darwin.NSObject
 import kotlin.coroutines.resume
 
 class IOSPermissionManager : PermissionManager {
+
+    private val locationRequests = mutableSetOf<Pair<CLLocationManager, LocationDelegate>>()
 
     override suspend fun requestPermissions(permissions: List<Permissions>): PermissionResult {
         for (permission in permissions) {
@@ -87,25 +92,37 @@ class IOSPermissionManager : PermissionManager {
         }
 
     private suspend fun requestLocation(): PermissionResult =
+        withContext(Dispatchers.Main) {
+            val status = CLLocationManager.authorizationStatus()
+            if (status == kCLAuthorizationStatusNotDetermined) promptForLocation() else status.toPermissionResult()
+        }
+
+    // The manager answers on the thread it was created in, and only while it and its delegate, which it holds weakly,
+    // are alive. Setting the delegate already makes it tell the current status.
+    private suspend fun promptForLocation(): PermissionResult =
         suspendCancellableCoroutine { continuation ->
             val manager = CLLocationManager()
+            lateinit var request: Pair<CLLocationManager, LocationDelegate>
             val delegate = LocationDelegate { status ->
-                continuation.resume(
-                    if (status == kCLAuthorizationStatusAuthorizedWhenInUse ||
-                        status == kCLAuthorizationStatusAuthorizedAlways
-                    ) PermissionResult.Granted
-                    else PermissionResult.Denied
-                )
+                if (locationRequests.remove(request)) {
+                    manager.delegate = null
+                    continuation.resume(status.toPermissionResult())
+                }
+            }
+            request = manager to delegate
+            locationRequests += request
+            continuation.invokeOnCancellation {
+                dispatch_async(dispatch_get_main_queue()) { locationRequests -= request }
             }
             manager.delegate = delegate
-            when (CLLocationManager.authorizationStatus()) {
-                kCLAuthorizationStatusAuthorizedWhenInUse,
-                kCLAuthorizationStatusAuthorizedAlways -> continuation.resume(PermissionResult.Granted)
-                kCLAuthorizationStatusDenied -> continuation.resume(PermissionResult.Denied)
-                kCLAuthorizationStatusNotDetermined -> manager.requestWhenInUseAuthorization()
-                else -> continuation.resume(PermissionResult.Denied)
-            }
+            manager.requestWhenInUseAuthorization()
         }
+
+    private fun CLAuthorizationStatus.toPermissionResult() = when (this) {
+        kCLAuthorizationStatusAuthorizedWhenInUse,
+        kCLAuthorizationStatusAuthorizedAlways -> PermissionResult.Granted
+        else -> PermissionResult.Denied
+    }
 
     private suspend fun requestNotification(): PermissionResult =
         suspendCancellableCoroutine { continuation ->

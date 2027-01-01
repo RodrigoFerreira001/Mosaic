@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FILE_RULES = [
     ("T2", r"io\.mockk|org\.mockito|dev\.mokkery|io\.mockative", "mock library; use the real collaborator or a fake"),
     ("T8", r"Thread\.sleep\(", "real sleep; use virtual time"),
+    ("T7", r"ByteArray\(\d+_000\)[\s\S]*\bassertContentEquals\((?:content|expected)\b", "prints the whole content when it fails; use assertSameBytes"),
     ("T12", r"@Ignore\b|@Disabled\b", "ignored test; fix the cause or report it"),
 ]
 BODY_RULES = [
@@ -32,14 +33,14 @@ PHASE = r"\b(given|whenever|then)(?:\([^()\n]*\))?\s*\{"
 CASTS = {"assertNotNull", "assertIs"}
 # What renders, touches or provokes an error. The run of Kotlin takes a lambda, the one of the harness does not.
 ACTS = r"\b(show|showStill|looks|update|performTouchInput|performClick|performTextInput|performTextReplacement|failureOf|assertFails|assertFailsWith)(?:<[^>\n]*>)?\s*[({]|\b(?:harness\.)?(run|runToEnd)\("
-VALUE_ASSERT = r"\b(?:assert(?:Equals|NotEquals|ContentEquals|True|False|Null|NotNull|Same|NotSame|Contains|Is|IsNot|Fails|FailsWith)|fail)(?:<[^\n(]*>)?\s*[({]"
+VALUE_ASSERT = r"\b(?:assert(?:Equals|NotEquals|ContentEquals|SameBytes|True|False|Null|NotNull|Same|NotSame|Contains|Is|IsNot|Fails|FailsWith)|fail)(?:<[^\n(]*>)?\s*[({]"
 OPERATORS = {
     "getValue", "setValue", "provideDelegate", "invoke", "plus", "minus", "times", "div", "rem", "get", "set", "contains", "iterator",
     "component1", "component2", "component3", "compareTo", "unaryMinus", "plusAssign", "minusAssign", "rangeTo", "not", "inc", "dec"
 }
 SNIPPETS = r"/snippets/|Snippets\w*Test\.kt$"
 VALUES_OF_ASSERT = {
-    "assertEquals": 2, "assertNotEquals": 2, "assertContentEquals": 2, "assertTrue": 1, "assertFalse": 1, "assertNull": 1, "assertNotNull": 1
+    "assertEquals": 2, "assertNotEquals": 2, "assertContentEquals": 2, "assertSameBytes": 2, "assertTrue": 1, "assertFalse": 1, "assertNull": 1, "assertNotNull": 1
 }
 
 

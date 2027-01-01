@@ -35,8 +35,11 @@ suspend fun withTestStorage(
         koin.get<MosaicFileSystem>().deleteFile("")
         koin.block()
     } finally {
-        koin.getOrNull<MosaicRoomDatabase>()?.closeWhenIdle()
-        stopKoin()
+        try {
+            koin.getOrNull<MosaicRoomDatabase>()?.closeWhenIdle()
+        } finally {
+            stopKoin()
+        }
     }
 }
 

@@ -358,7 +358,7 @@ private const val UNREACHABLE_URL = "https://mosaic-no-such-host.invalid/"
 private fun openExternalLinkEditorial() = ShowroomEditorial(
     summary = "Opens a URL outside the app, in the system browser or the app that handles it.",
     overview = "OpenExternalLink gives a `url` to the platform and lets it decide how to open it. In a browser it opens a new tab, on desktop it uses the default browser, on Android it starts a view intent and on iOS it opens the URL. It does not read incoming data.\n\n" +
-        "onSuccess fires after the platform accepted the request, with no data. onFailure fires with the Throwable when opening threw, for instance because nothing on the device handles the address, and the error is logged. Accepted is not the same as useful: the browser accepts a URL whose host does not exist and shows its own error page, so onSuccess says only that the request was handed over.",
+        "onSuccess fires after the platform accepted the request, with no data. onFailure fires with the Throwable when nothing on the device handles the address or the browser blocks the new tab, and the error is logged. Accepted is not the same as useful: the browser accepts a URL whose host does not exist and shows its own error page, so onSuccess says only that the request was handed over.",
     use = listOf(
         "Linking to documentation, terms or a help page.",
         "Opening a map, a phone or a mail address by its scheme.",
@@ -427,7 +427,7 @@ private fun openExternalLinkEditorial() = ShowroomEditorial(
     ),
     callouts = listOf(
         ShowroomCalloutContent(ShowroomCalloutKind.WARNING, "onSuccess means the platform accepted the request, not that the address exists or that a page loaded."),
-        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "A browser can block a new tab that was not opened by a user gesture. Open it from a click."),
+        ShowroomCalloutContent(ShowroomCalloutKind.INFO, "A browser can block a new tab that was not opened by a user gesture, and then onFailure fires. Open it from a click."),
     ),
     related = listOf(
         eventRelation("Navigate", "Moving inside the app"),

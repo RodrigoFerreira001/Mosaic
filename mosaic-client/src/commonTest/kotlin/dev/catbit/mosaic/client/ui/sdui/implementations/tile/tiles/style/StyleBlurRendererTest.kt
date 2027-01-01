@@ -16,9 +16,11 @@ import dev.catbit.mosaic.core.data.schemas.color.ColorSchema
 import dev.catbit.mosaic.core.data.schemas.tile.TileSchema
 import dev.catbit.mosaic.core.data.schemas.tile.placement.AlignmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.BackgroundSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.BlurEdgeTreatmentSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.BlurRadiusSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.BlurSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.BlurStopSchema
+import dev.catbit.mosaic.core.data.schemas.tile.style.ShapeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.SizeSchema
 import dev.catbit.mosaic.core.data.schemas.tile.style.StyleSchema
 import dev.catbit.mosaic.core.data.schemas.tile.tiles.grouping.BoxTileSchema
@@ -27,6 +29,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
@@ -103,6 +106,24 @@ class StyleBlurRendererTest : PlatformUiTest() {
             val blue = whenever { shot(BlurSchema(radius)).countOf(blue) }
 
             then { assertTrue(blue in 1..50 * 50, radius.toString()) }
+        }
+    }
+
+    @Test
+    fun theEdgeTreatmentDecidesHowTheBlurMeetsTheEdgeOfTheTile() = blurTest {
+        fun blur(edge: BlurEdgeTreatmentSchema?) = BlurSchema(BlurRadiusSchema.Uniform(8), edge)
+
+        val (none, rectangle, unbounded, circle) = whenever {
+            listOf(null, BlurEdgeTreatmentSchema.Rectangle, BlurEdgeTreatmentSchema.Unbounded, BlurEdgeTreatmentSchema.Shape(ShapeSchema.Circle))
+                .map { edge -> shot(blur(edge)).let { it.at(99, 99) to it.at(99, 50) } }
+        }
+
+        then {
+            val red = Color(0xFFFF0000)
+            assertEquals(red to red, rectangle)
+            assertEquals(rectangle, none)
+            assertNotEquals(red, unbounded.second, "the edge fades out")
+            assertNotEquals(red, circle.first, "the corner is out of the circle")
         }
     }
 

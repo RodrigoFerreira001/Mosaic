@@ -19,8 +19,8 @@ import kotlinx.serialization.Serializable
  * **Triggers fired:**
  * - `OnSuccessEventTrigger` — after the platform accepted the request. No data is passed
  *   downstream.
- * - `OnFailureEventTrigger` — when opening throws, for instance because nothing on the device
- *   handles the URL; the `Throwable` is passed as incomingData and the error is logged.
+ * - `OnFailureEventTrigger` — when nothing on the device handles the URL, or the browser blocks the
+ *   new tab; the `Throwable` is passed as incomingData and the error is logged.
  */
 @Immutable
 @Triggers(

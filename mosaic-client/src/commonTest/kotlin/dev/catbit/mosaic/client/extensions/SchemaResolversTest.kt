@@ -1,6 +1,24 @@
 package dev.catbit.mosaic.client.extensions
 
 import dev.catbit.mosaic.client.test.PlatformUiTest
+import androidx.compose.material3.lightColorScheme
+import dev.catbit.mosaic.core.data.schemas.animation.EasingType
+import dev.catbit.mosaic.core.data.schemas.tile.style.WindowInsetsSchema
+import androidx.compose.animation.core.EaseIn
+import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.EaseInOut
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.captionBar
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.waterfall
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -53,6 +71,165 @@ class SchemaResolversTest : PlatformUiTest() {
                     ColorSchema.Theme(ColorSchema.Theme.Color.ON_TERTIARY_FIXED_VARIANT).toComposeColor(),
                     ColorSchema.Theme(ColorSchema.Theme.Color.SURFACE_TINT).toComposeColor()
                 )
+            }
+        }
+
+        then { assertEquals(expected, resolved) }
+    }
+
+    @Test
+    fun everyThemeColorIsItsOwnRoleOfTheScheme() = composeTestCase {
+        val scheme = given {
+            lightColorScheme(
+                primary = Color(0xFF050301),
+                onPrimary = Color(0xFF0A0602),
+                primaryContainer = Color(0xFF0F0903),
+                onPrimaryContainer = Color(0xFF140C04),
+                secondary = Color(0xFF190F05),
+                onSecondary = Color(0xFF1E1206),
+                secondaryContainer = Color(0xFF231507),
+                onSecondaryContainer = Color(0xFF281808),
+                tertiary = Color(0xFF2D1B09),
+                onTertiary = Color(0xFF321E0A),
+                tertiaryContainer = Color(0xFF37210B),
+                onTertiaryContainer = Color(0xFF3C240C),
+                error = Color(0xFF41270D),
+                onError = Color(0xFF462A0E),
+                errorContainer = Color(0xFF4B2D0F),
+                onErrorContainer = Color(0xFF503010),
+                background = Color(0xFF553311),
+                onBackground = Color(0xFF5A3612),
+                surface = Color(0xFF5F3913),
+                onSurface = Color(0xFF643C14),
+                surfaceVariant = Color(0xFF693F15),
+                onSurfaceVariant = Color(0xFF6E4216),
+                outline = Color(0xFF734517),
+                outlineVariant = Color(0xFF784818),
+                scrim = Color(0xFF7D4B19),
+                inverseSurface = Color(0xFF824E1A),
+                inverseOnSurface = Color(0xFF87511B),
+                inversePrimary = Color(0xFF8C541C),
+                surfaceDim = Color(0xFF91571D),
+                surfaceBright = Color(0xFF965A1E),
+                surfaceContainerLowest = Color(0xFF9B5D1F),
+                surfaceContainerLow = Color(0xFFA06020),
+                surfaceContainer = Color(0xFFA56321),
+                surfaceContainerHigh = Color(0xFFAA6622),
+                surfaceContainerHighest = Color(0xFFAF6923),
+                surfaceTint = Color(0xFFB46C24),
+                primaryFixed = Color(0xFFB96F25),
+                primaryFixedDim = Color(0xFFBE7226),
+                onPrimaryFixed = Color(0xFFC37527),
+                onPrimaryFixedVariant = Color(0xFFC87828),
+                secondaryFixed = Color(0xFFCD7B29),
+                secondaryFixedDim = Color(0xFFD27E2A),
+                onSecondaryFixed = Color(0xFFD7812B),
+                onSecondaryFixedVariant = Color(0xFFDC842C),
+                tertiaryFixed = Color(0xFFE1872D),
+                tertiaryFixedDim = Color(0xFFE68A2E),
+                onTertiaryFixed = Color(0xFFEB8D2F),
+                onTertiaryFixedVariant = Color(0xFFF09030)
+            )
+        }
+
+        val resolved = whenever {
+            composing {
+                val colors = mutableMapOf<ColorSchema.Theme.Color, Color>()
+                MaterialTheme(scheme) { ColorSchema.Theme.Color.entries.forEach { colors[it] = ColorSchema.Theme(it).toComposeColor() } }
+                colors
+            }
+        }
+
+        then {
+            assertEquals<Map<ColorSchema.Theme.Color, Color>>(
+                mapOf(
+                    ColorSchema.Theme.Color.PRIMARY to scheme.primary,
+                    ColorSchema.Theme.Color.ON_PRIMARY to scheme.onPrimary,
+                    ColorSchema.Theme.Color.PRIMARY_CONTAINER to scheme.primaryContainer,
+                    ColorSchema.Theme.Color.ON_PRIMARY_CONTAINER to scheme.onPrimaryContainer,
+                    ColorSchema.Theme.Color.SECONDARY to scheme.secondary,
+                    ColorSchema.Theme.Color.ON_SECONDARY to scheme.onSecondary,
+                    ColorSchema.Theme.Color.SECONDARY_CONTAINER to scheme.secondaryContainer,
+                    ColorSchema.Theme.Color.ON_SECONDARY_CONTAINER to scheme.onSecondaryContainer,
+                    ColorSchema.Theme.Color.TERTIARY to scheme.tertiary,
+                    ColorSchema.Theme.Color.ON_TERTIARY to scheme.onTertiary,
+                    ColorSchema.Theme.Color.TERTIARY_CONTAINER to scheme.tertiaryContainer,
+                    ColorSchema.Theme.Color.ON_TERTIARY_CONTAINER to scheme.onTertiaryContainer,
+                    ColorSchema.Theme.Color.ERROR to scheme.error,
+                    ColorSchema.Theme.Color.ON_ERROR to scheme.onError,
+                    ColorSchema.Theme.Color.ERROR_CONTAINER to scheme.errorContainer,
+                    ColorSchema.Theme.Color.ON_ERROR_CONTAINER to scheme.onErrorContainer,
+                    ColorSchema.Theme.Color.BACKGROUND to scheme.background,
+                    ColorSchema.Theme.Color.ON_BACKGROUND to scheme.onBackground,
+                    ColorSchema.Theme.Color.SURFACE to scheme.surface,
+                    ColorSchema.Theme.Color.ON_SURFACE to scheme.onSurface,
+                    ColorSchema.Theme.Color.SURFACE_VARIANT to scheme.surfaceVariant,
+                    ColorSchema.Theme.Color.ON_SURFACE_VARIANT to scheme.onSurfaceVariant,
+                    ColorSchema.Theme.Color.OUTLINE to scheme.outline,
+                    ColorSchema.Theme.Color.OUTLINE_VARIANT to scheme.outlineVariant,
+                    ColorSchema.Theme.Color.SCRIM to scheme.scrim,
+                    ColorSchema.Theme.Color.INVERSE_SURFACE to scheme.inverseSurface,
+                    ColorSchema.Theme.Color.INVERSE_ON_SURFACE to scheme.inverseOnSurface,
+                    ColorSchema.Theme.Color.INVERSE_PRIMARY to scheme.inversePrimary,
+                    ColorSchema.Theme.Color.SURFACE_DIM to scheme.surfaceDim,
+                    ColorSchema.Theme.Color.SURFACE_BRIGHT to scheme.surfaceBright,
+                    ColorSchema.Theme.Color.SURFACE_CONTAINER_LOWEST to scheme.surfaceContainerLowest,
+                    ColorSchema.Theme.Color.SURFACE_CONTAINER_LOW to scheme.surfaceContainerLow,
+                    ColorSchema.Theme.Color.SURFACE_CONTAINER to scheme.surfaceContainer,
+                    ColorSchema.Theme.Color.SURFACE_CONTAINER_HIGH to scheme.surfaceContainerHigh,
+                    ColorSchema.Theme.Color.SURFACE_CONTAINER_HIGHEST to scheme.surfaceContainerHighest,
+                    ColorSchema.Theme.Color.SURFACE_TINT to scheme.surfaceTint,
+                    ColorSchema.Theme.Color.PRIMARY_FIXED to scheme.primaryFixed,
+                    ColorSchema.Theme.Color.PRIMARY_FIXED_DIM to scheme.primaryFixedDim,
+                    ColorSchema.Theme.Color.ON_PRIMARY_FIXED to scheme.onPrimaryFixed,
+                    ColorSchema.Theme.Color.ON_PRIMARY_FIXED_VARIANT to scheme.onPrimaryFixedVariant,
+                    ColorSchema.Theme.Color.SECONDARY_FIXED to scheme.secondaryFixed,
+                    ColorSchema.Theme.Color.SECONDARY_FIXED_DIM to scheme.secondaryFixedDim,
+                    ColorSchema.Theme.Color.ON_SECONDARY_FIXED to scheme.onSecondaryFixed,
+                    ColorSchema.Theme.Color.ON_SECONDARY_FIXED_VARIANT to scheme.onSecondaryFixedVariant,
+                    ColorSchema.Theme.Color.TERTIARY_FIXED to scheme.tertiaryFixed,
+                    ColorSchema.Theme.Color.TERTIARY_FIXED_DIM to scheme.tertiaryFixedDim,
+                    ColorSchema.Theme.Color.ON_TERTIARY_FIXED to scheme.onTertiaryFixed,
+                    ColorSchema.Theme.Color.ON_TERTIARY_FIXED_VARIANT to scheme.onTertiaryFixedVariant
+                ),
+                resolved
+            )
+        }
+    }
+
+    @Test
+    fun everyEasingIsTheComposeOne() = testCase {
+        val easings = whenever { EasingType.entries.associateWith { it.toComposeEasing() } }
+
+        then {
+            assertEquals(
+                mapOf(
+                    EasingType.LINEAR to LinearEasing,
+                    EasingType.EASE_IN to EaseIn,
+                    EasingType.EASE_OUT to EaseOut,
+                    EasingType.EASE_IN_OUT to EaseInOut,
+                    EasingType.FAST_OUT_SLOW_IN to FastOutSlowInEasing,
+                    EasingType.FAST_OUT_LINEAR_IN to FastOutLinearInEasing,
+                    EasingType.LINEAR_OUT_SLOW_IN to LinearOutSlowInEasing
+                ),
+                easings
+            )
+        }
+    }
+
+    @Test
+    fun everyWindowInsetIsTheComposeOne() = composeTestCase {
+        val (expected, resolved) = whenever {
+            composing {
+                mapOf(
+                    WindowInsetsSchema.CaptionBar to WindowInsets.captionBar,
+                    WindowInsetsSchema.DisplayCutout to WindowInsets.displayCutout,
+                    WindowInsetsSchema.Ime to WindowInsets.ime,
+                    WindowInsetsSchema.NavigationBar to WindowInsets.navigationBars,
+                    WindowInsetsSchema.StatusBar to WindowInsets.statusBars,
+                    WindowInsetsSchema.SystemBars to WindowInsets.systemBars,
+                    WindowInsetsSchema.Waterfall to WindowInsets.waterfall
+                ).let { insets -> insets.mapValues { "${it.value}" } to insets.keys.associateWith { "${it.toComposeWindowInsets()}" } }
             }
         }
 
@@ -247,15 +424,27 @@ class SchemaResolversTest : PlatformUiTest() {
 
     @Test
     fun nonComposableToShapeResolvesThemeTokensToTheMaterialDefaults() = testCase {
-        val shapes = whenever {
-            listOf(
-                ShapeSchema.Theme(ShapeSchema.Theme.Shape.MEDIUM),
-                ShapeSchema.Theme(ShapeSchema.Theme.Shape.EXTRA_EXTRA_LARGE),
-                ShapeSchema.RoundedCornerPercentRectangle(CornerPercentSchema(50, 50, 50, 50))
-            ).map { it.toShape() }
+        val (themed, other) = whenever {
+            ShapeSchema.Theme.Shape.entries.associateWith { ShapeSchema.Theme(it).toShape() } to
+                ShapeSchema.RoundedCornerPercentRectangle(CornerPercentSchema(50, 50, 50, 50)).toShape()
         }
 
-        then { assertEquals<List<Any>>(listOf(ShapeDefaults.Medium, ShapeDefaults.ExtraExtraLarge, RoundedCornerShape(percent = 50)), shapes) }
+        then {
+            assertEquals<Map<ShapeSchema.Theme.Shape, Any>>(
+                mapOf(
+                    ShapeSchema.Theme.Shape.EXTRA_SMALL to ShapeDefaults.ExtraSmall,
+                    ShapeSchema.Theme.Shape.SMALL to ShapeDefaults.Small,
+                    ShapeSchema.Theme.Shape.MEDIUM to ShapeDefaults.Medium,
+                    ShapeSchema.Theme.Shape.LARGE to ShapeDefaults.Large,
+                    ShapeSchema.Theme.Shape.LARGE_INCREASED to ShapeDefaults.LargeIncreased,
+                    ShapeSchema.Theme.Shape.EXTRA_LARGE to ShapeDefaults.ExtraLarge,
+                    ShapeSchema.Theme.Shape.EXTRA_LARGE_INCREASED to ShapeDefaults.ExtraLargeIncreased,
+                    ShapeSchema.Theme.Shape.EXTRA_EXTRA_LARGE to ShapeDefaults.ExtraExtraLarge
+                ),
+                themed
+            )
+            assertEquals<Any>(RoundedCornerShape(percent = 50), other)
+        }
     }
 
     @Test

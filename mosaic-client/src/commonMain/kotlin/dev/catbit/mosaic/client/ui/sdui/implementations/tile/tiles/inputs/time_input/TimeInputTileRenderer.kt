@@ -13,7 +13,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.testTag
 import dev.catbit.mosaic.client.extensions.hourMinuteToIsoTime
 import dev.catbit.mosaic.client.extensions.isoTimeToHourMinute
@@ -63,9 +65,18 @@ object TimeInputTileRenderer : TileRenderer<TimeInputTileSchema> {
                     }
             }
 
+            var canFocus by remember { mutableStateOf(false) }
+
+            // Material focuses the hour as soon as it is shown, which scrolls the screen to it and opens the keyboard
+            LaunchedEffect(Unit) {
+                withFrameNanos { }
+                canFocus = true
+            }
+
             TimeInput(
                 state = state,
                 modifier = Modifier
+                    .focusProperties { this.canFocus = canFocus }
                     .visible(isVisible())
                     .testTag(tileSchema.id)
                     .styledWith(style),

@@ -1,3 +1,4 @@
+import kotlinx.kover.gradle.plugin.dsl.AggregationType
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
 import kotlinx.kover.gradle.plugin.dsl.KoverReportFiltersConfig
@@ -61,8 +62,9 @@ kover {
         filters(coverageExclusions)
         verify {
             rule {
-                minBound(67)
-                minBound(41, CoverageUnit.BRANCH)
+                // The lines of mosaic-client explained in its own build file
+                maxBound(70, CoverageUnit.LINE, AggregationType.MISSED_COUNT)
+                minBound(70, CoverageUnit.BRANCH)
             }
         }
     }

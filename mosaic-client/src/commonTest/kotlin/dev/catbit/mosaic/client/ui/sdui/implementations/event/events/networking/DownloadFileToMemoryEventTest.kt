@@ -9,7 +9,7 @@ import dev.catbit.mosaic.core.data.schemas.event.events.networking.DownloadFileT
 import dev.catbit.mosaic.core.data.schemas.event.trigger.EventTriggers
 import dev.catbit.mosaic.core.data.schemas.network.HttpMethod
 import dev.catbit.mosaic.core.data.schemas.network.TimeoutsSchema
-import kotlin.test.assertContentEquals
+import dev.catbit.mosaic.test.assertSameBytes
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
@@ -36,7 +36,7 @@ class DownloadFileToMemoryEventTest : PlatformUiTest() {
         then {
             assertEquals(listOf("onStart", "onDownloadFinish", "onSuccess"), harness.ranWithoutProgress())
             assertEquals(null, harness.dataOf("onStart"))
-            listOf("onDownloadFinish", "onSuccess").forEach { assertContentEquals(content, assertIs<ByteArray>(harness.dataOf(it))) }
+            listOf("onDownloadFinish", "onSuccess").forEach { assertSameBytes(content, assertIs<ByteArray>(harness.dataOf(it))) }
             harness.assertProgressReachesTheEnd("onDownloadProgress")
             assertEquals("GET", server.transfers.single().method)
         }

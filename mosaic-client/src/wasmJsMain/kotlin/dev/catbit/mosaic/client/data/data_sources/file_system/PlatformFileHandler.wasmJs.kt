@@ -60,7 +60,12 @@ actual object PlatformFileHandler {
         }.getOrNull()
 
     actual suspend fun deleteFile(fileName: String) {
-        clientDelete(client, inRoot(fileName)).await<JsAny?>()
+        try {
+            clientDelete(client, inRoot(fileName)).await<JsAny?>()
+        } catch (e: Exception) {
+            // The browser refuses to delete what is not there, which the other platforms take as done.
+            if (fileExists(fileName) || listFiles(fileName) != null) throw e
+        }
     }
 
     actual suspend fun fileExists(fileName: String): Boolean =
